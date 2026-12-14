@@ -21,6 +21,11 @@ export const PERMISSIONS = [
   'clients.trash',
   'clients.merge',
   'clients.history',
+  'clients.import',
+  'clients.block',
+  'clients.moveToWholesale',
+  'clients.moveToRetail',
+  'deals.reopenSpam',
   'messages.adminNotes',
   'messages.writeOthersNoReason',
   'templates.manage',
@@ -49,8 +54,9 @@ const STAFF: Permission[] = [
 
 export const ROLE_PERMISSIONS: Readonly<Record<Role, ReadonlySet<Permission>>> = {
   ADMIN: new Set(ADMIN),
-  OPERATOR: new Set(STAFF),
-  WHOLESALE_MANAGER: new Set(STAFF),
+  // S.5.2: segment almashtirish yo'nalishi rolga qarab (1.14.5).
+  OPERATOR: new Set([...STAFF, 'clients.moveToWholesale']),
+  WHOLESALE_MANAGER: new Set([...STAFF, 'clients.moveToRetail']),
   // Usta va kuryer CRM'ga kirmaydi (faqat bot, keyin) — bo'sh to'plam (0.3.2).
   MASTER: new Set(),
   COURIER: new Set(),

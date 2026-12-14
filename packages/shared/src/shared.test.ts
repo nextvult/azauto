@@ -19,13 +19,18 @@ describe('ruxsatlar (0.3)', () => {
       [
         'attendance.self',
         'clients.merge',
+        'clients.moveToWholesale',
         'orders.create',
         'settings.readPublic',
         'users.readBasic',
       ].sort(),
     );
+    // S.5.2 (1-modul): segment almashtirish yo'nalishi rolga qarab farq qiladi.
     expect([...ROLE_PERMISSIONS.WHOLESALE_MANAGER].sort()).toEqual(
-      [...ROLE_PERMISSIONS.OPERATOR].sort(),
+      [...ROLE_PERMISSIONS.OPERATOR]
+        .filter((p) => p !== 'clients.moveToWholesale')
+        .concat('clients.moveToRetail')
+        .sort(),
     );
   });
 

@@ -124,9 +124,200 @@ export const coreSettings = {
   }),
 };
 
+const lostReason = z
+  .object({
+    code: z.string().regex(/^[A-Z][A-Z0-9_]{1,49}$/),
+    nameUz: z.string().trim().min(1).max(100),
+    nameRu: z.string().trim().max(100).nullish(),
+    requiresComment: z.boolean().default(false),
+    requiresProduct: z.boolean().default(false),
+  })
+  .strict()
+  .refine((r) => r.code !== 'MERGED', { error: 'RESERVED_CODE', path: ['code'] });
+const codeName = z
+  .object({
+    code: z.string().regex(/^[A-Z][A-Z0-9_]{1,49}$/),
+    name: z.string().trim().min(1).max(100),
+  })
+  .strict();
+const uniqueCodes = (list: Array<{ code: string }>) =>
+  new Set(list.map((r) => r.code)).size === list.length;
+const uniqueStrings = (list: string[]) => new Set(list).size === list.length;
+
+/** 1-modul sozlamalari (1.18, S.6). */
+export const crmSettings = {
+  'leads.unsortedEnabled': define({
+    scope: 'SEGMENT',
+    public: false,
+    section: 'leads',
+    schema: z.boolean(),
+    default: true,
+  }),
+  'leads.duplicateControl': define({
+    scope: 'SEGMENT',
+    public: false,
+    section: 'leads',
+    schema: z.boolean(),
+    default: true,
+  }),
+  'sales.wonOnlyFromOrder': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'sales',
+    schema: z.boolean(),
+    default: false,
+  }),
+  'deals.lostReasons': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'deals',
+    schema: z.array(lostReason).min(1).max(50).refine(uniqueCodes, { error: 'DUPLICATE' }),
+    default: [
+      {
+        code: 'NO_ANSWER',
+        nameUz: 'Javob bermadi',
+        requiresComment: false,
+        requiresProduct: false,
+      },
+      {
+        code: 'WILL_THINK',
+        nameUz: "O'ylab ko'raman dedi",
+        requiresComment: false,
+        requiresProduct: false,
+      },
+      {
+        code: 'PRICE',
+        nameUz: "Narxi to'g'ri kelmadi",
+        requiresComment: false,
+        requiresProduct: false,
+      },
+      {
+        code: 'NOT_NEEDED_NOW',
+        nameUz: 'Hozir kerak emas ekan',
+        requiresComment: false,
+        requiresProduct: false,
+      },
+      {
+        code: 'TERMS',
+        nameUz: 'Shartlari mos kelmadi',
+        requiresComment: false,
+        requiresProduct: false,
+      },
+      {
+        code: 'BOUGHT_ELSEWHERE',
+        nameUz: 'Boshqa joydan oldi',
+        requiresComment: false,
+        requiresProduct: false,
+      },
+      {
+        code: 'OUT_OF_STOCK',
+        nameUz: "Tovar yo'q edi",
+        requiresComment: false,
+        requiresProduct: true,
+      },
+      {
+        code: 'JUST_ASKED_PRICE',
+        nameUz: "Shunchaki narx so'radi",
+        requiresComment: false,
+        requiresProduct: false,
+      },
+      { code: 'OTHER', nameUz: 'Boshqa sabab', requiresComment: true, requiresProduct: false },
+    ],
+  }),
+  'clients.regions': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'clients',
+    schema: z
+      .array(z.string().trim().min(1).max(100))
+      .max(200)
+      .refine(uniqueStrings, { error: 'DUPLICATE' }),
+    default: [
+      'Toshkent shahri',
+      'Toshkent viloyati',
+      'Andijon',
+      'Buxoro',
+      "Farg'ona",
+      'Jizzax',
+      'Xorazm',
+      'Namangan',
+      'Navoiy',
+      'Qashqadaryo',
+      'Samarqand',
+      'Sirdaryo',
+      'Surxondaryo',
+      "Qoraqalpog'iston",
+    ],
+  }),
+  'clients.sources': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'clients',
+    schema: z.array(codeName).max(100).refine(uniqueCodes, { error: 'DUPLICATE' }),
+    default: [
+      { code: 'INSTAGRAM', name: 'Instagram' },
+      { code: 'TELEGRAM', name: 'Telegram' },
+      { code: 'FACEBOOK', name: 'Facebook' },
+      { code: 'WHATSAPP', name: 'WhatsApp' },
+      { code: 'PHONE', name: 'Telefon' },
+      { code: 'OLX', name: 'OLX' },
+      { code: 'UZUM', name: 'Uzum' },
+      { code: 'REFERRAL', name: 'Tavsiya' },
+    ],
+  }),
+  'vehicles.types': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'vehicles',
+    schema: z
+      .array(
+        z
+          .object({
+            code: z.string().regex(/^[A-Z][A-Z0-9_]{1,49}$/),
+            name: z.string().trim().min(1).max(100),
+            days: z.number().int().min(1).max(3650),
+          })
+          .strict(),
+      )
+      .max(50)
+      .refine(uniqueCodes, { error: 'DUPLICATE' }),
+    default: [
+      { code: 'PETROL', name: 'Benzin', days: 100 },
+      { code: 'HYBRID', name: 'Gibrid', days: 200 },
+      { code: 'ELECTRIC', name: 'Elektr', days: 300 },
+    ],
+  }),
+  'wholesale.priceTypes': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'wholesale',
+    schema: z
+      .array(
+        z
+          .object({
+            code: z.string().regex(/^[A-Z][A-Z0-9_]{1,49}$/),
+            name: z.string().trim().min(1).max(100),
+            currency: currencyCode,
+          })
+          .strict(),
+      )
+      .max(50)
+      .refine(uniqueCodes, { error: 'DUPLICATE' }),
+    default: [] as Array<{ code: string; name: string; currency: string }>,
+  }),
+  'company.ownPhones': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'company',
+    schema: z.array(z.string().trim().min(1).max(50)).max(100),
+    default: [] as string[],
+  }),
+};
+
 /** Hamma modullar registri. Yangi modul: `...moduleSettings` qo'shiladi. */
 export const SETTINGS_REGISTRY = {
   ...coreSettings,
+  ...crmSettings,
 };
 
 export type SettingsRegistry = typeof SETTINGS_REGISTRY;
