@@ -38,7 +38,7 @@ import {
   phoneTaken,
   refreshSearchText,
 } from './clientData.js';
-import { publish, writeClientEvent, type Visibility } from './crm.events.js';
+import { publish, writeClientEvent, type ClientEventInput, type Visibility } from './crm.events.js';
 import {
   listFieldDefs,
   mergeCustomFields,
@@ -473,6 +473,16 @@ export async function updateClient(
     await publish(tx, 'client.updated', { clientId, fields }, { to: vis(locked) });
     return { fields };
   });
+}
+
+// --- Mijoz tarixi: boshqa modullar uchun ochiq servis (S.3.2) ---
+
+/**
+ * `recordClientEvent` (S.3.2): boshqa modullar (3, 4, 6, 8, 9) mijoz tarixiga yozuv qo'shadi.
+ * `opts.tx` berilsa chaqiruvchining tranzaksiyasida, aks holda o'z tranzaksiyasida yoziladi.
+ */
+export async function recordClientEvent(input: ClientEventInput, opts: Opts = {}): Promise<void> {
+  await withTx(opts.tx, (tx) => writeClientEvent(tx, input));
 }
 
 // --- Mashinalar (1.4.4, 1.14.3) ---
