@@ -4,8 +4,9 @@ Oxirgi yangilanish: 14.12.2026
 
 ## Hozirgi bosqich
 **1-modul kodi tayyor** (188 test, typecheck va lint toza; tezlik: doska p95 42–56 ms, qidiruv 30–43 ms). Kod commit qilinib push bo'ldi.
-- **Tahrirchi-1** (Sonnet / high): `tz/03-modul-1` faylini shartnoma va kodga moslayapti (S.9.4 dagi 29 ta o'zgarish va kod yozishda qabul qilingan qarorlar).
-- Keyin foydalanuvchiga hisobot beriladi. **2-modul kodi foydalanuvchi aytgandan keyin boshlanadi.**
+- Tahrirchi-1 `tz/03-modul-1`ni shartnoma va kodga moslashtirdi (tayyor).
+- `recordClientEvent` ochiq servisi qo'shildi: shartnomada bor edi, kodda yo'q edi. Jami 189 test.
+- Foydalanuvchiga hisobot berildi. **2-modul kodi foydalanuvchi aytgandan keyin boshlanadi.**
 
 Kod yozishdagi qarorlar (TZ'ga kiritilyapti):
 - `ingestLead` qidirishdan oldin advisory lock oladi;
@@ -158,6 +159,7 @@ Modullar bir-biridan so'ragan narsalar. Kerakli fayllarga kiritiladi, keyin umum
   - TZ'ga kiritilishi kerak: `audit.retentionDays` sozlamasi; `USER_ROLE_NOT_ALLOWED` = 400; `LAST_ADMIN` tekshiruvi `SELF_PROTECTION`dan oldin.
 - 14.12: 4 ta commit qilinib, `miraziz` branchiga push qilindi (SSH).
 - 14.12: 8 ta Tahrirchi va Quruvchi-1 ishga tushirildi.
+- 14.12: 1-modul bosqichi yopildi: TZ kodga moslashtirildi, `recordClientEvent` qo'shildi, foydalanuvchiga hisobot berildi.
 - 14.12: Tozalovchi yakuniy tuzatishlarni qildi (commit `5d3322c`).
 - 14.12: Quruvchi-1 1-modul kodini yozdi. U 5 ta commitga bo'linib push qilindi (`54861dd`..`8cc670f`).
 - 14.12: hamma Tahrirchi tugadi: shartnomaning S.9 ro'yxatidagi 224 ta o'zgarishning hammasi TZ fayllariga kiritildi.
