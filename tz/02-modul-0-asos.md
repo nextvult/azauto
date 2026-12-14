@@ -28,11 +28,11 @@ Rollar tizimda **qotirilgan** (enum), lekin har rolning ruxsatlari bitta joyda (
 
 0.2.1. Xodimning segmenti rolidan kelib chiqadi: `OPERATOR` → `RETAIL`, `WHOLESALE_MANAGER` → `WHOLESALE`. `ADMIN` uchun segment so'rovda `X-Segment` sarlavhasi bilan beriladi (standart `RETAIL`). Admin bo'lmagan xodim `X-Segment` yuborsa, u e'tiborga olinmaydi.
 
-0.2.2. Agar `Setting company.segments` ichida `WHOLESALE` o'chiq bo'lsa (optom ishlatmaydigan mijoz uchun), `WHOLESALE_MANAGER` rolini berib bo'lmaydi va segment almashtirgich ishlamaydi.
+0.2.2. Agar `Setting company.segments` ichida `WHOLESALE` o'chiq bo'lsa (optom ishlatmaydigan mijoz uchun), `WHOLESALE_MANAGER` rolini berib bo'lmaydi (`400 USER_ROLE_NOT_ALLOWED`) va segment almashtirgich ishlamaydi.
 
 ## 0.3. Ruxsatlar
 
-0.3.1. Ruxsat kaliti `resurs.amal` ko'rinishida. Quyidagi ro'yxat **hamma modullar uchun** shu yerda boshlanadi. Har yangi modul o'z kalitlarini shu jadvalga qo'shadi.
+0.3.1. Ruxsat kaliti `resurs.amal` ko'rinishida. Quyida faqat **0-modul** kalitlari. Hamma modullar kalitlarining yagona jadvali — [13-shartnomalar.md](13-shartnomalar.md) S.5.2 (to'liq ro'yxat: 13-shartnomalar.md S.5).
 
 | Kalit | ADMIN | OPERATOR | WHOLESALE_MANAGER | Izoh |
 |---|---|---|---|---|
@@ -46,26 +46,14 @@ Rollar tizimda **qotirilgan** (enum), lekin har rolning ruxsatlari bitta joyda (
 | `settings.manage` | ✓ | — | — | Sozlamani o'zgartirish |
 | `audit.read` | ✓ | — | — | Audit jurnali |
 | `segment.switch` | ✓ | — | — | `X-Segment` bilan segment almashtirish |
-| `clients.readAll` | ✓ | — | — | Boshqalar mijozlari (1-modul) |
-| `clients.assign` | ✓ | — | — | Mas'ul tayinlash (1-modul) |
-| `clients.export` | ✓ | — | — | (1-modul) |
-| `clients.trash` | ✓ | — | — | Savatga yuborish va tiklash (1-modul) |
-| `clients.merge` | ✓ | ✓ | ✓ | (1-modul) |
-| `clients.history` | ✓ | — | — | O'zgarishlar tarixi (1-modul) |
-| `messages.adminNotes` | ✓ | — | — | Faqat admin ko'radigan izohlar (2-modul) |
-| `messages.writeOthersNoReason` | ✓ | — | — | Sababsiz boshqa mijoziga yozish (2-modul) |
-| `templates.manage` | ✓ | — | — | Tayyor javoblar (2-modul) |
-| `tasks.bulk` | ✓ | — | — | Ommaviy vazifa (3-modul) |
-| `orders.create` | ✓ | ✓ | ✓ | (4-modul) |
-| `orders.deliver` | ✓ | — | — | «Mijozga berildi», bekor qilish (4-modul) |
-| `products.costPrice` | ✓ | — | — | Tannarxni ko'rish (4-modul) |
-| `payroll.readAll` | ✓ | — | — | Hamma oyligi (5-modul) |
-| `payroll.manage` | ✓ | — | — | Jarima, oyni yopish (5-modul) |
-| `attendance.self` | — | ✓ | ✓ | Keldim/Ketdim (5-modul) |
-| `attendance.manage` | ✓ | — | — | (5-modul) |
-| `analytics.read` | ✓ | — | — | (7-modul) |
 
-0.3.2. Ruxsatlar to'plami: `type Permission = typeof PERMISSIONS[number]`, `ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>>`. `MASTER` va `COURIER`ning CRM ruxsati bo'sh to'plam.
+0.3.2. Ruxsatlar to'plami: `type Permission = typeof PERMISSIONS[number]`, `ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>>`. `MASTER` va `COURIER`ning CRM ruxsati bo'sh to'plam. Bot orqali kelgan xodim actor'ining ruxsatlari: `ROLE_PERMISSIONS[role] ∪ BOT_PERMISSIONS[role]`. `BOT_PERMISSIONS` CRM yo'llarida ishlatilmaydi, servis ichida `assertPermission(actor, key)` bilan tekshiriladi (13-shartnomalar.md S.5.3):
+
+| Rol | Kalitlar |
+|---|---|
+| `COURIER` | `courier.self`, `attendance.self` |
+| `MASTER` | `master.self`, `attendance.self` |
+| `OPERATOR`, `WHOLESALE_MANAGER`, `ADMIN` | — (CRM ruxsatlari yetarli) |
 
 0.3.3. Middleware: `requirePermission(...keys)`. Hammasi bo'lishi shart (AND). Bo'lmasa `403 FORBIDDEN`.
 
@@ -117,7 +105,11 @@ Rollar tizimda **qotirilgan** (enum), lekin har rolning ruxsatlari bitta joyda (
 | Parol berish | Yangi parol, 0.5.3 bo'yicha |
 | O'chirish | Yumshoq (`deletedAt = now`, `isActive = false`) |
 
+Har amaldan keyin, o'sha tranzaksiya ichida domen hodisasi chiqariladi (13-shartnomalar.md S.4.1): `user.created { userId, role, isActive }`, `user.updated { userId, changes }` (faolsizlantirish ham shu), `user.deleted { userId }`.
+
 ### 0.5.5. Himoya qoidalari
+Tekshirish tartibi: avval 2-qoida (`USER_LAST_ADMIN`), keyin 1-qoida (`USER_SELF_PROTECTION`). Yagona faol admin o'zini faolsizlantirsa yoki rolini tushirsa → `USER_LAST_ADMIN`; ikki va undan ko'p faol admin bo'lsa → `USER_SELF_PROTECTION`.
+
 1. Admin **o'zini** o'chira olmaydi, faolsizlantira olmaydi va o'z rolini o'zgartira olmaydi → `409 USER_SELF_PROTECTION`.
 2. Tizimda kamida **bitta faol admin** qolishi shart. Oxirgi faol adminni o'chirish, faolsizlantirish yoki rolini o'zgartirish → `409 USER_LAST_ADMIN`.
 3. Quyidagi o'zgarishlarda xodimning **hamma sessiyalari darhol yopiladi** (0.6.7): rol o'zgarishi, faolsizlantirish, o'chirish, admin tomonidan parol berish, login o'zgarishi.
@@ -173,7 +165,7 @@ Ketma-ketlik:
 
 ### 0.6.6. Har so'rovda tekshirish (`auth` middleware)
 1. `Authorization: Bearer <accessToken>` imzosi va muddati tekshiriladi. Xato bo'lsa → `401 AUTH_TOKEN_INVALID` yoki `AUTH_TOKEN_EXPIRED`.
-2. Redis'dan `sess:{sid}` olinadi (qiymati `{ userId, tokenVersion, role, isActive }`, TTL = access token muddati + 1 daqiqa).
+2. Redis'dan `sess:{sid}` olinadi (qiymati `{ userId, tokenVersion, role, isActive, deviceType }`, TTL = access token muddati + 1 daqiqa).
    - Keshda yo'q bo'lsa, bazadan sessiya va xodim o'qiladi va keshga yoziladi.
    - Sessiya yopilgan bo'lsa → `401`, kodi `revokeReason`ga qarab: `AUTH_SESSION_REPLACED` yoki `AUTH_SESSION_REVOKED`.
 3. Tokendagi `tv` xodimning hozirgi `tokenVersion`iga teng bo'lmasa yoki `role` o'zgargan bo'lsa → `401 AUTH_SESSION_REVOKED`.
@@ -182,12 +174,12 @@ Ketma-ketlik:
 Natija: oddiy so'rovda bazaga murojaat **yo'q**, faqat bitta Redis o'qish. Sessiya yopilsa, ta'siri darhol bo'ladi, 15 daqiqa kutilmaydi.
 
 ### 0.6.7. Sessiyalarni yopish
-- `revokeSession(sid, reason)`: bazada `revokedAt` yoziladi, Redis'dagi `sess:{sid}` o'chiriladi, `session:{sid}` xonasiga `session.revoked { reason }` yuboriladi va shu socket uziladi.
+- `revokeSession(sid, reason)`: bazada `revokedAt` yoziladi, Redis'dagi `sess:{sid}` o'chiriladi, `session:{sid}` xonasiga `session.revoked { reason }` yuboriladi va shu socket uziladi. Socket bilan birga domen hodisasi `session.revoked { sessionId, userId, reason }` ham chiqariladi (13-shartnomalar.md S.4.1); logout ham shu yo'ldan o'tadi.
 - `revokeAllUserSessions(userId, reason, exceptSid?)`: xodimning `tokenVersion`i +1 qilinadi va hamma ochiq sessiyasi (`exceptSid`dan tashqari) yuqoridagidek yopiladi. Bitta tranzaksiyada.
 
 ### 0.6.8. Tokenni yangilash — `POST /api/v1/auth/refresh`
 - `rt` cookie bo'yicha sessiya topiladi (SHA-256 xesh orqali).
-- Sessiya yo'q, yopilgan yoki muddati o'tgan bo'lsa → `401 AUTH_SESSION_REVOKED`, cookie o'chiriladi.
+- Sessiya yo'q, yopilgan yoki muddati o'tgan bo'lsa → `401 AUTH_SESSION_REVOKED`, cookie o'chiriladi. Sessiya `REPLACED` sababi bilan yopilgan bo'lsa → `401 AUTH_SESSION_REPLACED` (cookie xuddi shunday o'chiriladi).
 - **Rotatsiya:** har yangilashda yangi refresh token beriladi, eskisining xeshi almashtiriladi. Oldingi tokenni saqlash uchun `Session.previousTokenHash` va `rotatedAt` maydonlari bor.
 - **Qayta ishlatishni aniqlash:** kelgan token `previousTokenHash`ga teng bo'lsa:
   - rotatsiyadan **10 soniyadan kam** vaqt o'tgan bo'lsa, bu bir vaqtda ketgan ikki so'rov (masalan ikki tab). Yangi access token beriladi, rotatsiya qilinmaydi;
@@ -208,7 +200,7 @@ Tana: `{ currentPassword, newPassword, newPasswordConfirm }`.
 `{ id, login, name, role, segment, permissions, locale, extension, phone }`.
 
 ### 0.6.12. Muddati o'tgan sessiyalarni tozalash
-Worker ishi kuniga 1 marta: `expiresAt < now - 30 kun` yoki `revokedAt < now - 30 kun` bo'lgan sessiyalar o'chiriladi.
+Worker ishi kuniga 1 marta: `expiresAt < now - 30 kun` yoki `revokedAt < now - 30 kun` bo'lgan sessiyalar o'chiriladi. Ish `registerCleanupJob({ key: '0.sessions', module: 0, everyHours: 24, … })` bilan ro'yxatdan o'tadi va natijasi `cleanupReport('0.sessions', { deleted })` bilan yoziladi (S.2.9).
 
 ## 0.7. Sozlamalar
 
@@ -220,7 +212,7 @@ Worker ishi kuniga 1 marta: `expiresAt < now - 30 kun` yoki `revokedAt < now - 3
 - Har modul o'z sozlamalarini registrga qo'shadi. Bitta katta `settings` obyekti emas, kalit bo'yicha.
 
 ### 0.7.2. Keshlash
-Sozlamalar Redis'da (`settings:v{n}`) keshlanadi. O'zgarganda kesh bekor qilinadi va `settings.updated { keys }` socket hodisasi yuboriladi. Servislar `getSetting(key, segment?)` orqali o'qiydi. Ichki xotira keshi 30 soniya, Redis pub/sub bilan bekor qilinadi.
+Sozlamalar Redis'da (`settings:v{n}`) keshlanadi. O'zgarganda kesh bekor qilinadi va `settings.updated { keys }` socket hodisasi yuboriladi. Shu bilan birga domen hodisasi `settings.updated { keys, scope }` ham chiqariladi (13-shartnomalar.md S.4.1). Servislar `getSetting(key, segment?)` orqali o'qiydi. Ichki xotira keshi 30 soniya, Redis pub/sub bilan bekor qilinadi.
 
 ### 0.7.3. 0-modul sozlamalari
 | Kalit | Scope | Public | Standart | Sxema |
@@ -234,6 +226,9 @@ Sozlamalar Redis'da (`settings:v{n}`) keshlanadi. O'zgarganda kesh bekor qilinad
 | `company.currency` | GLOBAL | ✓ | `{ base: "UZS", secondary: "USD", fallbackRate: "12100" }` | Kurs Decimal satr |
 | `security.loginRateLimit` | GLOBAL | — | `{ maxAttempts: 8, windowMinutes: 15 }` | 1–100, 1–1440 |
 | `security.sessionDays` | GLOBAL | — | `14` | 1–90 |
+| `audit.retentionDays` | GLOBAL | — | `365` | butun son 30–3650 |
+
+Boshqa modullar sozlamalarining to'liq ro'yxati — 13-shartnomalar.md S.6.
 
 ### 0.7.4. API
 | Yo'l | Ruxsat | Vazifasi |
@@ -253,7 +248,7 @@ Indekslar: `(entityType, entityId, createdAt desc)`, `(actorId, createdAt desc)`
 - Faqat **o'zgargan maydonlar** yoziladi (`before`/`after` farqi). Maxfiy maydonlar (`passwordHash`, tokenlar) hech qachon yozilmaydi, o'rniga `"[o'zgardi]"` yoziladi.
 - 0-modulda yoziladigan amallar: `auth.login`, `auth.login_failed` (faqat login matni, parolsiz), `auth.logout`, `auth.password_changed`, `session.revoked`, `user.create`, `user.update`, `user.password_reset`, `user.delete`, `setting.update`, `setting.reset`.
 - Audit yozish asosiy amal bilan **bitta tranzaksiyada** bo'ladi, ya'ni audit yozilmasa amal ham bekor bo'ladi. Faqat `auth.login_failed` tranzaksiyasiz yoziladi.
-- Saqlash muddati: `Setting audit.retentionDays` (standart 365). Worker eskisini o'chiradi.
+- Saqlash muddati: `Setting audit.retentionDays` (standart 365). Worker eskisini o'chiradi: `registerCleanupJob({ key: '0.audit', module: 0, everyHours: 24, … })`, natijasi `cleanupReport('0.audit', { deleted })` bilan yoziladi (S.2.9).
 
 ### 0.8.3. API
 `GET /api/v1/audit?entityType=&entityId=&actorId=&action=&from=&to=&cursor=&limit=` — ruxsat `audit.read`.
@@ -271,8 +266,8 @@ Indekslar: `(entityType, entityId, createdAt desc)`, `(actorId, createdAt desc)`
 | `DELETE /api/v1/auth/sessions/:id` | kirgan (o'ziniki) | 204 |
 | `GET /api/v1/users?role=&isActive=&q=&cursor=&limit=` | `users.read` yoki `users.readBasic` | `readBasic`da kesilgan maydonlar |
 | `GET /api/v1/users/:id` | `users.read` | 200 / 404 |
-| `POST /api/v1/users` | `users.manage` | 201 / 409 |
-| `PATCH /api/v1/users/:id` | `users.manage` | 200 / 409 |
+| `POST /api/v1/users` | `users.manage` | 201 / 400 / 409 |
+| `PATCH /api/v1/users/:id` | `users.manage` | 200 / 400 / 409 |
 | `POST /api/v1/users/:id/password` | `users.manage` | 204 |
 | `DELETE /api/v1/users/:id` | `users.manage` | 204 / 409 |
 | `GET /api/v1/users/:id/sessions` | `sessions.manage` | 200 |
@@ -283,6 +278,8 @@ Indekslar: `(entityType, entityId, createdAt desc)`, `(actorId, createdAt desc)`
 | `DELETE /api/v1/settings/:key` | `settings.manage` | 204 |
 | `GET /api/v1/audit` | `audit.read` | 200 |
 | `GET /api/v1/health` | ochiq | `{ status, db, redis }`. Load balancer uchun |
+
+HTTP sarlavhalari (middleware, 13-shartnomalar.md S.2.13): har javobda `X-App-Version` (`.env APP_VERSION`) va `X-Min-Client-Version` (`.env MIN_CLIENT_VERSION`) qaytadi. Mutatsiya so'rovida (`POST/PUT/PATCH/DELETE`) `X-Client-Version` (frontend versiyasi) `MIN_CLIENT_VERSION`dan kichik bo'lsa → `426 CLIENT_OUTDATED`. `GET` o'tadi.
 
 ## 0.10. Prisma sxema (0-modul)
 
@@ -362,7 +359,7 @@ model AuditLog {
 ```
 
 ## 0.11. Xato kodlari (0-modul)
-`AUTH_INVALID_CREDENTIALS`, `AUTH_TOO_MANY_ATTEMPTS`, `AUTH_TOKEN_INVALID`, `AUTH_TOKEN_EXPIRED`, `AUTH_SESSION_REVOKED`, `AUTH_SESSION_REPLACED`, `AUTH_PASSWORDS_MISMATCH`, `AUTH_CURRENT_PASSWORD_WRONG`, `USER_LOGIN_TAKEN`, `USER_EXTENSION_TAKEN`, `USER_SELF_PROTECTION`, `USER_LAST_ADMIN`, `USER_ROLE_NOT_ALLOWED` (o'chiq segment roli, 0.2.2), `SETTING_UNKNOWN`, `VALIDATION_ERROR`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `INTERNAL`.
+`AUTH_INVALID_CREDENTIALS`, `AUTH_TOO_MANY_ATTEMPTS`, `AUTH_TOKEN_INVALID`, `AUTH_TOKEN_EXPIRED`, `AUTH_SESSION_REVOKED`, `AUTH_SESSION_REPLACED`, `AUTH_PASSWORDS_MISMATCH`, `AUTH_CURRENT_PASSWORD_WRONG`, `USER_LOGIN_TAKEN`, `USER_EXTENSION_TAKEN`, `USER_SELF_PROTECTION`, `USER_LAST_ADMIN`, `USER_ROLE_NOT_ALLOWED` (HTTP 400; o'chiq segment roli, 0.2.2), `CLIENT_OUTDATED` (HTTP 426; `X-Client-Version` eskirgan, 0.9), `SETTING_UNKNOWN`, `VALIDATION_ERROR`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMITED`, `INTERNAL`.
 
 ## 0.12. Qabul qilish mezonlari (testlar)
 
@@ -381,8 +378,8 @@ model AuditLog {
 
 **Xodimlar**
 - [ ] Admin xodimning rolini o'zgartirsa, xodimning keyingi so'rovi (access token hali amalda bo'lsa ham) `401` oladi
-- [ ] O'zini o'chirish yoki rolini tushirish `409 USER_SELF_PROTECTION`
-- [ ] Oxirgi faol adminni faolsizlantirish `409 USER_LAST_ADMIN`
+- [ ] Ikki faol admin bo'lganda o'zini o'chirish yoki rolini tushirish `409 USER_SELF_PROTECTION`
+- [ ] Oxirgi faol adminni faolsizlantirish (yagona admin o'zini ham) `409 USER_LAST_ADMIN`
 - [ ] O'chirilgan xodimning logini bilan yangi xodim yaratish mumkin
 - [ ] `passwordHash` hech bir javobda yo'q
 
@@ -408,3 +405,15 @@ Umumiy qoida: **manbada qanday yozilgan bo'lsa, shunday qilinadi; o'zimizdan qo'
 2. Admin qurilmalari soni **cheklanmaydi**.
 3. Rollar manbadagi **5 ta** rol (0.2). Dinamik rol yo'q.
 4. Ombor bu loyihaga **kirmaydi**. `WAREHOUSE_*` qurilma turlari qo'shilmaydi.
+
+## 0.14. Umumiy infratuzilma
+0-modul boshqa modullar kutadigan umumiy qatlamni beradi (13-shartnomalar.md S.2, S.3.1):
+- `lib/events` — `domainEvents`, `afterCommit`, `socketOut` (S.2.2). Sinxron tinglovchi emit qiluvchining `tx`ida, asinxron tinglovchi commit'dan keyin BullMQ `events` navbatida (S.1.5).
+- `lib/storage` — `FileStorage` drayveri (`local` | `s3`) va `workDir()` (S.2.4). `File` jadvali va `files` servisi 2-modulda.
+- `lib/time` — `localDate`, `localTime`, `toUtc`, `dayRange`, `monthRange`, `isWithin`, `nextOpenAt`, `nextLocalTime`, `tomorrowAt`, `isWorkHours` (S.2.5). Vaqt zonasi `company.timezone`dan, `settings.updated`da kesh tozalanadi.
+- `lib/shift` — `ShiftProvider` interfeysi va standart provayder: `company.workHours` bo'yicha, dam olish kunisiz, `getUpcomingDaysOff → {}`. 5-modul `registerShiftProvider` bilan almashtiradi (S.2.6).
+- `lib/registries` — `registerHealthCheck`, `registerCleanupJob`, `cleanupReport`, `registerDataEntity`, `registerPrintable` skeleti (S.2.9). `lib/ai`, `lib/sms` — `registerAiProvider`/`getAiProvider`, `registerSmsService`/`sms` skeleti: ulanmagan bo'lsa `null` / `NOT_CONNECTED` (S.2.10).
+- Servislar: `users.getBasic(ids)`, `users.listActiveWithPermission(permission, { segment? })`, `users.listSegmentStaff(segment)`, `audit.write({ actor, action, entityType, entityId, before?, after? }, opts)` (S.3.1). Hammasi `opts?: { tx? }` oladi.
+
+## 0.15. Socket
+Mijozdan serverga `segment.set { segment }` ishlovchisi: `segment.switch` ruxsatini tekshiradi (S.2.13), so'ng socketni `segment:{eski}` xonasidan chiqarib `segment:{yangi}` xonasiga kiritadi.

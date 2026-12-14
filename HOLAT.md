@@ -7,16 +7,28 @@ Oxirgi yangilanish: 14.12.2026
 | Agent | Model | Vazifasi | Holati |
 |---|---|---|---|
 | **Quruvchi-1** | Opus / high | 1-modul kodi va testlari (`apps/api`) | Ishlayapti |
-| **Tahrirchi-A** | Sonnet / high | `00-README`, `01-arxitektura`, `02-modul-0` (+ Quruvchi topgan 3 ta kamchilik) | Ishlayapti |
-| **Tahrirchi-2** | Sonnet / high | `04-modul-2-suhbatlar` | Ishlayapti |
-| **Tahrirchi-3** | Sonnet / high | `05-modul-3-vazifalar` | Ishlayapti |
-| **Tahrirchi-4** | Sonnet / high | `06-modul-4-sotuv` | Ishlayapti |
-| **Tahrirchi-5/7** | Sonnet / high | `07-modul-5-xodimlar`, `09-modul-7-analitika` | Ishlayapti |
-| **Tahrirchi-6** | Sonnet / high | `08-modul-6-avtomatika` | Ishlayapti |
-| **Tahrirchi-8** | Sonnet / high | `10-modul-8-kuryer-usta-katalog` | Ishlayapti |
-| **Tahrirchi-9F** | Sonnet / high | `11-modul-9-integratsiyalar`, `12-frontend` | Ishlayapti |
+| **Tahrirchi-A** | Sonnet / high | `00-README`, `01-arxitektura`, `02-modul-0` (+ Quruvchi topgan 3 ta kamchilik) | Tayyor: 24 ta o'zgarish |
+| **Tahrirchi-2** | Sonnet / high | `04-modul-2-suhbatlar` | Tayyor: 22 ta o'zgarish |
+| **Tahrirchi-3** | Sonnet / high | `05-modul-3-vazifalar` | Tayyor: 19 ta o'zgarish |
+| **Tahrirchi-4** | Sonnet / high | `06-modul-4-sotuv` | Tayyor: 18 ta o'zgarish |
+| **Tahrirchi-5/7** | Sonnet / high | `07-modul-5-xodimlar`, `09-modul-7-analitika` | Tayyor: 13 + 14 ta o'zgarish |
+| **Tahrirchi-6** | Sonnet / high | `08-modul-6-avtomatika` | Tayyor: 24 ta o'zgarish |
+| **Tahrirchi-8** | Sonnet / high | `10-modul-8-kuryer-usta-katalog` | Tayyor: 18 ta o'zgarish + merge hook `8.delivery_shop` |
+| **Tahrirchi-9F** | Sonnet / high | `11-modul-9-integratsiyalar`, `12-frontend` | Tayyor: 33 + 10 ta o'zgarish |
 
 `03-modul-1` TZ fayliga hozir tegilmaydi. Uni Quruvchi-1 hisobotidan keyin asosiy sessiya yangilaydi.
+Ochiq kichik masala: `Message.purpose`da `ORDER_READY` yozilgan, SMS turi esa `ORDER_DELIVERED`. Tahrirlardan keyin bitta nomga (`ORDER_DELIVERED`) keltiriladi.
+Ochiq kichik masala: kartalar birlashtirilganda (merge) 4.17.3 da buyurtma va taklifning `dealId`i o'zgarmaydi deyilgan. Shunda ular `LOST(MERGED)` holatidagi murojaatda qolib ketadi. **Qaror:** 4-modulning merge hook'i ham `dealMoves`ni qo'llaydi (2- va 3-modullar kabi). 4.17.3 shunga tuzatiladi.
+Tekshirish: 4-modul `getDeliveryContext` → `deliverable = status ∈ {NEW, CONFIRMED}` (Tahrirchi-4 talqini; 8-modul bilan solishtirish kerak).
+Shartnomaning o'zida tuzatish kerak: S.3.8 da `getStaffPlan`ni chaqiruvchilar «6, 9» deb yozilgan. 6-modul 7-moduldan oldin quriladi, shuning uchun chaqiruvchi «9; 6-modul `morning_plan.plan` bo'limi orqali» bo'lishi kerak.
+Push obunasini o'chirish yo'li: 3-modulda tana `{ endpoint }` bilan, 9-modulda `DELETE /push/subscriptions/:id`. **Qaror:** 3-modul yo'li kanonik (`DELETE /push/subscriptions`, tana `{ endpoint }`), 9-modul shunga keltiriladi.
+`client.assigned`: vazifalarni o'tkazish sync, bildirishnoma va Telegram async (S.4.1 bo'yicha).
+Yakuniy tuzatish ro'yxati (hamma Tahrirchi tugagach bitta «Tozalovchi» o'tishida):
+- `registerCleanupJob` hamma joyda obyekt imzosi bilan yozilsin: `{ key, module, everyHours, … }`. 6-modul qisqa shaklni ishlatgan
+- shartnomadagi noto'g'ri havolalar: S.6 `automation.missedCall` → S.10 19-qaror; S.2.10 → S.10 8-qaror
+- `resolveAutoTaskOwner` S.3.4 katalogiga qo'shilsin. `closeAutoTask` sabablariga `CHAIN_NEXT_STEP` va `CHAIN_STOPPED` qo'shilsin
+- `call.missed` payloadiga `line` va `segment` (6-modul `OTHER_SEGMENT_LINE` uchun)
+- `ORDER_READY` → `ORDER_DELIVERED`; 4.17.3 dagi merge; S.3.8 `getStaffPlan`; push obunasini o'chirish yo'li (yuqorida)
 Tugagach: commitlar (TZ tahrirlari bitta commit, 1-modul kodi alohida commitlar), push, sessiya jurnali, foydalanuvchiga hisobot.
 
 ## TZ fayllari holati
@@ -164,6 +176,7 @@ Modullar bir-biridan so'ragan narsalar. Kerakli fayllarga kiritiladi, keyin umum
   - TZ'ga kiritilishi kerak: `audit.retentionDays` sozlamasi; `USER_ROLE_NOT_ALLOWED` = 400; `LAST_ADMIN` tekshiruvi `SELF_PROTECTION`dan oldin.
 - 14.12: 4 ta commit qilinib, `miraziz` branchiga push qilindi (SSH).
 - 14.12: 8 ta Tahrirchi va Quruvchi-1 ishga tushirildi.
+- 14.12: hamma Tahrirchi tugadi: shartnomaning S.9 ro'yxatidagi 224 ta o'zgarishning hammasi TZ fayllariga kiritildi.
 - 14.12: Shartnomachi tugatdi. Asosiy qarorlar:
   - modul faqat o'zidan oldin qurilgan modullarni chaqiradi; keyingi modullar bilan registr yoki hodisa orqali bog'lanadi;
   - webhook'lar 9-modulning `WebhookIntake`i orqali kiradi;

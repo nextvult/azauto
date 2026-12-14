@@ -1,5 +1,7 @@
 # 6-modul. Avtomatika: vaqt va shart qoidalari, fon ishlari
 
+Modullararo nomlar va imzolar: [13-shartnomalar.md](13-shartnomalar.md). Zid kelsa, shartnoma ustun.
+
 Manba: `../02-lidlar-mijozlar.md` 7-bo'lim (to'liq) va 3.7; `../03-xabarlar-kanallar.md` 3.8, 3.9, 4, 6; `../06-telefoniya-va-boshqalar.md` 4-bo'lim va 2.2; `../05-xodimlar-oylik-vazifalar.md` 6.7, 7.2, 7.3; `../01-umumiy-rollar-sozlamalar.md` 4.3, 4.5.
 Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozlamalar: [02-modul-0-asos.md](02-modul-0-asos.md). Mijoz, murojaat, bosqich: [03-modul-1-mijozlar-lidlar.md](03-modul-1-mijozlar-lidlar.md).
 
@@ -10,7 +12,7 @@ Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozl
 **Kiradi:**
 - qoida dvigateli: qoidalar registri, BullMQ navbatlari va rejalari, qulflar, idempotentlik, `RuleRun` va `RuleFiring` jurnali, batch limitlari, kompaniya vaqt zonasi va ish vaqti, sinov rejimi;
 - mijoz yozishmasi holatining proyeksiyasi (`AutomationClientState`): qoidalar xabarlar jadvaliga bormasdan tez tekshirilishi uchun;
-- 6.6 dagi hamma qoidalar: AI bosqich o'tkazishi, 15 daqiqa qoidasi, «Qayta aloqa» zanjiri, eski lidlarni yopish (7+2), javob kutayotgan mijoz (vazifa, 15 daqiqalik Telegram, 30 daqiqalik jamlanma), muddatidan o'tgan vazifalar haqida adminga xabar, forma signali, forma SMS, javobsiz qo'ng'iroq, «mijoz raqamini berdi», AI ma'lumot ajratishning vaqt qismi, bosqich avtoxabarlari (`AutoMessageRule` CRUD bilan), kechki avtojavob, eslatma SMS;
+- 6.6 dagi hamma qoidalar: AI bosqich o'tkazishi, 15 daqiqa qoidasi, «Qayta aloqa» zanjiri, eski lidlarni yopish (7+2), javob kutayotgan mijoz (vazifa, 15 daqiqalik Telegram, 30 daqiqalik jamlanma), muddatidan o'tgan vazifalar haqida adminga xabar, forma signali, forma SMS, javobsiz qo'ng'iroq, «mijoz raqamini berdi», AI ma'lumot ajratishning vaqt qismi, bosqich avtoxabarlari (`AutoMessageRule` CRUD bilan), kechki avtojavob, eslatma SMS, «buyurtma yetkazildi» SMS (`order_delivered_sms`), davomat eslatmalarini ishga tushirish (`attendance_staff_not_started`, `attendance_field_not_checked_in`; shartlarni 5-modul hisoblaydi);
 - 19:30 kun yakuni, ertalabki reja va 10:30 jamoa jamlanmasining **ma'lumot qismi** (nima yig'iladi, qachon, kimga);
 - admin uchun qoidalar holati paneli;
 - boshqa modullar o'z fon ishlarini shu dvigatelga ulashi uchun `registerRule` (panel va jurnal hammaga bitta).
@@ -18,13 +20,13 @@ Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozl
 **Kirmaydi:**
 | Narsa | Qayerda |
 |---|---|
-| Xabar, SMS va Telegram'ni haqiqatda yuborish, kanal tanlash, Meta 24 soat oynasini majburlash, qayta yuborish | 2-modul (`sendAutomatedMessage`, `queueSms`), 3-modul (`notifyUserExternal`), 9-modul (adapterlar) |
+| Xabar, SMS va Telegram'ni haqiqatda yuborish, kanal tanlash, Meta 24 soat oynasini majburlash, qayta yuborish | 2-modul (`sendSystemMessage`), 9-modul (`sms.sendAutomated` — `lib/sms`; adapterlar), 3-modul (`notify`, `notifyUserExternal`) |
 | Vazifa jadvali, birlashtirish («bir mijozga bitta avto vazifa»), kontaktda o'zi yopilishi, 30 kunlik tozalash, «vazifa vaqti keldi» push | 3-modul. Bu modul faqat `upsertAutoTask` va `closeAutoTask`ni chaqiradi |
 | Bosqichni o'zgartirish va murojaatni yopishning o'zi | 1-modul servislari (`actor = AI` yoki `SYSTEM`) |
-| AI chaqiruvi (ma'lumot ajratish, strategiya matni), ovoz→matn, murabbiy bahosi, cheklarni o'qish | 9-modul (`AiProvider`) |
-| Telegram xabar matnini chizish (render) va botga yuborish | 9-modul. Bu modul faqat kod va ma'lumot (`payload`) beradi |
+| AI chaqiruvi (ma'lumot ajratish, strategiya matni), ovoz→matn, murabbiy bahosi, cheklarni o'qish | 9-modul (`lib/ai`: `getAiProvider()`) |
+| Telegram xabar matnini chizish (render) va botga yuborish | 9-modul. Bu modul faqat kod va ma'lumot (`params`) beradi |
 | Javob tezligi statistikasi, kunlik reja raqamlari, jarimalar | 7-modul (analitika), 5-modul (oylik) |
-| Davomat, ish boshlash va usta/kuryer eslatmalari | 5-modul (dvigatelga `registerRule` bilan ulanadi) |
+| Davomat, ish boshlash va usta/kuryer eslatmalarining **shartlari** | 5-modul (`attendanceReminders.*`, 5.11). Ularni vaqtida ishga tushiruvchi qoidalar 6-modulda (6.6.20) |
 | «Kelmagan xodim» qoidasi | Manbada o'chirilgan. Qilinmaydi (6.16) |
 
 ## 6.2. Manbadagi 42 ta fon ishi: qaysi modulga tegishli
@@ -35,7 +37,7 @@ Manba: `06-telefoniya-va-boshqalar.md` 4-bo'lim. «Usul» ustunidagi atamalar 6.
 |---|---|---|---|
 | 1 | Javobsiz qo'ng'iroq vazifasi va xabari | **6** | `missed_call` (6.6.11), EVENT |
 | 2 | Kutayotgan mijoz eslatmasi (30 daq) | **6** | `awaiting_reply_digest` (6.6.7), SWEEP 2 daq |
-| 3 | Avto-vazifa tozalash va birlashtirish | 3 | `upsertAutoTask` ichida birlashtirish; kontaktda yopish `message.created`/`call.completed` orqali darhol; 30 kunlik tozalash 3-modul ishi |
+| 3 | Avto-vazifa tozalash va birlashtirish | 3 | `upsertAutoTask` ichida birlashtirish; kontaktda yopish `message.sent`/`call.completed` orqali darhol; 30 kunlik tozalash 3-modul ishi |
 | 4 | Bosqichni AI o'zi o'tkazishi | **6** | `ai_stage_advance` (6.6.1) |
 | 5 | Navbatdan olish («Yangi kelganlar») | 1 | 1.9.3: javob berilganda darhol. Fon ishi kerak emas |
 | 6 | Mas'ulsizlarni taqsimlash | 1 | 1.9.5. Bir martalik qism kerak emas (yangi baza) |
@@ -53,18 +55,18 @@ Manba: `06-telefoniya-va-boshqalar.md` 4-bo'lim. «Usul» ustunidagi atamalar 6.
 | 18 | Cheklarni o'qish | 9 | AI |
 | 19 | Ovozni matnga o'girish | 9 | |
 | 20 | Murabbiy: qo'ng'iroq bahosi | 9 | |
-| 21 | Kunlik suhbat hisoboti (har xodimga 19:30) | 9 | Murabbiy hisoboti. Vaqtni shu dvigatel (`registerRule`) beradi |
-| 22 | Ertalabki reja | **6** + 7 + 9 | `morning_plan` (6.6.17): ma'lumot 6/7/3-modullardan, matn va AI strategiya 9-modulda |
+| 21 | Kunlik suhbat hisoboti (har xodimga 19:30) | 9 | Murabbiy hisoboti: 9-modul `registerRule('coach_daily')` bilan ulanadi, vaqtni shu dvigatel beradi |
+| 22 | Ertalabki reja | **6** + 7 + 9 | `morning_plan` faqat 6-modulda (6.6.17): ma'lumot 6/7/3-modullardan; 9 faqat `strategy` bo'limini beradi, matnni chizish 9-modulda |
 | 23 | Adminga jamoa jamlanmasi | **6** + 5 | `team_digest` (6.6.17): ma'lumot 5 va 8-modullardan |
-| 24 | Usta/kuryer ishga kelish eslatmasi | 5 | `registerRule` bilan |
-| 25 | Xodimga ish boshlash eslatmasi | 5 | `registerRule` bilan |
+| 24 | Usta/kuryer ishga kelish eslatmasi | **6** + 5 | `attendance_field_not_checked_in` (6.6.20): 6-modul qoidasi 5-modul shartini chaqiradi |
+| 25 | Xodimga ish boshlash eslatmasi | **6** + 5 | `attendance_staff_not_started` (6.6.20): 6-modul qoidasi 5-modul shartini chaqiradi |
 | 26 | Davomatni avtomatik yopish | 5 | |
 | 27 | Vazifa vaqti eslatmasi (push) | 3 | Shu ish `task.due` hodisasini ham chiqaradi (6.6.16 unga tayanadi) |
 | 28 | Eslatma SMS (kolodka) | **6** | `reminder_sms` (6.6.16) |
 | 29 | Tizim holati tekshiruvi | 9 | |
 | 30 | Meta ruxsatlarini tekshirish | 9 | |
 | 31 | Instagram tokenini yangilash | 9 | |
-| 32 | Ma'lumot tozalash | har modul o'zi | 3: bildirishnomalar; 6: `RuleRun`/`RuleFiring` (6.6.18). Savat 1-modul qoidasi bo'yicha (1.13.5) |
+| 32 | Ma'lumot tozalash | har modul o'zi | 3: bildirishnomalar; 6: `RuleRun`/`RuleFiring` (6.6.18, `registerCleanupJob('6.housekeeping', 24)`). Savat 1-modul qoidasi bo'yicha (1.13.5) |
 | 33 | Bir martalik tozalashlar | — | Kerak emas: eski ma'lumot yo'q. Import bo'lsa, import skriptida |
 | 34 | Brauzerga tarixni kesish | — | Kerak emas: server sahifalaydi (A.5.2) |
 | 35 | Zaxira (soatlik) | infratuzilma | `pg_dump` + tashqi saqlash, A.8 |
@@ -123,7 +125,7 @@ Qoidalar «oxirgi xabar kimniki», «mijoz qachondan beri kutyapti» kabi savoll
 | `lastInboundAt`, `lastInboundMessageId`, `lastInboundChannel`, `lastInboundAccountId`, `lastInboundKind` (`MESSAGE`/`COMMENT`/`FORM`), `lastInboundCyrillic`, `lastInboundPreview` (120 belgi) | Mijozdan oxirgi xabar |
 | `metaInboundAt` | Json `{ INSTAGRAM?, MESSENGER?, WHATSAPP? }`: har Meta kanalida mijoz oxirgi yozgan vaqt (23 soat qoidasi uchun) |
 | `awaitingSince`, `awaitingMessageId` | Xodim kontaktidan keyingi **birinchi** javobsiz kiruvchi xabar. Xodim yozsa yoki gaplashsa `null` bo'ladi |
-| `lastCallTalkAt` | Oxirgi gaplashilgan qo'ng'iroq (`talkSeconds > 0`, istalgan yo'nalish) |
+| `lastCallTalkAt` | Oxirgi gaplashilgan qo'ng'iroq (`talkSec > 0`, istalgan yo'nalish) |
 | `lastCallAttemptAt` | Xodimning oxirgi chiquvchi qo'ng'iroq urinishi (javob bo'lmasa ham) yoki gaplashilgan kiruvchi |
 | `lastStaffContactAt` | `max(lastManualOutboundAt, lastCallTalkAt)` |
 
@@ -179,12 +181,14 @@ Noyoblik: `UNIQUE (segment, stageId) WHERE stageId IS NOT NULL`, `UNIQUE (segmen
 | `overdue_task_alert` | DELAYED (muddat + 15 daq) + bufer | Har vazifa vaqti aniq ma'lum |
 | `form_signal` | EVENT + DELAYED 5/15 daq + CRON 09:00/10:00 | |
 | `form_sms` | EVENT | |
-| `missed_call` | EVENT + RECONCILE 10 daq (3 soat ichida) | |
+| `missed_call` | EVENT (`call.missed`) | RECONCILE yo'q: hodisa BullMQ'da saqlanadi va qayta uriniladi (S.10, 19-qaror) |
 | `phone_given` | EVENT | |
 | `ai_extract` | DELAYED (chastota cheklovi bilan) | Bir nechta xabar ketma-ket kelsa, bitta AI chaqiruvi |
 | `stage_auto_message` | DELAYED (`anchor + delayHours`) + RECONCILE 30 daq | Har murojaatning vaqti aniq hisoblanadi |
 | `night_autoreply` | DELAYED (1/2/15 daq) | |
-| `reminder_sms` | EVENT (`task.due`) + DELAYED (oynaga) | 3-modul muddat kelganini o'zi aytadi |
+| `reminder_sms` | EVENT (`task.due`) + DELAYED (oynaga) + RECONCILE 10 daq | 3-modul muddat kelganini o'zi aytadi; `task.due` faqat 10 daqiqalik push oynasida chiqadi, worker to'xtasa `listDueAutoTasks` bilan zaxira tekshiriladi (S.10, 21-qaror) |
+| `order_delivered_sms` | EVENT (`order.delivered`) | Sabab — bitta aniq hodisa |
+| `attendance_staff_not_started`, `attendance_field_not_checked_in` | CRON har 5 daq | Shartni 5-modul hisoblaydi, takrorlamaslik shu dvigatelda (6.6.20) |
 | `daily_summary`, `morning_plan`, `team_digest` | CRON oyna | 6.6.17 |
 | `housekeeping` | CRON 03:30 | |
 
@@ -224,6 +228,9 @@ Har harakat `RuleFiring`ga `(ruleKey, dedupeKey)` noyob juftligi bilan yoziladi.
 | `stage_auto_message` | `{dealId}.{ruleId}.{anchorAt}` | Bir taymerga bitta xabar |
 | `night_autoreply` | `{clientId}.{inboundMessageId}` | 14 soatlik cheklov alohida tekshiriladi |
 | `reminder_sms` | `task.{taskId}` | Avtomatik va qo'lda yuborish umumiy |
+| `order_delivered_sms` | `order.{orderId}` | Bir buyurtmaga bitta SMS |
+| `attendance_staff_not_started` | `{userId}.{mahalliySana}` | Kuniga bir marta |
+| `attendance_field_not_checked_in` | `{userId}.{mahalliySana}.{level}` | `level` = `SELF` yoki `ADMINS` |
 | `daily_summary`, `team_digest` | `{mahalliySana}` | Kuniga bir marta |
 | `morning_plan` | `{userId}.{mahalliySana}` | |
 
@@ -245,10 +252,10 @@ Ichida, bitta tranzaksiyada:
 1. Mijoz qulfi (6.4.4).
 2. `INSERT INTO "RuleFiring" … ON CONFLICT ("ruleKey","dedupeKey") DO NOTHING RETURNING id`. Qator qaytmasa → allaqachon qilingan, harakat bajarilmaydi (`ALREADY_DONE`).
 3. Shart **qulf ichida** yana bir marta tekshiriladi (`guard`): qulf kutilguncha holat o'zgargan bo'lishi mumkin.
-4. Harakat: 1-modul va 3-modul servislari, xabar va SMS 2-modulning navbatiga (outbox), Telegram 3-modul navbatiga — hammasi `{ tx }` bilan shu tranzaksiyada.
+4. Harakat: 1-modul va 3-modul servislari, xabar 2-modulning navbatiga (outbox, `sendSystemMessage`), SMS 9-modul `sms.sendAutomated` orqali, Telegram 3-modul navbatiga — hammasi `{ tx }` bilan shu tranzaksiyada.
 5. `RuleFiring` natija bilan yangilanadi (`DONE`, `taskId`, `messageId`, `recipientIds`).
 
-**Tashqi yuborish tranzaksiya ichida bo'lmaydi.** 2-modul `sendAutomatedMessage(…, { tx })` xabarni `QUEUED` holatda yozadi va commit'dan keyin o'zi yuboradi; `idempotencyKey = firing.id`. Provayder rad etsa, `message.failed` hodisasi keladi va 6-modul firing'ni `FAILED` qiladi (sabab bilan). Natija: tranzaksiya bekor bo'lsa, xabar ham ketmaydi; commit bo'lsa, xabar albatta bir marta ketadi.
+**Tashqi yuborish tranzaksiya ichida bo'lmaydi.** 2-modul `sendSystemMessage(…, { tx })` xabarni `QUEUED` holatda yozadi va commit'dan keyin o'zi yuboradi; `idempotencyKey = firing.id`. Provayder rad etsa, `message.failed` hodisasi keladi va 6-modul firing'ni `FAILED` qiladi (sabab bilan). Natija: tranzaksiya bekor bo'lsa, xabar ham ketmaydi; commit bo'lsa, xabar albatta bir marta ketadi.
 
 ### 6.4.7. Batch limitlari
 Manbadagi biznes limitlari qoida parametrlarida (6.12) turadi va quyidagicha ishlaydi:
@@ -257,15 +264,15 @@ Manbadagi biznes limitlari qoida parametrlarida (6.12) turadi va quyidagicha ish
 | `awaiting_reply_task` | bir o'tishda 15 ta | Navbat tezligi: `limiter { max: 15, duration: 2 daq }`. Ortgani navbatda kutadi, yo'qolmaydi. Qo'lda ishga tushirishda limit yo'q (manba) |
 | `follow_up_chain` | bir o'tishda 25 ta | DUE_SCAN: `LIMIT 25 ORDER BY nextStepAt`. Qolgani keyingi daqiqada |
 | `stale_lead_close` | bir o'tishda 30 ta | Bir soatlik o'tishda ko'pi bilan 30 ta yakuniy xabar. Yopish (2 kundan keyin) bu limitga kirmaydi |
-| `reminder_sms` | bir yo'la 30 ta | `limiter { max: 30, duration: 10 daq }` |
-| `form_sms` | kuniga 150 ta | Kunlik sanoq (6.6.10) |
+| `reminder_sms` | bir yo'la 30 ta | `limiter { max: 30, duration: 10 daq }`. 9-modulning `sms.limits.padReminderPerTick` himoyasi `PER_TICK_LIMIT` qaytarsa — vaqtinchalik sabab, job keyingi oynaga suriladi |
+| `form_sms` | kuniga 150 ta | Pul himoyasi limiti 9-modulda (`sms.limits.formLeadDaily`); 6-modul sanamaydi (6.6.10) |
 | jamlanmalar | 10 ta mijoz, 2 kishi; adminga xodim bo'yicha 8 ta | Xabar ichidagi qatorlar soni |
 | `missed_call` | 3 kishigacha | Qabul qiluvchilar soni |
 
 Texnik sahifa hajmi (biznes limiti emas): SWEEP bir so'rovda 500 tadan oladi, ko'p bo'lsa davom etadi.
 
 ### 6.4.8. Vaqt zonasi va ish vaqti
-- Hamma hisob `company.timezone`da (A.4.6). Kodda `new Date().getHours()` ishlatilmaydi; faqat `lib/time` yordamchilari (`@date-fns/tz` asosida):
+- Hamma hisob `company.timezone`da (A.4.6). Kodda `new Date().getHours()` ishlatilmaydi; faqat 0-modul `lib/time` yordamchilari (S.2.5; `@date-fns/tz` asosida):
   - `isWithin(window, at)` — `window = { start: 'HH:mm', end: 'HH:mm' }`, yarim ochiq `[start, end)`. `start > end` bo'lsa yarim tundan o'tadi (20:00–09:00);
   - `nextOpenAt(window, at)` — oyna ichida bo'lsa `at`, aks holda keyingi ochilish;
   - `nextLocalTime('10:00', at)` — bugungi 10:00 hali kelmagan bo'lsa bugun, aks holda ertaga;
@@ -277,23 +284,23 @@ Texnik sahifa hajmi (biznes limiti emas): SWEEP bir so'rovda 500 tadan oladi, ko
 
 ### 6.4.9. Sinov rejimi va quruq ishga tushirish
 Ikki daraja:
-1. **Tashqariga yuborish rejimi** — `.env`dagi `EXTERNAL_SEND_MODE=live|mock`. `production`da aniq yozilishi shart; boshqa muhitlarda standart `mock`. `mock`da 2-modul adapterlari provayderga bormaydi, xabar `MOCK` holatida saqlanadi («Maketda yuborildi»), SMS ham shunday, `notifyUserExternal` faqat jurnalga yozadi, `AiProvider.isAvailable()` `false` qaytaradi (9-modul). Bu tekshiruv **bitta joyda** — yuborish chegarasida, har qoidada emas. Shuning uchun yangi qoida qo'shilsa ham sinov nusxasidan mijozga hech narsa chiqmaydi. Qoidalar sinov nusxasida ham ishlaydi (vazifa, bosqich), `RuleFiring.data.externalMode = 'MOCK'` yoziladi.
+1. **Tashqariga yuborish rejimi** — `.env`dagi `INTEGRATIONS_MODE=live|sandbox|off` (S.7, egasi 9-modul). Standart: `production`da `live`, boshqa muhitlarda `sandbox`. `sandbox`da kanal adapterlari provayderga bormaydi, xabar `SENT` holatida va `payload.sandbox = true` bilan saqlanadi (`MOCK` holati yo'q; «Maketda yuborildi»), SMS ham shunday (sandbox SMS transporti), `notifyUserExternal` faqat jurnalga yozadi, `getAiProvider()` `FakeAiProvider` qaytaradi (`off`da `null`). Bu tekshiruv **bitta joyda** — yuborish chegarasida, har qoidada emas. Shuning uchun yangi qoida qo'shilsa ham sinov nusxasidan mijozga hech narsa chiqmaydi. Qoidalar sinov nusxasida ham ishlaydi (vazifa, bosqich), `RuleFiring.data.externalMode = 'SANDBOX'` yoziladi.
 2. **Qoidaning quruq rejimi** (`AutomationRule.dryRun`) — admin yangi qoidani yoqishdan oldin nima qilishini ko'radi. Shart baholanadi, `RuleFiring` `DRY_RUN` holatida (`dedupeKey` oldiga `dry.` qo'shilib) yoziladi, hech qanday harakat (vazifa, bosqich, xabar) bo'lmaydi. `dry.` prefiksi tufayli keyin yoqilganda haqiqiy harakat to'silmaydi.
 3. **Oldindan ko'rish** — `POST /automation/rules/:key/preview`: hozir ishga tushsa kimga nima qilinishini (100 tagacha) qaytaradi, hech narsa yozmaydi.
 
 ### 6.4.10. Xatolar, qayta urinish, avtomatik to'xtatish
 - Bitta mijozdagi xato butun o'tishni to'xtatmaydi: firing `FAILED` (xato kodi bilan), o'tish `PARTIAL`.
 - EVENT/DELAYED job: 5 urinish (6.4.3). Oxirgi urinishdan keyin firing `FAILED`, `reason = GAVE_UP`. Bitta `dedupeKey` cheksiz takrorlanmaydi.
-- `AutomationRule.consecutiveFailures` — ketma-ket `FAILED` o'tishlar (yoki 10 daqiqada 20+ muvaffaqiyatsiz job). 3 ga yetsa, holat `ERROR` va `automation.adminAlerts` egalariga CRM bildirishnomasi (bir qoida uchun 12 soatda bir marta).
+- `AutomationRule.consecutiveFailures` — ketma-ket `FAILED` o'tishlar (yoki 10 daqiqada 20+ muvaffaqiyatsiz job). 3 ga yetsa, holat `ERROR` va `automation.adminAlerts` egalariga CRM bildirishnomasi: `notify({ type: 'AUTOMATION_RULE_FAILING', userIds, data })` (S.4.3; bir qoida uchun 12 soatda bir marta).
 - Tashqi bog'liqlik ishlamasa (`AI_PROVIDER_UNAVAILABLE`, `AI_QUOTA_EXHAUSTED`, `SMS_PROVIDER_UNAVAILABLE`) ketma-ket 5 marta — qoida `suspendedUntil = now + 15 daq` bilan to'xtatiladi; keyin o'zi qayta uriniladi. Panelda sababi ko'rinadi.
 - Worker `SIGTERM`da `worker.close()` bilan faol ishlarni tugatadi; tugatilmagan job BullMQ tomonidan qaytariladi, idempotentlik takrorni yo'q qiladi.
 
 ### 6.4.11. Proyeksiyani yangilash (`AutomationClientState`)
-- Tinglovchilar: `message.created`, `message.failed`, `call.completed`, `client.created`, `client.segment_moved`, `client.merged` (hook).
+- Tinglovchilar: `message.received`, `message.sent`, `message.failed`, `call.completed`, `conversation.replied`, `client.created`, `client.segment_moved`, `client.merged` (hook). `lastInboundKind` — `message.received.kind` dan; `awaitingSince` `conversation.replied` (`via = MESSAGE | CALL`) bilan ham tozalanadi.
 - Yangilash bitta `INSERT … ON CONFLICT (clientId) DO UPDATE`, har maydon faqat **yangiroq vaqt** bilan almashtiriladi (`WHERE excluded.at >= current`). Hodisalar tartibsiz kelsa ham natija to'g'ri.
 - `awaitingSince`: kiruvchi xabar kelganda bo'sh bo'lsa shu xabar bilan to'ldiriladi; xodim qo'lda yozsa yoki gaplashsa `null`. AI, avtoxabar va platforma avtojavobi uni **tozalamaydi** (6.16).
 - Ichki izohlar va hodisa qatorlari (shikoyat, so'rov) e'tiborga olinmaydi.
-- Kechasi har kuni 04:00 da `state_reconcile`: oxirgi 30 kunda faol mijozlar uchun 2-modul `getClientMessageSummary(clientIds)` bilan solishtiriladi va farq tuzatiladi (1000 tadan). Yangi o'rnatishda `pnpm automation:rebuild-state` hammasini quradi.
+- Kechasi har kuni 04:00 da `state_reconcile`: oxirgi 30 kunda faol mijozlar uchun 2-modul `getConversationState(clientIds)` bilan solishtiriladi va farq tuzatiladi (1000 tadan). Yangi o'rnatishda `pnpm automation:rebuild-state` hammasini quradi.
 - Redis'da `auto:lastStaffOutbound:{segment}` — segmentda xodim oxirgi marta qo'lda yozgan vaqt (kechki avtojavob uchun, 6.6.15).
 
 ### 6.4.12. Qoida ta'rifi (kod)
@@ -317,7 +324,7 @@ export interface RuleDefinition<P> {
 ```
 `RuleContext`: `now`, `tz`, `params`, `rule` (`enabled`, `enabledAt`, `dryRun`), `fire()`, `skip(reason)`, `schedule(dedupeKey, at, data)`, `log`. Fayllar: `modules/automation/engine/*` (registr, rejalovchi, runner, qulflar, firing, proyeksiya, bufer) va `modules/automation/rules/{key}.rule.ts` — har qoida alohida faylda, o'z testi bilan.
 
-Boshqa modul o'z fon ishini `registerRule()` bilan qo'shadi (masalan 5-modul davomat eslatmalari). U ham panelda ko'rinadi va shu jurnalga yoziladi.
+Boshqa modul o'z fon ishini `registerRule()` bilan qo'shadi (masalan 9-modul `coach_daily`; 5-modul davomat eslatmalari esa 6-modulning o'z qoidalari, 6.6.20). U ham panelda ko'rinadi va shu jurnalga yoziladi.
 
 ## 6.5. Umumiy qoidalar
 
@@ -325,7 +332,7 @@ Boshqa modul o'z fon ishini `registerRule()` bilan qo'shadi (masalan 5-modul dav
 1. **O'chirilgan mijoz** (`deletedAt`) va **yashirin raqamlar kartasi** (`isHiddenNumberBucket`) — hech bir qoida tegmaydi (manba: «avtomatik qoidalar unga tegmaydi»). Hisobotlarda ham sanalmaydi.
 2. **Bloklangan mijoz** (`isBlocked`) — hech bir qoida tegmaydi (1.4.1: «avtomatik xabarlar va qoidalar tegmaydi»). Hisobotdagi «javobsizlar» sonida ham yo'q.
 3. **Spam murojaat** (`status = SPAM`) — murojaatga bog'liq hech bir qoida tegmaydi.
-4. **Pauza** — `Client.pausedUntil > now` **yoki** mijozda muddati kelajakda bo'lgan qo'lda qo'yilgan ochiq vazifa bor (`hasFutureManualTask`). Ikkalasi bitta tushuncha: «kelishilgan aloqa sanasi». Pauza **mijozni bezovta qiladigan** va **lidni oldinga suradigan** qoidalarni to'xtatadi; mijozning o'zi yozganiga javob berishni talab qiladigan qoidalarni to'xtatmaydi.
+4. **Pauza** — `Client.pausedUntil > now` **yoki** mijozda muddati kelajakda bo'lgan qo'lda qo'yilgan ochiq vazifa bor (`getClientTaskState(clientId).hasFutureManualTask`). Ikkalasi bitta tushuncha: «kelishilgan aloqa sanasi». Pauza **mijozni bezovta qiladigan** va **lidni oldinga suradigan** qoidalarni to'xtatadi; mijozning o'zi yozganiga javob berishni talab qiladigan qoidalarni to'xtatmaydi.
 5. **Segment** — har qoidada aniq (manbada «faqat dona» deyilganlari `RETAIL`).
 6. Shartlar har doim **harakat paytidagi holat** bo'yicha tekshiriladi (DELAYED job qo'yilgan paytdagi emas).
 
@@ -350,6 +357,8 @@ Boshqa modul o'z fon ishini `registerRule()` bilan qo'shadi (masalan 5-modul dav
 | `stage_auto_message` | ha (o'z qoidalari) | yo'q | yo'q | yo'q | yo'q |
 | `night_autoreply` | yo'q | yo'q | ha | yo'q | yo'q |
 | `reminder_sms` | ha | yo'q | kutadi | yo'q | yo'q |
+| `order_delivered_sms` | ha | yo'q | ha | yo'q | yo'q |
+| `attendance_staff_not_started`, `attendance_field_not_checked_in` | — (xodimlar uchun) | — | — | — | — |
 | hisobotlar | alohida qator | sanalmaydi | sanaladi | sanalmaydi | sanalmaydi |
 
 ### 6.5.3. Qabul qiluvchilarni aniqlash
@@ -357,46 +366,47 @@ Kod rolni tekshirmaydi (0.2), faqat ruxsat va ro'yxatlar:
 | Nom | Kimlar |
 |---|---|
 | `OWNER` | `Client.ownerId`, faol bo'lsa |
-| `DISTRIBUTION` | 1-modul `DistributionConfig.members` (segment bo'yicha, `receivesLeads = true`, faol), ro'yxat tartibida |
-| `DISTRIBUTION_ON_SHIFT` | `DISTRIBUTION` ichidan `isOnShift(userId, now)` bo'lganlar |
-| `SEGMENT_STAFF` | Segmentga mos roldagi hamma faol xodimlar (0.2.1) |
-| `ADMINS` | `automation.adminAlerts` ruxsati bor faol xodimlar, `createdAt` tartibida |
+| `DISTRIBUTION` | 1-modul `getDistributionMembers(segment)` (`receivesLeads = true`, faol), ro'yxat tartibida |
+| `DISTRIBUTION_ON_SHIFT` | `DISTRIBUTION` ichidan `shift.filterOnShift(userIds, now)` bo'yicha smenadagilar |
+| `SEGMENT_STAFF` | `users.listSegmentStaff(segment)`: segmentga mos roldagi hamma faol xodimlar (0.2.1) |
+| `ADMINS` | `users.listActiveWithPermission('automation.adminAlerts')`, `createdAt` tartibida |
 
-Vazifa egasi yo'qotilmasligi uchun «qo'ng'iroq qilish kerak» vazifalarida (javobsiz qo'ng'iroq, raqam berdi, forma) zaxira tartibi: `OWNER` → `RETAIL`: `DISTRIBUTION_ON_SHIFT`ning birinchisi, bo'lmasa `DISTRIBUTION`ning birinchisi → `WHOLESALE`: `ADMINS`ning birinchisi.
+Vazifa egasi yo'qotilmasligi uchun «qo'ng'iroq qilish kerak» vazifalarida (javobsiz qo'ng'iroq, raqam berdi, forma) `ownerId` **berilmaydi**: 3-modul `upsertAutoTask` egani `resolveAutoTaskOwner` bilan aniqlaydi — `OWNER` → `RETAIL`: taqsimot a'zolaridan smenadagisi (`shift.filterOnShift`), bo'lmasa birinchi a'zo → `notifications.allClients` egasi (admin; `WHOLESALE` ham shunday). `ADMINS` ro'yxati faqat xabar qabul qiluvchilari uchun, vazifa egasi uchun emas.
 
 ### 6.5.4. Ishlatiladigan servislar (chaqiruv shakli)
-- Vazifa: `upsertAutoTask({ clientId, dealId?, ownerId, kind, titleCode, params, dueAt, closeOn, penaltyExempt, source: { ruleKey, firingId } }, { tx })` → `{ taskId, dueAt, merged }`. `closeOn`: `CONTACT` (xodim yozsa yoki gaplashsa) yoki `CALL_TALK` (faqat gaplashilgan qo'ng'iroq). 3-modul bir mijozda bitta avto vazifa qoldiradi (qo'ng'iroq vazifasi ustun, keyin eng erta muddat, matnlar qo'shiladi).
-- Vazifa yopish: `closeAutoTask(taskId, reasonCode, { tx })`.
-- Bosqich: `changeDealStage(dealId, { stageId, expectedFromStageId }, actor, { tx })`. `actor = { type: 'AI' | 'SYSTEM', ruleKey, reasonCode, params }`. `expectedFromStageId` mos kelmasa (bosqichni kimdir o'zgartirgan) → harakat `SKIPPED STATE_CHANGED`.
+Nomlar va imzolar S.3 bo'yicha.
+- Vazifa: `upsertAutoTask({ clientId, dealId?, kind, dueAt, line: { code, params? }, text?, actorType: 'AI' | 'SYSTEM', dedupeKey?, closeOnlyByCall?, meta?, source: { ruleKey, firingId } }, { tx })` → `{ task, action, skipReason? }`. `kind` — 3-modul registri (S.4.4). `ownerId` faqat «xabar muallifi» kabi aniq holatda beriladi, aks holda 3-modul `resolveAutoTaskOwner`ni chaqiradi (6.5.3). Yopilish (`ANY_CONTACT` / `CALL_ONLY`) va jarima (`penaltyEligible`) xususiyatlari `kind` registrida, chaqiruvda emas; `closeOnlyByCall` faqat `CHAIN_STEP` uchun. 3-modul bir mijozda bitta avto vazifa qoldiradi (qo'ng'iroq vazifasi ustun, keyin eng erta muddat, matnlar qo'shiladi).
+- Vazifa yopish: `closeAutoTask({ taskId } | { clientId, kind }, reason, { tx })`.
+- Bosqich: `changeDealStage(dealId, { stageId, expectedFromStageId }, actor, { tx })`. `actor = { type: 'AI' | 'SYSTEM', ruleKey, reasonCode, params }`. Natija `STATE_CHANGED` (bosqichni kimdir o'zgartirgan) → harakat `SKIPPED STATE_CHANGED`.
 - Yopish: `loseDeal(dealId, { reasonCode: 'NO_ANSWER', commentCode }, actor = SYSTEM, { tx })`.
-- Mijozga xabar: `sendAutomatedMessage({ clientId, dealId?, author: 'AI' | 'AUTO', purpose, channelPolicy: 'LAST_INBOUND', allowedChannels, text: { uz, ru }, locale, attachmentFileIds?, metaWindowHours?, idempotencyKey }, { tx })` → `{ status: 'QUEUED' | 'REJECTED', messageId?, reason? }`.
-- SMS: `queueSms({ clientId, phone, text, purpose: 'FORM' | 'REMINDER', idempotencyKey }, { tx })`.
-- Chatga ichki izoh: `addInternalNote(clientId, code, params, { tx })`.
-- Xodimga: `notifyUser(userIds, { code, params, clientId?, sound? }, { tx })` — CRM ichida va push (3-modul); `notifyUserExternal(userIds, { code, payload }, { tx, dedupeKey })` — Telegram bot (3-modul navbati, 9-modul adapter). Matnni 9-modul `code` va `payload` bo'yicha xodim tilida chizadi (A.4.10).
+- Mijozga xabar: `sendSystemMessage({ clientId, authorType: 'AI' | 'AUTO', purpose, target: 'DEFAULT', allowedChannels, windowSafetyHours: 23, text: <mijoz tilidagi matn>, fileId?, idempotencyKey }, { tx })` → `{ status: 'QUEUED', message }` yoki `{ status: 'SKIPPED', reason: 'CLIENT_BLOCKED' | 'CLIENT_DELETED' | 'NO_TARGET' | 'WINDOW_CLOSED' }`. Matn tilini (`Client.locale`) 6-modul tanlaydi.
+- SMS: `sms.sendAutomated(kind: 'FORM_LEAD' | 'ORDER_DELIVERED' | 'PAD_REMINDER', { refId, clientId?, phone?, text, purpose }, { tx })` → `{ status: 'QUEUED' | 'SKIPPED', reason?, dispatchId?, messageId? }`. Pul himoyasi limitlari 9-modulda (`sms.limits`), 6-modul faqat «qachon yuborish» shartlarini tekshiradi (S.10, 8-qaror).
+- Chatga ichki izoh: `saveSystemMessage(…)` (2.16.2 imzosi, S.3.3).
+- Xodimga: `notify({ type, clientId?, dealId?, taskId?, userIds, data, actorId? }, { tx })` — CRM ichida va push (3-modul; turlar S.4.3); `notifyUsersExternal(userIds, { code, params }, { dedupeKey, tx })` (bitta xodimga `notifyUserExternal`) — Telegram bot (3-modul navbati, 9-modul adapter). Matnni 9-modul `code` va `params` bo'yicha xodim tilida chizadi (A.4.10).
 
 ### 6.5.5. Jamlanma buferi
 Adminlarga «bir nechta hodisa — bitta xabar» kerak bo'lgan joylarda (forma 15 daqiqa, muddatidan o'tgan vazifalar) har hodisa `RuleFiring`ga `BUFFERED` holatda, `recipientIds` bilan yoziladi va `{ruleKey}.flush` job'i 60 soniyaga qo'yiladi (`jobId` daqiqa bo'yicha, takror qo'shilmaydi). Flush: shu qoidaning `BUFFERED` yozuvlarini oladi, qabul qiluvchi bo'yicha guruhlaydi, bitta `notifyUserExternal` yuboradi va yozuvlarni `DONE` qiladi. Bufer bazada bo'lgani uchun worker qayta ishga tushsa ham yo'qolmaydi.
 
 ### 6.5.6. AI'ga bog'liqlik
-Manbada «AI» deb atalgan qoidalarning ko'pi aslida aniq qoida (regex, vaqt). Ular `AiProvider`siz ishlaydi:
+Manbada «AI» deb atalgan qoidalarning ko'pi aslida aniq qoida (regex, vaqt). Ular AI'siz (`getAiProvider()`siz) ishlaydi:
 | Qoida | AI kerakmi | AI ulanmagan bo'lsa |
 |---|---|---|
 | `ai_stage_advance` | Yo'q (regex va kartadagi mashina) | To'liq ishlaydi. Tarixda muallif «AI» (manbadagidek) |
 | `awaiting_reply_task` | Yo'q | To'liq ishlaydi |
 | `night_autoreply` | Yo'q (tayyor matn, manba 4.2) | To'liq ishlaydi. Chatda muallif «AI» |
 | `stale_lead_close` | Yo'q (tayyor matn) | To'liq ishlaydi. Muallif «AI» |
-| `ai_extract` | **Ha** (`AiProvider.extractClientInfo`) | Holat `INACTIVE`, sabab `AI_NOT_CONNECTED`. Job qo'yilmaydi, xato yozilmaydi |
+| `ai_extract` | **Ha** (`getAiProvider()?.run('EXTRACT_CLIENT_INFO', …)`) | `getAiProvider()` `null` → holat `INACTIVE`, sabab `AI_NOT_CONNECTED`. Job qo'yilmaydi, xato yozilmaydi |
 | `phone_given` | Bilvosita: trigger AI ajratgan raqam | Qoida yoqiq qoladi, lekin trigger kelmaydi. Panelda ogohlantirish |
-| `morning_plan` | Strategiya qismi uchun | Strategiya o'rniga sozlamadagi standart maslahatlar (manba 7.3) |
+| `morning_plan` | Strategiya qismi uchun (9-modul, `COACH_MORNING_STRATEGY`) | Strategiya o'rniga sozlamadagi standart maslahatlar (manba 7.3) |
 
-`AiProvider.isAvailable()` natijasi 60 soniya keshlanadi. AI chaqiruvi kvota yoki ulanish xatosi bersa 6.4.10 dagi avtomatik to'xtatish ishlaydi.
+AI chaqiruvi `getAiProvider()?.run('EXTRACT_CLIENT_INFO' | 'STAGE_SIGNALS' | 'COACH_MORNING_STRATEGY', …)` orqali (S.2.10); `null` (ulanmagan yoki `INTEGRATIONS_MODE=off`) → `INACTIVE AI_NOT_CONNECTED`. `isEnabled(task)` natijasi 60 soniya keshlanadi. AI chaqiruvi kvota yoki ulanish xatosi bersa 6.4.10 dagi avtomatik to'xtatish ishlaydi.
 
 ## 6.6. Qoidalar
 
 Har qoida: manba, usul, segment va standart holat, shart, harakat, to'xtash, chegaralar, sozlamalar. Istisnolar 6.5.2 da; bu yerda faqat qo'shimchalari.
 
 ### 6.6.1. `ai_stage_advance` — AI bosqichni o'zi o'tkazadi
-**Manba:** 02 7.1, 03 6.4. **Segment:** `RETAIL`. **Standart:** yoqiq. **Usul:** EVENT (`message.created` xodim xabari, `client.vehicle_added`, `deal.created`, `deal.accepted`, `deal.stage_changed`, `deal.reopened`) → kechikishsiz job `ai_stage_advance.{dealId}` (bir vaqtda kelgan hodisalar bitta job'ga birlashadi); 3 kunlik qoida uchun SWEEP 10 daq.
+**Manba:** 02 7.1, 03 6.4. **Segment:** `RETAIL`. **Standart:** yoqiq. **Usul:** EVENT (`message.sent` (`authorType = USER`), `client.vehicle_added`, `deal.created`, `deal.accepted`, `deal.stage_changed`, `deal.reopened`) → kechikishsiz job `ai_stage_advance.{dealId}` (bir vaqtda kelgan hodisalar bitta job'ga birlashadi); 3 kunlik qoida uchun SWEEP 10 daq.
 
 **Bosqichlar `StageRole` bo'yicha** (1.3.2), nom bo'yicha emas. Segmentda kerakli `role` bo'lmasa, o'sha kichik qoida ishlamaydi va panelda `STAGE_ROLE_MISSING` ogohlantirishi chiqadi (manbadagi «nomda so'z bo'lmasa jimgina o'chadi» o'rniga).
 
@@ -432,13 +442,13 @@ export const PRICE_RE = new RegExp(
 ### 6.6.2. `silence_15min` — 15 daqiqa qoidasi
 **Manba:** 02 7.2, 03 6.3, 05 6.7. **Segment:** `RETAIL`. **Standart:** yoqiq. **Usul:** DELAYED + RECONCILE 15 daq.
 
-**Rejalash:** `message.created` — `author = USER`, `direction = OUT`, holati xato emas, mijoz `RETAIL`. Job `silence_15min.{messageId}`, vaqti `message.createdAt + minutes` (15).
+**Rejalash:** `message.sent` — `authorType = USER`, mijoz `RETAIL` (`message.sent` birinchi `SENT`da chiqadi, xato holati kirmaydi). Job `silence_15min.{messageId}`, vaqti `message.at + minutes` (15).
 
 **Shart (job ishga tushganda):**
 1. Hozir ish vaqti (`company.workHours`). Aks holda job keyingi ish boshlanishiga suriladi.
-2. Xabar `lookbackDays` (3) kundan eski emas va `message.createdAt ≥ rule.enabledAt` («funksiya yoqilgan paytdan keyin»).
+2. Xabar `lookbackDays` (3) kundan eski emas va `message.at ≥ rule.enabledAt` («funksiya yoqilgan paytdan keyin»).
 3. Bu xabar hali mijozga xodimning **oxirgi qo'lda yozgan** xabari (`lastManualOutboundMessageId = messageId`). Yangiroq xabar bo'lsa, unga o'z job'i bor → `SKIPPED SUPERSEDED`.
-4. Xabardan keyin mijoz yozmagan (`lastInboundAt < message.createdAt`) va gaplashilmagan (`lastCallTalkAt < message.createdAt`) → aks holda `SKIPPED REPLIED`. Oradagi avtoxabar yoki AI xabari ahamiyatsiz.
+4. Xabardan keyin mijoz yozmagan (`lastInboundAt < message.at`) va gaplashilmagan (`lastCallTalkAt < message.at`) → aks holda `SKIPPED REPLIED`. Oradagi avtoxabar yoki AI xabari ahamiyatsiz.
 5. Mijozning eng yangi faol murojaati `OPEN` (Saralanmagan emas).
 6. Pauza yo'q (6.5.1-4) → aks holda `SKIPPED PAUSED`.
 
@@ -453,7 +463,7 @@ export const PRICE_RE = new RegExp(
 | 3 | Vazifa `task.auto.silence_3` «❌ Mijoz 3 marta javob bermadi — «Sotilmadi»ga o'tkazing (sababini tanlang)», muddat — hozir, `action: 'MARK_LOST'` (vazifa kartasida «❌ Sotilmadi» tugmasi) | Murojaat `FOLLOW_UP`ga, vazifasiz → zanjir boshlanadi (6.6.3). Allaqachon `FOLLOW_UP`da bo'lsa, zanjir to'g'ridan qayta boshlanadi |
 | ≥ 4 | `n = 3` bilan bir xil | `SKIPPED CHAIN_ACTIVE` |
 
-- Vazifa egasi: `OWNER`, bo'lmasa xabar muallifi (`lastManualOutboundUserId`). Vazifalar `closeOn: CONTACT`, `penaltyExempt: true` (05 5.3).
+- Vazifa turi (S.4.4): `n = 1` → `SILENCE_1`, `n = 2` → `SILENCE_2`, `n = 3` → `SILENCE_3` (jadvaldagi `task.auto.*` — `line.code`; ikkala tartibda ham shu `kind`lar). Egasi: `ownerId` — `OWNER`, bo'lmasa xabar muallifi (`lastManualOutboundUserId`). Yopilish (`ANY_CONTACT`) va jarimasizlik (`penaltyEligible = false`) registrda (05 5.3).
 - `FOLLOW_UP` roli segmentda yo'q bo'lsa: bosqich o'zgarmaydi, faqat vazifa qo'yiladi, panelda `STAGE_ROLE_MISSING`.
 - Yaratilgan vazifa uchun `overdue_task_alert` job'i qo'yiladi (6.6.8).
 
@@ -469,20 +479,20 @@ export const PRICE_RE = new RegExp(
 **Qadamlar** (DUE_SCAN: `status = ACTIVE AND nextStepAt ≤ now`, `LIMIT batchSize (25)`):
 | Qadam | Harakat |
 |---|---|
-| 1 | Vazifa `task.auto.follow_up_1` «🔁 Qayta aloqa 1/2 — mijozga yozing». Mijozda telefon bo'lsa `task.auto.follow_up_1_call` «… yozing va qo'ng'iroq qiling» va `closeOn: CALL_TALK` (faqat suhbat yopadi), aks holda `closeOn: CONTACT`. Muddat — hozir |
-| 2 | Oldingi qadam vazifasi `closeAutoTask(CHAIN_NEXT_STEP)`, yangi vazifa `follow_up_2` / `follow_up_2_call` «🔁 Qayta aloqa 2/2 …» |
+| 1 | Vazifa `task.auto.follow_up_1` «🔁 Qayta aloqa 1/2 — mijozga yozing». Mijozda telefon bo'lsa `task.auto.follow_up_1_call` «… yozing va qo'ng'iroq qiling» va `closeOnlyByCall: true` (faqat suhbat yopadi), aks holda registrdagi `ANY_CONTACT`. Vazifa turi `CHAIN_STEP`. Muddat — hozir |
+| 2 | Oldingi qadam vazifasi `closeAutoTask({ taskId }, 'REPLACED')`, yangi vazifa `follow_up_2` / `follow_up_2_call` «🔁 Qayta aloqa 2/2 …» |
 | 3 | Murojaat hali `OPEN` va `FOLLOW_UP`da bo'lsa → `loseDeal(NO_ANSWER, commentCode: 'auto_follow_up_2d')` «Javob bermadi (avto, Qayta aloqa 2 kun)», tarix «Sotilmadi (avto: Qayta aloqa 2 kun javobsiz)». Vazifa yopiladi, zanjir `DONE` |
 
-Har qadamdan oldin **kutish** tekshiriladi: mijozda kelajak muddatli qo'lda vazifa, `pausedUntil > now`, yoki xodim zanjir vazifasining sanasini o'zgartirgan (`task.due_changed`, `byUserId` bor). Bo'lsa: `status = WAITING`, `waitUntil` = shulardan eng kechi, `nextStepAt = waitUntil`. Kutish tugagach: `step = 0`, `anchorAt = waitUntil`, `nextStepAt = birinchiQadam(anchorAt)`, `status = ACTIVE` (manba: «kelishuv tugagach — 2 kun o'sha paytdan qaytadan»).
+Har qadamdan oldin **kutish** tekshiriladi: mijozda kelajak muddatli qo'lda vazifa, `pausedUntil > now`, yoki xodim zanjir vazifasining sanasini o'zgartirgan (`task.updated`, `changes.dueAt`, `byUser = true`). Bo'lsa: `status = WAITING`, `waitUntil` = shulardan eng kechi, `nextStepAt = waitUntil`. Kutish tugagach: `step = 0`, `anchorAt = waitUntil`, `nextStepAt = birinchiQadam(anchorAt)`, `status = ACTIVE` (manba: «kelishuv tugagach — 2 kun o'sha paytdan qaytadan»).
 
-**To'xtash** (`STOPPED`, ochiq qadam vazifasi `closeAutoTask(CHAIN_STOPPED)`):
-- mijoz yozdi (`message.created`, `IN`) yoki gaplashildi (`call.completed`, `talkSeconds > 0`) → `CLIENT_RESPONDED`;
+**To'xtash** (`STOPPED`, ochiq qadam vazifasi `closeAutoTask({ taskId }, 'REPLACED')`, murojaat yopilgan bo'lsa `'DEAL_CLOSED'`; sabab `FollowUpChain.stopReason`da):
+- mijoz yozdi (`message.received`) yoki gaplashildi (`call.completed`, `talkSec > 0`) → `CLIENT_RESPONDED`;
 - murojaat `FOLLOW_UP`dan chiqdi yoki yopildi (`deal.stage_changed`, `deal.closed`) → `LEFT_STAGE`;
 - mijoz bloklandi, o'chirildi, Optomga o'tdi → `CLIENT_EXCLUDED`;
 - qoida o'chirildi → faol zanjirlar `RULE_DISABLED`.
 Qayta kirsa — yangi zanjir.
 
-**Chegaralar:** bir kunda bitta qadam (jadvaldan kelib chiqadi), bir o'tishda 25 ta. Vazifalar `penaltyExempt: true`.
+**Chegaralar:** bir kunda bitta qadam (jadvaldan kelib chiqadi), bir o'tishda 25 ta. Vazifalar jarimasiz (`CHAIN_STEP`: `penaltyEligible = false`).
 **Dedupe:** `{chainId}.{qadam}`.
 
 ### 6.6.4. `stale_lead_close` — eski lidlarni yopish (7 + 2 kun)
@@ -495,8 +505,8 @@ Qayta kirsa — yangi zanjir.
 4. Shu jimlik epizodiga yakuniy xabar hali yo'q (dedupe).
 5. Pauza yo'q (6.5.1-4).
 
-Harakat: `sendAutomatedMessage(author: 'AI', purpose: 'STALE_FINAL', text: finalMessage)`. Til: `lastInboundCyrillic = true` bo'lsa ruscha, aks holda o'zbekcha (manba: «mijozning oxirgi xabari kirillchada bo'lsa — ruscha»). Standart matn: «Assalomu alaykum! Siz so'ragan ehtiyot qism hali kerakmi? Kerak bo'lsa, shu yerga yozing — darhol yordam beramiz. 🙂».
-- Meta kanalida mijoz 24 soatdan beri yozmagan bo'lsa, 2-modul xabarni `REJECTED (META_WINDOW)` qaytaradi. Firing `DONE`, `data.notice = 'REJECTED'` bilan yoziladi va B-qadam baribir ishlaydi: maqsad — eski lidni yopish, xabar esa xushmuomalalik (manbada ham xabar xato bilan qoladi va 2 kun hisobi davom etadi).
+Harakat: `sendSystemMessage({ authorType: 'AI', purpose: 'STALE_LEAD_FINAL', target: 'DEFAULT', allowedChannels: channels, windowSafetyHours: 23, text: finalMessage, idempotencyKey })`. Til: `lastInboundCyrillic = true` bo'lsa ruscha, aks holda o'zbekcha (manba: «mijozning oxirgi xabari kirillchada bo'lsa — ruscha»). Standart matn: «Assalomu alaykum! Siz so'ragan ehtiyot qism hali kerakmi? Kerak bo'lsa, shu yerga yozing — darhol yordam beramiz. 🙂».
+- Meta kanalida mijoz 23 soatdan beri yozmagan bo'lsa (`windowSafetyHours: 23`), 2-modul `{ status: 'SKIPPED', reason: 'WINDOW_CLOSED' }` qaytaradi. Firing `DONE`, `data.notice = 'WINDOW_CLOSED'` bilan yoziladi va B-qadam baribir ishlaydi: maqsad — eski lidni yopish, xabar esa xushmuomalalik (manbada ham xabar xato bilan qoladi va 2 kun hisobi davom etadi).
 
 **B. Yopish:** A-qadam firing'i `firedAt < now − closeAfterDays (2)`, undan keyin mijoz yozmagan va gaplashilmagan, murojaat hali o'sha va `OPEN` → `loseDeal(NO_ANSWER, commentCode: 'auto_9d')` «Javob bermadi (avto, 9 kun)». B uchun limit yo'q (texnik sahifa 500).
 
@@ -505,15 +515,15 @@ Harakat: `sendAutomatedMessage(author: 'AI', purpose: 'STALE_FINAL', text: final
 ### 6.6.5. `awaiting_reply_task` — «Mijoz javob kutyapti» vazifasi (AI vazifa)
 **Manba:** 02 7.5, 03 6.1, 05 6.7. **Segment:** `RETAIL`. **Standart:** yoqiq (Sozlamalardagi «AI vazifa qo'yishni yoqish»). **Usul:** DELAYED `awaitingSince + taskAfterMinutes (15)` + RECONCILE 15 daq + qo'lda.
 
-**Rejalash:** `message.created`, `direction = IN`, va bu xabar `awaitingMessageId` bo'ldi (ya'ni kutish epizodining birinchi xabari). Job `awaiting_reply_task.{clientId}.{awaitingMessageId}`.
+**Rejalash:** `message.received`, va bu xabar `awaitingMessageId` bo'ldi (ya'ni kutish epizodining birinchi xabari). Job `awaiting_reply_task.{clientId}.{awaitingMessageId}`.
 
 **Shart:**
 1. `awaitingMessageId` hali shu (xodim yozmagan va gaplashmagan) → aks holda `SKIPPED REPLIED`.
 2. Mijozning faol murojaati `OPEN` yoki `UNSORTED`, mijozda mas'ul bor (mas'ulsizlar «Yangi kelganlar» navbatida; ular 30 daqiqalik jamlanmada).
-3. Mijozda boshqa ochiq vazifa yo'q (`hasOpenTask`, istalgan tur) → aks holda `SKIPPED HAS_OPEN_TASK`.
+3. Mijozda boshqa ochiq vazifa yo'q (`getClientTaskState(clientId).hasOpenTask`, istalgan tur) → aks holda `SKIPPED HAS_OPEN_TASK`.
 4. Shu epizod uchun vazifa hali qo'yilmagan (dedupe) — xodim vazifani qo'lda yopgan bo'lsa ham qayta qo'yilmaydi.
 
-**Harakat:** vazifa `task.auto.awaiting_reply` «💬 Mijoz yozgan va javob kutyapti — javob bering», egasi `OWNER`, muddat: ish vaqtida — hozir, aks holda `nextLocalTime(nextDayDueTime)` (10:00). `closeOn: CONTACT`, `penaltyExempt: true`. `overdue_task_alert` job'i qo'yiladi.
+**Harakat:** vazifa `kind = AWAITING_REPLY`, `line.code = task.auto.awaiting_reply` «💬 Mijoz yozgan va javob kutyapti — javob bering», egasi `OWNER`, muddat: ish vaqtida — hozir, aks holda `nextLocalTime(nextDayDueTime)` (10:00). Yopilish (`ANY_CONTACT`) va jarimasizlik registrda. `overdue_task_alert` job'i qo'yiladi. Vazifa bilan birga `notify({ type: 'NO_REPLY', userIds: [owner], clientId, taskId, data })` (S.4.3).
 
 **Javob nima:** faqat xodimning qo'lda yozgan xabari yoki gaplashilgan qo'ng'iroq. Kechki avtojavob va avtoxabar javob hisoblanmaydi (6.16).
 **Chegaralar:** `limiter 15 / 2 daq`. Admin «AI hozir vazifa qo'ysin» bosganda (`POST /automation/rules/awaiting_reply_task/run`) — RECONCILE so'rovi limitsiz, darhol bajariladi.
@@ -522,7 +532,7 @@ Harakat: `sendAutomatedMessage(author: 'AI', purpose: 'STALE_FINAL', text: final
 **Manba:** 02 7.5, 05 7.2. **Segment:** `RETAIL`. **Standart:** yoqiq. **Usul:** DELAYED `awaitingSince + ownerAlertAfterMinutes (15)`.
 
 **Shart:** hozir ish vaqti (aks holda ish boshlanishiga suriladi); kutish davom etmoqda va `awaitingSince ≥ now − ownerAlertMaxAgeHours (24)` (aks holda `SKIPPED EXPIRED`); mas'ul bor; murojaat `OPEN`/`UNSORTED`; bugun shu mijoz uchun hali yuborilmagan.
-**Harakat:** `notifyUserExternal([owner], { code: 'automation.awaiting_reply_owner', payload: { clientId, clientName, minutes, channel, preview } })` — «⏰ Ism N daqiqadan beri javob kutyapti (kanal): «xabar…» Iltimos, hoziroq javob bering.»
+**Harakat:** `notifyUserExternal(owner, { code: 'automation.awaiting_reply_owner', params: { clientId, clientName, minutes, channel, preview } }, { dedupeKey })` — «⏰ Ism N daqiqadan beri javob kutyapti (kanal): «xabar…» Iltimos, hoziroq javob bering.»
 **Dedupe:** `{clientId}.{mahalliySana}` — har mijoz uchun kuniga bir marta.
 
 ### 6.6.7. `awaiting_reply_digest` — 30 daqiqalik jamlanma
@@ -530,13 +540,13 @@ Harakat: `sendAutomatedMessage(author: 'AI', purpose: 'STALE_FINAL', text: final
 
 **Nomzodlar:** `awaitingSince` `[now − digestMaxAgeHours (12), now − digestAfterMinutes (30)]` oralig'ida, murojaat `OPEN`/`UNSORTED`, shu `awaitingMessageId` uchun hali xabar berilmagan.
 **Qabul qiluvchilar:** `OWNER`; mas'ulsiz `RETAIL` → `DISTRIBUTION_ON_SHIFT`dan birinchi `digestMaxRecipients` (2) kishi, smenada hech kim bo'lmasa `DISTRIBUTION`ning birinchi 2 tasi; mas'ulsiz `WHOLESALE` → `ADMINS`ning birinchi 2 tasi.
-**Harakat:** har nomzodga firing (`DONE`, `recipientIds`), keyin har qabul qiluvchiga bitta `notifyUserExternal({ code: 'automation.awaiting_reply_digest', payload: { items: [{ clientId, name, waitingMinutes, channel }] (≤ 10), more } })` — «⏳ Javob kutayotgan mijozlar: • ism — N daqiqa/soat (kanal)… yana N ta».
+**Harakat:** har nomzodga firing (`DONE`, `recipientIds`), keyin har qabul qiluvchiga bitta `notifyUserExternal(userId, { code: 'automation.awaiting_reply_digest', params: { items: [{ clientId, name, waitingMinutes, channel }] (≤ 10), more } })` — «⏳ Javob kutayotgan mijozlar: • ism — N daqiqa/soat (kanal)… yana N ta».
 **Dedupe:** `{clientId}.{awaitingMessageId}` — har kutish uchun bir marta.
 
 ### 6.6.8. `overdue_task_alert` — adminga «15 daqiqada bajarilmagan vazifalar»
 **Manba:** 02 7.2, 03 6.3, 05 6.7. **Segment:** `RETAIL`. **Standart:** yoqiq. **Usul:** DELAYED + bufer (6.5.5).
 
-**Rejalash:** 6-modul `silence_15min` yoki `awaiting_reply_task` vazifasini yaratganda job `overdue_task_alert.{taskId}.{dueAt}` `dueAt + afterMinutes (15)` ga qo'yiladi. `task.due_changed` kelsa, yangi muddat uchun yangi job.
+**Rejalash:** 6-modul `silence_15min` yoki `awaiting_reply_task` vazifasini yaratganda job `overdue_task_alert.{taskId}.{dueAt}` `dueAt + afterMinutes (15)` ga qo'yiladi. `task.updated` (`changes.dueAt`) kelsa, yangi muddat uchun yangi job.
 **Shart:** vazifa hali ochiq va muddati o'zgarmagan (`getTask`); hozir ish vaqti (aks holda ish boshlanishiga suriladi).
 **Harakat:** firing `BUFFERED`, `recipientIds = ADMINS`, `data: { ownerId, ownerName, clientId, clientName, titleCode, dueAt }`. Flush adminga bitta xabar: `automation.overdue_tasks_admin` «⚠️ 15 daqiqada bajarilmagan vazifalar», xodim bo'yicha guruhlangan, har xodimdan `perEmployeeMax` (8) tagacha.
 **Dedupe:** `{taskId}.{dueAt}` — har vazifa (muddat) uchun bir marta.
@@ -545,12 +555,12 @@ Harakat: `sendAutomatedMessage(author: 'AI', purpose: 'STALE_FINAL', text: final
 **Manba:** 02 7.6, 06 2.2, 03 6.5, 01 4.19. **Segment:** `RETAIL`. **Standart:** o'chiq. **Usul:** EVENT `form.submitted` + DELAYED 5 va 15 daq + CRON.
 
 **Shart** (birinchi buzilgani — `SKIPPED` sababi):
-`submittedAt < enabledAt` → `BEFORE_ENABLED`; manba turi `MOBILE_APP` → `MOBILE_APP`; mijoz optom → `WHOLESALE`; bloklangan → `CLIENT_BLOCKED`; telefon yo'q → `NO_PHONE`; `now − submittedAt > staleMinutes (30)` → `STALE_SUBMISSION` (kechikkan reklama lidi); shu mijozga `cooldownHours` (24) ichida signal ketgan → `COOLDOWN`.
+`submittedAt < enabledAt` → `BEFORE_ENABLED`; `form.submitted.leadSourceType = MOBILE_APP` → `MOBILE_APP`; mijoz optom → `WHOLESALE`; bloklangan → `CLIENT_BLOCKED`; telefon yo'q → `NO_PHONE`; `now − submittedAt > staleMinutes (30)` → `STALE_SUBMISSION` (kechikkan reklama lidi); shu mijozga `cooldownHours` (24) ichida signal ketgan → `COOLDOWN`.
 
 **Darhol:**
-1. Vazifa `task.auto.form_call` «📞 Forma arizasi — 5 daqiqa ichida qo'ng'iroq qiling», egasi 6.5.3 zaxira tartibi bo'yicha, muddat: ish vaqtida `now + callWithinMinutes (5)`, kechasi `nextOpenAt(company.workHours)` (ertasi 09:00). `closeOn: CALL_TALK`, `penaltyExempt: true`.
-2. `notifyUser(recipients, { code: 'automation.form_signal', sound: 'STRONG' })` — brauzerda kuchli ovoz va bildirishnoma.
-3. Ish vaqtida: `notifyUserExternal(recipients, 'automation.form_signal')` «📝 Yangi forma arizasi: ism · mashina 👉 5 daqiqa ichida qo'ng'iroq qiling». `recipients` = `OWNER`; mas'ulsiz → `SEGMENT_STAFF` ichidan smenadagilar, hech kim bo'lmasa hamma `SEGMENT_STAFF`.
+1. Vazifa `kind = FORM_SIGNAL`, `line.code = task.auto.form_call` «📞 Forma arizasi — 5 daqiqa ichida qo'ng'iroq qiling». `ownerId` berilmaydi (`resolveAutoTaskOwner`, 6.5.3). Muddat: ish vaqtida `now + callWithinMinutes (5)`, kechasi `nextOpenAt(company.workHours)` (ertasi 09:00). Yopilish (faqat qo'ng'iroq) va jarimasizlik registrda.
+2. CRM ichidagi bildirishnoma va kuchli ovoz bu qoidadan **chiqmaydi**: 3-modul `form.submitted` ga `FORM_SUBMITTED` (ovoz `form`) beradi (S.10, 17-qaror).
+3. Ish vaqtida: `notifyUsersExternal(recipients, { code: 'automation.form_signal', params })` «📝 Yangi forma arizasi: ism · mashina 👉 5 daqiqa ichida qo'ng'iroq qiling». `recipients` = `OWNER`; mas'ulsiz → `SEGMENT_STAFF` ichidan smenadagilar, hech kim bo'lmasa hamma `SEGMENT_STAFF`.
 4. Kechasi: Telegram yo'q; firing `data.night = true`.
 
 **+5 daqiqa** (faqat kunduzgi ariza): `submittedAt`dan keyin qo'ng'iroq urinishi yo'q (`lastCallAttemptAt` va `lastCallTalkAt` `< submittedAt`) → o'sha qabul qiluvchilarga bir marta `automation.form_signal_5min` «⏰ 5 daqiqa o'tdi — hali qo'ng'iroq qilinmadi». Firing `data.calledWithin5m` (hisobot uchun) har holda yoziladi.
@@ -563,33 +573,41 @@ Telegram'ni ulamagan xodimlar ro'yxati (Sozlamalarda ko'rsatiladi) 9-modulda; ul
 ### 6.6.10. `form_sms` — forma arizasiga avtomatik SMS
 **Manba:** 02 3.7, 03 3.6-3. **Segment:** `RETAIL`. **Standart:** o'chiq. **Usul:** EVENT `form.submitted`.
 
-**Yuborilmaydi** (tartib bilan; har sabab `SKIPPED` firing bo'lib yoziladi va kunlik sanoqda ko'rinadi):
+Qaror ikkiga bo'lingan (S.10, 8-qaror): «qachon yuborish» biznes shartlari shu qoidada (6-modul), pul himoyasi limitlari (bir murojaatga bitta, bir telefonga 24 soat, kunlik 150) 9-modul `sms.sendAutomated` ichida.
+
+**6-modul tekshiradi** (tartib bilan; har sabab `SKIPPED` firing bo'lib yoziladi va kunlik sanoqda ko'rinadi):
 | Kod | Holat |
 |---|---|
-| `SMS_NOT_CONNECTED` | SMS xizmati ulanmagan (2-modul `isChannelConnected('SMS')`) |
+| `BEFORE_ENABLED` | `submittedAt < enabledAt` |
 | `CLIENT_BLOCKED`, `CLIENT_DELETED` | |
 | `WHOLESALE` | Optom mijoz |
-| `MOBILE_APP` | Mobil ilova arizasi |
-| `ALREADY_SENT_DEAL` | Shu murojaatga allaqachon yuborilgan (dedupe) |
+| `MOBILE_APP` | `form.submitted.leadSourceType = MOBILE_APP` |
 | `STALE_SUBMISSION` | Ariza `staleMinutes` (30) daqiqadan eski |
 | `NO_PHONE`, `INVALID_PHONE` | Telefon yo'q yoki O'zbekiston mobil raqami emas (`+998` + 9 raqam) |
-| `PHONE_COOLDOWN` | Shu telefonga `phoneCooldownHours` (24) soat ichida forma SMS ketgan |
-| `DAILY_LIMIT` | Kunlik limit (`dailyLimit` 150) tugagan. Bunda chatga ichki izoh `automation.form_sms_limit` «Forma SMS yuborilmadi: limit tugadi» |
+
+**Harakat:** `sms.sendAutomated('FORM_LEAD', { refId: dealId, clientId, phone, purpose: 'FORM_SMS', text })`. Matn: `submittedAt` `nightAutoReply.window` (standart 20:00–09:00) ichida bo'lsa `sms.templates.formNight`, aks holda `sms.templates.formDay`. Matnlar SMS xizmatida tasdiqlangan shablonga aynan teng bo'lishi kerak, shuning uchun sozlamada saqlanadi va 9-modul tasdiqlangan shablonlar ro'yxati bilan solishtiradi. Chatda «SMS (forma)» belgisi bilan chiqadi (2-modul, `purpose = 'FORM_SMS'`). Bu SMS javob kechikishi jarimasida **javob hisoblanmaydi** (05 5.2), 5-modul `purpose` bo'yicha ajratadi.
+
+**9-modul natijasi** (`SKIPPED` bo'lsa, sabab firing'ga shunday yoziladi):
+| Kod | `sms.sendAutomated` sababi |
+|---|---|
+| `SMS_NOT_CONNECTED` | `NOT_CONNECTED` — SMS xizmati ulanmagan |
+| `ALREADY_SENT_DEAL` | `ALREADY_SENT` — shu murojaatga allaqachon yuborilgan |
+| `PHONE_COOLDOWN` | `PHONE_24H` — shu telefonga `sms.limits.formLeadPerPhoneHours` (24) soat ichida forma SMS ketgan |
+| `DAILY_LIMIT` | `DAILY_LIMIT` — kunlik limit (`sms.limits.formLeadDaily`, 150) tugagan. Bunda chatga ichki izoh `automation.form_sms_limit` «Forma SMS yuborilmadi: limit tugadi» ni **6-modul** yozadi (`saveSystemMessage`); 9-modul yozmaydi (S.10, 10-qaror) |
 | `PROVIDER_REJECTED` | Xizmat rad etdi (`message.failed` orqali keyin yoziladi) |
 
-**Harakat:** `queueSms(purpose: 'FORM')`. Matn: `submittedAt` `nightAutoReply.window` (standart 20:00–09:00) ichida bo'lsa `nightText`, aks holda `dayText`. Matnlar SMS xizmatida tasdiqlangan shablonga aynan teng bo'lishi kerak, shuning uchun sozlamada saqlanadi va 2-modul tasdiqlangan shablonlar ro'yxati bilan solishtiradi. Chatda «SMS (forma)» belgisi bilan chiqadi (2-modul, `purpose`). Bu SMS javob kechikishi jarimasida **javob hisoblanmaydi** (05 5.2), 5-modul `purpose` bo'yicha ajratadi.
-**Kunlik sanoq:** `pg_advisory_xact_lock('form_sms_daily')` ostida bugungi (mahalliy sana) `DONE` firing'lar sanaladi. Provayder rad etsa firing `FAILED`, sanoqdan chiqadi.
-**Statistika:** `GET /automation/rules/form_sms/stats?date=` — sabab bo'yicha bugungi sonlar (Sozlamalarda).
+6-modul limitlarni o'zi sanamaydi (`pg_advisory_xact_lock` sanog'i yo'q). Provayder rad etsa firing `FAILED` bo'ladi.
+**Statistika:** `GET /automation/rules/form_sms/stats?date=` — sabab bo'yicha bugungi sonlar (Sozlamalarda), `RuleFiring`dan.
 **Dedupe:** `deal.{dealId}`.
 
 ### 6.6.11. `missed_call` — javobsiz qo'ng'iroq
-**Manba:** 02 7.7, 06 1.4, 03 6.6, 05 6.7. **Segment:** ikkalasi. **Standart:** yoqiq. **Usul:** EVENT `call.completed` (`direction = IN`, `answered = false`) + RECONCILE 10 daq (oxirgi `lookbackHours` (3) soat).
+**Manba:** 02 7.7, 06 1.4, 03 6.6, 05 6.7. **Segment:** ikkalasi. **Standart:** yoqiq. **Usul:** EVENT `call.missed` (9-modul; payload `{ callId, clientId, segment, phone, line, at }`). Zaxira tekshiruv (RECONCILE) va `lookbackHours` yo'q: hodisa BullMQ'da saqlanadi va qayta uriniladi, 6-modul 9-modul jadvalini o'qimaydi (S.10, 19-qaror).
 
-**Shart:** qo'ng'iroqdan keyin shu mijoz bilan gaplashilmagan (`lastCallTalkAt < call.startedAt`) → aks holda `SKIPPED CALLED_BACK`; qo'ng'iroq `lookbackHours` ichida; optom liniyasiga qo'ng'iroq qilgan dona mijoz bo'lsa (telefoniya `call.affectsDeal = false` deb beradi) — `SKIPPED OTHER_SEGMENT_LINE` (manba: «faqat tarixga yoziladi»).
+**Shart:** qo'ng'iroqdan keyin shu mijoz bilan gaplashilmagan (`lastCallTalkAt < at`) → aks holda `SKIPPED CALLED_BACK`; optom liniyasiga qo'ng'iroq qilgan dona mijoz bo'lsa (`line` mijoz `segment`iga mos emas) — `SKIPPED OTHER_SEGMENT_LINE` (manba: «faqat tarixga yoziladi»).
 **Harakat:**
-1. Vazifa `task.auto.missed_call` «Javobsiz qo'ng'iroq — qayta qo'ng'iroq qiling», muddat — hozir, egasi 6.5.3 zaxira tartibi bo'yicha (`RETAIL` mas'ulsiz — taqsimot ro'yxatining birinchisi, `WHOLESALE` — admin). `closeOn: CALL_TALK`, **`penaltyExempt: false`** (manba 05 5.3: bu vazifaga jarima bor).
-2. Telegram `automation.missed_call` «📞❗ Javobsiz qo'ng'iroq: ism (raqam) — vaqt. Iltimos, qayta qo'ng'iroq qiling. Vazifa qo'yildi, gaplashsangiz o'zi yopiladi.» — `OWNER`; mas'ulsiz `RETAIL` → `DISTRIBUTION`; `WHOLESALE` → `ADMINS`; ko'pi bilan `maxRecipients` (3) kishi.
-- «Javob kerak» belgisi va «Javobsiz qo'ng'iroq — qayta telefon qiling» bildirishnomasi (sanog'i bilan) qo'ng'iroqni qabul qilgan 2/9-modul ishi, bu qoida emas.
+1. Vazifa `kind = CALL_MISSED`, `line.code = task.auto.missed_call` «Javobsiz qo'ng'iroq — qayta qo'ng'iroq qiling», muddat — hozir, `ownerId` berilmaydi (`resolveAutoTaskOwner`, 6.5.3: `RETAIL` mas'ulsiz — smenadagi taqsimot a'zosi, `WHOLESALE` — admin). Registrda: faqat gaplashilgan qo'ng'iroq yopadi (`CALL_ONLY`), **`penaltyEligible = true`** (manba 05 5.3: bu vazifaga jarima bor).
+2. Telegram `automation.missed_call` «📞❗ Javobsiz qo'ng'iroq: ism (raqam) — vaqt. Iltimos, qayta qo'ng'iroq qiling. Vazifa qo'yildi, gaplashsangiz o'zi yopiladi.» — `notifyUsersExternal(recipients, …)`: `OWNER`; mas'ulsiz `RETAIL` → `DISTRIBUTION`; `WHOLESALE` → `ADMINS`; ko'pi bilan `maxRecipients` (3) kishi.
+- «Javob kerak» belgisi va «Javobsiz qo'ng'iroq — qayta telefon qiling» bildirishnomasi (`MISSED_CALL`, sanog'i bilan) 3-modul ishi (`call.missed` tinglovchisi), bu qoida emas.
 - Har javobsiz qo'ng'iroq uchun Telegram alohida (manba: «har javobsiz kiruvchi qo'ng'iroq»), vazifa esa mijozga bitta (3-modul birlashtiradi).
 **Dedupe:** `{callId}`.
 
@@ -597,17 +615,17 @@ Telegram'ni ulamagan xodimlar ro'yxati (Sozlamalarda ko'rsatiladi) 9-modulda; ul
 **Manba:** 02 7.8, 06 1.4, 03 4.3, 05 6.7. **Segment:** ikkalasi (amalda dona: AI ajratish faqat donada). **Standart:** yoqiq. **Usul:** EVENT `client.phone_added` (`source = AI_EXTRACT`).
 
 **Shart:** oxirgi `noTalkDays` (7) kunda gaplashilmagan (`lastCallTalkAt`); mijozda ochiq `PHONE_GIVEN` vazifasi yo'q.
-**Harakat:** vazifa `task.auto.phone_given` «📞 Mijoz raqamini berdi — qo'ng'iroq qiling (15 daqiqa ichida)», egasi 6.5.3 zaxira tartibi bo'yicha, muddat: ish vaqtida `now + dueMinutes (15)`, aks holda `nextLocalTime(nextDayDueTime)`; `closeOn: CALL_TALK`; `penaltyExempt: true`. Ish vaqtida mas'ulga Telegram `automation.phone_given`.
+**Harakat:** vazifa «📞 Mijoz raqamini berdi — qo'ng'iroq qiling (15 daqiqa ichida)», `kind = PHONE_GIVEN`, `line.code = task.auto.phone_given`, `ownerId` berilmaydi (`resolveAutoTaskOwner`, 6.5.3), muddat: ish vaqtida `now + dueMinutes (15)`, aks holda `nextLocalTime(nextDayDueTime)`; yopilish (faqat qo'ng'iroq) va jarimasizlik registrda. Ish vaqtida mas'ulga Telegram `automation.phone_given`.
 **Dedupe:** `{clientId}.{e164}`.
 
 ### 6.6.13. `ai_extract` — AI ma'lumot ajratishning vaqt qismi
 **Manba:** 02 7.9, 03 4.3, 03 5.1. **Segment:** `RETAIL`. **Standart:** yoqiq («Ma'lumot olishni yoqish»), AI ulanmaguncha `INACTIVE`. **Usul:** DELAYED, chastota cheklovi bilan.
 
-**Rejalash:** `message.created`, `IN`. Job `ai_extract.{clientId}` qo'yiladi: oxirgi ajratishdan beri `intervalMinutes` o'tgan bo'lsa darhol, aks holda o'sha muddat tugashiga. Bir xil `jobId` tufayli ketma-ket xabarlar bitta chaqiruvga birlashadi.
+**Rejalash:** `message.received`. Job `ai_extract.{clientId}` qo'yiladi: oxirgi ajratishdan beri `intervalMinutes` o'tgan bo'lsa darhol, aks holda o'sha muddat tugashiga. Bir xil `jobId` tufayli ketma-ket xabarlar bitta chaqiruvga birlashadi.
 - `intervalMinutes`: kartada mashina yo'q — 10, bor — 60.
 
-**Shart:** kartada mashina, telefon yoki viloyatdan biri bo'sh; mijoz mazmunli yozgan (`deal.createdAt`dan keyingi kiruvchi matn jami `minChars` (12) belgidan ko'p yoki `minMessages` (2) va undan ko'p xabar); `AiProvider.isAvailable()`.
-**Harakat:** 2-modul `getRecentMessages(clientId, 30)` → `AiProvider.extractClientInfo(…)` → `applyExtractedClientInfo(clientId, result, actor AI)`:
+**Shart:** kartada mashina, telefon yoki viloyatdan biri bo'sh; mijoz mazmunli yozgan (`deal.createdAt`dan keyingi kiruvchi matn jami `minChars` (12) belgidan ko'p yoki `minMessages` (2) va undan ko'p xabar); `getAiProvider()?.isEnabled('EXTRACT_CLIENT_INFO')`.
+**Harakat:** 2-modul `getConversationContext(clientId, { limit: 30 })` → `getAiProvider()?.run('EXTRACT_CLIENT_INFO', …)` → `applyExtractedClientInfo(clientId, result, actor AI)` (ichida 1-modul `updateClient`, `addClientPhone`, `addClientVehicle`):
 - ism: karta ismi bo'sh yoki faqat raqamdan iborat bo'lsa;
 - mashina (model, yil, yoqilg'i): kartada shunga o'xshash mashina yo'q bo'lsa (modelni normallashtirib solishtirish);
 - viloyat: bo'sh bo'lsa va `clients.regions` ro'yxatida bo'lsa;
@@ -619,7 +637,7 @@ AI taxmin qilmaydi (9-modul promptida). `automation.aiExtract.chatNote = true` b
 **Manba:** 02 7.11, 03 3.8, 01 4.3. **Segment:** ikkalasi (har segment o'z `AutoMessageRule`lari). **Standart:** dvigatel yoqiq, har `AutoMessageRule` o'chiq. **Usul:** DELAYED + RECONCILE 30 daq.
 
 **Taymer boshi (`anchorAt`)** = `max(lastOutboundAt, bosqichga kirgan payt)`; `WON`/`LOST` uchun `max(lastOutboundAt, closedAt)`. Bosqichga kirgan payt = `Deal.stageChangedAt`. Shunda Sozlamalardagi va'da bajariladi: «Javob yoki bosqich o'zgarishi eski taymerni bekor qiladi».
-**Rejalash:** `message.created` (`OUT`, xato emas, istalgan muallif), `deal.stage_changed`, `deal.closed` (`WON`/`LOST`). Job `stage_auto_message.{dealId}.{ruleId}.{anchorAt}` vaqti `dueAt = anchorAt + delayHours`.
+**Rejalash:** `message.sent` (istalgan `authorType`), `deal.stage_changed`, `deal.closed` (`WON`/`LOST`). Job `stage_auto_message.{dealId}.{ruleId}.{anchorAt}` vaqti `dueAt = anchorAt + delayHours`.
 
 **Shart (job ishga tushganda):**
 1. Murojaat `UNSORTED` yoki `SPAM` emas. `OPEN` bo'lsa qoida `(segment, stageId)` bo'yicha; `WON`/`LOST` bo'lsa `(segment, dealStatus)` bo'yicha, va bu mijozning eng oxirgi murojaati, mijozda faol murojaat yo'q (ochiq murojaatga yopiq bosqich xabari ketmaydi).
@@ -632,8 +650,8 @@ AI taxmin qilmaydi (9-modul promptida). `automation.aiExtract.chatNote = true` b
 8. Shu murojaatga shu bosqichda (`firedAt > stageChangedAt`; yopiqlar uchun `> closedAt`) `DONE` harakatlar soni `< maxPerDeal`.
 9. Suhbat kanali `TELEGRAM`, `TELEGRAM_BUSINESS`, `INSTAGRAM`, `MESSENGER` yoki `WHATSAPP` va `lastInboundKind ≠ COMMENT`. Instagram/Messenger/WhatsApp'da `metaInboundAt[kanal] < now − 23 soat` bo'lsa → `SKIPPED META_WINDOW` (24 soat qoidasi).
 
-**Harakat:** `sendAutomatedMessage(author: 'AUTO', purpose: 'STAGE_AUTO_MESSAGE', channelPolicy: 'LAST_INBOUND', text: { uz: textUz, ru: textRu }, attachmentFileIds)`. Til: `Client.locale = ru` → `textRu` (bo'sh bo'lsa `textUz`), aks holda `textUz` (bo'sh bo'lsa `textRu`). Chatda muallif «Avtoxabar», 🤖 belgisi (2-modul). Avtoxabar vazifani **yopmaydi** va «javob kutyapti» holatiga ta'sir qilmaydi. Yuborilgan xabarning o'z `message.created` hodisasi keyingi taymerni qo'yadi (`maxPerDeal > 1` bo'lsa).
-**Hisoblagich:** `RuleFiring`dan (yuqoridagi 8-shart). 1-modulning `Deal.autoMessageCounter` ustuni ishlatilmaydi (6.10.2).
+**Harakat:** `sendSystemMessage({ authorType: 'AUTO', purpose: 'STAGE_AUTO_MESSAGE', target: 'DEFAULT', allowedChannels, windowSafetyHours: 23, text: <mijoz tilidagi matn>, fileId: attachmentFileId, idempotencyKey })`. Til: `Client.locale = ru` → `textRu` (bo'sh bo'lsa `textUz`), aks holda `textUz` (bo'sh bo'lsa `textRu`). Chatda muallif «Avtoxabar», 🤖 belgisi (2-modul). Avtoxabar vazifani **yopmaydi** va «javob kutyapti» holatiga ta'sir qilmaydi. Yuborilgan xabarning o'z `message.sent` hodisasi keyingi taymerni qo'yadi (`maxPerDeal > 1` bo'lsa).
+**Hisoblagich:** `RuleFiring`dan (yuqoridagi 8-shart). 1-modulning `Deal.autoMessageCounter` ustuni olib tashlandi (S.8).
 **RECONCILE:** har yoqilgan qoida uchun `dueAt` oxirgi 24 soat ichida bo'lgan, firing'i yo'q murojaatlarga job qo'yiladi.
 **Manbadagi «javob kelsa to'xtash» va «bosqich o'zgarsa to'xtash» belgilari** saqlanmaydi: ular manbada ham o'qilmaydi, xatti-harakat esa doim shunday (6-shart va `anchorAt`).
 
@@ -644,62 +662,63 @@ AI taxmin qilmaydi (9-modul promptida). `automation.aiExtract.chatNote = true` b
 | `POST /api/v1/automation/auto-messages` | Tana: `{ stageId? \| dealStatus?, enabled, delayHours, maxPerDeal, sendFrom, sendTo, textUz, textRu, attachmentFileId? }` → `201`. Bor bo'lsa `409 AUTO_MESSAGE_EXISTS` |
 | `PATCH /api/v1/automation/auto-messages/:id` | Shu maydonlar + `version` |
 | `DELETE /api/v1/automation/auto-messages/:id` | O'chirish → `204` |
-Fayl avval 2-modulning fayl yo'li bilan yuklanadi (`purpose: AUTO_MESSAGE`), bu yerga `attachmentFileId` beriladi. Fayl topilmasa yoki 2 MB dan katta bo'lsa → `400 AUTO_MESSAGE_FILE_INVALID`. Bosqich boshqa segmentniki yoki o'chirilgan → `400 AUTO_MESSAGE_TARGET_INVALID`. Yoqilgan qoidada matn ham, fayl ham yo'q → `400 AUTO_MESSAGE_TEXT_REQUIRED`. Har o'zgarish `AuditLog`ga (`auto_message.create/update/delete`).
+Fayl avval 2-modulning fayl yo'li bilan yuklanadi (`createFileFromStream({ purpose: 'AUTO_MESSAGE', maxBytes: 2 MB })`, S.2.4), bu yerga `attachmentFileId` beriladi. Fayl topilmasa yoki 2 MB dan katta bo'lsa → `400 AUTO_MESSAGE_FILE_INVALID`. Bosqich boshqa segmentniki yoki o'chirilgan → `400 AUTO_MESSAGE_TARGET_INVALID`. Yoqilgan qoidada matn ham, fayl ham yo'q → `400 AUTO_MESSAGE_TEXT_REQUIRED`. Har o'zgarish `AuditLog`ga (`auto_message.create/update/delete`).
 
 ### 6.6.15. `night_autoreply` — kechki avtojavob
 **Manba:** 02 7.12, 03 4, 01 4.19. **Segment:** `RETAIL`. **Standart:** o'chiq. **Usul:** DELAYED.
 
-**Rejalash:** `message.created`, `IN`, `lastInboundKind = MESSAGE`, kanal `channels` ichida (standart WhatsApp, Telegram, Telegram Business, Instagram, Messenger), hozir `window` (20:00–09:00) ichida. Kutish:
+**Rejalash:** `message.received` (`kind = MESSAGE`), kanal `channels` ichida (standart WhatsApp, Telegram, Telegram Business, Instagram, Messenger), hozir `window` (20:00–09:00) ichida. Kutish:
 - oynaning birinchi `graceMinutes` (60) daqiqasida (20:00–21:00): `auto:lastStaffOutbound:{segment}` oxirgi `staffActiveWindowMinutes` (30) daqiqa ichida bo'lsa (xodim hali ishlayapti) — `waitActiveMinutes` (15), aks holda `waitIdleMinutes` (2);
 - keyin — `waitMinMinutes` (1) (Instagram'ning o'z avtojavobi bilan ikki javob bo'lmasligi uchun).
 Job `night_autoreply.{clientId}.{inboundMessageId}`.
 
 **Shart:** hozir hali oyna ichida; kiruvchi xabardan keyin bizdan (xodim, AI, avtoxabar, platforma avtojavobi) hech qanday xabar ketmagan → aks holda `SKIPPED REPLIED`; oxirgi `cooldownHours` (14) soatda shu mijozga avtojavob ketmagan → aks holda `SKIPPED COOLDOWN`.
-**Harakat:** `sendAutomatedMessage(author: 'AI', purpose: 'NIGHT_AUTOREPLY', channelPolicy: 'LAST_INBOUND')` — Telegram'da mijoz yozgan kompaniya akkauntidan. Matn bitta xabarda o'zbekcha va ruscha (manba 4.2): kartada mashina yo'q → `text.vehicleUnknown`, bor → `text.vehicleKnown`. O'zgaruvchilar: `{company}` (`company.name`), `{morningTime}` (`window.end`), `{phone}` (`automation.nightAutoReply.phone`). Narx, chegirma va kafolat va'da qilinmaydi (matn sozlamada, AI yozmaydi).
+**Harakat:** `sendSystemMessage({ authorType: 'AI', purpose: 'NIGHT_AUTOREPLY', target: 'DEFAULT', allowedChannels: channels, windowSafetyHours: 23, text, idempotencyKey })` — Telegram'da mijoz yozgan kompaniya akkauntidan. Matn bitta xabarda o'zbekcha va ruscha (manba 4.2): kartada mashina yo'q → `text.vehicleUnknown`, bor → `text.vehicleKnown`. O'zgaruvchilar: `{company}` (`company.name`), `{morningTime}` (`window.end`), `{phone}` (`automation.nightAutoReply.phone`). Narx, chegirma va kafolat va'da qilinmaydi (matn sozlamada, AI yozmaydi).
 **Dedupe:** `{clientId}.{inboundMessageId}` va 14 soatlik cheklov.
 
 ### 6.6.16. `reminder_sms` — eslatma SMS (kolodka almashtirish)
-**Manba:** 03 3.6-4, 01 4.5, 05 6.7. **Segment:** ikkalasi. **Standart:** o'chiq. **Usul:** EVENT `task.due` (3-modul muddat kelganda chiqaradi) + DELAYED (oynaga surish), `limiter 30 / 10 daq`.
+**Manba:** 03 3.6-4, 01 4.5, 05 6.7. **Segment:** ikkalasi. **Standart:** o'chiq. **Usul:** EVENT `task.due` (3-modul muddat kelganda chiqaradi) + DELAYED (oynaga surish), `limiter 30 / 10 daq`. **Zaxira:** har 10 daqiqada RECONCILE (`listDueAutoTasks`).
 
-«Xariddan keyingi aloqa» vazifasini buyurtma berilganda 4-modul (3-modul orqali) qo'yadi: `kind = PURCHASE_FOLLOW_UP`, `meta: { productCode, vehicleModel?, orderId }`. Bu qoida faqat SMS qismini bajaradi.
+«Xariddan keyingi aloqa» vazifasini buyurtma berilganda 4-modul to'g'ridan-to'g'ri `upsertAutoTask` bilan qo'yadi: `kind = PURCHASE_REMINDER`, `meta: { categoryIds, vehicleModel?, orderId }`. Bu qoida faqat SMS qismini bajaradi.
 
 **Shart:**
-1. Vazifa turi `PURCHASE_FOLLOW_UP` va `meta.productCode ∈ productCodes` (manbadagi «faqat kolodka/tormoz vazifalari» — mahsulot ro'yxati sozlamada, kodda so'z qidirilmaydi).
+1. `task.due.autoKind = PURCHASE_REMINDER` va `meta.categoryIds ∩ automation.reminderSms.categoryIds ≠ ∅` (manbadagi «faqat kolodka/tormoz vazifalari» — tovar turlari ro'yxati sozlamada, kodda so'z qidirilmaydi; S.10, 11-qaror).
 2. `task.createdAt ≥ enabledAt` («yoqilgan sanadan keyingi vazifalarga»).
 3. Vazifa hali ochiq.
 4. Hozir `window` (10:00–19:00) ichida; aks holda job keyingi ochilishga suriladi. Pauza bo'lsa — `pausedUntil`dan keyingi ochilishga.
-5. SMS ulangan, mijozda to'g'ri mobil raqam bor.
-**Harakat:** `queueSms(purpose: 'REMINDER', text)`, matn o'zgaruvchilari `{vehicle}`, `{client}`. Standart matn: «{vehicle} uchun tormoz kolodkasini almashtirish vaqti keldi». Vazifa yopilmaydi; mijoz oynasida «📨 SMS yuborilgan» belgisi (3-modul `firing` holatini `GET /automation/reminder-sms/:taskId` dan oladi).
+5. SMS ulangan (`sms.isConnected()`), mijozda to'g'ri mobil raqam bor.
+**Harakat:** `sms.sendAutomated('PAD_REMINDER', { refId: taskId, clientId, purpose: 'REMINDER_SMS', text })`, matn `sms.templates.padReminder`, o'zgaruvchilar `{vehicle}`, `{client}`. Standart matn: «{vehicle} uchun tormoz kolodkasini almashtirish vaqti keldi». Vazifa yopilmaydi; mijoz oynasida «📨 SMS yuborilgan» belgisi (frontend `GET /automation/reminder-sms/:taskId` dan oladi, 3-modul 6-modulni chaqirmaydi).
+**Zaxira (RECONCILE, har 10 daq):** `task.due` faqat 3-modulning 10 daqiqalik push oynasida chiqadi, worker to'xtasa yo'qolishi mumkin (S.10, 21-qaror). Shuning uchun `listDueAutoTasks({ kind: 'PURCHASE_REMINDER', dueFrom: max(lastSuccessAt, now − 24 soat), dueTo: now, limit })` bilan muddati kelgan, firing'i yo'q vazifalarga o'sha job qo'yiladi (idempotentlik ikki marta yubormaydi).
 **Qo'lda:** `POST /api/v1/automation/reminder-sms/:taskId` (`automation.reminderSms` + vazifani ko'ra olish). Qoida o'chiq bo'lsa ham ishlaydi (manba: SMS kanali yoqilgan bo'lsa tugma bor), oyna tekshirilmaydi. Dedupe avtomatik bilan umumiy: ikkinchi marta → `409 REMINDER_SMS_ALREADY_SENT`.
 **Dedupe:** `task.{taskId}`.
 
 ### 6.6.17. Kunlik hisobotlar: ma'lumot qismi
-Bu modul **ma'lumot yig'adi** va `notifyUserExternal` orqali `code + payload` beradi; matnni 9-modul chizadi. Bo'limlarni egasi bo'lgan modullar beradi: `registerReportSection(reportKey, sectionKey, provider)`. Modul hali yo'q bo'lsa, uning bo'limi chiqmaydi. Har payload Zod sxemasi `packages/shared/automation/reports.ts`da.
+Bu modul **ma'lumot yig'adi** va `notifyUserExternal` orqali `code + params` beradi; matnni 9-modul chizadi. 7, 8, 9-modullar bo'limni `registerReportSection(reportKey, sectionKey, provider)` bilan o'zi ro'yxatdan o'tkazadi; 1, 3, 4, 5-modullar 6-moduldan oldin quriladi, shuning uchun ularning bo'limlarini 6-modul o'zi ularning servislarini chaqirib yozadi (S.3.7, S.10, 40-qaror). Modul hali yo'q bo'lsa, uning bo'limi chiqmaydi. Har payload Zod sxemasi `packages/shared/automation/reports.ts`da.
 
 **Ishga tushish:** CRON oyna — oyna boshidan har 5 daqiqada, kuniga bir marta (dedupe). Server oyna boshida o'chiq bo'lsa ham, oyna ichida yoqilsa hisobot ketadi (manba: «19:30 dan keyin (bir marta)», «09:00–11:00 oralig'ida (bir marta)»).
 
 **a) `daily_summary` — «📋 Kun yakuni»** (manba 02 7.13, 05 7.2, 02 7.6). Vaqt: `reports.dailySummaryAt` (19:30) — 23:59. Kimga: `ADMINS`. Standart: yoqiq.
 | Bo'lim | Beradi | Mazmuni |
 |---|---|---|
-| `leads` (har segment) | 1 | Bugun yangi murojaatlar, sotildi (`WON`, bugun yopilgan), «Yangi kelganlar»da olinmaganlar (`UNSORTED` soni) |
+| `leads` (har segment) | 6 (1-modul `getLeadsDayStats`) | Bugun yangi murojaatlar, sotildi (`WON`, bugun yopilgan), «Yangi kelganlar»da olinmaganlar (`UNSORTED` soni) |
 | `unanswered` (har segment) | 6 | Bugun yozib javob olmaganlar (`awaitingSince` bugun), jami javobsizlar (faol murojaatli, `awaitingSince` bor) |
 | `leadControl` | 6 | Forma arizalari, qo'ng'iroq qilingani, 5 daqiqada qilingani; Qayta aloqa vazifalari soni va bajarilmagani. Faqat `form_signal` yoki `follow_up_chain` yoqiq bo'lsa |
-| `employees` | 7 + 4 | Har xodim: javoblar soni, o'rtacha javob vaqti, 15+ daqiqalilar (7); sotuv soni va summasi, qo'shib sotish X/Y (4; mahsulot guruhi 4-modul sozlamasida) |
+| `employees` | 7 + 6 | Har xodim: javoblar soni, o'rtacha javob vaqti, 15+ daqiqalilar (7 beradi: `daily_summary.employees`); sotuv soni va summasi, qo'shib sotish X/Y (6-modul 4-modul `orders.salesDayStats` va `crossSell.dailyStats` dan oladi; mahsulot guruhi 4-modul sozlamasida) |
 | `couriers`, `masters` | 8 | Yetkazildi/qaytdi, ish haqi, qo'ldagi pul, yo'lda qolgan; usta ishlari soni va summasi |
 
 **b) `morning_plan` — «☀️ Xayrli tong»** (manba 05 7.3, 03 3.5). Oyna: `reports.morningPlanWindow` (09:00–11:00). Kimga: `automation.personalReports` ruxsati bor faol xodimlar, har biriga alohida. Standart: yoqiq.
 | Bo'lim | Beradi | Mazmuni |
 |---|---|---|
-| `plan` | 7 | Bugungi reja: javob berilgan mijozlar va gaplashilgan qo'ng'iroqlar maqsadi, o'rtacha natija |
+| `plan` | 7 (`getStaffPlan`, `analytics.dailyPlan`) | Bugungi reja: javob berilgan mijozlar va gaplashilgan qo'ng'iroqlar maqsadi, o'rtacha natija |
 | `weekCompare` | 7 | Faqat dushanba: o'tgan hafta va undan oldingi hafta (%) |
-| `tasks` | 3 | Bugungi vazifalar (8 tagacha), muddati o'tganlar (5 tagacha) |
+| `tasks` | 6 (3-modul `listTasksForDigest`) | Bugungi vazifalar (8 tagacha), muddati o'tganlar (5 tagacha) |
 | `awaiting` | 6 | Javob kutayotgan mijozlari (5 tagacha): ism, necha daqiqa, kanal |
 | `strategy` | 9 | AI 2–3 harakat + tayyor gap; AI yo'q bo'lsa `reports.fallbackTips` |
 
 **c) `team_digest` — «🌅 Jamoa»** (manba 05 4.10, 06 №23). Oyna: `reports.teamDigestWindow` (10:30–12:00). Kimga: `ADMINS`. Standart: yoqiq.
 | Bo'lim | Beradi | Mazmuni |
 |---|---|---|
-| `attendance` | 5 | Kim keldi (vaqti, 10 daqiqadan ko'p kechiksa necha daqiqa, ketgan bo'lsa vaqti), kim hali kelmadi (jadval vaqti bilan), kim dam olyapti |
+| `attendance` | 6 (5-modul `attendanceReminders.teamDigest`) | Kim keldi (vaqti, 10 daqiqadan ko'p kechiksa necha daqiqa, ketgan bo'lsa vaqti), kim hali kelmadi (jadval vaqti bilan), kim dam olyapti |
 | `couriersOnRoad` | 8 | Yo'ldagi buyurtmalar soni |
 
 Payload `RuleFiring.data`da 90 kun saqlanadi (botdagi «📅 Kecha» tugmasi uchun ham ishlatsa bo'ladi).
@@ -707,9 +726,26 @@ Payload `RuleFiring.data`da 90 kun saqlanadi (botdagi «📅 Kecha» tugmasi uch
 ### 6.6.18. Texnik ishlar
 | Kalit | Vaqt | Ish |
 |---|---|---|
-| `housekeeping` | Har kuni 03:30 | `RuleRun` > `retention.runsDays` (30), `RuleFiring` > `retention.firingsDays` (90), `STOPPED`/`DONE` zanjirlar > 90 kun — 5000 tadan o'chiriladi. O'chirib bo'lmaydi |
+| `housekeeping` | Har kuni 03:30 | `RuleRun` > `retention.runsDays` (30), `RuleFiring` > `retention.firingsDays` (90), `STOPPED`/`DONE` zanjirlar > 90 kun — 5000 tadan o'chiriladi. O'chirib bo'lmaydi. 7-modul jurnaliga `registerCleanupJob('6.housekeeping', 24)` bilan ulanadi |
 | `state_reconcile` | Har kuni 04:00 | 6.4.11 |
 | `{rule}.flush` | Bufer bo'lganda 60 s | 6.5.5 |
+
+### 6.6.19. `order_delivered_sms` — «buyurtma berildi» avtomatik SMS
+**Manba:** 03 3.6. **Segment:** ikkalasi. **Standart:** o'chiq. **Usul:** EVENT `order.delivered` (4-modul; faqat `isTest = false`).
+
+**Shart** (birinchi buzilgani — `SKIPPED` sababi): qoida yoqiq va `order.createdAt ≥ enabledAt` → aks holda `BEFORE_ENABLED`; mijoz bloklangan → `CLIENT_BLOCKED`; o'chirilgan → `CLIENT_DELETED`; telefon yo'q → `NO_PHONE`; to'g'ri mobil raqam emas → `INVALID_PHONE`.
+**Harakat:** `sms.sendAutomated('ORDER_DELIVERED', { refId: orderId, clientId, phone, purpose: 'ORDER_SMS', text: sms.templates.orderDelivered })`; matn o'zgaruvchilari `{ism}`, `{buyurtma}`, `{summa}`. Pul himoyasi limitlari va `SKIPPED` sabablari 9-modulda (`NOT_CONNECTED` → `SMS_NOT_CONNECTED`, `ALREADY_SENT` → `ALREADY_SENT_DEAL` kabi 6.6.10 dagi moslashtirish). Qaror 6-modulda, transport 9-modulda (S.10, 9-qaror).
+**Dedupe:** `order.{orderId}`.
+
+### 6.6.20. Davomat eslatmalari: `attendance_staff_not_started`, `attendance_field_not_checked_in`
+**Manba:** 05 4.10, 4.5 (5-modul 5.11). **Segment:** — (xodimlar). **Standart:** yoqiq. **Usul:** CRON har 5 daqiqada. `requires: ['TELEGRAM_BOT']`.
+
+Shartni 5-modul hisoblaydi (`attendance.reminders.*`, 5.11), 6-modul esa vaqtida ishga tushiradi, takrorlamaslikni ta'minlaydi (`RuleFiring`) va yuboradi (S.10, 38-qaror). Shartlar har o'tishda joriy holat bo'yicha qaytadan hisoblanadi, shuning uchun `attendance.marked`, `schedule.changed`, `dayoff.changed` kelsa, navbatdagi o'tish eslatma kerak bo'lmay qolgan xodimga yubormaydi.
+| Qoida | Shart (5-modul) | Harakat | Dedupe |
+|---|---|---|---|
+| `attendance_staff_not_started` | `attendanceReminders.staffNotStarted(now)` → `{ userId, scheduleStart }[]` | `notifyUserExternal(userId, { code: 'attendance.not_started', params: { scheduleStart } }, { dedupeKey })` | `{userId}.{mahalliySana}` |
+| `attendance_field_not_checked_in` | `attendanceReminders.fieldNotCheckedIn(now)` → `{ userId, level: 'SELF' \| 'ADMINS', scheduleStart }[]` | `SELF` — xodimning o'ziga `attendance.field_not_checked_in_self`; `ADMINS` — `ADMINS`ga `attendance.field_not_checked_in_admins` (`notifyUsersExternal`) | `{userId}.{mahalliySana}.{level}` |
+Matnni 9-modul `code + params` bo'yicha chizadi. Tanlangan xodim yo'q bo'lsa o'tish `scanned = 0` bilan yozilmaydi (6.3.2).
 
 ## 6.7. Admin paneli: qoidalar holati
 
@@ -745,7 +781,7 @@ Yoqish/o'chirish va quruq rejim `AuditLog`ga yoziladi (`automation.rule_update`)
 
 | Metod va yo'l | Ruxsat | Javob |
 |---|---|---|
-| `GET /api/v1/automation/rules` | `automation.read` | `{ items, externalSendMode }` (6.7) |
+| `GET /api/v1/automation/rules` | `automation.read` | `{ items, integrationsMode }` (6.7) |
 | `GET /api/v1/automation/rules/:key` | `automation.read` | Qator + parametrlar + ogohlantirish tafsilotlari / `404 AUTOMATION_RULE_NOT_FOUND` |
 | `PATCH /api/v1/automation/rules/:key` | `automation.manage` | Tana `{ enabled?, dryRun?, version }`. `200` / `409 CONFLICT` / `409 AUTOMATION_RULE_LOCKED` (`canDisable = false`) |
 | `POST /api/v1/automation/rules/:key/run` | `automation.manage` | Qo'lda o'tish (SWEEP/DUE_SCAN/CRON va `awaiting_reply_task`). `202 { runId }` / `409 AUTOMATION_RUN_IN_PROGRESS` / `400 AUTOMATION_RULE_NOT_RUNNABLE` |
@@ -758,6 +794,7 @@ Yoqish/o'chirish va quruq rejim `AuditLog`ga yoziladi (`automation.rule_update`)
 | `POST /api/v1/automation/auto-messages` | `automation.manage` | `201` / `400` / `409 AUTO_MESSAGE_EXISTS` |
 | `PATCH /api/v1/automation/auto-messages/:id` | `automation.manage` | `200` / `404` / `409 CONFLICT` |
 | `DELETE /api/v1/automation/auto-messages/:id` | `automation.manage` | `204` / `404` |
+| `GET /api/v1/automation/follow-up-chains?dealIds=` | murojaatni ko'ra olish huquqi (1-modul qoidasi; `automation.read` kerak emas) | `{ items: [{ dealId, status, step, nextStepAt }] }` (doska kartochkasidagi zanjir qadami; 1-modul 6-modulni chaqirmaydi) |
 | `GET /api/v1/automation/reminder-sms/:taskId` | `automation.reminderSms` | `{ status: 'NONE' \| 'SENT' \| 'FAILED', sentAt? }` |
 | `POST /api/v1/automation/reminder-sms/:taskId` | `automation.reminderSms` | `201` / `409 REMINDER_SMS_ALREADY_SENT` / `409 REMINDER_SMS_NOT_ALLOWED { reason }` |
 
@@ -778,81 +815,78 @@ Bosqich, yopish, vazifa va xabar hodisalarini 6-modul o'zi chiqarmaydi: ularni c
 ### 6.9.2. Bu modul tinglaydigan hodisalar
 | Hodisa | Kimdan | Nima uchun |
 |---|---|---|
-| `message.created` | 2 | Proyeksiya; `silence_15min`, `awaiting_reply_*`, `ai_stage_advance`, `ai_extract`, `stage_auto_message`, `night_autoreply`, zanjirni to'xtatish |
+| `message.received` | 2 | Proyeksiya (`lastInboundKind` shu hodisaning `kind`idan); `awaiting_reply_*`, `ai_extract`, `night_autoreply`, zanjirni to'xtatish |
+| `message.sent` | 2 | Proyeksiya; `silence_15min`, `ai_stage_advance` (xodim xabari), `stage_auto_message` |
 | `message.failed` | 2 | Proyeksiya (`lastMessageFailed`); firing'ni `FAILED` qilish |
-| `call.completed` | 2/9 | Proyeksiya; `missed_call`; zanjir va hisobni to'xtatish |
+| `conversation.replied` | 2 | Proyeksiya va taymerlar (`awaitingSince` tozalanadi) |
+| `call.completed` | 9 | Proyeksiya (`lastCallTalkAt`, `lastCallAttemptAt`); zanjir va hisobni to'xtatish |
+| `call.missed` | 9 | `missed_call` |
 | `client.created`, `client.segment_moved`, `client.trashed`, `client.restored`, `client.updated` (`isBlocked`, `pausedUntil`) | 1 | Proyeksiya; zanjirni to'xtatish |
 | `client.vehicle_added` | 1 | `ai_stage_advance` |
 | `client.phone_added` | 1 | `phone_given` |
 | `deal.created`, `deal.accepted`, `deal.stage_changed`, `deal.closed`, `deal.reopened` | 1 | `ai_stage_advance`, `follow_up_chain`, `stage_auto_message` |
-| `form.submitted` | 1, 9 | `form_signal`, `form_sms` |
-| `task.due`, `task.due_changed`, `task.completed`, `task.cancelled` | 3 | `reminder_sms`, `overdue_task_alert`, zanjir kutishi |
+| `form.submitted` | 1 | `form_signal`, `form_sms` (Lead Ads arizalarini ham 1-modul chiqaradi: `recordExternalFormSubmission`) |
+| `task.due` | 3 | `reminder_sms` |
+| `task.updated` (`changes.dueAt`, `byUser`), `task.completed`, `task.cancelled` | 3 | `overdue_task_alert` (yangi muddat), zanjir kutishi |
+| `order.delivered` | 4 | `order_delivered_sms` |
+| `attendance.marked`, `schedule.changed`, `dayoff.changed` | 5 | Davomat eslatmalari (6.6.20) |
 | `settings.updated` | 0 | Vaqt zonasi va parametrlar o'zgarsa rejalar qayta yoziladi |
 
-Merge: `registerClientMergeHook` — ikkinchi kartaning `RuleFiring.clientId` va `FollowUpChain.clientId` asosiyga o'tkaziladi; proyeksiyalar har maydonda eng yangi qiymat bilan birlashtiriladi, ikkinchisi o'chiriladi; commit'dan keyin asosiy karta uchun `rebuildClientState` job'i qo'yiladi.
+Merge: `registerClientMergeHook('6.automation', ctx)` (S.2.3, `ctx.tx` bilan) — ikkinchi kartaning `RuleFiring.clientId` va `FollowUpChain.clientId` asosiyga o'tkaziladi (`FollowUpChain.dealId` — `ctx.dealMoves` bo'yicha); proyeksiyalar har maydonda eng yangi qiymat bilan birlashtiriladi, ikkinchisi o'chiriladi; commit'dan keyin asosiy karta uchun `rebuildClientState` job'i qo'yiladi.
 
 ## 6.10. Modullararo interfeyslar
 
 ### 6.10.1. Bu modul boshqalarga beradi
+Nomlar va imzolar S.3.7 bo'yicha.
 | Interfeys | Kim ishlatadi |
 |---|---|
-| `registerRule(def: RuleDefinition)` | 3, 5, 9 — o'z fon ishlarini panel va jurnal bilan ulash |
-| `registerReportSection(reportKey, sectionKey, provider)` | 1, 3, 4, 5, 7, 8, 9 |
-| `getConversationState(clientIds)` → `AutomationClientState` qatorlari | 7 (javobsizlar), 2 (kerak bo'lsa) |
-| `applyExtractedClientInfo(clientId, extracted, actor)` | 2/9 — chatdagi «🔎 Ma'lumot olish» tugmasi ham shu qoidalar bilan yozadi |
-| `getFollowUpChains(dealIds)` | 1 (doska kartochkasi) |
-| `sendReminderSms(taskId, actor)`, `getReminderSmsStatus(taskId)` | 3 (vazifa oynasi) |
-| `lib/time`: `isWithin`, `nextOpenAt`, `nextLocalTime`, `tomorrowAt`, `localDate` | Hamma modullar (ish vaqti hisobi bir joyda) |
+| `registerRule(def: RuleDefinition)` (S.2.11) | 7, 8, 9 (`coach_daily`) — o'z fon ishlarini panel va jurnal bilan ulash |
+| `registerReportSection(reportKey, sectionKey, provider)` (S.2.11) | 7, 8, 9. 1, 3, 4, 5 bo'limlarini 6-modul o'zi yozadi (6.6.17) |
+| `getAutomationClientStates(clientIds)` → `AutomationClientState[]` | 7 (javobsizlar) |
+| `applyExtractedClientInfo(clientId, extracted, actor, opts)` → `{ applied }` | 9 — chatdagi «🔎 Ma'lumot olish» tugmasi va AI ham shu qoidalar bilan yozadi |
 | Hodisalar 6.9.1 | |
 
+`getFollowUpChains`, `sendReminderSms`, `getReminderSmsStatus` servis sifatida eksport qilinmaydi: ular faqat API (frontend uchun, 6.8): `GET /api/v1/automation/follow-up-chains?dealIds=`, `GET|POST /api/v1/automation/reminder-sms/:taskId`. 1 va 3-modul 6-modulni chaqirmaydi. `lib/time` 0-modulniki (S.2.5), 6-modul faqat chaqiradi.
+
 ### 6.10.2. Bu modul boshqalardan kutadi
-**0-modul:** `getSetting`, `settings.updated`; `listActiveUsersWithPermission(permission)`; `EXTERNAL_SEND_MODE` env sxemasiga qo'shilishi.
+Hamma nomlar S.3 dagi kanonik nomlar; yozuvchi servislar `opts?: { tx? }` oladi (S.1.4).
+
+**0-modul:** `getSetting`, `settings.updated`; `users.listActiveWithPermission(permission)`, `users.listSegmentStaff(segment)`, `users.getBasic`; `audit.write`; `lib/time` (S.2.5); `shift` (S.2.6, `shift.isOnShift`, `shift.filterOnShift`); `registerCleanupJob` (7-modul registri, S.2.9).
 
 **1-modul:**
-- servislar `{ tx }` qabul qiladi (chaqiruvchi tranzaksiyasiga qo'shilish): `changeDealStage(dealId, { stageId, expectedFromStageId }, actor)`, `loseDeal(dealId, { reasonCode, commentCode }, actor)`, `addClientPhone`, `addClientVehicle`, `updateClientFields` (`actor = AI`);
-- `getStageByRole(segment, role)`, `getActiveDeal(clientId)`, `getDistributionMembers(segment)`, `isOnShift(userId, at)`;
+- `changeDealStage(dealId, { stageId, expectedFromStageId }, actor, opts)` → `{ result: 'CHANGED' | 'STATE_CHANGED' }`, `loseDeal(dealId, { reasonCode, commentCode }, actor, opts)`, `addClientPhone(clientId, phone, { source: 'AI_EXTRACT' }, actor, opts)`, `addClientVehicle`, `updateClient(clientId, patch, actor, opts)` (`actor = AI`), `getClientBrief`, `recordClientEvent`;
+- `getStageByRole(segment, role)`, `getActiveDeal(clientId, opts)`, `getDistributionMembers(segment)`, `getLeadsDayStats({ segment, date })`;
 - `actorType = AI/SYSTEM` bo'lsa `stageChangedManuallyAt` o'zgarmaydi; `stageChangedAt` har o'zgarishda yangilanadi;
-- hodisalar: `client.vehicle_added { clientId, vehicleId, model }`, `client.phone_added { clientId, e164, source: 'USER' | 'AI_EXTRACT' | 'LEAD' }`, `deal.reopened { dealId, clientId }`; `deal.stage_changed` payloadiga `clientId`, `segment`, `toRole`, `at` qo'shiladi; `client.updated` `fields` ichida `isBlocked`, `pausedUntil`;
+- hodisalar (S.4.1): `client.vehicle_added { clientId, vehicleId, model }`, `client.phone_added { clientId, e164, source }`, `deal.reopened { dealId, clientId }`, `deal.stage_changed { dealId, clientId, segment, from, to, toRole, actorType, at }`, `client.updated { clientId, fields }` (`isBlocked`, `pausedUntil`), `form.submitted { submissionId, leadSourceId, leadSourceName, leadSourceType, kind, clientId, dealId, submittedAt, fields }`;
 - `loseDeal` uchun izoh kodlari: `auto_9d` «Javob bermadi (avto, 9 kun)», `auto_follow_up_2d` «Javob bermadi (avto, Qayta aloqa 2 kun)» (1.7.3 dagi matnlar kod sifatida);
-- `Deal.autoMessageCounter` ustuni kerak emas (hisob `RuleFiring`dan) — 1-modul TZ'sining keyingi tahririda olib tashlash tavsiya etiladi.
+- `Deal.autoMessageCounter` ustuni **olib tashlandi** (hisob `RuleFiring`dan; S.8).
 
 **2-modul:**
-- `message.created { messageId, clientId, dealId?, segment, direction, author, userId?, channel, accountId?, kind: MESSAGE|COMMENT|FORM, text?, createdAt, status }` (ichki izohlar uchun chiqmaydi yoki `internal: true`);
-- `message.failed { messageId, clientId, reason, idempotencyKey? }`;
-- `sendAutomatedMessage(input, { tx })`, `queueSms(input, { tx })` — outbox, `idempotencyKey` bo'yicha takrorlanmaydi, Meta 24 soat oynasini o'zi ham tekshiradi, `EXTERNAL_SEND_MODE=mock`da provayderga bormaydi;
-- `addInternalNote(clientId, code, params, { tx })`, `getRecentMessages(clientId, limit)`, `getClientMessageSummary(clientIds)`, `isChannelConnected(channel, segment?)`;
-- fayl yuklash `purpose: AUTO_MESSAGE` (2 MB) va `getFile(id)`;
-- `call.completed { callId, clientId, direction, answered, talkSeconds, userId?, startedAt, affectsDeal }` (telefoniya 9-modul yozadi, 2-modul qo'ng'iroqlar jurnali chiqaradi).
+- hodisalar (S.4.1): `message.received { messageId, clientId, dealId, segment, channel, accountId, identityId, type, kind: MESSAGE|COMMENT|FORM, textPreview, occurredAt, ownerIdAtReceive, isNewClient, isNewDeal }`; `message.sent { messageId, clientId, dealId, segment, authorType, userId?, channel, accountId, purpose?, at }`; `message.failed { messageId, clientId, userId?, authorType, channel, accountId, reason, purpose?, idempotencyKey? }`; `conversation.replied { clientId, dealId, userId, via, at }`. `message.created` — faqat socket nomi, domen hodisasi emas. Ichki izohlar hodisa chiqarmaydi;
+- `sendSystemMessage(input, opts)` — outbox, `idempotencyKey` bo'yicha takrorlanmaydi, Meta oynasini `windowSafetyHours` bilan tekshiradi (`WINDOW_CLOSED`), `INTEGRATIONS_MODE=sandbox`da provayderga bormaydi;
+- `saveSystemMessage` (2.16.2), `getConversationContext(clientId, { limit })`, `getConversationState(clientIds)`, `isChannelConnected(channel, segment?)`;
+- fayl: `createFileFromStream({ purpose: 'AUTO_MESSAGE', maxBytes })`, `getFile(id)` (S.2.4).
 
 **3-modul:**
-- `upsertAutoTask`, `closeAutoTask`, `getTask`, `hasOpenTask(clientId)`, `hasFutureManualTask(clientId, at)`, `listTasksForReport(userId, date)` — `{ tx }` bilan;
-- vazifa maydonlari: `kind` (`AWAITING_REPLY`, `SILENCE`, `FOLLOW_UP_STEP`, `MISSED_CALL`, `PHONE_GIVEN`, `FORM_CALL`, `PURCHASE_FOLLOW_UP`), `titleCode` + `params`, `closeOn` (`CONTACT` / `CALL_TALK`), `penaltyExempt`, `action?` (`MARK_LOST`), `source { ruleKey, firingId }`, `meta`;
-- hodisalar: `task.due { taskId, kind, clientId, ownerId, dueAt, createdAt, meta }` (muddat kelganda, bir marta), `task.due_changed { taskId, dueAt, byUserId? }`, `task.completed`, `task.cancelled`;
-- `notifyUser`, `notifyUserExternal` (navbat, `{ tx }`, `dedupeKey`).
+- `upsertAutoTask`, `closeAutoTask`, `getClientTaskState`, `getTask`, `updateTaskMeta`, `markEscalated`, `listTasksForDigest`, `listDueAutoTasks`, `registerAutoTaskKind` (S.3.4);
+- avto-vazifa turlari S.4.4 (`AWAITING_REPLY`, `PHONE_GIVEN`, `CALL_MISSED`, `FORM_SIGNAL`, `SILENCE_1`–`SILENCE_3`, `CHAIN_STEP`, `FOLLOW_UP_AUTO`, `PURCHASE_REMINDER`); yopilish (`ANY_CONTACT` / `CALL_ONLY`) va jarima (`penaltyEligible`) registrda; egasi `resolveAutoTaskOwner`;
+- hodisalar (S.4.1): `task.due { taskId, clientId, ownerId, autoKind, dueAt, createdAt, meta }`, `task.updated { taskId, clientId, changes, byUser }`, `task.completed`, `task.cancelled`;
+- `notify`, `registerNotificationType`, `notifyUserExternal`, `notifyUsersExternal` (S.2.8).
 
-**4-modul:** `PURCHASE_FOLLOW_UP` vazifasini `meta.productCode`, `meta.vehicleModel` bilan qo'yish; hisobot bo'limlari `sales`, `crossSell`.
+**4-modul:** `PURCHASE_REMINDER` vazifasini `upsertAutoTask` bilan `meta.categoryIds`, `meta.vehicleModel`, `meta.orderId` bilan qo'yish; hodisa `order.delivered` (`isTest`); `orders.salesDayStats({ segment, date, sellerIds? })`, `crossSell.dailyStats`.
 
-**5-modul:** `isOnShift`ning haqiqiy amalga oshirilishi (jadval va dam olish kunlari); bo'lim `attendance`; jarimada `purpose = FORM_SMS` xabarini javob deb hisoblamaslik va `penaltyExempt` vazifalarni hisoblamaslik.
+**5-modul:** `shift` provayderining haqiqiy amalga oshirilishi (jadval va dam olish kunlari); `attendanceReminders.staffNotStarted`, `fieldNotCheckedIn`, `teamDigest` (5.11); jarimada `purpose = FORM_SMS` xabarini javob deb hisoblamaslik va faqat `penaltyEligible` vazifalarni hisoblash.
 
-**7-modul:** bo'limlar `responses`, `plan`, `weekCompare`.
+**7-modul:** bo'limlar `daily_summary.employees` (javob qismi), `morning_plan.plan`, `morning_plan.weekCompare` (`getStaffPlan`).
 
-**8-modul:** bo'limlar `couriers`, `masters`, `couriersOnRoad`.
+**8-modul:** bo'limlar `daily_summary.couriers`, `daily_summary.masters`, `team_digest.couriersOnRoad`.
 
 **9-modul:**
-```ts
-interface AiProvider {
-  isAvailable(): Promise<boolean>;
-  extractClientInfo(input: {
-    messages: { direction: 'IN' | 'OUT'; text: string; at: Date }[];
-    card: { name: string; vehicles: string[]; region?: string; phones: string[] };
-    regions: string[];
-  }): Promise<{ name?: string; vehicle?: { model: string; year?: number; fuel?: string };
-                region?: string; phones?: string[] }>;
-}
-```
-- `notifyUserExternal` uchun Telegram adapteri va 6.11.2 dagi kodlar matni (uz/ru);
-- Lead Ads lidlari uchun `form.submitted { submissionId, leadSourceId, leadSourceType, clientId, dealId, submittedAt }` (`submittedAt` = Meta'dagi to'ldirilgan vaqt);
-- SMS provayderi va tasdiqlangan shablonlar ro'yxati.
+- `lib/ai`: `getAiProvider()?.run('EXTRACT_CLIENT_INFO' | 'STAGE_SIGNALS' | 'COACH_MORNING_STRATEGY', input, ctx)`, `isEnabled(task)` (S.2.10);
+- `lib/sms`: `sms.sendAutomated(kind, input, opts)`, `sms.isConnected()`; pul himoyasi limitlari `sms.limits`, matnlar `sms.templates`, tasdiqlangan shablonlar ro'yxati (S.2.10);
+- hodisalar (S.4.1): `call.completed { callId, clientId, segment, userId, direction, result, talkSec, startedAt, answeredAt?, endedAt, isNewClient, isWholesaleLine, isHidden, affectsDeal }`, `call.missed { callId, clientId, segment, phone, line, at }`;
+- Telegram adapteri (`registerExternalNotifier`) va 6.11.2 dagi kodlar matni (uz/ru); `registerRule('coach_daily')`, `registerReportSection('morning_plan', 'strategy')`;
+- `INTEGRATIONS_MODE` env kaliti (S.7).
 
 ## 6.11. Ruxsatlar va kodlar
 
@@ -866,10 +900,11 @@ interface AiProvider {
 | `automation.reminderSms` | ✓ | ✓ | ✓ | Vazifadan qo'lda eslatma SMS |
 
 ### 6.11.2. Xabar va vazifa kodlari (matni frontend/9-modulda, uz/ru)
-- Telegram/bildirishnoma: `automation.awaiting_reply_owner`, `automation.awaiting_reply_digest`, `automation.overdue_tasks_admin`, `automation.form_signal`, `automation.form_signal_5min`, `automation.form_signal_admin_15`, `automation.form_night_digest`, `automation.form_night_admin`, `automation.missed_call`, `automation.phone_given`, `automation.daily_summary`, `automation.morning_plan`, `automation.team_digest`, `automation.rule_failing`.
-- Vazifa: `task.auto.awaiting_reply`, `task.auto.silence_1`, `task.auto.silence_2`, `task.auto.silence_3`, `task.auto.silence_1_chain`, `task.auto.silence_2_chain`, `task.auto.follow_up_1`, `task.auto.follow_up_1_call`, `task.auto.follow_up_2`, `task.auto.follow_up_2_call`, `task.auto.missed_call`, `task.auto.phone_given`, `task.auto.form_call`.
+- Telegram/bildirishnoma: `automation.awaiting_reply_owner`, `automation.awaiting_reply_digest`, `automation.overdue_tasks_admin`, `automation.form_signal`, `automation.form_signal_5min`, `automation.form_signal_admin_15`, `automation.form_night_digest`, `automation.form_night_admin`, `automation.missed_call`, `automation.phone_given`, `automation.daily_summary`, `automation.morning_plan`, `automation.team_digest`, `automation.rule_failing`, `attendance.not_started`, `attendance.field_not_checked_in_self`, `attendance.field_not_checked_in_admins`.
+- Vazifa: `task.auto.awaiting_reply`, `task.auto.silence_1`, `task.auto.silence_2`, `task.auto.silence_3`, `task.auto.silence_1_chain`, `task.auto.silence_2_chain`, `task.auto.follow_up_1`, `task.auto.follow_up_1_call`, `task.auto.follow_up_2`, `task.auto.follow_up_2_call`, `task.auto.missed_call`, `task.auto.phone_given`, `task.auto.form_call`. Ular `line.code` sifatida beriladi; avto-vazifa `kind`lari (`AWAITING_REPLY`, `SILENCE_1`–`SILENCE_3`, `CHAIN_STEP`, `CALL_MISSED`, `PHONE_GIVEN`, `FORM_SIGNAL`) S.4.4 da.
 - Tarix sabablari (`ClientEvent.data.reason`): `ai.no_reply_3d`, `ai.price_given`, `ai.vehicle_detected`, `silence.second`, `chain.third_silence`.
 - Ichki izoh: `automation.form_sms_limit`.
+- Bildirishnoma turlari (3-modul registri, S.4.3): `NO_REPLY`, `AUTOMATION_RULE_FAILING`.
 
 ## 6.12. Sozlamalar registriga qo'shiladi
 Hammasi `GLOBAL`, `public: false`, bo'lim «Avtomatika». `window` = `{ start: 'HH:mm', end: 'HH:mm' }`, `start ≠ end`.
@@ -884,18 +919,18 @@ Hammasi `GLOBAL`, `public: false`, bo'lim «Avtomatika». `window` = `{ start: '
 | `automation.awaitingReply` | `{ taskAfterMinutes: 15, taskBatch: { max: 15, perMinutes: 2 }, ownerAlertAfterMinutes: 15, ownerAlertMaxAgeHours: 24, digestAfterMinutes: 30, digestMaxAgeHours: 12, digestMaxRecipients: 2, digestMaxItems: 10 }` | musbat butun sonlar |
 | `automation.overdueAlert` | `{ afterMinutes: 15, perEmployeeMax: 8 }` | |
 | `automation.formSignal` | `{ callWithinMinutes: 5, adminAfterMinutes: 15, cooldownHours: 24, staleMinutes: 30, nightAdminAlertTime: "10:00" }` | |
-| `automation.formSms` | `{ dailyLimit: 150, staleMinutes: 30, phoneCooldownHours: 24, dayText: "", nightText: "" }` | matn 0–480; yoqishda ikkalasi bo'sh bo'lmasligi shart |
-| `automation.missedCall` | `{ lookbackHours: 3, maxRecipients: 3 }` | |
+| `automation.formSms` | `{ staleMinutes: 30 }` | daqiqa 1–1440. `dailyLimit`, `phoneCooldownHours` → `sms.limits` (`formLeadDaily`, `formLeadPerPhoneHours`); `dayText`, `nightText` → `sms.templates.formDay` / `formNight` (9-modul; yoqishda ikkalasi bo'sh bo'lmasligi shart) |
+| `automation.missedCall` | `{ maxRecipients: 3 }` | `lookbackHours` olib tashlandi (RECONCILE yo'q, S.10, 19-qaror) |
 | `automation.phoneGiven` | `{ dueMinutes: 15, noTalkDays: 7 }` | |
 | `automation.aiExtract` | `{ minChars: 12, minMessages: 2, intervalUnknownVehicleMinutes: 10, intervalMinutes: 60, chatNote: false }` | |
 | `automation.nightAutoReply` | `{ window: {start:"20:00",end:"09:00"}, channels: ["WHATSAPP","TELEGRAM","TELEGRAM_BUSINESS","INSTAGRAM","MESSENGER"], cooldownHours: 14, graceMinutes: 60, waitActiveMinutes: 15, waitIdleMinutes: 2, waitMinMinutes: 1, staffActiveWindowMinutes: 30, phone: "", text: { vehicleUnknown: {uz, ru}, vehicleKnown: {uz, ru} } }` | matnlar 1–1000; `{company}`, `{morningTime}`, `{phone}` |
-| `automation.reminderSms` | `{ window: {start:"10:00",end:"19:00"}, batch: { max: 30, perMinutes: 10 }, productCodes: [], text: "{vehicle} uchun tormoz kolodkasini almashtirish vaqti keldi" }` | `{vehicle}`, `{client}` |
-| `automation.reports` | `{ dailySummaryAt: "19:30", morningPlanWindow: {start:"09:00",end:"11:00"}, teamDigestWindow: {start:"10:30",end:"12:00"}, fallbackTips: { uz: [], ru: [] } }` | |
+| `automation.reminderSms` | `{ window: {start:"10:00",end:"19:00"}, batch: { max: 30, perMinutes: 10 }, categoryIds: [] }` | `categoryIds` — 4-modul tovar turlari (`ProductCategory`) id'lari. `productCodes` → `categoryIds`; `text` → `sms.templates.padReminder` (`{vehicle}`, `{client}`) |
+| `automation.reports` | `{ dailySummaryAt: "19:30", morningPlanWindow: {start:"09:00",end:"11:00"}, teamDigestWindow: {start:"10:30",end:"12:00"}, fallbackTips: { uz: [], ru: [] } }` | `fallbackTips` — 9-moduldagi `coach.defaultTips` shu yerga qo'shildi; `morningPlanWindow` — `coach.morningWindow` o'rniga |
 | `automation.retention` | `{ runsDays: 30, firingsDays: 90 }` | 7–365 |
 
-`nightAutoReply.text` standarti (seed): uz «Assalomu alaykum! {company}ga yozganingiz uchun rahmat. Avtomobilingiz markasi, modeli va yilini yozib qoldiring. Ertalab soat {morningTime} da narx va mavjudligini aytamiz. Tel: {phone}» (mashina ma'lum bo'lsa: «Qaysi mahsulot kerakligini yozib qoldiring.»), ru — shu mazmunda. Forma SMS matnlari bo'sh: ular SMS xizmatida tasdiqlangan shablonga aynan teng bo'lishi kerak, shuning uchun har kompaniya o'zi kiritadi.
+`nightAutoReply.text` standarti (seed): uz «Assalomu alaykum! {company}ga yozganingiz uchun rahmat. Avtomobilingiz markasi, modeli va yilini yozib qoldiring. Ertalab soat {morningTime} da narx va mavjudligini aytamiz. Tel: {phone}» (mashina ma'lum bo'lsa: «Qaysi mahsulot kerakligini yozib qoldiring.»), ru — shu mazmunda. Forma SMS matnlari (`sms.templates.formDay`, `formNight`, 9-modul sozlamasi) bo'sh: ular SMS xizmatida tasdiqlangan shablonga aynan teng bo'lishi kerak, shuning uchun har kompaniya o'zi kiritadi. Pul himoyasi limitlari (`sms.limits`) ham 9-modulda.
 
-Qoida yoqilganligi sozlamada emas, `AutomationRule.enabled`da (6.3.1). «AI yordamchi → Lid nazorati» sahifasidagi «Forma signali» va «Lid zanjiri» almashtirgichlari `PATCH /automation/rules/form_signal` va `…/follow_up_chain`ni chaqiradi.
+Davomat eslatmalarining vaqt sharti 5-modul sozlamasida (`attendance.reminders`, 5.21); yoqish/o'chirish shu yerda, `AutomationRule`da. Qoida yoqilganligi sozlamada emas, `AutomationRule.enabled`da (6.3.1). «AI yordamchi → Lid nazorati» sahifasidagi «Forma signali» va «Lid zanjiri» almashtirgichlari `PATCH /automation/rules/form_signal` va `…/follow_up_chain`ni chaqiradi.
 
 **Seed — qoidalar va standart holati:**
 | Kalit | Segment | Standart |
@@ -916,6 +951,9 @@ Qoida yoqilganligi sozlamada emas, `AutomationRule.enabled`da (6.3.1). «AI yord
 | `stage_auto_message` | ikkalasi | yoqiq (har `AutoMessageRule` o'chiq) |
 | `night_autoreply` | RETAIL | o'chiq |
 | `reminder_sms` | ikkalasi | o'chiq |
+| `order_delivered_sms` | ikkalasi | o'chiq |
+| `attendance_staff_not_started` | — | yoqiq |
+| `attendance_field_not_checked_in` | — | yoqiq |
 | `daily_summary`, `morning_plan`, `team_digest` | — | yoqiq |
 | `housekeeping`, `state_reconcile` | — | yoqiq, o'chirib bo'lmaydi |
 
@@ -1082,11 +1120,11 @@ Izohlar:
 `AUTOMATION_RULE_NOT_FOUND` (404), `AUTOMATION_RULE_LOCKED` (409, o'chirib bo'lmaydigan qoida), `AUTOMATION_RULE_NOT_RUNNABLE` (400, qo'lda ishga tushirib bo'lmaydi), `AUTOMATION_RUN_IN_PROGRESS` (409), `AUTO_MESSAGE_NOT_FOUND` (404), `AUTO_MESSAGE_EXISTS` (409), `AUTO_MESSAGE_TARGET_INVALID` (400), `AUTO_MESSAGE_TEXT_REQUIRED` (400), `AUTO_MESSAGE_FILE_INVALID` (400), `REMINDER_SMS_ALREADY_SENT` (409), `REMINDER_SMS_NOT_ALLOWED` (409, `details.reason`: `NOT_REMINDER_TASK` | `NO_PHONE` | `SMS_NOT_CONNECTED` | `CLIENT_BLOCKED`), umumiylari `VALIDATION_ERROR`, `FORBIDDEN`, `CONFLICT`.
 
 ### 6.14.2. Harakat sabablari (`RuleFiring.reason`, `RuleRun.skipReasons`)
-`ALREADY_DONE`, `CLIENT_DELETED`, `CLIENT_BLOCKED`, `HIDDEN_BUCKET`, `WHOLESALE`, `PAUSED`, `FUTURE_TASK`, `DEAL_NOT_OPEN`, `DEAL_UNSORTED`, `STATE_CHANGED`, `SUPERSEDED`, `REPLIED`, `CALLED_BACK`, `EXPIRED`, `BEFORE_ENABLED`, `NOT_FORWARD`, `MANUAL_STAGE_RECENT`, `STAGE_ROLE_MISSING`, `NO_OWNER`, `NO_RECIPIENTS`, `HAS_OPEN_TASK`, `COOLDOWN`, `PHONE_COOLDOWN`, `ALREADY_SENT_DEAL`, `DAILY_LIMIT`, `LIMIT_REACHED`, `NO_PHONE`, `INVALID_PHONE`, `STALE_SUBMISSION`, `MOBILE_APP`, `OTHER_SEGMENT_LINE`, `META_WINDOW`, `CHANNEL_NOT_ALLOWED`, `SMS_NOT_CONNECTED`, `AI_NOT_CONNECTED`, `CHAIN_ACTIVE`, `PROVIDER_REJECTED`, `AI_PROVIDER_UNAVAILABLE`, `AI_QUOTA_EXHAUSTED`, `GAVE_UP`.
+`ALREADY_DONE`, `CLIENT_DELETED`, `CLIENT_BLOCKED`, `HIDDEN_BUCKET`, `WHOLESALE`, `PAUSED`, `FUTURE_TASK`, `DEAL_NOT_OPEN`, `DEAL_UNSORTED`, `STATE_CHANGED`, `SUPERSEDED`, `REPLIED`, `CALLED_BACK`, `EXPIRED`, `BEFORE_ENABLED`, `NOT_FORWARD`, `MANUAL_STAGE_RECENT`, `STAGE_ROLE_MISSING`, `NO_OWNER`, `NO_RECIPIENTS`, `HAS_OPEN_TASK`, `COOLDOWN`, `PHONE_COOLDOWN`, `ALREADY_SENT_DEAL`, `DAILY_LIMIT`, `LIMIT_REACHED`, `NO_PHONE`, `INVALID_PHONE`, `STALE_SUBMISSION`, `MOBILE_APP`, `OTHER_SEGMENT_LINE`, `META_WINDOW`, `CHANNEL_NOT_ALLOWED`, `SMS_NOT_CONNECTED`, `AI_NOT_CONNECTED`, `CHAIN_ACTIVE`, `PROVIDER_REJECTED`, `WINDOW_CLOSED`, `NO_TARGET`, `PER_TICK_LIMIT`, `AI_PROVIDER_UNAVAILABLE`, `AI_QUOTA_EXHAUSTED`, `GAVE_UP`.
 
 ## 6.15. Qabul qilish mezonlari (testlar)
 
-Testlar soxta soat (`clock`) bilan, server `TZ=UTC`, kompaniya `Asia/Tashkent`. Tashqi yuborish `mock`. Har API yo'li uchun A.4.11 dagi uchta holat (muvaffaqiyat, ruxsat yo'q, noto'g'ri ma'lumot) qo'shimcha.
+Testlar soxta soat (`clock`) bilan, server `TZ=UTC`, kompaniya `Asia/Tashkent`. Tashqi yuborish `INTEGRATIONS_MODE=sandbox`. Har API yo'li uchun A.4.11 dagi uchta holat (muvaffaqiyat, ruxsat yo'q, noto'g'ri ma'lumot) qo'shimcha.
 
 **Dvigatel**
 - [ ] Bir job'ni ikki marta bajarish (yoki ikki worker parallel) → bitta `RuleFiring`, bitta vazifa
@@ -1096,7 +1134,7 @@ Testlar soxta soat (`clock`) bilan, server `TZ=UTC`, kompaniya `Asia/Tashkent`. 
 - [ ] Ketma-ket 3 ta `FAILED` o'tish → panelda `ERROR`, admin bildirishnoma oladi (12 soatda bir marta)
 - [ ] Redis'dagi kechiktirilgan job'lar o'chirib yuborilsa, RECONCILE 15 daqiqa ichida o'tkazib yuborilgan jimliklarni topadi va bir marta bajaradi
 - [ ] Quruq rejimda vazifa, bosqich va xabar yo'q, `DRY_RUN` yozuvlar bor; keyin yoqilsa haqiqiy harakat to'silmaydi
-- [ ] `EXTERNAL_SEND_MODE=mock`da hech bir qoida provayderga so'rov yubormaydi (adapter soxtasi chaqirilmaganini tekshirish), xabarlar `MOCK`
+- [ ] `INTEGRATIONS_MODE=sandbox`da hech bir qoida provayderga so'rov yubormaydi (adapter soxtasi chaqirilmaganini tekshirish), xabarlar `SENT` va `payload.sandbox = true`
 - [ ] `isWithin({20:00, 09:00})`: 23:00 va 08:59 ichida, 09:00 tashqarida; `nextLocalTime('10:00')` 02:00 da bugungi, 11:00 da ertangi 10:00 ni beradi; `Europe/Berlin` zonasida yozgi vaqt kunida ham to'g'ri
 - [ ] `company.timezone` o'zgarsa, cron rejalar yangi zonada ishlaydi
 
@@ -1133,11 +1171,11 @@ Testlar soxta soat (`clock`) bilan, server `TZ=UTC`, kompaniya `Asia/Tashkent`. 
 - [ ] 15 daqiqa qoidasi vazifasi muddatidan 15 daqiqa o'tib bajarilmasa → adminlarga xodim bo'yicha jamlangan bitta xabar
 
 **Forma, SMS, qo'ng'iroq**
-- [ ] Forma signali: kunduzgi ariza → vazifa (+5 daq), kuchli ovozli bildirishnoma, Telegram; 5 daqiqada qo'ng'iroq urinishi bo'lmasa bitta eslatma; 15 daqiqada adminga
+- [ ] Forma signali: kunduzgi ariza → vazifa (+5 daq), Telegram (CRM bildirishnomasi va ovoz — 3-modul `FORM_SUBMITTED`, bu qoida ikkinchi bildirishnoma yaratmaydi); 5 daqiqada qo'ng'iroq urinishi bo'lmasa bitta eslatma; 15 daqiqada adminga
 - [ ] Kechki ariza → Telegram yo'q; 09:00 da jamlanma; 10:00 gacha urinish bo'lmasa adminga
 - [ ] Forma signali: optom, mobil ilova, telefonsiz, 30 daqiqadan eski, 24 soatda ikkinchi — o'tkazib yuboriladi, sababi yoziladi
-- [ ] Forma SMS: bir murojaatga bitta; bir telefonga 24 soatda bitta; 151-SMS `DAILY_LIMIT` va chatga ichki izoh; kechki ariza → kechki matn; parallel 200 ta ariza → aniq 150 ta SMS
-- [ ] Javobsiz qo'ng'iroq → vazifa (`penaltyExempt = false`) va Telegram 3 kishigacha; keyin gaplashilsa vazifa yopiladi (3-modul); mas'ulsiz optom → admin
+- [ ] Forma SMS: bir murojaatga bitta; bir telefonga 24 soatda bitta; 151-SMS (`sms.sendAutomated` → `SKIPPED DAILY_LIMIT`) va chatga ichki izohni 6-modul yozadi; kechki ariza → `sms.templates.formNight`; 6-modul limitni o'zi sanamaydi
+- [ ] `call.missed` → vazifa (`CALL_MISSED`, `penaltyEligible = true`) va Telegram 3 kishigacha; RECONCILE yo'q; keyin gaplashilsa vazifa yopiladi (3-modul); mas'ulsiz optom → admin
 - [ ] AI ajratgan raqam → «raqamini berdi» vazifasi; oxirgi 7 kunda gaplashilgan bo'lsa yo'q
 - [ ] AI ulanmagan → `ai_extract` `INACTIVE`, xato yozilmaydi; qolgan qoidalar ishlaydi
 
@@ -1148,7 +1186,9 @@ Testlar soxta soat (`clock`) bilan, server `TZ=UTC`, kompaniya `Asia/Tashkent`. 
 - [ ] Pauzadagi, bloklangan, oxirgi xabari xato bilan ketgan mijozga ketmaydi
 - [ ] CRUD: bir bosqichga ikkinchi qoida → `409`; 3 MB fayl → `400`; operator → `403`
 - [ ] Kechki avtojavob: 20:30 da, xodim 10 daqiqa oldin yozgan → 15 daqiqa kutadi; 23:00 da → 1 daqiqa; 14 soatda ikkinchisi yo'q; optom va Instagram izohiga yo'q
-- [ ] Eslatma SMS: 08:00 da muddati kelgan vazifa → 10:00 da; 10 daqiqada 30 tadan ortiq emas; qo'lda yuborilgan vazifaga avtomatik ketmaydi va aksincha
+- [ ] Eslatma SMS: faqat `meta.categoryIds` sozlamadagi `categoryIds` bilan kesishgan `PURCHASE_REMINDER` vazifalariga; `task.due` yo'qolsa 10 daqiqada zaxira (`listDueAutoTasks`) topadi; 08:00 da muddati kelgan vazifa → 10:00 da; 10 daqiqada 30 tadan ortiq emas; qo'lda yuborilgan vazifaga avtomatik ketmaydi va aksincha
+- [ ] «Buyurtma yetkazildi» SMS: `order.delivered` (`isTest = false`) → bitta SMS (`order.{orderId}`); `order.createdAt < enabledAt`, bloklangan mijoz, telefonsiz → o'tkazib yuboriladi; `isTest = true` → hech narsa
+- [ ] Davomat eslatmalari: 5-modul shartidagi xodimga bir marta (`{userId}.{sana}`); usta/kuryer `SELF` va `ADMINS` darajalari alohida; xodim «keldi» belgilangach keyingi o'tishda yuborilmaydi
 
 **Hisobotlar**
 - [ ] 19:30 hisobot kuniga bir marta; worker 19:30–20:10 o'chiq bo'lsa ham 20:15 da ketadi
@@ -1156,7 +1196,7 @@ Testlar soxta soat (`clock`) bilan, server `TZ=UTC`, kompaniya `Asia/Tashkent`. 
 - [ ] Ertalabki reja har xodimga bitta, dushanba kuni `weekCompare` bilan; AI yo'q bo'lsa standart maslahatlar
 
 **Tezlik**
-- [ ] Proyeksiyani yangilash (`message.created` tinglovchisi) p95 < 20 ms
+- [ ] Proyeksiyani yangilash (`message.received` / `message.sent` tinglovchisi) p95 < 20 ms
 - [ ] 100 000 mijoz va 50 000 murojaatli bazada har SWEEP so'rovi < 100 ms (`EXPLAIN`da indeks ishlatiladi)
 - [ ] DELAYED job vaqti kelgandan harakatgacha p95 < 5 s
 - [ ] 50 000 kutayotgan kechiktirilgan job bilan Redis xotirasi < 100 MB
@@ -1166,7 +1206,7 @@ Testlar soxta soat (`clock`) bilan, server `TZ=UTC`, kompaniya `Asia/Tashkent`. 
 Umumiy qoida: **manbada qanday bo'lsa, shunday; mo'rt joylar to'g'ri loyihalanadi.**
 1. **Bosqichlar `StageRole` bo'yicha** topiladi, nom bo'yicha emas: nom o'zgarsa qoida jimgina o'chib qolmasligi uchun. Rol yo'q bo'lsa panel ogohlantiradi.
 2. **So'rash (polling) o'rniga hodisa + kechiktirilgan job.** Uzoq ufqli (3–9 kun) va jamlanma qoidalari indeksli SWEEP/DUE_SCAN bilan; har DELAYED qoidaga zaxira RECONCILE. Sabab: aniq vaqtda ishlaydi va bazaga yuk kam, Redis yo'qolsa ham holat tiklanadi.
-3. **«Allaqachon qilindi» belgisi `RuleFiring (ruleKey, dedupeKey)` noyob juftligida**, harakat bilan bitta tranzaksiyada. Jimlik raqami va avtoxabar hisobi ham shu jadvaldan sanaladi; `Deal.autoMessageCounter` ishlatilmaydi.
+3. **«Allaqachon qilindi» belgisi `RuleFiring (ruleKey, dedupeKey)` noyob juftligida**, harakat bilan bitta tranzaksiyada. Jimlik raqami va avtoxabar hisobi ham shu jadvaldan sanaladi; `Deal.autoMessageCounter` olib tashlandi (S.8).
 4. **Har qoidaga alohida BullMQ navbati**: biri to'xtasa boshqasiga ta'sir qilmaydi, manbadagi «bir o'tishda N ta» limiti navbat tezligi sifatida ishlaydi va ortgani yo'qolmaydi.
 5. **Yozishma proyeksiyasi** (`AutomationClientState`) 6-modulda: qoidalar xabarlar jadvalini skanerlamaydi. Har kuni 2-modul bilan solishtiriladi.
 6. **«Javob» = xodimning qo'lda yozgan xabari yoki gaplashilgan qo'ng'iroq.** AI avtojavob, avtoxabar va platforma avtojavobi kutish holatini tozalamaydi: aks holda kechki avtojavob ertalab kutayotgan mijozni xodimdan yashirib qo'yadi.
@@ -1174,14 +1214,20 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday; mo'rt joylar to'g'ri loyihalanad
 8. **«Sotildi»/«Olmadi» avtoxabari** faqat mijozning eng oxirgi murojaati bo'lsa va faol murojaat bo'lmasa ketadi (01 4.3 dagi «yopilgan bitimga yuborilmaydi» bosqich qoidalariga tegishli deb olindi).
 9. **Forma SMS bir murojaatga bir marta.** Manbadagi «14 kun» sharti alohida tekshirilmaydi: «bir lidga 1 marta» undan qattiqroq va uni o'z ichiga oladi.
 10. **Kechki avtojavobdagi kutish 15 daqiqa** (02 va 03 fayllari); 06 jadvalidagi «10 daqiqa» eskirgan deb olindi.
-11. **Mas'ulsiz mijozga «javob kutyapti» vazifasi qo'yilmaydi**: u «Yangi kelganlar» navbatida va 30 daqiqalik jamlanmada taqsimot ro'yxatiga ko'rinadi. «Qo'ng'iroq qilish kerak» vazifalari (javobsiz qo'ng'iroq, raqam berdi, forma) esa egasiz qolmaydi: 6.5.3 zaxira tartibi.
+11. **Mas'ulsiz mijozga «javob kutyapti» vazifasi qo'yilmaydi**: u «Yangi kelganlar» navbatida va 30 daqiqalik jamlanmada taqsimot ro'yxatiga ko'rinadi. «Qo'ng'iroq qilish kerak» vazifalari (javobsiz qo'ng'iroq, raqam berdi, forma) esa egasiz qolmaydi: egani 3-modul `resolveAutoTaskOwner` aniqlaydi (6.5.3).
 12. **7+2 da Meta oynasi yopiq bo'lsa** yakuniy xabar ketmaydi, lekin 2 kundan keyin yopish baribir bo'ladi (manbada ham xabar «Yuborilmadi» bo'lib, hisob davom etadi).
-13. **Eslatma SMS mahsulot kodi bo'yicha** (`productCodes` sozlamasi), «kolodka/tormoz» so'zini qidirish kodga yozilmaydi.
-14. **Sinov rejimi = `EXTERNAL_SEND_MODE=mock`**, yuborish chegarasida bitta joyda. Qoidalar sinov nusxasida ham ishlaydi (vazifa, bosqich), faqat tashqariga hech narsa chiqmaydi — manbadagi «ish nazorati sinovda o'chiq» o'rniga, chunki qoidalarni sinab ko'rish mumkin bo'ladi. Qo'shimcha: qoidaning quruq rejimi va oldindan ko'rish.
+13. **Eslatma SMS tovar turi bo'yicha** (`meta.categoryIds` ∩ `automation.reminderSms.categoryIds`), «kolodka/tormoz» so'zini qidirish kodga yozilmaydi; mahsulot kodi vazifada saqlanmaydi (S.10, 11-qaror).
+14. **Sinov rejimi = `INTEGRATIONS_MODE=sandbox`** (S.10, 7-qaror), yuborish chegarasida bitta joyda. Qoidalar sinov nusxasida ham ishlaydi (vazifa, bosqich), faqat tashqariga hech narsa chiqmaydi — manbadagi «ish nazorati sinovda o'chiq» o'rniga, chunki qoidalarni sinab ko'rish mumkin bo'ladi. Qo'shimcha: qoidaning quruq rejimi va oldindan ko'rish.
 15. **Qoidalarning yoqilganligi `AutomationRule`da**, parametrlari sozlamada: `enabledAt` atomik yoziladi va «faqat yoqilgandan keyin» shartlari aniq ishlaydi.
 16. **Bloklangan mijozga hech bir qoida tegmaydi** (1.4.1). Pauza faqat mijozni bezovta qiladigan va lidni suradigan qoidalarni to'xtatadi; mijoz o'zi yozganiga javob talab qiladigan qoidalar ishlaydi.
-17. **AI bosqich, AI vazifa, kechki avtojavob va 7+2 yakuniy xabari AI'siz ishlaydi** (aniq qoida va tayyor matn); muallif belgisi manbadagidek «AI». `AiProvider` faqat ma'lumot ajratish va ertalabki strategiya uchun.
+17. **AI bosqich, AI vazifa, kechki avtojavob va 7+2 yakuniy xabari AI'siz ishlaydi** (aniq qoida va tayyor matn); muallif belgisi manbadagidek «AI». AI (`getAiProvider()`) faqat ma'lumot ajratish va ertalabki strategiya uchun.
 18. **30 daqiqalik jamlanma ikkala segmentda** (02 7.5 batafsilroq: «optom — adminlarga»); 15 daqiqalik Telegram faqat donada (05 7.2).
 19. **«Kelmagan xodim» qoidasi, bir martalik ishlar, 2 daqiqalik dublikat birlashtirish, «javob kerak»ni tozalash fon ishi va 4 soniyalik brauzer so'rovi qilinmaydi** (manbada o'chiq yoki yangi arxitekturada kerak emas, 6.2).
 20. **Hisobotlar «oyna» bilan** (masalan 19:30–23:59 har 5 daqiqada, kuniga bir marta): worker aynan 19:30 da o'chiq bo'lsa ham hisobot yo'qolmaydi. Bo'limlarni egasi bo'lgan modul beradi.
 21. **Standart holatlar:** manbada «standart o'chiq» deyilganlar (forma signali, lid zanjiri, forma SMS) va mijozga yangi turdagi xabar yuboradigan, kompaniya matni kerak bo'lgan qoidalar (kechki avtojavob, eslatma SMS, har avtoxabar) o'chiq; qolgan ish nazorati qoidalari yoqiq.
+22. **SMS limitlari faqat 9-modulda** (`sms.limits`, `sms.sendAutomated`); 6-modul faqat «qachon yuborish» biznes shartlarini tekshiradi va `DAILY_LIMIT` da chatga izoh yozadi (S.10, 8 va 10-qarorlar).
+23. **«Buyurtma berildi» avto-SMS 6-modulda** — `order_delivered_sms` (standart o'chiq): qaror 6-modulda, transport 9-modulda (S.10, 9-qaror).
+24. **Javobsiz qo'ng'iroq `call.missed` hodisasi bilan**, RECONCILE yo'q: 6-modul 9-modul jadvalini o'qimaydi (S.10, 19-qaror).
+25. **Davomat eslatmalarini 6-modul ishga tushiradi**, shartlarni 5-modul beradi; ertalabki reja faqat 6-modulda, 9 faqat `strategy` bo'limini beradi; 1, 3, 4, 5 hisobot bo'limlarini 6-modul o'zi yozadi (S.10, 37, 38, 40-qarorlar).
+26. **Avto-vazifa nomlari, yopilishi va jarima xususiyati 3-modul registrida** (`kind`, `closeOn`, `penaltyEligible`), egasi `resolveAutoTaskOwner` (S.10, 13–15-qarorlar). Forma arizasiga CRM ichida faqat 3-modul `FORM_SUBMITTED` (S.10, 17-qaror).
+27. **Eslatma SMS zaxirasi:** `task.due` yo'qolsa har 10 daqiqada `listDueAutoTasks` bilan topiladi (S.10, 21-qaror).

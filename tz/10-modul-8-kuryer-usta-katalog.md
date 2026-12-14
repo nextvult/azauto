@@ -1,5 +1,7 @@
 # 8-modul. Kuryer, usta, kross-katalog va mijozlar uchun mobil do'kon
 
+Modullararo nomlar va imzolar: [13-shartnomalar.md](13-shartnomalar.md). Zid kelsa, shartnoma ustun.
+
 Manba: `../04-sotuv-katalog-yetkazish.md` 5, 6, 7, 10-bo'limlar va «Aniq bo'lmay qolgan»; `../05-xodimlar-oylik-vazifalar.md` 5.7, 5.8; `../01-umumiy-rollar-sozlamalar.md` 2.2, 2.4, 4.25, 4.26. Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, segment, sozlamalar: [02-modul-0-asos.md](02-modul-0-asos.md). Mijoz, `ingestLead`, hodisalar: [03-modul-1-mijozlar-lidlar.md](03-modul-1-mijozlar-lidlar.md).
 
 ---
@@ -18,7 +20,7 @@ Manba: `../04-sotuv-katalog-yetkazish.md` 5, 6, 7, 10-bo'limlar va «Aniq bo'lma
 |---|---|
 | Buyurtma (`Order`), tovar bazasi (`Product`), narx, qoldiq, «Mijozga berildi», qarz hisobi | 4-modul. Bu modul faqat uning interfeysini ishlatadi (8.12) |
 | Davomat («Keldim/Ketdim», dam olish kuni, eslatmalar), oklad, jarima, oyni yopish | 5-modul. Bu modul 5-modulga oylik ma'lumotini beradi |
-| Telegram bot (tugmalar, holat mashinasi, xabar yuborish, «Botga ulash»), SMS yuborish, AI (rasm/matn o'qish, xitoycha nomni o'girish), 1C | 9-modul. Bot faqat shu modulning servis funksiyalarini chaqiradi; bu yerda faqat interfeys va hook |
+| Telegram bot (tugmalar, holat mashinasi, xabar yuborish, «Botga ulash»), SMS yuborish, AI (rasm/matn o'qish, xitoycha nomni o'girish), 1C | 9-modul. Bot faqat shu modulning servis funksiyalarini chaqiradi. 8-modul 9-modulni **chaqirmaydi** (S.1.3): Telegram'ga faqat 3-modul `notifyUserExternal` orqali yozadi, SMS va AI'ni `lib/sms`, `lib/ai` registrlari orqali chaqiradi |
 | Mijozga xabar yuborish (kanal tanlash) | 2-modul |
 | Bildirishnoma yetkazish | 3-modul (`notify`), Telegram'ga chiqarish 9-modul |
 | Ombor dasturi, keshbek | Loyihaga kirmaydi (0.13, 4-band) |
@@ -32,15 +34,15 @@ Manba: `../04-sotuv-katalog-yetkazish.md` 5, 6, 7, 10-bo'limlar va «Aniq bo'lma
 8.2.2. **Oy va kun.** `month` parametri `YYYY-MM`. «Bugun» va oy chegarasi kompaniya vaqt zonasida (`company.timezone`, A.4.6) hisoblanadi: `[oy boshi 00:00, keyingi oy boshi 00:00)`. Kuryer oyi — yetkazish **yakunlangan** sanasi (`closedAt`), usta oyi — ish sanasi (`workedAt`).
 
 8.2.3. **Bot bilan ishlash tartibi.** Kuryer va usta CRM'ga kirmaydi (0.6.3), shuning uchun ularda `Session` va `req.ctx` yo'q. Bot ularning nomidan servisni chaqiradi:
-- Servis funksiyasi birinchi argument sifatida `actor` oladi: `{ userId, role, via: 'CRM' | 'BOT' }` (A.4.1). Bot `actor`ni o'zi tuzmaydi: 9-modul Telegram chatni `User`ga bog'laydi (`resolveBotActor(chatId)`), faol bo'lmagan yoki o'chirilgan xodimga `actor` berilmaydi.
-- Bot ruxsatlari CRM ruxsatlaridan **alohida** to'plam: `BOT_PERMISSIONS = { COURIER: ['courier.self'], MASTER: ['master.self'] }` (`packages/shared/permissions.ts`). 0.3.2 dagi «CRM ruxsati bo'sh» qoidasi o'zgarmaydi: bu kalitlarni HTTP yo'llari talab qilmaydi, faqat servis ichida `assertBotPermission(actor, 'courier.self')` tekshiradi.
+- Servis funksiyasi birinchi argument sifatida `actor` oladi: `Actor` turi (`type: 'USER'`, `userId`, `role`, `via: 'CRM' | 'BOT'`, `permissions`; S.2.1). Bot `actor`ni o'zi tuzmaydi: 9-modul Telegram chatni `User`ga bog'laydi (`resolveBotActor(chatId)` — 9-modulning ichki funksiyasi, bu modul uni chaqirmaydi), faol bo'lmagan yoki o'chirilgan xodimga `actor` berilmaydi.
+- Bot ruxsatlari CRM ruxsatlaridan **alohida** to'plam: `BOT_PERMISSIONS = { COURIER: ['courier.self', 'attendance.self'], MASTER: ['master.self', 'attendance.self'] }` (`packages/shared/permissions.ts`, S.5.3). Bot actor'ining ruxsatlari `ROLE_PERMISSIONS[role] ∪ BOT_PERMISSIONS[role]`. 0.3.2 dagi «CRM ruxsati bo'sh» qoidasi o'zgarmaydi: bu kalitlarni HTTP yo'llari talab qilmaydi, faqat servis ichida `assertPermission(actor, 'courier.self')` tekshiradi. `attendance.self` 5-modulning Keldim/Ketdim va dam olish kuni amallari uchun; bu modul uni tekshirmaydi.
 - Kuryer faqat **o'z** yetkazishlari bilan ishlaydi. Boshqa kuryerning yozuvi so'ralsa `404 DELIVERY_NOT_FOUND` (yozuv borligi bildirilmaydi).
 
 8.2.4. **Bot funksiyalari kontrakti.** Funksiya matn qaytarmaydi: ma'lumot va xato **kodi** qaytadi (A.4.10), matn va tugmalarni bot (uz/ru) yasaydi. Funksiyalar takror chaqirilganda (Telegram qayta yuborishi) zarar bermaydi: holat o'tishi shartli `UPDATE ... WHERE status = 'ON_ROUTE'` bilan bajariladi (8.4.4), usta ishi `sourceKey` bilan (8.7.4).
 
 8.2.5. **Maydonlarni yashirish.** `deliveries.seeFee` ruxsati bo'lmagan xodimga zona **narxi** va kuryer **ish haqi** (`zonePriceUzs`, `feeUzs`, zona `priceUzs`) javobdan olib tashlanadi, zona nomi qoladi (manba 2.2). Kuryerning o'ziga o'z zona narxi va ish haqi ko'rinadi (bot).
 
-8.2.6. **Fayllar.** Rasm saqlash uchun `lib/storage` (A.3) interfeysi kerak: `put(key, buffer, contentType) → { url }`, `remove(key)`, `urlFor(key)`. Hozircha hech bir modul uni belgilamagan, shuning uchun shu TZ shartnomani belgilaydi; standart drayver — lokal papka (`UPLOAD_DIR`), keyin S3 bilan almashtiriladi. Rasm yuklash 8.9.12 va 8.10.7 da.
+8.2.6. **Fayllar.** Rasmlar 2-modul `files` servisi orqali saqlanadi (S.2.4); drayver `lib/storage` (0-modul, `STORAGE_DRIVER = local | s3`), bu modul o'z `lib/storage` interfeysini belgilamaydi. Katalog rasmlari `createFileFromStream({ purpose: 'CATALOG_IMAGE', visibility: 'PUBLIC', … })`, do'kon bannerlari `purpose: 'SHOP_BANNER', visibility: 'PUBLIC'` bilan yaratiladi; o'chirish `deleteFile`, havola `publicFileUrl(fileId, 'original' | 'preview')` (`/api/public/files/:id`, tokensiz). Lokal drayver ildizi `.env FILES_DIR`. Rasm yuklash 8.9.12 va 8.10.3 da.
 
 8.2.7. **Segment.** `Delivery` va mobil do'kon buyurtmalari segmentga bog'liq (0.4.1): ro'yxatlar `ctx.segment` bo'yicha filtrlanadi. Kuryer, usta, xizmat va zona segmentga bog'liq emas. Kross-katalog ham segmentsiz (hamma CRM xodimiga bir xil), faqat narx va qoldiq 4-modul qoidasi bilan segmentga qarab chiqadi.
 
@@ -80,7 +82,7 @@ Manba: `../04-sotuv-katalog-yetkazish.md` 5, 6, 7, 10-bo'limlar va «Aniq bo'lma
 | `lat`, `lng` | decimal? | Standart — mijoz kartasidagi birinchi manzil (`ClientAddress`, 1.4.5). Mijoz chatdan lokatsiya yuborgan bo'lsa shu manzil |
 | `note` | string? (≤ 300) | Masalan «14:00 dan keyin» |
 | `itemsSnapshot` | Json | `[{ name, qty }]`: buyurtma tarkibining nusxasi (keyin buyurtma o'zgarsa ham kuryer kartasi o'zgarmaydi) |
-| `cashToCollectUzs` | Decimal ≥ 0 | Olinadigan pul. Standart — 4-modul `collectableUzs` (8.12); to'langan bo'lsa `0` |
+| `cashToCollectUzs` | Decimal ≥ 0 | Olinadigan pul. Standart — `orders.getDeliveryContext` dagi `cashToCollectUzs` (8.12); to'langan bo'lsa `0` |
 | `status` | `DeliveryStatus` | 8.4.2 |
 | `cashCollectedUzs` | Decimal? | Faqat `DELIVERED` da to'ldiriladi; `RETURNED` da `0` |
 | `returnReasonCode`, `returnReasonText` | | `RETURNED` uchun |
@@ -110,18 +112,18 @@ Boshqa o'tishlar: yopilgan yozuvni yopishga urinish → `409 DELIVERY_ALREADY_CL
 Tana: `{ orderId, courierId, zoneId, phone?, cashToCollectUzs?, addressText?, lat?, lng?, note?, notifyClient? }`. Bo'sh qoldirilgan maydonlar `GET /api/v1/deliveries/draft?orderId=` dagi standartlar bilan to'ldiriladi.
 
 Tekshiruvlar (tartib bilan):
-1. Buyurtma topilsin, `ctx.segment`ga tegishli bo'lsin va 4-modul uni yetkazishga yaroqli desin (bekor qilinmagan) → aks holda `404 NOT_FOUND` / `409 DELIVERY_ORDER_NOT_DELIVERABLE`.
+1. Buyurtma topilsin, `ctx.segment`ga tegishli bo'lsin va `orders.getDeliveryContext(orderId, actor)` (8.12) javobida `deliverable = true` bo'lsin (bekor qilinmagan) → aks holda `404 NOT_FOUND` / `409 DELIVERY_ORDER_NOT_DELIVERABLE`.
 2. Faol kuryer va faol zona bo'lishi shart: yo'q bo'lsa `409 DELIVERY_NO_COURIERS` / `409 DELIVERY_NO_ZONES` (frontend «Avval Sozlamalar → Yetkazib berish'da zonalarni kiriting» deydi).
 3. `courierId` faol `COURIER` bo'lsin (`400 DELIVERY_COURIER_INVALID`), `zoneId` faol bo'lsin (`400 DELIVERY_ZONE_INVALID`).
 4. Telefon 1.4.2 bo'yicha to'g'ri (`400 CLIENT_PHONE_INVALID`).
 5. `addressText` yoki (`lat` va `lng`) dan kamida bittasi bo'lsin (`400 DELIVERY_ADDRESS_REQUIRED`): manzilsiz yozuv kuryerga foydasiz.
 6. Shu buyurtmada `ON_ROUTE` bor bo'lsa → `409 DELIVERY_ACTIVE_EXISTS`, `details: { deliveryId, code }`.
 
-Bitta tranzaksiyada: yozuv yaratiladi, `AuditLog` (`delivery.create`), keyin hodisa `delivery.created` (8.11). Javob `201`: yozuv + `courierBotLinked` (9-modul `isBotLinked(courierId)`). Bot ulanmagan bo'lsa frontend «Saqlandi, lekin kuryer botga ulanmagan!» ogohlantirishini ko'rsatadi; yozuv baribir yaratiladi.
+Bitta tranzaksiyada: yozuv yaratiladi, `AuditLog` (`delivery.create`), keyin hodisa `delivery.created` (8.11). Javob `201`: yozuv + `courierBotLinked` (3-modul `isUserExternalConnected(courierId)`). Bot ulanmagan bo'lsa frontend «Saqlandi, lekin kuryer botga ulanmagan!» ogohlantirishini ko'rsatadi; yozuv baribir yaratiladi.
 
 `GET /api/v1/deliveries/draft?orderId=` (`deliveries.create`): `{ phone, addressText, lat, lng, cashToCollectUzs, couriers: [{ id, name, botLinked, onRouteCount }], zones, notifyClientDefault: true }`. Zona narxi `deliveries.seeFee` bo'lmasa yashiriladi.
 
-**Mijozga xabar** (`notifyClient = true`): `delivery.created` hodisasini tinglovchi 2-modulning `sendSystemMessage(clientId, ...)` ini chaqiradi (matn `delivery.messages.onRoute`, o'zgaruvchilar `{courier}`, `{order}`, `{code}`). Mijozning oxirgi yozishgan kanali bo'yicha ketadi; faqat telefon raqami bo'lsa **yuborilmaydi** (xato emas).
+**Mijozga xabar** (`notifyClient = true`): `delivery.created` hodisasini **8-modulning o'z tinglovchisi** (async) qabul qilib, 2-modulning `sendSystemMessage({ clientId, authorType: 'AUTO', purpose: 'DELIVERY_STATUS', target: 'DEFAULT', allowedChannels: <SMS'siz kanallar>, text, idempotencyKey: 'delivery:{id}:ON_ROUTE' })` ini chaqiradi (matn `delivery.messages.onRoute` mijoz tilida, o'zgaruvchilar `{courier}`, `{order}`, `{code}`). Xabar mijozning oxirgi yozishgan kanali bo'yicha ketadi (`target: 'DEFAULT'`); SMS `allowedChannels`ga kirmagani uchun faqat telefon raqami bo'lsa **yuborilmaydi** (`SKIPPED`, xato emas). `delivery.delivered` hodisasida xuddi shunday, matn `delivery.messages.delivered`, `idempotencyKey: 'delivery:{id}:DELIVERED'`.
 
 ### 8.4.4. Yopish: yetkazildi / qaytdi
 Yadro funksiyalari (bot ham, admin ham shularni chaqiradi):
@@ -132,12 +134,13 @@ returnDelivery(actor, deliveryRef, { reasonCode?, reasonText? }) → { delivery,
 `deliveryRef` — `code` (bot) yoki `id` (CRM). Umumiy qoidalar:
 - Yopish **bitta shartli UPDATE** bilan: `UPDATE "Delivery" SET status = $new, closedAt = now(), … WHERE id = $id AND status = 'ON_ROUTE' AND ("courierId" = $actor OR $isManager) RETURNING *`. 0 qator qaytsa, joriy holatga qarab 8.4.2 dagi xato qaytadi. Shu bilan kuryer ikki marta bossa yoki xodim bekor qilish bilan bir vaqtda bossa, faqat bittasi o'tadi.
 - `actor` kuryer bo'lsa `closedVia = BOT`, `deliveries.manage` bilan CRM'dan bo'lsa `CRM`.
+- Har yopishdan (ikkala natija) so'ng 5-modul `recordActivity({ userId: courierId, at: closedAt, kind: 'EXTERNAL', source: 'courier', inZone: true })` chaqiriladi (kuryer ish vaqti hisobi uchun; `staff.activity` hodisasi yo'q, S.3.6) va hodisa `payroll.work_changed { userId: courierId, month }` chiqadi (5-modul oylik keshi). Admin tuzatishida (8.4.6) faqat `payroll.work_changed` chiqadi.
 
 **Yetkazildi (`completeDelivery`):**
 - `cashToCollectUzs = 0` bo'lsa, `cashCollectedUzs = 0` bilan darhol yopiladi, summa so'ralmaydi.
 - `cashToCollectUzs > 0` bo'lsa, `cashCollectedUzs` **majburiy** (`≥ 0`), berilmasa `400 DELIVERY_CASH_REQUIRED`. Bot uchta variant beradi: «to'liq oldim» (`= cashToCollectUzs`), «naqd olmadim (o'tkazma)» (`0`), «boshqa summa» (son). `prepareClose(actor, code) → { code, cashToCollectUzs, needsCash }` botga qaysi oqim kerakligini aytadi.
 - `cashCollectedUzs` kam bo'lsa `shortfallUzs = cashToCollectUzs − cashCollectedUzs > 0` hodisaga yoziladi. Ko'p bo'lsa ham saqlanadi (cheklov yo'q, manbadagidek).
-- `feeUzs = zonePriceUzs` (8.4.7). Kuryer ish kuni faolligi uchun `staff.activity` hodisasi yuboriladi (5-modul davomatga yozadi).
+- `feeUzs = zonePriceUzs` (8.4.7).
 
 **Qaytdi (`returnDelivery`):**
 - Sabab: `reasonCode` — `delivery.returnReasons` ro'yxatidan (standart 4 ta: «Mijoz javob bermadi», «Mijoz rad etdi», «Manzil topilmadi», «Tovar mos kelmadi») yoki `OTHER` + `reasonText` (1–200). Kod ham, matn ham bo'lmasa `400 DELIVERY_REASON_REQUIRED`. Kuryer o'zi yozgan matn faqat `reasonText` bilan keladi (kod `OTHER`).
@@ -176,14 +179,14 @@ Haq **yopilgan paytda** `feeUzs`ga yoziladi va keyin zona narxi yoki foiz o'zgar
 Oklad, qo'lda jarima, «Oyni yopish» va jami oylik 5-modulda.
 
 ### 8.4.8. Xodimlarga xabarnomalar
-Hodisalarni shu modulning tinglovchisi qabul qilib, 3-modul `notify({ userIds, type, params })` ini chaqiradi (Telegram'ga chiqarish — 9-modul). Qabul qiluvchilar:
+Hodisalarni shu modulning tinglovchisi qabul qilib, 3-modul `notify({ type, userIds, data })` ini chaqiradi; turlar `registerNotificationType` bilan ro'yxatdan o'tadi (S.4.3). Kuryerga Telegram xabarini 8-modul 3-modul `notifyUserExternal(courierId, { code, params, buttons? }, { dedupeKey })` bilan yuboradi; matn va tugma yozuvini 9-modul adapteri kuryer tilida yasaydi (S.2.8). Qabul qiluvchilar:
 | Hodisa | Kimga | Qoida |
 |---|---|---|
-| `delivery.delivered` | Yaratgan xodim; kam bo'lsa hamma faol adminlar ham | `notify` turi `delivery.delivered`; `shortfallUzs > 0` bo'lsa `delivery.delivered_short` («⚠️ kam»). Yaratgan xodim admin bo'lsa va naqd to'liq bo'lsa unga alohida xabar bormaydi |
-| `delivery.returned` | Hamma faol adminlar va yaratgan xodim | Sabab bilan |
-| `delivery.created`, `delivery.cancelled` | Kuryerning o'zi | Karta va bekor xabari (9-modul botda yuboradi, 8.6) |
-| `courier.cash_received` | Kuryerning o'zi | «💵 … so'm topshirildi. Qo'lingizda qoldi: …» |
-| `user.updated/deleted` (faolsizlantirish) | Adminlar | Kuryerda `ON_ROUTE` yozuv qolgan bo'lsa `delivery.courier_inactive`. Yozuvlar o'zgarmaydi: admin bekor qiladi yoki qo'lda yopadi |
+| `delivery.delivered` | Yaratgan xodim; kam bo'lsa hamma faol adminlar ham | `notify` turi `DELIVERY_DELIVERED`; `shortfallUzs > 0` bo'lsa `DELIVERY_DELIVERED_SHORT` («⚠️ kam»). Yaratgan xodim admin bo'lsa va naqd to'liq bo'lsa unga alohida xabar bormaydi |
+| `delivery.returned` | Hamma faol adminlar va yaratgan xodim | `notify` turi `DELIVERY_RETURNED`, sabab bilan |
+| `delivery.created`, `delivery.cancelled` | Kuryerning o'zi | Karta va bekor xabari: `notifyUserExternal(courierId, { code: 'delivery.card' \| 'delivery.cancelled', params, buttons? })` (8.6) |
+| `courier.cash_received`, `courier.cash_handover_deleted` | Kuryerning o'zi | `notifyUserExternal(courierId, { code: 'courier.cash_received' \| 'courier.cash_handover_deleted', params: { amountUzs?, cashOnHandUzs } })`; matn masalan «💵 … so'm topshirildi. Qo'lingizda qoldi: …» |
+| `user.updated/deleted` (faolsizlantirish) | Adminlar | Kuryerda `ON_ROUTE` yozuv qolgan bo'lsa `notify` turi `COURIER_INACTIVE`. Yozuvlar o'zgarmaydi: admin bekor qiladi yoki qo'lda yopadi |
 
 «Adminlar» — `deliveries.manage` ruxsati bor faol xodimlar (rol nomi tekshirilmaydi, 0.2).
 
@@ -209,7 +212,7 @@ Buyurtma oynasidagi «Kuryer bloki» shu ro'yxatning `?orderId=` varianti bilan 
 
 ### 8.5.2. `CourierCashHandover` — «Topshirilgan pul»
 `id`, `courierId`, `amountUzs` (> 0), `receivedById` (admin), `receivedAt` (now), `note?` (≤ 200), `deletedAt?`, `deletedById?`.
-- **Pul qabul qildim:** `POST /api/v1/couriers/:id/cash-handovers` (`couriers.cash`), tana: `{ amountUzs?, note? }`. `amountUzs` berilmasa, joriy `cashOnHandUzs` olinadi (qoldiq ≤ 0 bo'lsa `400 CASH_AMOUNT_REQUIRED`). Hodisa `courier.cash_received { courierId, amountUzs, cashOnHandUzs }` — kuryerga xabar (8.4.8).
+- **Pul qabul qildim:** `POST /api/v1/couriers/:id/cash-handovers` (`couriers.cash`), tana: `{ amountUzs?, note? }`. `amountUzs` berilmasa, joriy `cashOnHandUzs` olinadi (qoldiq ≤ 0 bo'lsa `400 CASH_AMOUNT_REQUIRED`). Hodisa `courier.cash_received { courierId, handoverId, amountUzs, cashOnHandUzs }` — kuryerga xabar (8.4.8).
 - **O'chirish:** `DELETE /api/v1/cash-handovers/:id` (`couriers.cash`). Yumshoq o'chirish (A.4.8), audit `courier.cash_handover_delete`, hodisa `courier.cash_handover_deleted`.
 - `GET /api/v1/couriers/:id/cash` (`deliveries.read`) → `{ cashOnHandUzs, collectedTotalUzs, handedTotalUzs, handovers: [{ id, amountUzs, receivedAt, receivedBy, note }] (cursor) }`.
 - Audit: `courier.cash_receive`.
@@ -222,13 +225,13 @@ Qoldiq o'qish va yozish bitta tranzaksiyada, kuryer qatori `SELECT … FOR UPDAT
 Bot (9-modul) faqat quyidagilarni chaqiradi. Hammasi `actor` oladi (`courier.self`, 8.2.3) va faqat o'z yozuvlari bilan ishlaydi. Funksiyalar `modules/delivery/delivery.bot.service.ts` da.
 | Bot tugmasi / amali | Funksiya | Qoida |
 |---|---|---|
-| Yangi yetkazish kartochkasi (`delivery.created` hodisasida) | `getCourierCard(actor, code) → CourierCard` | Kartochka: `{ code, orderLabel, clientName, phone, addressText, mapUrl, items[], cashToCollectUzs, zoneName, zonePriceUzs, note }`. `cashToCollectUzs = 0` bo'lsa bot «Pul olinmaydi (to'langan)» yozadi |
+| Yangi yetkazish kartochkasi (`delivery.created` hodisasida) | `getCourierCard(actor, code) → CourierCard` | Kartochka: `{ code, orderLabel, clientName, phone, addressText, mapUrl, items[], cashToCollectUzs, zoneName, zonePriceUzs, note }`. `cashToCollectUzs = 0` bo'lsa bot «Pul olinmaydi (to'langan)» yozadi. Kartochkani kuryerga 8-modulning `delivery.created` tinglovchisi yuboradi: `notifyUserExternal(courierId, { code: 'delivery.card', params: CourierCard, buttons }, { dedupeKey: 'delivery:{id}:card' })`; `buttons` — «✅ Yetkazildi», «❌ Qaytdi» (`payload: { code }`). Natija `NOT_CONNECTED` bo'lsa yozuv baribir qoladi (8.4.3) |
 | 📦 Buyurtmalarim | `listMyDeliveries(actor, { limit = 8 }) → { items: CourierCard[], totalOnRoute }` | Faqat `ON_ROUTE`, eskisi birinchi (`createdAt asc`), `limit` ≤ 20. Bo'sh bo'lsa bot «Hozir sizda yetkaziladigan buyurtma yo'q» deydi |
 | ✅ Yetkazildi #kod | `prepareClose(actor, code)`, so'ng `completeDelivery(actor, code, { cashCollectedUzs? })` | 8.4.4. «Allaqachon yopilgan» → `DELIVERY_ALREADY_CLOSED` |
 | «Boshqa summa yozaman» | `parseMoneyInput(text) → Decimal \| null` (`packages/shared`) | Faqat raqam: bo'shliq, vergul yoki nuqta bilan ajratilgan minglar (`150 000`, `150,000`, `150.000`) qabul qilinadi; harf bo'lsa `null` (bot qayta so'raydi). `0 ≤ summa ≤ 999 999 999` |
 | ❌ Qaytdi #kod | `getReturnReasons() → [{ code, nameUz, nameRu }]`, `returnDelivery(actor, code, { reasonCode?, reasonText? })` | 8.4.4 |
 | 💵 Qo'limdagi pul | `getMyCash(actor) → { cashOnHandUzs, lastHandovers (5 ta) }` | 8.5.1 |
-| 📊 Bugun | `getMyToday(actor) → { deliveredCount, returnedCount, feeUzs, onRouteCount, cashOnHandUzs }` | «Bugun» — 8.2.2. «Keldim» vaqti 5-modul `getAttendanceToday(userId)` dan olinadi, bot ikkalasini birlashtiradi |
+| 📊 Bugun | `getMyToday(actor) → { deliveredCount, returnedCount, feeUzs, onRouteCount, cashOnHandUzs }` | «Bugun» — 8.2.2. «Keldim» vaqti 5-modul `getTodayAttendance([userId])` dan olinadi, bot ikkalasini birlashtiradi |
 | 🟢 Keldim / 🔴 Ketdim, 🌙 Dam olish kuni | **5-modul** | Bu modulda yo'q. «Ketdim» javobiga bugungi ish soni va summasi 5-modul orqali `getCourierDaySummary` dan olinadi (8.8.3) |
 | ❓ Yordam | Bot | Funksiya yo'q |
 | Kelmaganlik eslatmasi (15 daqiqa, 1 soat) | **5/6-modul** | Bu modulda yo'q |
@@ -267,7 +270,7 @@ Chatdagi «🔧» tugmasi (2-modul) faqat shu ro'yxatni o'qiydi va «🔧 xizmat
 
 ### 8.7.3. Qoidalar
 1. **Ro'yxatdan** (`LISTED`): summa xizmat narxiga teng, `status = APPROVED` — oylikka darhol kiradi. Admin CRM'dan qo'shganda summani o'zgartirishi mumkin (narx avtomatik to'ldiriladi).
-2. **Erkin** (`FREE`): usta o'zi botda yozsa `status = PENDING`: **admin tasdiqlamaguncha oylikka kirmaydi**. Admin CRM'dan erkin ish qo'shsa, admin o'zi tasdiqlovchi bo'lgani uchun `APPROVED`.
+2. **Erkin** (`FREE`): usta o'zi botda yozsa `status = PENDING`: **admin tasdiqlamaguncha oylikka kirmaydi**. Admin CRM'dan erkin ish qo'shsa, admin o'zi tasdiqlovchi bo'lgani uchun `APPROVED`. `PENDING` ish yaratilganda `masterWorks.manage` egalariga `notify({ type: 'MASTER_WORK_PENDING', userIds, data })` yuboriladi (8.11).
 3. Tasdiqlash — `POST /api/v1/master-works/:id/approve` (`masterWorks.manage`): faqat `PENDING`; `APPROVED`, `approvedById`, `approvedAt`. Tasdiqlangan ish ham oylikka `workedAt` oyi bo'yicha kiradi (tasdiq sanasi emas).
 4. O'chirish — `DELETE /api/v1/master-works/:id` (`masterWorks.manage`), yumshoq, audit `master_work.delete`. Usta o'z ishini o'chira olmaydi (manbada yo'q).
 5. Usta oyligi = tasdiqlangan ishlar summasi (100 %), jarimalar 5-modulda ayriladi. Kutayotgan ishlar alohida ko'rsatiladi, jamga kirmaydi.
@@ -281,7 +284,7 @@ Chatdagi «🔧» tugmasi (2-modul) faqat shu ro'yxatni o'qiydi va «🔧 xizmat
 | Xizmat tanlandi | `addListedWork(actor, serviceId, { sourceKey? }) → { work, today }` | 8.7.3 (1) |
 | ✏️ Boshqa ish | `parseFreeWorkText(text) → { title, amountUzs } \| null`, `addFreeWork(actor, { title, amountUzs }, { sourceKey? }) → { work, today }` | 8.7.3 (2). Matn qoidasi pastda |
 | Har ishdan keyingi javob | `today = { count, approvedSumUzs, pendingCount, pendingSumUzs }` | Bot «Bugun: N ta ish · summa» yozadi; kutayotgan bo'lsa «⏳ Admin tasdiqlagach oylikka qo'shiladi» |
-| 📊 Bugun | `getMyWorkToday(actor) → { works: [{ workedAt, title, amountUzs, status }], today }` | «Keldim/Ketdim» vaqti 5-modul `getAttendanceToday` dan |
+| 📊 Bugun | `getMyWorkToday(actor) → { works: [{ workedAt, title, amountUzs, status }], today }` | «Keldim/Ketdim» vaqti 5-modul `getTodayAttendance` dan |
 | 🟢 Keldim / 🔴 Ketdim, 🌙 Dam olish kuni, eslatmalar | **5/6-modul** | Bu modulda yo'q |
 
 **`sourceKey`.** Telegram webhook ba'zan bir xil so'rovni qayta yuboradi yoki usta tugmani ikki marta bosadi. Bot har bosish uchun `callback_query.id` ni `sourceKey` qilib beradi; `UNIQUE (masterId, sourceKey)`, takror kelsa mavjud yozuv qaytadi (ikkinchi ish ochilmaydi).
@@ -296,6 +299,7 @@ Chatdagi «🔧» tugmasi (2-modul) faqat shu ro'yxatni o'qiydi va «🔧 xizmat
   totalUzs,                             // = approvedSumUzs (jarima va oklad 5-modulda)
   items: [{ id, workedAt, title, amountUzs, status, createdBy: { id, name }, createdVia }] }
 ```
+5-modul bu funksiyani to'g'ridan-to'g'ri chaqirmaydi (S.1.3): 8-modul `registerPayrollSource('WORKS', { getMonthWorks })` ni ro'yxatdan o'tkazadi (8.8.3). Usta ishi yaratilganda, tasdiqlanganda va o'chirilganda (kutayotgan summa o'zgargani uchun `PENDING` ishda ham) hodisa `payroll.work_changed { userId: masterId, month }` chiqadi (`month` — `workedAt` oyi); usta botdagi har ish yozuvida 5-modul `recordActivity({ userId: masterId, at, kind: 'EXTERNAL', source: 'masterBot', inZone: true })` chaqiriladi (S.3.6).
 
 ---
 
@@ -313,14 +317,14 @@ Sahifa va «↻ Yangilash» (frontend). Ruxsat — sahifa `deliveries.read` bila
 ```json
 { "metrics": { "onRoute": 4, "deliveredToday": 12, "returnedToday": 1, "cashOnHandTotalUzs": "3200000.00" },
   "couriers": [ { "id": "…", "name": "Aziz", "isActive": true, "botLinked": true,
-                  "attendance": { "state": "CHECKED_IN", "at": "2026-12-14T04:05:00Z" },
+                  "attendance": { "state": "AT_WORK", "firstAt": "2026-12-14T04:05:00Z" },
                   "onRouteCount": 2, "deliveredToday": 5, "returnedToday": 0, "cashOnHandUzs": "850000.00" } ] }
 ```
 - Ro'yxatda faol kuryerlar; faol bo'lmagan kuryer faqat `onRouteCount > 0` yoki `cashOnHandUzs ≠ 0` bo'lsa chiqadi.
 - `onRoute`, `deliveredToday`, `returnedToday` — `ctx.segment` bo'yicha (8.2.7). **`cashOnHand` esa segmentga qaramaydi**: kuryerning qo'lidagi haqiqiy pul dona va optom yetkazishlaridan birga yig'iladi. Kuryer kartasidagi pul shu sababli «bugungi yetkazgani»dan farq qilishi mumkin.
-- `attendance` — 5-modul `getAttendanceToday(userIds, date)` (`state`: `CHECKED_IN` | `CHECKED_OUT` | `DAY_OFF` | `ABSENT`); 5-modul tayyor bo'lmaguncha `null`.
+- `attendance` — 5-modul `getTodayAttendance(userIds, date?)` (`state`: `AT_WORK` | `LEFT` | `DAY_OFF` | `NOT_ARRIVED`; `firstAt`, `leftAt`, `lateMinutes` 5-modul javobidan). `botLinked` — 3-modul `isUserExternalConnected(userId)`.
 - Hamma ko'rsatkich uchun **bitta** agregat so'rov: `Delivery GROUP BY courierId` + handover agregati. Kuryer yo'q bo'lsa `couriers: []` (frontend «qanday kuryer qo'shish» tushuntirishini ko'rsatadi).
-- Kuryer kartasi bosilganda ochiladigan oylik sahifa — 5-modul («Xodimlar» kartasi) va u `getCourierEarnings` ni ishlatadi. Naqd va topshirilgan pullar ro'yxati: 8.5.2.
+- Kuryer kartasi bosilganda ochiladigan oylik sahifa — 5-modul («Xodimlar» kartasi) va u kuryer yetkazishlarini shu modulning WORKS manbasi (`registerPayrollSource`, ichida `getCourierEarnings`; 8.8.3) orqali oladi. Naqd va topshirilgan pullar ro'yxati: 8.5.2.
 
 Servis funksiyasi: `getCouriersOverview(actor)`. Admin bo'lmagan xodimga 8.2.5 bo'yicha narx va ish haqi yashiriladi.
 
@@ -343,7 +347,14 @@ getMasterDaySummary(userId, date)        // { worksCount, approvedSumUzs, pendin
 getDailyDigest(date)                     // 19:30 jamlanma (5.8, 6.3)
 countOnRoute()                           // 10:30 «Jamoa» jamlanmasi uchun: yo'ldagi yetkazishlar soni
 ```
-`getDailyDigest(date) → { couriers: [{ userId, name, deliveredCount, returnedCount, feeUzs, cashOnHandUzs }], onRouteCount, masters: [{ userId, name, worksCount, approvedSumUzs, pendingCount }] }`. Jamlanmani yuboruvchi ish (6-modul/9-modul) shuni chaqiradi; bu modulda cron yo'q.
+`getDailyDigest(date) → { couriers: [{ userId, name, deliveredCount, returnedCount, feeUzs, cashOnHandUzs }], onRouteCount, masters: [{ userId, name, worksCount, approvedSumUzs, pendingCount }] }`. Bu modulda cron yo'q: jamlanma bo'limlarini 6-modul hisobot generatori oladi. Bo'limlarni 8-modul `registerReportSection` (S.2.11) bilan ro'yxatdan o'tkazadi: `daily_summary.couriers` (`getDailyDigest(date).couriers` va `onRouteCount`), `daily_summary.masters` (`getDailyDigest(date).masters`), `team_digest.couriersOnRoad` (`countOnRoute()`). Provayder `({ date, segment?, userId? }) → unknown | null`, ma'lumot bo'lmasa `null`.
+
+Oylik manbasi: `registerPayrollSource('WORKS', { getMonthWorks })` (S.2.12):
+```ts
+getMonthWorks({ userIds, month }) → Record<userId, { totalUzs, pendingUzs, pendingCount,
+  items: [{ id, at, title, amountUzs, status, addedBy? }] }>
+```
+Kuryer uchun `totalUzs = feeTotalUzs` (`getCourierEarnings`), `pendingUzs = 0`, `items` — yopilgan yetkazishlar (`id = deliveryId`, `at = closedAt`, `title` — «#kod · mijoz», `status` — `DELIVERED` / `RETURNED`). Usta uchun `totalUzs = approvedSumUzs`, `pendingUzs` va `pendingCount` (`getMasterEarnings`), `addedBy` — ishni qo'shgan. O'zgarishda `payroll.work_changed { userId, month }` chiqadi (8.11).
 
 ---
 
@@ -391,7 +402,7 @@ API: `GET /api/v1/catalog/code-types` (`catalog.read`); `PUT /api/v1/catalog/cod
 - Kod qiymati `pattern`ga mos kelmasa qator xatoga tushadi (qolganlari yuklanadi).
 - Mashina nomida xitoycha belgi (`[㐀-鿿]`) bo'lmasa `vehicleLatin` kirill→lotin o'girish bilan darhol to'ldiriladi. Bo'lsa — 8.9.11 dagi tarjima.
 
-**Chizma rasmlari.** `POST /api/v1/catalog/factory/drawings` (`catalog.import`, multipart, bir so'rovda ≤ 50 fayl, har biri ≤ 6 MB). Fayl nomining kengaytmasiz qismi `normalizeCode` dan o'tkazilib, **asosiy kod** shu bo'lgan hamma zavod qatoriga biriktiriladi (`D1660.png` → FMSI `D1660` li qatorlar). Natija: `{ attached, unmatched: [fayl nomlari] }`.
+**Chizma rasmlari.** `POST /api/v1/catalog/factory/drawings` (`catalog.import`, multipart, bir so'rovda ≤ 50 fayl, har biri ≤ 6 MB). Fayl nomining kengaytmasiz qismi `normalizeCode` dan o'tkazilib, **asosiy kod** shu bo'lgan hamma zavod qatoriga biriktiriladi (`D1660.png` → FMSI `D1660` li qatorlar). Natija: `{ attached, unmatched: [fayl nomlari] }`. Fayllar 8.9.12 qoidasi bilan saqlanadi (`CATALOG_IMAGE`, `PUBLIC`).
 
 `GET /api/v1/catalog/stats` (`catalog.read`): `{ factoryRows, cards, oeLinks, translation: { done, total }, importedAt }`. `factoryRows = 0` bo'lsa qidiruv `meta.factoryLoaded = false` qaytaradi (frontend «Katalog hali serverga yuklanmagan»). Natija Redis'da 60 soniya keshlanadi, yozuvda bekor qilinadi.
 
@@ -425,7 +436,7 @@ API:
 | `DELETE /api/v1/catalog/cards/:id` | `catalog.delete` | Yumshoq; faqat admin |
 | `GET /api/v1/catalog/factory/:id` | `catalog.read` | Zavod qatori + 1C tovarlari |
 | `GET /api/v1/catalog/brands?q=` | `catalog.read` | Brend nomi takliflari (kartochkalar va 4-modul brendlaridan), 5 daqiqa kesh |
-| `GET /api/v1/catalog/vehicle-suggestions?q=` | `catalog.read` | Mashina nomi takliflari: zavod `vehicleLatin`, kartochka mashinalari, 4-modul tovarlaridagi mashinalar (`ProductLookup.vehicleNames`), kamida 2 belgi, ≤ 20 |
+| `GET /api/v1/catalog/vehicle-suggestions?q=` | `catalog.read` | Mashina nomi takliflari: zavod `vehicleLatin`, kartochka mashinalari, 4-modul tovarlaridagi mashinalar (`productLookup.vehicleNames`), kamida 2 belgi, ≤ 20 |
 | `GET /api/v1/catalog/positions` | `catalog.read` | `catalog.positions` |
 Hodisalar: `catalog.card_created`, `catalog.card_updated`, `catalog.card_deleted`. Audit: `catalog.card.create|update|delete`.
 
@@ -449,7 +460,7 @@ Bitta OE raqamga bir necha xil nishon bog'lash mumkin; aynan bir xil juftlik tak
 `GET /api/v1/catalog/oe?q=&source=CARD|LINK|PRODUCT&cursor=&limit=` (`catalog.read`) — «OE raqamlar» ro'yxati. `source` majburiy (uch manba bitta kursorda aralashtirilmaydi):
 - `CARD` — kartochkalardagi OE raqamlar (qatorda kartochkaning kodlari va mashinalari);
 - `LINK` — qo'lda bog'langanlar (nishon kodlar, mashina izohi, kim kiritgani);
-- `PRODUCT` — 4-modul tovarlari orasida katalog kodi tizimda (hech bir kod yoki OE bilan) uchramaydigan va ≥ 5 belgili raqamlar (`ProductLookup.listUnlinked`); qatorda «omborda N / qolmagan».
+- `PRODUCT` — 4-modul tovarlari orasida katalog kodi tizimda (hech bir kod yoki OE bilan) uchramaydigan va ≥ 5 belgili raqamlar (`productLookup.listUnlinked`); qatorda «omborda N / qolmagan».
 `q` — OE, kod yoki mashina bo'yicha. Har qatorda 🔎 uchun `oeNorm` qaytadi.
 
 ### 8.9.7. Qidiruv — `GET /api/v1/catalog/search?q=` (`catalog.read`)
@@ -462,13 +473,13 @@ Bitta qidiruv qatori. Frontend yozish to'xtagach ~300 ms da yuboradi. `q` kamida
 | 2 | **Aynan kod** | Standart tur yoki brend kodining `norm = nq`; yoki `nq` faqat raqamdan iborat va tur `optionalPrefix` ga ega bo'lsa, `norm = prefix + nq` |
 | 3 | **Raqamli qism** | `dq` kamida 3 raqam va standart tur kodining `digits = dq` |
 | 4 | **Kod boshi** | `nq` kamida 3 belgi va kodning `norm LIKE nq || '%'` |
-| 5 | **So'zlar** | Hamma `tokens` (har biri kamida 2 belgi) nomzod `searchText`ida bor; yoki (zavod qatori/kartochka kodlariga bog'langan) 4-modul tovarlarining mos mashinalar ro'yxatida bor (`ProductLookup.searchByVehicleWords`) |
+| 5 | **So'zlar** | Hamma `tokens` (har biri kamida 2 belgi) nomzod `searchText`ida bor; yoki (zavod qatori/kartochka kodlariga bog'langan) 4-modul tovarlarining mos mashinalar ro'yxatida bor (`productLookup.searchByVehicleWords`) |
 
 **Guruhlar va limitlar** (doimiy, `CATALOG_LIMITS`): zavod katalogi ≤ **80**, bizning kartochkalar ≤ **40**, 1C tovarlari ≤ **40**. Guruh ichida: daraja, so'ng yangilanish vaqti, so'ng `id`.
 
 **Almashtirish qoidasi.** Zavod qatoriga asoslangan kartochka bor bo'lsa (8.9.5), natijada zavod qatori o'rniga kartochka chiqadi (kartochka o'zi mos kelmagan bo'lsa ham). Natijadagi kartochkaning asosiy kodi bo'yicha qolgan (almashtirilmagan) zavod qatorlari ham zavod guruhiga qo'shiladi.
 
-**1C tovarlari guruhi.** Natijadagi kartochka va zavod qatorlari kodlari bo'yicha topilganlar o'sha qatorning `products` ichida (8.9.8). Alohida «🗂 1C tovarlari» guruhi — so'rovga to'g'ridan-to'g'ri mos keladigan (katalog raqami `nq` ga teng yoki boshlanadigan, yoki so'zlar mos), lekin **katalogdagi hech bir kod/OE bilan bog'lanmagan** tovarlar (masalan C-kodlar, OE kodli tovarlar): `ProductLookup.searchUnlinked(...)`.
+**1C tovarlari guruhi.** Natijadagi kartochka va zavod qatorlari kodlari bo'yicha topilganlar o'sha qatorning `products` ichida (8.9.8). Alohida «🗂 1C tovarlari» guruhi — so'rovga to'g'ridan-to'g'ri mos keladigan (katalog raqami `nq` ga teng yoki boshlanadigan, yoki so'zlar mos), lekin **katalogdagi hech bir kod/OE bilan bog'lanmagan** tovarlar (masalan C-kodlar, OE kodli tovarlar): `productLookup.searchUnlinked(...)`.
 
 **VIN.** `nq` 17 belgi va `^[A-HJ-NPR-Z0-9]{17}$` bo'lsa, bu VIN deb tushuniladi: javobda `vin: { value, hint: "CATALOG_VIN_HINT", clients: [{ id, name }] }` (`ClientVehicle.vin` bo'yicha shu segmentdagi mijozlar, 1-modul servisi `findClientsByVin`). Frontend VIN'ni nusxalaydi va «tashqi katalogda OE raqamni oling» yo'l-yo'rig'ini ko'rsatadi. Daraja 1–5 qidiruvi baribir bajariladi.
 
@@ -491,7 +502,7 @@ Bitta qidiruv qatori. Frontend yozish to'xtagach ~300 ms da yuboradi. `q` kamida
 ```
 `meta.translation` — hali o'girilmagan mashina nomlari jarayoni (manba: «N/M»).
 
-**Kod (xodim qidirayotgan paytdagi tezlik).** Nomzodlar bitta SQL bilan olinadi (`CatalogCode` bo'yicha daraja 1–4 `UNION ALL`, daraja 5 `searchText` trigram), keyin natijadagi barcha nishon kodlari bilan **bitta** `ProductLookup.findByNorms` chaqiruvi (N+1 yo'q).
+**Kod (xodim qidirayotgan paytdagi tezlik).** Nomzodlar bitta SQL bilan olinadi (`CatalogCode` bo'yicha daraja 1–4 `UNION ALL`, daraja 5 `searchText` trigram), keyin natijadagi barcha nishon kodlari bilan **bitta** `productLookup.findByNorms` chaqiruvi (N+1 yo'q).
 
 ### 8.9.8. Tovar bazasi bilan solishtirish
 Kartochka va zavod qatorining har kodi (standart, brend, OE va OE-bog'lanish nishonlari) `normalizeCode` dan o'tadi; 4-modul `Product.catalogNormalized` shu kodlardan biriga teng bo'lsa, tovar «mos» hisoblanadi. Natijadagi hamma qatorlarning kodlari yig'ilib, bitta so'rov bilan tovarlar olinadi, keyin qatorlarga taqsimlanadi.
@@ -502,22 +513,22 @@ Kartochka va zavod qatorining har kodi (standart, brend, OE va OE-bog'lanish nis
 `POST /api/v1/catalog/client-text` (`catalog.read`) tana: `{ clientId, kind: "CARD" | "FACTORY", id, code: { type?, brand?, value } }` → `{ text, locale }`. Matn `catalog.clientTextTemplates[locale]` shablonidan olinadi (`locale` = mijozning tili, 1.4.1), o'zgaruvchilar: `{codeType}`, `{code}`, `{position}`, `{vehicle}`, `{price}`, `{stockLine}` (`stockLineYes` yoki `stockLineNo`, tovar bor-yo'qligiga qarab). Server hech narsa yubormaydi: matn chat yozish maydoniga tushadi, xodim ko'rib yuboradi (manbadagidek). Ishlatilgan tovar narxi shu xodim ko'ra oladigan narx.
 
 ### 8.9.10. «📚 Barcha ma'lumotlar»
-`GET /api/v1/catalog/rows?kind=FACTORY|CARD|PRODUCT|OE_LINK&q=&positionCode=&cursor=&limit=` (`catalog.read`). Bitta turdagi qatorlar kursor bilan; `q` 8.9.7 dagi 1–5 darajalar bilan mos qatorlarni topadi (guruh limitlarisiz, daraja bo'yicha tartib). Turlarni bitta kursorda aralashtirish o'rniga xodim turni tanlaydi («turini tanlab ko'rish mumkin»). `PRODUCT` — `ProductLookup.search`.
+`GET /api/v1/catalog/rows?kind=FACTORY|CARD|PRODUCT|OE_LINK&q=&positionCode=&cursor=&limit=` (`catalog.read`). Bitta turdagi qatorlar kursor bilan; `q` 8.9.7 dagi 1–5 darajalar bilan mos qatorlarni topadi (guruh limitlarisiz, daraja bo'yicha tartib). Turlarni bitta kursorda aralashtirish o'rniga xodim turni tanlaydi («turini tanlab ko'rish mumkin»). `PRODUCT` — `productLookup.search`.
 
-### 8.9.11. AI va xitoycha nomlar (hook; amalga oshirish — 9-modul)
+### 8.9.11. AI va xitoycha nomlar (`lib/ai` orqali; amalga oshirish — 9-modul)
 **AI bilan to'ldirish** (matn yoki skrinshot):
 - `POST /api/v1/catalog/ai-extract` (`catalog.ai`), tana `{ text }` yoki rasm (multipart, ≤ 6 MB, webp/jpg/png). Natija **qoralama**: `{ primaryCodes[], otherCodes[], oeNumbers[], manufacturers[], brandCodes: [{ brand, code }] }`; bazaga yozilmaydi, xodim maydonlarda tekshirib, 8.9.5 bilan saqlaydi.
-- Hook: `registerCatalogAiExtractor(fn)`, `fn({ text? , image? }) → ExtractResult` (9-modul, Claude). Ro'yxatdan o'tmagan bo'lsa → `503 CATALOG_AI_UNAVAILABLE`.
-- **Soatlik limit** (manba 2.4: matn 60, rasm 150, har xodimga 1 soatda): Redis sorted set bilan **sirpanuvchi** oyna (`lim:catalogAi:{text|image}:{userId}`), qiymatlar `Setting limits.catalogAi`dan. Oshsa `429 AI_LIMIT_EXCEEDED`, `details: { kind, limit, retryAfterSec }`. Limit hamma xodimga (adminga ham) qo'llanadi; admin sozlamani o'zgartirib oshira oladi. Muvaffaqiyatsiz (AI xatosi) chaqiruv limitga sanalmaydi. Yordamchi `consumeHourlyLimit(key, userId, max)` umumiy `lib/` da (9-modul AI va ovoz limitlari uchun ham ishlatadi).
+- `getAiProvider()?.run('CATALOG_IMPORT', { text?, image? }, { actor, priority: 'INTERACTIVE' })` (`lib/ai`, S.2.10; amalga oshirish — 9-modul, Claude). `getAiProvider()` `null` bo'lsa yoki `isEnabled('CATALOG_IMPORT')` `false` bo'lsa → `503 CATALOG_AI_UNAVAILABLE`.
+- **Soatlik limit** (manba 2.4: matn 60, rasm 150, har xodimga 1 soatda): Redis sorted set bilan **sirpanuvchi** oyna (`lim:catalogAi:{text|image}:{userId}`), qiymatlar `Setting ai.limits.catalog`dan (`{ textPerHour: 60, imagePerHour: 150 }`; kalit egasi 9-modul, S.6). Oshsa `429 AI_LIMIT_EXCEEDED`, `details: { kind, limit, retryAfterSec }`. Limit hamma xodimga (adminga ham) qo'llanadi; admin sozlamani o'zgartirib oshira oladi. Muvaffaqiyatsiz (AI xatosi) chaqiruv limitga sanalmaydi. Yordamchi `consumeHourlyLimit(key, userId, max)` umumiy `lib/` da (9-modul AI va ovoz limitlari uchun ham ishlatadi).
 
 **Xitoycha mashina nomlarini o'girish:**
 - `CatalogVehicleName { original (noyob), latin?, attempts, translatedAt? }`: **noyob** nomlar bir marta o'giriladi (zavod katalogida bir mashina yuzlab qatorda takrorlanadi).
-- Worker ishi `catalog.translate`: import tugagach 20 soniyadan keyin va har 15 daqiqada. `latin IS NULL AND attempts < 5` bo'lgan nomlardan 50 tadan olib, `registerCatalogTranslator(fn)` hook'iga beradi: `fn(names: string[]) → { original, latin }[]`. Natija `CatalogVehicleName.latin` ga va shu nomli hamma qatorning `vehicleLatin`i va `searchText`iga yoziladi. Hook yo'q bo'lsa ish hech narsa qilmaydi (xato emas). Xato bo'lsa `attempts++`.
+- Worker ishi `catalog.translate`: import tugagach 20 soniyadan keyin va har 15 daqiqada. `latin IS NULL AND attempts < 5` bo'lgan nomlardan 50 tadan olib, `getAiProvider()?.run('CAR_NAME_TRANSLATE', { names }, { actor: { type: 'SYSTEM' }, priority: 'BACKGROUND' })` ga beradi; natija `{ original, latin }[]`. Natija `CatalogVehicleName.latin` ga va shu nomli hamma qatorning `vehicleLatin`i va `searchText`iga yoziladi. `getAiProvider()` `null` bo'lsa ish hech narsa qilmaydi (xato emas). Xato bo'lsa `attempts++`.
 - Jarayon: `GET /api/v1/catalog/stats` → `translation { done, total }` (noyob nomlar bo'yicha emas, qatorlar bo'yicha hisoblanadi).
 
 ### 8.9.12. Rasmlar
-- `POST /api/v1/catalog/images` (`catalog.write`, multipart, 1 fayl): faqat webp/jpg/png (kengaytma emas, fayl boshidagi belgilar bo'yicha tekshiriladi), ≤ **6 MB** (brauzer siqib yuboradi, server baribir tekshiradi). Server rasmni qayta kodlaydi (`sharp`: EXIF olib tashlanadi, katta versiya eni ≤ 1600 px va 320 px miniatyura, webp). Javob `{ id, url, thumbUrl }`.
-- Rasm avval kartochkasiz yuklanadi; kartochkaga `imageIds` bilan biriktiriladi (≤ 12). Biriktirilmagan rasmlar 24 soatdan keyin worker (`catalog.cleanupImages`, kuniga 1) bilan o'chiriladi.
+- `POST /api/v1/catalog/images` (`catalog.write`, multipart, 1 fayl): faqat webp/jpg/png (kengaytma emas, fayl boshidagi belgilar bo'yicha tekshiriladi), ≤ **6 MB** (brauzer siqib yuboradi, server baribir tekshiradi). Server rasmni qayta kodlaydi (`sharp`: EXIF olib tashlanadi, katta versiya eni ≤ 1600 px va 320 px miniatyura, webp). Ikkala versiya 2-modul `files` servisi bilan saqlanadi: `createFileFromStream({ purpose: 'CATALOG_IMAGE', visibility: 'PUBLIC', maxBytes: 6 MB, allowedMimes: ['image/webp', 'image/jpeg', 'image/png'], actor })` (katta versiya — `CatalogImage.fileId`, miniatyura — `thumbFileId`; S.2.4) va darhol `attachFile(fileId, { ownerType: 'CatalogImage', ownerId })` bilan biriktiriladi (aks holda 2-modul biriktirilmagan faylni 24 soatda o'chiradi). Javob `{ id, url, thumbUrl }`: `id` — `CatalogImage.id`, `url = publicFileUrl(fileId)`, `thumbUrl = publicFileUrl(thumbFileId)`.
+- Rasm avval kartochkasiz yuklanadi; kartochkaga `imageIds` bilan biriktiriladi (≤ 12). Biriktirilmagan `CatalogImage` (`cardId` ham, `factoryRowId` ham yo'q, `createdAt` 24 soatdan eski) va uning ikkala fayli (`deleteFile`) 7-modul tozalash registri orqali o'chiriladi: `registerCleanupJob({ key: '8.catalog.images', module: 8, everyHours: 24, description })`, natija `cleanupReport` (S.2.9).
 - Kartochkadan olib tashlangan rasm ham shu tartibda tozalanadi.
 - Ro'yxatlarda faqat `thumbUrl` ishlatiladi (A.7).
 
@@ -551,7 +562,7 @@ Telefonda brauzerda ochiladigan, ilova kabi o'rnatsa bo'ladigan sayt (PWA; front
 
 ### 8.10.2. Kirish
 **Dona mijoz: telefon + SMS kod.**
-1. `POST /api/v1/shop/auth/otp/request` `{ phone, deviceId? }` → `204`. Telefon 1.4.2 bo'yicha normallashtiriladi. 4 xonali kod `crypto.randomInt` bilan, Redis'da **xesh** (HMAC-SHA256, maxfiy kalit + telefon) sifatida 5 daqiqa saqlanadi; SMS 9-modul hook'i `registerSmsSender(fn)` orqali ketadi (matn `shop.otpText`). Hook ro'yxatdan o'tmagan bo'lsa va `NODE_ENV ≠ production` bo'lsa kod logga yoziladi; productionda `503 SHOP_SMS_UNAVAILABLE`.
+1. `POST /api/v1/shop/auth/otp/request` `{ phone, deviceId? }` → `204`. Telefon 1.4.2 bo'yicha normallashtiriladi. 4 xonali kod `crypto.randomInt` bilan, Redis'da **xesh** (HMAC-SHA256; kalit `ENCRYPTION_KEY` dan HKDF bilan olinadi, `info = "shop-otp"`, S.7; + telefon) sifatida 5 daqiqa saqlanadi; SMS `lib/sms` orqali ketadi: `sms.sendAutomated('SHOP_OTP', { refId: <otp id>, phone, text })` (S.2.10; matn `shop.otpText`; `SHOP_OTP` chatga yozilmaydi, pul himoyasi limitlari `sms.limits` 9-modulda). Natija `SKIPPED` va `reason = 'NOT_CONNECTED'` (SMS xizmati ulanmagan) bo'lsa va `NODE_ENV ≠ production` bo'lsa kod logga yoziladi; productionda va boshqa `SKIPPED` sabablarida `503 SHOP_SMS_UNAVAILABLE`.
 2. Limitlar (manba, `shop.otp`): bir raqamga **1 daqiqada 1**, **soatda 5** SMS; bir qurilmadan (IP va `deviceId` bo'yicha alohida hisoblagichlar) **soatda 20**. Oshsa `429 RATE_LIMITED` (`Retry-After`).
 3. `POST /api/v1/shop/auth/otp/verify` `{ phone, code, name? }`. Kod 5 martadan ko'p noto'g'ri kiritilsa (`maxWrong`), kod bekor bo'ladi va qayta yuborish kerak → `400 SHOP_OTP_INVALID` / `429 SHOP_OTP_LOCKED`. Kod to'g'ri, lekin bu telefonli hisob hali yo'q bo'lsa va `name` berilmagan bo'lsa → `409 SHOP_NAME_REQUIRED`: **kod sarflanmaydi**, mijoz ismini yozib o'sha kod bilan qayta yuboradi (SMS qayta yubormaslik uchun). Kod to'g'ri bo'lsa sarflanadi (bir marta ishlaydi).
 4. Birinchi kirishda mijoz **avtomatik yaratiladi**: `ingestLead({ segment: 'RETAIL', leadSourceId: <«Ilovada yangi mijoz»>, channel: 'FORM', phones: [phone], name })` — natijada Mijozlar ro'yxatiga va «Yangi kelganlar»ga lid tushadi (1.8.1). Shu telefon bilan `RETAIL` segmentda mijoz bor bo'lsa, o'sha mijozga ulanadi (yangisi yaratilmaydi, 1.4.2).
@@ -561,10 +572,10 @@ Telefonda brauzerda ochiladigan, ilova kabi o'rnatsa bo'ladigan sayt (PWA; front
 
 Qolgan: `POST /api/v1/shop/auth/refresh` (cookie, rotatsiya 0.6.8 qoidasi bilan), `POST /api/v1/shop/auth/logout`. Sessiya `ShopSession` jadvalida (`refreshTokenHash` xesh, `expiresAt = now + shop.sessionDays`, standart 30 kun). Access token 15 daqiqa.
 
-**Lid manbalari.** Do'kon lidlari uchun `LeadSource` (`type = MOBILE_APP`, segmentga bittadan, nomi `shop.leadNames.signup` va `shop.leadNames.order`) topiladi yoki birinchi kerak bo'lganda yaratiladi (`ensureShopLeadSource(segment, purpose)`, nom va segment bo'yicha noyob). Manba nomlari xodimlarga ko'rinadi, shuning uchun sozlamadan.
+**Lid manbalari.** Do'kon lidlari uchun `LeadSource` (`type = MOBILE_APP`, segmentga bittadan, nomi `shop.leadNames.signup` va `shop.leadNames.order`) topiladi yoki birinchi kerak bo'lganda yaratiladi (`ensureShopLeadSource(segment, purpose)` — 8-modul ichida, yaratish 1-modul `createLeadSource(input, actor, opts)` bilan; nom va segment bo'yicha noyob). Manba nomlari xodimlarga ko'rinadi, shuning uchun sozlamadan.
 
 ### 8.10.3. Katalog (mehmon ham ko'ra oladi)
-Manba — 4-modul `Product` (Ombor dasturi loyihaga kirmaydi). Hamma ma'lumot `ProductLookup` shop metodlaridan keladi (8.12); yashirin tovarlar chiqmaydi.
+Manba — 4-modul `Product` (Ombor dasturi loyihaga kirmaydi). Hamma ma'lumot `productLookup` shop metodlaridan keladi (8.12); yashirin tovarlar chiqmaydi.
 | Yo'l | Vazifasi |
 |---|---|
 | `GET /api/v1/shop/config` | Ochiq: `{ enabled, testMode, companyName, logoUrl, contacts, deliveryMethods, stockLabels, currency }` |
@@ -573,9 +584,9 @@ Manba — 4-modul `Product` (Ombor dasturi loyihaga kirmaydi). Hamma ma'lumot `P
 | `GET /api/v1/shop/products?q=&vehicle=&type=&brand=&quality=&cursor=&limit=` | Qidiruv va filtr. `q` dagi **hamma so'z** tovar kodi, nomi yoki mashina nomlarida bo'lishi shart. Kursor bilan «Yana ko'rsatish» (≤ 40) |
 | `GET /api/v1/shop/products/:id` | Rasm, katalog raqami, mos mashinalar, brend, partiya, ishlab chiqarilgan joyi, tavsif, narx, qoldiq |
 | `GET /api/v1/shop/banners` | Faol reklama bannerlari |
-Mehmon va dona mijozga: narx **so'mda**, `shop.priceRoundTo` (100) so'mga yaxlitlanadi; chegirma bo'lsa eski narx chizilgan; qoldiq **so'z bilan**: `IN_STOCK` (`shop.stockLabels.lowMax`dan ko'p, standart 3 dan ko'p), `LOW` (1–3), `ON_ORDER` (0) — son chiqmaydi. **Optom mijozga:** narx **dollarda** (so'mdagi taxminiy qiymati joriy kurs bo'yicha), qoldiq aniq soni; narx turi 4-modul qoidasi bilan (mijozning narx turi → optom narx → chakana). Kesh: ro'yxat javoblariga `Cache-Control: public, max-age=60` (manba: katalog har 60 soniyada yangilanadi) va `ETag`; avtorizatsiyalangan (optom) javoblar `private`.
+Mehmon va dona mijozga: narx **so'mda**, `shop.priceRoundTo` (100) so'mga yaxlitlanadi; chegirma bo'lsa eski narx chizilgan; qoldiq **so'z bilan**: `IN_STOCK` (`shop.stockLabels.lowMax`dan ko'p, standart 3 dan ko'p), `LOW` (1–3), `ON_ORDER` (0) — son chiqmaydi. **Optom mijozga:** narx **dollarda** (so'mdagi taxminiy qiymati joriy kurs bo'yicha, `fx.getCurrentRate()`), qoldiq aniq soni; narx turi 4-modul qoidasi bilan (mijozning narx turi → optom narx → chakana). Kesh: ro'yxat javoblariga `Cache-Control: public, max-age=60` (manba: katalog har 60 soniyada yangilanadi) va `ETag`; avtorizatsiyalangan (optom) javoblar `private`.
 
-**Bannerlar** — `ShopBanner { id, imageUrl, title?, query?, position, isActive }`; bosilsa `query` bilan qidiruv ochiladi. Admin: `GET/POST /api/v1/shop/admin/banners`, `PATCH/DELETE /api/v1/shop/admin/banners/:id` (`shop.manage`); rasm yuklash `POST /api/v1/shop/admin/banners/image` (≤ **3 MB**, JPG/PNG/WEBP, 8.2.6).
+**Bannerlar** — `ShopBanner { id, imageFileId, title?, query?, position, isActive }` (javobda `imageUrl = publicFileUrl(imageFileId)`); bosilsa `query` bilan qidiruv ochiladi. Admin: `GET/POST /api/v1/shop/admin/banners`, `PATCH/DELETE /api/v1/shop/admin/banners/:id` (`shop.manage`); rasm yuklash `POST /api/v1/shop/admin/banners/image` (≤ **3 MB**, JPG/PNG/WEBP, 8.2.6: `purpose: 'SHOP_BANNER'`, `visibility: 'PUBLIC'`).
 
 ### 8.10.4. Savatcha
 Mehmon savatchasi qurilmada (frontend) turadi. Kirgan mijozniki serverda: `ShopCart { accountId, items: [{ productId, qty }], updatedAt }`.
@@ -590,12 +601,12 @@ Sarlavha `Idempotency-Key` majburiy (takror bosish ikkinchi buyurtma ochmasin; `
 - Savatcha bo'sh bo'lsa `400 SHOP_CART_EMPTY`.
 
 Bitta tranzaksiyada:
-1. Har qator uchun **shu paytdagi** narx (dona — so'm, optom — dollar va so'm, kurs nusxasi) hisoblanadi va `ShopOrder.items`ga **nusxa** qilib yoziladi.
-2. 4-modul buyurtmasi yaratiladi: `createExternalOrder(...)` (8.12), `source = 'SHOP'`, `isTest = shop.testMode`.
+1. Har qator uchun **shu paytdagi** narx (dona — so'm, optom — dollar va so'm, kurs nusxasi: `fx.getCurrentRate()`) hisoblanadi va `ShopOrder.items`ga **nusxa** qilib yoziladi.
+2. 4-modul buyurtmasi yaratiladi: `orders.createExternal({ source: 'SHOP', externalKey: <ShopOrder.id>, clientId, segment, items, rate, isTest: shop.testMode, comment }, { type: 'SYSTEM' }, { tx })` (8.12).
 3. `ShopOrder` yoziladi (`number` ketma-ket, ko'rinishi `shop.orderPrefix` + raqam), holati `NEW`.
 4. Savatcha tozalanadi.
 5. Tranzaksiyadan keyin: `ingestLead({ segment, leadSourceId: <«Ilovadan buyurtma»>, channel: 'FORM', phones: [phone], name, note: <buyurtma tarkibi va raqami> })` chaqiriladi. Mijozda faol murojaat bo'lsa shunga qo'shiladi (1.2.3); mas'ul bo'lsa taqsimot qoidalari 1.8 bo'yicha. 4-modul bitim summasini buyurtmaga tenglaydi.
-6. Hodisa `shop.order_created` (8.11): staff'ga Telegram xabari: buyurtma raqami, mijoz, tovarlar, summa, yetkazish usuli, «sinov» belgisi. Qabul qiluvchilar — dona buyurtmada admin va operatorlar (`shop.orders` + segment `RETAIL`), optomda admin va optom menejerlar.
+6. Hodisa `shop.order_created` (8.11): tinglovchi xodimlarga `notify({ type: 'SHOP_ORDER_CREATED', userIds, data })` yuboradi (3-modul; `data`: buyurtma raqami, mijoz, tovarlar, summa, yetkazish usuli, «sinov» belgisi). Qabul qiluvchilar — dona buyurtmada admin va operatorlar (`shop.orders` + segment `RETAIL`), optomda admin va optom menejerlar.
 
 Javob `201`: `{ id, number, status: "NEW", messageCode: "SHOP_ORDER_ACCEPTED" }` (matn: «Xodimimiz tez orada siz bilan bog'lanadi», frontend). Agar 5-qadam (lid) xato bersa, buyurtma bekor bo'lmaydi: xato logga yoziladi va qayta urinish `shop.order_created` ishida bajariladi (BullMQ, 5 marta).
 
@@ -613,10 +624,10 @@ Bundan tashqari 4-modulning «Mijozga berildi» hodisasi (`order.delivered`) shu
 |---|---|
 | `GET /api/v1/shop/me` | `{ id, kind, name, phone, address, contactPhone }` (`contactPhone` = `shop.contacts.phone`) |
 | `PATCH /api/v1/shop/me` | `{ name?, address? }` — ism 1-modul `updateClient` orqali `Client.name`ga yoziladi |
-| `POST /api/v1/shop/me/phone/otp`, `POST /api/v1/shop/me/phone/verify` | Telefon almashtirish: yangi raqamga kod (8.10.2 limitlari), tasdiqlansa 1-modul telefon qoidasi bilan o'zgaradi; raqam boshqa kartada bo'lsa `409 CLIENT_PHONE_TAKEN` |
+| `POST /api/v1/shop/me/phone/otp`, `POST /api/v1/shop/me/phone/verify` | Telefon almashtirish: yangi raqamga kod (8.10.2 limitlari), tasdiqlansa 1-modul `replaceClientPhones(clientId, phones[], actor, opts)` (1.14.2 qoidasi) bilan o'zgaradi; raqam boshqa kartada bo'lsa `409 CLIENT_PHONE_TAKEN` |
 | `GET /api/v1/shop/orders` | Oxirgi **50** buyurtma: `{ id, number, createdAt, status, totalUzs, totalUsd?, items, delivery }` |
 | `GET /api/v1/shop/orders/:id` | Bitta buyurtma (faqat o'ziniki, aks holda `404`) |
-| `POST /api/v1/shop/orders/:id/cancel` | Faqat `NEW` holatida mijoz o'zi bekor qila oladi → `CANCELLED`, 4-modul buyurtmasi ham bekor qilinadi (`cancelExternalOrder`). Boshqa holatda `409 SHOP_ORDER_CANNOT_CANCEL`, `details: { contactPhone }` (frontend «bekor qilish uchun qo'ng'iroq qiling» deydi) |
+| `POST /api/v1/shop/orders/:id/cancel` | Faqat `NEW` holatida mijoz o'zi bekor qila oladi → `CANCELLED`, 4-modul buyurtmasi ham bekor qilinadi (`orders.cancel(orderId, { reason }, actor, opts)`). Boshqa holatda `409 SHOP_ORDER_CANNOT_CANCEL`, `details: { contactPhone }` (frontend «bekor qilish uchun qo'ng'iroq qiling» deydi) |
 | `GET /api/v1/shop/balance` | **Faqat optom.** `{ balanceUzs, balanceUsd? }`: manfiy — qarz, musbat — ortiqcha to'lov (frontend «Qarz» yoki ortiqcha deb ko'rsatadi). Manba 4-modul `getClientBalance` |
 | `GET /api/v1/shop/reconciliation?from=&to=` | **Faqat optom.** Akt sverka. Standart davr — shu oyning boshidan bugungacha. `{ from, to, openingBalanceUzs, rows: [{ date, docType: "OPENING" \| "PURCHASE" \| "RETURN" \| "PAYMENT", docNumber, amountUzs (plyus/minus), balanceUzs }], closingBalanceUzs }`. Davrda harakat bo'lmasa `rows: []` («Bu davrda harakat yo'q»). Davr ≤ 366 kun. Manba 4-modul `getReconciliation` |
 Dona mijoz `balance` va `reconciliation` so'rasa `403 FORBIDDEN`. Keshbek — Ombor funksiyasi, bu loyihaga kirmaydi (8.18).
@@ -627,7 +638,7 @@ Mijoz kirmagan bo'lsa shop yo'llari `401 SHOP_AUTH_REQUIRED` qaytaradi (frontend
 |---|---|---|
 | `GET /api/v1/shop/admin/orders?status=&q=&cursor=` | `shop.orders` | Do'kon buyurtmalari, `ctx.segment` bo'yicha. Qator: raqam, mijoz, summa, usul, holat, `isTest`, 4-modul buyurtmasi havolasi |
 | `GET /api/v1/shop/admin/orders/:id` | `shop.orders` | Bitta buyurtma |
-| `PATCH /api/v1/shop/admin/orders/:id/status` | `shop.orders` | `{ status, version }`, 8.10.5 jadvali bo'yicha, aks holda `409 SHOP_ORDER_INVALID_TRANSITION`. `CANCELLED` bo'lsa 4-modul buyurtmasi ham bekor qilinadi. Audit `shop_order.status` |
+| `PATCH /api/v1/shop/admin/orders/:id/status` | `shop.orders` | `{ status, version }`, 8.10.5 jadvali bo'yicha, aks holda `409 SHOP_ORDER_INVALID_TRANSITION`. `CANCELLED` bo'lsa 4-modul buyurtmasi ham bekor qilinadi (`orders.cancel`). Audit `shop_order.status` |
 | `/api/v1/shop/admin/banners…`, `/api/v1/clients/:id/shop-account` | `shop.manage` | 8.10.1, 8.10.3 |
 
 ### 8.10.8. Tokenlar va xavfsizlik
@@ -644,45 +655,51 @@ Mijoz kirmagan bo'lsa shop yo'llari `401 SHOP_AUTH_REQUIRED` qaytaradi (frontend
 Hamma hodisa tranzaksiya commit'idan keyin yuboriladi (1.16.1). Socket xonasi — segment xonasi, kuryer hodisalari `admins` xonasiga ham (A.9).
 | Hodisa | Payload | Kim tinglaydi |
 |---|---|---|
-| `delivery.created` | `{ deliveryId, orderId, clientId, courierId, createdById, notifyClient }` | 9 (kuryer kartasini botga yuboradi), 2 (mijozga «yo'lda»), 4 (buyurtma oynasi), socket |
-| `delivery.delivered` | `{ deliveryId, orderId, clientId, courierId, createdById, cashToCollectUzs, cashCollectedUzs, shortfallUzs, feeUzs, notifyClient }` | 2 (mijozga «yetkazildi»), 3 (`notify`), 5, socket |
-| `delivery.returned` | `{ deliveryId, orderId, clientId, courierId, createdById, reasonCode, reasonText, feeUzs }` | 3, socket |
-| `delivery.cancelled` | `{ deliveryId, orderId, courierId, cancelledById }` | 9 (kuryerga «bekor qilindi»), socket |
+| `delivery.created` | `{ deliveryId, orderId, clientId, courierId, createdById, notifyClient }` | 8 o'zi (async): mijozga «yo'lda» (`sendSystemMessage`) va kuryerga kartochka (`notifyUserExternal`); socket (4-modul buyurtma oynasi) |
+| `delivery.delivered` | `{ deliveryId, orderId, clientId, courierId, createdById, cashToCollectUzs, cashCollectedUzs, shortfallUzs, feeUzs, notifyClient }` | 8 o'zi (async): mijozga «yetkazildi» (`sendSystemMessage`) va `notify(DELIVERY_DELIVERED` / `DELIVERY_DELIVERED_SHORT)`; socket |
+| `delivery.returned` | `{ deliveryId, orderId, clientId, courierId, createdById, reasonCode, reasonText, feeUzs }` | 8 o'zi (async): `notify(DELIVERY_RETURNED)`; socket |
+| `delivery.cancelled` | `{ deliveryId, orderId, courierId, cancelledById }` | 8 o'zi (async): kuryerga `notifyUserExternal`; socket |
 | `delivery.updated` | `{ deliveryId, fields }` | socket (admin tuzatishi) |
-| `courier.cash_received` | `{ courierId, handoverId, amountUzs, cashOnHandUzs }` | 9 (kuryerga xabar), socket |
-| `courier.cash_handover_deleted` | `{ courierId, handoverId, cashOnHandUzs }` | socket |
-| `staff.activity` | `{ userId, at, source: 'DELIVERY' \| 'MASTER_WORK' }` | 5 (ish vaqti hisobi) |
-| `master_work.created`, `master_work.approved`, `master_work.deleted` | `{ workId, masterId, status, amountUzs }` | socket, 3 |
+| `courier.cash_received`, `courier.cash_handover_deleted` | `{ courierId, handoverId, amountUzs?, cashOnHandUzs }` | 8 o'zi (async): kuryerga `notifyUserExternal`; socket |
+| `payroll.work_changed` | `{ userId, month }` | 5 (oylik keshi, async) |
+| `master_work.created`, `master_work.approved`, `master_work.deleted` | `{ workId, masterId, status, amountUzs }` | 8 o'zi (async): `notify(MASTER_WORK_PENDING)` (`PENDING` bo'lsa); socket |
 | `catalog.card_created`, `catalog.card_updated`, `catalog.card_deleted` | `{ cardId }` | socket (katalog keshi bekor) |
 | `catalog.oe_link_created`, `catalog.oe_link_deleted` | `{ linkId, oeNorm }` | socket |
 | `catalog.import_finished` | `{ jobId, status, created, updated }` | socket (`admins`), translate ishini ishga tushiradi |
-| `shop.order_created` | `{ shopOrderId, orderId, clientId, segment, isTest }` | 3 (`notify`), 8 (lid, qayta urinish), socket |
+| `shop.order_created` | `{ shopOrderId, orderId, clientId, segment, isTest }` | 8 o'zi (async): lid (qayta urinish) va `notify(SHOP_ORDER_CREATED)`; socket |
 | `shop.order_status_changed` | `{ shopOrderId, from, to }` | socket |
-| `shop.order_cancelled` | `{ shopOrderId, by: 'CUSTOMER' \| 'STAFF' }` | 3, socket |
+| `shop.order_cancelled` | `{ shopOrderId, by: 'CUSTOMER' \| 'STAFF' }` | `notify(SHOP_ORDER_CANCELLED)`; socket |
 
-Bu modul **tinglaydi**: `user.updated` / `user.deleted` (8.4.8), `order.delivered`, `order.cancelled` (4-modul, 8.10.5).
+Bu modul **tinglaydi**: `user.updated` / `user.deleted` (8.4.8), `order.delivered`, `order.cancelled` (4-modul, 8.10.5). `staff.activity` hodisasi yo'q: 5-modul `recordActivity` to'g'ridan-to'g'ri chaqiriladi (8.4.4, 8.7.5; S.10, 41-qaror).
 
 ## 8.12. Boshqa modullar bilan interfeyslar
+
+Servis nomlari va imzolar shartnomadagi (S.3) bo'yicha. Bog'liqlik yo'nalishi S.1.3: 8-modul faqat oldin quriladigan modullar va `lib/` servislarini chaqiradi, 9-modulni **chaqirmaydi**; 9-modul bilan aloqa registr (`register*`) va hodisalar orqali.
 
 **Bu modul beradi:**
 | Kimga | Nima |
 |---|---|
-| 5-modul | `getCourierEarnings`, `getMasterEarnings`, `getCourierDaySummary`, `getMasterDaySummary`, `getDailyDigest`, `countOnRoute` (8.8.3); hodisa `staff.activity` |
+| 5-modul | `registerPayrollSource('WORKS', { getMonthWorks })` (S.2.12; ichida `getCourierEarnings`, `getMasterEarnings`, 8.8.3); hodisa `payroll.work_changed { userId, month }`. `staff.activity` hodisasi yo'q (8-modul 5-modul `recordActivity` ni o'zi chaqiradi) |
+| 6-modul | `registerReportSection`: `daily_summary.couriers`, `daily_summary.masters`, `team_digest.couriersOnRoad` (`getDailyDigest`, `countOnRoute`; 8.8.3) |
+| 7-modul | `registerCleanupJob({ key: '8.catalog.images', … })` (S.2.9) |
 | 2-modul | `GET /master-services` (chatdagi «🔧»); `POST /catalog/client-text`; mijoz yozuvlari uchun `GET /deliveries?orderId=` |
 | 4-modul | `normalizeCode(s)` (`packages/shared`); hodisalar `delivery.*`; buyurtma oynasidagi kuryer bloki 8.4.9 |
-| 9-modul | Bot yadro funksiyalari (8.6, 8.7.4); hook'lar: `registerCatalogAiExtractor`, `registerCatalogTranslator`, `registerSmsSender`; `resolveBotActor` ni 9-modul beradi |
-| 3-modul | `notify` turlari: `delivery.delivered`, `delivery.delivered_short`, `delivery.returned`, `delivery.courier_inactive`, `shop.order_created`, `shop.order_cancelled` |
+| 9-modul | Bot yadro funksiyalari: 8.6, 8.7.4, `getCouriersOverview`, `getMastersOverview` (8.8.1, 8.8.2); bot ularni chaqiradi. 8-modul 9-modulga hook ro'yxatdan o'tkazmaydi; `resolveBotActor` 9-modulning ichki funksiyasi |
+| 3-modul | `registerNotificationType` bilan turlar: `DELIVERY_DELIVERED`, `DELIVERY_DELIVERED_SHORT`, `DELIVERY_RETURNED`, `COURIER_INACTIVE`, `MASTER_WORK_PENDING`, `SHOP_ORDER_CREATED`, `SHOP_ORDER_CANCELLED` (S.4.3) |
+| 1-modul | `registerClientMergeHook('8.delivery_shop', fn)` (S.2.3): mijozlar birlashtirilganda `Delivery.clientId` va `ShopOrder.clientId` ikkinchi mijozdan asosiyga ko'chiriladi; `ShopAccount` (`clientId` noyob): ikkalasida bo'lsa asosiy mijoznikini qoldirib, ikkinchisini o'chiradi (sessiyalari yopiladi, buyurtmalari asosiy hisobga o'tadi), faqat ikkinchisida bo'lsa asosiyga ko'chiradi |
 
 **Bu modul kutadi:**
 | Kimdan | Nima |
 |---|---|
-| 0-modul | Sozlamalar registri, `requirePermission`, `AuditLog` yozish, `user.updated` / `user.deleted` hodisalari |
-| 1-modul | `ingestLead`; `updateClient` (ism); telefonni almashtirish servisi (1.14.2 qoidasi); `findClientsByVin(vin, segment)`; `getClientDefaultAddress(clientId)` → `{ lat, lng, label }`; `kind`siz `LeadSource` (`MOBILE_APP`) yaratish; ism va telefon normallashtirish funksiyalari; kirill→lotin `toSearchText` |
-| 2-modul | `sendSystemMessage(clientId, { text, locale })` → `{ sent, reason? }` (kanal tanlash va «faqat telefon bo'lsa yuborilmaydi» qoidasi 2-modulda) |
-| 3-modul | `notify({ userIds, type, params })` |
-| 4-modul | **`getOrderForDelivery(orderId, actor) → { id, label, clientId, segment, deliverable, items: [{ name, qty }], totalUzs, collectableUzs }`** (`collectableUzs` = kiritilgan to'lov summasi − qabul qilingan summa, kamida 0). **`createExternalOrder({ clientId, segment, items: [{ productId, qty, unitPriceUzs, unitPriceUsd? }], rate, source: 'SHOP', externalRef, isTest, comment }) → { orderId, label }`** (to'lovsiz, «Jarayonda» holatida; `isTest` buyurtmalar analitika, sotuvchi ulushi va oylikka kirmaydi; bitim summasi buyurtmaga tenglanadi). **`cancelExternalOrder(orderId, reason)`**. Hodisalar `order.delivered`, `order.cancelled`. **`getClientBalance(clientId) → { balanceUzs, balanceUsd? }`**, **`getReconciliation(clientId, from, to) → { openingBalanceUzs, rows, closingBalanceUzs }`**. **`ProductLookup`:** `findByNorms(norms, ctx) → ProductBrief[]`, `searchUnlinked(q, limit, ctx)`, `listUnlinked(q, cursor, limit)`, `search(q, cursor, limit, ctx)`, `searchByVehicleWords(tokens, limit) → { catalogNorm }[]`, `vehicleNames(q, limit)`, shop metodlari `shopSearch`, `shopGet`, `shopFacets` (marka→model daraxti, turlar, brendlar, sifatlar), `shopPrice(productIds, { clientId?, segment })`, `Product.catalogNormalized` indekslangan ustun. Yashirin tovar hech qayerda qaytmaydi |
-| 5-modul | `getAttendanceToday(userIds, date) → Map<userId, { state, at }>`; `staff.activity` tinglovchisi |
-| 9-modul | `isBotLinked(userId)`, `resolveBotActor(chatId)`, SMS va AI hook'larini ro'yxatdan o'tkazish |
+| 0-modul | Sozlamalar registri, `requirePermission`, `AuditLog` yozish, `Actor` turi va `BOT_PERMISSIONS` (S.2.1, S.5.3), `lib/storage` drayveri, `user.updated` / `user.deleted` hodisalari |
+| 1-modul | `ingestLead`; `updateClient` (ism); `replaceClientPhones(clientId, phones[], actor, opts)` (1.14.2 qoidasi); `findClientByPhone(segment, phone)`; `findClientsByVin(vin, segment)`; `getClientDefaultAddress(clientId) → { lat, lng, label } \| null`; `createLeadSource(input, actor, opts)` (`MOBILE_APP`); `normalizePhone`, `toSearchText` (`packages/shared`); `registerClientMergeHook` |
+| 2-modul | `sendSystemMessage({ clientId, authorType: 'AUTO', purpose: 'DELIVERY_STATUS', target: 'DEFAULT', allowedChannels, text, idempotencyKey }, opts) → { status: 'QUEUED', message } \| { status: 'SKIPPED', reason }` (kanal tanlash va «faqat telefon bo'lsa yuborilmaydi» qoidasi 2-modulda); `files` servisi: `createFileFromStream`, `attachFile`, `deleteFile`, `publicFileUrl` (S.2.4) |
+| 3-modul | `notify({ type, userIds, data })`, `registerNotificationType`, `notifyUserExternal`, `isUserExternalConnected` (S.2.8) |
+| 4-modul | **`orders.getDeliveryContext(orderId, actor) → { orderId, number, label, segment, deliverable, clientId, clientName, phone, address: { lat, lng, label } \| null, items: { name, qty }[], totalUzs, cashToCollectUzs }`** (`cashToCollectUzs` = kiritilgan to'lov summasi − qabul qilingan summa, kamida 0). **`orders.createExternal({ source: 'SHOP', externalKey, clientId, segment, items: { productId, qty, unitPriceUzs, unitPriceUsd? }[], rate?, isTest, comment? }, actor, opts) → { orderId, label }`** (to'lovsiz, «Jarayonda» holatida; `isTest` buyurtmalar analitika, sotuvchi ulushi, oylik va xaridlar sonidan chiqariladi; bitim summasi buyurtmaga tenglanadi). **`orders.cancel(orderId, { reason }, actor, opts)`**. Hodisalar `order.delivered`, `order.cancelled`. **`getClientBalance(clientId) → { balanceUzs, balanceUsd?, source: 'ORDERS' \| 'ONE_C' }`**, **`getReconciliation(clientId, from, to) → { openingBalanceUzs, rows, closingBalanceUzs }`**. **`fx.getCurrentRate()`** (S.2.7). **`productLookup.*`:** `findByNorms(norms, ctx) → ProductBrief[]`, `searchUnlinked(q, limit, ctx)`, `listUnlinked(q, cursor, limit)`, `search(q, cursor, limit, ctx)`, `searchByVehicleWords(tokens, limit) → { catalogNorm }[]`, `vehicleNames(q, limit)`, shop metodlari `shopSearch`, `shopGet`, `shopFacets` (marka→model daraxti, turlar, brendlar, sifatlar), `shopPrice(productIds, { clientId?, segment })`, `Product.catalogNormalized` indekslangan ustun. Yashirin tovar hech qayerda qaytmaydi |
+| 5-modul | `getTodayAttendance(userIds, date?) → Map<userId, { state: 'DAY_OFF' \| 'AT_WORK' \| 'LEFT' \| 'NOT_ARRIVED', firstAt?, leftAt?, lateMinutes? }>`; `recordActivity({ userId, at, kind: 'EXTERNAL', source: 'courier' \| 'masterBot', inZone })`; `registerPayrollSource` registri (S.2.12) |
+| 6, 7-modul | `registerReportSection` (S.2.11); `registerCleanupJob`, `cleanupReport` (S.2.9) |
+| `lib/` | `getAiProvider()` (`CATALOG_IMPORT`, `CAR_NAME_TRANSLATE`; S.2.10), `sms.sendAutomated('SHOP_OTP', …)` (`lib/sms`). Amalga oshirishni 9-modul `registerAiProvider` / `registerSmsService` bilan qo'yadi; yo'q bo'lsa `getAiProvider() = null`, `sms` — `SKIPPED` `NOT_CONNECTED` |
+| 9-modul | Hech narsa (S.1.3) |
 
 ## 8.13. Yangi ruxsatlar (0.3 jadvaliga qo'shiladi)
 | Kalit | ADMIN | OPERATOR | WHOLESALE_MANAGER | Izoh |
@@ -704,7 +721,7 @@ Bu modul **tinglaydi**: `user.updated` / `user.deleted` (8.4.8), `order.delivere
 | `shop.orders` | ✓ | ✓ | ✓ | Do'kon buyurtmalari (joriy segment bo'yicha) |
 | `shop.manage` | ✓ | — | — | Optom hisob berish, bannerlar |
 
-Bot ruxsatlari (`BOT_PERMISSIONS`, 8.2.3): `courier.self` — `COURIER`; `master.self` — `MASTER`. CRM yo'llarida ishlatilmaydi.
+Bot ruxsatlari (`BOT_PERMISSIONS`, 8.2.3): `courier.self` — `COURIER`; `master.self` — `MASTER`; `attendance.self` — ikkalasiga (5-modul Keldim/Ketdim, dam olish kuni; S.5.3). CRM yo'llarida ishlatilmaydi.
 Mavjud: `settings.manage` zona, xizmat va kod turlari ro'yxatini saqlash uchun; `orders.create` va `products.costPrice` 4-modulniki.
 
 ## 8.14. Sozlamalar registriga qo'shiladi
@@ -717,7 +734,6 @@ Mavjud: `settings.manage` zona, xizmat va kod turlari ro'yxatini saqlash uchun; 
 | `catalog.positions` | GLOBAL | ✓ | `[{code:"FRONT",nameUz:"Old",nameRu:"Передняя"},{code:"REAR",nameUz:"Orqa",nameRu:"Задняя"},{code:"PARKING",nameUz:"Ruchnoy",nameRu:"Ручник"}]` | 1–10 ta, `code` `^[A-Z_]{2,20}$` |
 | `catalog.externalLookups` | GLOBAL | ✓ | `[]` | `[{ key, name, url }]`, `url` ichida `{code}` |
 | `catalog.clientTextTemplates` | GLOBAL | — | `{ uz: { body, stockLineYes, stockLineNo }, ru: {…} }`. Standart `body`: «{codeType} {code} — {position} ({vehicle}). Narxi: {price}. {stockLine}», `stockLineYes`: «Omborda bor ✅», `stockLineNo`: «Hozircha qolmagan, buyurtma bilan olib beramiz» | har matn 1–500 |
-| `limits.catalogAi` | GLOBAL | — | `{ textPerHour: 60, imagePerHour: 150 }` | 1–10000 (manba 2.4) |
 | `shop.enabled` | GLOBAL | ✓ | **`false`** | bool |
 | `shop.testMode` | GLOBAL | — | `true` | bool |
 | `shop.contacts` | GLOBAL | — | `{ phone: null, telegram: null }` | telefon E.164 \| null, Telegram username \| null |
@@ -732,6 +748,8 @@ Mavjud: `settings.manage` zona, xizmat va kod turlari ro'yxatini saqlash uchun; 
 | `shop.otpText` | GLOBAL | — | `{ uz: "Tasdiqlash kodi: {code}", ru: "Код подтверждения: {code}" }` | `{code}` bor |
 | `shop.wholesaleLoginLimit` | GLOBAL | — | `{ maxAttempts: 10, windowMinutes: 15 }` | 1–100, 1–1440 |
 | `shop.leadNames` | GLOBAL | — | `{ signup: "Ilovada yangi mijoz", order: "Ilovadan buyurtma" }` | 1–60 |
+
+AI limiti (`ai.limits.catalog = { textPerHour: 60, imagePerHour: 150 }`, 1–10000) 9-modul sozlamasi (S.6), bu jadvalda emas; `limits.catalogAi` olib tashlangan.
 
 Doimiy konstantalar (sozlama emas, `packages/shared/catalog.ts` da): qidiruv guruh limitlari 80/40/40, kartochka limitlari (brend kodi 30, mashina 200, OE 50, rasm 12, izoh 300, rasm hajmi 6 MB), tarjima paketi 50, tarjima urinishi 5.
 
@@ -938,8 +956,8 @@ model CatalogImage {
   card         CatalogCard? @relation(fields: [cardId], references: [id], onDelete: SetNull)
   factoryRowId String?  @db.Uuid
   factoryRow   CatalogFactoryRow? @relation(fields: [factoryRowId], references: [id], onDelete: SetNull)
-  storageKey   String
-  thumbKey     String
+  fileId       String   @db.Uuid   // 2-modul File (PUBLIC, CATALOG_IMAGE)
+  thumbFileId  String   @db.Uuid   // 2-modul File (PUBLIC, miniatyura)
   width        Int
   height       Int
   bytes        Int
@@ -1026,7 +1044,7 @@ model ShopCart {
 
 model ShopBanner {
   id        String   @id @default(uuid(7)) @db.Uuid
-  imageKey  String
+  imageFileId String   @db.Uuid   // 2-modul File (PUBLIC, SHOP_BANNER)
   title     String?
   query     String?
   position  Int      @default(0)
@@ -1079,7 +1097,7 @@ Umumiy (0-modul): `VALIDATION_ERROR`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RAT
 - [ ] Bir buyurtmaga parallel 5 ta `POST /deliveries` → 1 ta `201`, qolgani `409 DELIVERY_ACTIVE_EXISTS`; qaytgandan keyin shu buyurtmaga yangi yozuv ochiladi
 - [ ] Kuryer ikki marta «Yetkazildi» bossa (parallel ham) → bittasi `200`, ikkinchisi `409 DELIVERY_ALREADY_CLOSED`; naqd bir marta hisoblanadi
 - [ ] Olinadigan pul 0 bo'lsa `completeDelivery` summasiz yopiladi; > 0 bo'lsa summasiz `400 DELIVERY_CASH_REQUIRED`
-- [ ] Kam naqd (`150 000` o'rniga `100 000`) → hodisada `shortfallUzs = 50 000`, adminlarga `delivery.delivered_short`; yaratgan xodim admin va naqd to'liq bo'lsa unga xabar yo'q
+- [ ] Kam naqd (`150 000` o'rniga `100 000`) → hodisada `shortfallUzs = 50 000`, adminlarga `DELIVERY_DELIVERED_SHORT` bildirishnomasi; yaratgan xodim admin va naqd to'liq bo'lsa unga xabar yo'q
 - [ ] Qaytdi: sabab ham, matn ham yo'q → `400 DELIVERY_REASON_REQUIRED`; zona 40 000, foiz 50 → `feeUzs = 20 000`, `cashCollectedUzs = 0`
 - [ ] Bekor qilingan yozuvni kuryer yopmoqchi bo'lsa `409 DELIVERY_CANCELLED`; yaratmagan operator bekor qilsa `403`, yaratgan operator va admin qila oladi
 - [ ] Kuryer boshqa kuryerning kodi bilan `completeDelivery` qilsa `404 DELIVERY_NOT_FOUND`
@@ -1092,6 +1110,7 @@ Umumiy (0-modul): `VALIDATION_ERROR`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RAT
 - [ ] Qoldiq manfiy bo'la oladi (oldindan topshirilgan) va xatosiz ko'rsatiladi
 - [ ] `getCourierEarnings(userId, '2026-12')`: 10 yetkazildi (zona 20 000) + 2 qaytdi (foiz 50) → `feeTotalUzs = 220 000`; bekor qilingan va yo'ldagilar hisobga kirmaydi; oy chegarasi `Asia/Tashkent` bo'yicha (31-dekabr 23:30 yopilgan yetkazish dekabrga tushadi)
 - [ ] `getDailyDigest` va `getCourierDaySummary` bugungi sonlarni qaytaradi
+- [ ] Yetkazish yopilganda 5-modul `recordActivity` chaqiriladi va `payroll.work_changed { userId, month }` chiqadi; usta ishi yaratilganda, tasdiqlanganda va o'chirilganda ham; `getMonthWorks` kuryer va usta uchun to'g'ri yig'indi qaytaradi
 
 **Usta**
 - [ ] Ro'yxatdan ish darhol `APPROVED`, summa xizmat narxiga teng; botdagi erkin ish `PENDING` va `getMasterEarnings.totalUzs`ga kirmaydi; admin tasdiqlagach kiradi (ish sanasi oyi bo'yicha)
@@ -1113,15 +1132,16 @@ Umumiy (0-modul): `VALIDATION_ERROR`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RAT
 - [ ] Hech narsa topilmagan 5+ belgili OE o'xshash so'rov `notFound.suggestAddOe = true`; shu OE bog'langach keyingi qidiruvda darhol chiqadi
 - [ ] Kartochka FMSI ham brend kodi ham yo'q bo'lsa `400 CATALOG_CARD_NEEDS_CODE`; FMSI `D12` (pattern: 2–5 raqam) — `D12` o'tadi, `D1` va `X1234` o'tmaydi
 - [ ] Operator kartochkani yoki OE bog'lanishini o'chirsa `403`, admin o'chiradi; OE 3 belgidan kam → `400 CATALOG_OE_TOO_SHORT`
-- [ ] Zavod katalogini ikki marta yuklash qator sonini ko'paytirmaydi (`rowHash`); mashina nomi tarjimasi hook orqali yoziladi va `searchText`ga tushadi; hook yo'q bo'lsa ish xatosiz o'tadi
+- [ ] Zavod katalogini ikki marta yuklash qator sonini ko'paytirmaydi (`rowHash`); mashina nomi tarjimasi `lib/ai` (`CAR_NAME_TRANSLATE`) orqali yoziladi va `searchText`ga tushadi; `getAiProvider()` `null` bo'lsa ish xatosiz o'tadi
 - [ ] Ishlatilgan kod turini o'chirish `409 CATALOG_CODE_TYPE_IN_USE`; `isPrimary` ikkita bo'lsa `400`
-- [ ] AI ekstrakt: matn 60/soat, rasm 150/soat limiti oshgach `429 AI_LIMIT_EXCEEDED`; hook yo'q bo'lsa `503`; limit sirpanuvchi oynada
-- [ ] Rasm: 7 MB, `.exe` ni `.png` qilib berilgan fayl, 13-rasm → rad etiladi; biriktirilmagan rasm 24 soatdan keyin tozalanadi
+- [ ] AI ekstrakt: matn 60/soat, rasm 150/soat (`ai.limits.catalog`) limiti oshgach `429 AI_LIMIT_EXCEEDED`; AI provayder yo'q bo'lsa `503`; limit sirpanuvchi oynada
+- [ ] Rasm: 7 MB, `.exe` ni `.png` qilib berilgan fayl, 13-rasm → rad etiladi; biriktirilmagan rasm 24 soatdan keyin tozalanadi; rasm `publicFileUrl` orqali tokensiz ochiladi
 - [ ] Mijoz matni: mijoz tili ruscha bo'lsa ruscha shablon; tovar yo'q bo'lsa `stockLineNo`
 - [ ] Qidiruv 30 000 zavod qatori + 10 000 kartochka + 50 000 tovarda p95 < 200 ms
 
 **Mobil do'kon**
 - [ ] `shop.enabled = false` bo'lsa hamma `/shop/*` (config'dan tashqari) `404 SHOP_DISABLED`
+- [ ] SMS xizmati ulanmagan (`NOT_CONNECTED`): dev'da OTP logga yoziladi, productionda `503 SHOP_SMS_UNAVAILABLE`; OTP `sms.sendAutomated('SHOP_OTP', …)` orqali ketadi
 - [ ] OTP: 4 xonali, 5 daqiqa; 2-so'rov 1 daqiqa ichida `429`; 6-SMS soatda `429`; 5 xato urinishdan keyin kod yaroqsiz; to'g'ri kod bir marta ishlaydi
 - [ ] Yangi telefon + to'g'ri kod + ism yo'q → `409 SHOP_NAME_REQUIRED` va kod sarflanmaydi; ism bilan qayta yuborilsa mijoz yaratiladi va «Yangi kelganlar»da lid paydo bo'ladi
 - [ ] Optom: noto'g'ri parol `401`; 11-urinish 15 daqiqada `429`; bloklangan hisob to'g'ri parol bilan `403 SHOP_ACCOUNT_BLOCKED`; admin parolni almashtirsa eski sessiya yopiladi
@@ -1139,7 +1159,7 @@ Umumiy (0-modul): `VALIDATION_ERROR`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `RAT
 Umumiy qoida: manbada qanday bo'lsa shunday; quyidagilar manba aniq aytmagan joylar yoki mo'rt joyni to'g'rilash.
 
 **Kuryer va usta**
-1. **Bot ruxsatlari alohida (`BOT_PERMISSIONS`).** 0.3.2 dagi «CRM ruxsati bo'sh» qoidasi o'zgarmaydi; bot funksiyalari `actor` + `courier.self` / `master.self` bilan servis ichida tekshiriladi. Sabab: kuryer va ustada sessiya yo'q, lekin «faqat `if (role===…)` emas, ruxsat kaliti» qoidasi (0.2) saqlansin.
+1. **Bot ruxsatlari alohida (`BOT_PERMISSIONS`).** 0.3.2 dagi «CRM ruxsati bo'sh» qoidasi o'zgarmaydi; bot funksiyalari `actor` + `courier.self` / `master.self` bilan servis ichida tekshiriladi. Sabab: kuryer va ustada sessiya yo'q, lekin «faqat `if (role===…)` emas, ruxsat kaliti» qoidasi (0.2) saqlansin; `attendance.self` 5-modul amallari uchun qo'shildi (S.5.3).
 2. **Haq yopilganda qotiriladi** (`feeUzs`, zona narxi nusxasi). Manbada narx zonadan o'qiladi; zona narxi o'zgarsa o'tgan oylar ham jimgina o'zgarardi.
 3. **Naqd qoldig'i agregat bilan hisoblanadi**, balans ustuni yuritilmaydi (chalkashib ketmaydi). Manfiy qoldiq ruxsat: manbada cheklov yo'q, kuryer oldindan topshirishi mumkin.
 4. **Bir buyurtmaga bir vaqtda bitta `ON_ROUTE`**: ikki marta bosish naqd va haqni ikki hisoblab yubormasin. Qaytgandan keyin qayta berish ruxsat (manba 5.3).
@@ -1158,9 +1178,9 @@ Umumiy qoida: manbada qanday bo'lsa shunday; quyidagilar manba aniq aytmagan joy
 15. **OE bog'lanishini o'chirish — alohida `DELETE`** (manbadagi «bo'sh kod yuborilsa o'chadi» tasodifiy o'chirishga olib keladi).
 16. **Dublikat kartochka bloklanmaydi**, faqat ogohlantirish (manbada cheklov yo'q).
 17. **«Barcha ma'lumotlar» va OE ro'yxati turi bo'yicha** alohida kursor bilan (turlarni bitta kursorda aralashtirib bo'lmaydi); xodim turni tanlaydi.
-18. **AI limiti sirpanuvchi oyna**, hamma xodimga; xato chaqiruv sanalmaydi. AI, tarjima, SMS — faqat hook (9-modul).
+18. **AI limiti sirpanuvchi oyna**, hamma xodimga; xato chaqiruv sanalmaydi. AI, tarjima, SMS — `lib/ai`, `lib/sms` registrlari orqali, amalga oshirish 9-modulda (S.2.10).
 19. **Tashqi katalog havolasi («Nagamochi») va VIN yo'l-yo'rig'i** kompaniyaga xos: Setting (`catalog.externalLookups`), standart bo'sh.
-20. **`lib/storage`** shartnomasi shu TZ'da belgilandi (hech bir modul belgilamagan edi); rasm serverda qayta kodlanadi (EXIF olib tashlanadi, miniatyura).
+20. **Fayl saqlash** shartnomasi S.2.4 da (drayver `lib/storage` — 0-modul, `File` jadvali va `files` servisi — 2-modul); rasm serverda qayta kodlanadi (EXIF olib tashlanadi, miniatyura), fayllar `PUBLIC`.
 21. **Tovar bazasi bilan bog'lash** kodning normallashgan qiymati bo'yicha (`Product.catalogNormalized`); 4-modul interfeysi 8.12 da yozilgan, 4-modul TZ'sida shu nomlar bilan mos kelishi kerak.
 
 **Mobil do'kon**
@@ -1170,3 +1190,4 @@ Umumiy qoida: manbada qanday bo'lsa shunday; quyidagilar manba aniq aytmagan joy
 25. **Test rejimi:** `isTest` buyurtmalar 4-modulda analitika va ulushdan chiqarilishi talab qilinadi (8.12).
 26. **Optom hisobini faqat admin beradi** (manba: «admin Omborda mijoz kartasida beradi»).
 27. **«Aniq bo'lmay qolgan» bandlari:** 1C bilan almashinuv, «Buyurtmani 1C'ga yuborish», qoldiqni kamaytirish mockup mantig'i, qo'lda tovar qo'shish/o'chirish — 4/9-modul masalalari, bu yerda yo'q. Kuryer yozuvini admin qo'lda o'zgartirishi — 6-qaror bilan kiritildi. Sotuvdan keyingi vazifa muddati kunlari (`vehicles.types.days`) 1-modulda.
+28. **Shartnomaga moslashtirish (13-shartnomalar.md, S.9.11, S.10):** 8-modul 9-modulni chaqirmaydi (Telegram — `notifyUserExternal`, SMS — `lib/sms`, AI — `lib/ai`); `staff.activity` o'rniga `recordActivity`, `payroll.work_changed` chiqariladi (41-qaror); davomat holatlari 5-modulniki (42-qaror); `attendance.self` (43-qaror); `Order.isTest` 4-modulda (45-qaror).

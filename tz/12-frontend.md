@@ -1,5 +1,7 @@
 # F. Frontend (`apps/web`)
 
+Modullararo nomlar va imzolar: [13-shartnomalar.md](13-shartnomalar.md). Zid kelsa, shartnoma ustun.
+
 Manba: `../01-umumiy-rollar-sozlamalar.md` 1, 3, 5-bo'limlar. Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md) (A.2, A.5, A.6, A.9). API: [02-modul-0-asos.md](02-modul-0-asos.md), [03-modul-1-mijozlar-lidlar.md](03-modul-1-mijozlar-lidlar.md).
 
 Bandlar **F.M.K** ko'rinishida: F — frontend, M — bo'lim, K — band.
@@ -117,6 +119,9 @@ Yagona kirish nuqtasi: `api.get/post/patch/put/delete(path, { query, body, signa
 
 - Bazaviy manzil `/api/v1`. Dev'da Vite proxy, productionda bitta domen ostida (F.4.9).
 - Har so'rovga: `Authorization: Bearer <accessToken>` (xotiradan), `X-Segment` (F.9, faqat `segment.switch` ruxsati bor xodimda), `Accept-Language`, `credentials: 'same-origin'`.
+- Har so'rovga `X-Client-Version: <VITE_APP_VERSION>` (S.2.13). `POST/PUT/PATCH/DELETE` da qiymat serverdagi `MIN_CLIENT_VERSION`dan kichik bo'lsa server `426 CLIENT_OUTDATED` qaytaradi (F.13.4); `GET` o'tadi.
+- `X-User-Action` (faollik hisobi, 5.7.2) faqat shu `apiClient`da, bitta joyda qo'yiladi: oxirgi 60 soniyada shu tabda foydalanuvchi harakati (`pointerdown`, `keydown`, `touchstart`) bo'lgan bo'lsa `GET`ga `1`; foydalanuvchi bosmagan avtomatik `POST`ga (masalan socket hodisasidan keyingi «o'qildi» belgisi) `0`. Fondagi qayta so'rovlar sarlavhasiz ketadi. Boshqa joyda qo'lda berilmaydi.
+- `Idempotency-Key` (uuid) buyurtma yaratish (4.8.1) va do'kon buyurtmasi (8.10.5) so'rovlariga qo'yiladi; qayta yuborishda (retry, F.11) shu kalit saqlanadi.
 - Javob `X-Request-Id` ushlab olinadi va xato obyektiga qo'shiladi (qo'llab-quvvatlashga ko'rsatish uchun).
 - Xato javob (A.5.3) `ApiError { status, code, message, details, requestId }` ga aylantiriladi. UI `message`ni emas, `code` bo'yicha i18n matnini ko'rsatadi (A.4.10).
 - Tarmoq xatosi (javob yo'q) `ApiError { code: 'NETWORK' }`, vaqt tugashi `ApiError { code: 'TIMEOUT' }`.
@@ -336,7 +341,7 @@ useInfiniteQuery({
 - Token yangilanganda (refresh) mavjud ulanish uzilmaydi. Server tokenni faqat ulanishda tekshiradi; qayta ulanishda yangi token ishlatiladi.
 - `connect_error` da xato `AUTH_TOKEN_EXPIRED`/`AUTH_TOKEN_INVALID` bo'lsa → single-flight refresh → qayta ulanish. `AUTH_SESSION_*` bo'lsa → `forceLogout`.
 - Qayta ulanish: eksponensial kechikish (1 s dan 10 s gacha). **Qayta ulangandan keyin** (`connect` hodisasi birinchisidan keyin): o'tkazib yuborilgan hodisalar bo'lishi mumkin, shuning uchun faol (ekranda ochiq) query'larning hammasi `invalidateQueries` bilan qayta olinadi. Faqat `me` va `settings` ham.
-- Xonalarga a'zolikni **server** hal qiladi (A.9: `user:`, `session:`, `segment:`, `admins`). Frontend xonaga qo'lda qo'shilmaydi. Admin segmentni almashtirganda `segment.switch` hodisasi/`X-Segment` orqali xona o'zgarishi kerak: `socket.emit('segment.set', { segment })` (Qarorlar F.16.3).
+- Xonalarga a'zolikni **server** hal qiladi (A.9: `user:`, `session:`, `segment:`, `admins`). Frontend xonaga qo'lda qo'shilmaydi. Admin segmentni almashtirganda `segment.switch` hodisasi/`X-Segment` orqali xona o'zgarishi kerak: `socket.emit('segment.set', { segment })` (Qarorlar F.16.3; A.9 va S.2.13 ga kiritilgan, ruxsat `segment.switch`).
 - Ulanish holati `useSocketStatus()` orqali beriladi: `connected | connecting | disconnected`. Uzoq vaqt (> 10 s) `disconnected` bo'lsa F.10 «Server bilan aloqa yo'q» banneri.
 
 ### F.6.2. Hodisa → kesh qoidalari
@@ -357,6 +362,22 @@ A.9: hodisada faqat ID va o'zgargan qism keladi, nomi `modul.hodisa`. Frontend q
 | `deal.accepted { dealId, userId }` | `deals.unsorted` keshidan qatorni olib tashlash (`setQueryData` bilan filter). `userId !== me` bo'lsa qator «boshqa xodim oldi» bilan yo'qoladi. `unsortedCount` ni 1 ga kamaytirish |
 | `deal.closed { dealId, status }` | `board` va `unsorted` bekor; ochiq karta bo'lsa `detail` bekor |
 | `form.submitted` | `deals.unsorted` / `board` bekor; ovozli signal (F.12.4) |
+| `deal.reopened { dealId, clientId }` | `board` va `unsorted` bekor; ochiq karta bo'lsa `detail` bekor |
+| `deal.primary_task_changed { dealId, clientId, primaryTask }` (3-modul chaqiradi) | **To'g'ridan-to'g'ri yozish:** doska keshidagi kartochkaning `primaryTask` maydoni almashtiriladi; kartochka keshda yo'q bo'lsa hech narsa qilinmaydi |
+
+**Keyingi modullar hodisalari** (S.4.2; qoida bir xil: standart bekor qilish, ko'rinish uchun sahifa ochilganda yangilanadi). Payload shakli va xonalar S.4.2 da, modul fayllarida batafsil:
+
+| Hodisa | Qoida |
+|---|---|
+| `message.created`, `message.updated` (2-modul) | Ochiq suhbat (`conv:{clientId}`) xabarlar keshi bekor yoki xabar qo'shiladi; `message.updated` da shu xabar bekor |
+| `conversation.updated`, `conversation.removed` (2-modul) | `inbox` ro'yxati va o'qilmaganlar soni bekor; `removed` da qator olib tashlanadi |
+| `task.created`, `task.updated`, `task.completed`, `task.cancelled`, `task.due` (3-modul) | `tasks` ro'yxati va hisoblagich bekor; ochiq mijoz kartasidagi vazifalar bloki bekor |
+| `notification.created`, `notification.updated`, `notifications.read`, `badges.changed` (3-modul) | Qo'ng'iroq ro'yxati va menyu sanoq belgilari (`NavItem.badge`) bekor; ovozli signal (F.12.4) |
+| `order.*`, `invoice.*`, `receipt.*`, `quote.saved`, `exchange_rate.changed` (4-modul) | Tegishli `orders`/`payments` ro'yxati va ochiq buyurtma bekor |
+| `attendance.state`, `payroll.changed`, `schedule.changed`, `dayoff.changed` (5-modul) | Davomat/oylik/jadval keshi bekor |
+| `automation.*`, `follow_up_chain.changed` (6-modul) | Avtomatika sozlamalari holati; doska kartochkasidagi zanjir qadami (F.8.2) bekor |
+| `delivery.*`, `courier.*`, `master_work.*`, `shop.order_*` (8-modul) | `delivery` ro'yxatlari bekor |
+| `integration.status`, `telephony.*` (9-modul) | Kanal holati nishoni; qo'ng'iroq jiringlash oynasi (`telephony.ringing`, `telephony.ring_ended`) |
 
 F.6.2.1. **Yig'ish (coalesce):** bir xil query'ni bekor qilish so'rovlari 300 ms oynada birlashtiriladi (`debounce` + `Set<key>`), 30 ta hodisa 30 ta so'rov bermasin.
 F.6.2.2. **O'z amalimning aks-sadosi:** o'zim bajargan mutatsiyaning hodisasi ham menga keladi. Optimistic keshni bu ikki marta o'zgartirmasligi uchun to'g'ridan-to'g'ri yozish qoidalari **idempotent** (kartochka allaqachon `to` ustunida bo'lsa hech narsa qilinmaydi).
@@ -366,7 +387,7 @@ F.6.2.5. Hodisa tartibi ishonchsiz deb hisoblanadi: `version` kesh qiymatidan es
 F.6.2.6. **Jonli yangilanish paytida tahrirlanayotgan forma qayta chizilmaydi** (manba 3.8): ochiq oyna/forma ichidagi `dirty` maydonlar socket tufayli o'zgarmaydi. Faqat «Boshqa xodim o'zgartirdi — yangilash» nishoni chiqadi.
 
 ### F.6.3. «Kim hozir qaysi mijozni ochgan» (manba 3.8)
-Mijoz kartasi ochilganda `socket.emit('presence.open', { clientId })`, yopilganda `presence.close`. Server `presence.update { clientId, users: [{ id, name, typing }] }` yuboradi. Karta tepasida «{ism} shu mijoz bilan ishlayapti» ko'rsatkichi. Bu hodisalar **2-modul (suhbatlar)** bilan birga backendda qilinadi; 0–1 modulda frontend faqat hodisa nomlari ro'yxatini (`realtime/events.ts`) va bo'sh ko'rsatkich komponentini tayyorlaydi (Qarorlar F.16.4).
+Mijoz kartasi ochilganda `socket.emit('conversation.join', { clientId })`, yopilganda `conversation.leave { clientId }`; karta ochiq turganda vaqti-vaqti bilan `presence.ping { clientId }`, yozayotganda `presence.typing { clientId, typing }` (2.14, S.2.13). Server `presence.changed` hodisasini yuboradi (payload `{ clientId, viewers, typers }`, 2.14.3). Karta tepasida «{ism} shu mijoz bilan ishlayapti» ko'rsatkichi. Bu hodisalar **2-modul (suhbatlar)** bilan birga backendda qilinadi; 0–1 modulda frontend faqat hodisa nomlari ro'yxatini (`realtime/events.ts`) va bo'sh ko'rsatkich komponentini tayyorlaydi (Qarorlar F.16.4).
 
 ---
 
@@ -448,6 +469,8 @@ Har biri o'z TZ'si tasdiqlangach batafsil yoziladi. Quyidagi yo'llar menyu manba
 | `/settings/auto-messages`, `/settings/templates`, `/settings/reminders` | Avtoxabarlar, tayyor javoblar, eslatma va smena | 6-modul (2-modul shablonlar) |
 | `/settings/channels/*`, `/settings/ai`, `/settings/phone`, `/settings/payments`, `/settings/backup`, `/settings/system` | Kanallar, AI, telefoniya, onlayn to'lov, zaxira, tizim holati | 9-modul (integratsiyalar) |
 | `/post-calc` | Pochta hisoblash (faqat Dona) | 4-modul |
+
+Savdo doskasi kartochkasidagi zanjir qadami 6-modul API'sidan olinadi: `GET /api/v1/automation/follow-up-chains?dealIds=` (1-modul 6-modulni chaqirmaydi). Vazifa oynasidagi «SMS eslatma» ham 6-modulniki: `GET|POST /api/v1/automation/reminder-sms/:taskId`.
 
 Hozircha ular menyuda **ko'rinmaydi** (modul bo'lmasa menyu punkti qo'shilmaydi). Menyu punkti sanoq belgisi (o'qilmagan, muddati o'tgan) modul ulanganda `NavItem.badge` hook'i orqali qo'shiladi.
 
@@ -627,13 +650,13 @@ F.11.6. Bir formada ikki xodim bir vaqtda yozishining oldini olish alohida: «sh
   1. Service worker yangilanishi: yangi SW `waiting` holatiga o'tdi (`registerType: 'prompt'`).
   2. Backend versiyasi: har API javobida `X-App-Version` sarlavhasi (Qarorlar F.16.7). Yig'ilgan frontend `import.meta.env.VITE_APP_VERSION` bilan solishtiriladi.
 - Yengil holat: «✨ Yangi versiya bor — Yangilash» paneli (yopsa bo'ladi). «Yangilash» bosilsa: yuborilmagan o'zgarishlar bo'lsa avval navbat yuboriladi (F.11), keyin `skipWaiting` + sahifa qayta yuklanadi.
-- **Majburiy (qizil, yopib bo'lmaydi):** server API versiyasi mos kelmasa (`426 Upgrade Required` yoki `X-Min-Client-Version` > hozirgi). Bu holatda mutatsiyalar bloklanadi (o'zgarishlar saqlanmasligi aniq) va panel «Yangilash kerak — CRM yangi versiyasi qo'yilgan, o'zgarishlar saqlanmayapti» chiqadi.
+- **Majburiy (qizil, yopib bo'lmaydi):** server API versiyasi mos kelmasa (`426` kodi `CLIENT_OUTDATED` (S.2.13) yoki `X-Min-Client-Version` > hozirgi). Bu holatda mutatsiyalar bloklanadi (o'zgarishlar saqlanmasligi aniq) va panel «Yangilash kerak — CRM yangi versiyasi qo'yilgan, o'zgarishlar saqlanmayapti» chiqadi.
 - Version tekshiruvi: sahifa fokusga qaytganda va har 10 daqiqada SW `update()`.
 
 ### F.13.5. Web Push (manba 5.4)
 - Faqat brauzer qo'llasa (`serviceWorker`, `PushManager`, `Notification`). Ilovani ochgandan **~4 soniya** keyin, ruxsat hali berilmagan (`Notification.permission === 'default'`) bo'lsa taklif: «🔔 Yangi xabar va qo'ng'iroqlar telefoningizga bildirishnoma bo'lib kelsinmi? [Yoqish] [Keyin]».
 - «Keyin» → 3 kun qayta so'ralmaydi (vaqt belgisi brauzerda). Ruxsat `denied` bo'lsa so'ralmaydi.
-- «Yoqish» → `Notification.requestPermission()` → `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })`. VAPID ochiq kalit `GET /push/public-key`dan (9-modul, Qarorlar F.16.8). Obuna `POST /push/subscriptions` bilan yuboriladi (qurilma turi, `userAgent`). Chiqishda `DELETE /push/subscriptions/:id`. Bir xodimda bir nechta qurilma bo'lishi mumkin; yaroqsiz obunalarni server o'chiradi.
+- «Yoqish» → `Notification.requestPermission()` → `pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })`. VAPID ochiq kalit `GET /api/v1/push/vapid-public-key`dan (backend 3-modul, Qarorlar F.16.8). Obuna `POST /push/subscriptions` bilan yuboriladi (qurilma turi, `userAgent`). Chiqishda `DELETE /api/v1/push/subscriptions` (tana `{ endpoint }`). Bir xodimda bir nechta qurilma bo'lishi mumkin; yaroqsiz obunalarni server o'chiradi.
 - `push` hodisasi SW'da: `{ title, body, tag, data: { clientId, url } }` ko'rsatiladi. **CRM oynasi ochiq va ko'rinib turgan bo'lsa bildirishnoma ko'rsatilmaydi** (`clients.matchAll({ type: 'window' })` va `visibilityState === 'visible'`), ovoz/belgi yetarli (manba 5.4).
 - `notificationclick`: ochiq oyna bo'lsa fokus va `data.url`ga `postMessage` bilan o'tish; bo'lmasa `clients.openWindow(data.url)` (masalan `/inbox/:clientId`).
 - Bu bo'lim 0–1 modulda **faqat obuna va ko'rsatish mexanizmi**. Hodisalarni (yangi xabar, qo'ng'iroq…) yuboradigan backend 2-, 3-, 9-modullarda; shuning uchun Web Push yoqish taklifi `VITE_PUSH_ENABLED` bayrog'i bilan ulanadi.
@@ -734,13 +757,13 @@ Manbada qanday bo'lsa, shunday qilinadi (0.13 qoidasi). Quyidagilar manbada yo'q
 | № | Qaror |
 |---|---|
 | F.16.1 | Web va API **bir saytda** (bitta domen, `/api` reverse proxy). `SameSite=Strict` cookie shuni talab qiladi (A.6). Alohida domen qo'llab-quvvatlanmaydi |
-| F.16.2 | Doska kartochkasi (1.6.4) maydonlariga **`version`** qo'shiladi, aks holda optimistic bosqich o'zgartirishda `version` bo'lmaydi. 1-modul backend'iga qo'shimcha |
+| F.16.2 | Doska kartochkasi (1.6.4) maydonlariga **`version`** qo'shiladi, aks holda optimistic bosqich o'zgartirishda `version` bo'lmaydi. 1-modul backend'iga qo'shimcha; 1.6.4 ga kiritildi |
 | F.16.3 | Admin segmentni almashtirganda socket xonasi uchun `socket.emit('segment.set', { segment })` (faqat `segment.switch` ruxsatida, server tekshiradi). A.9 ga qo'shimcha; 0–1 modul backend'ida `segment:*` xonasi `X-Segment`ga emas, ulanishdagi `segment` parametriga bog'liq bo'lgani uchun zarur |
 | F.16.4 | «Kim qaysi mijozni ochgan» (`presence.*`) 2-modul bilan qilinadi. 0–1 modulda faqat hodisa nomlari va bo'sh komponent |
 | F.16.5 | So'rov vaqt tugashi **15 soniya** (manba «javob umuman bo'lmasa» deydi, raqam bermaydi). Sozlama `VITE_REQUEST_TIMEOUT_MS`, standart 15000 |
 | F.16.6 | PWA manifesti nomi va ikonkalari **build vaqtida** `.env`dan (bitta mijoz = alohida build/deploy, A.1.1). Ish vaqtida o'zgarmaydi |
-| F.16.7 | Backend har javobda `X-App-Version` va eski mijozga `426` beradi (`X-Min-Client-Version`). Backend'ga qo'shimcha, 12-bandga bog'liq |
-| F.16.8 | Web Push (VAPID kalit, `/push/*`) backendi 9-modulda. Frontend mexanizmi hozir tayyorlanadi, `VITE_PUSH_ENABLED=false` bo'lsa yoqilmaydi |
+| F.16.7 | Backend har javobda `X-App-Version` va `X-Min-Client-Version` beradi; eski mijozning yozuvchi so'roviga (`X-Client-Version` < `MIN_CLIENT_VERSION`) `426 CLIENT_OUTDATED` qaytaradi. Sarlavha nomlari S.2.13 da. Backend'ga qo'shimcha, 12-bandga bog'liq |
+| F.16.8 | Web Push (VAPID kalit, `/push/*`) backendi 3-modulda (9-modulda faqat FCM). Frontend mexanizmi hozir tayyorlanadi, `VITE_PUSH_ENABLED=false` bo'lsa yoqilmaydi |
 | F.16.9 | Boshlang'ich bundle byudjeti 200 KB gzip |
 | F.16.10 | E2E (Playwright) dizayn tugagach qo'shiladi; hozir faqat MSW bilan integratsiya testlari |
 | F.16.11 | Bosh sahifa 7-modulgacha `/deals` (Savdo); keyin `/` Ish stoli |

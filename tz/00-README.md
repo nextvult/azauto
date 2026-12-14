@@ -16,18 +16,19 @@ Maqsad: shu CRM'ni noldan, **qayta ishlatiladigan shablon** sifatida qurish. Har
 | [01-arxitektura.md](01-arxitektura.md) | Stack, papka tuzilishi, kod qoidalari, API standarti, xavfsizlik, masshtablash | Tayyor |
 | [02-modul-0-asos.md](02-modul-0-asos.md) | Kirish, JWT, sessiyalar, xodimlar, rollar va ruxsatlar, segment (Dona/Optom), sozlamalar, audit | Tayyor |
 | [03-modul-1-mijozlar-lidlar.md](03-modul-1-mijozlar-lidlar.md) | Mijoz, murojaat, voronka, lid manbalari, qo'shimcha maydonlar, dublikat, taqsimlash | Tayyor |
-| 04-modul-2-suhbatlar.md | Yagona inbox, xabarlar, ichki izoh, shablonlar, kanal abstraksiyasi (test kanali bilan) | Navbatda |
-| 05-modul-3-vazifalar.md | Vazifalar, eslatmalar, bildirishnomalar | Navbatda |
-| 06-modul-4-sotuv.md | Tovarlar, dona va optom buyurtma, to'lov, nasiya, qoldiq | Navbatda |
-| 07-modul-5-xodimlar.md | Ish jadvali, davomat, oylik, jarimalar, oyni yopish | Navbatda |
-| 08-modul-6-avtomatika.md | Vaqt qoidalari (15 daqiqa, 7+2 kun, avtoxabar), fon ishlari | Navbatda |
-| 09-modul-7-analitika.md | Analitika, ish stoli, global qidiruv | Navbatda |
-| 10-modul-8-kuryer-usta-katalog.md | Kuryer, usta, kross-katalog | Navbatda |
-| 11-modul-9-integratsiyalar.md | Telegram, Instagram, WhatsApp, Messenger, SMS, telefoniya, Payme/Click, AI, Meta, 1C | Oxirida |
-| 12-frontend.md | React ilova tuzilishi | Backenddan keyin |
+| 04-modul-2-suhbatlar.md | Yagona inbox, xabarlar, ichki izoh, shablonlar, kanal abstraksiyasi (test kanali bilan) | Tayyor |
+| 05-modul-3-vazifalar.md | Vazifalar, eslatmalar, bildirishnomalar | Tayyor |
+| 06-modul-4-sotuv.md | Tovarlar, dona va optom buyurtma, to'lov, nasiya, qoldiq | Tayyor |
+| 07-modul-5-xodimlar.md | Ish jadvali, davomat, oylik, jarimalar, oyni yopish | Tayyor |
+| 08-modul-6-avtomatika.md | Vaqt qoidalari (15 daqiqa, 7+2 kun, avtoxabar), fon ishlari | Tayyor |
+| 09-modul-7-analitika.md | Analitika, ish stoli, global qidiruv | Tayyor |
+| 10-modul-8-kuryer-usta-katalog.md | Kuryer, usta, kross-katalog | Tayyor |
+| 11-modul-9-integratsiyalar.md | Telegram, Instagram, WhatsApp, Messenger, SMS, telefoniya, Payme/Click, AI, Meta, 1C | Tayyor |
+| 12-frontend.md | React ilova tuzilishi | Tayyor |
+| [13-shartnomalar.md](13-shartnomalar.md) | Modullararo shartnoma (servis, hodisa, ruxsat, sozlama, env). Modul fayli bilan zid bo'lsa shu ustun | Tayyor |
 
 ## Raqamlash
-Har modul ichida bandlar **N.M** ko'rinishida raqamlanadi (masalan 0.6.3). Kodda, PR'larda va savollarda shu raqamga havola qilinadi: «0.6.3 bo'yicha».
+Har modul ichida bandlar **N.M** ko'rinishida raqamlanadi (masalan 0.6.3). Kodda, PR'larda va savollarda shu raqamga havola qilinadi: «0.6.3 bo'yicha». Shartnoma (`13-shartnomalar.md`) bandlari `S.x` deb raqamlanadi (masalan S.2.2).
 
 ## Atamalar
 | O'zbekcha | Kodda | Ma'nosi |

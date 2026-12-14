@@ -1,5 +1,7 @@
 # 3-modul. Vazifalar, eslatmalar va bildirishnomalar
 
+Modullararo nomlar va imzolar: [13-shartnomalar.md](13-shartnomalar.md). Zid kelsa, shartnoma ustun.
+
 Manba: `../05-xodimlar-oylik-vazifalar.md` 6-bo'lim (to'liq) va 5.3; `../02-lidlar-mijozlar.md` 2.2, 4.2, 6.8, 6.9, 7.10; `../01-umumiy-rollar-sozlamalar.md` 3.1, 3.4, 3.5, 5.4; `../06-telefoniya-va-boshqalar.md` 1.3–1.4, 3.1, 4-jadval (3, 27, 32-qatorlar).
 Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozlamalar: [02-modul-0-asos.md](02-modul-0-asos.md). Mijoz, murojaat, hodisalar: [03-modul-1-mijozlar-lidlar.md](03-modul-1-mijozlar-lidlar.md).
 
@@ -16,8 +18,8 @@ Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozl
 - «asosiy vazifa» va uni 1-modul savdo doskasiga berish;
 - avtomatik vazifalar uchun umumiy servis (`upsertAutoTask`) va ularni avto-yopish, tozalash, mas'ulga moslash;
 - 5-modul jarima hisobi uchun kerakli maydonlar;
-- 1-modul hodisalariga reaksiya va merge hook;
-- ilova ichidagi bildirishnomalar (🔔), Web Push (VAPID), menyu sanoqlari;
+- 1, 2 va 9-modul hodisalariga reaksiya va merge hook;
+- ilova ichidagi bildirishnomalar (🔔) va turlar registri, Web Push (VAPID) va FCM uchun `registerPushSender` registri, menyu sanoqlari;
 - vazifa vaqti kelganda push (worker, har daqiqa);
 - xodimga tashqi xabar interfeysi `notifyUserExternal` (faqat interfeys).
 
@@ -26,7 +28,7 @@ Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozl
 |---|---|
 | Avtomatik vazifa **qoidalari**: «javob kutyapti» (15 daqiqa), 15 daqiqa qoidasi, lid zanjiri, «Qayta aloqa» 2 kun, forma signali, «Keyingi aloqa (avto) +12 soat», adminga «15 daqiqada bajarilmagan vazifalar», ertalabki va kechki Telegram hisobotlari | 6-modul. Ular shu moduldagi `upsertAutoTask` va boshqa servislarni chaqiradi |
 | «Javobsiz qo'ng'iroq», «Mijoz raqamini berdi» vazifalarini qo'yish | 6-modul (qoida) va 9-modul (telefoniya hodisasi) |
-| «Xariddan keyingi aloqa» (kolodka eslatmasi) vazifasini qo'yish, eslatma SMS | 4-modul (buyurtma berildi hodisasi) va 6-modul; SMS yuborish 9-modul |
+| «Xariddan keyingi aloqa» (kolodka eslatmasi) vazifasini qo'yish, eslatma SMS | 4-modul (`PURCHASE_REMINDER` ni to'g'ridan-to'g'ri `upsertAutoTask` bilan qo'yadi); eslatma SMS qoidasi 6-modul (`task.due` va `listDueAutoTasks` bo'yicha); SMS yuborish 9-modul |
 | Vazifa kechikishi jarimasini **hisoblash** | 5-modul. Bu modul faqat maydonlar va o'qish servisini beradi (3.15) |
 | Chatga ichki izoh yozish, «javob kerak» belgisi, o'qilmagan suhbatlar soni | 2-modul |
 | Telegram bot, SMS, telefoniya, AI | 9-modul. Bu yerda faqat interfeys |
@@ -49,7 +51,7 @@ Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozl
 
 «Aloqa turi» (`FOLLOW_UP`, `REPLY`) uchun 3.7.3 dagi «bitta murojaatga bitta aloqa vazifasi» qoidasi ishlaydi. Turlar ro'yxati kodda qotirilgan, chunki biznes mantiq ularga bog'liq (3.29, 1-qaror).
 
-3.2.3. **Holatlar** (`TaskStatus`): `OPEN` (ochiq), `DONE` (bajarildi), `CANCELED` (tizim bekor qildi). Vazifa hech qachon o'chirilmaydi.
+3.2.3. **Holatlar** (`TaskStatus`): `OPEN` (ochiq), `DONE` (bajarildi), `CANCELLED` (tizim bekor qildi). Vazifa hech qachon o'chirilmaydi.
 
 3.2.4. **Manba** (`TaskOrigin`): `MANUAL` — xodim yoki admin qo'ygan; `AUTO` — avtomatika qo'ygan. Avtomatik vazifada `autoKind` (qoida kodi, 3.4) va `createdByType` (`AI` yoki `SYSTEM`) bo'ladi.
 
@@ -86,7 +88,7 @@ Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozl
 | `result` | `TaskResult`? | Natija (3.8) |
 | `resultComment` | string? 0–1000 | Natija izohi |
 | `completedAt` | timestamptz? | Bajarilgan vaqt (faqat `DONE`) |
-| `canceledAt` | timestamptz? | Bekor qilingan vaqt (faqat `CANCELED`) |
+| `cancelledAt` | timestamptz? | Bekor qilingan vaqt (faqat `CANCELLED`) |
 | `closedByType` | `ActorType`? | Kim yopdi: `USER` yoki `SYSTEM` |
 | `closedById` | uuid? | Yopgan xodim. Tizim xodim harakati bilan yopsa, o'sha xodim |
 | `closeReason` | `TaskCloseReason`? | Tizim yopgan bo'lsa sababi (3.3.1) |
@@ -101,11 +103,11 @@ Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozl
 |---|---|---|
 | `STAFF_CONTACTED` | `DONE` | Xodim mijozga yozdi yoki gaplashdi («Avto: xodim mijoz bilan bog'landi») |
 | `CALL_TALKED` | `DONE` | Gaplashilgan qo'ng'iroq bo'ldi («Avto: qayta qo'ng'iroq qilindi») |
-| `DEAL_CLOSED` | `CANCELED` | Murojaat Sotildi / Olmadi / Spam bo'ldi |
-| `CLIENT_TRASHED` | `CANCELED` | Mijoz savatga yuborildi |
-| `CLIENT_INACTIVE` | `CANCELED` | 30 kundan beri yozishma yo'q (3.13.2) |
-| `DUPLICATE` | `CANCELED` | «Takror — olib tashlandi» (3.7.3, 3.14.4) |
-| `REPLACED` | `CANCELED` | Avtomatika keyingi qadam bilan almashtirdi (masalan «Qayta aloqa 1/2» → «2/2») |
+| `DEAL_CLOSED` | `CANCELLED` | Murojaat Sotildi / Olmadi / Spam bo'ldi |
+| `CLIENT_TRASHED` | `CANCELLED` | Mijoz savatga yuborildi |
+| `CLIENT_INACTIVE` | `CANCELLED` | 30 kundan beri yozishma yo'q (3.13.2) |
+| `DUPLICATE` | `CANCELLED` | «Takror — olib tashlandi» (3.7.3, 3.14.4) |
+| `REPLACED` | `CANCELLED` | Avtomatika keyingi qadam bilan almashtirdi (masalan «Qayta aloqa 1/2» → «2/2») |
 
 Xodim o'zi bajargan vazifada `closeReason = null`, `closedByType = USER`.
 
@@ -125,21 +127,23 @@ type AutoTaskKindDef = {
 };
 ```
 
-3.4.2. **Standart turlar** (kodda, `packages/shared/tasks/autoKinds.ts`). Ularni qaysi modul qo'yishi ko'rsatilgan:
+3.4.2. **Standart turlar** (kodda, `packages/shared/tasks/autoKinds.ts`). Kodlar kanonik (S.4.4). Ularni qaysi modul qo'yishi ko'rsatilgan:
 | `code` | `type` | slot | Yopiladi | Jarima | Qayta aloqa | 30 kun | Kim qo'yadi |
 |---|---|---|---|---|---|---|---|
 | `AWAITING_REPLY` | `CHECK_AND_REPLY` | ✓ | har aloqa | — | — | ✓ | 6 |
 | `PHONE_GIVEN` | `CHECK_AND_REPLY` | ✓ | faqat qo'ng'iroq | — | — | ✓ | 6 |
-| `CALL_MISSED` | `CHECK_AND_REPLY` | ✓ | faqat qo'ng'iroq | **✓** | — | ✓ | 6 (9-modul hodisasi bo'yicha) |
+| `CALL_MISSED` | `CHECK_AND_REPLY` | ✓ | faqat qo'ng'iroq | **✓** | — | ✓ | 6 (`call.missed` bo'yicha) |
 | `FORM_SIGNAL` | `CHECK_AND_REPLY` | ✓ | faqat qo'ng'iroq | — | — | ✓ | 6 |
 | `SILENCE_1` | `CHECK_AND_REPLY` | ✓ | har aloqa | — | — | ✓ | 6 |
 | `SILENCE_2` | `CHECK_AND_REPLY` | ✓ | har aloqa | — | ✓ | ✓ | 6 |
 | `SILENCE_3` | `CHECK_AND_REPLY` | ✓ | har aloqa | — | — | ✓ | 6, `actions: ['MARK_LOST']` |
 | `CHAIN_STEP` | `CHECK_AND_REPLY` | ✓ | har aloqa (telefon bo'lsa faqat qo'ng'iroq, `closeOnlyByCall` vazifaga beriladi) | — | ✓ | ✓ | 6 |
 | `FOLLOW_UP_AUTO` | `FOLLOW_UP` | — | har aloqa | — | — | ✓ | 6 (3.7.3 qoidasi bilan) |
-| `PURCHASE_REMINDER` | `POST_PURCHASE` | — | yopilmaydi | — | — | — | 4 / 6 |
+| `PURCHASE_REMINDER` | `POST_PURCHASE` | — | yopilmaydi | — | — | — | 4 (to'g'ridan-to'g'ri `upsertAutoTask`) |
 
 > Manbaga ko'ra jarima faqat qo'lda qo'yilgan va «Javobsiz qo'ng'iroq» vazifalariga (5.3). Shuning uchun faqat `CALL_MISSED`da `penaltyEligible = true`.
+> Eski nomlar ishlatilmaydi: `MISSED_CALL` → `CALL_MISSED`, `FORM_CALL` → `FORM_SIGNAL`, `SILENCE` + qadam → `SILENCE_1/2/3`, `FOLLOW_UP_STEP` → `CHAIN_STEP`, `PURCHASE_FOLLOW_UP`, `POST_PURCHASE` + `createSystemTask` → `PURCHASE_REMINDER`.
+> `PURCHASE_REMINDER` `meta.categoryIds` (tovar turlari) bilan beriladi; eslatma SMS sharti shunga bog'liq (S.10, 11-qaror).
 > `PURCHASE_REMINDER` 100–300 kundan keyingi eslatma. Uni «bir mijozga bitta avto-vazifa», avto-yopish va 30 kunlik tozalash yo'q qilib yubormasligi uchun u slotga kirmaydi va yopilmaydi (3.29, 4-qaror).
 
 ## 3.5. Ko'rish va amal huquqi
@@ -209,6 +213,7 @@ Tana:
 - Natija: `origin = MANUAL`, `createdByType = USER`, `penaltyEligible = true` (manba 6.3: «qo'lda qo'yilgan deb belgilanadi»).
 - Aloqa turi va ochiq murojaat bo'lsa → 3.7.3 qoidasi (yangi qator ochilmasligi mumkin). Javob `201` (yangi) yoki `200` (mavjudi yangilandi), tanada vazifa va `{ action: "CREATED" | "UPDATED" }`.
 - Tarix (1-modul `ClientEvent`): `task.due_set { taskId, type, from: null, to: dueAt }`.
+- Mantiq `createTask(input, actor, opts) → Task` servisida (yuqoridagi qoidalar bilan). API va 9-modul (qo'ng'iroq natijasidan vazifa) bir xil servisni chaqiradi.
 
 ### 3.7.2. Tahrirlash («Ko'chirish») — `PATCH /api/v1/tasks/:id`
 Tana: `{ type?, text?, dueAt?, ownerId?, version }`.
@@ -218,13 +223,13 @@ Tana: `{ type?, text?, dueAt?, ownerId?, version }`.
 - Tur aloqa turiga o'zgarsa yoki aloqa turidagi vazifa tahrirlansa → 3.7.3.
 
 ### 3.7.3. «Bitta murojaatga bitta aloqa vazifasi» qoidasi
-`setContactTask(tx, { clientId, dealId, type, dueAt, ownerId, text, origin, actor, editingTaskId? })`. Shart: `type ∈ {FOLLOW_UP, REPLY}` va murojaat ochiq. Aks holda oddiy vazifa sifatida yaratiladi yoki yangilanadi.
+`setContactTask({ clientId, dealId, type, dueAt, ownerId, text, origin, actor, editingTaskId? }, opts)`. Shart: `type ∈ {FOLLOW_UP, REPLY}` va murojaat ochiq. Aks holda oddiy vazifa sifatida yaratiladi yoki yangilanadi.
 1. Qulflar (3.2.7). Murojaatning `OPEN` aloqa vazifalari o'qiladi.
 2. **Qaysi biri qoladi:** tahrirlanayotgan vazifa (`editingTaskId`) bo'lsa — u; bo'lmasa mavjud aloqa vazifasi; u ham bo'lmasa — yangi yaratiladi.
-3. Qolgan (ortiqcha) aloqa vazifalari `CANCELED`, `closeReason = DUPLICATE` («takror — olib tashlandi»).
+3. Qolgan (ortiqcha) aloqa vazifalari `CANCELLED`, `closeReason = DUPLICATE` («takror — olib tashlandi»).
 4. `origin = AUTO` bo'lib, qoladigan vazifa `MANUAL` bo'lsa → hech narsa o'zgarmaydi, natija `SKIPPED` («qo'lda belgilangan sana ustun»).
 5. Qoladigan vazifaga `type`, `dueAt`, `ownerId`, `text` yoziladi.
-6. `origin = MANUAL` bo'lsa, mijoz pauzaga olinadi: 1-modul servisi `setClientPause(tx, clientId, until = dueAt, reason = 'AGREED_CONTACT')` («Kelishilgan aloqa sanasi»). Pauza davrida avtoxabarlar va «Qayta aloqa» zanjiri bezovta qilmaydi (6-modul `pausedUntil`ni o'qiydi).
+6. `origin = MANUAL` bo'lsa, mijoz pauzaga olinadi: 1-modul servisi `setClientPause(clientId, dueAt, 'AGREED_CONTACT', { tx })` («Kelishilgan aloqa sanasi»). Pauza davrida avtoxabarlar va «Qayta aloqa» zanjiri bezovta qilmaydi (6-modul `pausedUntil`ni o'qiydi).
 7. Asosiy vazifa qayta hisoblanadi (3.11.2).
 
 Bazada kafolat: `UNIQUE (dealId) WHERE status = 'OPEN' AND type IN ('FOLLOW_UP','REPLY')` (migratsiyada SQL). Parallel ikki so'rov ham ikkita aloqa vazifasi ocha olmaydi; ikkinchisi qulfni kutadi va 2-qadamda mavjud vazifani topadi.
@@ -248,7 +253,7 @@ Tana: `{ result: TaskResult, comment?: string (0–1000), nextDueAt?: ISO dateti
 
 Bitta tranzaksiyada:
 1. `UPDATE "Task" SET status='DONE', result, resultComment, completedAt=now, closedByType='USER', closedById=$me, version=version+1 WHERE id=$id AND version=$v AND status='OPEN'`. 0 qator → `409 TASK_NOT_OPEN` yoki `409 CONFLICT`.
-2. Tur `FIND_PRODUCT` bo'lsa: 1-modul `resolvePendingProductRequests(tx, clientId, { resolution: 'FOUND', actor })` — mijozning `PENDING` so'rovlari «topildi» bo'ladi va `waitingForProduct` qayta hisoblanadi.
+2. Tur `FIND_PRODUCT` bo'lsa: 1-modul `resolvePendingProductRequests(clientId, { resolution: 'FOUND', actor }, { tx })` — mijozning `PENDING` so'rovlari «topildi» bo'ladi va `waitingForProduct` qayta hisoblanadi.
 3. `nextDueAt` berilsa:
    - vazifa aloqa turida va murojaat ochiq → `setContactTask(type = FOLLOW_UP, dueAt = nextDueAt, ownerId = shu vazifa egasi, origin = MANUAL)` va pauza (3.7.3);
    - aks holda xuddi shunday (tur, matn, mijoz, murojaat, egasi) yangi `MANUAL` vazifa yaratiladi.
@@ -277,8 +282,8 @@ Manbada avtomatik takrorlanadigan (har kuni / har hafta) vazifa **yo'q** (manba 
 3.11.1. **Ta'rif** (manba 02, 2.2): murojaatning asosiy vazifasi — shu murojaatga bog'langan `OPEN` vazifalardan `type ∈ {FOLLOW_UP, REPLY, CHECK_AND_REPLY}` bo'lganlari ichida eng erta muddatlisi (`dueAt asc, id asc`). Avtomatik «tekshirib javob bering» vazifalari ham kiradi, shuning uchun doskada ular ham «⏰» bilan ko'rinadi.
 
 3.11.2. **Denormallashtirish.** Doska 50 000 murojaatda tez ishlashi va «⚠ Vazifa yo'q» filtri hamda sanog'i (`noTask`, `noTaskCount`, 1.6.1) arzon bo'lishi uchun asosiy vazifa `Deal`da saqlanadi:
-- `Deal.primaryTaskId uuid?`, `Deal.primaryTaskDueAt timestamptz?` — bu ustunlar 1-modul jadvalida, lekin **faqat** 1-modul servisi `setDealPrimaryTask(tx, dealId, { taskId, dueAt } | null)` orqali yoziladi (A.1.3).
-- `refreshPrimaryTask(tx, dealId)` shu modulda: yuqoridagi so'rov bilan topadi va qiymat o'zgargan bo'lsagina 1-modul servisini chaqiradi. Vazifa yaratilganda, muddati, turi, murojaati o'zgarganda, bajarilganda, bekor qilinganda va merge'da chaqiriladi. Hammasi o'sha tranzaksiya ichida.
+- `Deal.primaryTaskId uuid?`, `Deal.primaryTaskDueAt timestamptz?` — bu ustunlar 1-modul jadvalida, lekin **faqat** 1-modul servisi `setDealPrimaryTask(dealId, { taskId, dueAt } | null, opts)` orqali yoziladi (A.1.3).
+- `refreshPrimaryTask(dealId, opts)` shu modulda: yuqoridagi so'rov bilan topadi va qiymat o'zgargan bo'lsagina 1-modul servisini chaqiradi. Vazifa yaratilganda, muddati, turi, murojaati o'zgarganda, bajarilganda, bekor qilinganda va merge'da chaqiriladi. Hammasi o'sha tranzaksiya ichida.
 - So'rov indeksi: `Task (dealId, dueAt, id) WHERE status = 'OPEN' AND type IN ('FOLLOW_UP','REPLY','CHECK_AND_REPLY')`.
 - 1-modul doskada `primaryTask: { dueAt: primaryTaskDueAt, isOverdue: primaryTaskDueAt < now } | null` qaytaradi; `noTask` = `primaryTaskId IS NULL`. 1-moduldan kutilgan indeks: `Deal (segment, status) WHERE "primaryTaskId" IS NULL`.
 - O'zgarganda socket `deal.primary_task_changed { dealId, clientId, primaryTask }` (1-modul ko'rinish qoidasi bilan, 1.16.2).
@@ -288,36 +293,39 @@ Manbada avtomatik takrorlanadigan (har kuni / har hafta) vazifa **yo'q** (manba 
 ## 3.12. Avtomatik vazifalar servisi
 
 ### 3.12.1. `upsertAutoTask`
-6-modul (va 4, 9-modullar hodisalari bo'yicha 6-modul) avtomatik vazifani **faqat** shu servis orqali qo'yadi:
+6-modul (qoidalar) va 4-modul (`PURCHASE_REMINDER`) avtomatik vazifani **faqat** shu servis orqali qo'yadi:
 ```ts
-upsertAutoTask(tx | null, {
+upsertAutoTask({
   clientId: string,
   kind: string,                          // registrdagi code (3.4)
   dueAt: Date,
   line: { code: string, params?: Record<string, unknown> },  // vazifa matni, kod ko'rinishida
+  text?: string,                         // qo'shimcha erkin matn (Task.text)
   dealId?: string,                       // berilmasa: mijozning ochiq murojaati
   ownerId?: string,                      // berilmasa: resolveAutoTaskOwner (3.12.4)
   actorType: 'AI' | 'SYSTEM',
-  dedupKey?: string,                     // masalan kiruvchi xabar ID
+  dedupeKey?: string,                     // masalan kiruvchi xabar ID
   closeOnlyByCall?: boolean,             // registrdagidan ustun (CHAIN_STEP uchun)
   preparedMessage?: string,
+  meta?: Record<string, unknown>,        // boshlang'ich meta (masalan PURCHASE_REMINDER: categoryIds)
+  source?: { ruleKey: string, firingId: string },  // 6-modul qoidasi va ishga tushirishi
   onlyIf?: { noOpenTask?: boolean, noFutureManualTask?: boolean },
-}) → Promise<{ task: Task | null, action: 'CREATED' | 'MERGED' | 'UPDATED' | 'SKIPPED',
+}, opts?: { tx?: Tx }) → Promise<{ task: Task | null, action: 'CREATED' | 'MERGED' | 'UPDATED' | 'SKIPPED',
                skipReason?: 'CLIENT_DELETED' | 'CLIENT_BLOCKED' | 'HIDDEN_BUCKET' | 'DEDUP'
                           | 'HAS_OPEN_TASK' | 'HAS_FUTURE_MANUAL_TASK' | 'MANUAL_WINS' | 'NO_OWNER' }>
 ```
-`tx` berilmasa, servis o'z tranzaksiyasini ochadi.
+`opts.tx` berilsa, servis shu tranzaksiyada ishlaydi va o'zi `$transaction` ochmaydi; berilmasa o'zi ochadi (S.1.4).
 
 Ketma-ketlik (mijoz qulfi ostida, 3.2.7):
 1. **Mijoz tekshiruvi:** o'chirilgan → `SKIPPED CLIENT_DELETED`; `isBlocked` → `CLIENT_BLOCKED`; `isHiddenNumberBucket` → `HIDDEN_BUCKET` (1.4.1: avtomatika bularga tegmaydi).
-2. **Takrorlanmaslik:** `dedupKey` berilgan va `TaskDedupKey (clientId, kind, key)` bor bo'lsa → `SKIPPED DEDUP`. Shunday qilib «shu xabar uchun avval yopilgan bo'lsa qayta qo'yilmaydi» qoidasi (manba 6.7) vazifa holatidan qat'i nazar ishlaydi. Yo'q bo'lsa, kalit shu tranzaksiyada yoziladi.
+2. **Takrorlanmaslik:** `dedupeKey` berilgan va `TaskDedupKey (clientId, kind, key)` bor bo'lsa → `SKIPPED DEDUP`. Shunday qilib «shu xabar uchun avval yopilgan bo'lsa qayta qo'yilmaydi» qoidasi (manba 6.7) vazifa holatidan qat'i nazar ishlaydi. Yo'q bo'lsa, kalit shu tranzaksiyada yoziladi.
 3. **Shartlar** (`onlyIf`): `noOpenTask` — mijozda boshqa `OPEN` vazifa bor → `HAS_OPEN_TASK`; `noFutureManualTask` — `MANUAL` va `dueAt > now` ochiq vazifa bor → `HAS_FUTURE_MANUAL_TASK`. Bu tekshiruvlar qulf ostida, shuning uchun 6-modul shartni tekshirib, keyin vazifa qo'yish orasida poyga bo'lmaydi.
 4. **Egasi:** `ownerId ?? resolveAutoTaskOwner(client)`. Topilmasa → `SKIPPED NO_OWNER` (log `warn`).
 5. **Tur bo'yicha yo'l:**
    - registrda `type` aloqa turi (`FOLLOW_UP_AUTO`) va ochiq murojaat bor → `setContactTask(origin = AUTO)` (3.7.3); qo'lda vazifa bo'lsa `SKIPPED MANUAL_WINS`;
    - `slot = true` → 3.12.2;
    - aks holda yangi vazifa (`CREATED`).
-6. Yangi yoki o'zgargan vazifa uchun: `origin = AUTO`, `createdByType = actorType`, `penaltyEligible`, `isRecontact`, `closeOnlyByCall` registrdan (yoki parametrdan); `autoLines` ga `{ kind, code, params, at: now }` qo'shiladi.
+6. Yangi yoki o'zgargan vazifa uchun: `origin = AUTO`, `createdByType = actorType`, `penaltyEligible`, `isRecontact`, `closeOnlyByCall` registrdan (yoki parametrdan); `autoLines` ga `{ kind, code, params, at: now }` qo'shiladi. `text` berilsa `Task.text` ga, `meta` va `source` (`meta.source`) vazifa `meta`siga yoziladi.
 7. `refreshPrimaryTask`, hodisa `task.created` yoki `task.updated`.
 
 ### 3.12.2. Bir mijozga bitta avtomatik vazifa (slot)
@@ -339,18 +347,23 @@ Avtomatik vazifa matni `autoLines` da kod va parametrlar bilan saqlanadi (masala
 
 ### 3.12.4. `resolveAutoTaskOwner(client)`
 1. `client.ownerId` faol bo'lsa — u.
-2. `RETAIL` mijoz: 1-modul `DistributionConfig.members` ichidan `receivesLeads`, faol, `userId` bo'yicha birinchisi (manba 7.7: «taqsimot ro'yxatining birinchisi»).
+2. `RETAIL` mijoz: 1-modul `getDistributionMembers(segment)` a'zolaridan (`receivesLeads`, faol) smenadagisi (`shift.filterOnShift`, `userId` tartibida birinchisi); smenadagi bo'lmasa a'zolarning birinchisi (manba 7.7: «taqsimot ro'yxatining birinchisi», «qo'ng'iroq qila oladigan xodim»; S.10, 14-qaror).
 3. `WHOLESALE` mijoz yoki 2-qadam bo'sh: `notifications.allClients` ruxsati bor faol xodimlardan birinchisi (`createdAt` bo'yicha) — ya'ni admin (manba: «optom — adminga»).
-Ruxsat kaliti bilan qidiriladi, `role === 'ADMIN'` yozilmaydi (0.2).
+Ruxsat kaliti bilan qidiriladi (`users.listActiveWithPermission`), `role === 'ADMIN'` yozilmaydi (0.2). 6-modul `ownerId` bermasa shu funksiya ishlaydi.
 
-### 3.12.5. Boshqa servislar (6-modul uchun)
+### 3.12.5. Boshqa servislar (6, 7, 9-modul uchun)
 | Servis | Vazifasi |
 |---|---|
-| `closeAutoTask(tx, { taskId } \| { clientId, kind }, reason: 'REPLACED' \| 'DEAL_CLOSED')` | Zanjirning oldingi qadamini yopish. `CANCELED` |
+| `closeAutoTask({ taskId } \| { clientId, kind }, reason: 'REPLACED' \| 'DEAL_CLOSED', opts)` | Zanjirning oldingi qadamini yopish. `CANCELLED` |
 | `getClientTaskState(clientId)` → `{ hasOpenTask, hasFutureManualTask, autoSlotTask, contactTask, recontactTaskChangedByUser }` | Qoidalar sharti uchun bitta so'rov |
-| `updateTaskMeta(tx, taskId, patch)` | `meta` ga JSONB `||` bilan yozish (zanjir qadami, SMS yuborilgani) |
+| `getTask(taskId)` → `Task \| null` | Bitta vazifani o'qish (6-modul) |
+| `updateTaskMeta(taskId, patch, opts)` | `meta` ga JSONB `||` bilan yozish (zanjir qadami, SMS yuborilgani) |
 | `markEscalated(taskIds)` | `escalatedAt = now` (adminga «15 daqiqada bajarilmagan vazifalar» bir marta) |
 | `listTasksForDigest(userId, { today: 8, overdue: 5 })` | Ertalabki Telegram ro'yxati uchun |
+| `listOpenTasksSummary({ segment? })` → `{ byOwner: { userId, open, overdue }[] }` | Xodimlar bo'yicha ochiq va muddati o'tgan vazifalar xulosasi (9-modul) |
+| `listDueAutoTasks({ kind, dueFrom, dueTo, limit })` → `TaskBrief[]` | Eslatma SMS zaxirasi: 6-modul har 10 daqiqada tekshiradi (`task.due` yo'qolsa, S.10, 21-qaror) |
+| `createTask(input, actor, opts)` → `Task` | 3.7.1 qoidalari bilan; 9-modul (qo'ng'iroq natijasidan vazifa) |
+| `getTaskCounts(actor, segment)` → `{ overdue, today, upcoming }` | 7-modul ish stoli. Shartlar 3.6.2 bilan bir xil |
 
 3.12.6. 6-modulning «muddatidan 15 daqiqa o'tib bajarilmagan» so'rovi uchun indeks: `Task (dueAt) WHERE status = 'OPEN' AND origin = 'AUTO' AND "escalatedAt" IS NULL`.
 
@@ -359,15 +372,15 @@ Ruxsat kaliti bilan qidiriladi, `role === 'ADMIN'` yozilmaydi (0.2).
 ### 3.13.1. Xodim mijoz bilan bog'langanda avto-yopish
 Manbada bu har 2 daqiqalik fon ishi (7.10). Bizda u **hodisa bo'yicha darhol** ishlaydi, chunki kechikish va keraksiz so'rovlar yo'qoladi.
 - Tinglanadigan hodisalar:
-  - `message.sent` (2-modul): `authorType = USER` (xodim qo'lda yozgan; AI, avtoxabar va ichki izoh emas) → `via = MESSAGE`;
-  - `call.completed` (9-modul): `talkSeconds > 0` → `via = CALL`.
+  - `message.sent` (2-modul): `authorType ∈ { USER, EXTERNAL }` (xodim CRM'dan yoki o'z telefonidan qo'lda yozgan; AI, avtoxabar (`AUTO`, `SYSTEM`) va ichki izoh emas) → `via = MESSAGE`;
+  - `call.completed` (9-modul): `talkSec > 0` → `via = CALL`.
 - `closeAutoTasksOnContact({ clientId, via, at, userId })`: mijozning `OPEN`, `origin = AUTO`, registrda `closeOn ≠ NONE`, `createdAt < at` bo'lgan vazifalari yopiladi. `via = MESSAGE` bo'lsa `closeOnlyByCall = true` va `closeOn = CALL_ONLY` vazifalar **yopilmaydi** (manba: «faqat chatga yozish yetmaydi»).
 - Natija: `DONE`, `completedAt = at`, `closedByType = SYSTEM`, `closedById = userId`, `closeReason = STAFF_CONTACTED` yoki `CALL_TALKED`.
 - «📝 Tayyor xabar» yuborilganda vazifa shu yo'l bilan yopiladi (xabar xodim nomidan ketadi).
 - Hodisalar BullMQ orqali qayta urinish bilan ishlanadi; bir hodisa ikki marta kelsa ham natija bir xil (yopilgan vazifa `OPEN` emas).
 
 ### 3.13.2. 30 kunlik tozalash
-`Setting tasks.autoInactiveDays` (standart 30) kundan beri yozishmasi yo'q mijozning (`client.lastMessageAt < now − N kun` yoki `lastMessageAt` yo'q va vazifa `createdAt < now − N kun`) `OPEN`, `origin = AUTO`, registrda `inactiveCleanup = true` vazifalari `CANCELED`, `closeReason = CLIENT_INACTIVE`. Worker, har soatda (3.20).
+`Setting tasks.autoInactiveDays` (standart 30) kundan beri yozishmasi yo'q mijozning (`client.lastMessageAt < now − N kun` yoki `lastMessageAt` yo'q va vazifa `createdAt < now − N kun`) `OPEN`, `origin = AUTO`, registrda `inactiveCleanup = true` vazifalari `CANCELLED`, `closeReason = CLIENT_INACTIVE`. Worker, har soatda (3.20).
 
 ### 3.13.3. Mas'ulga moslash
 - `client.assigned { clientIds, from, to }`:
@@ -376,24 +389,33 @@ Manbada bu har 2 daqiqalik fon ishi (7.10). Bizda u **hodisa bo'yicha darhol** i
 - Xavfsizlik to'ri (worker, har soatda): `OPEN`, `origin = AUTO`, `client.ownerId IS NOT NULL` va `task.ownerId ≠ client.ownerId` bo'lsa, egasi mas'ulga o'tkaziladi (manba 7.10: «Vazifa egasi mijoz mas'uliga mos bo'lmasa — mas'ulga o'tkaziladi»).
 - Egasi o'zgarganda `duePushSentAt` o'zgarmaydi; socket hodisasi eski va yangi egaga boradi.
 
-## 3.14. 1-modul hodisalariga reaksiya
+## 3.14. 1, 2 va 9-modul hodisalariga reaksiya
 
 | Hodisa | Reaksiya |
 |---|---|
-| `deal.closed { dealId, status }` | Murojaatning `OPEN` vazifalaridan `type ∈ {FOLLOW_UP, REPLY}` yoki (`origin = AUTO` va registrda `closeOn ≠ NONE`) bo'lganlari `CANCELED`, `closeReason = DEAL_CLOSED`. Shikoyat, «tekshirib javob berish» (qo'lda), tovar va boshqa qo'lda vazifalar **qoladi** (manba 02, 4.2: «Shikoyat va tekshirish vazifalari qoladi»). `refreshPrimaryTask`. |
-| `client.assigned` | 3.13.3. Yangi mas'ulga bildirishnoma `DEAL_ASSIGNED` (3.16), agar `to ≠ actor` |
-| `client.segment_moved { clientId, from, to, ownerId }` | Mijozning hamma vazifasida `segment = to`. `OPEN` vazifalar: `ownerId` (yangi mas'ul) bor bo'lsa unga; bo'lmasa egasi yangi segmentga mos kelmaydiganlari (3.5.2) `resolveAutoTaskOwner` ga |
-| `client.trashed { clientIds }` | Hamma `OPEN` vazifa `CANCELED`, `closeReason = CLIENT_TRASHED`. Mijozning bildirishnomalari o'qilgan qilinadi |
-| `client.restored { clientIds }` | `closeReason = CLIENT_TRASHED` bo'lgan `MANUAL` vazifalar qayta `OPEN` qilinadi (`canceledAt`, `closeReason` tozalanadi). Aloqa vazifasi bilan ziddiyat bo'lsa (3.7.3), qayta ochilmaydi. Avtomatik vazifalar qayta ochilmaydi — kerak bo'lsa qoidalar yangisini qo'yadi |
+| `deal.closed { dealId, status }` | Murojaatning `OPEN` vazifalaridan `type ∈ {FOLLOW_UP, REPLY}` yoki (`origin = AUTO` va registrda `closeOn ≠ NONE`) bo'lganlari `CANCELLED`, `closeReason = DEAL_CLOSED`. Shikoyat, «tekshirib javob berish» (qo'lda), tovar va boshqa qo'lda vazifalar **qoladi** (manba 02, 4.2: «Shikoyat va tekshirish vazifalari qoladi»). `refreshPrimaryTask`. |
+| `client.assigned { clientIds, from, to, via }` | 3.13.3 (vazifalarni o'tkazish, **sync**). Yangi mas'ulga bildirishnoma `DEAL_ASSIGNED` (3.16, `data.count = clientIds.length`), agar `to ≠ actor`. `via = ROUND_ROBIN` bo'lsa qo'shimcha `notifyUsersExternal([to], { code: 'distribution.assigned', params: { count } })` (Telegram «📥 Sizga N ta…») |
+| `client.segment_moved { clientId, from, to, ownerId }` (**sync**) | Mijozning hamma vazifasida `segment = to`. `OPEN` vazifalar: `ownerId` (yangi mas'ul) bor bo'lsa unga; bo'lmasa egasi yangi segmentga mos kelmaydiganlari (3.5.2) `resolveAutoTaskOwner` ga |
+| `client.trashed { clientIds }` | Hamma `OPEN` vazifa `CANCELLED`, `closeReason = CLIENT_TRASHED`. Mijozning bildirishnomalari o'qilgan qilinadi |
+| `client.restored { clientIds }` | `closeReason = CLIENT_TRASHED` bo'lgan `MANUAL` vazifalar qayta `OPEN` qilinadi (`cancelledAt`, `closeReason` tozalanadi). Aloqa vazifasi bilan ziddiyat bo'lsa (3.7.3), qayta ochilmaydi. Avtomatik vazifalar qayta ochilmaydi — kerak bo'lsa qoidalar yangisini qo'yadi |
 | `deal.created { status: UNSORTED }` | Bildirishnoma `NEW_DEAL` (3.16.2) |
 | `form.submitted` | Bildirishnoma `FORM_SUBMITTED` |
 | `complaint.created`, `product_request.created` | Bildirishnoma `COMPLAINT`, `PRODUCT_REQUEST`. Yaratgan xodimning o'ziga bormaydi |
+| `message.received` (2) | Bildirishnoma `NEW_MESSAGE` (`kind = COMMENT` bo'lsa `data.isComment`) |
+| `message.failed` (2) | `authorType = USER` bo'lsa yuborgan xodimga `MESSAGE_FAILED` |
+| `message.note_created { mentions }` (2) | `mentions` dagi xodimlarga `MENTION` |
+| `intervention.created { ownerId, userId }` (2) | Mas'ulga (`ownerId`) `STAFF_INTERVENED` |
+| `conversation.replied` (2) | `markClientNotificationsRead({ clientId, types: ['NEW_MESSAGE', 'MISSED_CALL'] })` (3.16.6) |
+| `call.completed` (9) | `talkSec > 0` bo'lsa: avto-yopish (3.13.1) va `markClientNotificationsRead({ clientId, types: ['NEW_MESSAGE', 'MISSED_CALL'] })` |
+| `call.missed` (9) | Bildirishnoma `MISSED_CALL` |
+
+**Rejim** (S.1.5, S.4.1): `client.assigned` (vazifalarni o'tkazish) va `client.segment_moved` tinglovchilari **sync**, ya'ni emit qiluvchi tranzaksiyasida bajariladi va xato tashlasa butun amal bekor bo'ladi. Bildirishnoma va Telegram qismlari hamda qolgan hodisalar **async** (commit'dan keyin, `event.id` bo'yicha idempotent).
 
 ### 3.14.1. Merge hook
-`registerClientMergeHook(async (tx, { primaryId, secondaryId, dealMoves }) => …)`. `dealMoves`: `[{ fromDealId, toDealId }]` — 1.15.2 ning 3-qadamida `LOST (MERGED)` qilingan murojaatdan qolgan faol murojaatga. Hook o'sha tranzaksiyada, quyidagi tartibda (noyob indekslar buzilmasligi uchun avval takrorlar yopiladi, keyin ko'chiriladi):
+`registerClientMergeHook('3.tasks', async (ctx) => …)`, bunda `ctx = { tx, primaryId, secondaryId, dealMoves, actor }` (S.2.3). `dealMoves`: `[{ fromDealId, toDealId }]` — 1.15.2 ning 3-qadamida `LOST (MERGED)` qilingan murojaatdan qolgan faol murojaatga. Hook o'sha tranzaksiyada (`ctx.tx`; 2-moduldan keyin, 4-moduldan oldin chaqiriladi), quyidagi tartibda (noyob indekslar buzilmasligi uchun avval takrorlar yopiladi, keyin ko'chiriladi):
 1. Ikkala mijoz qulfi (ID tartibida).
-2. **Slot:** ikkalasida ochiq slot vazifa bo'lsa, ikkinchisi birinchisiga 3.12.2 qoidasi bilan qo'shiladi va o'zi `CANCELED DUPLICATE`.
-3. **Aloqa vazifasi:** `dealMoves` bo'yicha bir murojaatga ikkita aloqa vazifasi tushadigan bo'lsa, bittasi qoladi: avval `MANUAL`, keyin muddati ertarog'i; ikkinchisi `CANCELED DUPLICATE`.
+2. **Slot:** ikkalasida ochiq slot vazifa bo'lsa, ikkinchisi birinchisiga 3.12.2 qoidasi bilan qo'shiladi va o'zi `CANCELLED DUPLICATE`.
+3. **Aloqa vazifasi:** `dealMoves` bo'yicha bir murojaatga ikkita aloqa vazifasi tushadigan bo'lsa, bittasi qoladi: avval `MANUAL`, keyin muddati ertarog'i; ikkinchisi `CANCELLED DUPLICATE`.
 4. `UPDATE "Task" SET "clientId" = primaryId WHERE "clientId" = secondaryId`; `dealMoves` bo'yicha `dealId` almashtiriladi.
 5. `TaskDedupKey` ko'chiriladi (`ON CONFLICT DO NOTHING`), bildirishnomalar `clientId` ko'chiriladi; o'qilmagan bildirishnomalar `(userId, type)` bo'yicha bitta qatorga yig'iladi (`count` qo'shiladi).
 6. Tegilgan murojaatlar uchun `refreshPrimaryTask`.
@@ -410,36 +432,38 @@ Murojaat `LOST (MERGED)` bo'lgani uchun keyin keladigan `deal.closed` hodisasi u
 | Kim qo'ygani | `origin`, `createdByType`, `createdById`, `autoKind` |
 | Muddat | `dueAt` |
 | Bajarilgan vaqt | `completedAt` (`null` bo'lgan `DONE` hisobga olinmaydi — import qilingan eski ma'lumot uchun) |
-| Tizim yopgani (bekor qilingan) | `status = CANCELED` (`closeReason` bilan) — hisobga olinmaydi |
+| Tizim yopgani (bekor qilingan) | `status = CANCELLED` (`closeReason` bilan) — hisobga olinmaydi |
 | Ochiq vazifa har kuni o'sadi | `status = OPEN`, hisob `now` bilan |
 
-3.15.2. O'qish servisi: `getPenaltyTaskCandidates({ ownerId, dueFrom, dueTo })` → `{ id, clientId, clientName, dueAt, status, completedAt }[]`. Shart: `penaltyEligible AND status IN ('OPEN','DONE') AND dueAt ∈ [dueFrom, dueTo)` va `DONE` bo'lsa `completedAt IS NOT NULL`. Kunlar, summa, «2026-11-04 dan keyin» kabi chegaralar va stavkalar 5-modulda. Indeks: `Task (ownerId, dueAt) WHERE "penaltyEligible"`.
+3.15.2. O'qish servisi: `getPenaltyTaskCandidates({ ownerIds, dueFrom, dueTo })` (ommaviy: bir so'rovda ko'p xodim) → `{ id, clientId, clientName, ownerId, dueAt, status, completedAt, autoKind, origin }[]`. Shart: `ownerId = ANY(ownerIds) AND penaltyEligible AND status IN ('OPEN','DONE') AND dueAt ∈ [dueFrom, dueTo)` va `DONE` bo'lsa `completedAt IS NOT NULL`. Kunlar, summa, «2026-11-04 dan keyin» kabi chegaralar va stavkalar 5-modulda. Indeks: `Task (ownerId, dueAt) WHERE "penaltyEligible"`. 5-modul «qo'lda» belgisini faqat `penaltyEligible` dan oladi, o'zi `manual`/`kind` bilan qayta hisoblamaydi (S.10, 15-qaror).
 
 3.15.3. Tizim gaplashilgan qo'ng'iroq bilan yopgan `CALL_MISSED` vazifasi `DONE` hisoblanadi va `completedAt` = qo'ng'iroq vaqti. Kechikish shu vaqt bo'yicha hisoblanadi (3.29, 9-qaror).
 
 ## 3.16. Bildirishnomalar (ilova ichida, 🔔)
 
 ### 3.16.1. `Notification` jadvali
-`id`, `userId` (qabul qiluvchi), `type`, `segment?`, `clientId?`, `dealId?`, `taskId?`, `data` (Json: matn parametrlari — kanal, qisqa matn 180 belgigacha, xodim ismi, sabab va h.k.), `count` (standart 1, «× n»), `isRead`, `readAt?`, `createdAt`, `lastAt` (oxirgi takrorlanish vaqti).
+`id`, `userId` (qabul qiluvchi), `type` (`String`: turlar registridagi `code`, 3.16.2), `segment?`, `clientId?`, `dealId?`, `taskId?`, `data` (Json: matn parametrlari — kanal, qisqa matn 180 belgigacha, xodim ismi, sabab va h.k.), `count` (standart 1, «× n»), `isRead`, `readAt?`, `createdAt`, `lastAt` (oxirgi takrorlanish vaqti).
 Har qabul qiluvchi uchun **alohida qator** (fan-out on write). Shuning uchun o'qildi belgisi har xodimda alohida va «boshqaga mo'ljallangan»ni ko'rmaslik qoidasi so'rovsiz bajariladi.
 
-### 3.16.2. Turlar — `NotificationType` (manba 01, 3.5)
+### 3.16.2. Turlar — `Notification.type` (manba 01, 3.5)
 | Tur | Matn ma'nosi | Kim yaratadi | Auditoriya |
 |---|---|---|---|
-| `NEW_MESSAGE` | Yangi kiruvchi xabar (Instagram izohi ham, `data.isComment`) | 2-modul | Mijoz |
-| `MISSED_CALL` | «Javobsiz qo'ng'iroq — qayta telefon qiling» | 9-modul / 2-modul | Mijoz |
+| `NEW_MESSAGE` | Yangi kiruvchi xabar (Instagram izohi ham, `data.isComment`) | shu modul (`message.received`) | Mijoz |
+| `MISSED_CALL` | «Javobsiz qo'ng'iroq — qayta telefon qiling» | shu modul (`call.missed`) | Mijoz |
 | `FORM_SUBMITTED` | Forma arizasi («5 daqiqa ichida qo'ng'iroq qiling») | shu modul (`form.submitted`) | Mijoz |
-| `NO_REPLY` | «Javob yo'q — tekshiring» | 6-modul | Mijoz |
+| `NO_REPLY` | «Javob yo'q — tekshiring» | 6-modul (`awaiting_reply_task`, `notify` ni o'zi chaqiradi) | Aniq xodim |
 | `NEW_DEAL` | Yangi murojaat («kim birinchi javob bersa, o'sha oladi») | shu modul (`deal.created`) | Mijoz |
-| `DEAL_ASSIGNED` | «Sizga biriktirildi» (N ta bo'lsa `data.count`) | shu modul (`client.assigned`), 1-modul taqsimlash | Aniq xodim |
-| `STAFF_INTERVENED` | «Ism mijozingizga yozdi / gaplashdi: sabab» | 2-modul | Aniq xodim (mas'ul) |
-| `MENTION` | Ichki izohda @ bilan chaqirish | 2-modul | Aniq xodim |
-| `MESSAGE_FAILED` | «Xabar yuborilmadi — tekshiring» | 2-modul | Aniq xodim (yuborgan) |
+| `DEAL_ASSIGNED` | «Sizga biriktirildi» (N ta bo'lsa `data.count`) | shu modul (`client.assigned`) | Aniq xodim |
+| `STAFF_INTERVENED` | «Ism mijozingizga yozdi / gaplashdi: sabab» | shu modul (`intervention.created`) | Aniq xodim (mas'ul) |
+| `MENTION` | Ichki izohda @ bilan chaqirish | shu modul (`message.note_created`) | Aniq xodim |
+| `MESSAGE_FAILED` | «Xabar yuborilmadi — tekshiring» | shu modul (`message.failed`) | Aniq xodim (yuborgan) |
 | `COMPLAINT` | Yangi shikoyat | shu modul (`complaint.created`) | Mijoz |
 | `PRODUCT_REQUEST` | Yangi tovar so'rovi | shu modul (`product_request.created`) | Mijoz |
 
-Turlar registri (`packages/shared/notifications/types.ts`): har tur uchun `audience` (`CLIENT` | `TARGETED`), `push` (yuboriladimi), `retention` (`SHORT` | `LONG`), `sound` (frontend signali: `message` / `alert` / `form`, manba 01, 3.4).
-`push = true`: `NEW_MESSAGE`, `MISSED_CALL`, `FORM_SUBMITTED` (manba 01, 5.4). Qolganlari faqat ilova ichida.
+Turlar registri (`packages/shared/notifications/types.ts`), ro'yxatdan o'tkazish `registerNotificationType({ code, audience, push, retention, sound? })` (S.2.8): har tur uchun `audience` (`CLIENT` | `TARGETED`), `push` (yuboriladimi), `retention` (`SHORT` | `LONG`), `sound` (frontend signali: `message` / `alert` / `form`, manba 01, 3.4).
+`push = true` (shu modul turlaridan): `NEW_MESSAGE`, `MISSED_CALL`, `FORM_SUBMITTED` (manba 01, 5.4). Qolganlari faqat ilova ichida.
+
+Boshqa modullar o'z turlarini ishga tushishda `registerNotificationType` bilan qo'shadi, shuning uchun 3-modul migratsiyasi o'zgarmaydi (S.10, 18-qaror): `AUTOMATION_RULE_FAILING` (6); `MONITOR_ALERT`, `DATA_JOB_FINISHED` (7); `DELIVERY_DELIVERED`, `DELIVERY_DELIVERED_SHORT`, `DELIVERY_RETURNED`, `COURIER_INACTIVE`, `MASTER_WORK_PENDING`, `SHOP_ORDER_CREATED`, `SHOP_ORDER_CANCELLED` (8); `COACH_DAILY_REPORT` (9). Ularning auditoriyasi, push, saqlash va ovozi — S.4.3. 2-modul `notify` chaqirmaydi: 2-modul hodisalari bo'yicha bildirishnomani shu modul yaratadi (3.14).
 
 ### 3.16.3. Kimga boradi — `resolveRecipients`
 **`CLIENT` auditoriya** (manba 01, 5.4 va 3.4):
@@ -455,14 +479,14 @@ Har ikkalasida harakatni qilgan xodim (`actorId`) ro'yxatdan chiqariladi. Segmen
 ### 3.16.4. Yaratish servisi — `notify()`
 ```ts
 notify({
-  type: NotificationType,
+  type: string,                   // registrdagi code (3.16.2)
   clientId?: string, dealId?: string, taskId?: string,
   userIds?: string[],             // TARGETED uchun
   data: Record<string, unknown>,  // matn parametrlari
   actorId?: string,
-}) → Promise<{ recipients: number }>
+}, opts?: { tx?: Tx }) → Promise<{ recipients: number }>
 ```
-- Tranzaksiya commit bo'lgandan keyin ishlaydi (chaqiruvchi tranzaksiyasi bekor bo'lsa, bildirishnoma ham ketmaydi). Ichida bitta SQL bilan hamma qabul qiluvchiga yoziladi va birlashtiriladi:
+- `opts.tx` berilsa, commit'dan keyin ishlaydi (`afterCommit`; chaqiruvchi tranzaksiyasi bekor bo'lsa, bildirishnoma ham ketmaydi); berilmasa darhol. Ichida bitta SQL bilan hamma qabul qiluvchiga yoziladi va birlashtiriladi:
 ```sql
 INSERT INTO "Notification" ("id","userId","type","clientId",…,"count","lastAt")
 SELECT uuidv7(), u, $type, $clientId, …, 1, now() FROM unnest($userIds::uuid[]) u
@@ -486,31 +510,32 @@ RETURNING "id","userId","count";
 - O'qilganda socket `notifications.read { ids | all: true }` shu xodimning hamma tablariga, va `badges.changed`.
 
 ### 3.16.6. Mijoz bo'yicha o'qildi qilish
-`markClientNotificationsRead({ clientId, types })` — hamma xodimlar uchun. 2-modul va 9-modul chaqiradi: xodim mijozga yozsa yoki gaplashsa `NEW_MESSAGE` va `MISSED_CALL` o'qilgan bo'ladi (manba 06, 1.3, 8-band). Socket `notifications.read` tegishli xodimlarga.
+`markClientNotificationsRead({ clientId, types }, opts)` — hamma xodimlar uchun. Shu modul o'zi chaqiradi: `conversation.replied` (2-modul) va `call.completed` (`talkSec > 0`, 9-modul) hodisalari bo'yicha (3.14). Xodim mijozga yozsa yoki gaplashsa `NEW_MESSAGE` va `MISSED_CALL` o'qilgan bo'ladi (manba 06, 1.3, 8-band). Socket `notifications.read` tegishli xodimlarga.
 
 ### 3.16.7. Saqlash muddati
-Worker kuniga bir marta (03:30 kompaniya vaqti): `retention = SHORT` (`NEW_MESSAGE`) — `lastAt` `Setting notifications.retention.newMessageDays` (standart **2**) kundan eski; qolganlari — `otherDays` (standart **30**) kundan eski qatorlar qattiq o'chiriladi (manba 06, 3.5). 10 000 tadan bo'lib o'chiriladi.
+Worker kuniga bir marta (03:30 kompaniya vaqti): `retention = SHORT` (`NEW_MESSAGE`, 9-modulning `COACH_DAILY_REPORT`) — `lastAt` `Setting notifications.retention.newMessageDays` (standart **2**) kundan eski; qolganlari — `otherDays` (standart **30**) kundan eski qatorlar qattiq o'chiriladi (manba 06, 3.5). 10 000 tadan bo'lib o'chiriladi.
 
 ## 3.17. Web Push (VAPID)
 
-3.17.1. Kutubxona `web-push`. Kalitlar `.env`da: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:` yoki `https:`). Har mijoz serveri o'z kalitiga ega; `pnpm vapid:generate` buyrug'i juft kalit chiqaradi. Kalit yo'q bo'lsa server ishga tushmaydi (A.6).
+3.17.1. Kutubxona `web-push`. Kalitlar `.env`da: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:` yoki `https:`). Har mijoz serveri o'z kalitiga ega; `pnpm vapid:generate` buyrug'i juft kalit chiqaradi. Kalit yo'q bo'lsa server ishga tushmaydi (A.6). VAPID faqat `.env`da; 9-modul uni bazada saqlamaydi.
 
-3.17.2. **`PushSubscription` jadvali:** `id`, `userId`, `sessionId` (0-modul `Session`), `endpoint` (noyob), `p256dh`, `auth`, `userAgent?`, `createdAt`, `lastSuccessAt?`, `failCount` (standart 0). Bir xodimda bir nechta qurilma bo'lishi mumkin (manba 01, 5.4).
+3.17.2. **`PushSubscription` jadvali:** `id`, `userId`, `sessionId` (0-modul `Session`), `type` (`PushType`: `WEBPUSH` | `FCM`, standart `WEBPUSH`), `endpoint` (noyob; Web Push endpoint yoki FCM token), `p256dh?`, `auth?` (FCM uchun bo'sh), `userAgent?`, `createdAt`, `lastSuccessAt?`, `failCount` (standart 0). Bir xodimda bir nechta qurilma bo'lishi mumkin (manba 01, 5.4).
 
 3.17.3. **API** (kirgan har xodim):
 | Yo'l | Vazifasi |
 |---|---|
 | `GET /api/v1/push/vapid-public-key` | `{ publicKey }` |
-| `POST /api/v1/push/subscriptions` | Tana: `{ endpoint (https url), keys: { p256dh, auth } }`. `endpoint` bo'yicha upsert: boshqa xodimda bo'lsa, unga o'tkaziladi (bitta brauzerda boshqa xodim kirgan). `sessionId = joriy` |
+| `POST /api/v1/push/subscriptions` | Tana: `{ endpoint (https url), keys: { p256dh, auth } }`; Android qobig'i (FCM) uchun `{ type: 'FCM', endpoint: <FCM token> }`, `keys` yo'q. `endpoint` bo'yicha upsert: boshqa xodimda bo'lsa, unga o'tkaziladi (bitta brauzerda boshqa xodim kirgan). `sessionId = joriy` |
 | `DELETE /api/v1/push/subscriptions` | Tana: `{ endpoint }`. Faqat o'ziniki. `204` |
 
-3.17.4. **Yaroqsizlarni o'chirish:** push xizmati `404` yoki `410` qaytarsa — obuna darhol o'chiriladi; boshqa xatoda `failCount++`, 5 tadan oshsa o'chiriladi; muvaffaqiyatda `failCount = 0`, `lastSuccessAt = now`. Xodim chiqsa (0-modul `session.revoked` hodisasi, har sabab bilan) — shu sessiya obunalari o'chiriladi (manba 06, 3.1: «xodim chiqib ketsa o'chiriladi»).
+3.17.4. **Yaroqsizlarni o'chirish:** push xizmati `404` yoki `410` qaytarsa — obuna darhol o'chiriladi; boshqa xatoda `failCount++`, 5 tadan oshsa o'chiriladi; muvaffaqiyatda `failCount = 0`, `lastSuccessAt = now`. FCM obunalarida shu qoida `registerPushSender` natijasi bo'yicha: `GONE` — darhol o'chadi, `ERROR` — `failCount++`, `OK` — `failCount = 0`. Xodim chiqsa (0-modul `session.revoked` hodisasi, har sabab bilan) — shu sessiya obunalari o'chiriladi (manba 06, 3.1: «xodim chiqib ketsa o'chiriladi»).
 
 3.17.5. **Yuborish servisi** — `sendPush(userIds, payload)`: har xodimning har obunasi uchun `push.send` BullMQ ishi (worker, parallel 20, 3 marta qayta urinish, eksponensial kutish). Payload (4 KB dan kichik):
 ```json
 { "title": "📲 Ali Valiyev", "body": "Assalomu alaykum, narxi qancha…",
   "url": "/clients/0193…?open=chat", "tag": "client:0193…:NEW_MESSAGE", "ts": 1765700000000 }
 ```
+- Yuboruvchi `type` bo'yicha: `WEBPUSH` obunalarni shu modul `web-push` bilan o'zi yuboradi; `FCM` obunalarni `registerPushSender('FCM', sender)` orqali 9-modul adapteri yuboradi (`sender.send(sub, payload)` → `'OK' | 'GONE' | 'ERROR'`). Adapter ulanmagan bo'lsa FCM obunalari o'tkazib yuboriladi (xato emas).
 - Matn serverda xodimning `User.locale` tilida yasaladi (0.5.1: push tili). Lug'at `packages/shared/i18n/push.ts`.
 - `tag` bir mijoz va tur bo'yicha: qurilmada eski bildirishnoma yangisi bilan almashadi.
 - Web Push `TTL` 24 soat, `urgency: high`.
@@ -524,9 +549,9 @@ WHERE id IN (SELECT id FROM "Task"
   WHERE status = 'OPEN' AND "duePushSentAt" IS NULL
     AND "dueAt" <= now() AND "dueAt" > now() - interval '10 minutes'
   ORDER BY "dueAt" LIMIT 1000 FOR UPDATE SKIP LOCKED)
-RETURNING id, "ownerId", "clientId";
+RETURNING id, "ownerId", "clientId", "autoKind", "dueAt", "createdAt", meta;
 ```
-- Har vazifaga bir marta: egasiga push «⏰ Vazifa vaqti: mijoz ismi» (`url` mijoz kartasi, `tag` = `task:{id}`), socket `task.due { taskId, clientId }` egasiga va `badges.changed { keys: ['tasks'] }` egasiga va `admins` xonasiga (muddati o'tganlar soni o'zgardi).
+- Har vazifaga bir marta: egasiga push «⏰ Vazifa vaqti: mijoz ismi» (`url` mijoz kartasi, `tag` = `task:{id}`), domen hodisasi `task.due { taskId, clientId, ownerId, autoKind, dueAt, createdAt, meta }` (6-modul `reminder_sms` tinglaydi; worker to'xtasa 6-modul `listDueAutoTasks` bilan zaxira tekshiradi, S.10, 21-qaror), socket `task.due { taskId, clientId }` egasiga va `badges.changed { keys: ['tasks'] }` egasiga va `admins` xonasiga (muddati o'tganlar soni o'zgardi).
 - 10 daqiqalik oyna: worker to'xtab qolib qayta yonsa, eski vazifalar uchun push «yomg'iri» bo'lmaydi. Oynadan tashqarida qolganlar uchun `duePushSentAt` qo'yilmaydi va ular boshqa yuborilmaydi.
 - Ilova ichida qator yaratilmaydi (manba 01, 3.5 turlar ro'yxatida vazifa vaqti yo'q).
 - Indeks: `Task (dueAt) WHERE status = 'OPEN' AND "duePushSentAt" IS NULL`.
@@ -535,25 +560,30 @@ RETURNING id, "ownerId", "clientId";
 
 Xodimga ilovadan tashqari (hozir Telegram bot) xabar yuborish uchun umumiy interfeys. Amalga oshirish 9-modulda.
 ```ts
+type ExternalMessage = { code: string; params?: Record<string, unknown>; url?: string;
+  buttons?: Array<Array<{ labelCode: string; action: string; payload: Record<string, string> }>> };
+type ExternalResult = 'SENT' | 'QUEUED' | 'NOT_CONNECTED' | 'BLOCKED' | 'USER_INACTIVE' | 'DISABLED' | 'DUPLICATE';
 interface ExternalNotifier {
-  sendToUser(userId: string, msg: { code: string; params?: Record<string, unknown>; url?: string },
-             opts?: { dedupKey?: string; silent?: boolean }): Promise<'SENT' | 'NOT_CONNECTED' | 'DISABLED' | 'DUPLICATE'>;
+  send(userId: string, msg: ExternalMessage, o: { dedupeKey?: string; silent?: boolean }): Promise<ExternalResult>;
   isConnected(userId: string): Promise<boolean>;
 }
 registerExternalNotifier(adapter: ExternalNotifier): void
-notifyUserExternal(userId, msg, opts?)            // adapter yo'q bo'lsa 'DISABLED', xato emas
-notifyUsersExternal(userIds, msg, opts?)          // ko'pi bilan N kishiga cheklovni chaqiruvchi beradi
+notifyUserExternal(userId, msg, o?: { dedupeKey?, silent?, tx? }): Promise<ExternalResult>              // adapter yo'q bo'lsa 'DISABLED', xato emas
+notifyUsersExternal(userIds, msg, o?): Promise<Record<string, ExternalResult>>                          // ko'pi bilan N kishiga cheklovni chaqiruvchi beradi
+isUserExternalConnected(userId): Promise<boolean>                                                       // adapter yo'q → false
 ```
+- `o.tx` berilsa chaqiruv commit'dan keyin bajariladi, natija `QUEUED`.
 - Matn kod va parametr bilan beriladi; adapter xodimning `locale`ida yasaydi.
-- `dedupKey` bo'yicha takrorni adapter Redis'da 24 soat saqlaydi («har mijoz uchun kuniga bir marta» kabi qoidalar uchun).
-- 1-modul (taqsimlash «📥 Sizga N ta…»), 5 va 6-modullar shu interfeysni chaqiradi. «Telegram'ni ulamagan operatorlar» ro'yxati (manba 02, 8.5) `isConnected` orqali.
+- Tugmalar (`buttons`) ham kod bilan beriladi: matn va tugma yozuvlarini adapter xodim tilida yasaydi.
+- `dedupeKey` bo'yicha takrorni adapter Redis'da 24 soat saqlaydi («har mijoz uchun kuniga bir marta» kabi qoidalar uchun).
+- 5, 6, 7 va 8-modullar shu interfeysni chaqiradi. 1-modul chaqirmaydi, u hodisa beradi: taqsimlash «📥 Sizga N ta…» xabarini shu modul `client.assigned` tinglovchisida yuboradi (3.14). «Telegram'ni ulamagan operatorlar» ro'yxati (manba 02, 8.5) `isUserExternalConnected` orqali.
 
 ## 3.19. Menyu sanoqlari (badges)
 
-3.19.1. `GET /api/v1/badges` → `{ conversationsUnread, tasksOverdue, notificationsUnread }`. Har kalitni o'z moduli beradi: `registerBadgeProvider(key, (actor) => Promise<number>)`.
+3.19.1. `GET /api/v1/badges` → `{ conversationsUnread, tasksOverdue, notificationsUnread }`. Uchala kalitni ham shu modul ro'yxatdan o'tkazadi: `registerBadgeProvider(key, (actor) => Promise<number>)`.
 | Kalit | Modul | Hisob |
 |---|---|---|
-| `conversationsUnread` | 2-modul | O'qilmagan suhbatlar soni |
+| `conversationsUnread` | shu modul (2-modul `getUnreadConversationsCount(actor)` bilan o'zi ro'yxatdan o'tkazadi) | O'qilmagan suhbatlar soni |
 | `tasksOverdue` | shu modul | `OPEN`, `dueAt < now`, joriy segment, mijoz o'chirilmagan. Operator — faqat o'ziniki; `tasks.readAll` — segmentdagi hammasi (manba 01, 3.1; 05, 6.1) |
 | `notificationsUnread` | shu modul | 3.16.5 |
 
@@ -561,7 +591,7 @@ Provayder 2-modul ulanmagan bo'lsa kalit `0` qaytadi. Hamma provayderlar paralle
 
 3.19.2. Yangilanish polling bilan emas: sanoq o'zgaradigan joyda socket `badges.changed { keys }` yuboriladi va frontend faqat shu kalitlar uchun `GET /badges`ni qayta so'raydi. Manbadagi «har 4 soniyada so'rash» va Android ilovasining «har 20 soniyada so'rash»i o'rniga (A.1.6). Vaqt o'tishi bilan «muddati o'tgan»ga aylanish 3.17.6 dagi worker orqali xabar qilinadi.
 
-3.19.3. 7-modul (Ish stoli, «Kechikkan» ustuni) uchun: `getOverdueCountsByOwner(segment, userIds?)` → `Record<userId, number>`, bitta `GROUP BY` so'rovi.
+3.19.3. 7-modul (Ish stoli, «Kechikkan» ustuni) uchun: `getOverdueCountsByOwner(segment, userIds?)` → `Record<userId, number>`, bitta `GROUP BY` so'rovi. 7-modul ish stoli uchun yana `getTaskCounts(actor, segment)` → `{ overdue, today, upcoming }` (3.6.2 shartlari, bitta `COUNT(*) FILTER` so'rovi).
 
 ## 3.20. Fon ishlari (worker)
 
@@ -571,6 +601,8 @@ Provayder 2-modul ulanmagan bo'lsa kalit `0` qaytadi. Hamma provayderlar paralle
 | `tasks.autoMaintenance` | Har soatda | 30 kunlik tozalash (3.13.2); avtomatik vazifa egasini mas'ulga moslash (3.13.3); xavfsizlik to'ri: yopilgan murojaat yoki o'chirilgan mijozda qolib ketgan `OPEN` vazifalarni 3.14 qoidasi bilan yopish (hodisa yo'qolgan holat uchun). Har qadam 1000 tadan |
 | `notifications.cleanup` | Kuniga 1 marta, 03:30 | 3.16.7 |
 | `push.send` | Navbat | 3.17.5 |
+
+Tozalash ishlari 7-modul jurnaliga ro'yxatdan o'tadi: `registerCleanupJob({ key: '3.notifications', module: 3, everyHours: 24, description })` va `registerCleanupJob({ key: '3.tasks.autoMaintenance', module: 3, everyHours: 1, description })`; har ish tugagach `cleanupReport(key, { deleted })` chaqiriladi (S.2.9).
 
 Hammasi BullMQ `repeat` va noyob `jobId` bilan, bir vaqtda ikki marta bajarilmaydi (A.7). Manbadagi «avto-vazifa tozalash va birlashtirish — har 2 daqiqada» (06, 4-jadval 3-qator) o'rniga: birlashtirish qo'yish paytida (3.12.2), avto-yopish hodisa bo'yicha (3.13.1), faqat 30 kunlik tozalash soatlik.
 
@@ -607,14 +639,15 @@ Hammasi BullMQ `repeat` va noyob `jobId` bilan, bir vaqtda ikki marta bajarilmay
 | `task.created` | `{ taskId, clientId, dealId, ownerId, type, origin, autoKind, dueAt }` | socket, 6, 7 |
 | `task.updated` | `{ taskId, clientId, changes: { dueAt?, ownerId?, type?, origin? }, byUser }` | socket, 6 (xodim sanani o'zgartirdi) |
 | `task.completed` | `{ taskId, clientId, dealId, type, result, comment, closedByType, closedById, closeReason }` | 2 (chatga ichki izoh, faqat `closedByType = USER`), 6, 7, socket |
-| `task.canceled` | `{ taskId, clientId, dealId, closeReason }` | 6, socket |
-| `task.due` | `{ taskId, ownerId, clientId }` | socket |
-| `notification.created` | `{ ids, type, clientId }` | — (keyin 9-modul kerak bo'lsa) |
+| `task.cancelled` | `{ taskId, clientId, dealId, closeReason }` | 6, socket |
+| `task.due` | `{ taskId, clientId, ownerId, autoKind, dueAt, createdAt, meta }` | 6 (`reminder_sms`), socket |
+
+`notification.created` domen hodisasi emas: u faqat socket hodisasi (3.22.2; S.4.1 «olib tashlangan hodisalar»).
 
 ### 3.22.2. Socket hodisalari
 | Hodisa | Xona | Payload |
 |---|---|---|
-| `task.created` / `task.updated` / `task.completed` / `task.canceled` | `user:{ownerId}` (egasi o'zgarsa eskisiga ham), `admins` (shu segment) | `{ taskId, clientId, dealId, ownerId, status, dueAt }` |
+| `task.created` / `task.updated` / `task.completed` / `task.cancelled` | `user:{ownerId}` (egasi o'zgarsa eskisiga ham), `admins` (shu segment) | `{ taskId, clientId, dealId, ownerId, status, dueAt }` |
 | `task.due` | `user:{ownerId}` | `{ taskId, clientId }` |
 | `deal.primary_task_changed` | 1-modul qoidasi (1.16.2) | `{ dealId, clientId, primaryTask }` |
 | `notification.created` / `notification.updated` | `user:{userId}` | qator yoki `{ id, count, lastAt }` |
@@ -622,38 +655,41 @@ Hammasi BullMQ `repeat` va noyob `jobId` bilan, bir vaqtda ikki marta bajarilmay
 | `badges.changed` | `user:{userId}` yoki `admins` | `{ keys }` |
 
 ### 3.22.3. Bu modul tinglaydigan hodisalar
-0-modul: `session.revoked`, `user.*`. 1-modul: `deal.closed`, `deal.created`, `client.assigned`, `client.segment_moved`, `client.trashed`, `client.restored`, `form.submitted`, `complaint.created`, `product_request.created`, merge hook. 2-modul: `message.sent`. 9-modul: `call.completed`.
+0-modul: `session.revoked`, `user.created`, `user.updated`, `user.deleted`. 1-modul: `deal.created`, `deal.closed`, `client.assigned` (vazifalarni o'tkazish qismi **sync**), `client.segment_moved` (**sync**), `client.trashed`, `client.restored`, `form.submitted`, `complaint.created`, `product_request.created`, merge hook. 2-modul: `message.received`, `message.sent`, `message.failed`, `message.note_created`, `conversation.replied`, `intervention.created`. 9-modul: `call.completed`, `call.missed`. Rejim va payloadlar S.4.1 bo'yicha; belgilanmaganlari async.
 
 ## 3.23. Modullar orasidagi interfeyslar
 
 ### 3.23.1. Bu modul beradi
 | Servis | Kim ishlatadi |
 |---|---|
-| `upsertAutoTask`, `closeAutoTask`, `getClientTaskState`, `updateTaskMeta`, `markEscalated`, `listTasksForDigest`, `registerAutoTaskKind` | 6-modul (4, 9 hodisalari bo'yicha ham) |
+| `upsertAutoTask`, `closeAutoTask`, `getClientTaskState`, `getTask`, `updateTaskMeta`, `markEscalated`, `registerAutoTaskKind` | 6-modul; 4-modul faqat `upsertAutoTask` (`PURCHASE_REMINDER`) |
+| `listTasksForDigest` | 6, 9-modullar |
+| `listOpenTasksSummary` | 9-modul |
+| `listDueAutoTasks` | 6-modul (eslatma SMS zaxirasi) |
+| `createTask` | 9-modul (qo'ng'iroq natijasi) |
 | `closeAutoTasksOnContact` | ichki (2 va 9 hodisalari bo'yicha) |
 | `getPenaltyTaskCandidates` | 5-modul |
-| `getOverdueCountsByOwner` | 7-modul |
-| `notify`, `markClientNotificationsRead` | 1, 2, 6, 9-modullar |
-| `sendPush` | 6, 7, 9-modullar (tizim holati, kunlik hisobot) |
-| `notifyUserExternal`, `notifyUsersExternal`, `registerExternalNotifier` | 1, 5, 6 chaqiradi; 9 adapterni ro'yxatdan o'tkazadi |
-| `registerBadgeProvider` | 2-modul |
+| `getOverdueCountsByOwner`, `getTaskCounts` | 7-modul |
+| `notify`, `markClientNotificationsRead`, `registerNotificationType` | 4, 5, 6, 7, 8, 9-modullar (2-modul `notify` chaqirmaydi) |
+| `sendPush` / `registerPushSender('FCM', …)` | 6, 7, 9-modullar / 9-modul |
+| `notifyUserExternal`, `notifyUsersExternal`, `isUserExternalConnected` / `registerExternalNotifier` | 5, 6, 7, 8-modullar / 9-modul (Telegram adapteri) |
+| `registerBadgeProvider` | shu modul o'zi (uchala kalit, 3.19.1) |
 
 ### 3.23.2. Bu modul boshqalardan kutadi
 | Modul | Kerak narsa |
 |---|---|
-| 0 | `session.revoked { sessionId, userId, reason }` va `user.created/updated/deactivated/deleted` ichki hodisalari (hozir faqat socket bor) |
-| 1 | `setDealPrimaryTask(tx, dealId, value)` servisi va `Deal.primaryTaskId`, `Deal.primaryTaskDueAt` ustunlari + indeks (3.11.2); `setClientPause(tx, clientId, until, reason)`; `recordClientEvent(tx, …)`; `resolvePendingProductRequests(tx, clientId, { resolution: 'FOUND' })` va `ProductRequest.resolution`ga `FOUND` qiymati; `product_request.created` hodisasi; merge hook payloadida `dealMoves`; `DistributionConfig` a'zolarini o'qish servisi |
-| 2 | `message.sent { messageId, clientId, dealId?, authorType: 'USER' \| 'AI' \| 'AUTO' \| 'SYSTEM', authorId?, at }` (ichki izohda chiqarilmaydi); `task.completed` bo'yicha chatga ichki izoh; `conversationsUnread` badge provayderi; `notify()` ni `NEW_MESSAGE`, `MESSAGE_FAILED`, `MENTION`, `STAFF_INTERVENED` uchun chaqirish; `markClientNotificationsRead` |
-| 6 | Avtomatik qoidalar 3.4.2 dagi turlarni ishlatadi; `NO_REPLY` bildirishnomasi |
-| 9 | `call.completed { callId, clientId, direction, talkSeconds, userId?, at }`; `MISSED_CALL` bildirishnomasi; `ExternalNotifier` adapteri (Telegram) |
+| 0 | `session.revoked { sessionId, userId, reason }`, `user.created`, `user.updated`, `user.deleted` domen hodisalari; `users.listActiveWithPermission`, `users.getBasic`; `shift.filterOnShift` (S.2.6); `registerCleanupJob`, `cleanupReport` |
+| 1 | `setDealPrimaryTask(dealId, value, opts)` servisi va `Deal.primaryTaskId`, `Deal.primaryTaskDueAt` ustunlari + indeks (3.11.2); `setClientPause(clientId, until, reason, opts)`; `recordClientEvent({ … }, opts)`; `resolvePendingProductRequests(clientId, { resolution: 'FOUND', actor }, opts)` va `ProductRequest.resolution`ga `FOUND` qiymati; `getDistributionMembers(segment)`; `getClientBrief`; `registerClientMergeHook` (ctx da `dealMoves`); hodisalar S.4.1 bo'yicha (`product_request.created` ham) |
+| 2 | Hodisalar: `message.received`, `message.sent` (`authorType`: `USER` va `EXTERNAL` avto-yopadi; ichki izohda chiqarilmaydi), `message.failed`, `message.note_created`, `conversation.replied`, `intervention.created` (payloadlar S.4.1); `getUnreadConversationsCount(actor)`; `task.completed` bo'yicha chatga ichki izoh. 2-modul `notify` va `markClientNotificationsRead` ni chaqirmaydi |
+| 6 | Avtomatik qoidalar 3.4.2 dagi turlarni ishlatadi; `NO_REPLY` bildirishnomasi (`notify` bilan) |
+| 9 | `call.completed { callId, clientId, segment, userId, direction, result, talkSec, startedAt, answeredAt?, endedAt, … }` va `call.missed { callId, clientId, segment, phone, line, at }`; `ExternalNotifier` adapteri (Telegram) va `registerPushSender('FCM', …)` |
 
-## 3.24. Yangi ruxsatlar (0.3 jadvaliga qo'shiladi)
+## 3.24. Yangi ruxsatlar (S.5.2 yagona jadvaliga; egasi 3-modul)
 | Kalit | ADMIN | OPERATOR | WHOLESALE_MANAGER | Izoh |
 |---|---|---|---|---|
 | `tasks.readAll` | ✓ | — | — | Hamma xodimlar vazifalari, xodim filtri, boshqaning vazifasini tahrirlash va bajarish |
 | `notifications.allClients` | ✓ | — | — | Hamma mijoz bildirishnomalari nusxasi va zaxira qabul qiluvchi (3.16.3, 3.12.4) |
-
-`tasks.bulk` 0.3 da bor.
+| `tasks.bulk` | ✓ | — | — | Ommaviy vazifa (3.9) |
 
 ## 3.25. Sozlamalar registriga qo'shiladi
 | Kalit | Scope | Public | Standart | Sxema |
@@ -670,11 +706,12 @@ Hammasi BullMQ `repeat` va noyob `jobId` bilan, bir vaqtda ikki marta bajarilmay
 
 ```prisma
 enum TaskType { FOLLOW_UP REPLY CHECK_AND_REPLY COMPLAINT POST_PURCHASE PRODUCT_ARRIVED FIND_PRODUCT }
-enum TaskStatus { OPEN DONE CANCELED }
+enum TaskStatus { OPEN DONE CANCELLED }
 enum TaskOrigin { MANUAL AUTO }
 enum TaskResult { TALKED WROTE_WAITING CALLED_NO_ANSWER RESOLVED WILL_CONTACT_LATER }
 enum TaskCloseReason { STAFF_CONTACTED CALL_TALKED DEAL_CLOSED CLIENT_TRASHED CLIENT_INACTIVE DUPLICATE REPLACED }
-enum NotificationType { NEW_MESSAGE MISSED_CALL FORM_SUBMITTED NO_REPLY NEW_DEAL DEAL_ASSIGNED STAFF_INTERVENED MENTION MESSAGE_FAILED COMPLAINT PRODUCT_REQUEST }
+enum PushType { WEBPUSH FCM }
+// Notification.type — String (turlar registri, S.4.3); enum yo'q
 
 model Task {
   id                 String           @id @default(uuid(7)) @db.Uuid
@@ -700,7 +737,7 @@ model Task {
   result             TaskResult?
   resultComment      String?
   completedAt        DateTime?        @db.Timestamptz
-  canceledAt         DateTime?        @db.Timestamptz
+  cancelledAt         DateTime?        @db.Timestamptz
   closedByType       ActorType?
   closedById         String?          @db.Uuid
   closeReason        TaskCloseReason?
@@ -738,7 +775,7 @@ model TaskDedupKey {
 model Notification {
   id        String           @id @default(uuid(7)) @db.Uuid
   userId    String           @db.Uuid
-  type      NotificationType
+  type      String           // registr kodi (3.16.2)
   segment   Segment?
   clientId  String?          @db.Uuid
   dealId    String?          @db.Uuid
@@ -762,9 +799,10 @@ model PushSubscription {
   id            String    @id @default(uuid(7)) @db.Uuid
   userId        String    @db.Uuid
   sessionId     String?   @db.Uuid
-  endpoint      String    @unique
-  p256dh        String
-  auth          String
+  type          PushType  @default(WEBPUSH)
+  endpoint      String    @unique   // Web Push endpoint yoki FCM token
+  p256dh        String?             // FCM uchun bo'sh
+  auth          String?             // FCM uchun bo'sh
   userAgent     String?
   failCount     Int       @default(0)
   lastSuccessAt DateTime? @db.Timestamptz
@@ -785,13 +823,13 @@ model PushSubscription {
 - [ ] Operator faqat o'z vazifalarini ko'radi; `ownerId` boshqasiniki bo'lsa e'tiborga olinmaydi yoki `403`; admin xodim filtri bilan ko'radi
 - [ ] Optom mijoz vazifasi Dona segmentidagi doskada ko'rinmaydi; savatdagi mijoz vazifasi ko'rinmaydi
 - [ ] `only=RECONTACT` `isRecontact` vazifani va `FOLLOW_UP` rolli bosqichdagi murojaat vazifasini qaytaradi; bosqich nomi o'zgarsa ham ishlaydi
-- [ ] «Bajarilganlar»da `CANCELED` yo'q, yangisi tepada
+- [ ] «Bajarilganlar»da `CANCELLED` yo'q, yangisi tepada
 - [ ] `q` mijoz ismi (kirillcha ham), mijoz raqami va vazifa matni bo'yicha topadi
 
 **Keyingi aloqa va pauza**
 - [ ] Ochiq murojaatga ikkinchi `FOLLOW_UP` qo'yilsa, yangi qator ochilmaydi, mavjudi yangilanadi (`200 UPDATED`); `client.pausedUntil = dueAt`
 - [ ] Parallel 10 ta `POST /tasks` (`FOLLOW_UP`, bir murojaat) → bitta ochiq aloqa vazifasi
-- [ ] `CHECK_AND_REPLY` vazifani `FOLLOW_UP` ga tahrirlansa, eski `FOLLOW_UP` `CANCELED DUPLICATE` bo'ladi
+- [ ] `CHECK_AND_REPLY` vazifani `FOLLOW_UP` ga tahrirlansa, eski `FOLLOW_UP` `CANCELLED DUPLICATE` bo'ladi
 - [ ] `FOLLOW_UP_AUTO` qo'lda qo'yilgan aloqa vazifasini o'zgartirmaydi (`SKIPPED MANUAL_WINS`)
 - [ ] Murojaati yo'q mijozga `FOLLOW_UP` oddiy vazifa sifatida yaratiladi, pauza qo'yilmaydi
 - [ ] Operator boshqa xodim mijoziga vazifa qo'ya olmaydi (`403 TASK_CLIENT_FORBIDDEN`)
@@ -805,12 +843,13 @@ model PushSubscription {
 **Avtomatik vazifalar**
 - [ ] Bir mijozga `AWAITING_REPLY`, keyin `CALL_MISSED` → bitta vazifa, `closeOnlyByCall = true`, `autoKind = CALL_MISSED`, ikkala matn qatori, muddat — ertarog'i
 - [ ] Parallel 10 ta `upsertAutoTask` bir mijozga → bitta ochiq slot vazifa
-- [ ] Bir `dedupKey` bilan vazifa qo'lda bajarilgach, qayta chaqiruv `SKIPPED DEDUP`
-- [ ] Xodim xabari `AWAITING_REPLY` ni `DONE STAFF_CONTACTED` qiladi, `CALL_MISSED`ni yopmaydi; `talkSeconds > 0` qo'ng'iroq yopadi
+- [ ] Bir `dedupeKey` bilan vazifa qo'lda bajarilgach, qayta chaqiruv `SKIPPED DEDUP`
+- [ ] Xodim xabari `AWAITING_REPLY` ni `DONE STAFF_CONTACTED` qiladi, `CALL_MISSED`ni yopmaydi; `talkSec > 0` qo'ng'iroq yopadi
+- [ ] `message.sent` `authorType = EXTERNAL` (xodim o'z telefonidan yozgan) ham `AWAITING_REPLY` ni yopadi; `AUTO`, `AI`, `SYSTEM` yopmaydi
 - [ ] Vazifa yaratilishidan **oldingi** xabar uni yopmaydi
 - [ ] `PURCHASE_REMINDER` xodim yozganda ham, 30 kun o'tganda ham yopilmaydi va slotga kirmaydi
 - [ ] Bloklangan va «Yashirin raqamlar» mijozga avtomatik vazifa qo'yilmaydi
-- [ ] 31 kun yozishmasiz mijozning avtomatik vazifasi soatlik ishda `CANCELED CLIENT_INACTIVE`
+- [ ] 31 kun yozishmasiz mijozning avtomatik vazifasi soatlik ishda `CANCELLED CLIENT_INACTIVE`
 
 **1-modul hodisalari**
 - [ ] `deal.closed (LOST)`: aloqa va avtomatik vazifalar bekor, qo'lda `COMPLAINT` va `CHECK_AND_REPLY` qoladi; `Deal.primaryTaskId` yangilanadi
@@ -822,7 +861,7 @@ model PushSubscription {
 - [ ] Murojaatda `FOLLOW_UP` (ertaga) va avtomatik `CHECK_AND_REPLY` (hozir) → asosiy vazifa avtomatik; u yopilsa `FOLLOW_UP` ga o'tadi; hammasi yopilsa `primaryTaskId = null` va doskada «⚠ Vazifa yo'q»
 
 **Jarima ma'lumoti**
-- [ ] `getPenaltyTaskCandidates` faqat `penaltyEligible` va `CANCELED` bo'lmaganlarni qaytaradi; tahrirlangan avtomatik vazifa `penaltyEligible = true`
+- [ ] `getPenaltyTaskCandidates` faqat `penaltyEligible` va `CANCELLED` bo'lmaganlarni qaytaradi; tahrirlangan avtomatik vazifa `penaltyEligible = true`
 
 **Bildirishnomalar va push**
 - [ ] Bir mijozdan 5 ta xabar → mas'ulda bitta o'qilmagan qator, `count = 5`; o'qilgandan keyingi xabar yangi qator ochadi
@@ -834,6 +873,8 @@ model PushSubscription {
 - [ ] Push xizmati `410` qaytarsa obuna o'chadi; logout'dan keyin shu sessiya obunasi yo'q
 - [ ] Muddati kelgan vazifaga push bir marta ketadi (ikki worker parallel ishlasa ham); 20 daqiqa oldin muddati o'tgan vazifaga ketmaydi; muddat ko'chirilsa yana bir marta ketadi
 - [ ] Push matni xodim `locale`ida (`ru` xodimga ruscha)
+- [ ] `FCM` obuna `registerPushSender` adapteri orqali yuboriladi; `GONE` qaytsa obuna o'chadi; adapter yo'q bo'lsa o'tkazib yuboriladi
+- [ ] `conversation.replied` va `talkSec > 0` `call.completed` `NEW_MESSAGE` hamda `MISSED_CALL` ni o'qilgan qiladi; `call.missed` mijozga bitta `MISSED_CALL` qatorini ochadi
 
 **Tezlik**
 - [ ] 200 000 vazifali bazada (50 000 ochiq) admin doskasi 200 ms dan, operator doskasi 100 ms dan tez
@@ -852,7 +893,7 @@ Umumiy qoida: manbada qanday bo'lsa, shunday; mo'rt joylar to'g'ri loyihalashtir
 6. **Avto-yopish hodisa bo'yicha darhol** (`message.sent`, `call.completed`), manbadagi 2 daqiqalik polling o'rniga. 30 kunlik tozalash va xavfsizlik to'ri soatlik.
 7. **Xodim vazifani o'chira olmaydi va bekor qila olmaydi** (manbada bunday tugma yo'q). Bekor qilishni faqat tizim qiladi, sababi bilan. Aks holda qo'lda vazifani bekor qilib jarimadan qochish mumkin bo'lardi.
 8. **Avtomatik vazifani oynada saqlash** uni qo'lda vazifaga aylantiradi (`MANUAL`, jarimaga kiradi, slotdan chiqadi) — manba 6.3 «qo'lda qo'yilgan deb belgilanadi».
-9. **Jarima:** `CANCELED` hisobga olinmaydi; `DONE` (shu jumladan tizim gaplashilgan qo'ng'iroq bilan yopgan `CALL_MISSED`) `completedAt` bo'yicha hisoblanadi. Aks holda manbadagi «Javobsiz qo'ng'iroq vazifasi kechiksa jarima bor» qoidasi hech qachon ishlamas edi.
+9. **Jarima:** `CANCELLED` hisobga olinmaydi; `DONE` (shu jumladan tizim gaplashilgan qo'ng'iroq bilan yopgan `CALL_MISSED`) `completedAt` bo'yicha hisoblanadi. Aks holda manbadagi «Javobsiz qo'ng'iroq vazifasi kechiksa jarima bor» qoidasi hech qachon ishlamas edi.
 10. **Savat:** ochiq vazifalar bekor qilinadi; tiklanganda faqat qo'lda vazifalar qaytadi. Shunda o'chirilgan mijoz vazifalari sanoq va jarimaga kirmaydi, ro'yxatlar esa mijoz jadvaliga qo'shilmasdan tez ishlaydi.
 11. **Mas'ul o'zgarsa** eski mas'ulning ochiq vazifalari yangisiga o'tadi; mas'ul olib tashlansa qo'lda vazifalar eski egasida qoladi, avtomatiklar zaxira egaga o'tadi. Faolsizlantirilgan xodim vazifalari avtomatik ko'chirilmaydi (manbada yo'q); admin `PATCH` bilan egasini almashtiradi.
 12. **Operator faqat o'z yoki mas'ulsiz mijozga vazifa qo'yadi** — manbadagi «poyga himoyasi» (02, 3.5: boshqa xodim mijoziga tegishli vazifa o'zgarishlari saqlanmaydi) va «faqat o'ziniki» ko'rinish qoidasiga mos. Egasi sifatida esa istalgan mos faol xodimni tanlay oladi (manba 6.3).
@@ -865,3 +906,6 @@ Umumiy qoida: manbada qanday bo'lsa, shunday; mo'rt joylar to'g'ri loyihalashtir
 19. **Takroriy vazifa** qilinmaydi — manbada yo'q (6.5).
 20. **«Qayta aloqa» filtri** bosqich nomidagi so'z bilan emas, `StageRole.FOLLOW_UP` bilan (1.3.2 dagi sabab).
 21. **Telegram** faqat `notifyUserExternal` interfeysi; adapter ulanmaguncha chaqiruv jim `DISABLED` qaytaradi va hech bir qoida buzilmaydi.
+22. **Bildirishnoma turi** `Notification.type` `String` va registr (`registerNotificationType`): boshqa modullar o'z turlarini 3-modul migratsiyasisiz qo'shadi (S.10, 18-qaror).
+23. **Bildirishnomani 3-modul yaratadi**: 2 va 9-modul hodisalarini tinglab o'zi; 4–9-modullar `notify` ni to'g'ridan-to'g'ri chaqiradi (S.10, 16-qaror).
+24. **Web Push 3-modulda** (VAPID `.env`, `PushSubscription`); 9-modul faqat FCM transporti (`registerPushSender('FCM')`) (S.10, 39-qaror).

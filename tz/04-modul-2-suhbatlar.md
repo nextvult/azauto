@@ -1,5 +1,7 @@
 # 2-modul. Suhbatlar (yagona inbox) va xabarlar yadrosi
 
+Modullararo nomlar va imzolar: [13-shartnomalar.md](13-shartnomalar.md). Zid kelsa, shartnoma ustun.
+
 Manba: `../03-xabarlar-kanallar.md` (to'liq), `../01-umumiy-rollar-sozlamalar.md` (2.3, 3.5–3.9, 4.4, 4.8), `../02-lidlar-mijozlar.md` (3.1, 3.5, 6.8), `../06-telefoniya-va-boshqalar.md` (3.5–3.6, qayta yuborish). Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozlamalar: [02-modul-0-asos.md](02-modul-0-asos.md). Mijoz, murojaat, `ingestLead`: [03-modul-1-mijozlar-lidlar.md](03-modul-1-mijozlar-lidlar.md).
 
 ---
@@ -12,7 +14,7 @@ Manba: `../03-xabarlar-kanallar.md` (to'liq), `../01-umumiy-rollar-sozlamalar.md
 - inbox ro'yxati: ko'rish huquqi, filtrlar, qidiruv, tartib, kursor, sonlar, o'qilgan/o'qilmagan;
 - chat tarixi: kursor bilan sahifalash, xabarga o'tish, chat ichida qidirish, muhim (★) xabarlar;
 - xabar yuborish yo'li: API → `outbound` navbati → kanal adapteri → holat → socket;
-- kanal adapter interfeysi (`ChannelAdapter`), kanal akkauntlari (`ChannelAccount`), webhook qabul qilish, **TEST adapter** va simulyatsiya yo'llari;
+- kanal adapter interfeysi (`ChannelAdapter`), kanal akkauntlari (`ChannelAccount`), kiruvchi hodisalarni qayta ishlash (`processInboundEvent`; webhook qabul qilish 9-modulda), **TEST adapter** va simulyatsiya yo'llari;
 - 24 soat qoidasi (adapter capability'si sifatida);
 - `claimOnFirstReply` chaqiruvi va poyga himoyasi;
 - boshqa xodim mijoziga yozish: «sabab» qoidasi va **Aralashuvlar jurnali**;
@@ -84,6 +86,8 @@ Manba: `../03-xabarlar-kanallar.md` (to'liq), `../01-umumiy-rollar-sozlamalar.md
 | `idempotencyKey` | string?, noyob | `u:{userId}:{clientMessageId}` yoki tizim kaliti (2.7.7) |
 | `templateId` | uuid? | Tayyor javobdan qo'yilgan bo'lsa (analitika uchun) |
 | `interventionId` | uuid? | Aralashuv yozuvi (2.8) |
+| `ownerIdAtReceive` | uuid? | Faqat `IN` xabarda: xabar kelgan paytdagi `Client.ownerId` (5-modul jarimasi uchun; keyin mas'ul o'zgarsa ham o'zgarmaydi) |
+| `purpose` | string? | Avto va tizim xabarining maqsadi: `STAGE_AUTO_MESSAGE`, `NIGHT_AUTOREPLY`, `STALE_LEAD_FINAL`, `FORM_SMS`, `ORDER_SMS`, `REMINDER_SMS`, `TG_NOT_FOUND`, `DELIVERY_STATUS`, `RECEIPT_CONFIRMED`, `ORDER_READY` |
 | `ownerIdAtSend` | uuid? | Xodim boshqa mas'ulning mijoziga yozgan bo'lsa, o'sha mas'ul. Pufak ostida «↪ mas'ul: Ism» |
 | `starredAt`, `starredById` | | Muhim xabar (★), jamoa uchun umumiy |
 | `occurredAt` | timestamptz | Xabar vaqti: kiruvchida kanal bergan vaqt, qolganlarida yaratilgan vaqt. Tartib shu bo'yicha |
@@ -161,6 +165,7 @@ QUEUED ──► SENT ──► DELIVERED ──► READ
 | `NETWORK_ERROR` | Ulanish xatosi (qayta urinishlar tugadi) |
 | `PROVIDER_ERROR` | Boshqa provayder xatosi (`failDetail`da matn) |
 | `CLIENT_DELETED` | Navbatda turganda mijoz savatga tushdi |
+| `UNCONFIRMED` | Adapter `ambiguous` qaytardi: kanal qabul qilganmi, noma'lum. Avtomatik qayta yuborilmaydi; xodim «Qayta yuborish»ni o'zi bosadi |
 
 ### 2.3.6. Mijoz tahriri va o'chirishi
 - Tahrir: birinchi tahrirda `originalText = text`; `text` yangilanadi; `editedAt = now`. UI «✎» qo'yadi.
@@ -365,7 +370,7 @@ Hammasi bitta tranzaksiyada, 7-qadamdan tashqari:
 2. Idempotentlik: `idempotencyKey = u:{userId}:{clientMessageId}` mavjud bo'lsa, o'sha xabarlar qaytadi.
 3. **Maqsad va mazmun tekshiruvi** (2.7.3, 2.10.3): kanal yozsa bo'ladigan va akkaunt faol bo'lishi shart → `409 MESSAGE_CHANNEL_UNAVAILABLE`. Mazmun capability'ga mos bo'lishi shart → `400 MESSAGE_CONTENT_UNSUPPORTED` (`details.reason`: `LOCATION`, `FILE`, `VOICE_FORMAT`, `FILE_TOO_LARGE`, `STICKER`; masalan «Lokatsiya SMS orqali yuborilmaydi — Telegram yoki WhatsApp tanlang»). Matn uzun bo'lib, kanal bo'laklashni qo'llamasa → `400 MESSAGE_TEXT_TOO_LONG` (`details.max`). Bu xatolarda xabar saqlanmaydi, matn yozish maydonida qoladi.
 4. **Eskirgan nusxa himoyasi:** mijozning hozirgi `ownerId` qiymati `expectedOwnerId`dan farq qilsa va u boshqa xodim bo'lsa → `409 MESSAGE_CLIENT_TAKEN`, `details: { ownerId, ownerName }`. Xabar saqlanmaydi va mijozga ketmaydi (manba 3.5, «poyga himoyasi»). Frontend «Boshqa operator oldi: Ism — xabaringiz yuborilmadi» deb ko'rsatadi va matnni yozish maydoniga qaytaradi.
-5. **Birinchi javob:** mijoz mas'ulsiz bo'lsa, yoki mas'ul — yozayotgan xodimning o'zi va faol murojaat `UNSORTED` bo'lsa, `claimOnFirstReply(clientId, userId, tx)` (1.9.3) chaqiriladi:
+5. **Birinchi javob:** mijoz mas'ulsiz bo'lsa, yoki mas'ul — yozayotgan xodimning o'zi va faol murojaat `UNSORTED` bo'lsa, `claimOnFirstReply(clientId, userId, { tx })` (1.9.3) chaqiriladi:
    - `CLAIMED` yoki `NOT_CLAIMED` (admin yoki optom, 1.9.3) → davom etiladi;
    - `TAKEN` (parallel so'rovda boshqasi oldi) → `409 MESSAGE_CLIENT_TAKEN`, tranzaksiya bekor qilinadi.
 6. **Boshqa mas'ulning mijozi:** mas'ul boshqa xodim bo'lsa, 2.8 qoidasi bajariladi (sabab talab qilinishi mumkin). Xabarga `ownerIdAtSend` va kerak bo'lsa `interventionId` yoziladi.
@@ -418,7 +423,7 @@ Hammasi bitta tranzaksiyada, 7-qadamdan tashqari:
 ### 2.7.5. «Javob berildi» (`needsReply`, `unread`)
 `authorType ∈ {USER, EXTERNAL}` bo'lgan `OUT` xabar **birinchi marta** `SENT` (yoki undan yuqori) holatga o'tganda, bitta tranzaksiyada `markConversationReplied({ clientId, userId, via: 'MESSAGE', at })` chaqiriladi:
 - shart: `message.occurredAt >= Conversation.lastInboundAt`. Mijoz bu orada yana yozgan bo'lsa, belgi qoladi;
-- 1-modul `clearNeedsReply(clientId, tx)` → mijozning **hamma** murojaatlarida `needsReply = false` (manba 02, 3.1-band, 5-qadam). Trigger `Conversation.needsReply`ni yangilaydi;
+- 1-modul `clearNeedsReply(clientId, { tx })` → mijozning **hamma** murojaatlarida `needsReply = false` (manba 02, 3.1-band, 5-qadam). Trigger `Conversation.needsReply`ni yangilaydi;
 - `Conversation.unreadCount = 0`;
 - `conversation.replied` domen hodisasi: 3-modul «javob kut» vazifasini yopadi va shu mijozning «Yangi xabar» bildirishnomalarini o'qilgan qiladi, 6-modul taymerlarini qayta boshlaydi.
 
@@ -426,7 +431,7 @@ Hammasi bitta tranzaksiyada, 7-qadamdan tashqari:
 
 > Manbada belgi har 2 daqiqalik fon ishi bilan tozalanadi. Bizda xabar ketgan zahoti tozalanadi: natija bir xil, kechikish yo'q.
 
-Telefoniya (9-modul) xodim gaplashganda xuddi shu `markConversationReplied({ via: 'CALL' })` servisini chaqiradi.
+Telefoniya (9-modul) xuddi shu `markConversationReplied({ via: 'CALL' })` servisini chaqiradi: xodim gaplashgan qo'ng'iroq tugaganda (`processCompletedCall`) ham, qo'ng'iroq natijasi qo'lda kiritilganda (9.10.6) ham.
 
 ### 2.7.6. Qayta yuborish va boshqa mijozga yuborish
 - `POST /api/v1/messages/:id/resend` — faqat `FAILED` holatdagi `OUT` xabar uchun, aks holda `409 MESSAGE_NOT_RESENDABLE`. 2.7.2 dagi 4–6-qadamlar (egalik va sabab) qayta tekshiriladi. Natija: `status = QUEUED`, `failReason = null`, `attempts = 0`, yangi `outbound` ishi. Maqsad o'zgarmaydi. Boshqa kanalga yuborish uchun yangi xabar yoziladi.
@@ -437,16 +442,34 @@ Boshqa modullar mijozga xabar yuborish uchun **faqat** shu servisdan foydalanadi
 ```ts
 sendSystemMessage({
   clientId, authorType: 'AI' | 'AUTO' | 'SYSTEM',
-  target?: TargetRef | 'DEFAULT',   // DEFAULT: oxirgi kiruvchi profil/akkaunt; bo'lmasa mijoz segmentiga mos akkaunt
+  purpose,                          // `Message.purpose` (2.3.1): STAGE_AUTO_MESSAGE, NIGHT_AUTOREPLY, …
+  target?: TargetRef | 'DEFAULT' | { channel: 'SMS', address },
+                                    // DEFAULT: oxirgi kiruvchi profil/akkaunt; bo'lmasa mijoz segmentiga mos akkaunt
+                                    // { channel: 'SMS', address }: profilsiz telefon raqamiga SMS (2.3.1 `address`)
+  allowedChannels?,                 // faqat shu kanallar ichidan tanlanadi
+  windowSafetyHours?,               // 24 soat oynasiga zaxira: oyna tugashiga shuncha soatdan kam qolsa WINDOW_CLOSED
   text?, fileId?, payload?,
   idempotencyKey: string,           // masalan `autoreply:{clientId}:{yyyy-mm-dd}` — worker qayta ishlasa ham ikki marta ketmaydi
-  tx?
-}) → { message } | { skipped: 'CLIENT_BLOCKED' | 'CLIENT_DELETED' | 'NO_TARGET' }
+}, opts?: { tx?: Tx })
+  → { status: 'QUEUED', message }
+  | { status: 'SKIPPED', reason: 'CLIENT_BLOCKED' | 'CLIENT_DELETED' | 'NO_TARGET' | 'WINDOW_CLOSED' }
 ```
 - Egalik tekshiruvi, `claimOnFirstReply`, sabab qoidasi va `needsReply` tozalash **yo'q**.
 - `client.isBlocked = true` bo'lsa `AI` va `AUTO` yuborilmaydi (1.4.1: «avtomatik xabarlar tegmaydi»).
 - Oyna qoidasi oddiy holatda qo'llanadi, `HUMAN_AGENT` istisnosi esa qo'llanmaydi (manba 9-jadval: «AI/avtomatik — yo'q»).
 - Pauza (`pausedUntil`), ish vaqti va limitlarni chaqiruvchi modul (6) tekshiradi.
+
+**Xodim nomidan yuborish — `sendMessageAsUser()`** (S.3.3; chaqiruvchi: 4-modul, masalan optom «Tayyor» xabari). Xodim tugmani bosadi, shuning uchun bu oddiy `MESSAGE` rejimi: 2.7.2 qoidalari (egalik, `claimOnFirstReply`, sabab qoidasi, `needsReply` tozalash) to'liq qo'llanadi va xabar «javob» hisoblanadi.
+```ts
+sendMessageAsUser({
+  actor, clientId, text, fileIds?, target?: 'DEFAULT' | TargetRef, idempotencyKey
+}, opts?: { tx?: Tx })
+  → { sent: true, messages } | { sent: false, reason: 'NO_TARGET' | 'CLIENT_TAKEN' | 'REASON_REQUIRED' }
+```
+
+**Tekshiruv servislari** (S.3.3):
+- `canSendToClient(clientId, { channels? }) → { canSend, reason? }` — mijozga hozir yozish mumkinmi (maqsad, oyna, blok); chaqiruvchi: 4, 8;
+- `isChannelConnected(channel, segment?) → boolean` — shu segment uchun kanal akkaunti ulanganmi; chaqiruvchi: 6.
 
 ## 2.8. Boshqa xodim mijoziga yozish: «sabab» qoidasi va Aralashuvlar jurnali
 
@@ -481,7 +504,7 @@ Qator: vaqt, xodim, harakat (💬 / 📞), mijoz (id, ism), mas'ul, sabab, izoh,
 2.8.8. **Boshqa modullar uchun servis:**
 ```ts
 checkIntervention(actor, clientId) → { required: boolean, givenToday: boolean, ownerId: string | null }
-recordIntervention({ actor, clientId, kind, reason?: { code, comment? }, messageId?, callId?, callDurationSec?, tx })
+recordIntervention({ actor, clientId, kind, reason?: { code, comment? }, messageId?, callId?, callDurationSec? }, opts?: { tx?: Tx })
   → Intervention   // sabab kerak bo'lsa va berilmasa — InterventionReasonRequired xatosi
 ```
 
@@ -509,16 +532,18 @@ Kompaniyaning ulangan har bir akkaunti: Telegram raqami, Instagram akkaunti, Fac
 | `externalAccountId?` | Provayder tomonidagi ID (sahifa ID, raqam) |
 | `leadSourceId?` | 1.11.1 `LeadSource` (`type = CHANNEL`). Kiruvchi xabar uchun **majburiy**: segment, boshlang'ich bosqich (`targetStage`) va standart mas'ul shundan olinadi. `null` = faqat chiqish uchun, ikkala segmentga xizmat qiladi (masalan bitta SMS raqam) |
 | `isDefault` | Shu kanal va segment uchun AI va avtoxabarlar boradigan standart akkaunt |
+| `integrationId?` | uuid?, noyob | 9-modul `Integration` (ulanish, kalit, holat). Haqiqiy kanal ulanganda 9-modul `ChannelAccount`ni shu bog'lanish bilan yaratadi; `TEST` akkauntida `null` |
 | `isActive` | |
-| `status` | `CONNECTED` / `DISCONNECTED` / `ERROR` |
 | `config` | Json, maxfiy bo'lmagan sozlamalar (adapter Zod sxemasi bilan) |
-| `credentialsEnc` | Shifrlangan maxfiy ma'lumot (AES-256-GCM, A.6). Hech qachon API javobida qaytmaydi. 9-modul to'ldiradi |
-| `lastEventAt`, `lastError`, `lastErrorAt` | Holat (9-modul «Tizim holati» uchun) |
+| `lastEventAt` | Oxirgi hodisa vaqti |
 | `createdAt`, `updatedAt`, `deletedAt?` | |
+
+> Maxfiy kalitlar (`credentialsEnc`) va ulanish holati (`status`, `lastError`, `lastErrorAt`) bu jadvalda saqlanmaydi: ular 9-modul `Integration`da (S.10, 5-qaror).
 
 API (`settings.manage`): `GET /api/v1/channel-accounts`, `POST` (hozir faqat `TEST`; boshqa kanallarni 9-modul o'z ulash oqimi bilan yaratadi), `PATCH /:id` (`name`, `leadSourceId`, `isDefault`, `isActive`, `config`), `DELETE /:id` (yumshoq; tarixdagi xabarlar qoladi). Hamma CRM rollari uchun `GET /api/v1/channel-accounts/:id/stickers` (adapterda `listStickers` bo'lsa; aks holda bo'sh ro'yxat).
 
 ### 2.10.2. `ChannelAdapter` interfeysi
+Bu interfeys kanonik, 9.3.1 shunga moslanadi.
 ```ts
 interface ChannelAdapter {
   channel: Channel;
@@ -528,6 +553,9 @@ interface ChannelAdapter {
 
   /** Bitta xabarni yuborish. DB'ga yozmaydi; natijani yadro saqlaydi. */
   send(req: OutboundSendRequest): Promise<SendResult>;
+
+  /** Yuborishdan oldin ixtiyoriy tekshiruv (ogohlantirishlar, rejim). `ok: false` bo'lsa yuborilmaydi. */
+  preflight?(req: OutboundSendRequest): { ok: true; warnings: string[]; mode?: string } | { ok: false; reason: FailReason };
 
   /** Webhook imzosini tekshirish (xom tana bilan). */
   verifyWebhook?(req: RawWebhookRequest, account: ChannelAccountView): boolean | WebhookChallenge;
@@ -571,7 +599,7 @@ type OutboundSendRequest = {
 
 type SendResult =
   | { ok: true; externalIds: string[]; status?: 'SENT' | 'DELIVERED'; at?: Date; warnings?: string[] }
-  | { ok: false; reason: FailReason; retryable: boolean; detail?: string };
+  | { ok: false; reason: FailReason; retryable: boolean; ambiguous?: boolean; detail?: string };  // ambiguous: kanal qabul qilganmi, noma'lum → FAILED UNCONFIRMED (2.3.5)
 
 type InboundEvent =
   | { kind: 'message'; externalId: string; at: Date; from: IdentityRef; echo?: { crmMessageId?: string };
@@ -600,16 +628,15 @@ Worker har yuborishdan oldin tekshiradi (2.7.4, 3-qadam):
 
 ### 2.10.4. Kiruvchi oqim
 ```
-Provayder ──► POST /api/webhooks/:channel/:accountId
+Provayder ──► 9-modul `WebhookIntake` (`/api/hooks/…`)
                  │ adapter.verifyWebhook (xom tana)       ── xato → 401
                  │ `inbound` navbatiga { accountId, raw } ── darhol 200
                  ▼
 worker: adapter.parseWebhook(raw) → InboundEvent[]
         har hodisa alohida tranzaksiyada → processInboundEvent()
 ```
-- `GET /api/webhooks/:channel/:accountId` provayder tasdiqlash so'rovlari uchun (`WebhookChallenge`).
-- Akkaunt topilmasa yoki faol bo'lmasa: `200` qaytadi (provayder webhookni o'chirib qo'ymasligi uchun), hodisa tashlab yuboriladi va log yoziladi.
-- Webhook tanasi limiti adapterda (standart 5 MB). Yo'l umumiy 1 MB limitdan va JSON parserdan tashqarida (xom tana imzo uchun kerak).
+- Haqiqiy kanal webhook'i yo'li 2-modulda yo'q: yagona kirish nuqtasi 9-modul `WebhookIntake` (S.10, 3-qaror). `POST/GET /api/webhooks/:channel/:accountId` olib tashlangan. Imzo, takror va navbat shu yerda hal bo'ladi; 2-modul faqat `adapter.verifyWebhook` / `parseWebhook` va `processInboundEvent` ni beradi.
+- Provayder tasdiqlash so'rovlari (`WebhookChallenge`), akkaunt topilmaganda yoki faol bo'lmaganda javob va webhook tanasi limiti 9-modul `WebhookIntake` qoidalari bo'yicha.
 
 **`processInboundEvent` — `kind = message`:**
 1. **Takror:** `MessageExternalRef (accountId, externalId)` bor bo'lsa → tashlanadi.
@@ -619,12 +646,13 @@ worker: adapter.parseWebhook(raw) → InboundEvent[]
    - Echo ishlari navbatda 5 s kechiktirib bajariladi. Shu orada CRM'ning o'z yuborishi `externalId`ni yozib ulguradi va echo takror deb topiladi.
 3. **Mijoz va murojaat:** `ingestLead({ segment: leadSource.segment, leadSourceId, channel, identity: { channel, accountId, ...from }, phones, name: from.displayName, defaultOwnerId: leadSource.defaultOwnerId, targetStage: leadSource.targetStage, inbound: !echo }, { tx })` (1.8). Natija: `{ client, deal }`. Echo uchun `inbound: false`: `needsReply` va `lastInboundAt` o'zgarmaydi (2.16.4).
 4. **Xabarni saqlash** — `saveInboundMessage(tx, { client, deal, identityId, event })` → `appendMessage`:
-   - `IN`, `CLIENT`, `occurredAt = event.at`, `replyToId` (`replyToExternalId` bo'yicha), `batchId` (`albumId` bo'yicha, deterministik uuid v5);
-   - media bo'lsa: `File (status PENDING, source INBOUND)` va `media` navbatiga ish (2.11.5);
-   - `Conversation`: `lastMessage*`, `lastInbound*`, `unreadCount + 1`, `channels`ga kanal qo'shiladi.
-5. **Lokatsiya:** `type = LOCATION` bo'lsa, 1-modul `addAddress(clientId, lat, lng, tx)` chaqiriladi (40 m va 8 ta qoidasi 1.4.5 da).
+   - `IN`, `CLIENT`, `occurredAt = event.at`, `ownerIdAtReceive = client.ownerId` (xabar kelgan paytdagi mas'ul), `replyToId` (`replyToExternalId` bo'yicha), `batchId` (`albumId` bo'yicha, deterministik uuid v5);
+   - media bo'lsa: `File (status PENDING, purpose INBOUND_MEDIA)` va `media` navbatiga ish (2.11.5);
+   - `Conversation`: `lastMessage*`, `lastInbound*`, `unreadCount + 1`, `channels`ga kanal qo'shiladi;
+   - 1-modul `touchClientMessageTimes(clientId, { lastInboundAt, lastMessageAt, lastInboundPreview, lastInboundChannel }, { tx })` (preview va kanal bilan; `Client.lastInboundPreview` / `lastInboundChannel` shu yerda yoziladi).
+5. **Lokatsiya:** `type = LOCATION` bo'lsa, 1-modul `addAddress(clientId, { lat, lng }, { tx })` chaqiriladi (40 m va 8 ta qoidasi 1.4.5 da).
 6. **O'qildi deb hisoblash** (manba 2.2): shu profilga ketgan, `SENT` yoki `DELIVERED` holatdagi va `occurredAt < event.at` bo'lgan `OUT` xabarlar → `READ` (`readAt = event.at`).
-7. Commit'dan keyin: `message.received` domen hodisasi (2.17.1), `message.created` va `conversation.updated` socket hodisalari.
+7. Commit'dan keyin: `message.received` domen hodisasi (payloadi S.4.1: `ownerIdAtReceive`, `kind`, `textPreview`, `isNewClient`, `isNewDeal` va h.k.; 2.17.1), `message.created` va `conversation.updated` socket hodisalari.
 
 **Boshqa turdagi hodisalar:**
 - `status` → `updateMessageStatus(accountId, externalId, status, at, reason?)`. Holat faqat oldinga o'zgaradi (2.3.5). `FAILED` faqat `SENT`/`DELIVERED` holatdagi xabarga keyin kelsa (masalan WhatsApp keyinroq rad etsa) qabul qilinadi.
@@ -638,7 +666,7 @@ Hozir yagona adapter. Haqiqiy kanallar 9-modulda shu interfeys bilan qo'shiladi.
 - **Capability'lar** standartda hammasi yoqiq: `replyWindow { hours: 24, humanAgentHours: 168 }`, `maxTextLength 4096`, `splitLongText true`, `maxFileBytes 50 MB`, `deletedContentPolicy MARK`, `voiceMimeTypes ['audio/ogg','audio/webm','audio/mp4']`. Har birini `ChannelAccount.config.capabilities` orqali o'zgartirsa bo'ladi. Shunda yadro qoidalari (oyna, mazmun, uzunlik) haqiqiy kanalsiz tekshiriladi.
 - **Yuborish xatti-harakati** `config.behavior` bilan boshqariladi: `OK` (standart), `FAIL { reason, retryable }`, `FAIL_TIMES { n, reason }` (n marta retryable xato, keyin muvaffaqiyat), `DELAY { ms }`. Matnda `#fail:REASON` bo'lsa, o'sha xabar shu sabab bilan rad etiladi (qo'lda sinash uchun).
 - «Yuborilgan» xabarlar Redis ro'yxatiga yoziladi: `testchannel:outbox:{accountId}`, oxirgi 1000 tasi.
-- **Simulyatsiya yo'llari** (ruxsat `channels.simulate`, faqat test kanali yoqiq bo'lsa). Hammasi haqiqiy oqimdan o'tadi: `inbound` navbati → `parseWebhook` → `processInboundEvent`. Javob ish tugashini kutadi (10 s gacha), shuning uchun testlar deterministik bo'ladi.
+- **Simulyatsiya yo'llari** (ruxsat `channels.simulate`; 9-modul `dev/simulate` yo'llari ham shu ruxsatni tekshiradi; faqat test kanali yoqiq bo'lsa). Hammasi haqiqiy oqimdan o'tadi: `inbound` navbati → `parseWebhook` → `processInboundEvent`. Javob ish tugashini kutadi (10 s gacha), shuning uchun testlar deterministik bo'ladi.
 
 | Yo'l | Tana | Natija |
 |---|---|---|
@@ -654,21 +682,40 @@ Hozir yagona adapter. Haqiqiy kanallar 9-modulda shu interfeys bilan qo'shiladi.
 ## 2.11. Fayllar
 
 ### 2.11.1. Saqlash abstraksiyasi
+`FileStorage` drayveri 0-modul `lib/storage` ga ko'chdi (S.2.4); 2-modul unga tegmaydi, faqat `files` servisi orqali ishlatadi.
 ```ts
-interface FileStorage {
-  put(key: string, body: Readable, meta: { mime: string; size?: number }): Promise<void>;
+interface FileStorage {   // lib/storage.ts (egasi 0-modul), S.2.4
+  put(key: string, body: Readable | Buffer, meta: { mime: string; size?: number }): Promise<{ size: number }>;
   get(key: string, range?: { start: number; end?: number }): Promise<{ body: Readable; size: number }>;
   head(key: string): Promise<{ size: number } | null>;
   delete(key: string): Promise<void>;
-  signedGetUrl?(key: string, ttlSec: number, disposition: string): Promise<string>;   // S3 uchun
+  signedGetUrl?(key: string, ttlSec: number, disposition: string): Promise<string>;   // faqat s3
 }
 ```
-- Drayverlar: `local` (`STORAGE_LOCAL_DIR`) va `s3` (S3 mos: `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`). Tanlov `.env STORAGE_DRIVER`. Ikkalasi bir xil testlardan o'tadi.
+- Drayverlar: `local` (`FILES_DIR/files/…`) va `s3` (S3 mos: `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`). Tanlov `.env STORAGE_DRIVER`. Ikkalasi bir xil testlardan o'tadi.
 - Kalit: `files/{yyyy}/{mm}/{uuid}`. Foydalanuvchi bergan fayl nomi kalitga **kirmaydi** (yo'l bilan bog'liq hujumlar bo'lmaydi).
-- Boshqa modullar ham shu abstraksiyadan foydalanadi (katalog, prays, qo'ng'iroq yozuvlari): `createFileFromStream({ stream, name, mime?, source, clientId?, maxBytes, actor })`.
+- **`File` jadvali va `files` servisi 2-modulda** (`modules/files/`, S.2.4). Boshqa modullar (katalog, prays, qo'ng'iroq yozuvlari) faylni faqat shu servis orqali yaratadi va o'qiydi:
+```ts
+createFileFromStream(input: {
+  stream: Readable; name: string; mime?: string;            // mime berilmasa tarkibdan aniqlanadi
+  purpose: FilePurpose; visibility?: 'PRIVATE' | 'PUBLIC'; // standart PRIVATE
+  maxBytes: number; allowedMimes?: string[];
+  clientId?: string; ownerType?: string; ownerId?: string; // biriktirish (biriktirilmagan fayl 24 soatda o'chadi)
+  actor: Actor;
+}, opts?: Opts): Promise<FileView>;
+getFile(id, opts?): Promise<FileView | null>;
+openFileStream(id, range?): Promise<{ body: Readable; size: number; mime: string }>;
+attachFile(id, owner: { ownerType; ownerId; clientId? }, opts?): Promise<void>;
+setFileMeta(id, patch: Record<string, unknown>, opts?): Promise<void>;   // JSONB ||
+signFileUrl(id, actor, o?: { ttlSec? }): Promise<string>;                // PRIVATE: /api/v1/files/:id/content?t=…
+publicFileUrl(id, variant?: 'original' | 'preview'): string;             // PUBLIC: /api/public/files/:id
+deleteFile(id, opts?): Promise<void>;                                     // yumshoq
+```
+- `FilePurpose`: `CHAT_UPLOAD`, `INBOUND_MEDIA`, `CALL_RECORDING`, `AUTO_MESSAGE`, `PRICE_LIST`, `CATALOG_IMAGE`, `SHOP_BANNER`, `APK`, `SYSTEM`.
+- Eski `source` (`UPLOAD` | `INBOUND` | `SYSTEM`) o'rniga `purpose` ishlatiladi.
 
 ### 2.11.2. Jadval `File`
-`id`, `storageKey`, `previewKey?`, `originalName` (tozalangan, 255 belgigacha), `mime` (tarkibdan aniqlangan), `sizeBytes`, `sha256`, `kind` (`IMAGE` | `VIDEO` | `AUDIO` | `VOICE` | `FILE` | `STICKER`), `width?`, `height?`, `durationSec?`, `status` (`PENDING` | `READY` | `FAILED`), `source` (`UPLOAD` | `INBOUND` | `SYSTEM`), `clientId?`, `uploadedById?`, `meta` Json (masalan 6/9-modul chek tekshiruvi natijasi), `createdAt`, `deletedAt?`.
+`id`, `storageKey`, `previewKey?`, `originalName` (tozalangan, 255 belgigacha), `mime` (tarkibdan aniqlangan), `sizeBytes`, `sha256`, `kind` (`IMAGE` | `VIDEO` | `AUDIO` | `VOICE` | `FILE` | `STICKER`), `width?`, `height?`, `durationSec?`, `status` (`PENDING` | `READY` | `FAILED`), `purpose` (`FilePurpose`, 2.11.1), `visibility` (`PRIVATE` | `PUBLIC`, standart `PRIVATE`), `ownerType?`, `ownerId?` (biriktirilgan egasi: xabar, katalog mahsuloti, prays va h.k.), `clientId?`, `uploadedById?`, `meta` Json (masalan 6/9-modul chek tekshiruvi natijasi), `createdAt`, `deletedAt?`.
 
 ### 2.11.3. Yuklash — `POST /api/v1/files`
 - `multipart/form-data`, bitta `file` maydoni, ixtiyoriy `clientId`, `asVoice` (bool). Fayl oqim bilan (busboy) to'g'ridan-to'g'ri saqlash joyiga yoziladi, xotiraga to'liq yuklanmaydi. Bir vaqtda SHA-256 va hajm hisoblanadi.
@@ -677,7 +724,7 @@ interface FileStorage {
 - `kind` turdan aniqlanadi (`image/*` → `IMAGE` va h.k.; `asVoice` + audio → `VOICE`).
 - Rasm uchun worker 480 px WebP ko'rinish (`previewKey`) tayyorlaydi va o'lchamini yozadi.
 - Javob `201`: `{ id, name, mime, size, kind, url, previewUrl? }`.
-- Biriktirilmagan fayl (hech bir xabar va qoralamaga tegishli emas) 24 soatdan keyin worker tomonidan o'chiriladi.
+- Biriktirilmagan fayl (hech bir xabar va qoralamaga tegishli emas) 24 soatdan keyin worker tomonidan o'chiriladi: `registerCleanupJob('2.files.unattached', 24)` (S.2.9; 7-modul «Kutilmoqda» ro'yxatida ko'rinadi).
 
 ### 2.11.4. Xavfsiz yuklab olish — `GET /api/v1/files/:id/content?t=…`
 - `<img>` va `<audio>` teglari `Authorization` sarlavhasini yubora olmaydi. Shuning uchun xabar DTO'sidagi `url` imzolangan bo'ladi: `t = base64url(fileId, userId, sessionId, exp) + HMAC-SHA256 (FILE_URL_SECRET)`. Muddati 12 soat.
@@ -694,6 +741,12 @@ interface FileStorage {
 ### 2.11.5. Kiruvchi media
 - `media` navbati: `adapter.fetchMedia` → `FileStorage.put` → `File.status = READY` → `message.updated` socket hodisasi.
 - Qayta urinish: **6 marta**, kechikish 1,5 s dan 9 s gacha o'sib boradi (manba 2.2: «buzilgan rasm qolib ketmasin»). Oxirida `FAILED`; UI «fayl yuklanmadi» ko'rsatadi.
+
+### 2.11.6. Ochiq fayllar — `GET /api/public/files/:id?v=preview`
+- Faqat `visibility = PUBLIC` fayllar (katalog rasmlari, do'kon bannerlari, logotip). `PRIVATE` fayl uchun `404`.
+- Tokensiz va sessiyasiz ochiladi; `v=preview` — 480 px ko'rinish, `v` berilmasa asl fayl.
+- Javob sarlavhasi: `Cache-Control: public, max-age=86400`. `X-Content-Type-Options: nosniff` va 2.11.4 dagi `Content-Disposition` qoidalari o'zgarmaydi.
+- Havolani `publicFileUrl(id, variant?)` yasaydi (S.2.4).
 
 ## 2.12. Tayyor javoblar (`/`)
 
@@ -771,7 +824,7 @@ interface MessageAssistant {
 }
 registerMessageAssistant(impl: MessageAssistant): void
 ```
-Yo'llar (hamma CRM rollari): `POST /api/v1/conversations/:clientId/ai/suggest` (`{ hint?, targetKey? }`), `…/ai/summarize`, `…/ai/extract`. Assistent ulanmagan bo'lsa → `409 AI_NOT_CONNECTED`. `compose.ai.available` tugmalarni ko'rsatish uchun. AI **hech narsani o'zi yubormaydi**: taklif yozish maydoniga qo'yiladi (manba 5.1). Soatlik limitlar (manba 01-2.4) implementatsiya ichida.
+Yo'llar (`ai.use` ruxsati bilan, S.5.2; standart hamma CRM rollarida): `POST /api/v1/conversations/:clientId/ai/suggest` (`{ hint?, targetKey? }`), `…/ai/summarize`, `…/ai/extract`. Assistent ulanmagan bo'lsa → `409 AI_NOT_CONNECTED`. `compose.ai.available` tugmalarni ko'rsatish uchun. AI **hech narsani o'zi yubormaydi**: taklif yozish maydoniga qo'yiladi (manba 5.1). Soatlik limitlar (manba 01-2.4) implementatsiya ichida.
 
 2.15.2. **AI uchun kontekst:** `getConversationContext(clientId, { limit = 30, includeNotes = false })` → oxirgi xabarlar. `ADMIN_NOTE` va `HIDE` siyosati bilan o'chirilgan xabarlar kirmaydi. Fayllar `File.meta` bilan keladi, masalan «chek tasdiqlangan / tasdiqlanmagan» (manba 5.2). Ovozli xabar va qo'ng'iroqlarning tayyor matni (`MessageTranscript`) ham kiradi.
 
@@ -783,14 +836,14 @@ interface Transcriber { request(i: { messageId; userId: string | null; manual: b
 registerTranscriber(impl: Transcriber): void
 setMessageTranscript(messageId, { status: 'PENDING' | 'DONE' | 'FAILED'; text?; analysis?; error? }): Promise<void>
 ```
-- `POST /api/v1/messages/:id/transcribe` — faqat `VOICE`, `AUDIO` va yozuvi bor `CALL` uchun, aks holda `400 MESSAGE_NOT_TRANSCRIBABLE`. Transcriber yo'q → `409 TRANSCRIBER_NOT_CONNECTED`.
+- `POST /api/v1/messages/:id/transcribe` — `stt.transcribe` ruxsati bilan (S.5.2). Bu **yagona** transkripsiya yo'li: qo'ng'iroq uchun ham shu yo'l, uning `CALL` xabari bo'yicha (9-modul `/stt/transcribe` olib tashlangan, S.10, 31-qaror). Faqat `VOICE`, `AUDIO` va yozuvi bor `CALL` uchun, aks holda `400 MESSAGE_NOT_TRANSCRIBABLE`. Transcriber yo'q → `409 TRANSCRIBER_NOT_CONNECTED`.
 - Natija jadvali `MessageTranscript` (1:1): `messageId`, `status`, `text?`, `analysis?`, `provider?`, `error?` (`BALANCE` | `KEY_INVALID` | `NO_PERMISSION` | `AUDIO_NOT_FOUND` | `NO_SPEECH`), `updatedAt`. Har yangilanishda `message.updated` socket hodisasi. UI «📝 Matni» va «🤖 AI tahlil»ni ko'rsatadi.
 
 ## 2.16. Boshqa modullar bilan ulanish
 
 ### 2.16.1. Mijozlarni birlashtirish hook'i
-2-modul `registerClientMergeHook(fn)` (1.15.2) bilan ro'yxatdan o'tadi. Hook birlashtirish tranzaksiyasi ichida bajariladi:
-1. `Message.clientId`: ikkinchi → asosiy. Yopilgan (`MERGED`) murojaat xabarlarining `dealId`si qolgan faol murojaatga o'tadi (`ctx.dealRemap`).
+2-modul `registerClientMergeHook(key, fn)` (1.15.2, S.2.3) bilan ro'yxatdan o'tadi. Hook birlashtirish tranzaksiyasi ichida bajariladi:
+1. `Message.clientId`: ikkinchi → asosiy. Yopilgan (`MERGED`) murojaat xabarlarining `dealId`si qolgan faol murojaatga o'tadi (`ctx.dealMoves`: `Array<{ fromDealId, toDealId }>`, S.2.3).
 2. `File.clientId`, `Intervention.clientId` (noyoblik to'qnashsa `messageCount` qo'shiladi va ikkinchi qator o'chiriladi), `MessageDraft` (2.13.5).
 3. `Conversation`: ikkinchisining qatori o'chiriladi, asosiysi `recomputeConversation` bilan qayta hisoblanadi (`unreadCount` = ikkalasining yig'indisi, `lastReadAt` = asosiyniki).
 4. Commit'dan keyin: `conversation.removed { clientId: secondaryId, mergedInto }` va `conversation.updated` socket hodisalari.
@@ -802,63 +855,78 @@ saveSystemMessage({
   code?: string, params?: object, text?: string,
   direction?: 'INTERNAL' | 'IN',     // IN — faqat mijoz harakati (forma, Lead Ads)
   channel?: Channel, authorType?: 'SYSTEM' | 'USER' | 'AI', userId?, fileId?,
-  idempotencyKey?: string, tx?
-}) → Message
+  idempotencyKey?: string
+}, opts?: { tx?: Tx }) → Message
 ```
 2-modulning o'zi tinglaydigan hodisalar va yozadigan qatorlari:
 | Hodisa | Chatga yozuv |
 |---|---|
-| `form.submitted` (1.11.3) | `EVENT FORM_SUBMITTED`, `IN`, `channel FORM`, `CLIENT`: «📝 Yangi ariza: manba» + hamma maydonlar (`params.fields`). Kalit `form:{submissionId}` |
+| `form.submitted` (1.11.3) | `EVENT FORM_SUBMITTED`, `IN`, `channel FORM`, `CLIENT`: «📝 Yangi ariza: manba» + hamma maydonlar. Matn hodisa payloadidagi `fields` va `leadSourceName` dan olinadi (`params.fields`, `params.leadSourceName`). Kalit `form:{submissionId}` |
 | `complaint.created` (1.12.1) | `EVENT COMPLAINT_CREATED`, `INTERNAL`. Kalit `complaint:{id}` |
 | `product_request.created` | `EVENT PRODUCT_REQUEST_CREATED`: «🔎 Mahsulot so'rovi: …» (manba 02-6.11). Kalit `product_request:{id}` |
 | `client.segment_moved` (1.14.5) | `NOTE`, `SYSTEM`: «🏬 Optom bo'limiga o'tkazildi (kim)» / «🛒 Dona bo'limiga qaytarildi» |
+| `task.completed` (3-modul; faqat `closedByType = USER`) | `NOTE`, `SYSTEM`: «✓ Vazifa: natija» (`result`, `comment`) |
+| `invoice.paid`, `invoice.refunded` (4-modul) | `EVENT`, `INTERNAL`: to'lov / qaytarish qatori (`provider`, `amountUzs`) |
+| `receipt.confirmed` (4-modul) | Chatga yozuv emas: mijozga `sendSystemMessage({ authorType: 'AUTO', purpose: 'RECEIPT_CONFIRMED', text: payments.receiptConfirmedText })` (2.7.7) |
 
 Boshqa modullar yozadiganlar: vazifa natijasi (3), qo'ng'iroq qatorlari, «Telegram'da topilmadi — SMS yuborildi», forma SMS holati, chek (9 va 6). Hodisa kodlari ro'yxati `packages/shared`da turadi, matnni frontend kod bo'yicha tarjima qiladi.
 
 **Qo'ng'iroq yozuvi** (telefoniya, 9-modul): `upsertCallMessage({ callId, accountId, clientId, dealId?, direction, result, durationSec?, userId?, recordingFileId?, at })`. `MessageExternalRef (accountId, callId)` bo'yicha yangilanadi: avval «jiringlayapti», keyin natija, keyin yozuv fayli.
 
 ### 2.16.3. 2-modul beradigan servislar (jamlanma)
+Kanonik nom va imzolar S.3.3 da; bu yerda qisqacha. Hamma yozuvchi servis oxirgi argument sifatida `opts?: { tx?: Tx }` oladi (S.1.4).
 | Servis | Kim ishlatadi |
 |---|---|
-| `registerChannelAdapter`, `processInboundEvent`, `updateMessageStatus` | 9 |
-| `sendSystemMessage` | 3, 4, 6, 9 |
-| `saveSystemMessage`, `upsertCallMessage` | 1, 3, 4, 6, 9 |
-| `markConversationReplied({ clientId, userId, via, at, tx })` | 9 (telefoniya) |
-| `checkIntervention`, `recordIntervention` | 9 (telefoniya) |
-| `getConversationSummaries(clientIds)` | 1 (doska, navbat), 7 |
-| `getConversationState(clientId)` → `{ lastInboundAt, lastInboundByChannel, lastHumanOutboundAt, lastAiOutboundAt, lastOutbound: { authorType, status, at } \| null, lastMessageDirection }` | 6 |
-| `listAwaitingReply({ segment, olderThan, newerThan, limit, cursor })` — oxirgi xabari `IN` bo'lgan suhbatlar | 6 (15 daqiqa, 30 daqiqa nazorati) |
-| `getConversationContext` | 6, 9 (AI) |
-| `setMessageTranscript`, `registerTranscriber`, `registerMessageAssistant` | 6, 9 |
-| `registerTemplateVariable` | 4, 9 |
-| `registerInboxSearchResolver` | 4 |
-| `FileStorage`, `createFileFromStream` | 4, 8, 9 |
+| `registerChannelAdapter(adapter)` | 9 |
+| `processInboundEvent(accountId, event, opts) → { messageId?, clientId?, isNewClient?, duplicate }` — `message`, `status`, `readUpTo`, `edited`, `deleted` turlari (eski `updateMessageStatus` va boshqa `apply*` shu servis ichida) | 9 (inbound worker) |
+| `sendSystemMessage({ clientId, authorType, purpose, target?, allowedChannels?, windowSafetyHours?, text?, fileId?, payload?, idempotencyKey }, opts) → { status: 'QUEUED', message } \| { status: 'SKIPPED', reason }` (2.7.7) | 3, 4, 6, 8, 9 |
+| `sendMessageAsUser({ actor, clientId, text, fileIds?, target?, idempotencyKey }, opts) → { sent: true, messages } \| { sent: false, reason }` (2.7.7) | 4 |
+| `canSendToClient(clientId, { channels? }) → { canSend, reason? }` | 4, 8 |
+| `isChannelConnected(channel, segment?) → boolean` | 6 |
+| `saveSystemMessage` (2.16.2) | 3, 4, 6, 8, 9 |
+| `upsertCallMessage({ callId, accountId, clientId, dealId?, direction, result, durationSec?, userId?, recordingFileId?, at }, opts)` | 9 |
+| `markConversationReplied({ clientId, userId, via: 'MESSAGE' \| 'CALL', at }, opts)` | 9 (telefoniya) |
+| `checkIntervention`, `recordIntervention` (2.8.8) | 9 (telefoniya) |
+| `getConversationSummaries(clientIds) → Map` | 7 (1-modul ishlatmaydi: doska ma'lumoti `Client.lastInbound*` dan, S.10, 27-qaror) |
+| `getConversationState(clientIds: string[]) → Map<clientId, { lastInboundAt, lastInboundByChannel, lastHumanOutboundAt, lastAiOutboundAt, lastOutbound, lastMessageDirection }>` (ommaviy; nom 2-modulda qoladi, S.10, 48-qaror) | 6 |
+| `listAwaitingReply({ segment, ownerId?, olderThan?, newerThan?, limit, cursor? })` — oxirgi xabari `IN` bo'lgan suhbatlar | 6 (15 daqiqa, 30 daqiqa nazorati), 9 |
+| `getConversationContext(clientId, { limit = 30, includeNotes = false })` | 6, 9 (AI) |
+| `findClientsByPhoneInMessages(phoneKey, since, channels) → clientId[]` | 9 |
+| `listInboundForPenalty({ ownerIds, from, to }) → { messageId, clientId, clientName, ownerIdAtReceive, receivedAt, firstReplyAt }[]` | 5 |
+| `getUnreadConversationsCount(actor) → number` | 3 (`conversationsUnread` badge'i; 2-modul `registerBadgeProvider` chaqirmaydi) |
+| `registerMessageAssistant`, `registerTranscriber`, `setMessageTranscript` (2.15) | 9 |
+| `registerTemplateVariable`, `registerInboxSearchResolver` | 4, 9 |
+| `files`: `createFileFromStream`, `getFile`, `openFileStream`, `attachFile`, `setFileMeta`, `signFileUrl`, `publicFileUrl`, `deleteFile` (2.11.1, S.2.4) | 4, 6, 8, 9 |
 
 ### 2.16.4. Boshqa modullardan kutiladi
 | Modul | Kutilgan narsa |
 |---|---|
 | 0 (`domainEvents`) | Sinxron tinglovchilar emit qiluvchining tranzaksiyasini (`{ tx }`) oladi; asinxronlar commit'dan keyin ishlaydi (A.1.8) |
-| 1 | `ingestLead(input, { tx })` tashqi tranzaksiyani qabul qiladi va `inbound: boolean` parametriga ega (`false` bo'lsa 1.8 ning 4-qadami — `needsReply`, `lastInboundAt` — bajarilmaydi; echo uchun) |
-| 1 | `ingestLead` 4-qadamda `Deal.lastActivityAt`ni ham yangilaydi (1.6.2) |
-| 1 | Servislar: `clearNeedsReply(clientId, tx)` (hamma murojaat), `markNeedsReply(clientId, tx)` (1.7.7), `touchClientMessageTimes(clientId, { lastOutboundAt?, lastMessageAt }, tx)` (`Client.lastOutboundAt`, `lastMessageAt`, 1.4.1) |
-| 1 | `claimOnFirstReply(clientId, userId, tx)` → `{ result: 'CLAIMED' \| 'NOT_CLAIMED' \| 'TAKEN', ownerId, ownerName }` |
-| 1 | Merge hook konteksti `{ primaryId, secondaryId, dealRemap: Record<dealId, dealId>, tx }` |
-| 1 | `product_request.created { id, clientId, dealId, text }` hodisasi (1.16.2 jadvalida yo'q); `complaint.created` hodisasi jadvalga qo'shiladi |
-| 1 | `addAddress(clientId, lat, lng, tx)` (1.4.5) |
-| 3 | `message.received`, `message.failed`, `message.note_created`, `intervention.created`, `conversation.replied` bo'yicha bildirishnomalar |
+| 1 | `ingestLead(input, { tx })` (S.3.2) tashqi tranzaksiyani qabul qiladi va `inbound: boolean` parametriga ega (`false` bo'lsa 1.8 ning 4-qadami — `needsReply`, `lastInboundAt` — bajarilmaydi; echo uchun) |
+| 1 | `ingestLead` 4-qadamda va `touchClientMessageTimes` (`lastInboundAt` bilan) `Deal.lastActivityAt`ni ham yangilaydi (1.6.2; 2-modul unga yozmaydi) |
+| 1 | Servislar: `clearNeedsReply(clientId, { tx })` (hamma murojaat), `markNeedsReply(clientId, { tx })` (1.7.7), `touchClientMessageTimes(clientId, { lastInboundAt?, lastOutboundAt?, lastMessageAt, lastInboundPreview?, lastInboundChannel? }, { tx })` (`Client.lastInboundPreview`, `lastInboundChannel`, `lastOutboundAt`, `lastMessageAt`, 1.4.1) |
+| 1 | `claimOnFirstReply(clientId, userId, { tx })` → `{ result: 'CLAIMED' \| 'NOT_CLAIMED' \| 'TAKEN', ownerId, ownerName }` |
+| 1 | Merge hook konteksti `{ tx, primaryId, secondaryId, dealMoves: Array<{ fromDealId, toDealId }>, actor }` (S.2.3) |
+| 1 | `product_request.created { productRequestId, clientId, dealId?, text, createdById }` hodisasi (1.16.2 jadvalida yo'q); `complaint.created { complaintId, clientId, orderId?, text, createdById }` hodisasi jadvalga qo'shiladi (S.4.1) |
+| 1 | `addAddress(clientId, { lat, lng, label? }, { tx }) → { added }` (1.4.5) |
+| 3 | 3-modul 2-modul hodisalarini (`message.received`, `message.failed`, `message.note_created`, `intervention.created`, `conversation.replied`) tinglab bildirishnomani o'zi yaratadi; `conversationsUnread` badge'ini 3 o'zi `getUnreadConversationsCount` bilan ro'yxatdan o'tkazadi |
 | 6, 9 | 2.15 dagi interfeyslarni amalga oshirish; 9 — haqiqiy kanal adapterlari |
 
 ## 2.17. Hodisalar
 
 ### 2.17.1. Domen hodisalari (`domainEvents`)
+Payload va tinglovchilar S.4.1 bo'yicha (hammasi asinxron). Nomlash: `modul.hodisa` (S.1.6).
 | Hodisa | Payload | Kim tinglaydi |
 |---|---|---|
-| `message.received` | `{ messageId, clientId, dealId, segment, channel, accountId, type, ownerId, isNewClient, isNewDeal, isComment }` | 3 («Yangi xabar (kanal)» bildirishnomasi), 6 (avtojavob, AI ma'lumot ajratish, 15 daqiqa), 7 |
-| `message.sent` | `{ messageId, clientId, authorType, userId, channel }` (birinchi `SENT`) | 6 (avtoxabar taymerlari), 7 (xodim xabarlari soni) |
-| `message.failed` | `{ messageId, clientId, userId, authorType, channel, accountId, reason }` | 3 («Xabar yuborilmadi»), 9 (Telegram topilmasa → SMS) |
-| `message.note_created` | `{ messageId, clientId, authorId, mentions, isAdminNote }` | 3 (`@` eslatma) |
-| `conversation.replied` | `{ clientId, dealId, userId, via: MESSAGE \| CALL, at }` | 3 (javob vazifasini yopish, bildirishnomalarni o'qilgan qilish), 6 (taymerlarni qayta boshlash) |
-| `intervention.created` | `{ interventionId, userId, ownerId, clientId, kind, reasonCode }` | 3 (mas'ulga bildirishnoma) |
+| `message.received` | `{ messageId, clientId, dealId, segment, channel, accountId, identityId, type, kind: 'MESSAGE' \| 'COMMENT' \| 'FORM', textPreview, occurredAt, ownerIdAtReceive, isNewClient, isNewDeal }`. `CALL` turi uchun chiqmaydi | 3 («Yangi xabar» `NEW_MESSAGE`), 6 (proyeksiya va qoidalar: avtojavob, AI ma'lumot ajratish, 15 daqiqa), 7, 9 (chek o'qish, Lead Ads teskari birlashtirish) |
+| `message.sent` | `{ messageId, clientId, dealId, segment, authorType, userId?, channel, accountId, purpose?, at }` (birinchi `SENT`; telefondan yozilgan `EXTERNAL` echo ham) | 3 (avto-vazifani yopish: `USER`, `EXTERNAL`), 5 (faollik: `USER`), 6 (proyeksiya, avtoxabar taymerlari), 7 |
+| `message.failed` | `{ messageId, clientId, userId?, authorType, channel, accountId, reason, purpose?, idempotencyKey? }` | 3 («Xabar yuborilmadi», `USER` bo'lsa), 6, 9 (Telegram topilmasa → SMS) |
+| `message.note_created` | `{ messageId, clientId, authorId, mentions, isAdminNote }` | 3 (`@` eslatma, `MENTION`) |
+| `conversation.replied` | `{ clientId, dealId, userId, via: 'MESSAGE' \| 'CALL', at }` | 3 (bildirishnomalarni o'qilgan qilish, javob vazifasini yopish), 6 (proyeksiya va taymerlarni qayta boshlash) |
+| `intervention.created` | `{ interventionId, userId, ownerId, clientId, kind, reasonCode }` | 3 (`STAFF_INTERVENED`, mas'ulga bildirishnoma) |
+
+- `message.created` **domen hodisasi emas**, u faqat socket hodisasi (2.17.2). Ichki izoh (`NOTE`) `message.received`/`message.sent` chiqarmaydi.
+- `message.sent` mijozga yuborilgan xodim xabari bilan birga telefondan yozilgan `EXTERNAL` echo uchun ham chiqadi.
 
 ### 2.17.2. Socket hodisalari (A.9)
 | Hodisa | Xona | Payload |
@@ -885,11 +953,11 @@ Frontend `conversation.updated` dagi `ownerId` va `segment`ga qarab qatorni o'z 
 | `POST /api/v1/conversations/:clientId/read` | CRM | 204 |
 | `POST /api/v1/conversations/:clientId/unread` | CRM | 204 |
 | `GET/PUT/DELETE /api/v1/conversations/:clientId/draft` | CRM (o'ziniki) | 200 / 204 |
-| `POST /api/v1/conversations/:clientId/ai/suggest\|summarize\|extract` | CRM | 200 / 409 |
+| `POST /api/v1/conversations/:clientId/ai/suggest\|summarize\|extract` | `ai.use` | 200 / 409 |
 | `POST /api/v1/messages/:id/resend` | CRM | 200 / 409 |
 | `POST /api/v1/messages/:id/forward` | CRM | 201 / 409 |
 | `PUT/DELETE /api/v1/messages/:id/star` | CRM | 204 |
-| `POST /api/v1/messages/:id/transcribe` | CRM | 202 / 400 / 409 |
+| `POST /api/v1/messages/:id/transcribe` | `stt.transcribe` | 202 / 400 / 409 |
 | `POST /api/v1/files` | CRM | 201 / 400 / 413 |
 | `GET /api/v1/files/:id/content?t=` | imzolangan havola + ochiq sessiya | 200 / 206 / 302 / 403 |
 | `GET /api/v1/templates` | CRM | 200 |
@@ -900,7 +968,7 @@ Frontend `conversation.updated` dagi `ownerId` va `segment`ga qarab qatorni o'z 
 | `GET /api/v1/channel-accounts` | `settings.manage` | 200 |
 | `POST /api/v1/channel-accounts`, `PATCH/DELETE /api/v1/channel-accounts/:id` | `settings.manage` | 201 / 200 / 204 |
 | `GET /api/v1/channel-accounts/:id/stickers` | CRM | 200 |
-| `GET/POST /api/webhooks/:channel/:accountId` | ochiq, adapter imzosi | 200 / 401 |
+| `GET /api/public/files/:id?v=preview` | ochiq, tokensiz (faqat `PUBLIC` fayl, 2.11.6) | 200 / 404 |
 | `POST /api/v1/test-channel/inbound\|status\|read-up-to\|edit\|delete`, `GET /api/v1/test-channel/outbox` | `channels.simulate` + `TEST_CHANNEL_ENABLED` | 200 / 204 / 404 |
 
 ## 2.19. Yangi ruxsatlar (0.3 jadvaliga qo'shiladi)
@@ -921,7 +989,7 @@ Frontend `conversation.updated` dagi `ownerId` va `segment`ga qarab qatorni o'z 
 | `messages.savedLocations` | GLOBAL | ✓ | `[]` | `[{ label 1–100, lat, lng }]`, ≤ 50. Lokatsiya oynasidagi «saqlangan joylar» (do'konlar) |
 | `files.maxUploadBytes` | GLOBAL | ✓ | `8388608` (8 MB) | 1 MB – 100 MB |
 
-`.env`ga qo'shiladi (Zod bilan tekshiriladi, A.6): `STORAGE_DRIVER` (`local` \| `s3`), `STORAGE_LOCAL_DIR`, `S3_*`, `FILE_URL_SECRET` (≥ 32 bayt), `TEST_CHANNEL_ENABLED`.
+`.env`ga qo'shiladi (Zod bilan tekshiriladi, A.6): `STORAGE_DRIVER` (`local` \| `s3`), `FILES_DIR` (`STORAGE_LOCAL_DIR` o'rniga), `S3_*`, `FILE_URL_SECRET` (≥ 32 bayt), `TEST_CHANNEL_ENABLED` (S.7). `STORAGE_DRIVER`, `FILES_DIR`, `S3_*` egasi 0-modul (`lib/storage`), `FILE_URL_SECRET` va `TEST_CHANNEL_ENABLED` egasi 2-modul.
 
 ## 2.21. Prisma sxema
 
@@ -933,10 +1001,10 @@ enum MessageStatus { QUEUED SENT DELIVERED READ FAILED }
 enum ComposeMode { MESSAGE NOTE ADMIN_NOTE }
 enum FileKind { IMAGE VIDEO AUDIO VOICE FILE STICKER }
 enum FileStatus { PENDING READY FAILED }
-enum FileSource { UPLOAD INBOUND SYSTEM }
+enum FilePurpose { CHAT_UPLOAD INBOUND_MEDIA CALL_RECORDING AUTO_MESSAGE PRICE_LIST CATALOG_IMAGE SHOP_BANNER APK SYSTEM }
+enum FileVisibility { PRIVATE PUBLIC }
 enum InterventionKind { MESSAGE CALL }
 enum TranscriptStatus { PENDING DONE FAILED }
-enum ChannelAccountStatus { CONNECTED DISCONNECTED ERROR }
 
 model Conversation {
   clientId              String             @id @db.Uuid
@@ -995,6 +1063,8 @@ model Message {
   idempotencyKey   String?            @unique
   templateId       String?            @db.Uuid
   interventionId   String?            @db.Uuid
+  ownerIdAtReceive String?            @db.Uuid   // faqat IN: kelgan paytdagi Client.ownerId
+  purpose          String?                       // sendSystemMessage purpose (2.3.1)
   ownerIdAtSend    String?            @db.Uuid
   starredAt        DateTime?          @db.Timestamptz
   starredById      String?            @db.Uuid
@@ -1013,6 +1083,7 @@ model Message {
   @@index([dealId])
   @@index([batchId])
   @@index([userId, createdAt(sort: Desc)])
+  // (ownerIdAtReceive, createdAt) WHERE direction = 'IN' — 5-modul jarimasi; createdAt BRIN — 7-modul hisobotlari;
   // (status, createdAt) WHERE status = 'QUEUED' — tiqilganlarni topish; (clientId, starredAt) WHERE starredAt IS NOT NULL — migratsiyada SQL
 }
 
@@ -1052,7 +1123,10 @@ model File {
   height       Int?
   durationSec  Int?
   status       FileStatus @default(READY)
-  source       FileSource
+  purpose      FilePurpose
+  visibility   FileVisibility @default(PRIVATE)
+  ownerType    String?
+  ownerId      String?    @db.Uuid
   clientId     String?    @db.Uuid
   uploadedById String?    @db.Uuid
   meta         Json       @default("{}")
@@ -1061,6 +1135,7 @@ model File {
   messages     Message[]
   @@index([clientId, createdAt(sort: Desc)])
   @@index([status, createdAt])
+  @@index([ownerType, ownerId])
 }
 
 model MessageDraft {
@@ -1124,12 +1199,9 @@ model ChannelAccount {
   leadSourceId      String?              @db.Uuid
   isDefault         Boolean              @default(false)
   isActive          Boolean              @default(true)
-  status            ChannelAccountStatus @default(DISCONNECTED)
+  integrationId     String?              @unique @db.Uuid   // 9-modul Integration (FOREIGN KEY migratsiyada)
   config            Json                 @default("{}")
-  credentialsEnc    Bytes?
   lastEventAt       DateTime?            @db.Timestamptz
-  lastError         String?
-  lastErrorAt       DateTime?            @db.Timestamptz
   createdAt         DateTime             @default(now()) @db.Timestamptz
   updatedAt         DateTime             @updatedAt @db.Timestamptz
   deletedAt         DateTime?            @db.Timestamptz
@@ -1141,8 +1213,8 @@ model ChannelAccount {
 > Modullar orasidagi tashqi kalitlar (`Message.clientId → Client`, `Conversation.clientId → Client`, `Message.userId → User`) bazada `FOREIGN KEY` sifatida migratsiyada qo'yiladi (`ON DELETE RESTRICT`; mijozlar faqat yumshoq o'chiriladi). Prisma'da relation yozilmaydi, chunki modul sxemalari alohida fayllarda saqlanadi.
 
 ## 2.22. Xato kodlari (2-modul)
-`MESSAGE_NOT_FOUND`, `MESSAGE_EMPTY`, `MESSAGE_TEXT_TOO_LONG`, `MESSAGE_CONTENT_UNSUPPORTED`, `MESSAGE_CHANNEL_UNAVAILABLE`, `MESSAGE_TARGET_INVALID`, `MESSAGE_CLIENT_TAKEN`, `MESSAGE_REASON_REQUIRED`, `MESSAGE_REASON_INVALID`, `MESSAGE_MENTION_INVALID`, `MESSAGE_REPLY_INVALID`, `MESSAGE_NOT_RESENDABLE`, `MESSAGE_NOT_FORWARDABLE`, `MESSAGE_NOT_TRANSCRIBABLE`, `FILE_NOT_FOUND`, `FILE_TOO_LARGE`, `FILE_TYPE_FORBIDDEN`, `FILE_NOT_READY`, `FILE_URL_INVALID`, `TEMPLATE_NOT_FOUND`, `TEMPLATE_COMMAND_TAKEN`, `TEMPLATE_TEXT_REQUIRED`, `INTERVENTION_NOT_FOUND`, `CHANNEL_ACCOUNT_NOT_FOUND`, `CHANNEL_ADAPTER_MISSING`, `WEBHOOK_SIGNATURE_INVALID`, `AI_NOT_CONNECTED`, `TRANSCRIBER_NOT_CONNECTED`.
-Mijoz topilmasa 1-modulning `CLIENT_NOT_FOUND` kodi ishlatiladi. Yuborish xatosi sabablari (`failReason`) HTTP xatosi emas, ular 2.3.5 da.
+`MESSAGE_NOT_FOUND`, `MESSAGE_EMPTY`, `MESSAGE_TEXT_TOO_LONG`, `MESSAGE_CONTENT_UNSUPPORTED`, `MESSAGE_CHANNEL_UNAVAILABLE`, `MESSAGE_TARGET_INVALID`, `MESSAGE_CLIENT_TAKEN`, `MESSAGE_REASON_REQUIRED`, `MESSAGE_REASON_INVALID`, `MESSAGE_MENTION_INVALID`, `MESSAGE_REPLY_INVALID`, `MESSAGE_NOT_RESENDABLE`, `MESSAGE_NOT_FORWARDABLE`, `MESSAGE_NOT_TRANSCRIBABLE`, `FILE_NOT_FOUND`, `FILE_TOO_LARGE`, `FILE_TYPE_FORBIDDEN`, `FILE_NOT_READY`, `FILE_URL_INVALID`, `TEMPLATE_NOT_FOUND`, `TEMPLATE_COMMAND_TAKEN`, `TEMPLATE_TEXT_REQUIRED`, `INTERVENTION_NOT_FOUND`, `CHANNEL_ACCOUNT_NOT_FOUND`, `CHANNEL_ADAPTER_MISSING`, `AI_NOT_CONNECTED`, `TRANSCRIBER_NOT_CONNECTED`.
+Mijoz topilmasa 1-modulning `CLIENT_NOT_FOUND` kodi ishlatiladi. `WEBHOOK_SIGNATURE_INVALID` 9-modulga o'tdi (`INTEGRATION_*` kodlari, S.10, 3-qaror). Yuborish xatosi sabablari (`failReason`) HTTP xatosi emas, ular 2.3.5 da.
 
 ## 2.23. Qabul qilish mezonlari (testlar)
 
@@ -1150,7 +1222,7 @@ Hamma testlar TEST adapter va simulyatsiya yo'llari bilan, haqiqiy kanalsiz baja
 
 **Kiruvchi oqim**
 - [ ] Yangi `externalId`dan simulyatsiya → yangi mijoz, `UNSORTED` murojaat, `IN` xabar, `Conversation` qatori (`needsReply = true`, `unreadCount = 1`)
-- [ ] Bir xil webhook 5 marta (bir xil `externalId`) → bitta xabar
+- [ ] Bir xil hodisa 5 marta (bir xil `externalId`) `processInboundEvent` ga → bitta xabar, qolganlari `duplicate: true`
 - [ ] Bitta yangi profildan parallel 10 ta xabar → 1 mijoz, 1 faol murojaat, 10 xabar, `unreadCount = 10`
 - [ ] `LOCATION` kiruvchi → `addAddress` chaqiriladi; 40 m ichidagi ikkinchi lokatsiya manzil qo'shmaydi
 - [ ] Media kiruvchi → avval `PENDING`, keyin `READY` va `message.updated`; `fetchMedia` 5 marta xato berib 6-chisida muvaffaqiyatli bo'lsa → `READY`
@@ -1172,7 +1244,7 @@ Hamma testlar TEST adapter va simulyatsiya yo'llari bilan, haqiqiy kanalsiz baja
 - [ ] Worker yuborish paytida o'ldirilsa, xabar 2 daqiqa ichida qayta navbatga tushadi va bir marta ketadi
 - [ ] Oyna: oxirgi kiruvchi 25 soat oldin → xodim xabari `humanAgent = true` bilan ketadi; `AI` xabari `FAILED WINDOW_EXPIRED`; 8 kun oldin → xodim xabari ham `FAILED WINDOW_EXPIRED`
 - [ ] `supports.location = false` bo'lgan akkauntga lokatsiya → `400 MESSAGE_CONTENT_UNSUPPORTED`, xabar saqlanmaydi
-- [ ] `sendSystemMessage(AUTO)` bloklangan mijozga → `skipped: CLIENT_BLOCKED`; bir xil `idempotencyKey` bilan ikki chaqiruv → bitta xabar
+- [ ] `sendSystemMessage(AUTO)` bloklangan mijozga → `{ status: 'SKIPPED', reason: 'CLIENT_BLOCKED' }`; bir xil `idempotencyKey` bilan ikki chaqiruv → bitta xabar
 - [ ] Ichki izoh mijozga hech qachon ketmaydi (TEST outbox bo'sh), `needsReply` va `lastMessage` o'zgarmaydi
 - [ ] Operator `ADMIN_NOTE` yozsa → `403`; admin izohi operatorning tarix, qidiruv va socket'ida yo'q
 - [ ] `mentions`da faol bo'lmagan xodim → `400`; to'g'ri bo'lsa `message.note_created` belgilanganlar bilan
@@ -1205,6 +1277,8 @@ Hamma testlar TEST adapter va simulyatsiya yo'llari bilan, haqiqiy kanalsiz baja
 - [ ] 8 MB + 1 bayt → `413`, saqlash joyida qoldiq yo'q; `.exe` (`txt` deb nomlangan bo'lsa ham) → `400 FILE_TYPE_FORBIDDEN`
 - [ ] Imzolangan havola boshqa foydalanuvchi sessiyasida yoki logout'dan keyin → `403`; `svg` doim `attachment` bilan
 - [ ] `local` va `s3` (MinIO) drayverlari bir xil testlardan o'tadi
+- [ ] `PUBLIC` fayl `GET /api/public/files/:id?v=preview` bilan tokensiz ochiladi (`Cache-Control: public, max-age=86400`); `PRIVATE` fayl uchun `404`
+- [ ] Biriktirilmagan fayl 24 soatdan keyin `2.files.unattached` ishi bilan o'chadi; `attachFile` chaqirilgan fayl qoladi
 - [ ] Takror buyruq → `409`; `{client}` raqamli ism uchun «mijoz», `{mashina}` yo'q bo'lsa «mashinangiz»; ruscha mijozga `textRu`, u bo'sh bo'lsa `textUz`
 - [ ] Operator shablon yaratolmaydi (`403`)
 
@@ -1213,7 +1287,7 @@ Hamma testlar TEST adapter va simulyatsiya yo'llari bilan, haqiqiy kanalsiz baja
 - [ ] `GET /conversations/counts` p95 < 50 ms
 - [ ] `GET /conversations/:id/messages` (50 ta) p95 < 50 ms
 - [ ] `POST …/messages` (adapter vaqtisiz) p95 < 120 ms
-- [ ] Webhook javobi p95 < 50 ms
+- [ ] 9-modul `WebhookIntake` javobi p95 < 50 ms (2-modul `processInboundEvent` ishi alohida o'lchanadi)
 - [ ] TEST adapter bilan 1000 xabar bitta worker'da (concurrency 20) 10 s ichida `SENT`
 - [ ] Ro'yxat so'rovlarida N+1 yo'q (so'rovlar soni sahifa hajmiga bog'liq emas)
 
@@ -1239,7 +1313,7 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday qilinadi; mo'rt joylar to'g'ri lo
 18. **Muhim xabar (★)** jamoa uchun umumiy, chunki «Muhim xabarlar» paneli mijoz kartasiga tegishli.
 19. **Fayl havolasi imzolangan** va har so'rovda sessiya tekshiriladi, chunki `<img>` token sarlavhasini yubora olmaydi. Bajariladigan fayllar rad etiladi, xavfli turlar `attachment` bilan beriladi.
 20. **Ovoz formati:** adapter `transcode` qila olsa o'giradi. Bo'lmasa `400 MESSAGE_CONTENT_UNSUPPORTED (VOICE_FORMAT)` qaytadi, bu manbadagi «ovozni qayta yozing» bilan bir xil.
-21. **Kiruvchi webhook** darhol `200` bilan javob beradi va `inbound` navbatida qayta ishlanadi. Takrorlar `MessageExternalRef` noyob indeksi bilan to'xtatiladi.
+21. **Kiruvchi hodisa** 9-modul `WebhookIntake` orqali keladi (darhol `200`), `inbound` navbatida `processInboundEvent` bilan qayta ishlanadi. Takrorlar `MessageExternalRef` noyob indeksi bilan to'xtatiladi.
 22. **Ichki izoh** uchun sabab so'ralmaydi, u mas'ulni ham, «javob kerak» belgisini ham o'zgartirmaydi.
 23. **Shablon buyrug'i** segmentda ko'rinadigan shablonlar orasida noyob. Boshlang'ich shablon matnlari seed'da turadi, kodda emas.
 24. **Kanal akkaunti** `LeadSource` orqali segmentga bog'lanadi (segment, boshlang'ich bosqich, standart mas'ul bitta joyda). Faqat chiqish uchun ishlatiladigan akkaunt (SMS) ikkala segmentga xizmat qiladi.

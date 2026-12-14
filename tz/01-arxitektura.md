@@ -10,12 +10,12 @@ Bu fayldagi qoidalar **hamma modulga** tegishli. Modul TZ'lari bu yerdagini takr
 |---|---|---|
 | A.1.1 | **Bitta mijoz = alohida server + alohida baza** (single-tenant). Kod bitta, har mijozga o'z `.env` va o'z bazasi. | Ma'lumotlar aralashib ketmaydi, xavfsizroq. Har mijozni alohida yangilash va zaxiralash oson. Multi-tenant murakkabligi kerak emas. |
 | A.1.2 | Kompaniyaga xos narsa **kodga yozilmaydi**: nom, logotip, voronka bosqichlari, brendlar, stavkalar, ish vaqti, segmentlar. Hammasi `Setting` jadvalidan yoki tegishli jadvaldan olinadi. | Shablon talabi: yangi mijozga faqat sozlama o'zgaradi. |
-| A.1.3 | **Modulli monolit**: bitta backend ilova, ichida mustaqil modullar. Modul boshqa modulning jadvaliga to'g'ridan-to'g'ri yozmaydi, faqat uning `service` funksiyasini chaqiradi. | 2 kishilik jamoa uchun microservice ortiqcha. Chegaralar aniq bo'lsa, keyin ajratish mumkin. |
+| A.1.3 | **Modulli monolit**: bitta backend ilova, ichida mustaqil modullar. Modul boshqa modulning jadvaliga to'g'ridan-to'g'ri yozmaydi, faqat uning `service` funksiyasini chaqiradi. | 2 kishilik jamoa uchun microservice ortiqcha. Chegaralar aniq bo'lsa, keyin ajratish mumkin. Faqat o'qish istisnolari S.1.2 da. Bog'liqlik yo'nalishi (modullar 0 → 9 tartibida quriladi, servis faqat oldingi modulni chaqiradi) S.1.3 da. |
 | A.1.4 | API serveri **holatsiz** (stateless): sessiya, kesh, navbatlar Redis'da. Bir nechta API nusxasini yonma-yon ishga tushirsa bo'ladi. | Yuklama oshganda gorizontal kengayish. |
 | A.1.5 | Fon ishlari (har 2 daqiqalik qoidalar va h.k.) **alohida `worker` jarayonida** BullMQ orqali bajariladi, API ichida emas. | API nusxasi ko'paysa, ish ikki marta bajarilmaydi; og'ir ish API'ni sekinlashtirmaydi. |
 | A.1.6 | Jonli yangilanish **WebSocket (Socket.IO)** orqali. Eski CRM'dagi «har 4 soniyada so'rash» qilinmaydi. | Server yuklamasi yuzlab marta kam, yangilanish darhol keladi. |
 | A.1.7 | Kanallar (Telegram, Instagram…) **adapter interfeysi** orqali ulanadi. Yadro faqat interfeysni biladi. Hozircha bitta `test` adapter. | Integratsiyalarni oxirida yadroni buzmasdan qo'shish. |
-| A.1.8 | Modullar bir-biriga **ichki hodisa shinasi** orqali xabar beradi (`domainEvents.emit`). Asinxron tinglovchilar tranzaksiya commit bo'lgandan keyin ishga tushadi. Bir modul boshqa modul yozuvlarini ko'chirishi kerak bo'lsa (masalan mijozlarni birlashtirishda), **hook** ro'yxatdan o'tkazadi. | Modullar bir-biriga bog'lanib qolmaydi. Yangi modul eski modulni o'zgartirmasdan ulanadi. |
+| A.1.8 | Modullar bir-biriga **ichki hodisa shinasi** orqali xabar beradi (`domainEvents.emit`, S.2.2). **Sinxron** tinglovchi emit qiluvchining `tx`i bilan shu tranzaksiya ichida bajariladi, xato tashlasa butun amal bekor bo'ladi. **Asinxron** tinglovchi commit'dan keyin BullMQ `events` navbati orqali ishga tushadi va idempotent bo'lishi shart (`event.id` bo'yicha). Standart rejim — asinxron. Socket hodisalari `afterCommit` bilan commit'dan keyin yuboriladi (S.1.5). Bir modul boshqa modul yozuvlarini ko'chirishi kerak bo'lsa (masalan mijozlarni birlashtirishda), **hook** ro'yxatdan o'tkazadi. | Modullar bir-biriga bog'lanib qolmaydi. Yangi modul eski modulni o'zgartirmasdan ulanadi. |
 
 ## A.2. Stack
 
@@ -49,7 +49,8 @@ azauto/
 │  │     ├─ main.ts        # HTTP + Socket.IO ishga tushirish
 │  │     ├─ worker.ts      # BullMQ worker (alohida jarayon)
 │  │     ├─ config/        # env.ts (Zod bilan tekshiriladi)
-│  │     ├─ lib/           # prisma, redis, logger, errors, jwt, queue, socket
+│  │     ├─ lib/           # prisma, redis, logger, errors, jwt, queue, socket,
+│  │     │                    # events, storage, time, shift, registries, pdf, ai, sms (S.2)
 │  │     ├─ middleware/    # auth, requirePermission, validate, errorHandler, rateLimit
 │  │     └─ modules/
 │  │        ├─ auth/       # har modul shu tuzilishda:
@@ -60,7 +61,8 @@ azauto/
 │  │        │  └─ auth.test.ts
 │  │        ├─ users/
 │  │        ├─ settings/
-│  │        └─ audit/
+│  │        ├─ audit/
+│  │        └─ files/      # File jadvali va files servisi (egasi 2-modul, S.2.4)
 │  └─ web/                 # React (keyin)
 ├─ packages/
 │  └─ shared/              # Zod sxemalar, enumlar, ruxsat kalitlari, xato kodlari (api va web uchun umumiy)
@@ -69,7 +71,7 @@ azauto/
 
 ## A.4. Kod qoidalari
 
-A.4.1. `service` qatlami Express obyektlarini (`req`, `res`) olmaydi. U oddiy argumentlar va `actor` (kim bajaryapti) oladi. Shunda servisni worker'dan ham, testdan ham chaqirsa bo'ladi.
+A.4.1. `service` qatlami Express obyektlarini (`req`, `res`) olmaydi. U oddiy argumentlar va `actor` (kim bajaryapti) oladi. Shunda servisni worker'dan ham, testdan ham chaqirsa bo'ladi. Yozuvchi servis oxirgi argument sifatida `opts?: { tx?: Tx }` oladi: `tx` berilsa servis shu tranzaksiyada ishlaydi va o'zi `$transaction` ochmaydi, berilmasa kerak bo'lsa o'zi ochadi (S.1.4). `actor` turi S.2.1 da.
 
 A.4.2. Har bir so'rov tanasi, `query` va `params` Zod bilan tekshiriladi (`validate` middleware). Tekshirilmagan ma'lumot servisga kirmaydi.
 
@@ -77,7 +79,7 @@ A.4.3. Ruxsat **faqat serverda** tekshiriladi (`requirePermission('users.manage'
 
 A.4.4. Bir nechta jadvalni o'zgartiradigan amal `prisma.$transaction` ichida bajariladi.
 
-A.4.5. Pul `Decimal` (`@db.Decimal(14,2)`) bilan saqlanadi, `float` ishlatilmaydi. Kurs `Decimal(14,4)`.
+A.4.5. Pul `Decimal` (`@db.Decimal(14,2)`) bilan saqlanadi, `float` ishlatilmaydi. Kurs `Decimal(14,4)`. Agregat (rollup) jadvallarida `Decimal(16,2)` ruxsat (7.20, 25-qaror).
 
 A.4.6. Vaqt bazada `timestamptz` (UTC) saqlanadi. Biznes qoidalardagi «bugun», «ish vaqti», «soat 19:30» kabi hisoblar kompaniya vaqt zonasida qilinadi (`Setting company.timezone`, standart `Asia/Tashkent`).
 
@@ -90,6 +92,8 @@ A.4.9. Har bir muhim o'zgarish `AuditLog`ga yoziladi (0.8-band).
 A.4.10. Matnlar (xato xabarlari, bildirishnomalar) backendda **kod** sifatida qaytadi. Uz/ru tarjimasini frontend qiladi.
 
 A.4.11. Har modul uchun test majburiy: har API yo'li uchun kamida muvaffaqiyatli holat, ruxsat yo'q holati va noto'g'ri ma'lumot holati.
+
+A.4.12. Nomlash qoidalari S.1.6 da: hodisa nomi `modul.hodisa` (`snake_case`), bekor qilingan holat hamma joyda `CANCELLED` (ikki «l»), takrorlanmaslik kaliti parametri `dedupeKey`, xato kodi `MODUL_SABAB`, ruxsat `resurs.amal`.
 
 ## A.5. API standarti
 
@@ -123,12 +127,21 @@ A.5.4. Bir vaqtda ikki xodim bitta yozuvni o'zgartirishidan himoya: o'zgaradigan
 
 A.5.5. Har javobda `X-Request-Id` sarlavhasi bo'ladi. U logda ham yoziladi.
 
+A.5.6. Qo'shimcha sarlavhalar (to'liq jadval S.2.13):
+| Sarlavha | Yo'nalish | Qoida |
+|---|---|---|
+| `X-App-Version` | javob | Har javobda `.env APP_VERSION` |
+| `X-Min-Client-Version` | javob | Har javobda `.env MIN_CLIENT_VERSION` |
+| `X-Client-Version` | so'rov | Frontend versiyasi. `POST/PUT/PATCH/DELETE` da `MIN_CLIENT_VERSION`dan kichik bo'lsa → `426 CLIENT_OUTDATED` |
+| `X-User-Action` | so'rov | `1`/`0`, faollik hisobi (5.7.2) |
+| `Idempotency-Key` | so'rov | Buyurtma va do'kon buyurtmasi uchun |
+
 ## A.6. Xavfsizlik (umumiy)
 
 - `helmet`, aniq `CORS` ro'yxati (`.env`dagi `WEB_ORIGIN`), so'rov tanasi limiti 1 MB (fayllar alohida yo'ldan).
 - Refresh token faqat `httpOnly; Secure; SameSite=Strict` cookie'da. Access token faqat xotirada (frontend), `localStorage`ga yozilmaydi.
 - Hamma maxfiy kalitlar `.env`da, Zod bilan ishga tushishda tekshiriladi. Kalit yetishmasa server ishga tushmaydi.
-- Kanal tokenlari (keyin) bazada **shifrlangan** saqlanadi (AES-256-GCM, kalit `.env`dagi `ENCRYPTION_KEY`).
+- Kanal tokenlari (keyin) bazada **shifrlangan** saqlanadi (AES-256-GCM, kalit `.env`dagi `ENCRYPTION_KEY`: base64, 32 bayt). Kalit almashtirish uchun `ENCRYPTION_KEY_ID` va `ENCRYPTION_KEYS_OLD` (`id:base64`, vergul bilan). Maxfiy kalitlar faqat `Integration.secretsEnc` da saqlanadi, `Setting` ga yozilmaydi.
 - Loglarga parol, token, cookie yozilmaydi (Pino `redact`).
 
 ## A.7. Masshtablash va tezlik
@@ -147,6 +160,8 @@ A.5.5. Har javobda `X-Request-Id` sarlavhasi bo'ladi. U logda ham yoziladi.
 | `test` | `azauto_test` | Testlar har ishga tushishda tozalanadi |
 | `production` | Har mijozga alohida | Docker image, `.env` mijozga xos |
 
+Env kalitlarining to'liq ro'yxati S.7 da. Ishga tushirishga tegishlilari: `INTEGRATIONS_MODE` (`live` | `sandbox` | `off`, tashqi xizmatlar rejimi) va `WORKER_QUEUES` (worker jarayoni qaysi navbatlarni oladi, standart `all`).
+
 Buyruqlar (keyin `package.json`da):
 - `pnpm dev` — api + worker'ni kuzatish rejimida ishga tushirish
 - `pnpm db:migrate` — migratsiya
@@ -157,6 +172,7 @@ Buyruqlar (keyin `package.json`da):
 ## A.9. Realtime (Socket.IO) qoidalari
 
 - Ulanishda access token tekshiriladi. Sessiya yopilsa, socket uziladi.
-- Xonalar: `user:{userId}`, `session:{sessionId}`, `segment:{RETAIL|WHOLESALE}`, `admins`.
+- Xonalar: `user:{userId}`, `session:{sessionId}`, `segment:{RETAIL|WHOLESALE}`, `admins`, `conv:{clientId}`, `convadm:{clientId}`.
+- Mijozdan serverga hodisalar: `segment.set`, `conversation.join`, `conversation.leave`, `presence.ping`, `presence.typing`. Jadval (ruxsat va vazifasi) S.2.13 da.
 - Hodisa nomlari `modul.hodisa` ko'rinishida (`session.revoked`, `client.updated`). Hodisada faqat ID va o'zgargan qism yuboriladi. Frontend TanStack Query keshini shu bo'yicha yangilaydi yoki bekor qiladi.
 - Hodisa yuborishda ruxsat hisobga olinadi: operatorga faqat o'zi ko'ra oladigan yozuvlar hodisasi boradi.

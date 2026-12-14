@@ -1,5 +1,7 @@
 # 5-modul. Xodimlar: ish jadvali, dam olish, davomat, oylik, jarimalar, oyni yopish
 
+Modullararo nomlar va imzolar: [13-shartnomalar.md](13-shartnomalar.md). Zid kelsa, shartnoma ustun.
+
 Manba: `../05-xodimlar-oylik-vazifalar.md` (1–5-bo'limlar, 7.4, 9-bo'lim), `../01-umumiy-rollar-sozlamalar.md` (2.2, 3.7, 4.6, 4.24), `../02-lidlar-mijozlar.md` (3.5). Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozlamalar: [02-modul-0-asos.md](02-modul-0-asos.md). Mijoz va taqsimlash: [03-modul-1-mijozlar-lidlar.md](03-modul-1-mijozlar-lidlar.md).
 
 ---
@@ -34,7 +36,7 @@ Manba: `../05-xodimlar-oylik-vazifalar.md` (1–5-bo'limlar, 7.4, 9-bo'lim), `..
 | Eslatmalarni vaqtida ishga tushirish va takrorlamaslik | 6-modul. Shartlar shu yerda (5.11) |
 | «Jamoa» kartochkasidagi javob, qo'ng'iroq, sotuv sonlari, ish stoli, kunlik hisobotlar, murabbiy | 7-modul |
 | Usta ishlari, kuryer yetkazishlari, kuryer qo'lidagi naqd pul | 8-modul. Oylikka summa interfeys orqali keladi (5.17.4) |
-| Telegram bot («Keldim/Ketdim», «Dam olish kuni» tugmalari), Telegram xabar yuborish, 1C kursi | 9-modul. Bot shu moduldagi servislarni chaqiradi |
+| Telegram bot («Keldim/Ketdim», «Dam olish kuni» tugmalari), Telegram xabar yuborish, 1C dan kurs olish | 9-modul. Bot shu moduldagi servislarni chaqiradi. Kursning o'zi (`fx`) 4-modulda |
 | Ombor dasturi bilan bog'lanish | Loyihaga kirmaydi (0.13.4). Tashqi faollik uchun umumiy kirish nuqtasi bor (5.7.5) |
 
 ## 5.2. Asosiy tushunchalar va o'zgarmas qoidalar
@@ -116,11 +118,19 @@ Kun `D` xodim uchun dam olish kuni, agar `D`ning hafta kuni o'sha kungi versiyan
 - Manbada admin dam olish kunini o'zgartira olmaydi. Bizda admin qo'ya oladi: bot 9-modulda keyin ulanadi, Telegram'siz xodim ham bor, va admin o'tgan kunni (masalan kasallik) davomat tuzatishi sifatida belgilay olishi kerak. Admin amali auditga yoziladi.
 - Hodisa `dayoff.changed`.
 
+5.4.5. **Servislar** (S.3.6; bot va 9-modul shularni chaqiradi):
+```ts
+listDayOffOptions(userId: string, actor: Actor): Promise<string[]>                     // 5.4.3 bo'yicha tanlanadigan sanalar
+setDayOff({ userId, date, source: 'SELF' | 'BOT' | 'ADMIN' }, actor: Actor): Promise<DayOff>
+cancelDayOff({ userId, date }, actor: Actor): Promise<void>
+```
+«Shu kun dam olish kunimi» degan savol uchun alohida funksiya yo'q: `getWorkDay(userId, date).isDayOff` (5.5.1).
+
 5.4.4. **Dam olish kunida** (manba 3.5): kechikish, kam ishlash, kelmaganlik hisoblanmaydi; javob kechikishi jarimasi yozilmaydi; ertalabki eslatmalar yuborilmaydi; `isOnShift = false`, ya'ni navbat bilan taqsimlashda murojaat tushmaydi. Ish vaqti (agar xodim kelib ishlasa) ko'rsatiladi, lekin hech narsaga ta'sir qilmaydi.
 
 ## 5.5. Smena va jadval interfeyslari
 
-5.5.1. Bu modul boshqa modullarga quyidagi funksiyalarni beradi (`modules/staff/staff.service.ts`):
+5.5.1. Bu modul boshqa modullarga quyidagi funksiyalarni beradi (`modules/staff/staff.service.ts`). Smena funksiyalari (`isOnShift`, `filterOnShift`, `getUpcomingDaysOff`) `staffShiftProvider` sifatida ishga tushishda `registerShiftProvider(staffShiftProvider)` bilan `lib/shift` ga ulanadi (S.2.6); 1, 3 va 6-modullar faqat `shift.*` ni chaqiradi:
 ```ts
 isOnShift(userId: string, at?: Date): Promise<boolean>
 filterOnShift(userIds: string[], at?: Date): Promise<string[]>
@@ -145,7 +155,7 @@ type WorkDay = {
 
 Xodim haqiqatda kelgan-kelmagani tekshirilmaydi: manbada «smena» faqat jadval va dam olish kuni bo'yicha (02, 3.5).
 
-5.5.3. **1-modul bilan almashtirish.** 1.9.4 dagi vaqtinchalik `isOnShift` (`company.workHours` asosida) shu funksiya bilan almashtiriladi, imzo o'zgarmaydi. 1.9.5 dagi navbat bilan taqsimlash bir o'tishda `filterOnShift(candidates)` ni bir marta chaqiradi. `GET /api/v1/distribution` javobidagi `onShiftNow`, «Bugun dam olish kuni» va «keyingi 4 ta dam olish kuni» (manba 4.2) shu ikki funksiyadan olinadi.
+5.5.3. **Vaqtinchalik versiyani almashtirish.** `lib/shift` dagi standart amalga oshirish (`company.workHours` asosida, 1.9.4) `registerShiftProvider(staffShiftProvider)` bilan almashtiriladi, imzo o'zgarmaydi. 1.9.5 dagi navbat bilan taqsimlash bir o'tishda `filterOnShift(candidates)` ni bir marta chaqiradi. `GET /api/v1/distribution` javobidagi `onShiftNow`, «Bugun dam olish kuni» va «keyingi 4 ta dam olish kuni» (manba 4.2) shu ikki funksiyadan olinadi.
 
 5.5.4. **Tezlik.** Hamma xodimlarning jadval versiyalari va bugundan −40 / +40 kunlik `DayOff` qatorlari jarayon xotirasida keshlanadi (bir necha o'n xodim, bir necha KB). Kesh 60 soniya yashaydi va `schedule.changed` / `dayoff.changed` da Redis pub/sub orqali hamma API va worker nusxalarida darhol tozalanadi (0.7.2 dagi usul). Natija: `isOnShift` bazaga bormaydi.
 
@@ -236,7 +246,7 @@ Har `ActivityBucket` qatorida `inZone` va `zoneReason` bor:
 recordActivity({ userId, at, kind: 'MESSAGE' | 'CALL' | 'EXTERNAL', source?: string, inZone?: boolean }): Promise<void>
 ```
 - 5.7.3 dagi Redis yozuvini ishlatadi.
-- 2-modul hodisalarini shu modul o'zi tinglab chaqiradi (5.19.2). 8 va 9-modullar to'g'ridan-to'g'ri chaqiradi.
+- 2 va 9-modul hodisalarini (`message.sent`, `call.completed`) shu modul o'zi tinglab chaqiradi (5.19.2). 8 va 9-modullar to'g'ridan-to'g'ri chaqiradi; `staff.activity` hodisasi yo'q.
 
 ### 5.7.7. Ombor muammosi va uning yechimi
 Manbada Ombor dasturidagi faollik davomat **yozuvi** sifatida saqlanadi. Natijada u «oxirgi yozuv» bo'lib qoladi va xodimning qo'lda «Ketdim» tugmasi ishlamay qoladi (manba 9). Bizda:
@@ -245,7 +255,7 @@ Manbada Ombor dasturidagi faollik davomat **yozuvi** sifatida saqlanadi. Natijad
 - tashqi tizimlar faqat `recordActivity` orqali yozadi, `AttendanceMark`ga yoza olmaydi.
 
 ### 5.7.8. Saqlash muddati
-`ActivityBucket` 400 kun saqlanadi (yopilmagan oylarni qayta hisoblash uchun). Worker kuniga bir marta eskisini o'chiradi. Hajmi: 50 xodim × ~5 qator × 400 kun ≈ 100 000 qator, har biri ~250 bayt.
+`ActivityBucket` 400 kun saqlanadi (yopilmagan oylarni qayta hisoblash uchun). Tozalash ishi `registerCleanupJob({ key: '5.activity', module: 5, everyHours: 24, description })` bilan ro'yxatdan o'tadi (`lib/registries.ts`, S.2.9); worker kuniga bir marta eskisini o'chiradi va natijani `cleanupReport` bilan yozadi. Hajmi: 50 xodim × ~5 qator × 400 kun ≈ 100 000 qator, har biri ~250 bayt.
 
 ## 5.8. Davomat belgilari (`AttendanceMark`)
 
@@ -328,6 +338,7 @@ Job `attendance.autoClose`, har **10 daqiqada** va worker ishga tushganda bir ma
 - Belgini o'chirish faollik nuqtalarini o'chirmaydi. Admin xodimni «kelmagan» qilmoqchi bo'lsa, o'sha kunni dam olish kuni qiladi (5.4.3).
 
 ### 5.8.7. Telegram bot orqali (9-modul chaqiradi)
+Bot actor'i `BOT_PERMISSIONS[role]` dagi `attendance.self` ruxsati bilan ishlaydi (kuryer va usta; S.5.3). Servis ichida `assertPermission(actor, 'attendance.self')` tekshiriladi.
 ```ts
 attendanceService.checkIn({ userId, via: 'BOT', location: { lat, lng } })
 attendanceService.checkOut({ userId, via: 'BOT', location: { lat, lng } })
@@ -404,14 +415,14 @@ Belgilar ro'yxati: vaqt, `kind`, `method`, qurilma, masofa, joy nomi, izoh, kim 
 | `AT_WORK` | Bugun kamida bitta nuqta bor | «● 09:05», kechikkan bo'lsa «⏰ kechikdi N» |
 | `NOT_ARRIVED` | Boshqa holat | «kelmagan» |
 
-`GET /api/v1/attendance/today` — `attendance.manage`: joriy segment ro'yxati (5.2.4) bo'yicha hamma xodim; `attendance.self`: faqat o'zi. 7 va 8-modullar shu ma'lumotni `getTodayAttendance(userIds)` servisidan oladi.
+`GET /api/v1/attendance/today` — `attendance.manage`: joriy segment ro'yxati (5.2.4) bo'yicha hamma xodim; `attendance.self`: faqat o'zi. 7, 8 va 9-modullar shu ma'lumotni `getTodayAttendance(userIds, date?)` servisidan oladi. Javob: `Map<userId, { state: 'DAY_OFF' | 'AT_WORK' | 'LEFT' | 'NOT_ARRIVED', firstAt?, leftAt?, lateMinutes? }>` (S.3.6); 7 va 8-modul holat nomlari shular (`ARRIVED`, `ABSENT`, `CHECKED_IN` ishlatilmaydi).
 
 ### 5.10.4. Oylik jamlanma — `GET /api/v1/attendance/summary?month=`
 Ruxsat `attendance.manage`. Joriy segment ro'yxati bo'yicha har xodim: Bugun, Kunlar (kelgan kunlar), Ishlagan vaqt, Kechikish, Kam ishlangan, Kelmagan. Hamma xodim uchun ma'lumot 3 ta so'rovda olinadi (faollik, belgilar, jadvallar), xodim bo'yicha alohida so'rov yo'q.
 
 ## 5.11. Davomat eslatmalari (faqat qoida)
 
-Ishga tushirish (har 5 daqiqada, takrorlamaslik) — 6-modul. Telegram matni va yuborish — 9-modul. Bu modul 6-modulga quyidagi funksiyalarni beradi:
+Ishga tushirish (har 5 daqiqada, takrorlamaslik) — 6-modul qoidalari `attendance_staff_not_started` va `attendance_field_not_checked_in`; Telegramga yuborish — 3-modul `notifyUserExternal`. Bu modul 6-modulga quyidagi funksiyalarni beradi:
 ```ts
 attendanceReminders.staffNotStarted(at: Date): Promise<Array<{ userId, scheduleStart }>>
 attendanceReminders.fieldNotCheckedIn(at: Date): Promise<Array<{ userId, level: 'SELF' | 'ADMINS', scheduleStart }>>
@@ -459,12 +470,12 @@ Qaysi qism qaysi rolga tegishli (manba 5.1, 5.7, 5.8):
 Usta va kuryer kartasida manbada ham faqat oklad, ishlar va qo'lda jarima bor. Bonus, KPI va qo'shimcha ishlangan vaqt uchun to'lov **yo'q** (manba 5.1).
 
 ### 5.12.2. Kurs
-`getPayrollRate()` tartib bilan (manba 5.1):
-1. 1C kursi: 9-modul `ExchangeRateSource.getUsdRate()` → `{ rate, fetchedAt } | null`. 1C ulanmagan yoki o'chiq bo'lsa `null`.
-2. Sozlama: `company.currency.fallbackRate` — admin «Oylik stavkalari»dagi «Dollar kursi» maydonida shu kalitni o'zgartiradi. Alohida kalit ochilmaydi, chunki katalog narxlari ham shu raqamni ishlatadi.
-3. Standart: o'sha kalitning registrdagi standart qiymati `"12100"` (admin saqlamagan bo'lsa).
+`getPayrollRate()` kursni 4-modul `fx.getCurrentRate()` dan oladi (S.2.7, manba 5.1): `{ rate, source, effectiveAt }`. Tartib `fx` ichida:
+1. `ExchangeRate` dagi eng oxirgi yozuv: `ONE_C` (1C dan, 9-modul `fx.setRate` bilan yozadi) yoki `MANUAL`.
+2. «Oylik stavkalari»dagi «Dollar kursi» maydoni `fx.setRate({ rate, source: 'MANUAL' }, actor)` ni chaqiradi (ruxsat `payroll.manage`); ya'ni qo'lda kiritilgan kurs ham `ExchangeRate` yozuvi bo'ladi va buyurtmalar bilan bir xil kursni beradi.
+3. `company.currency.fallbackRate` (registr standarti `"12100"`) faqat `ExchangeRate` da yozuv umuman yo'q bo'lsa ishlatiladi, `source = SETTING`.
 
-Javobda `rate: { value, source: 'ONEC' | 'SETTING' | 'DEFAULT' }`. Yopilmagan oy har doim **joriy** kurs bilan hisoblanadi (manba). Yopishda kurs snapshot'ga qotiriladi.
+Javobda `rate: { value, source: 'ONE_C' | 'MANUAL' | 'SETTING' }`. Yopilmagan oy har doim **joriy** kurs bilan hisoblanadi (manba). Yopishda kurs snapshot'ga qotiriladi.
 
 ### 5.12.3. Oklad
 `okladUsd = salaryUzs ÷ kurs`. `salaryUzs` 5.3.2 bo'yicha oyga bitta. 0 bo'lsa, kartada `configured: false` (adminga «kiritilmagan — Jadval va stavkalar'da yozing»).
@@ -496,7 +507,7 @@ Faktlar 2-moduldan keladi (5.17.2), qaror shu modulda qabul qilinadi. Hisoblanad
 3. Xabar vaqti hisob boshlanishidan keyin va shu oyda.
 4. Xabar kuni xodimning dam olish kuni emas va xodim ishda (5.3.3).
 5. Xabar **ish vaqtida**: `S ≤ t < E − 15 daq` (masalan 09:00–18:45). 15 = `payroll.responsePenalty.cutoffBeforeEndMinutes`.
-6. Birinchi javob — xabar vaqtidan keyingi (`≥`) birinchi chiquvchi xabar (har qanday: AI, avtomatik, boshqa xodim, aralashuv ham, manba 7.4) yoki **gaplashilgan** qo'ng'iroq. Forma arizasiga avtomatik ketgan SMS javob hisoblanmaydi.
+6. Birinchi javob — xabar vaqtidan keyingi (`≥`) birinchi chiquvchi xabar (har qanday: AI, avtomatik, boshqa xodim, aralashuv ham, manba 7.4) yoki **gaplashilgan** qo'ng'iroq. Forma arizasiga avtomatik ketgan SMS (`Message.purpose = 'FORM_SMS'`) javob hisoblanmaydi.
    - Javob `> 15 daq` (`payroll.responsePenalty.thresholdMinutes`) kech kelgan bo'lsa → holat;
    - javob yo'q va `hozir − xabar > 15 daq` bo'lsa → holat («javob berilmagan»).
 7. **Bitta mijoz uchun kuniga ko'pi bilan 1 holat** (kun = xabar kelgan mahalliy kun).
@@ -522,9 +533,9 @@ Natija: 2 holat × $0.50 = **$1.00**.
 ### 5.12.7. Vazifa kechikishi jarimasi
 Faktlar 3-moduldan keladi (5.17.3). Hisoblanadigan vazifa (manba 5.3):
 1. Egasi shu xodim, o'chirilmagan, muddati bor.
-2. **Qo'lda qo'yilgan** (`manual = true`: xodim yoki admin formadan saqlagan) **yoki** turi «Javobsiz qo'ng'iroq». AI va boshqa avtomatik vazifalar (raqam berdi, 15 daqiqa qoidasi, qayta aloqa) uchun jarima yo'q.
+2. 3-modul `getPenaltyTaskCandidates` faqat `penaltyEligible` vazifalarni beradi: qo'lda qo'yilgan (xodim yoki admin formadan saqlagan) va `CALL_MISSED` («Javobsiz qo'ng'iroq»). AI va boshqa avtomatik vazifalar (raqam berdi, 15 daqiqa qoidasi, qayta aloqa) uchun jarima yo'q; bu modul o'zi qo'lda yoki avtomatikligini qayta hisoblamaydi.
 3. Muddati shu oyda va hisob boshlanishidan keyin.
-4. Tizim bekor qilgan (`status = CANCELLED`, `closedByType = SYSTEM`) vazifa hisoblanmaydi. Bajarilgan, lekin bajarilgan vaqti noma'lum vazifa hisoblanmaydi.
+4. Tizim bekor qilgan (`status = CANCELLED`) vazifa hisoblanmaydi; `CANCELLED` ni 3-modul o'zi filtrlaydi. Bajarilgan, lekin bajarilgan vaqti noma'lum vazifa hisoblanmaydi.
 
 ```
 kunlar = floor(((bajarilgan vaqt ?? hozir) − muddat) ÷ 24 soat)
@@ -548,7 +559,7 @@ Jami **$2.25** (3 ta vazifa). Tafsilot: muddat, mijoz, kechikkan kunlar, «ochiq
 Admin yozgan, o'chirilmagan, shu oyga bog'langan jarimalar yig'indisi (5.13.1).
 
 ### 5.12.9. Usta va kuryer ishlari
-8-modul `PayrollWorkSource` orqali beradi (5.17.4), summa so'mda:
+8-modul `registerPayrollSource('WORKS')` orqali beradi (5.17.4), summa so'mda:
 - usta: tasdiqlangan ishlar summasi, 100% o'ziga. Tasdiq kutayotganlar oylikka kirmaydi, alohida ko'rsatiladi (manba 5.7);
 - kuryer: yetkazilgan — zona narxi; qaytgan — zona narxi × qaytish foizi (standart 50%); bekor va yo'ldagilar — 0. Oy yetkazish yakunlangan sana bo'yicha (manba 5.8).
 
@@ -599,7 +610,7 @@ Ma'lumot: kurs 12 100 (sozlamadan), oklad 6 000 000 so'm, jadval 09:00–19:00, 
   "computedAt": "2026-12-14T07:00:00Z" }
 ```
 - Rolga tegishli bo'lmagan qism javobda bo'lmaydi (5.12.1 jadvali).
-- Manba moduli hali ulanmagan bo'lsa (masalan 3-modul yo'q), qism `usd: "0.00", available: false` bilan qaytadi. 1-moduldagi «`primaryTask` 3-modul ulanguncha `null`» usuli bilan bir xil.
+- Manba hali ulanmagan bo'lsa (faqat `works`: 8-modul `registerPayrollSource('WORKS')` ni chaqirmagan), qism `usd: "0.00", available: false` bilan qaytadi, xato yo'q (S.1.3). 2, 3 va 4-modul manbalari doim bor.
 - Oy yopilgan bo'lsa `state: "CLOSED"`, ma'lumot snapshot'dan, `closure: { id, version, closedAt, closedBy }`. Admin `?live=true` bilan joriy hisobni ham ko'ra oladi.
 
 Tafsilot ro'yxatlari alohida: `GET /api/v1/payroll/:userId/details?month=&component=SALES|RESPONSE|TASK|FINES|WORKS&cursor=` (yopilgan oyda snapshot'dan).
@@ -664,9 +675,9 @@ Ruxsat `payroll.manage`. `deletedAt`, `deletedById`, `deleteReason` yoziladi, au
 |---|---|
 | `schedule.changed`, `dayoff.changed`, `attendance.marked`, `attendance.mark_deleted` | `genUser` |
 | `payroll.input_changed` (jarima, foyda) | `genUser` |
-| 8-modul: usta ishi qo'shildi, tasdiqlandi yoki o'chirildi; kuryer yetkazishi yopildi | `genUser` |
+| `payroll.work_changed` (8-modul: usta ishi qo'shildi, tasdiqlandi yoki o'chirildi; kuryer yetkazishi yopildi) | `genUser` |
 | `settings.updated`: `payroll.*`, `attendance.*`, `company.currency`, `company.timezone` | `genAll` |
-| 9-modul: `rate.updated` (1C kursi) | `genAll` |
+| `exchange_rate.changed` (4-modul; 1C yoki qo'lda kurs) | `genAll` |
 
 - Xabarlar, vazifalar va buyurtmalar juda tez-tez o'zgaradi, ular uchun hodisa invalidatsiyasi qilinmaydi: joriy oyda 60 soniyalik TTL yetarli. Admin kiritadigan narsalar (jadval, jarima, foyda, belgilar, sozlama) esa **darhol** ko'rinadi.
 - Bugungi davomat har doim jonli hisoblanadi: keshda o'tgan kunlar natijasi, bugun alohida qo'shiladi.
@@ -692,22 +703,22 @@ Ruxsat `payroll.manage`. `deletedAt`, `deletedById`, `deleteReason` yoziladi, au
 
 ## 5.17. Boshqa modullardan kutiladigan interfeyslar
 
-Har manba ro'yxatdan o'tkaziladi: `registerPayrollSource(name, impl)`. Manba yo'q bo'lsa, tegishli qism `available: false` (5.12.13). Hamma funksiyalar **ommaviy** (bir nechta xodim bilan), sana oralig'i yarim ochiq `[from, to)`.
+2, 3 va 4-modullar 5-moduldan oldin quriladi, shuning uchun bu modul ularning servislarini to'g'ridan-to'g'ri chaqiradi (S.3.6). Faqat 8-modul keyin quriladi va `registerPayrollSource('WORKS', impl)` bilan ulanadi (S.2.12); u ulanmagan bo'lsa, `works` qismi `available: false` (5.12.13). Hamma funksiyalar **ommaviy** (bir nechta xodim bilan), sana oralig'i yarim ochiq `[from, to)`.
 
-### 5.17.1. 4-modul — `SalesShareSource`
+### 5.17.1. 4-modul — `orders.payrollLines`
 ```ts
-getSalesLines({ sellerIds, from, to }): Promise<Array<{
-  orderId, orderNumber, createdAt, sellerId,
-  totalUzs: Decimal, paidUzs: Decimal,
-  lines: Array<{ qty: Decimal, priceUzs: Decimal, brandId: string | null, brandName: string | null }>
+orders.payrollLines({ sellerIds, from, to }): Promise<Array<{
+  orderId, number, createdAt, sellerId, status,
+  totalUzs: Decimal, paidUzs: Decimal, acceptedUzs: Decimal, paidRatio: Decimal,
+  lines: Array<{ brandId: string | null, brandName: string | null, quantity: Decimal, unitPriceUzs: Decimal, lineTotalUzs: Decimal }>
 }>>
 ```
-- Faqat «bron» va «berildi» holatidagilar (4-modul o'z holat nomlarini shu ikkisiga moslaydi), `createdAt ∈ [from, to)`.
+- Faqat «bron» va «berildi» holatidagilar (4-modul o'z holat nomlarini shu ikkisiga moslaydi), `createdAt ∈ [from, to)`. `isTest` va `CANCELLED` buyurtmalar kirmaydi.
 - `paidUzs` = to'lov yig'indisi (so'm turlari + dollar × buyurtma kursi, 04-faylning 9-bo'limi).
 - Brendlar 4-modulda doimiy ID bilan (`Brand` jadvali). «Oylik stavkalari»dagi brend tanlash shu ro'yxatdan.
 - Indeks: `Order (sellerId, createdAt)`.
 
-### 5.17.2. 2-modul — `ResponseFactsSource`
+### 5.17.2. 2-modul — `listInboundForPenalty`
 ```ts
 listInboundForPenalty({ ownerIds, from, to }): Promise<Array<{
   messageId, clientId, clientName, ownerIdAtReceive, receivedAt,
@@ -715,36 +726,36 @@ listInboundForPenalty({ ownerIds, from, to }): Promise<Array<{
 }>>
 ```
 - 2-modul har kiruvchi xabarga kelgan paytdagi mas'ulni yozadi (`Message.ownerIdAtReceive`).
-- `firstReplyAt` = shu mijozga `receivedAt`dan keyingi birinchi chiquvchi xabar (ichki izoh va forma avto-SMS'idan tashqari) yoki gaplashilgan qo'ng'iroq boshlangan vaqt. Bitta `LATERAL` so'rov bilan hisoblanadi.
+- `firstReplyAt` = shu mijozga `receivedAt`dan keyingi birinchi chiquvchi xabar (ichki izoh va `purpose = 'FORM_SMS'` xabaridan tashqari) yoki gaplashilgan qo'ng'iroq boshlangan vaqt. Bitta `LATERAL` so'rov bilan hisoblanadi.
 - Indekslar: `Message (ownerIdAtReceive, createdAt) WHERE direction = 'IN'`, `Message (clientId, createdAt)`, `Call (clientId, startedAt)`.
-- 2-modul hodisalari: `message.created { direction, authorType, userId, isAuto, isInternal, at }` va `call.ended { userId, startedAt, endedAt, talked }` — bu modul ulardan `MESSAGE` va `CALL` faolligini yozadi.
+- Hodisalar: `message.sent { …, authorType, userId?, purpose?, at }` (2-modul) va `call.completed { userId, startedAt, endedAt, talkSec, … }` (9-modul) — bu modul ulardan `MESSAGE` va `CALL` faolligini yozadi (5.19.2).
 
-### 5.17.3. 3-modul — `TaskPenaltySource`
+### 5.17.3. 3-modul — `getPenaltyTaskCandidates`
 ```ts
-listTasksForPenalty({ ownerIds, dueFrom, dueTo }): Promise<Array<{
-  taskId, clientId, clientName, ownerId, dueAt,
-  manual: boolean, kind: string,           // kind === 'MISSED_CALL' — «Javobsiz qo'ng'iroq»
-  status: 'OPEN' | 'DONE' | 'CANCELLED', closedByType: 'USER' | 'AI' | 'SYSTEM' | null,
-  completedAt: Date | null
+getPenaltyTaskCandidates({ ownerIds, dueFrom, dueTo }): Promise<Array<{
+  id, clientId, clientName, ownerId, dueAt,
+  status, completedAt: Date | null,
+  autoKind: string | null,                 // avto-vazifa turi (`CALL_MISSED` — «Javobsiz qo'ng'iroq»)
+  origin: string
 }>>
 ```
 - O'chirilgan vazifalar qaytmaydi.
-- `manual` 3-modulda saqlanadi: vazifa formadan qo'lda saqlansa `true` bo'ladi (manba 6.3: «Qo'lda qo'yilgan deb belgilanadi»).
+- Faqat `penaltyEligible` vazifalar qaytadi (qo'lda va `CALL_MISSED`); qo'lda belgisini 3-modul hisoblaydi (manba 6.3), bu modul `manual` yoki `kind` bo'yicha qayta tekshirmaydi (`kind === 'MISSED_CALL'` yo'q). `CANCELLED` vazifalarni 3-modul filtrlaydi.
 - Indeks: `Task (ownerId, dueAt)`.
 
-### 5.17.4. 8-modul — `PayrollWorkSource`
+### 5.17.4. 8-modul — `registerPayrollSource('WORKS')`
 ```ts
-getMonthWorks({ userIds, from, to }): Promise<Record<userId, {
+getMonthWorks({ userIds, month }): Promise<Record<userId, {
   totalUzs: Decimal,                         // oylikka kiradigan
   pendingUzs: Decimal, pendingCount: number, // usta: tasdiq kutayotgan
   items: Array<{ id, at, title, amountUzs, status, addedBy? }>
 }>>
 ```
-- Usta: tasdiqlangan ishlar, sana bo'yicha. Kuryer: yetkazish yakunlangan sana bo'yicha (5.12.9).
+- `month` — `YYYY-MM` (S.2.12). Usta: tasdiqlangan ishlar, sana bo'yicha. Kuryer: yetkazish yakunlangan sana bo'yicha (5.12.9).
 - 8-modul ish yoki yetkazish o'zgarganda `payroll.work_changed { userId, month }` hodisasini yuboradi, kuryer yetkazishni yopganda `recordActivity({ kind: 'EXTERNAL', source: 'courier' })` chaqiradi (04-fayl 5.4).
 
-### 5.17.5. 9-modul — `ExchangeRateSource`
-`getUsdRate(): Promise<{ rate: Decimal, fetchedAt: Date } | null>` va kurs yangilanganda `rate.updated` hodisasi. Bot: 5.8.7 dagi `checkIn`/`checkOut`, 5.4.3 dagi dam olish kuni, usta bot harakatida `recordActivity({ kind: 'EXTERNAL', source: 'masterBot', inZone })`.
+### 5.17.5. 4-modul — `fx`
+`fx.getCurrentRate()` (S.2.7) va kurs o'zgarganda `exchange_rate.changed { rate, source, effectiveAt }` hodisasi (5.15.2). Admin «Dollar kursi» maydoni `fx.setRate({ source: 'MANUAL' })` ni chaqiradi (5.12.2). 9-modul bot: 5.8.7 dagi `checkIn`/`checkOut`, 5.4.3 dagi dam olish kuni, usta bot harakatida `recordActivity({ kind: 'EXTERNAL', source: 'masterBot', inZone })`.
 
 ### 5.17.6. 0-modul
 - `user.created`, `user.updated` (`isActive`, `role` o'zgarishi), `user.deleted` hodisalari (5.3.3).
@@ -812,10 +823,10 @@ Socket hodisalari (A.9): `attendance.state { userId, open, since? }` → `user:{
 | `user.created` | 0 | Birinchi jadval versiyasi |
 | `user.updated`, `user.deleted` | 0 | `active` versiyasi (5.3.3), jadval keshi tozalanadi |
 | `settings.updated` | 0 | `genAll++` (5.15.2), zona va jadval keshi tozalanadi |
-| `message.created` | 2 | `isAuto = false`, `isInternal = false`, chiquvchi, xodim yozgan → `recordActivity(MESSAGE)` |
-| `call.ended` | 2 | `recordActivity(CALL)` boshlanish va tugash vaqtlari bilan |
-| `payroll.work_changed` | 8 | `genUser++` |
-| `rate.updated` | 9 | `genAll++` |
+| `message.sent` | 2 | `authorType = USER` va `purpose` bo'sh (avtomatik va ichki izoh hodisa chiqarmaydi) → `recordActivity(MESSAGE)` |
+| `call.completed` | 9 | `talkSec > 0` bo'lsa → `recordActivity(CALL)` `startedAt` va `endedAt` bilan |
+| `payroll.work_changed` | 8 | `genUser++` (8-modul chiqaradi: usta ishi o'zgarganda, kuryer yetkazishi yopilganda) |
+| `exchange_rate.changed` | 4 | `genAll++` |
 
 ## 5.20. Yangi ruxsatlar (0.3 jadvaliga qo'shiladi)
 | Kalit | ADMIN | OPERATOR | WHOLESALE_MANAGER | Izoh |
@@ -848,7 +859,7 @@ Socket hodisalari (A.9): `attendance.state { userId, open, since? }` → `user:{
 | `payroll.responsePenalty` | GLOBAL | — | `{ amountUsd: "0.50", thresholdMinutes: 15, cutoffBeforeEndMinutes: 15 }` | ≥ 0 |
 | `payroll.taskPenalty` | GLOBAL | — | `{ perDayUsd: "0.25", maxPerTaskUsd: "1.00" }` | ≥ 0 |
 
-- Dollar kursi uchun yangi kalit yo'q: `company.currency.fallbackRate` (0.7.3) ishlatiladi (5.12.2).
+- Dollar kursi uchun yangi kalit yo'q: «Dollar kursi» maydoni `fx.setRate(MANUAL)` yozadi; `company.currency.fallbackRate` (0.7.3) faqat kurs yozuvi umuman yo'q bo'lsa ishlatiladi (5.12.2).
 - Brend nomlari (MONAER, FBR, MOBIS) kompaniyaga xos, shuning uchun kodga emas, seed'ga yoziladi.
 
 ## 5.22. Prisma sxema (5-modul)
@@ -970,7 +981,7 @@ model PayrollClosure {
   totalUsd     Decimal   @db.Decimal(14, 2)
   totalUzs     Decimal   @db.Decimal(14, 2)
   rate         Decimal   @db.Decimal(14, 4)
-  rateSource   String    // ONEC | SETTING | DEFAULT
+  rateSource   String    // ONE_C | MANUAL | SETTING
   snapshot     Json
   closedById   String    @db.Uuid
   closedAt     DateTime  @default(now()) @db.Timestamptz
@@ -1050,9 +1061,9 @@ Izohlar:
 - [ ] 5.12.7 misoli: $2.25; AI vazifasi va tizim bekor qilgan vazifa hisoblanmaydi
 - [ ] Foizi belgilanmagan brend qatori ulush bermaydi; brend nomi o'zgarsa ham foiz saqlanadi (ID bo'yicha)
 - [ ] 5.12.12 usta misoli: tasdiq kutayotgan ish jamiga kirmaydi
-- [ ] Kurs: 1C bor → `ONEC`; 1C yo'q, sozlama 12 500 → `SETTING`; sozlama saqlanmagan → `DEFAULT` 12 100
+- [ ] Kurs: 1C yozuvi bor → `ONE_C`; «Dollar kursi» qo'lda kiritilsa → `MANUAL` (`fx.setRate`); `ExchangeRate` bo'sh → `SETTING` (`fallbackRate`, standart 12 100)
 - [ ] Oklad 0 → kam ishlangan $0; jami manfiy bo'lsa `isNegative: true`
-- [ ] 3-modul ulanmagan → `taskPenalty.available = false`, summa 0, xato yo'q
+- [ ] 8-modul manbasi ulanmagan → `works.available = false`, summa 0, xato yo'q
 
 **Yopish**
 - [ ] Yopish → snapshot; keyin jarima qo'shilsa, yopilgan natija o'zgarmaydi; `?live=true` yangi summani ko'rsatadi
@@ -1099,7 +1110,7 @@ Umumiy qoida: **manbada qanday yozilgan bo'lsa, shunday qilinadi; o'zimizdan qo'
 14. **Admin belgisi kelajakka qo'yilmaydi** (5.8.6). Belgi o'chirilganda faollik qoladi; «kelmagan» qilish uchun dam olish kuni qo'yiladi.
 15. **Brend foizi brend ID bo'yicha**, nom bo'yicha emas (5.12.4).
 16. **Javob jarimasida mas'ul — xabar kelgan paytdagi mas'ul** (5.12.6). 2-modul uni xabarga yozadi.
-17. **Kurs:** 1C → `company.currency.fallbackRate` (admin «Dollar kursi») → registr standarti 12 100. Yopilmagan oy joriy kurs bilan (5.12.2).
+17. **Kurs:** yagona `fx` (4-modul): `ExchangeRate` dagi oxirgi yozuv (`ONE_C` yoki `MANUAL`, admin «Dollar kursi» = `fx.setRate(MANUAL)`) → yozuv yo'q bo'lsa `company.currency.fallbackRate` (`SETTING`, standart 12 100). Yopilmagan oy joriy kurs bilan (5.12.2).
 18. **Yaxlitlash:** har qism 2 xona, sotuv ulushi har buyurtma bo'yicha; jami = qismlar yig'indisi; so'm = jami × kurs, butun so'mgacha (5.12.10).
 19. **Usta va kuryerda** faqat oklad, ishlar va qo'lda jarima. Kam ishlash, javob va vazifa jarimasi yo'q (5.12.1).
 20. **Ishlatilmaydigan jarima ro'yxati, eski −$0.20/+$0.05 matni, bonus va KPI qilinmaydi** (5.13.3).

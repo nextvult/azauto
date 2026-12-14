@@ -1,5 +1,7 @@
 # 7-modul. Analitika, ish stoli, global qidiruv, tizim holati, zaxira, import/eksport, chop etish
 
+Modullararo nomlar va imzolar: [13-shartnomalar.md](13-shartnomalar.md). Zid kelsa, shartnoma ustun.
+
 Manba: `../05-xodimlar-oylik-vazifalar.md` 7.1 va 8-bo'lim; `../01-umumiy-rollar-sozlamalar.md` 3.1, 3.2, 4.7, 4.21, 6, 7; `../06-telefoniya-va-boshqalar.md` 3.2, 3.3, 3.5, 3.8, 3.9, 3.10. Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). 0-modul: [02-modul-0-asos.md](02-modul-0-asos.md). 1-modul: [03-modul-1-mijozlar-lidlar.md](03-modul-1-mijozlar-lidlar.md).
 
 ---
@@ -19,15 +21,15 @@ Manba: `../05-xodimlar-oylik-vazifalar.md` 7.1 va 8-bo'lim; `../01-umumiy-rollar
 **Kirmaydi (boshqa modullarda):**
 | Narsa | Qaysi modulda |
 |---|---|
-| Oylik, davomat hisobi, «Bugun» katakchasi mantig'i | 5-modul. Bu modul faqat `attendanceService.todayCells()` ni chaqiradi |
-| Vazifalar mantig'i | 3-modul. Bu modul faqat `tasksService.dashboardCounts()` ni chaqiradi |
+| Oylik, davomat hisobi, «Bugun» katakchasi mantig'i | 5-modul. Bu modul faqat `getTodayAttendance()` ni chaqiradi |
+| Vazifalar mantig'i | 3-modul. Bu modul faqat `getTaskCounts()` ni chaqiradi |
 | Buyurtma, to'lov, kurs, tovar bazasi | 4-modul |
 | Suhbat murabbiyi (AI ball, kunlik reja, Telegram hisobotlar), «Suhbatlar tahlili» oynasi | 6-modul va integratsiyalar (9-modul). Ish stolida faqat u yerga havola bo'ladi |
 | SMS, Meta, Telegram, 1C, AI, ovoz→matn, telefoniya ilovasi tekshiruvlarining **ichi** | 9-modul. Ular o'z tekshiruvini 7.7 registriga ro'yxatdan o'tkazadi |
 | Sinov rejimi paneli (xabar, qo'ng'iroq simulyatsiyasi) | Qilinmaydi. Buning o'rniga 2-moduldagi `test` kanal adapteri va seed ishlatiladi (7.20.13) |
 | «Kelishilgan qoidalar kitobi» matni | Matn kompaniyaga xos, kodga yozilmaydi: `Setting print.rulesBook` (7.10.4) |
 | Brauzer JSON zaxira va JSON tiklash | Qilinmaydi (7.20.14) |
-| Narx-list PDF/Excel yaratish (tovar tanlash, narx turi) | 4-modul. PDF'ga aylantirishni shu modul qiladi (7.10) |
+| Narx-list PDF/Excel yaratish (tovar tanlash, narx turi) | 4-modul. PDF dvigateli `lib/pdf` (shu modul egasi), 4-modul uni chaqiradi (7.10) |
 | 1.13.4 dagi `GET /clients/export.csv` (filtrlangan ro'yxatni darhol yuklash) | 1-modulda qoladi. Bu modulda katta hajm uchun fon eksporti bor (7.9.7) |
 | «Oxirgi o'zgarishlar» (30 ta yozuv), Savat | Yangi yo'l kerak emas: 0.8.3 `GET /audit?limit=30` va 1.13.5 (7.2.5) |
 
@@ -55,12 +57,12 @@ modules/
 
 ### 7.2.3. Boshqa modul jadvallaridan o'qish (A.1.3 ga istisno)
 A.1.3 bo'yicha modul boshqa modul jadvaliga **yozmaydi**. Analitika esa 0–6-modul ma'lumotlarini **faqat o'qiydi** va ularni yig'adi. Har qator uchun servis funksiyasini chaqirish N+1 va sekinlik beradi, shuning uchun:
-- barcha «begona» jadvallarga murojaat qiluvchi SQL **bitta joyda** turadi: `modules/analytics/sources/*.ts` (har modul uchun bitta fayl: `deals.ts`, `messages.ts`, `orders.ts`, `tasks.ts`);
+- barcha «begona» jadvallarga murojaat qiluvchi SQL **bitta joyda** turadi: `modules/analytics/sources/*.ts` (har modul uchun bitta fayl: `deals.ts`, `messages.ts`, `orders.ts`, `tasks.ts`, `calls.ts`);
 - boshqa modulda ustun nomi o'zgarsa, faqat shu papka o'zgaradi;
 - murakkab biznes qoidasi bor joyda (vazifa «muddati o'tgan» hisobi, davomat katakchasi, `isOnShift`) SQL emas, shu modulning servis funksiyasi chaqiriladi (7.5.4).
 
 ### 7.2.4. Shartnoma: bu modul 0–6-moduldan nimani kutadi
-Quyidagi jadval va maydonlar bo'lishi shart. Nomi boshqacha bo'lsa, faqat `sources/*.ts` o'zgaradi. 2–6-modul TZ'lari yozilganda shu jadvalga moslashtiriladi.
+Quyidagi jadval va maydonlar bo'lishi shart. Nomi boshqacha bo'lsa, faqat `sources/*.ts` o'zgaradi. 2–6-modul TZ'lari yozilganda shu jadvalga moslashtiriladi. `AnPaymentDay.methodCode` / `firmName` shu modulning o'z ustunlari: manba `OrderPayment.method` / `firmCode` (7.4.3).
 
 | Jadval | Modul | Kerakli maydonlar | Nima uchun |
 |---|---|---|---|
@@ -70,15 +72,16 @@ Quyidagi jadval va maydonlar bo'lishi shart. Nomi boshqacha bo'lsa, faqat `sourc
 | `PipelineStage` | 1 | `id, segment, position, nameUz, nameRu, color, role, isDeleted` | Voronka, `FOLLOW_UP` roli |
 | `ClientPhone` | 1 | `clientId, segment, key, e164, isPrimary, isActive` | Qidiruv |
 | `ClientEvent` | 1 | `clientId, dealId?, type, createdAt` | **O'zgarishlar oqimi** (7.4.4): rollup qaysi kun o'zgarganini shundan biladi |
-| `Message` | 2 | `id, clientId, direction ('IN'\|'OUT'), authorKind ('CLIENT'\|'USER'\|'AI'\|'AUTO'\|'SYSTEM'), authorUserId?, kind ('TEXT'\|'MEDIA'\|'CALL'\|…), isInternal, createdAt, callTalkSec?` | Birinchi javob, bugungi javoblar, qo'ng'iroqlar |
+| `Message` | 2 | `id, clientId, direction ('IN'\|'OUT'\|'INTERNAL'), authorType ('CLIENT'\|'USER'\|'AI'\|'AUTO'\|'SYSTEM'), userId?, type ('TEXT'\|'MEDIA'\|'CALL'\|…), createdAt, payload` (`type = 'CALL'` qatorida `payload.callId`; ichki izoh `direction = 'INTERNAL'`) | Birinchi javob, bugungi javoblar, qo'ng'iroqlar |
 | `Task` | 3 | `ownerId, clientId, status, dueAt` | Faqat 7.5.4 dagi servis orqali |
-| `Order` | 4 | `id, number, segment, clientId, sellerId?, status ('CANCELLED' bor), createdAt, updatedAt, totalUzs` | Savdo summasi, qidiruv |
-| `OrderPayment` | 4 | `orderId, methodCode, firmName?, amountUzs` (dollar to'lov buyurtma kursi bilan allaqachon so'mga o'girilgan holda saqlanadi) | To'lov usullari, chegirma/nasiya |
-| Davomat | 5 | `attendanceService.todayCells(userIds, segment)` | Ish stoli jadvali |
+| `Call` | 9 | `id, userId, talkSec` (`sources/calls.ts`; 9-modul bo'lmasa `talkSec = 0`, ya'ni gaplashilgan qo'ng'iroq yo'q) | Gaplashilgan qo'ng'iroq: birinchi javob, jamoa jadvali |
+| `Order` | 4 | `id, number, segment, clientId, sellerId?, status ('CANCELLED' bor), isTest, createdAt, updatedAt, totalUzs` (hisobga faqat `isTest = false`) | Savdo summasi, qidiruv |
+| `OrderPayment` | 4 | `orderId, method, firmCode?, amountUzs` (dollar to'lov buyurtma kursi bilan allaqachon so'mga o'girilgan holda saqlanadi) | To'lov usullari, chegirma/nasiya |
+| Davomat | 5 | `getTodayAttendance(userIds, date?)` | Ish stoli jadvali |
 
 Qo'shimcha talablar:
 - 4-modul `Order.updatedAt` ni buyurtma, to'lov va holat har o'zgarganda yangilaydi (7.4.4);
-- 2-modul `Message.createdAt` ustida BRIN indeks, 1-modul `ClientEvent.createdAt` ustida indeks qo'shadi.
+- 2-modul `Message.createdAt` ustida BRIN indeks, 4-modul `Order.isTest Boolean @default(false)` ni beradi, 1-modul `ClientEvent.createdAt` ustida indeks qo'shadi.
 
 ### 7.2.5. «Ma'lumot va tiklash» sahifasi: qaysi imkoniyat qayerda (manba 01: 4.7 va 6)
 | Manbadagi tugma | Bizda |
@@ -184,7 +187,7 @@ GROUP BY "responderId";
 - `ownerKey = 'NONE'` → «Mas'ulsiz» qatori, `sellerKey = 'NONE'` → «Do'kon» (sotuvchisiz). Ular `userId: null` bilan qaytadi.
 - O'chirilgan xodim ham o'z ma'lumoti bor bo'lsa chiqadi (ismi yumshoq o'chirilgan yozuvdan).
 - `firstResponse.grade`: `medianSec <= goodMinutes*60` → `GOOD`; `> badMinutes*60` → `BAD`; aks holda `NORMAL`. Chegaralar `Setting analytics.firstResponse` (standart 5 va 30 daqiqa).
-- **Birinchi javob ta'rifi** (manba 8.4/3): shu murojaat ochilgandan keyin mijozning birinchi kiruvchi xabari vaqti `t0`; `t0` dan keyin xodimning birinchi **qo'lda yozgan** javobi (`direction='OUT' AND authorKind='USER' AND NOT isInternal`) yoki birinchi **gaplashilgan qo'ng'irog'i** (`kind='CALL' AND callTalkSec > 0`) — qaysi biri oldin bo'lsa. AI, avtoxabar, ichki izoh sanalmaydi. Murojaat yopilgan bo'lsa, `closedAt` dan keyingi xabarlar keyingi murojaatniki. Hisoblash 7.4.5 da.
+- **Birinchi javob ta'rifi** (manba 8.4/3): shu murojaat ochilgandan keyin mijozning birinchi kiruvchi xabari vaqti `t0`; `t0` dan keyin xodimning birinchi **qo'lda yozgan** javobi (`direction='OUT' AND authorType='USER'`; `INTERNAL` izoh sanalmaydi) yoki birinchi **gaplashilgan qo'ng'irog'i** (`type='CALL'` va `Call.talkSec > 0`) — qaysi biri oldin bo'lsa. AI, avtoxabar, ichki izoh sanalmaydi. Murojaat yopilgan bo'lsa, `closedAt` dan keyingi xabarlar keyingi murojaatniki. Hisoblash 7.4.5 da.
 - Filtr `userId` berilsa, jadvalda faqat shu xodim qatori bo'ladi.
 
 ### 7.3.7. To'lov usullari
@@ -271,11 +274,11 @@ FROM "Order" o
 JOIN "Client" c ON c.id = o."clientId" AND c."deletedAt" IS NULL
 LEFT JOIN "LeadSource" ls ON ls.id = c."leadSourceId"
 CROSS JOIN LATERAL (SELECT COALESCE(SUM(p."amountUzs"), 0) AS paid FROM "OrderPayment" p WHERE p."orderId" = o.id) pay
-WHERE o.segment = $segment AND o."createdAt" >= $a AND o."createdAt" < $b AND o.status <> 'CANCELLED'
+WHERE o.segment = $segment AND o."createdAt" >= $a AND o."createdAt" < $b AND o.status <> 'CANCELLED' AND o."isTest" = false
 GROUP BY 1, 3, 4;
 ```
 
-**`AnPaymentDay`:** xuddi shu filtrlar, `JOIN "OrderPayment" p ON p."orderId" = o.id`, `GROUP BY seller, p."methodCode", COALESCE(p."firmName", '')`, `SUM(p."amountUzs")`, `COUNT(*)`.
+**`AnPaymentDay`:** xuddi shu filtrlar, `JOIN "OrderPayment" p ON p."orderId" = o.id`, `GROUP BY seller, p."method", COALESCE(p."firmCode", '')`, `SUM(p."amountUzs")`, `COUNT(*)`.
 
 ### 7.4.4. Qaysi kun «iflos» ekanini bilish
 `AnDirty` jadvali (`key` noyob): `DEAL_DAY:{segment}:{kun}`, `ORDER_DAY:{segment}:{kun}`. Belgilash ikki yo'l bilan, ikkalasi ham `ON CONFLICT DO NOTHING`:
@@ -299,14 +302,16 @@ Har nomzod uchun (partiyalab, `dealId = ANY($ids)`):
 ```sql
 -- t0: murojaatdan keyingi mijozning birinchi kiruvchi xabari
 SELECT min(m."createdAt") FROM "Message" m
-WHERE m."clientId" = $client AND m.direction = 'IN' AND m."isInternal" = false
+WHERE m."clientId" = $client AND m.direction = 'IN'
   AND m."createdAt" >= $dealCreatedAt AND ($closedAt IS NULL OR m."createdAt" < $closedAt);
 -- javob: t0 dan keyin xodimning birinchi qo'lda yozgan xabari yoki gaplashilgan qo'ng'irog'i
-SELECT m."createdAt", m."authorUserId" FROM "Message" m
+SELECT m."createdAt", COALESCE(m."userId", cl."userId") AS "userId" FROM "Message" m
+LEFT JOIN "Call" cl ON m.type = 'CALL' AND cl.id = (m.payload->>'callId')::uuid
 WHERE m."clientId" = $client AND m."createdAt" >= $t0 AND ($closedAt IS NULL OR m."createdAt" < $closedAt)
-  AND m."isInternal" = false AND m."authorUserId" IS NOT NULL
-  AND ( (m.direction = 'OUT' AND m."authorKind" = 'USER')
-     OR (m.kind = 'CALL' AND m."callTalkSec" > 0) )
+  AND m.direction <> 'INTERNAL'
+  AND COALESCE(m."userId", cl."userId") IS NOT NULL
+  AND ( (m.direction = 'OUT' AND m."authorType" = 'USER')
+     OR (m.type = 'CALL' AND cl."talkSec" > 0) )
 ORDER BY m."createdAt" LIMIT 1;
 ```
 `seconds = respondedAt − t0`. Javob topilgach qator **o'zgarmas** bo'ladi. `t0` topilmasa (murojaat qo'ng'iroq yoki formadan ochilgan, mijoz yozmagan) `seconds = NULL` va medianaga kirmaydi. Spam murojaatlar ham fakt jadvalida bor: javob tezligi xodim xulqi, murojaat natijasidan mustaqil.
@@ -339,7 +344,7 @@ Bloklar `Promise.allSettled` bilan yig'iladi: biri xato bersa, javobda o'sha blo
 ### 7.5.2. Rolga qarab bloklar
 | Blok | Admin | Operator / Optom menejer | Manba |
 |---|---|---|---|
-| `tasks`: muddati o'tgan / bugun / keyingi kunlar soni | segmentdagi hamma xodim | faqat o'ziniki | `tasksService.dashboardCounts(actor)` (3-modul) |
+| `tasks`: muddati o'tgan / bugun / keyingi kunlar soni | segmentdagi hamma xodim | faqat o'ziniki | `getTaskCounts(actor, segment)` (3-modul) |
 | `deals`: ochiq murojaatlar bosqich bo'yicha, `needsReplyCount`, `unsortedCount`, `newToday`, `wonToday` | hammasi | o'z mijozlari (`ownerId = men`); `unsortedCount` hamma uchun bir xil | 7.5.3 |
 | `orders`: bugungi buyurtmalar soni va summasi | hammasi | o'zi sotganlari (`sellerId = men`) | `AnOrderDay` (bugun) |
 | `system`: umumiy holat va muammolar (5 tagacha) | ✓ | — | `monitorService.summary()` (7.7) |
@@ -364,11 +369,11 @@ Qatorlar: segmentga mos roldagi (`OPERATOR` yoki `WHOLESALE_MANAGER`) **faol** x
 
 | Ustun | Ta'rif |
 |---|---|
-| **Bugun** | `attendanceService.todayCells(userIds, segment)` → `{ state: 'DAY_OFF' \| 'ARRIVED' \| 'LEFT' \| 'ABSENT', at?, lateMinutes? }`. Mantiq 5-modulda (05: 4.8) |
-| **Javob** | Bugun javob berilgan **turli mijozlar** soni: `SELECT m."authorUserId", COUNT(DISTINCT m."clientId") FROM "Message" m JOIN "Client" c ON c.id = m."clientId" AND c.segment = $s AND c."deletedAt" IS NULL WHERE m.direction = 'OUT' AND m."authorKind" = 'USER' AND NOT m."isInternal" AND m."createdAt" >= $dayStart AND m."createdAt" < $dayEnd AND m."authorUserId" = ANY($ids) GROUP BY 1` |
-| **Qo'ng'.** | Bugun gaplashilgan qo'ng'iroqlar: xuddi shu, `m.kind = 'CALL' AND m."callTalkSec" > 0`, `COUNT(*)` |
+| **Bugun** | `getTodayAttendance(userIds)` → `Map<userId, { state: 'DAY_OFF' \| 'AT_WORK' \| 'LEFT' \| 'NOT_ARRIVED', firstAt?, leftAt?, lateMinutes? }>`. Mantiq 5-modulda (05: 4.8) |
+| **Javob** | Bugun javob berilgan **turli mijozlar** soni: `SELECT m."userId", COUNT(DISTINCT m."clientId") FROM "Message" m JOIN "Client" c ON c.id = m."clientId" AND c.segment = $s AND c."deletedAt" IS NULL WHERE m.direction = 'OUT' AND m."authorType" = 'USER' AND m."createdAt" >= $dayStart AND m."createdAt" < $dayEnd AND m."userId" = ANY($ids) GROUP BY 1` |
+| **Qo'ng'.** | Bugun gaplashilgan qo'ng'iroqlar: `Call` (9-modul, `sources/calls.ts`): `"talkSec" > 0`, `"userId" = ANY($ids)`, bugungi `startedAt` bo'yicha, `COUNT(*)`; 9-modul bo'lmasa 0 |
 | **Mijozlar** | Xodimga tegishli ochiq murojaatlar: `SELECT c."ownerId", COUNT(*) FROM "Deal" d JOIN "Client" c ON c.id = d."clientId" AND c."deletedAt" IS NULL WHERE d.segment = $s AND d.status = 'OPEN' AND c."ownerId" = ANY($ids) GROUP BY 1` |
-| **Kechikkan** | Muddati o'tgan ochiq vazifalar: `tasksService.overdueByUser(userIds, segment)` → `Map<userId, number>` (3-modul; «ko'rinmaydigan vazifalar» qoidalari shu yerda). `> 0` bo'lsa qizil, bosilsa shu xodimning vazifalari ochiladi (frontend `tasks?ownerId=`) |
+| **Kechikkan** | Muddati o'tgan ochiq vazifalar: `getOverdueCountsByOwner(segment, userIds)` → `Record<userId, number>` (3-modul; «ko'rinmaydigan vazifalar» qoidalari shu yerda). `> 0` bo'lsa qizil, bosilsa shu xodimning vazifalari ochiladi (frontend `tasks?ownerId=`) |
 | **Sotuv** | Bugungi buyurtmalar soni va summasi: `AnOrderDay` bugungi qatorlari, `sellerKey = ANY($ids)` |
 
 Qator bosilsa — xodimning oylik sahifasi (frontend yo'li: 5-modul). Javobda har qatorga `userId`, `name` qo'shiladi.
@@ -460,6 +465,7 @@ interface HealthCheck {
 }
 registerHealthCheck(check: HealthCheck): void;
 ```
+- Registr funksiyalari (`registerHealthCheck`, `registerCleanupJob`, `cleanupReport`, `registerDataEntity`, `registerPrintable`) `lib/registries.ts` da, egasi 7-modul (S.2.9): 0–6-modullar ularni 7-moduldan oldin chaqira oladi; ishga tushiruvchi (monitor ishi) 7-modulda. 9-moduldagi boshqa imzo (`title`, `monitorable`, `level`) ishlatilmaydi.
 - Takroriy `key` → ishga tushish xatosi.
 - Tekshiruv xato tashlasa yoki vaqti tugasa: natija `WARN` / `CHECK_ERROR` (hech qachon «hammasi joyida» bo'lib qolmaydi).
 - Natijalar saqlanishi: `MonitorState (key, subject)` — holat, kod, parametrlar, `since` (holat o'zgargan vaqt), `checkedAt`, `lastAlertAt`. Hozir ro'yxatda yo'q (o'chirilgan) tekshiruv yozuvi keyingi ishda tozalanadi.
@@ -511,17 +517,17 @@ Bular uchun chegara sozlamalari (SMS 30 000, jim turish soatlari va h.k.) egasi 
 ### 7.7.5. Adminga xabar
 - Faqat **CRIT** va faqat `OFF`/ignorelanmagan tekshiruv uchun. Har natija qatori `(key, subject)` bo'yicha alohida kuzatiladi.
 - Holat CRIT bo'lsa va `lastAlertAt` yo'q yoki `now − lastAlertAt ≥ monitor.alertCooldownHours` (12 soat) bo'lsa: `lastAlertAt = now`, `domainEvents.emit('monitor.alert_raised', { checkKey, subject, group, code, params })`.
-  - 3-modul (bildirishnoma) hamma faol adminga push va ilova ichida bildirishnoma yaratadi;
+  - 7-modul o'zi `notify({ type: 'MONITOR_ALERT', userIds, data })` (3-modul servisi, `monitor.read` egalari) va `sendPush(userIds, …)` ni chaqiradi: ilova ichida bildirishnoma va push;
   - 9-modul `group = 'backup'` bo'lsa adminning Telegram'iga ham yuboradi.
 - Holat CRIT dan chiqsa `lastAlertAt = NULL` (hisoblagich tozalanadi), `monitor.alert_resolved` hodisasi chiqadi; keyin yana CRIT bo'lsa darhol yangi xabar ketadi.
 - `WARN` push **qilinmaydi** (manbadagidek faqat jiddiy muammo).
 - Har ish tugagach agar umumiy hisob (`crit`, `warn`) o'zgargan bo'lsa `monitor.updated { crit, warn }` `admins` xonasiga yuboriladi. Brauzerda har 10 daqiqada so'rash o'rniga shu hodisa ishlatiladi (A.1.6).
 
 ### 7.7.6. Test muhitida
-`EXTERNAL_CHECKS_ENABLED=false` (`development` va `test` da standart) bo'lsa, `external: true` tekshiruvlar ishga tushmaydi, natijasi `OFF` / `EXTERNAL_DISABLED`. Production'da standart `true`.
+`EXTERNAL_CHECKS_ENABLED=false` bo'lsa, `external: true` tekshiruvlar ishga tushmaydi, natijasi `OFF` / `EXTERNAL_DISABLED`. Standart qiymat `INTEGRATIONS_MODE = live` bo'lsa `true`, aks holda (`sandbox`, `off`) `false` (S.7).
 
 ### 7.7.7. «Kuzatmaslik»
-- `Setting monitor.ignored: string[]` — `"key"` yoki `"key#subject"` qatorlari. Faqat `ignorable: true` tekshiruvlar. Ignorelangan tekshiruv: holati `OFF` / `IGNORED` bo'lib ko'rinadi, ogohlantirish va push yo'q, hisobga kirmaydi.
+- Kuzatmaslik **faqat** `Setting monitor.ignored: string[]` da saqlanadi (`Integration.isMonitored` va `monitoring.mutedKeys` yo'q, S.10, 50-qaror) — `"key"` yoki `"key#subject"` qatorlari. Faqat `ignorable: true` tekshiruvlar. Ignorelangan tekshiruv: holati `OFF` / `IGNORED` bo'lib ko'rinadi, ogohlantirish va push yo'q, hisobga kirmaydi.
 - `PUT /api/v1/system/status/ignore { key, subject?, ignored: bool }` (`monitor.manage`): ichida settings servisi `actor` bilan chaqiriladi va audit (`setting.update`) yoziladi. `ignorable: false` uchun `409 MONITOR_NOT_IGNORABLE`, noma'lum kalit uchun `404 MONITOR_CHECK_UNKNOWN`.
 
 ### 7.7.8. API
@@ -554,14 +560,15 @@ Bular uchun chegara sozlamalari (SMS 30 000, jim turish soatlari va h.k.) egasi 
 | `BACKUP_S3_ENDPOINT`, `_REGION`, `_BUCKET`, `_ACCESS_KEY`, `_SECRET_KEY`, `_PREFIX` | — | S3 bilan mos (DigitalOcean Spaces, MinIO, AWS). Hammasi bo'lsa «tashqi joy sozlangan» |
 | `BACKUP_REMOTE_KEEP_DAYS` | `30` | 7.8.5 |
 | `BACKUP_FILES_MAX_MB` | `300` | Bundan katta fayl zaxiraga olinmaydi |
-| `FILES_DIR` | — | Fayllar ildizi (2-modul `media/`, qo'ng'iroq yozuvlari, katalog va ilova rasmlari). Shu modul `exports/`, `imports/`, `print/` ni ham shu yerda saqlaydi |
+| `FILES_DIR` | — (majburiy) | Lokal fayllar ildizi va `workDir()` (S.7; 2-modul `STORAGE_LOCAL_DIR`, 8-modul `UPLOAD_DIR` o'rniga). Shu modul `exports/`, `imports/`, `print/`, `tmp/` ni ham shu yerda saqlaydi. Fayllar zaxirasi faqat `STORAGE_DRIVER=local` da (`s3` bo'lsa fayllar allaqachon tashqarida, zaxiraga olinmaydi) |
+| `EXTERNAL_CHECKS_ENABLED` | `INTEGRATIONS_MODE = live` bo'lsa `true` | 7.7.6 |
 
 ### 7.8.3. Zaxira bosqichlari
 1. Lock (7.8.1). `BackupRun` yoziladi (`RUNNING`). Bo'sh joy tekshiriladi: oxirgi dump hajmining 2 baravari yo'q bo'lsa → `FAILED`, `BACKUP_NO_SPACE`.
 2. **Baza:** `pg_dump --format=custom --no-owner --file=<tmp>`. Custom format o'zi siqilgan va `pg_restore` bilan parallel tiklanadi. Bitta tranzaksiya (snapshot), ya'ni nusxa ichki ziddiyatsiz. `pg_dump` versiyasi server asosiy versiyasi bilan bir xil bo'lishi shart (worker image'da PostgreSQL 17 klienti).
 3. **Tekshirish:** hajm > 0; `pg_restore --list <fayl>` xatosiz; SHA-256 hisoblanadi. Tekshiruvdan o'tmasa — nusxa o'chiriladi, `FAILED`. («Bitta tekshirilgan nusxa» — manba.)
 4. **Shifrlash** (parol berilgan bo'lsa): 7.8.4. Natija `db/azauto-{kind}-{YYYYMMDD-HHmmss}.dump.enc` (shifrsiz bo'lsa `.dump`).
-5. **Fayllar:** `FILES_DIR` dan quyidagilar **faqat yangi yoki o'zgarganlari** olinadi (taqqoslash: `size` + `mtimeMs`, `BACKUP_LOCAL_DIR/files-manifest.json`; manifest yo'qolsa hammasi qayta yuboriladi, zararsiz). Chiqarib tashlanadi: `exports/`, `imports/`, `print/`, `tmp/`, `media/sticker-cache/` (Telegram stiker keshi), `BACKUP_FILES_MAX_MB` dan katta fayllar (soni `filesSkipped`da). Har fayl shifrlanib, `…/files/<nisbiy yo'l>.enc` kaliti bilan tashqi joyga yuklanadi. Tashqi joy bo'lmasa fayllar zaxirasi **o'tkazib yuboriladi** va holatda yoziladi (mahalliy nusxasi uni tiklay olmaydi, chunki fayllar o'sha diskda).
+5. **Fayllar** (faqat `STORAGE_DRIVER=local` da; `s3` da bu bosqich o'tkazib yuboriladi): `FILES_DIR` dan quyidagilar **faqat yangi yoki o'zgarganlari** olinadi (taqqoslash: `size` + `mtimeMs`, `BACKUP_LOCAL_DIR/files-manifest.json`; manifest yo'qolsa hammasi qayta yuboriladi, zararsiz). Chiqarib tashlanadi: `exports/`, `imports/`, `print/`, `tmp/`, `media/sticker-cache/` (Telegram stiker keshi), `BACKUP_FILES_MAX_MB` dan katta fayllar (soni `filesSkipped`da). Har fayl shifrlanib, `…/files/<nisbiy yo'l>.enc` kaliti bilan tashqi joyga yuklanadi. Tashqi joy bo'lmasa fayllar zaxirasi **o'tkazib yuboriladi** va holatda yoziladi (mahalliy nusxasi uni tiklay olmaydi, chunki fayllar o'sha diskda).
 6. **Yuklash:** dump S3'ga multipart yuklanadi (3 marta urinish, eksponensial kutish), SHA-256 obyekt metama'lumotida. Yuklanmasa: mahalliy nusxa qoladi, `remoteStatus = FAILED`; keyingi ishda yuborilmay qolgan mahalliy nusxalar (eng yangisidan boshlab, 3 tagacha) qayta yuboriladi.
 7. **Tozalash:** 7.8.5. `BackupRun` yangilanadi (`OK` yoki `FAILED`, hajm, yuborilgan fayllar soni). `backup.progress` va `backup.finished` socket hodisalari `admins` xonasiga.
 
@@ -625,7 +632,7 @@ Frontend holatni manbadagi ko'rinishda chiqaradi: «Oxirgi zaxira: vaqt · hajm 
 ## 7.9. Import va eksport (CSV)
 
 ### 7.9.1. Tushuncha
-Bitta umumiy mexanizm (`DataJob`), ob'ektlar `registerDataEntity()` bilan ulanadi. Hozir ikkita: `CLIENTS` (1-modul ro'yxatdan o'tkazadi) va `PRODUCTS` (4-modul). Hamma og'ir ish **worker'da**, **oqim bilan** (fayl xotiraga to'liq yuklanmaydi).
+Bitta umumiy mexanizm (`DataJob`), ob'ektlar `registerDataEntity()` bilan ulanadi. Hozir ikkita: `CLIENTS` (1-modul ro'yxatdan o'tkazadi) va `PRODUCTS` (4-modul). `registerDataEntity` `lib/registries.ts` da (S.2.9), shuning uchun 1 va 4-modul uni 7-moduldan oldin chaqira oladi. Hamma og'ir ish **worker'da**, **oqim bilan** (fayl xotiraga to'liq yuklanmaydi).
 ```ts
 interface DataEntityHandler<Opts> {
   entity: string;                              // 'CLIENTS' | 'PRODUCTS'
@@ -658,11 +665,11 @@ registerDataEntity(handler): void;
 | `telegram`, `vehicle_model`, `vehicle_year` | yo'q | 1.4.1, 1.4.4 qoidalari |
 
 Parametr `onExisting`: `SKIP` yoki `FILL_EMPTY` (standart). Mavjud mijoz — shu segmentda telefon kaliti (`key`) bo'yicha. `FILL_EMPTY`: faqat bo'sh maydonlar to'ldiriladi, qo'shimcha telefon/mashina qo'shiladi, mavjud qiymat **ustiga yozilmaydi**.
-- Yangi mijoz uchun murojaat **ochilmaydi** (import tarixiy baza; murojaat mijoz yozganda ochiladi). 1-modul buning uchun `clientsService.importClient(row, ctx)` beradi; u `client.created` ni `bulk: true` bilan chiqaradi (socket tinglovchilari `bulk` bo'lsa jo'natmaydi, 7.13) va `ClientEvent(actorType = SYSTEM, data.importJobId)` yozadi.
+- Yangi mijoz uchun murojaat **ochilmaydi** (import tarixiy baza; murojaat mijoz yozganda ochiladi). 1-modul buning uchun `importClient(row, ctx)` beradi (eksport uchun `exportClientRows(ctx)`, `DataEntityHandler.exportRows` ga shu ulanadi); u `client.created` ni `bulk: true` bilan chiqaradi (socket tinglovchilari `bulk` bo'lsa jo'natmaydi, 7.13) va `ClientEvent(actorType = SYSTEM, data.importJobId)` yozadi.
 - Eksport ustunlari: `id` (`Client.number`), `name`, `phone` (`;` bilan), `region`, `source`, `owner` (login), `vehicle_model`, `vehicle_year` (bir nechta mashina bo'lsa birinchisi), `telegram`. 1.13.4 dagi to'plamdan (ID, ism, telefonlar, mas'ul, mashinalar) keng, shuning uchun eksportni qayta import qilish mumkin.
 
 ### 7.9.4. Tovarlar (4-modul handler'i)
-Kalit — tovar kodi (`code`); mavjud bo'lsa `UPDATE` (standart) yoki `SKIP`. Ustunlar ro'yxati va qoidalari 4-modul TZ'sida (manba 04: 8.2: nomi, katalog raqami, kod, brend, sifat, birlik, narxlar, qoldiq). Tannarx ustuni eksportda faqat `products.costPrice` ruxsati bor xodimga chiqadi. CSV orqali qo'shilgan tovarlar `source = 'IMPORT'` bilan belgilanadi, 1C sinxroni (9-modul) ularni o'chirmaydi (manba 04: 8.1).
+Kalit — tovar kodi (`code`); mavjud bo'lsa `UPDATE` (standart) yoki `SKIP`. Import va eksport ruxsati `products.manage` (`products.import`/`products.export` yo'q). Ustunlar ro'yxati va qoidalari 4-modul TZ'sining 4.5.4 bandida (manba 04: 8.2: nomi, katalog raqami, kod, brend, sifat, birlik, narxlar, qoldiq). Tannarx ustuni eksportda faqat `products.costPrice` ruxsati bor xodimga chiqadi. CSV orqali qo'shilgan tovarlar `source = 'CSV'` bilan belgilanadi, 1C sinxroni (9-modul) ularni o'chirmaydi (manba 04: 8.1).
 
 ### 7.9.5. Oqim
 **Import:**
@@ -678,7 +685,7 @@ Kalit — tovar kodi (`code`); mavjud bo'lsa `UPDATE` (standart) yoki `SKIP`. Us
 `errors.csv` (UTF-8 + BOM): `row` (fayldagi qator raqami, sarlavha 1), `field`, `code`, `message` (uz), `original` (asl qator). Xato kodlari `IMPORT_ROW_*` (handler beradi) va umumiy: `IMPORT_ROW_REQUIRED_MISSING`, `IMPORT_ROW_TOO_LONG`, `IMPORT_ROW_UNKNOWN`. Hisobotda 10 000 qator saqlanadi, undan ortig'i `failed` hisoblagichida ko'rinadi (fayl cheksiz o'smasligi uchun). Yuklab olish: `GET /api/v1/data/jobs/:id/errors`.
 
 ### 7.9.7. 1.13.4 bilan munosabat
-`GET /clients/export.csv` (1-modul) — ko'rinib turgan filtrlangan ro'yxatni **darhol** yuklash, so'rov ichida oqim bilan. Bu yo'l kichik hajm uchun qoladi. Katta hajm (butun baza) so'rov vaqtidan oshib ketmasligi uchun fon eksporti (7.9.5). Ikkalasi bir xil `csv` yordamchisi (`lib/csv.ts`: BOM, in'ektsiyadan himoya) va bir xil mijoz so'rovi (`clientsService.exportRows`) bilan ishlaydi.
+`GET /clients/export.csv` (1-modul) — ko'rinib turgan filtrlangan ro'yxatni **darhol** yuklash, so'rov ichida oqim bilan. Bu yo'l kichik hajm uchun qoladi. Katta hajm (butun baza) so'rov vaqtidan oshib ketmasligi uchun fon eksporti (7.9.5). Ikkalasi bir xil `csv` yordamchisi (`lib/csv.ts`: BOM, in'ektsiyadan himoya) va bir xil mijoz so'rovi (`exportClientRows`) bilan ishlaydi.
 
 ### 7.9.8. Fayllar va API
 - Eksport va xatolar fayli `Setting data.fileRetentionDays` (7 kun) dan keyin o'chiriladi (7.11). Yuklab olishda muddati o'tgan bo'lsa `410 DATA_FILE_EXPIRED`.
@@ -704,7 +711,7 @@ Kalit — tovar kodi (`code`); mavjud bo'lsa `UPDATE` (standart) yoki `SKIP`. Us
 ### 7.10.1. Hujjatlar
 | Tur | Kim yaratadi | Ruxsat | Izoh |
 |---|---|---|---|
-| `PRICE_LIST` | 4-modul (`registerPrintable`) | 4-modul beradi | Narx-list PDF (manba 04: 2.7): ustunlar, sana, narx turi, mijoz nomi, kurs. Excel varianti 4-moduldа, bu yerda emas |
+| `PRICE_LIST` | 4-modul (`registerPrintable`; 4-modul o'zi ro'yxatdan o'tkazadi) | 4-modul beradi | Narx-list PDF (manba 04: 2.7): ustunlar, sana, narx turi, mijoz nomi, kurs. Excel varianti 4-moduldа, bu yerda emas |
 | `RULES_BOOK` | Shu modul | `settings.read` | «Kelishilgan qoidalar kitobi» (manba 06: 3.9, 3.10). Matn `Setting print.rulesBook`dan (7.10.4) |
 
 Manbada boshqa hujjat chop etilmaydi (ombor hujjatlari loyihaga kirmaydi, 0.13). Yangi hujjat turi (masalan buyurtma varaqasi) modul `registerPrintable` bilan qo'shiladi, yadro o'zgarmaydi:
@@ -720,7 +727,9 @@ interface Printable<P> {
   }>;
 }
 registerPrintable(p: Printable<any>): void;
+renderHtmlToPdf(input: { html: string; pageSize?: 'A4' | 'A5'; landscape?: boolean }): Promise<Readable>;   // lib/pdf.ts, Playwright (S.2.9)
 ```
+`registerPrintable` va `renderHtmlToPdf` `lib/registries.ts` / `lib/pdf.ts` da, egasi 7-modul. Loyihada PDF dvigateli bitta: `renderHtmlToPdf` 4-modul (narx-list) bilan birga yoziladi, 7-modul `print` navbati ham shuni ishlatadi.
 
 ### 7.10.2. Oqim
 1. `POST /api/v1/print/jobs { type, params, locale? }` → ruxsat turi bo'yicha tekshiriladi → `PrintJob(PENDING)`, `202 { jobId }`.
@@ -751,19 +760,25 @@ Quyida **hamma modul** tozalash ishlari bir joyda. Har modul o'z ishini o'zi yoz
 | 0 | Sessiyalar | kuniga 1 marta | `expiresAt` yoki `revokedAt` dan 30 kun o'tgan sessiyalar | 30 kun | 0.6.12 |
 | 0 | Audit | kuniga 1 marta | `AuditLog` yozuvlari | `Setting audit.retentionDays` (365) | 0.8.2 |
 | 1 | Savat | tozalanmaydi | O'chirilgan mijoz 30 kun ro'yxatda ko'rinadi, bazadan **o'chirilmaydi** | 30 kun (ko'rinish) | 1.13.5. Manbada o'chiriladi, 1-modul yashirishni tanlagan |
-| 2 | AI izohlari, yuborilmagan xabarlarni yashirish | modul belgilaydi | Eski «AI:» izohlari, yetib bormagan chiquvchi xabarlar yashiriladi (yumshoq) | modul belgilaydi | Kutilmoqda: 2-modul TZ |
-| 3 | Bildirishnomalar | kuniga 1 marta | «Yangi xabar» turi — 2 kundan eski; boshqalari — 30 kundan eski. Chiqib ketgan xodimning push qurilmalari | 2 / 30 kun | Kutilmoqda: 3-modul TZ |
-| 4 | To'lov havolalari, vaqtinchalik fayllar | modul belgilaydi | — | — | Kutilmoqda: 4-modul TZ |
-| 5 | Davomat vaqtinchalik yozuvlari (ofis IP kunlik yig'ma) | modul belgilaydi | — | — | Kutilmoqda: 5-modul TZ |
-| 6 | Kunlik hisobotlar, AI xatolar keshi | modul belgilaydi | Kunlik hisobot 60 kun, AI xatolar keshi 6 soat (manba 05: 7.3, 06: 4/21) | 60 kun / 6 soat | Kutilmoqda: 6-modul TZ |
+| 2 | `2.files.unattached`: biriktirilmagan fayllar | kuniga 1 marta | Hech bir xabar va qoralamaga tegishli bo'lmagan fayllar | 24 soat | 2.11.3 |
+| 3 | `3.notifications`, `3.tasks.autoMaintenance` | kuniga 1 marta | «Yangi xabar» turi — 2 kundan eski; boshqalari — 30 kundan eski. Chiqib ketgan xodimning push qurilmalari | 2 / 30 kun | 3.20 |
+| 4 | — | — | 4-modul tozalash ishini ro'yxatdan o'tkazmaydi | — | Tozalash yo'q |
+| 5 | `5.activity` | kuniga 1 marta | `ActivityBucket` (faollik bo'laklari) | 400 kun | 5.7.8 |
+| 6 | `6.housekeeping` | har kuni 03:30 | `RuleRun` va `RuleFiring` yozuvlari, to'xtagan zanjirlar | 30 / 90 / 90 kun | 6.6.18 |
 | 7 | Bajarilgan eksport/import fayllari va `DataJob` yozuvlari | kuniga 1 marta | Fayllar `data.fileRetentionDays` (7 kun) dan keyin; `DataJob` yozuvlari 90 kundan keyin | 7 / 90 kun | Shu modul |
 | 7 | PDF fayllari va `PrintJob` | kuniga 1 marta | Fayllar `print.fileRetentionDays` (7 kun) dan keyin; yozuvlar 30 kundan keyin | 7 / 30 kun | Shu modul |
 | 7 | Zaxira | har zaxiradan keyin | 7.8.5 | 7.8.5 | Shu modul |
 | 7 | `BackupRun`, `CleanupRun` yozuvlari | kuniga 1 marta | 365 kundan eskilari / 90 kundan eskilari | 365 / 90 kun | Shu modul |
 | 7 | `AnDirty` | har `rollup:flush` | Qayta hisoblangan belgilar | darhol | Shu modul |
 | 7 | `MonitorState` | har tekshiruv ishida | Ro'yxatdan chiqarilgan tekshiruv yozuvlari | darhol | Shu modul |
+| 8 | `8.catalog.images` | kuniga 1 marta | Hech bir katalog kartochkasiga biriktirilmagan rasmlar | 24 soat | 8.9.12 |
 | Yadro | BullMQ | doimiy | `removeOnComplete: { age: 86400, count: 1000 }`, `removeOnFail: { age: 604800 }` | 1 / 7 kun | A.1.5 |
-| 9 | Chek rasmlari va qo'ng'iroq yozuvlari | — | Manbada tozalanmaydi, zaxiraga kiradi. Qaror 9-modulda | — | Kutilmoqda: 9-modul TZ |
+| 9 | `9.webhookInbox` | kuniga 1 marta | `WebhookInbox` yozuvlari | 14 / 30 kun | 9-modul TZ |
+| 9 | `9.coachReports` | kuniga 1 marta | `CoachDailyReport` yozuvlari | 60 kun | 9-modul TZ |
+| 9 | `9.metaPermissionChecks` | kuniga 1 marta | `MetaPermissionCheck` yozuvlari | oxirgi 30 ta | 9-modul TZ |
+| 9 | `9.sandboxOutbox` | kuniga 1 marta | `SandboxOutbox` yozuvlari | 7 kun | 9-modul TZ |
+
+Chek rasmlari va qo'ng'iroq yozuvlari tozalanmaydi (manbada ham tozalanmaydi, zaxiraga kiradi).
 
 Manbadagi boshqa tozalashlar bu yerga olinmadi:
 - «Bir martalik tozalashlar» (06/4, 33-qator: eski xabarlarni yashirish, templatelarni almashtirish, fayllarni bazadan diskka ko'chirish, takror mijozlarni birlashtirish) eski bazani tuzatish uchun edi. Noldan qurilgan loyihada kerak emas.
@@ -804,10 +819,10 @@ Har tozalash ishi tugagach `cleanupReport` ni chaqiradi; natija `CleanupRun (key
 **Bu modul chiqaradi** (`domainEvents.emit`):
 | Hodisa | Payload | Kim tinglaydi |
 |---|---|---|
-| `monitor.alert_raised` | `{ checkKey, subject, group, code, params }` | 3 (adminlarga push), 9 (`group='backup'` bo'lsa Telegram) |
+| `monitor.alert_raised` | `{ checkKey, subject, group, code, params }` | 7 o'zi `notify` + `sendPush` chaqiradi (7.7.5), 9 (`group='backup'` bo'lsa Telegram) |
 | `monitor.alert_resolved` | `{ checkKey, subject }` | — (jurnal) |
 | `backup.finished` | `{ runId, kind, status, remoteStatus }` | socket (`admins`) |
-| `data.job_finished` | `{ jobId, kind, entity, status, requestedById }` | socket (`user:{id}`), 3 (bildirishnoma) |
+| `data.job_finished` | `{ jobId, kind, entity, status, requestedById }` | socket (`user:{id}`); 7 o'zi `notify({ type: 'DATA_JOB_FINISHED', userIds: [requestedById] })` chaqiradi |
 | `print.job_finished` | `{ jobId, status, requestedById }` | socket |
 | `analytics.rolled_up` | `{ segment, days }` | ichki (keshni bekor qilish) |
 
@@ -835,9 +850,9 @@ Rollup `afterCommit` hodisalariga **tayanmaydi**: o'zgarishlarni `ClientEvent` v
 | `backup.read` | ✓ | — | — | Zaxira holati va tarixi |
 | `backup.run` | ✓ | — | — | «Hozir zaxira olish» |
 | `backup.download` | ✓ | — | — | Zaxira faylini yuklab olish |
-| `clients.import` | ✓ | — | — | Mijozlar CSV import. Eksport uchun `clients.export` (0.3) |
-| `products.import` | ✓ | — | — | Tovarlar CSV import |
-| `products.export` | ✓ | — | — | Tovarlar CSV eksport |
+| `clients.import` | ✓ | — | — | Mijozlar CSV import (1-modul kaliti sifatida qoladi). Eksport uchun `clients.export` (0.3) |
+
+Tovarlar CSV importi va eksporti uchun yangi kalit yo'q: 4-modul `products.manage` (7.9.4).
 
 Chop etish uchun alohida kalit yo'q: har hujjat turi o'z ruxsatini ko'rsatadi (7.10.1).
 
@@ -849,10 +864,11 @@ Chop etish uchun alohida kalit yo'q: har hujjat turi o'z ruxsatini ko'rsatadi (7
 | `analytics.sourceGroups` | GLOBAL | — | Quyida | `[{ key, nameUz, nameRu, match: string[] }]` |
 | `analytics.advice` | GLOBAL | — | `{ minDeals: 10, minSharePct: 5, followUpSharePct: 20, lostMinCount: 5, slowMinCases: 5, slowMedianMinutes: 30, targetFirstResponseMinutes: 5, lostReasonKinds: { "PRICE": "PRICE", "NO_ANSWER": "NO_ANSWER" } }` | Sonlar ≥ 1, foizlar 1–100, `lostReasonKinds` qiymati `PRICE` \| `NO_ANSWER` \| `GENERIC` |
 | `analytics.firstResponse` | GLOBAL | ✓ | `{ goodMinutes: 5, badMinutes: 30 }` | `good < bad` |
+| `analytics.dailyPlan` | GLOBAL | — | `{ multiplier: 1.1, minReplies: 5, minCalls: 3, lookbackWorkdays: 7, workdayWindowDays: 14, workdayMinActions: 3 }` | `multiplier` ≥ 1; qolganlari butun ≥ 1. 9-moduldagi `coach.plan` shu yerga ko'chdi (S.6); `getStaffPlan` (7.21) ishlatadi |
 | `monitor.intervalMinutes` | GLOBAL | — | `20` | 5–240 |
 | `monitor.alertCooldownHours` | GLOBAL | — | `12` | 1–168 |
 | `monitor.disk` | GLOBAL | — | `{ warnFreePct: 20, critFreePct: 10 }` | `crit < warn` |
-| `monitor.ignored` | GLOBAL | — | `[]` | Qatorlar ro'yxati (7.7.7). `PATCH /settings` bilan emas, faqat 7.7.7 yo'li bilan |
+| `monitor.ignored` | GLOBAL | — | `[]` | Qatorlar ro'yxati (7.7.7). 9-moduldagi `monitoring.mutedKeys` va `Integration.isMonitored` shu yerga qo'shildi. `PATCH /settings` bilan emas, faqat 7.7.7 yo'li bilan |
 | `data.maxImportMb` | GLOBAL | — | `50` | 1–500 |
 | `data.fileRetentionDays` | GLOBAL | — | `7` | 1–90 |
 | `print.fileRetentionDays` | GLOBAL | — | `7` | 1–90 |
@@ -1086,7 +1102,7 @@ model CleanupRun {
 |---|---|---|
 | `Deal` | `(segment, createdAt)` | Kunni qayta hisoblash, ish stoli «bugun yangi» |
 | `ClientEvent` | `(createdAt)` | O'zgarishlar oqimi (7.4.4) |
-| `Message` | BRIN `(createdAt)`; `(authorUserId, createdAt) WHERE direction = 'OUT'` | Birinchi javob oqimi; jamoa jadvali |
+| `Message` | BRIN `(createdAt)`; `(userId, createdAt) WHERE direction = 'OUT'` | Birinchi javob oqimi; jamoa jadvali |
 | `Order` | `(segment, createdAt)`; `(updatedAt)`; `((number::text) text_pattern_ops)` | Kun hisobi; oqim; qidiruv |
 | `ClientPhone` | `(key)` (1-modulda bor) | Qidiruv |
 
@@ -1216,3 +1232,20 @@ Umumiy qoida: manbada qanday bo'lsa shunday; manbadagi mo'rt yoki xato joylar to
 24. **Jamoa jadvalida faqat CRM'ga kiruvchi rollar** (operator, optom menejer). Usta va kuryer 5-modul «Xodimlar» sahifasida.
 25. **Pul agregatlari `Decimal(16,2)`** (A.4.5 dagi `14,2` dan kengroq): yillik yig'indi bitta buyurtma uchun mo'ljallangan sig'imdan oshishi mumkin.
 26. **Qidiruvda buyurtma raqami prefiksi e'tiborga olinmaydi** (`Z1234` va `1234` bir xil): prefiks ko'rinishi 4-modul sozlamasi, qidiruv unga bog'lanib qolmasligi kerak.
+
+---
+
+## 7.21. Boshqa modullarga beriladigan servislar
+
+Servis nomlari va imzolari shartnomada (S.3.8) tuzatilgan. Hammasi o'qish servislari: `opts?: { tx?: Tx }` qabul qiladi (S.1.4), hisob rollup va `sources/*.ts` dan olinadi (7.2.3).
+
+| Servis | Imzo | Kim chaqiradi |
+|---|---|---|
+| `getStaffDailyMetrics` | `({ userIds, date }) → Record<userId, { messages, repliedClients, salesCount, salesSumUzs, overdueTasks, callsOut, callsIn, callsNotReached, talkSec }>` | 9 (murabbiy kunlik hisoboti) |
+| `getTeamDailyAverages` | `({ segment, date }) → { messages, calls, repliedClients }` | 9 |
+| `getSalesToday` | `({ segment? }) → { count, sumUzs, bySeller }` | 9 |
+| `getStaffPlan` | `({ userIds, date }) → Record<userId, { repliesTarget, callsTarget, avgReplies, avgCalls }>` | 9; 6-modul `morning_plan.plan` bo'limi orqali |
+
+- `getStaffPlan` formulasi `Setting analytics.dailyPlan` (7.15) bo'yicha (9-moduldagi `coach.plan` hisobi, 9.13.3): javob berilgan mijozlar maqsadi (`repliesTarget`) = max(`minReplies`, ⌈oxirgi `lookbackWorkdays` ish kuni o'rtachasi × `multiplier`⌉), qo'ng'iroq maqsadi (`callsTarget`) = max(`minCalls`, ⌈… × `multiplier`⌉). Ish kuni = oxirgi `workdayWindowDays` kundagi (javob + qo'ng'iroq) soni kamida `workdayMinActions` bo'lgan kun. `avgReplies`, `avgCalls` — shu o'rtachalar. Reja AI'siz ham hisoblanadi (S.10, 37-qaror).
+- 7-modul 6-modulga `registerReportSection` bilan quyidagi bo'limlarni beradi (S.2.11, S.3.8): `daily_summary.employees` (javob qismi), `morning_plan.plan`, `morning_plan.weekCompare`.
+- Bu servislarni 7-moduldan keyin quriladigan 9-modul to'g'ridan-to'g'ri chaqiradi. 6-modul (7 dan oldin quriladi) servisni chaqirmaydi: u bo'limlarni `registerReportSection` orqali oladi (S.1.3).
