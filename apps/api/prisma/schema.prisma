@@ -124,3 +124,416 @@ model AuditLog {
   @@index([actorId, createdAt(sort: Desc)])
   @@index([createdAt])
 }
+
+// =====================================================================
+// 1-modul (Mijozlar va lidlar). tz/03-modul-1-mijozlar-lidlar.md, 1.19; shartnoma S.8.
+// `Client.ownerId` va boshqa xodim ustunlari `User`ga FK emas: 0-modul jadvali o'zgartirilmaydi,
+// xodim ismlari `users.getBasic` orqali olinadi.
+// =====================================================================
+
+enum DealStatus {
+  UNSORTED
+  OPEN
+  WON
+  LOST
+  SPAM
+}
+
+enum StageRole {
+  NEW
+  VEHICLE
+  INTERESTED
+  PRICE_GIVEN
+  FOLLOW_UP
+}
+
+enum ActorType {
+  USER
+  AI
+  SYSTEM
+}
+
+enum Channel {
+  TELEGRAM
+  TELEGRAM_BUSINESS
+  INSTAGRAM
+  MESSENGER
+  WHATSAPP
+  SMS
+  PHONE
+  FORM
+  TEST
+}
+
+enum LeadSourceType {
+  CHANNEL
+  FORM
+  LEAD_ADS
+  MOBILE_APP
+}
+
+enum FormSubmissionKind {
+  FORM
+  LEAD_ADS
+}
+
+enum CustomFieldType {
+  TEXT
+  NUMBER
+  DATE
+  SELECT
+  PHONE
+  BOOLEAN
+}
+
+enum DistributionMode {
+  ROUND_ROBIN
+  FIRST_REPLY
+}
+
+enum ComplaintStatus {
+  OPEN
+  RESOLVED
+}
+
+enum ComplaintResolution {
+  REPLACED
+  REFUNDED
+  EXPLAINED
+  OTHER
+}
+
+enum ProductRequestStatus {
+  PENDING
+  RESOLVED
+}
+
+enum ProductRequestResolution {
+  TOLD_CLIENT
+  CLIENT_BOUGHT
+  NOT_NEEDED
+  OTHER
+  FOUND
+}
+
+model PipelineStage {
+  id        String     @id @default(uuid(7)) @db.Uuid
+  segment   Segment
+  position  Int
+  nameUz    String
+  nameRu    String?
+  color     String     @default("#888888")
+  role      StageRole?
+  isDeleted Boolean    @default(false)
+  deals     Deal[]
+
+  @@unique([segment, role], map: "PipelineStage_segment_role_key", where: raw("\"role\" IS NOT NULL AND NOT \"isDeleted\""))
+  @@index([segment, isDeleted, position])
+}
+
+model Client {
+  id                   String           @id @default(uuid(7)) @db.Uuid
+  number               Int              @unique @default(autoincrement())
+  segment              Segment
+  name                 String
+  ownerId              String?          @db.Uuid
+  region               String?
+  sourceCode           String?
+  leadSourceId         String?          @db.Uuid
+  locale               Locale           @default(uz)
+  contactHours         Json             @default("{\"start\":\"09:00\",\"end\":\"19:00\"}")
+  telegramUsername     String?
+  avatarUrl            String?
+  customFields         Json             @default("{}")
+  isBlocked            Boolean          @default(false)
+  isHiddenNumberBucket Boolean          @default(false)
+  pausedUntil          DateTime?        @db.Timestamptz
+  waitingForProduct    Boolean          @default(false)
+  purchasesCount       Int              @default(0)
+  purchasesSumUzs      Decimal          @default(0) @db.Decimal(14, 2)
+  lastInboundAt        DateTime?        @db.Timestamptz
+  lastOutboundAt       DateTime?        @db.Timestamptz
+  lastMessageAt        DateTime?        @db.Timestamptz
+  lastInboundPreview   String?          @db.VarChar(120)
+  lastInboundChannel   Channel?
+  firstContactUserId   String?          @db.Uuid
+  mergedIntoId         String?          @db.Uuid
+  searchText           String           @default("")
+  createdAt            DateTime         @default(now()) @db.Timestamptz
+  updatedAt            DateTime         @updatedAt @db.Timestamptz
+  deletedAt            DateTime?        @db.Timestamptz
+  deletedById          String?          @db.Uuid
+  version              Int              @default(0)
+  phones               ClientPhone[]
+  identities           ClientIdentity[]
+  vehicles             ClientVehicle[]
+  addresses            ClientAddress[]
+  deals                Deal[]
+  wholesaleProfile     ClientWholesaleProfile?
+  stars                ClientStar[]
+  complaints           Complaint[]
+  productRequests      ProductRequest[]
+  events               ClientEvent[]
+  leadSource           LeadSource?      @relation(fields: [leadSourceId], references: [id])
+
+  @@index([segment, ownerId])
+  @@index([segment, lastMessageAt(sort: Desc)])
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([customFields(ops: JsonbPathOps)], type: Gin)
+  @@index([deletedAt])
+}
+
+model ClientPhone {
+  id        String  @id @default(uuid(7)) @db.Uuid
+  clientId  String  @db.Uuid
+  client    Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  segment   Segment
+  raw       String
+  e164      String
+  /// Oxirgi 9 raqam (dublikat kaliti, 1.4.2)
+  key       String
+  isPrimary Boolean @default(false)
+  position  Int     @default(0)
+  /// `client.deletedAt` bilan sinxron (qisman noyob indeks uchun, 1.19 izohi)
+  isActive  Boolean @default(true)
+
+  @@unique([segment, key], map: "ClientPhone_segment_key_active_key", where: raw("\"isActive\""))
+  @@index([key])
+  @@index([clientId, position])
+  @@index([key(ops: raw("gin_trgm_ops"))], type: Gin, map: "ClientPhone_key_trgm_idx")
+}
+
+model ClientIdentity {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  clientId    String   @db.Uuid
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  channel     Channel
+  accountId   String
+  externalId  String
+  username    String?
+  displayName String?
+  avatarUrl   String?
+  createdAt   DateTime @default(now()) @db.Timestamptz
+
+  @@unique([channel, accountId, externalId])
+  @@index([clientId])
+}
+
+model ClientVehicle {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  clientId        String   @db.Uuid
+  client          Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  model           String
+  vehicleModelId  String?  @db.Uuid
+  year            Int?
+  vehicleTypeCode String?
+  mileageKm       Int?
+  vin             String?
+  plateNumber     String?
+  createdAt       DateTime @default(now()) @db.Timestamptz
+
+  @@index([clientId, createdAt])
+  @@index([vin])
+}
+
+model ClientAddress {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  clientId  String   @db.Uuid
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  lat       Float
+  lng       Float
+  label     String?
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@index([clientId, createdAt])
+}
+
+model ClientWholesaleProfile {
+  clientId      String   @id @db.Uuid
+  client        Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  shopName      String?
+  priceType     String?
+  market        String?
+  forVehicles   String?
+  monthlyVolume String?
+  updatedAt     DateTime @updatedAt @db.Timestamptz
+}
+
+model ClientStar {
+  userId    String   @db.Uuid
+  clientId  String   @db.Uuid
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@id([userId, clientId])
+  @@index([clientId])
+}
+
+model VehicleModel {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  make       String
+  model      String
+  name       String
+  /// Normallashtirilgan `make|model` (UNIQUE, S.8)
+  key        String   @unique
+  imageUrl   String?
+  externalId String?  @unique
+  isActive   Boolean  @default(true)
+  searchText String   @default("")
+  createdAt  DateTime @default(now()) @db.Timestamptz
+  updatedAt  DateTime @updatedAt @db.Timestamptz
+
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin)
+}
+
+model CustomFieldDefinition {
+  id        String          @id @default(uuid(7)) @db.Uuid
+  segment   Segment?
+  name      String
+  type      CustomFieldType
+  options   Json            @default("[]")
+  position  Int
+  isDeleted Boolean         @default(false)
+  createdAt DateTime        @default(now()) @db.Timestamptz
+  updatedAt DateTime        @updatedAt @db.Timestamptz
+
+  @@index([isDeleted, position])
+}
+
+model LeadSource {
+  id               String           @id @default(uuid(7)) @db.Uuid
+  type             LeadSourceType
+  channel          Channel?
+  segment          Segment
+  name             String
+  kind             String?
+  slug             String           @unique
+  isActive         Boolean          @default(true)
+  /// `DEFAULT` | `UNSORTED` | bosqich ID
+  targetStage      String           @default("DEFAULT")
+  defaultOwnerId   String?          @db.Uuid
+  form             Json?
+  submissionsCount Int              @default(0)
+  lastSubmissionAt DateTime?        @db.Timestamptz
+  createdAt        DateTime         @default(now()) @db.Timestamptz
+  updatedAt        DateTime         @updatedAt @db.Timestamptz
+  deletedAt        DateTime?        @db.Timestamptz
+  version          Int              @default(0)
+  submissions      FormSubmission[]
+  clients          Client[]
+
+  @@index([segment, deletedAt])
+}
+
+model FormSubmission {
+  id           String             @id @default(uuid(7)) @db.Uuid
+  leadSourceId String             @db.Uuid
+  leadSource   LeadSource         @relation(fields: [leadSourceId], references: [id])
+  kind         FormSubmissionKind @default(FORM)
+  externalId   String?
+  payload      Json
+  ip           String?
+  userAgent    String?
+  clientId     String?            @db.Uuid
+  dealId       String?            @db.Uuid
+  submittedAt  DateTime           @default(now()) @db.Timestamptz
+  createdAt    DateTime           @default(now()) @db.Timestamptz
+
+  @@unique([leadSourceId, externalId])
+  @@index([leadSourceId, createdAt(sort: Desc)])
+  @@index([clientId])
+}
+
+model DistributionConfig {
+  segment            Segment          @id
+  mode               DistributionMode @default(FIRST_REPLY)
+  /// `[{ userId, receivesLeads }]`
+  members            Json             @default("[]")
+  lastAssignedUserId String?          @db.Uuid
+  updatedAt          DateTime         @updatedAt @db.Timestamptz
+  version            Int              @default(0)
+}
+
+model Complaint {
+  id                String               @id @default(uuid(7)) @db.Uuid
+  clientId          String               @db.Uuid
+  client            Client               @relation(fields: [clientId], references: [id])
+  text              String
+  orderId           String?              @db.Uuid
+  status            ComplaintStatus      @default(OPEN)
+  resolution        ComplaintResolution?
+  resolutionComment String?
+  createdById       String?              @db.Uuid
+  resolvedById      String?              @db.Uuid
+  createdAt         DateTime             @default(now()) @db.Timestamptz
+  resolvedAt        DateTime?            @db.Timestamptz
+
+  @@index([clientId, status])
+}
+
+model ProductRequest {
+  id                String                    @id @default(uuid(7)) @db.Uuid
+  clientId          String                    @db.Uuid
+  client            Client                    @relation(fields: [clientId], references: [id])
+  dealId            String?                   @db.Uuid
+  vehicleId         String?                   @db.Uuid
+  text              String
+  status            ProductRequestStatus      @default(PENDING)
+  resolution        ProductRequestResolution?
+  resolutionComment String?
+  createdById       String?                   @db.Uuid
+  resolvedById      String?                   @db.Uuid
+  createdAt         DateTime                  @default(now()) @db.Timestamptz
+  resolvedAt        DateTime?                 @db.Timestamptz
+
+  @@index([clientId, status])
+}
+
+model ClientEvent {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  clientId  String    @db.Uuid
+  client    Client    @relation(fields: [clientId], references: [id])
+  dealId    String?   @db.Uuid
+  actorType ActorType
+  actorId   String?   @db.Uuid
+  type      String
+  data      Json      @default("{}")
+  createdAt DateTime  @default(now()) @db.Timestamptz
+
+  @@index([clientId, createdAt(sort: Desc)])
+  @@index([createdAt])
+}
+
+model Deal {
+  id                     String         @id @default(uuid(7)) @db.Uuid
+  number                 Int            @unique @default(autoincrement())
+  clientId               String         @db.Uuid
+  client                 Client         @relation(fields: [clientId], references: [id])
+  segment                Segment
+  status                 DealStatus
+  stageId                String?        @db.Uuid
+  stage                  PipelineStage? @relation(fields: [stageId], references: [id])
+  vehicleId              String?        @db.Uuid
+  amount                 Decimal?       @db.Decimal(14, 2)
+  wonAmount              Decimal?       @db.Decimal(14, 2)
+  needsReply             Boolean        @default(false)
+  note                   String?
+  lostReasonCode         String?
+  lostComment            String?
+  spamReason             String?
+  closedAt               DateTime?      @db.Timestamptz
+  stageChangedAt         DateTime?      @db.Timestamptz
+  stageChangedManuallyAt DateTime?      @db.Timestamptz
+  /// 3-modul `setDealPrimaryTask` yozadi (S.8)
+  primaryTaskId          String?        @db.Uuid
+  primaryTaskDueAt       DateTime?      @db.Timestamptz
+  lastActivityAt         DateTime       @default(now()) @db.Timestamptz
+  createdAt              DateTime       @default(now()) @db.Timestamptz
+  updatedAt              DateTime       @updatedAt @db.Timestamptz
+  version                Int            @default(0)
+
+  @@unique([clientId], map: "Deal_clientId_active_key", where: raw("status = ANY (ARRAY['UNSORTED'::\"DealStatus\", 'OPEN'::\"DealStatus\", 'SPAM'::\"DealStatus\"])"))
+  @@index([segment, status, stageId, lastActivityAt(sort: Desc)])
+  @@index([clientId, createdAt(sort: Desc)])
+  @@index([segment, status], map: "Deal_segment_status_no_task_idx", where: raw("\"primaryTaskId\" IS NULL"))
+}
