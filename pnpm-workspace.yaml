@@ -1,0 +1,16 @@
+packages:
+  - apps/*
+  - packages/*
+minimumReleaseAgeExclude:
+  - ioredis@6.2.0
+  - prettier@3.10.3
+
+# Faqat ishonchli paketlarning o'rnatish skriptlari ishlaydi.
+# prisma/@prisma/engines: o'chiq — schema-engine'ni `prisma` CLI o'zi yoki
+# scripts/prisma-engine-nixos.mjs (NixOS) yuklaydi.
+allowBuilds:
+  argon2: true
+  esbuild: true
+  msgpackr-extract: true
+  prisma: false
+  '@prisma/engines': false

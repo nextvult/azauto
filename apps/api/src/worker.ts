@@ -1,0 +1,49 @@
+import type { Job } from 'bullmq';
+import { processMaintenance, scheduleMaintenance } from './jobs/maintenance.js';
+import { domainEvents, type DomainEventJobData } from './lib/domainEvents.js';
+import { logger } from './lib/logger.js';
+import { prisma } from './lib/prisma.js';
+import { closeQueues, createWorker, QUEUES } from './lib/queue.js';
+import { closeAllRedis } from './lib/redis.js';
+import { useSocketEmitter } from './lib/socket.js';
+import { registerListeners } from './modules/listeners.js';
+import { settingsStore } from './modules/settings/settings.service.js';
+
+/** Fon ishlari alohida jarayonda (A.1.5). */
+registerListeners();
+useSocketEmitter();
+await settingsStore.subscribe();
+
+const workers = [
+  createWorker(
+    QUEUES.domainEvents,
+    (job: Job<DomainEventJobData>) => domainEvents.processJob(job),
+    {
+      concurrency: 10,
+    },
+  ),
+  createWorker(QUEUES.maintenance, processMaintenance, { concurrency: 1 }),
+];
+for (const w of workers) {
+  w.on('failed', (job, err) =>
+    logger.error({ err, queue: w.name, job: job?.name, attempts: job?.attemptsMade }, 'job xato'),
+  );
+}
+await scheduleMaintenance();
+logger.info('worker ishga tushdi');
+
+let stopping = false;
+async function shutdown(signal: string) {
+  if (stopping) return;
+  stopping = true;
+  logger.info({ signal }, "worker to'xtatilmoqda");
+  const force = setTimeout(() => process.exit(1), 15_000);
+  force.unref();
+  await closeQueues();
+  await settingsStore.unsubscribe();
+  await closeAllRedis();
+  await prisma.$disconnect();
+  process.exit(0);
+}
+process.on('SIGTERM', () => void shutdown('SIGTERM'));
+process.on('SIGINT', () => void shutdown('SIGINT'));

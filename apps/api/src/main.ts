@@ -1,0 +1,58 @@
+import { createServer } from 'node:http';
+import { createApp } from './app.js';
+import { env } from './config/env.js';
+import { logger } from './lib/logger.js';
+import { prisma } from './lib/prisma.js';
+import { closeQueues } from './lib/queue.js';
+import { closeAllRedis } from './lib/redis.js';
+import { closeSocket, initSocket } from './lib/socket.js';
+import { resolveSegment } from './modules/auth/segment.js';
+import { authenticateAccessToken } from './modules/auth/session.service.js';
+import { registerListeners } from './modules/listeners.js';
+import { settingsStore } from './modules/settings/settings.service.js';
+
+registerListeners();
+await settingsStore.subscribe();
+
+const app = createApp();
+const server = createServer(app);
+
+initSocket(server, {
+  corsOrigins: env.WEB_ORIGIN,
+  authenticate: async (token, segment) => {
+    const actor = await authenticateAccessToken(token, segment, { ip: '', requestId: 'socket' });
+    return {
+      userId: actor.userId,
+      sessionId: actor.sessionId,
+      role: actor.role,
+      segment: actor.segment,
+      permissions: actor.permissions,
+    };
+  },
+  resolveSegment: async (identity, requested) => {
+    if (!identity.permissions.has('segment.switch')) return null;
+    const seg = await resolveSegment(identity.role, identity.permissions, requested);
+    return seg === requested ? seg : null;
+  },
+});
+
+server.listen(env.PORT, () => {
+  logger.info({ port: env.PORT, version: env.APP_VERSION }, 'API ishga tushdi');
+});
+
+let stopping = false;
+async function shutdown(signal: string) {
+  if (stopping) return;
+  stopping = true;
+  logger.info({ signal }, "API to'xtatilmoqda");
+  const force = setTimeout(() => process.exit(1), 10_000);
+  force.unref();
+  await closeSocket(); // http serverni ham yopadi
+  await settingsStore.unsubscribe();
+  await closeQueues();
+  await closeAllRedis();
+  await prisma.$disconnect();
+  process.exit(0);
+}
+process.on('SIGTERM', () => void shutdown('SIGTERM'));
+process.on('SIGINT', () => void shutdown('SIGINT'));

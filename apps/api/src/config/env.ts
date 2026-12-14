@@ -1,0 +1,73 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { z } from 'zod';
+
+// .env faqat development'da o'qiladi; production'da muhit o'zgaruvchilari tashqaridan beriladi.
+if (process.env.NODE_ENV !== 'test' && existsSync('.env')) process.loadEnvFile('.env');
+
+const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+  version: string;
+};
+
+const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+
+const bool = z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1');
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  DATABASE_URL: z.url(),
+  REDIS_URL: z.url(),
+  JWT_ACCESS_SECRET: z
+    .string()
+    .refine((s) => Buffer.byteLength(s, 'utf8') >= 32, { error: 'kamida 32 bayt' }),
+  ENCRYPTION_KEY: z.string().refine((s) => decodeKey(s)?.length === 32, {
+    error: '32 baytli kalit (base64 yoki 64 belgili hex)',
+  }),
+  WEB_ORIGIN: z
+    .string()
+    .default('http://localhost:5173')
+    .transform((s) =>
+      s
+        .split(',')
+        .map((o) => o.trim())
+        .filter(Boolean),
+    ),
+  TRUST_PROXY: z
+    .string()
+    .default('false')
+    .transform((v): boolean | number => {
+      if (/^\d+$/.test(v)) return Number(v);
+      return v === 'true';
+    }),
+  COOKIE_SECURE: bool.default(true),
+  APP_VERSION: z.string().regex(SEMVER).default(pkg.version),
+  MIN_CLIENT_VERSION: z.string().regex(SEMVER).optional(),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export function decodeKey(s: string): Buffer | null {
+  if (/^[0-9a-fA-F]{64}$/.test(s)) return Buffer.from(s, 'hex');
+  try {
+    const b = Buffer.from(s, 'base64');
+    return b.length > 0 ? b : null;
+  } catch {
+    return null;
+  }
+}
+
+function loadEnv(): Env {
+  const parsed = envSchema.safeParse(process.env);
+  if (!parsed.success) {
+    const lines = parsed.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`);
+    // Kalit yetishmasa server ishga tushmaydi (A.6).
+    console.error(`Muhit o'zgaruvchilari noto'g'ri:\n${lines.join('\n')}`);
+    process.exit(1);
+  }
+  return parsed.data;
+}
+
+export const env: Env = loadEnv();
+export const isTest = env.NODE_ENV === 'test';
+export const isProd = env.NODE_ENV === 'production';

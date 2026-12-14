@@ -1,0 +1,33 @@
+{
+  "name": "azauto",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @azauto/api dev",
+    "start": "pnpm --filter @azauto/api start",
+    "db:migrate": "pnpm --filter @azauto/api db:migrate",
+    "db:deploy": "pnpm --filter @azauto/api db:deploy",
+    "db:seed": "pnpm --filter @azauto/api db:seed",
+    "db:generate": "pnpm --filter @azauto/api db:generate",
+    "create-admin": "pnpm --filter @azauto/api create-admin",
+    "test": "pnpm -r --workspace-concurrency=1 test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  }
+}

@@ -1,0 +1,14 @@
+/**
+ * Modullar ichki hodisa tinglovchilarini shu yerda ro'yxatdan o'tkazadi
+ * (`domainEvents.on(...)`). API ham, worker ham chaqiradi: async tinglovchilar ro'yxati ikkala
+ * jarayonda bir xil bo'lishi kerak (emit tomoni job yaratadi, worker bajaradi).
+ *
+ * 0-modulning o'z tinglovchisi yo'q; u `session.revoked`, `user.*`, `settings.updated`
+ * hodisalarini chiqaradi. Keyingi modullar: `import { register as registerX } from './x/x.listeners.js'`.
+ */
+let registered = false;
+
+export function registerListeners(): void {
+  if (registered) return;
+  registered = true;
+}
