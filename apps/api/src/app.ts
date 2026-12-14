@@ -13,6 +13,17 @@ import { authRouter } from './modules/auth/auth.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import { settingsRouter } from './modules/settings/settings.routes.js';
 import { usersRouter } from './modules/users/users.routes.js';
+import {
+  clientsRouter,
+  complaintsRouter,
+  customFieldsRouter,
+  productRequestsRouter,
+  vehiclesRouter,
+} from './modules/clients/clients.routes.js';
+import { dealsRouter } from './modules/deals/deals.routes.js';
+import { distributionRouter } from './modules/distribution/distribution.routes.js';
+import { leadSourcesRouter, publicFormsRouter } from './modules/leads/leads.routes.js';
+import { pipelineRouter } from './modules/pipeline/pipeline.routes.js';
 
 export interface AppOptions {
   appVersion?: string;
@@ -34,6 +45,8 @@ export function createApp(opts: AppOptions = {}): Express {
     }),
   );
   app.use(helmet());
+  // 1.11.3: ochiq forma — o'z CORS (hamma manba) va tana o'qigichlari bilan, umumiy CORS'dan oldin.
+  app.use('/api/public/forms', publicFormsRouter);
   app.use(
     cors({
       origin: env.WEB_ORIGIN,
@@ -57,6 +70,16 @@ export function createApp(opts: AppOptions = {}): Express {
   api.use('/users', usersRouter);
   api.use('/settings', settingsRouter);
   api.use('/audit', auditRouter);
+  // 1-modul
+  api.use('/pipeline', pipelineRouter);
+  api.use('/deals', dealsRouter);
+  api.use('/clients', clientsRouter);
+  api.use('/vehicles', vehiclesRouter);
+  api.use('/complaints', complaintsRouter);
+  api.use('/product-requests', productRequestsRouter);
+  api.use('/custom-fields', customFieldsRouter);
+  api.use('/distribution', distributionRouter);
+  api.use('/lead-sources', leadSourcesRouter);
 
   app.use('/api/v1', api);
   app.use(notFound);

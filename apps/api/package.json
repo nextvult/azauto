@@ -16,7 +16,8 @@
     "create-admin": "tsx src/cli/create-admin.ts",
     "postinstall": "node ../../scripts/prisma-engine-nixos.mjs && prisma generate",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "perf:crm": "tsx scripts/perf-crm.ts"
   },
   "dependencies": {
     "@azauto/shared": "workspace:*",
