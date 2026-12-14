@@ -198,7 +198,7 @@ SELECT SUM("shortfallUzs") FROM "AnOrderDay" WHERE [F];
 ```
 - Dollar to'lov buyurtma kursi bilan so'mga allaqachon o'girilgan (`OrderPayment.amountUzs`). Firma orqali to'lov `firmName` bilan alohida qator.
 - **Farq (`shortfallUzs`)** = har buyurtmada `max(0, totalUzs − to'langan)` yig'indisi (7.4.3). Dona segmentda `shortfallKind = "DISCOUNT"` (chegirma), optomda `"DEBT"` (nasiya, 4-modul 9-band: optomda farq qarz). Manbada ikkalasi «chegirma» deb atalgan, bu optomda xato, shuning uchun alohida belgilanadi.
-- `usdRate` — joriy kurs: 4-modul `ratesService.getUsdRate()`, bo'lmasa `company.currency.fallbackRate`.
+- `usdRate` — joriy kurs: 4-modul `fx.getCurrentRate()` (S.2.7), bo'lmasa `company.currency.fallbackRate`.
 - To'lov yo'q bo'lsa `items: []` (frontend «Bu davrda to'lov yo'q»).
 
 ### 7.3.8. Nega olmadi
@@ -395,7 +395,7 @@ Javob:
                  "totalUzs": "850000.00", "status": "DELIVERED", "createdAt": "…" } ] }
 ```
 - `q` kerakli normallashtirishdan keyin 2 belgidan kam bo'lsa `200` `{ tooShort: true, clients: [], orders: [] }`.
-- Normallashtirish 1.13.2 dagidek (kichik harf, kirill → lotin), `normalizeSearchText()` 1-moduldan chaqiriladi. Qidiruv matnidagi `%`, `_`, `\` belgilari ekranlanadi.
+- Normallashtirish 1.13.2 dagidek (kichik harf, kirill → lotin), `toSearchText()` (`packages/shared`, S.3.2) chaqiriladi. Qidiruv matnidagi `%`, `_`, `\` belgilari ekranlanadi.
 - Operatorga faqat o'z segmentidagi mijozlar chiqadi (1.5 «Mijozlar sahifasi» bilan bir xil: segmentdagi hammasi).
 
 ### 7.6.2. Mijozlar (8 tagacha)
@@ -841,7 +841,7 @@ Rollup `afterCommit` hodisalariga **tayanmaydi**: o'zgarishlarni `ClientEvent` v
 ## 7.14. Yangi ruxsatlar (0.3 jadvaliga qo'shiladi)
 | Kalit | ADMIN | OPERATOR | WHOLESALE_MANAGER | Izoh |
 |---|---|---|---|---|
-| `analytics.manage` | ✓ | — | — | Rollupni qayta hisoblash (`analytics.read` 0.3 da bor) |
+| `analytics.manage` | ✓ | — | — | Rollupni qayta hisoblash (`analytics.read` S.5.2 yagona jadvalida) |
 | `dashboard.read` | ✓ | ✓ | ✓ | Ish stoli (o'z ko'rinishi) |
 | `dashboard.team` | ✓ | — | — | Jamoa holati jadvali |
 | `search.global` | ✓ | ✓ | ✓ | Ctrl+K |

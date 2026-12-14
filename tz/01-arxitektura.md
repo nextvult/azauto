@@ -1,5 +1,7 @@
 # A. Arxitektura va umumiy qoidalar
 
+Modullararo nomlar va imzolar: [13-shartnomalar.md](13-shartnomalar.md). Zid kelsa, shartnoma ustun.
+
 Bu fayldagi qoidalar **hamma modulga** tegishli. Modul TZ'lari bu yerdagini takrorlamaydi, faqat havola qiladi.
 
 ---

@@ -1,5 +1,7 @@
 # 0-modul. Asos: kirish, sessiyalar, xodimlar, rollar, segment, sozlamalar, audit
 
+Modullararo nomlar va imzolar: [13-shartnomalar.md](13-shartnomalar.md). Zid kelsa, shartnoma ustun.
+
 Manba: `../01-umumiy-rollar-sozlamalar.md` 1, 2 va 4-bo'limlar. Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md).
 
 ---

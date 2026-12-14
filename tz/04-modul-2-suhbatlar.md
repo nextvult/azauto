@@ -87,7 +87,7 @@ Manba: `../03-xabarlar-kanallar.md` (to'liq), `../01-umumiy-rollar-sozlamalar.md
 | `templateId` | uuid? | Tayyor javobdan qo'yilgan bo'lsa (analitika uchun) |
 | `interventionId` | uuid? | Aralashuv yozuvi (2.8) |
 | `ownerIdAtReceive` | uuid? | Faqat `IN` xabarda: xabar kelgan paytdagi `Client.ownerId` (5-modul jarimasi uchun; keyin mas'ul o'zgarsa ham o'zgarmaydi) |
-| `purpose` | string? | Avto va tizim xabarining maqsadi: `STAGE_AUTO_MESSAGE`, `NIGHT_AUTOREPLY`, `STALE_LEAD_FINAL`, `FORM_SMS`, `ORDER_SMS`, `REMINDER_SMS`, `TG_NOT_FOUND`, `DELIVERY_STATUS`, `RECEIPT_CONFIRMED`, `ORDER_READY` |
+| `purpose` | string? | Avto va tizim xabarining maqsadi: `STAGE_AUTO_MESSAGE`, `NIGHT_AUTOREPLY`, `STALE_LEAD_FINAL`, `FORM_SMS`, `ORDER_DELIVERED`, `REMINDER_SMS`, `TG_NOT_FOUND`, `DELIVERY_STATUS`, `RECEIPT_CONFIRMED` |
 | `ownerIdAtSend` | uuid? | Xodim boshqa mas'ulning mijoziga yozgan bo'lsa, o'sha mas'ul. Pufak ostida «↪ mas'ul: Ism» |
 | `starredAt`, `starredById` | | Muhim xabar (★), jamoa uchun umumiy |
 | `occurredAt` | timestamptz | Xabar vaqti: kiruvchida kanal bergan vaqt, qolganlarida yaratilgan vaqt. Tartib shu bo'yicha |
@@ -724,7 +724,7 @@ deleteFile(id, opts?): Promise<void>;                                     // yum
 - `kind` turdan aniqlanadi (`image/*` → `IMAGE` va h.k.; `asVoice` + audio → `VOICE`).
 - Rasm uchun worker 480 px WebP ko'rinish (`previewKey`) tayyorlaydi va o'lchamini yozadi.
 - Javob `201`: `{ id, name, mime, size, kind, url, previewUrl? }`.
-- Biriktirilmagan fayl (hech bir xabar va qoralamaga tegishli emas) 24 soatdan keyin worker tomonidan o'chiriladi: `registerCleanupJob('2.files.unattached', 24)` (S.2.9; 7-modul «Kutilmoqda» ro'yxatida ko'rinadi).
+- Biriktirilmagan fayl (hech bir xabar va qoralamaga tegishli emas) 24 soatdan keyin worker tomonidan o'chiriladi: `registerCleanupJob({ key: '2.files.unattached', module: 2, everyHours: 24, description })` (S.2.9; 7-modul «Kutilmoqda» ro'yxatida ko'rinadi).
 
 ### 2.11.4. Xavfsiz yuklab olish — `GET /api/v1/files/:id/content?t=…`
 - `<img>` va `<audio>` teglari `Authorization` sarlavhasini yubora olmaydi. Shuning uchun xabar DTO'sidagi `url` imzolangan bo'ladi: `t = base64url(fileId, userId, sessionId, exp) + HMAC-SHA256 (FILE_URL_SECRET)`. Muddati 12 soat.
@@ -977,7 +977,7 @@ Frontend `conversation.updated` dagi `ownerId` va `segment`ga qarab qatorni o'z 
 | `interventions.read` | ✓ | — | — | Aralashuvlar jurnali (manba 01-4.8) |
 | `channels.simulate` | ✓ | — | — | TEST kanalida kiruvchi xabar va holatni simulyatsiya qilish |
 
-`messages.adminNotes`, `messages.writeOthersNoReason`, `templates.manage` 0.3 da bor. Kanal akkauntlarini boshqarish 1-moduldagi kabi `settings.manage` bilan. Optom uchun sabab istisnosi ruxsat bilan emas, segment sozlamasi bilan beriladi (2.8.1).
+`messages.adminNotes`, `messages.writeOthersNoReason`, `templates.manage` S.5.2 yagona jadvalida (13-shartnomalar.md). Kanal akkauntlarini boshqarish 1-moduldagi kabi `settings.manage` bilan. Optom uchun sabab istisnosi ruxsat bilan emas, segment sozlamasi bilan beriladi (2.8.1).
 
 ## 2.20. Sozlamalar registriga qo'shiladi
 | Kalit | Scope | Public | Standart | Sxema |

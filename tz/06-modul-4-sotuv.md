@@ -836,12 +836,13 @@ Bu buyurtma qoldiqqa tegmaydi va «Mijozga berildi» tugmasini ko'rsatmaydi.
 ```ts
 registerClientMergeHook('sales', async ({ tx, primaryId, secondaryId, dealMoves, actor }) => {
   // Order, Quote, Invoice, PaymentReceipt, PriceListFile, CrossSellOffer: clientId = primaryId
+  // dealMoves bo'yicha: Order.dealId (fromDealId → toDealId); Quote murojaatga bog'lanmagan, clientId bo'yicha ko'chadi
   // Order.clientHidden = false (asosiy karta o'chirilmagan)
   // recalcClientPurchases(tx, primaryId)
 });
 ```
 Hook imzosi S.2.3 bo'yicha (`ClientMergeContext`: `tx`, `primaryId`, `secondaryId`, `dealMoves`, `actor`). Hook'lar modul raqami tartibida chaqiriladi (2 → 3 → 4 → 6 → 8 → 9), hammasi bitta tranzaksiyada.
-Buyurtmalarning `dealId`i o'zgarmaydi: murojaatlarni 1-modul ko'chiradi, ID'lar o'sha qoladi.
+`dealMoves` (`LOST (MERGED)` qilingan murojaat → qolgan faol murojaat) bo'yicha hook `Order.dealId` ni `fromDealId` dan `toDealId` ga almashtiradi (2- va 3-modullar hook'lari kabi). `Quote` murojaatga bog'lanmagan (4.12.1 da `dealId` yo'q), shuning uchun u faqat `clientId` bo'yicha ko'chadi.
 
 ### 4.17.4. 5-modul (oylik) uchun maydonlar
 Sotuvdan ulush (manba 05, 5.1) quyidagilarga tayanadi:
@@ -860,7 +861,7 @@ Servis: `orders.payrollLines({ sellerIds, from, to }) → { orderId, number, cre
 ### 4.17.5. 8-modul (kuryer)
 Kuryerga berish bu modulda **faqat ma'lumot va hodisa**. 8-modul:
 - buyurtma oynasidagi kuryer blokini o'z yo'llari bilan ko'rsatadi;
-- `orders.getDeliveryContext(orderId, actor) → { orderId, number, label, segment, deliverable, clientId, clientName, phone (birinchi raqam), address: { lat, lng, label } | null (birinchi manzil), items: { name, qty }[], totalUzs, cashToCollectUzs }` servisini chaqiradi. `label` — ekrandagi raqam (`orders.numberPrefix` + `number`); `deliverable = true` faqat `status ∈ {NEW, CONFIRMED}` bo'lganda (berilgan yoki bekor qilingan buyurtmaga kuryer biriktirilmaydi); `cashToCollectUzs = plannedUzs` (kiritilgan, lekin hali qabul qilinmagan to'lov; to'liq to'langan bo'lsa 0 — manba 5.2);
+- `orders.getDeliveryContext(orderId, actor) → { orderId, number, label, segment, deliverable, clientId, clientName, phone (birinchi raqam), address: { lat, lng, label } | null (birinchi manzil), items: { name, qty }[], totalUzs, cashToCollectUzs }` servisini chaqiradi. `label` — ekrandagi raqam (`orders.numberPrefix` + `number`); `deliverable = (status ≠ CANCELLED)` — 8-modul kutgan talqin (8.4.3: «bekor qilinmagan»); bekor qilingan buyurtmaga kuryer biriktirilmaydi; `cashToCollectUzs = plannedUzs` (kiritilgan, lekin hali qabul qilinmagan to'lov; to'liq to'langan bo'lsa 0 — manba 5.2);
 - `order.cancelled` hodisasida yo'ldagi yetkazishni bekor qiladi.
 Yetkazish buyurtma holatini va to'lovini o'zgartirmaydi (manbada ham kuryer olgan naqd uning qo'lidagi pul hisobiga yoziladi).
 
@@ -981,7 +982,7 @@ Mijozlar uchun mobil do'kon 8-modulda (standart o'chiq, `shop.enabled = false`).
 
 ## 4.20. Yangi ruxsatlar (0.3 jadvaliga qo'shiladi)
 
-`orders.create`, `orders.deliver`, `products.costPrice` 0.3 da bor.
+`orders.create`, `orders.deliver`, `products.costPrice` S.5.2 yagona jadvalida (13-shartnomalar.md).
 
 | Kalit | ADMIN | OPERATOR | WHOLESALE_MANAGER | Izoh |
 |---|---|---|---|---|

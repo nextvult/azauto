@@ -66,7 +66,7 @@ Manba: `06-telefoniya-va-boshqalar.md` 4-bo'lim. «Usul» ustunidagi atamalar 6.
 | 29 | Tizim holati tekshiruvi | 9 | |
 | 30 | Meta ruxsatlarini tekshirish | 9 | |
 | 31 | Instagram tokenini yangilash | 9 | |
-| 32 | Ma'lumot tozalash | har modul o'zi | 3: bildirishnomalar; 6: `RuleRun`/`RuleFiring` (6.6.18, `registerCleanupJob('6.housekeeping', 24)`). Savat 1-modul qoidasi bo'yicha (1.13.5) |
+| 32 | Ma'lumot tozalash | har modul o'zi | 3: bildirishnomalar; 6: `RuleRun`/`RuleFiring` (6.6.18, `registerCleanupJob({ key: '6.housekeeping', module: 6, everyHours: 24, description })`). Savat 1-modul qoidasi bo'yicha (1.13.5) |
 | 33 | Bir martalik tozalashlar | — | Kerak emas: eski ma'lumot yo'q. Import bo'lsa, import skriptida |
 | 34 | Brauzerga tarixni kesish | — | Kerak emas: server sahifalaydi (A.5.2) |
 | 35 | Zaxira (soatlik) | infratuzilma | `pg_dump` + tashqi saqlash, A.8 |
@@ -480,12 +480,12 @@ export const PRICE_RE = new RegExp(
 | Qadam | Harakat |
 |---|---|
 | 1 | Vazifa `task.auto.follow_up_1` «🔁 Qayta aloqa 1/2 — mijozga yozing». Mijozda telefon bo'lsa `task.auto.follow_up_1_call` «… yozing va qo'ng'iroq qiling» va `closeOnlyByCall: true` (faqat suhbat yopadi), aks holda registrdagi `ANY_CONTACT`. Vazifa turi `CHAIN_STEP`. Muddat — hozir |
-| 2 | Oldingi qadam vazifasi `closeAutoTask({ taskId }, 'REPLACED')`, yangi vazifa `follow_up_2` / `follow_up_2_call` «🔁 Qayta aloqa 2/2 …» |
+| 2 | Oldingi qadam vazifasi `closeAutoTask({ taskId }, 'CHAIN_NEXT_STEP')`, yangi vazifa `follow_up_2` / `follow_up_2_call` «🔁 Qayta aloqa 2/2 …» |
 | 3 | Murojaat hali `OPEN` va `FOLLOW_UP`da bo'lsa → `loseDeal(NO_ANSWER, commentCode: 'auto_follow_up_2d')` «Javob bermadi (avto, Qayta aloqa 2 kun)», tarix «Sotilmadi (avto: Qayta aloqa 2 kun javobsiz)». Vazifa yopiladi, zanjir `DONE` |
 
 Har qadamdan oldin **kutish** tekshiriladi: mijozda kelajak muddatli qo'lda vazifa, `pausedUntil > now`, yoki xodim zanjir vazifasining sanasini o'zgartirgan (`task.updated`, `changes.dueAt`, `byUser = true`). Bo'lsa: `status = WAITING`, `waitUntil` = shulardan eng kechi, `nextStepAt = waitUntil`. Kutish tugagach: `step = 0`, `anchorAt = waitUntil`, `nextStepAt = birinchiQadam(anchorAt)`, `status = ACTIVE` (manba: «kelishuv tugagach — 2 kun o'sha paytdan qaytadan»).
 
-**To'xtash** (`STOPPED`, ochiq qadam vazifasi `closeAutoTask({ taskId }, 'REPLACED')`, murojaat yopilgan bo'lsa `'DEAL_CLOSED'`; sabab `FollowUpChain.stopReason`da):
+**To'xtash** (`STOPPED`, ochiq qadam vazifasi `closeAutoTask({ taskId }, 'CHAIN_STOPPED')`, murojaat yopilgan bo'lsa `'DEAL_CLOSED'`; sabab `FollowUpChain.stopReason`da):
 - mijoz yozdi (`message.received`) yoki gaplashildi (`call.completed`, `talkSec > 0`) → `CLIENT_RESPONDED`;
 - murojaat `FOLLOW_UP`dan chiqdi yoki yopildi (`deal.stage_changed`, `deal.closed`) → `LEFT_STAGE`;
 - mijoz bloklandi, o'chirildi, Optomga o'tdi → `CLIENT_EXCLUDED`;
@@ -726,7 +726,7 @@ Payload `RuleFiring.data`da 90 kun saqlanadi (botdagi «📅 Kecha» tugmasi uch
 ### 6.6.18. Texnik ishlar
 | Kalit | Vaqt | Ish |
 |---|---|---|
-| `housekeeping` | Har kuni 03:30 | `RuleRun` > `retention.runsDays` (30), `RuleFiring` > `retention.firingsDays` (90), `STOPPED`/`DONE` zanjirlar > 90 kun — 5000 tadan o'chiriladi. O'chirib bo'lmaydi. 7-modul jurnaliga `registerCleanupJob('6.housekeeping', 24)` bilan ulanadi |
+| `housekeeping` | Har kuni 03:30 | `RuleRun` > `retention.runsDays` (30), `RuleFiring` > `retention.firingsDays` (90), `STOPPED`/`DONE` zanjirlar > 90 kun — 5000 tadan o'chiriladi. O'chirib bo'lmaydi. 7-modul jurnaliga `registerCleanupJob({ key: '6.housekeeping', module: 6, everyHours: 24, description })` bilan ulanadi |
 | `state_reconcile` | Har kuni 04:00 | 6.4.11 |
 | `{rule}.flush` | Bufer bo'lganda 60 s | 6.5.5 |
 
@@ -734,7 +734,7 @@ Payload `RuleFiring.data`da 90 kun saqlanadi (botdagi «📅 Kecha» tugmasi uch
 **Manba:** 03 3.6. **Segment:** ikkalasi. **Standart:** o'chiq. **Usul:** EVENT `order.delivered` (4-modul; faqat `isTest = false`).
 
 **Shart** (birinchi buzilgani — `SKIPPED` sababi): qoida yoqiq va `order.createdAt ≥ enabledAt` → aks holda `BEFORE_ENABLED`; mijoz bloklangan → `CLIENT_BLOCKED`; o'chirilgan → `CLIENT_DELETED`; telefon yo'q → `NO_PHONE`; to'g'ri mobil raqam emas → `INVALID_PHONE`.
-**Harakat:** `sms.sendAutomated('ORDER_DELIVERED', { refId: orderId, clientId, phone, purpose: 'ORDER_SMS', text: sms.templates.orderDelivered })`; matn o'zgaruvchilari `{ism}`, `{buyurtma}`, `{summa}`. Pul himoyasi limitlari va `SKIPPED` sabablari 9-modulda (`NOT_CONNECTED` → `SMS_NOT_CONNECTED`, `ALREADY_SENT` → `ALREADY_SENT_DEAL` kabi 6.6.10 dagi moslashtirish). Qaror 6-modulda, transport 9-modulda (S.10, 9-qaror).
+**Harakat:** `sms.sendAutomated('ORDER_DELIVERED', { refId: orderId, clientId, phone, purpose: 'ORDER_DELIVERED', text: sms.templates.orderDelivered })`; matn o'zgaruvchilari `{ism}`, `{buyurtma}`, `{summa}`. Pul himoyasi limitlari va `SKIPPED` sabablari 9-modulda (`NOT_CONNECTED` → `SMS_NOT_CONNECTED`, `ALREADY_SENT` → `ALREADY_SENT_DEAL` kabi 6.6.10 dagi moslashtirish). Qaror 6-modulda, transport 9-modulda (S.10, 9-qaror).
 **Dedupe:** `order.{orderId}`.
 
 ### 6.6.20. Davomat eslatmalari: `attendance_staff_not_started`, `attendance_field_not_checked_in`

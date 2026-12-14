@@ -971,7 +971,7 @@ Hammasi 7-modul registriga `registerHealthCheck({ key, group, external, ignorabl
 | `hosting.account` | billing | ha | Server hisobi (token kiritilgan bo'lsa, faqat o'qish) | Token yaroqsiz | Hisob faol emas | — |
 Server hisobi uchun `Integration kind = DIGITALOCEAN` (maxfiy `apiToken`): `GET /v2/account` (holat) va `GET /v2/customers/my/balance` (shu oy sarfi, to'lanmagan summa).
 
-**Tozalash ishlari** (7-modul `registerCleanupJob`, natija `cleanupReport`; S.2.9, har 24 soatda):
+**Tozalash ishlari** (7-modul `registerCleanupJob({ key, module: 9, everyHours: 24, description })`, natija `cleanupReport`; S.2.9, har 24 soatda):
 | Kalit | Nima |
 |---|---|
 | `9.webhookInbox` | `WebhookInbox`: `DONE` 14 kun, `FAILED` 30 kun (9.2.3) |
@@ -1064,7 +1064,7 @@ Payloadlar S.4.1 da (kanonik); jadvalda yo'q hodisani chiqarish taqiqlanadi.
 | `integration.status_changed` | `{ integrationId, kind, from, to, errorCode? }` | 7 (async), socket `admins` |
 | `integration.inbound_failed` | `{ inboxId, provider, error }` | 7 |
 | `call.completed` | `{ callId, clientId, segment, userId, direction, result, talkSec, startedAt, answeredAt?, endedAt, isNewClient, isWholesaleLine, isHidden, affectsDeal }` | 3 (avto-vazifani yopish `talkSec > 0`, bildirishnomani o'qilgan qilish), 5 (faollik, 2 nuqta), 6 (proyeksiya), 7 |
-| `call.missed` | `{ callId, clientId, segment, phone, line, at }` | 3 (`MISSED_CALL`), 6 (`missed_call`) |
+| `call.missed` | `{ callId, clientId, segment, phone, line, at }` (`segment` — mijoz segmenti, `line` — `Call.line`; 6-modul `OTHER_SEGMENT_LINE` sharti uchun) | 3 (`MISSED_CALL`), 6 (`missed_call`) |
 | `call.recording_attached` | `{ callId }` | 9 STT (9.11) |
 | `transcript.completed` | `{ transcriptId, subjectType, subjectId, clientId, summary }` | 6 (kartaga yozish), 9 (murabbiy) |
 | `coach.call_evaluated` | `{ callId, userId, clientId, score }` | socket |

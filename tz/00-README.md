@@ -1,5 +1,7 @@
 # azauto CRM — Texnik topshiriq (TZ)
 
+Modullararo nomlar va imzolar: [13-shartnomalar.md](13-shartnomalar.md). Zid kelsa, shartnoma ustun.
+
 Manba: `../00-MUNDARIJA.md` … `../06-telefoniya-va-boshqalar.md` (KALODKA CRM tavsifi).
 Maqsad: shu CRM'ni noldan, **qayta ishlatiladigan shablon** sifatida qurish. Har yangi mijoz uchun alohida server va baza ochiladi. Kompaniyaga xos hamma narsa (nom, brendlar, voronka, stavkalar) Sozlamalardan o'zgaradi.
 

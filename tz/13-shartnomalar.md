@@ -115,7 +115,7 @@ registerClientMergeHook(key: string, fn: (ctx: ClientMergeContext) => Promise<vo
 mergeClients(primaryId: string, secondaryId: string, actor: Actor, opts?: Opts): Promise<{ primaryId: string }>;
 ```
 - Yagona nom `dealMoves` (massiv). 2-moduldagi `dealRemap: Record` shu massivdan yasaladi.
-- Hook'lar modul raqami tartibida chaqiriladi (2 → 3 → 4 → 6 → 8 → 9), hammasi bitta tranzaksiyada. Ro'yxatdan o'tuvchilar: 2 (xabar, fayl, aralashuv, qoralama, suhbat), 3 (vazifa, bildirishnoma), 4 (buyurtma, taklif, hisob, chek, prays), 6 (`RuleFiring`, `FollowUpChain`, proyeksiya), 8 (`Delivery`, `ShopAccount`, `ShopOrder`), 9 (`Call`, `Transcript`, `MetaLead`, `SmsDispatch`, `TelegramHandoff`).
+- Hook'lar modul raqami tartibida chaqiriladi (2 → 3 → 4 → 6 → 8 → 9), hammasi bitta tranzaksiyada. Ro'yxatdan o'tuvchilar: 2 (xabar, fayl, aralashuv, qoralama, suhbat), 3 (vazifa, bildirishnoma), 4 (`sales`: buyurtma, taklif, hisob, chek, prays; `dealMoves` bo'yicha `Order.dealId`; `Quote` faqat `clientId` bo'yicha), 6 (`6.automation`: `RuleFiring`, `FollowUpChain`, proyeksiya), 8 (`8.delivery_shop`: `Delivery`, `ShopAccount`, `ShopOrder`), 9 (`Call`, `Transcript`, `MetaLead`, `SmsDispatch`, `TelegramHandoff`).
 
 ### S.2.4. Fayl saqlash: `lib/storage` va `files` servisi
 **Drayver** (`lib/storage.ts`, egasi 0-modul). 2, 4, 7, 8, 9-modullar talablari birlashtirildi:
@@ -278,7 +278,7 @@ interface AiProvider {
 registerAiProvider(p: AiProvider): void;
 getAiProvider(): AiProvider | null;               // ulanmagan yoki INTEGRATIONS_MODE=off → null
 
-// lib/sms.ts — pul himoyasi limitlari faqat shu yerda (S.10, 4-qaror)
+// lib/sms.ts — pul himoyasi limitlari faqat shu yerda (S.10, 8-qaror)
 type SmsKind = 'FORM_LEAD' | 'ORDER_DELIVERED' | 'PAD_REMINDER' | 'TG_NOT_FOUND_LINK' | 'SHOP_OTP' | 'TEST';
 type SmsSkipReason = 'NOT_CONNECTED' | 'ALREADY_SENT' | 'PHONE_24H' | 'DAILY_LIMIT' | 'PER_TICK_LIMIT'
   | 'NO_PHONE' | 'INVALID_PHONE' | 'CLIENT_BLOCKED' | 'CLIENT_DELETED' | 'PROVIDER_ERROR';
@@ -421,7 +421,8 @@ Jadvallar egasi modul bo'yicha. «Imzo» qisqa: `opts` (S.1.4) va `actor` ko'rsa
 | Kanonik nom | Imzo | Kim chaqiradi | Eski / muqobil nom |
 |---|---|---|---|
 | `upsertAutoTask` | `({ clientId, kind, dueAt, line: { code, params? }, text?, dealId?, ownerId?, actorType: 'AI' \| 'SYSTEM', dedupeKey?, closeOnlyByCall?, preparedMessage?, meta?, source?: { ruleKey, firingId }, onlyIf? }, opts) → { task, action, skipReason? }` | 4, 6 | `upsertAutoTask(tx, …)`; 6: `{ titleCode, params, closeOn, penaltyExempt }`; 4: `tasks.createSystemTask` |
-| `closeAutoTask` | `({ taskId } \| { clientId, kind }, reason: 'REPLACED' \| 'DEAL_CLOSED', opts)` | 6 | `closeAutoTask(tx, …)`, `closeAutoTask(taskId, reasonCode)` |
+| `closeAutoTask` | `({ taskId } \| { clientId, kind }, reason: 'REPLACED' \| 'DEAL_CLOSED' \| 'CHAIN_NEXT_STEP' \| 'CHAIN_STOPPED', opts)` | 6 | `closeAutoTask(tx, …)`, `closeAutoTask(taskId, reasonCode)` |
+| `resolveAutoTaskOwner` | `(client: { id, segment, ownerId? }) → userId \| null` (3.12.4; `null` → `SKIPPED NO_OWNER`) | ichki (3); 6 `upsertAutoTask` orqali (`ownerId` bermasdan) | — |
 | `getClientTaskState` | `(clientId) → { hasOpenTask, hasFutureManualTask, autoSlotTask, contactTask, recontactTaskChangedByUser }` | 6 | `hasOpenTask`, `hasFutureManualTask` (6) |
 | `getTask` | `(taskId) → Task \| null` | 6 | — |
 | `updateTaskMeta` | `(taskId, patch, opts)` | 6 | `updateTaskMeta(tx, …)` |
@@ -493,7 +494,7 @@ Jadvallar egasi modul bo'yicha. «Imzo» qisqa: `opts` (S.1.4) va `actor` ko'rsa
 | `getStaffDailyMetrics` | `({ userIds, date }) → Record<userId, { messages, repliedClients, salesCount, salesSumUzs, overdueTasks, callsOut, callsIn, callsNotReached, talkSec }>` | 9 | `getStaffDailyMetrics(userId, date)` |
 | `getTeamDailyAverages` | `({ segment, date }) → { messages, calls, repliedClients }` | 9 | `getTeamDailyAverages(date, segment)` |
 | `getSalesToday` | `({ segment? }) → { count, sumUzs, bySeller }` | 9 | — |
-| `getStaffPlan` | `({ userIds, date }) → Record<userId, { repliesTarget, callsTarget, avgReplies, avgCalls }>` (sozlama `analytics.dailyPlan`) | 6, 9 | `coach.plan` hisobi (9.13.3) |
+| `getStaffPlan` | `({ userIds, date }) → Record<userId, { repliesTarget, callsTarget, avgReplies, avgCalls }>` (sozlama `analytics.dailyPlan`) | 9; 6-modul `morning_plan.plan` bo'limi orqali (registr; 6-modul 7-moduldan oldin quriladi, S.1.3) | `coach.plan` hisobi (9.13.3) |
 
 7-modul `registerReportSection` bilan beradi: `daily_summary.employees` (javob qismi), `morning_plan.plan`, `morning_plan.weekCompare`.
 
@@ -644,7 +645,7 @@ Payload `packages/shared/events.ts` dagi `DomainEventMap`da. «Rejim» — tingl
 | `integration.status_changed` | `{ integrationId, kind, from, to, errorCode? }` | 7 (async), socket `admins` |
 | `integration.inbound_failed` | `{ inboxId, provider, error }` | 7 |
 | `call.completed` | `{ callId, clientId, segment, userId, direction, result, talkSec, startedAt, answeredAt?, endedAt, isNewClient, isWholesaleLine, isHidden, affectsDeal }` | 3 avto-vazifani yopish (`talkSec > 0`) va bildirishnomani o'qilgan qilish, 5 faollik (2 nuqta), 6 proyeksiya, 7 (async) |
-| `call.missed` | `{ callId, clientId, segment, phone, line, at }` | 3 `MISSED_CALL`, 6 `missed_call` (async) |
+| `call.missed` | `{ callId, clientId, segment, phone, line, at }` | 3 `MISSED_CALL`, 6 `missed_call` (async). `segment` — mijoz segmenti, `line` — `Call.line`: 6-modul `OTHER_SEGMENT_LINE` shartini shulardan hisoblaydi |
 | `call.recording_attached` | `{ callId }` | 9 STT (async) |
 | `transcript.completed` | `{ transcriptId, subjectType, subjectId, clientId, summary }` | 6 kartaga yozish, 9 murabbiy (async) |
 | `coach.call_evaluated` | `{ callId, userId, clientId, score }` | socket |
@@ -901,7 +902,7 @@ S.6.1. Registr `packages/shared/settings/registry.ts` da, har modul o'z kalitlar
 | `automation.overdueAlert` | GLOBAL | — | `{ afterMinutes: 15, perEmployeeMax: 8 }` | 6 | |
 | `automation.formSignal` | GLOBAL | — | 6.12 | 6 | |
 | `automation.formSms` | GLOBAL | — | `{ staleMinutes: 30 }` | 6 | **O'zgardi**: `dailyLimit`, `phoneCooldownHours` → `sms.limits`; `dayText`, `nightText` → `sms.templates` |
-| `automation.missedCall` | GLOBAL | — | `{ maxRecipients: 3 }` | 6 | `lookbackHours` olib tashlandi (RECONCILE yo'q, S.10, 18-qaror) |
+| `automation.missedCall` | GLOBAL | — | `{ maxRecipients: 3 }` | 6 | `lookbackHours` olib tashlandi (RECONCILE yo'q, S.10, 19-qaror) |
 | `automation.phoneGiven` | GLOBAL | — | `{ dueMinutes: 15, noTalkDays: 7 }` | 6 | |
 | `automation.aiExtract` | GLOBAL | — | 6.12 | 6 | |
 | `automation.nightAutoReply` | GLOBAL | — | 6.12 | 6 | `window` — 9-moduldagi `ai.autoReply.hours` o'rniga ham shu |
@@ -1095,7 +1096,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 9. 0.11: `CLIENT_OUTDATED` kodi.
 10. Yangi 0.14 «Umumiy infratuzilma»: `lib/events` (S.2.2), `lib/storage` (S.2.4 drayver), `lib/time` (S.2.5), `lib/shift` standart provayderi (S.2.6), `lib/registries` va `lib/ai`, `lib/sms` registr skeletlari (S.2.9, S.2.10), `users.getBasic`, `users.listActiveWithPermission`, `users.listSegmentStaff`, `audit.write`.
 11. Yangi 0.15 «Socket»: `segment.set` ishlovchisi (`segment.switch` tekshiradi, xonani almashtiradi).
-12. 0.6.12 va 0.8.2: `registerCleanupJob('0.sessions')`, `registerCleanupJob('0.audit')` + `cleanupReport`.
+12. 0.6.12 va 0.8.2: `registerCleanupJob({ key: '0.sessions', module: 0, everyHours: 24, … })`, `registerCleanupJob({ key: '0.audit', module: 0, everyHours: 24, … })` + `cleanupReport`.
 
 ### S.9.4. `tz/03-modul-1-mijozlar-lidlar.md`
 1. 1.1 «Kirmaydi»: smena qatori → «`lib/shift` (S.2.6), 5-modul amalga oshiradi».
@@ -1129,7 +1130,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 29. Yangi 1.23 «Boshqa modullarga beriladigan servislar» — S.3.2 jadvali.
 
 ### S.9.5. `tz/04-modul-2-suhbatlar.md`
-1. 2.3.1: `ownerIdAtReceive` (IN xabarda kelgan paytdagi `Client.ownerId`), `purpose` (`STAGE_AUTO_MESSAGE`, `NIGHT_AUTOREPLY`, `STALE_LEAD_FINAL`, `FORM_SMS`, `ORDER_SMS`, `REMINDER_SMS`, `TG_NOT_FOUND`, `DELIVERY_STATUS`, `RECEIPT_CONFIRMED`, `ORDER_READY`) qo'shiladi.
+1. 2.3.1: `ownerIdAtReceive` (IN xabarda kelgan paytdagi `Client.ownerId`), `purpose` (`STAGE_AUTO_MESSAGE`, `NIGHT_AUTOREPLY`, `STALE_LEAD_FINAL`, `FORM_SMS`, `ORDER_DELIVERED`, `REMINDER_SMS`, `TG_NOT_FOUND`, `DELIVERY_STATUS`, `RECEIPT_CONFIRMED`) qo'shiladi (avval: `ORDER_SMS`, `ORDER_READY` → endi `ORDER_DELIVERED`).
 2. 2.3.5: `failReason` ga `UNCONFIRMED` (adapter `ambiguous`; xodim «Qayta yuborish»ni o'zi bosadi). Sandbox: `status = SENT`, `payload.sandbox = true`, UI «Maketda yuborildi».
 3. 2.7.5: «Telefoniya chaqiradi» qatori — `processCompletedCall` va qo'lda natija (9.10.6) ham.
 4. 2.7.7: `sendSystemMessage` imzosi S.3.3 ga almashtiriladi (`purpose`, SMS manzili, `allowedChannels`, `windowSafetyHours`, `{ status }` natija); yangi `sendMessageAsUser`, `canSendToClient`, `isChannelConnected` (S.3.3).
@@ -1140,7 +1141,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 9. 2.11.1: `FileStorage` drayveri `lib/storage` ga ko'chadi (S.2.4); `STORAGE_LOCAL_DIR` → `FILES_DIR`; `createFileFromStream` imzosi S.2.4; yangi `getFile`, `openFileStream`, `attachFile`, `setFileMeta`, `signFileUrl`, `publicFileUrl`, `deleteFile`.
 10. 2.11.2: `File` ga `purpose`, `visibility`, `ownerType?`, `ownerId?`.
 11. 2.11.4 dan keyin yangi 2.11.6: `GET /api/public/files/:id?v=preview` — faqat `PUBLIC` fayl, tokensiz, `Cache-Control: public, max-age=86400`.
-12. 2.11.3: biriktirilmagan fayllar tozalashi `registerCleanupJob('2.files.unattached', 24)`.
+12. 2.11.3: biriktirilmagan fayllar tozalashi `registerCleanupJob({ key: '2.files.unattached', module: 2, everyHours: 24, … })`.
 13. 2.15.1: yo'llar `ai.use` ruxsati bilan. 2.15.4: `/messages/:id/transcribe` — `stt.transcribe` bilan, yagona transkripsiya yo'li (qo'ng'iroq uchun uning `CALL` xabari).
 14. 2.16.1: «`ctx.dealRemap`» → «`ctx.dealMoves`» (S.2.3).
 15. 2.16.2: tinglovchilar jadvaliga: `task.completed` (`closedByType = USER`) → `NOTE` («✓ Vazifa: natija»); `invoice.paid`/`invoice.refunded` → `EVENT INTERNAL`; `receipt.confirmed` → `sendSystemMessage(AUTO, purpose RECEIPT_CONFIRMED, payments.receiptConfirmedText)`. `form.submitted` matni payloaddagi `fields` va `leadSourceName` dan.
@@ -1168,7 +1169,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 13. 3.17: `PushSubscription.type` (`WEBPUSH`/`FCM`), FCM uchun `p256dh`, `auth` bo'sh; `registerPushSender('FCM', …)` (9). VAPID faqat `.env`.
 14. 3.18: `ExternalNotifier` S.2.8 bo'yicha (natijaga `BLOCKED`, `USER_INACTIVE`, `QUEUED`; `buttons`; `opts.tx`; `dedupeKey`); `isUserExternalConnected` qo'shiladi. «1-modul chaqiradi» o'chiriladi (1-modul hodisa beradi).
 15. 3.19.1: `conversationsUnread` provayderini 3-modul 2-modul `getUnreadConversationsCount` bilan o'zi ro'yxatdan o'tkazadi.
-16. 3.20: `registerCleanupJob('3.notifications', 24)`, `('3.tasks.autoMaintenance', 1)`.
+16. 3.20: `registerCleanupJob({ key: '3.notifications', module: 3, everyHours: 24, … })`, `registerCleanupJob({ key: '3.tasks.autoMaintenance', module: 3, everyHours: 1, … })`.
 17. 3.22.1: `task.due` payloadi `{ taskId, clientId, ownerId, autoKind, dueAt, createdAt, meta }`; `notification.created` domen hodisasidan olinadi (faqat socket).
 18. 3.22.3 va 3.23: jadvallar S.3.4 va S.4.1 bilan almashtiriladi.
 19. 3.26: enumlar va `Notification.type`, `PushSubscription` o'zgarishlari.
@@ -1184,7 +1185,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 8. 4.13.3: PDF `pdfkit` o'rniga `renderHtmlToPdf` (`lib/pdf`); `files.saveStream` → `createFileFromStream({ purpose: 'PRICE_LIST', ownerType: 'PRICE_LIST', ownerId })`; `registerPrintable('PRICE_LIST')`.
 9. 4.16.2: `setPurchaseStats(clientId, stats, opts)`; `isTest` buyurtmalar hisobga kirmaydi.
 10. 4.17.2: nomlar S.3.2 (`getDealById`, `recordClientEvent`, `setPurchaseStats`).
-11. 4.17.3: hook imzosi S.2.3.
+11. 4.17.3: hook imzosi S.2.3; `dealMoves` bo'yicha `Order.dealId` almashtiriladi; `Quote`da `dealId` yo'q, u `clientId` bo'yicha ko'chadi («`dealId` o'zgarmaydi» jumlasi olib tashlanadi).
 12. 4.17.4: `orders.payrollLines({ sellerIds, from, to })` (S.3.5 javobi); `isTest` va `CANCELLED` kirmaydi.
 13. 4.17.5: `orders.getDeliveryContext` javobiga `label`, `deliverable`, `totalUzs`.
 14. 4.17.6: `orders.importExternal` → `orders.createExternal` (`source: 'ONE_C' | 'SHOP'`); `clientBalances.upsertExternal`; `registerOrderListParser`.
@@ -1206,7 +1207,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 10. 5.15.2: `rate.updated` → `exchange_rate.changed` (4); `payroll.work_changed` (8).
 11. 5.17: 5.17.1 → `orders.payrollLines` (to'g'ridan-to'g'ri); 5.17.2 → `listInboundForPenalty` (to'g'ridan-to'g'ri); 5.17.3 → `getPenaltyTaskCandidates`; 5.17.4 → 8-modul `registerPayrollSource('WORKS')` (S.2.12, oylik `month` bilan); 5.17.5 → 4-modul `fx`; 5.17.6 o'zgarmaydi.
 12. 5.19.2: `message.created` → `message.sent` (`authorType = USER`, `purpose` bo'sh); `call.ended` → `call.completed` (`startedAt`, `endedAt`, `talkSec > 0`); `rate.updated` → `exchange_rate.changed`.
-13. `registerCleanupJob('5.activity', 24)` (`ActivityBucket` 400 kun).
+13. `registerCleanupJob({ key: '5.activity', module: 5, everyHours: 24, … })` (`ActivityBucket` 400 kun).
 
 ### S.9.9. `tz/08-modul-6-avtomatika.md`
 1. 6.1 «Kirmaydi»: `sendAutomatedMessage`, `queueSms` → `sendSystemMessage`, `sms.sendAutomated` (`lib/sms`); `notifyUser` → `notify`.
@@ -1232,7 +1233,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 21. 6.10.2: butun band S.3 dagi kanonik nomlar bilan qayta yoziladi; «`Deal.autoMessageCounter` olib tashlash tavsiya» → «olib tashlandi (S.8)».
 22. 6.11.2: yangi qoidalar kodlari qo'shiladi.
 23. 6.12: `automation.formSms`, `automation.missedCall`, `automation.reminderSms`, `automation.reports` S.6 bo'yicha; seed jadvaliga `order_delivered_sms` (ikkalasi, o'chiq), `attendance_staff_not_started`, `attendance_field_not_checked_in` (yoqiq).
-24. 6.6.18: `registerCleanupJob('6.housekeeping', 24)`.
+24. 6.6.18: `registerCleanupJob({ key: '6.housekeeping', module: 6, everyHours: 24, … })`.
 
 ### S.9.10. `tz/09-modul-7-analitika.md`
 1. 7.1 «Kirmaydi»: narx-list qatori — «PDF dvigateli `lib/pdf` (shu modul egasi), 4-modul uni chaqiradi».
@@ -1261,7 +1262,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 8. 8.8.1: `attendance.state` qiymatlari 5-modulniki.
 9. 8.8.3: `registerReportSection` bilan `daily_summary.couriers`, `daily_summary.masters`, `team_digest.couriersOnRoad`.
 10. 8.9.11: `registerCatalogAiExtractor`, `registerCatalogTranslator` → `getAiProvider()?.run('CATALOG_IMPORT' | 'CAR_NAME_TRANSLATE')`; limit `ai.limits.catalog`.
-11. 8.9.12: `CatalogImage` `fileId`/`thumbFileId`; `registerCleanupJob('8.catalog.images', 24)`.
+11. 8.9.12: `CatalogImage` `fileId`/`thumbFileId`; `registerCleanupJob({ key: '8.catalog.images', module: 8, everyHours: 24, … })`.
 12. 8.10.2: OTP `sms.sendAutomated('SHOP_OTP', { refId: <otp id>, phone, text })` (`lib/sms`); `registerSmsSender` olib tashlanadi; HMAC kaliti `ENCRYPTION_KEY` dan HKDF (S.7).
 13. 8.10.5: `createExternalOrder` → `orders.createExternal({ source: 'SHOP', … })`; xodimlarga `notify(SHOP_ORDER_CREATED)`.
 14. 8.10.6: `cancelExternalOrder` → `orders.cancel`; telefon almashtirish `replaceClientPhones`.
@@ -1303,7 +1304,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 30. 9.25: simulyatsiya `channels.simulate`.
 31. 9.26: S.6 bo'yicha (`sms.*`, `meta.capi`, `ai.receipts`, `ai.limits.catalog`, olib tashlanganlar).
 32. 9.27: `Integration`, `SmsDispatch` o'zgarishlari; `PushSubscription` olib tashlanadi.
-33. `registerCleanupJob`: `9.webhookInbox`, `9.coachReports`, `9.metaPermissionChecks`, `9.sandboxOutbox`.
+33. `registerCleanupJob({ key, module: 9, everyHours: 24, … })` kalitlari: `9.webhookInbox`, `9.coachReports`, `9.metaPermissionChecks`, `9.sandboxOutbox`.
 
 ### S.9.13. `tz/12-frontend.md`
 1. F.4.1: har so'rovga `X-Client-Version: VITE_APP_VERSION`; `X-User-Action` qoidasi (5.7.2) bitta joyda; `Idempotency-Key` buyurtma va do'kon uchun.

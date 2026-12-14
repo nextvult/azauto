@@ -16,14 +16,20 @@ Oxirgi yangilanish: 14.12.2026
 | **Tahrirchi-8** | Sonnet / high | `10-modul-8-kuryer-usta-katalog` | Tayyor: 18 ta o'zgarish + merge hook `8.delivery_shop` |
 | **Tahrirchi-9F** | Sonnet / high | `11-modul-9-integratsiyalar`, `12-frontend` | Tayyor: 33 + 10 ta o'zgarish |
 
-`03-modul-1` TZ fayliga hozir tegilmaydi. Uni Quruvchi-1 hisobotidan keyin asosiy sessiya yangilaydi.
+`03-modul-1` TZ fayliga hozir tegilmaydi. Uni Quruvchi-1 hisobotidan keyin asosiy sessiya yangilaydi. Unga kiritiladiganlar:
+- `registerClientMergeHook(fn)` → `(key, fn)` (1.15.2)
+- `isOnShift()` → `shift.isOnShift` / `shift.filterOnShift` (1.9.4)
+- `form.submitted` payloadi S.4.1 ga moslansin
+- «`clients.*` 0.3 da bor» → S.5.2 havolasi
+- fayl boshiga «Modullararo nomlar…» qatori
+- shartnoma S.9.4 dagi 29 ta o'zgarish (Quruvchi-1 ularni kodga kiritgan)
 Ochiq kichik masala: `Message.purpose`da `ORDER_READY` yozilgan, SMS turi esa `ORDER_DELIVERED`. Tahrirlardan keyin bitta nomga (`ORDER_DELIVERED`) keltiriladi.
 Ochiq kichik masala: kartalar birlashtirilganda (merge) 4.17.3 da buyurtma va taklifning `dealId`i o'zgarmaydi deyilgan. Shunda ular `LOST(MERGED)` holatidagi murojaatda qolib ketadi. **Qaror:** 4-modulning merge hook'i ham `dealMoves`ni qo'llaydi (2- va 3-modullar kabi). 4.17.3 shunga tuzatiladi.
 Tekshirish: 4-modul `getDeliveryContext` → `deliverable = status ∈ {NEW, CONFIRMED}` (Tahrirchi-4 talqini; 8-modul bilan solishtirish kerak).
 Shartnomaning o'zida tuzatish kerak: S.3.8 da `getStaffPlan`ni chaqiruvchilar «6, 9» deb yozilgan. 6-modul 7-moduldan oldin quriladi, shuning uchun chaqiruvchi «9; 6-modul `morning_plan.plan` bo'limi orqali» bo'lishi kerak.
 Push obunasini o'chirish yo'li: 3-modulda tana `{ endpoint }` bilan, 9-modulda `DELETE /push/subscriptions/:id`. **Qaror:** 3-modul yo'li kanonik (`DELETE /push/subscriptions`, tana `{ endpoint }`), 9-modul shunga keltiriladi.
 `client.assigned`: vazifalarni o'tkazish sync, bildirishnoma va Telegram async (S.4.1 bo'yicha).
-Yakuniy tuzatish ro'yxati (hamma Tahrirchi tugagach bitta «Tozalovchi» o'tishida):
+Yakuniy tuzatish ro'yxati — **«Tozalovchi» tugatdi, hammasi yopildi** (Quote.dealId: taklif murojaatga bog'lanmagan, clientId bo'yicha ko'chadi; kuryerga berish: `status ≠ CANCELLED`, manbada cheklov yo'q):
 - `registerCleanupJob` hamma joyda obyekt imzosi bilan yozilsin: `{ key, module, everyHours, … }`. 6-modul qisqa shaklni ishlatgan
 - shartnomadagi noto'g'ri havolalar: S.6 `automation.missedCall` → S.10 19-qaror; S.2.10 → S.10 8-qaror
 - `resolveAutoTaskOwner` S.3.4 katalogiga qo'shilsin. `closeAutoTask` sabablariga `CHAIN_NEXT_STEP` va `CHAIN_STOPPED` qo'shilsin

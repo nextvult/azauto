@@ -107,7 +107,9 @@ Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozl
 | `CLIENT_TRASHED` | `CANCELLED` | Mijoz savatga yuborildi |
 | `CLIENT_INACTIVE` | `CANCELLED` | 30 kundan beri yozishma yo'q (3.13.2) |
 | `DUPLICATE` | `CANCELLED` | «Takror — olib tashlandi» (3.7.3, 3.14.4) |
-| `REPLACED` | `CANCELLED` | Avtomatika keyingi qadam bilan almashtirdi (masalan «Qayta aloqa 1/2» → «2/2») |
+| `REPLACED` | `CANCELLED` | Avtomatika vazifani boshqasi bilan almashtirdi |
+| `CHAIN_NEXT_STEP` | `CANCELLED` | Zanjirning keyingi qadami ochildi (masalan «Qayta aloqa 1/2» → «2/2») |
+| `CHAIN_STOPPED` | `CANCELLED` | Zanjir to'xtadi (mijoz javob berdi, bosqich o'zgardi, qoida o'chirildi) |
 
 Xodim o'zi bajargan vazifada `closeReason = null`, `closedByType = USER`.
 
@@ -354,7 +356,7 @@ Ruxsat kaliti bilan qidiriladi (`users.listActiveWithPermission`), `role === 'AD
 ### 3.12.5. Boshqa servislar (6, 7, 9-modul uchun)
 | Servis | Vazifasi |
 |---|---|
-| `closeAutoTask({ taskId } \| { clientId, kind }, reason: 'REPLACED' \| 'DEAL_CLOSED', opts)` | Zanjirning oldingi qadamini yopish. `CANCELLED` |
+| `closeAutoTask({ taskId } \| { clientId, kind }, reason: 'REPLACED' \| 'DEAL_CLOSED' \| 'CHAIN_NEXT_STEP' \| 'CHAIN_STOPPED', opts)` | Zanjirning oldingi qadamini yopish. `CANCELLED`; `reason` `closeReason` ga yoziladi (3.3.1) |
 | `getClientTaskState(clientId)` → `{ hasOpenTask, hasFutureManualTask, autoSlotTask, contactTask, recontactTaskChangedByUser }` | Qoidalar sharti uchun bitta so'rov |
 | `getTask(taskId)` → `Task \| null` | Bitta vazifani o'qish (6-modul) |
 | `updateTaskMeta(taskId, patch, opts)` | `meta` ga JSONB `||` bilan yozish (zanjir qadami, SMS yuborilgani) |
@@ -663,6 +665,7 @@ Hammasi BullMQ `repeat` va noyob `jobId` bilan, bir vaqtda ikki marta bajarilmay
 | Servis | Kim ishlatadi |
 |---|---|
 | `upsertAutoTask`, `closeAutoTask`, `getClientTaskState`, `getTask`, `updateTaskMeta`, `markEscalated`, `registerAutoTaskKind` | 6-modul; 4-modul faqat `upsertAutoTask` (`PURCHASE_REMINDER`) |
+| `resolveAutoTaskOwner` | ichki (`upsertAutoTask`, 3.13); 6-modul uni `ownerId` bermasdan `upsertAutoTask` orqali ishlatadi |
 | `listTasksForDigest` | 6, 9-modullar |
 | `listOpenTasksSummary` | 9-modul |
 | `listDueAutoTasks` | 6-modul (eslatma SMS zaxirasi) |
@@ -709,7 +712,7 @@ enum TaskType { FOLLOW_UP REPLY CHECK_AND_REPLY COMPLAINT POST_PURCHASE PRODUCT_
 enum TaskStatus { OPEN DONE CANCELLED }
 enum TaskOrigin { MANUAL AUTO }
 enum TaskResult { TALKED WROTE_WAITING CALLED_NO_ANSWER RESOLVED WILL_CONTACT_LATER }
-enum TaskCloseReason { STAFF_CONTACTED CALL_TALKED DEAL_CLOSED CLIENT_TRASHED CLIENT_INACTIVE DUPLICATE REPLACED }
+enum TaskCloseReason { STAFF_CONTACTED CALL_TALKED DEAL_CLOSED CLIENT_TRASHED CLIENT_INACTIVE DUPLICATE REPLACED CHAIN_NEXT_STEP CHAIN_STOPPED }
 enum PushType { WEBPUSH FCM }
 // Notification.type — String (turlar registri, S.4.3); enum yo'q
 

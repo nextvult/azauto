@@ -835,7 +835,7 @@ Socket hodisalari (A.9): `attendance.state { userId, open, since? }` → `user:{
 | `schedule.read` | ✓ | ✓ | ✓ | Hamma xodim jadvali va dam olish kunlari, okladsiz |
 | `schedule.manage` | ✓ | — | — | Jadval, oklad, haftalik dam olish, boshqalarning dam olish kunlari |
 
-`payroll.readAll`, `payroll.manage`, `attendance.self`, `attendance.manage` 0.3 da bor. `MASTER` va `COURIER`ning CRM ruxsatlari bo'sh qoladi (0.3.2). Ular bot orqali servis darajasida ishlaydi.
+`payroll.readAll`, `payroll.manage`, `attendance.self`, `attendance.manage` S.5.2 yagona jadvalida (13-shartnomalar.md). `MASTER` va `COURIER`ning CRM ruxsatlari bo'sh qoladi (0.3.2). Ular bot orqali servis darajasida ishlaydi.
 
 ## 5.21. Sozlamalar registriga qo'shiladi
 | Kalit | Scope | Public | Standart | Sxema |
