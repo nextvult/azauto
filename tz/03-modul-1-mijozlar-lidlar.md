@@ -1,5 +1,7 @@
 # 1-modul. Mijozlar va lidlar (murojaatlar)
 
+Modullararo nomlar va imzolar: [13-shartnomalar.md](13-shartnomalar.md). Zid kelsa, shartnoma ustun.
+
 Manba: `../02-lidlar-mijozlar.md` (1–6 va 8-bo'limlar). Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar va segment: [02-modul-0-asos.md](02-modul-0-asos.md).
 
 ---
@@ -29,7 +31,7 @@ Manba: `../02-lidlar-mijozlar.md` (1–6 va 8-bo'limlar). Umumiy qoidalar: [01-a
 | Xabarlar, «javob kerak» belgisini xabar bo'yicha qo'yish, aralashuvlar jurnali, kanal tanlash | 2-modul |
 | Vazifalar (doskadagi «⏰», «Vazifa yo'q», vazifa oynasi) | 3-modul. Bu modulda faqat ulanish nuqtasi bor |
 | Buyurtmalar va «Xaridlar» tab | 4-modul |
-| Ish jadvali va smena | 5-modul. Bu yerda `isOnShift()` interfeysi ishlatiladi (1.9.4) |
+| Ish jadvali va smena | `lib/shift` (S.2.6), 5-modul amalga oshiradi. Bu modul faqat `shift.isOnShift` / `shift.filterOnShift` ni chaqiradi (1.9.4) |
 | 15 daqiqa qoidasi, 7+2 kun, AI bosqich o'tkazishi, avtoxabarlar, forma SMS va signal | 6-modul |
 | Facebook Lead Ads, kanallar, telefoniya, mobil ilova arizasi | Integratsiyalar. Hammasi `ingestLead`ni chaqiradi |
 
@@ -90,7 +92,7 @@ Optomda standart bosqichlar: Yangi so'rov (`NEW`) → Prays yuborildi → Sinov 
 | `number` | Int, noyob | Sequence |
 | `segment` | `Segment` | |
 | `name` | string 1–150 | Majburiy |
-| `ownerId` | uuid? | Mas'ul |
+| `ownerId` | uuid? | Mas'ul. Bazada `User`ga FK emas (0-modul jadvali o'zgarmasligi uchun); yaxlitlikni servis tekshiradi (1.22) |
 | `region` | string? | `Setting clients.regions` ro'yxatidan |
 | `sourceCode` | string? | «Qayerdan keldi», `Setting clients.sources` ro'yxatidan |
 | `leadSourceId` | uuid? | Qaysi manbadan kelgan (1.11) |
@@ -99,11 +101,13 @@ Optomda standart bosqichlar: Yangi so'rov (`NEW`) → Prays yuborildi → Sinov 
 | `telegramUsername` | string? | 4–32 belgi, `[a-zA-Z0-9_]`. Saqlashda `@` va `t.me/` olib tashlanadi |
 | `avatarUrl` | string? | |
 | `customFields` | Json | `{ [fieldId]: value }` (1.10) |
-| `isBlocked` | bool | Avtomatik xabarlar va qoidalar tegmaydi |
+| `isBlocked` | bool | Avtomatik xabarlar va qoidalar tegmaydi. `PATCH /clients/:id` orqali o'zgaradi, faqat `clients.block` ruxsati bilan (1.14.2) |
 | `isHiddenNumberBucket` | bool | «Yashirin / noma'lum raqamlar» umumiy kartasi. Avtomatika tegmaydi |
 | `pausedUntil` | timestamptz? | «Kelishilgan aloqa sanasi» (3-modul qo'yadi) |
 | `waitingForProduct` | bool | Kutilayotgan tovar so'rovi bor |
-| `lastInboundAt`, `lastOutboundAt`, `lastMessageAt` | timestamptz? | 2-modul yangilaydi |
+| `lastInboundAt`, `lastOutboundAt`, `lastMessageAt` | timestamptz? | `touchClientMessageTimes` (2-modul chaqiradi) va `ingestLead` 4-qadami yangilaydi |
+| `lastInboundPreview` | string? (120) | Oxirgi kiruvchi xabar matnining boshi. Doska kartochkasi uchun (1.6.4) |
+| `lastInboundChannel` | `Channel`? | Oxirgi kiruvchi xabar kanali. Doska kartochkasi uchun (1.6.4) |
 | `firstContactUserId` | uuid? | Mijoz bilan birinchi bog'langan xodim (birlashtirishda kerak) |
 | `searchText` | text | Qidiruv uchun normallashtirilgan matn (1.13.2) |
 | `createdAt`, `updatedAt`, `deletedAt?`, `deletedById?`, `version` | | |
@@ -125,10 +129,12 @@ Mijozning Telegram, Instagram va boshqa kanallardagi profili. Hozir jadval va se
 `id`, `clientId`, `model` (majburiy, 1–100), `year?` (1950 – joriy yil + 1), `vehicleTypeCode?` (`Setting vehicles.types`dan: Benzin / Gibrid / Elektr), `mileageKm?` (≥ 0), `vin?` (17 belgi, katta harf), `plateNumber?` (katta harf, bo'shliqsiz saqlanadi), `createdAt`.
 - `Deal.vehicleId` — murojaat uchun tanlangan mashina.
 - Model kiritilganda `GET /api/v1/vehicles/models?q=` tayyor ro'yxatdan taklif beradi (`VehicleModel` ma'lumotnomasi, seed bilan to'ldiriladi).
+- `VehicleModel` maydonlari (S.8): `id`, `make`, `model`, `name`, `key`, `imageUrl?`, `externalId?`, `isActive`, `searchText`. Noyoblik `make` va `model`dan normallashtirilgan `key` ustuni bo'yicha (1.22).
+- Servislar (S.3.2): `resolveVehicleModel(text, { create }, opts) → { vehicleModelId } | null` (4 va 8-modul) va `upsertVehicleModels(items: { make, model, imageUrl?, externalId? }[], opts) → { created, updated }` (9-modul, 1C).
 
 ### 1.4.5. Manzillar — `ClientAddress`
 `id`, `clientId`, `lat`, `lng`, `label?`, `createdAt`.
-- `addAddress(clientId, lat, lng)` servisi (2-modul chatdagi lokatsiyadan chaqiradi): mavjud manzildan **40 m** ichida bo'lsa qo'shilmaydi (Haversine formulasi bilan). Ko'pi bilan **8 ta**; to'qqizinchisi qo'shilmaydi.
+- `addAddress(clientId, { lat, lng, label? }, opts) → { added: boolean }` servisi (2-modul chatdagi lokatsiyadan chaqiradi): mavjud manzildan **40 m** ichida bo'lsa qo'shilmaydi (Haversine formulasi bilan). Ko'pi bilan **8 ta**; to'qqizinchisi qo'shilmaydi.
 
 ### 1.4.6. Optom do'kon — `ClientWholesaleProfile` (1:1)
 `shopName?`, `priceType?` (`Setting wholesale.priceTypes`), `market?`, `forVehicles?`, `monthlyVolume?`.
@@ -156,44 +162,49 @@ Hamma so'rovlar joriy segment (0.4) bo'yicha filtrlanadi. O'chirilgan mijozlar k
 ### 1.6.1. `GET /api/v1/deals/board`
 Parametrlar: `ownerId?` (faqat admin), `q?`, `noTask?` (bool), `includeClosed?` (bool).
 
-Javob: har bosqich uchun quyidagi blok, `includeClosed` bo'lsa `WON` va `LOST` bloklari ham qo'shiladi:
+Javob: har bosqich uchun quyidagi blok, `includeClosed` bo'lsa `won` va `lost` kalitlarida (`WON` va `LOST` murojaatlar) xuddi shunday bloklar ham qo'shiladi. `count` va `sumUzs` faqat oxirgi **30 kunda** faol murojaatlarni sanaydi; eskilari `oldCount`da (1.22):
 ```json
 { "stages": [ { "stageId": "…", "count": 41, "sumUzs": "12500000.00",
     "items": [ /* 20 ta kartochka */ ], "nextCursor": "…",
     "oldCount": 7 } ],
   "unsortedCount": 3, "noTaskCount": 5,
+  "won":  { "count": 120, "sumUzs": "…", "items": [], "nextCursor": null, "oldCount": 0 },
+  "lost": { "count": 80, "sumUzs": "…", "items": [], "nextCursor": null, "oldCount": 0 },
   "closed": { "wonCount": 120, "lostCount": 80 } }
 ```
 
-1.6.2. **Faollik.** `Deal.lastActivityAt = max(deal.createdAt, client.lastInboundAt)`. Bu denormallashtirilgan ustun: 2-modul har kiruvchi xabarda yangilaydi. Ustunda faqat oxirgi **30 kunda** faol murojaatlar chiqadi, ular `lastActivityAt desc` bo'yicha tartiblanadi. Eskilari `oldCount`da sanaladi va alohida yo'l bilan olinadi.
+1.6.2. **Faollik.** `Deal.lastActivityAt = max(deal.createdAt, client.lastInboundAt)`. Bu denormallashtirilgan ustun: `ingestLead` 4-qadami va `touchClientMessageTimes` (`lastInboundAt` bo'lsa) yangilaydi. Ustunda faqat oxirgi **30 kunda** faol murojaatlar chiqadi, ular `lastActivityAt desc` bo'yicha tartiblanadi. Eskilari `oldCount`da sanaladi va alohida yo'l bilan olinadi.
 
 1.6.3. **Bitta ustunni sahifalash:** `GET /api/v1/deals/board/stages/:stageId?cursor=&old=true|false&…filtrlar` → `{ items, nextCursor }`. Har sahifada 20 ta.
 
-1.6.4. **Kartochka maydonlari:** `dealId`, `number`, `clientId`, `clientName`, `amount`, `needsReply`, `lastInboundText` (120 belgigacha), `channel` (oxirgi kiruvchi kanal; bo'lmasa telefondan boshqa birinchi kanal yoki manba), `lastInboundAt`, `primaryTask: { dueAt, isOverdue } | null`. `primaryTask` 3-modul ulangunga qadar `null` qaytadi.
+1.6.4. **Kartochka maydonlari:** `dealId`, `number`, `version`, `clientId`, `clientName`, `amount`, `needsReply`, `lastInboundText` (`Client.lastInboundPreview`dan, 120 belgigacha), `channel` (`Client.lastInboundChannel`dan; bo'lmasa telefondan boshqa birinchi kanal yoki manba), `lastInboundAt`, `primaryTask: { dueAt, isOverdue } | null`. `primaryTask` `Deal.primaryTaskDueAt`dan olinadi; 3-modul `setDealPrimaryTask` chaqirguncha `null` qaytadi.
 
-1.6.5. **Summalar** `count` va `sumUzs` bitta `GROUP BY stageId` so'rovi bilan hisoblanadi. Har bosqich uchun alohida so'rov qilinmaydi.
+1.6.5. **Summalar** `count` va `sumUzs` (faqat oxirgi 30 kun, 1.6.1) bitta `GROUP BY stageId` so'rovi bilan hisoblanadi. Har bosqich uchun alohida so'rov qilinmaydi.
 
-1.6.6. **Indekslar:** `Deal (segment, status, stageId, lastActivityAt desc)`, `Client (segment, ownerId)`.
+1.6.6. **Indekslar:** `Deal (segment, status, stageId, lastActivityAt desc)`, `Deal (segment, status) WHERE "primaryTaskId" IS NULL` («Vazifa yo'q» filtri uchun), `Client (segment, ownerId)`.
 
 ## 1.7. Murojaat amallari
 
-Har amal: ruxsat tekshiriladi → `version` tekshiriladi (A.5.4) → bitta tranzaksiya → `ClientEvent` yoziladi → hodisa yuboriladi (1.16).
+Har amal: ruxsat tekshiriladi → `version` tekshiriladi (A.5.4) → bitta tranzaksiya → `ClientEvent` yoziladi → hodisa yuboriladi (1.16). Hamma amal servis orqali, `actor` va `opts` bilan bajariladi: `changeDealStage`, `winDeal`, `loseDeal`, `markSpam`, `reopenDeal`. HTTP yo'llari shu servislarni chaqiradi; 4 va 6-modul ham ularni to'g'ridan-to'g'ri ishlatadi (S.1.4, S.3.2).
 
 ### 1.7.1. Bosqichni o'zgartirish — `PATCH /api/v1/deals/:id/stage`
-Tana: `{ stageId, version }`.
+Tana: `{ stageId, expectedFromStageId?, version }`. Servis: `changeDealStage(dealId, { stageId, expectedFromStageId?, version? }, actor, opts) → { result: 'CHANGED' | 'STATE_CHANGED' }`.
 - Faqat `OPEN` yoki `UNSORTED` murojaatda. `UNSORTED`dan o'tkazilsa, `status = OPEN` bo'ladi.
 - `stageId` joriy segmentniki bo'lishi va o'chirilmagan bo'lishi shart.
-- `Deal.stageChangedAt = now`, `stageChangedManuallyAt = now` (AI qoidasi 3 kun tegmasligi uchun, 6-modul) va `autoMessageCounter = 0`.
-- Tarix: `deal.stage_changed { from, to }`. Yangi vazifa avtomatik qo'yilmaydi.
+- `expectedFromStageId` berilgan va murojaatning joriy bosqichi unga mos kelmasa (yoki murojaat `OPEN` emas), servis o'zgartirmaydi va `{ result: 'STATE_CHANGED' }` qaytaradi (xato emas).
+- `Deal.stageChangedAt = now`. `stageChangedManuallyAt = now` faqat `actor.type = USER` bo'lganda qo'yiladi (AI qoidasi 3 kun tegmasligi uchun, 6-modul).
+- Tarix: `deal.stage_changed { from, to }`. Hodisa `deal.stage_changed` payloadi S.4.1 bo'yicha (`{ dealId, clientId, segment, from, to, toRole, actorType, at }`). Yangi vazifa avtomatik qo'yilmaydi.
 
 ### 1.7.2. Sotildi — `POST /api/v1/deals/:id/win`
 Tana: `{ amount?: Decimal (≥ 0), version }`.
 - `Setting sales.wonOnlyFromOrder = true` bo'lsa → `409 DEAL_WON_ONLY_FROM_ORDER`.
 - Natija: `status = WON`, `closedAt`, `wonAmount`, `needsReply = false`. Ochiq aloqa vazifalari yopiladi (`deal.closed` hodisasi orqali 3-modul yopadi). Tarixda `manual: true`.
-- `amount` berilgan bo'lsa, 4-modul ulanganda qo'lda kiritilgan buyurtma yaratiladi (`deal.won` hodisasi orqali). Hozircha summa `Deal.wonAmount`da saqlanadi.
+- `amount` berilgan bo'lsa, 4-modul ulanganda qo'lda kiritilgan buyurtma yaratiladi (`deal.won` hodisasi, `manual = true`, orqali). Hozircha summa `Deal.wonAmount`da saqlanadi.
+- Hodisa `deal.won { dealId, clientId, amount?, manual, orderId?, closedAt }` (S.4.1).
+- Buyurtmadan sotilganda 4-modul `winDealFromOrder(dealId, { orderId, amount }, actor, opts)` servisini chaqiradi (S.3.2): `status = WON`, `deal.won { manual: false, orderId }`. `Setting sales.wonOnlyFromOrder` bu servisga ta'sir qilmaydi.
 
 ### 1.7.3. Olmadi — `POST /api/v1/deals/:id/lose`
-Tana: `{ reasonCode, comment?, productText?, version }`.
+Tana: `{ reasonCode, comment?, commentCode?, productText?, version }`. Servis: `loseDeal(dealId, { reasonCode, comment?, commentCode?, productText?, version? }, actor, opts)`.
 - Sabablar `Setting deals.lostReasons` ro'yxatidan olinadi. Har sababda `requiresComment` va `requiresProduct` bayroqlari bor. Standart 9 ta sabab:
 
 | code | Nomi | Majburiy qo'shimcha |
@@ -210,7 +221,7 @@ Tana: `{ reasonCode, comment?, productText?, version }`.
 
 - Natija: `status = LOST`, `lostReasonCode`, `lostComment`, `closedAt`, `needsReply = false`. 3-modul ochiq «Keyingi aloqa» va «Javob berish» vazifalarini bekor qiladi.
 - `requiresProduct` bo'lsa: `ProductRequest` yaratiladi (1.12.2) va `client.waitingForProduct = true`.
-- Avtomatik yopishda (6-modul) shu servis `actor = SYSTEM` bilan chaqiriladi. Izoh matni: «Javob bermadi (avto, 9 kun)» yoki «… (avto, Qayta aloqa 2 kun)».
+- Avtomatik yopishda (6-modul) shu servis `actor = SYSTEM` bilan chaqiriladi va `commentCode` beradi: `auto_9d` yoki `auto_follow_up_2d`. Serverda matn saqlanmaydi: `lostComment = null`, kod `ClientEvent.data.commentCode`da turadi. Matnni («Javob bermadi (avto, 9 kun)», «… (avto, Qayta aloqa 2 kun)») frontend kod bo'yicha yasaydi (S.1.8).
 
 ### 1.7.4. Spam — `POST /api/v1/deals/:id/spam`
 Tana: `{ reason: "AD_SPAM" | "WRONG_CHAT", comment?, version }`. Natija: `status = SPAM`, `closedAt`, `needsReply = false`. Doskada ko'rinmaydi.
@@ -220,6 +231,7 @@ Tana: `{ reason (1–500, majburiy), version }`.
 - `WON`, `LOST` yoki `SPAM` holatidagi murojaat uchun. `SPAM`ni faqat `deals.reopenSpam` ruxsati bilan ochsa bo'ladi.
 - Natija: `status = OPEN`, `stageId` = 1-bosqich, `needsReply = true`, yopilish maydonlari tozalanadi.
 - Mijozda boshqa faol murojaat bo'lsa → `409 DEAL_ACTIVE_EXISTS`.
+- Hodisa `deal.reopened { dealId, clientId }` chiqariladi (6-modul tinglaydi, S.4.1).
 
 ### 1.7.6. Mashina tanlash — `PATCH /api/v1/deals/:id`
 Tana: `{ vehicleId?, amount?, version }`. Tarix: `deal.vehicle_selected`, `deal.amount_changed`.
@@ -237,24 +249,27 @@ ingestLead({
   phones?: string[], name?, region?, vehicle?: { model, year? },
   customFields?: Record<string, unknown>, note?,
   forceStage?: 'FIRST',      // telefon qo'ng'irog'i uchun
-  defaultOwnerId?, targetStage?: 'UNSORTED' | 'FIRST' | stageId
-}) → { client, deal, isNewClient, isNewDeal }
+  defaultOwnerId?, targetStage?: 'UNSORTED' | 'FIRST' | stageId,
+  inbound?: boolean = true,  // false: chiquvchi (echo), 4-qadam bajarilmaydi
+  noDeal?: boolean = false   // true: murojaat ochilmaydi, deal = null
+}, opts?: { tx? }) → { client, deal: Deal | null, isNewClient, isNewDeal }
 ```
+Chaquvchilar: 1 (forma), 2, 8, 9 (S.3.2).
 
-Ketma-ketlik (hammasi bitta tranzaksiyada, `SERIALIZABLE` emas, noyob indekslarga tayanadi):
-1. **Mijozni topish:** avval `identity` bo'yicha, keyin `phones` bo'yicha (shu segmentda, `key`). Telefon bo'yicha qidiruv faqat `Setting leads.duplicateControl = true` (standart) bo'lsa ishlaydi. Topilmasa yangi mijoz yaratiladi:
+Ketma-ketlik (hammasi bitta tranzaksiyada, `SERIALIZABLE` emas; poygadan tranzaksiya qulfi himoya qiladi, noyob indekslar oxirgi to'siq bo'lib qoladi):
+1. **Mijozni topish.** Qidirishdan oldin telefonlar (`segment` + `key`) va `identity` (`channel`, `accountId`, `externalId`) kalitlariga tranzaksiya qulfi olinadi (`pg_advisory_xact_lock`, kalitlar tartiblangan holda): parallel so'rovlar ketma-ket bajariladi (1.22). Keyin: avval `identity` bo'yicha, keyin `phones` bo'yicha (shu segmentda, `key`). Telefon bo'yicha qidiruv faqat `Setting leads.duplicateControl = true` (standart) bo'lsa ishlaydi. Topilmasa yangi mijoz yaratiladi:
    - `name`: berilgan ism → profil nomi → telefon → `"Ariza (manba nomi)"`;
    - `ownerId`: `defaultOwnerId` (manba sozlamasidan) yoki `null`.
-   Parallel so'rovda noyob indeks xatosi chiqsa, mavjud mijoz qayta o'qiladi va 2-qadamga o'tiladi (ikkinchi mijoz yaratilmaydi).
-2. **Mavjud mijozni boyitish:** viloyat bo'sh bo'lsa to'ldiriladi; yangi mashina bo'lsa qo'shiladi; yangi telefonlar qo'shimcha raqam bo'ladi; qo'shimcha maydonlar yangilanadi; yangi `identity` qo'shiladi.
-3. **Murojaat:** faol murojaat bo'lsa, o'sha ishlatiladi (`isNewDeal = false`). Bo'lmasa yangisi ochiladi:
+   Qulf tufayli parallel so'rov ikkinchi mijoz yarata olmaydi: u birinchi tranzaksiya tugagach mavjud mijozni topadi va 2-qadamga o'tadi. (PostgreSQL xatodan keyin tranzaksiyani bekor qiladi, shuning uchun «noyob indeks xatosini ushlab, qayta o'qish» bitta tranzaksiyada ishlamaydi.)
+2. **Mavjud mijozni boyitish:** viloyat bo'sh bo'lsa to'ldiriladi; yangi mashina bo'lsa qo'shiladi (`client.vehicle_added`); yangi telefonlar qo'shimcha raqam bo'ladi (har biri uchun `client.phone_added { source: 'LEAD' }`); qo'shimcha maydonlar yangilanadi; yangi `identity` qo'shiladi.
+3. **Murojaat:** faol murojaat bo'lsa, o'sha ishlatiladi (`isNewDeal = false`). Bo'lmasa yangisi ochiladi (`noDeal = true` bo'lsa ochilmaydi va `deal = null` qaytadi):
    - `forceStage = FIRST` bo'lsa → 1-bosqich (`OPEN`);
    - mijozning mas'uli bor bo'lsa → 1-bosqich;
    - aks holda `targetStage`: `UNSORTED` → `UNSORTED`; `FIRST` yoki aniq bosqich → `OPEN`;
    - `targetStage` berilmagan bo'lsa: `Setting leads.unsortedEnabled = true` (standart) → `UNSORTED`, aks holda 1-bosqich.
    - Agar `forceStage = FIRST` va faol murojaat `UNSORTED` bo'lsa, u 1-bosqichga o'tkaziladi.
-4. `deal.needsReply = true`, `client.lastInboundAt = now`.
-5. Tarix (`client.created`, `deal.created`) va hodisalar yoziladi. Bildirishnoma 3-modul qo'shilgach.
+4. Faqat `inbound = true` bo'lsa (standart): `deal.needsReply = true`, `deal.lastActivityAt = now`, `client.lastInboundAt = now`. `inbound = false` bo'lsa bu qadam bajarilmaydi.
+5. Tarix (`client.created`, `deal.created`) va hodisalar yoziladi (S.4.1: yangi telefon uchun `client.phone_added`, yangi mashina uchun `client.vehicle_added`). Bildirishnomani 3-modul `deal.created` hodisasi orqali beradi.
 
 1.8.1. Mobil ilova, OLX va Uzum alohida mantiq emas. Ular `LeadSource` turi bo'lib, shu yo'ldan foydalanadi.
 
@@ -272,13 +287,13 @@ UPDATE "Client" SET "ownerId" = $me, version = version + 1
 WHERE id = $clientId AND ("ownerId" IS NULL OR "ownerId" = $me) AND "deletedAt" IS NULL
 RETURNING id
 ```
-- 1 qator yangilansa: murojaat `UNSORTED` bo'lsa, `OPEN` va 1-bosqich bo'ladi; `needsReply = false`. Tarix: `deal.accepted`. Hodisa `deal.accepted` hammaga yuboriladi, shunda boshqalar ekranidan navbatdagi qator yo'qoladi.
+- 1 qator yangilansa: murojaat `UNSORTED` bo'lsa, `OPEN` va 1-bosqich bo'ladi; `needsReply = false`. Tarix: `deal.accepted`. Hodisa `deal.accepted` hammaga yuboriladi, shunda boshqalar ekranidan navbatdagi qator yo'qoladi. Mas'ul haqiqatan o'zgargan bo'lsa, `client.assigned { via: 'ACCEPT' }` ham chiqariladi.
 - 0 qator yangilansa → `409 DEAL_ALREADY_TAKEN`, `details: { ownerId, ownerName }`.
-- Admin, operator va optom menejer qabul qila oladi. Usta va kuryer qabul qila olmaydi → `403` (manba 1.3: «server rad etadi»).
+- Admin, operator va optom menejer qabul qila oladi. Usta va kuryer CRM'ga umuman kira olmaydi (0.6.3), ruxsat to'plami bo'sh (S.5.1), shuning uchun `accept` uchun ularga alohida tekshiruv kerak emas (1.22).
 
 ### 1.9.3. Birinchi javob bergan xodimga avtomatik biriktirish
-`claimOnFirstReply(clientId, userId)` servisi. 2-modul xodim xabar yuborganda, telefoniya esa xodim gaplashganda chaqiradi.
-- Mijoz mas'ulsiz va xodim admin emas bo'lsa, 1.9.2 dagi SQL bilan mas'ul bo'ladi. Tarix: «birinchi yozdi — avtomatik biriktirildi».
+`claimOnFirstReply(clientId, userId, opts) → { result: 'CLAIMED' | 'NOT_CLAIMED' | 'TAKEN', ownerId, ownerName }` servisi. 2-modul xodim xabar yuborganda, 9-modul telefoniya esa xodim gaplashganda chaqiradi.
+- Mijoz mas'ulsiz va xodim admin emas bo'lsa, 1.9.2 dagi SQL bilan mas'ul bo'ladi (`CLAIMED`). Tarix: «birinchi yozdi — avtomatik biriktirildi». Biriktirilsa, `client.assigned { via: 'FIRST_REPLY' }` chiqariladi.
 - Murojaat `UNSORTED` bo'lsa, `OPEN` va 1-bosqich bo'ladi (manbadagi «2 daqiqada o'zi o'tadi» o'rniga darhol). Optom xodimi uchun ham murojaat o'tadi, lekin manbadagidek mas'ul **qilinmaydi** («admin va optom bo'lmasa»).
 - Boshqa xodim allaqachon olgan bo'lsa, natija `TAKEN` qaytadi va 2-modul xabarni yubormaydi (manba 3.5, «poyga himoyasi»).
 
@@ -286,21 +301,22 @@ RETURNING id
 | Maydon | Ma'nosi |
 |---|---|
 | `mode` | `ROUND_ROBIN` («🔁 Navbat bilan») yoki `FIRST_REPLY` («⚡ Kim birinchi javob bersa») |
-| `members` | `[{ userId, receivesLeads: bool }]`. Faqat segmentga mos roldagi faol xodimlar |
+| `members` | `[{ userId, receivesLeads: bool }]`. Faqat segmentga mos roldagi faol xodimlar. A'zolar **o'qishda** segment xodimlaridan (`users.listSegmentStaff`) hisoblanadi: saqlangan ro'yxatda yo'q xodim `receivesLeads = true` bilan chiqadi, faolsizlantirilgan yoki o'chirilgan chiqmaydi (1.22) |
 | `lastAssignedUserId` | Aylanma navbatning oxirgi joyi |
 
-- Yangi faol operator yaratilsa, avtomatik a'zo bo'ladi (`receivesLeads = true`). O'chirilgan yoki faolsizlantirilgan xodim ro'yxatdan olinadi. Bu 0-modul `user.*` hodisalarini tinglash orqali qilinadi.
-- Smena: `isOnShift(userId, at)` interfeysi. 5-modul tayyor bo'lgunga qadar u `company.workHours` va dam olish kunisiz ishlaydi. 5-modul uni xodim jadvali va dam olish kunlari bilan almashtiradi.
+- Yangi faol operator yaratilsa, avtomatik a'zo bo'ladi (`receivesLeads = true`). O'chirilgan yoki faolsizlantirilgan xodim ro'yxatdan olinadi. Ro'yxatni o'qishda hisoblash shunday ta'minlanadi; 0-modul `user.created`, `user.updated`, `user.deleted` hodisalarining tinglovchilari (async) esa saqlangan ro'yxatni tozalaydi.
+- Servis `getDistributionMembers(segment) → { userId, receivesLeads }[]` (`userId` tartibida, faqat faol). 3 va 6-modul shuni chaqiradi.
+- Smena: `shift.isOnShift(userId, at?)` va `shift.filterOnShift(userIds, at?)` (`lib/shift`, S.2.6). 5-modul `registerShiftProvider` bilan o'z amalga oshirishini ulagunga qadar standart: `company.workHours` va dam olish kunisiz. 5-modul uni xodim jadvali va dam olish kunlari bilan almashtiradi.
 - API: `GET /api/v1/distribution` va `PUT /api/v1/distribution` (`settings.manage`). Javobda har a'zo uchun `onShiftNow` ham qaytadi.
 
 ### 1.9.5. Navbat bilan taqsimlash ishi (worker, har 2 daqiqada, har segment uchun)
 Faqat `mode = ROUND_ROBIN` bo'lsa ishlaydi:
-1. Nomzodlar: `receivesLeads`, faol va hozir smenada bo'lgan a'zolar, `userId` bo'yicha tartiblangan. Bo'sh bo'lsa, ish to'xtaydi va murojaatlar navbatda qoladi.
+1. Nomzodlar: `receivesLeads`, faol va hozir smenada (`shift.filterOnShift`) bo'lgan a'zolar, `userId` bo'yicha tartiblangan. Bo'sh bo'lsa, ish to'xtaydi va murojaatlar navbatda qoladi.
 2. Navbatdagilar: `UNSORTED` murojaatlar va mas'ulsiz mijozlarning `OPEN` murojaatlari, `lastActivityAt asc`, oxirgi **3 kun** ichidagilar. Bir o'tishda ko'pi bilan 200 ta.
-3. Har biri uchun:
-   - mijozda mas'ul bo'lsa, faqat 1-bosqichga o'tadi;
-   - aks holda `lastAssignedUserId`dan keyingi nomzod tanlanadi va 1.9.2 SQL bilan mas'ul qilinadi (`ownerId IS NULL` sharti). Murojaat 1-bosqichga o'tadi. Tarix: «navbat bilan → xodim».
-4. Har xodimga berilganlar ro'yxati bildirishnoma servisiga uzatiladi (Telegram matni integratsiyada).
+3. Har biri uchun (faqat `UNSORTED` murojaat 1-bosqichga o'tkaziladi; `OPEN` murojaat o'z bosqichida qoladi, 1.22):
+   - mijozda mas'ul bo'lsa, `UNSORTED` murojaat 1-bosqichga o'tadi, `OPEN` murojaatga tegilmaydi;
+   - aks holda `lastAssignedUserId`dan keyingi nomzod tanlanadi va 1.9.2 SQL bilan mas'ul qilinadi (`ownerId IS NULL` sharti). `UNSORTED` murojaat 1-bosqichga o'tadi; mas'ulsiz mijozning `OPEN` murojaati o'z bosqichida qoladi, faqat mas'ul tayinlanadi. Tarix: «navbat bilan → xodim».
+4. Har mijoz uchun `client.assigned { via: 'ROUND_ROBIN' }` chiqariladi. Bildirishnoma va Telegramni 3-modul beradi (S.4.1).
 5. Bir vaqtda ikki worker ishlamasligi uchun Redis lock `lock:distribution:{segment}` (TTL 90 s) olinadi.
 
 ### 1.9.6. Admin navbatdan xodimga berishi
@@ -310,7 +326,7 @@ Navbat oynasidagi «Xodimga berish…» alohida yo'l emas, 1.9.7 dagi `POST /api
 Ruxsat `clients.assign`. Tana: `{ clientIds: uuid[] (1–500), ownerId: uuid | null, reason: string (1–500, majburiy) }`.
 - `ownerId` xodim faol va segmentga mos roldagi bo'lishi shart, admin ham bo'lishi mumkin. Aks holda `400 CLIENT_OWNER_INVALID`.
 - Har mijozda: `UNSORTED` murojaat 1-bosqichga o'tadi, ochiq vazifalar yangi mas'ulga o'tadi (`client.assigned` hodisasi orqali 3-modul bajaradi). Oldingi sotuvlar egasi o'zgarmaydi. Tarix: `client.owner_changed { from, to, reason }`.
-- Yangi mas'ulga bildirishnoma beriladi (3-modul).
+- Hodisa `client.assigned { via: 'MANUAL' }`. Yangi mas'ulga bildirishnoma beriladi (3-modul).
 
 ## 1.10. Qo'shimcha maydonlar
 
@@ -353,7 +369,8 @@ Ruxsat `clients.assign`. Tana: `{ clientIds: uuid[] (1–500), ownerId: uuid | n
 
 - `mapTo` qiymatlari: `client.name`, `client.phone`, `client.vehicle`, `client.region`, `deal.note`, `custom:{definitionId}`, `skip`.
 - Yangi forma standart qiymatlari: sarlavha «Ariza qoldiring», matn «Operatorimiz tez orada siz bilan bog'lanadi.», tugma «Yuborish». Maydonlar: Ism (majburiy → `client.name`), Telefon (majburiy → `client.phone`), Mashina (→ `client.vehicle`).
-  - Manbadagi «Kolodka bo'yicha ariza» va «5 daqiqada» matnlari kompaniyaga xos, shuning uchun ular seed sozlamasiga olinadi, kodga yozilmaydi.
+  - Bu standart matnlar hozircha kodda turadi (`packages/shared`dagi `DEFAULT_LEAD_FORM`): shartnoma S.6 da bunga sozlama kaliti yo'q (1.22).
+  - Manbadagi «Kolodka bo'yicha ariza» va «5 daqiqada» matnlari kompaniyaga xos, shuning uchun standartga kirmaydi: admin ularni forma sozlamasida (`form`) o'zi yozadi.
 
 ### 1.11.2. Admin API (`settings.manage`)
 `GET/POST /api/v1/lead-sources`, `PATCH/DELETE /api/v1/lead-sources/:id`. O'chirilganda kelgan arizalar o'chmaydi.
@@ -366,13 +383,15 @@ Ruxsat `clients.assign`. Tana: `{ clientIds: uuid[] (1–500), ownerId: uuid | n
   - bitta IP'dan 10 daqiqada 15 tadan ortiq ariza → `429`;
   - majburiy maydonlar va telefon tekshiriladi → `400` (maydon bo'yicha xatolar bilan).
 - **Ishlash:**
-  1. `FormSubmission` yoziladi: `id`, `leadSourceId`, `payload` (xom), `ip`, `userAgent`, `clientId`, `dealId`, `createdAt`.
+  1. `FormSubmission` yoziladi: `id`, `leadSourceId`, `kind` (`FORM` | `LEAD_ADS`; bu yerda `FORM`), `payload` (xom), `ip`, `userAgent`, `clientId`, `dealId`, `submittedAt`, `externalId?` (Lead Ads uchun), `createdAt`.
   2. Maydonlar `mapTo` bo'yicha ajratiladi. `mapTo` bo'lmasa, nom bo'yicha taxmin qilinadi: ism/name → ism; phone/telefon/raqam → telefon; city/shahar/viloyat → viloyat; avto/mashina/car/model → mashina; qolgani izohga.
   3. Bir nechta ism qo'shib yoziladi. Birinchi telefon asosiy, qolganlari qo'shimcha.
   4. `ingestLead()` chaqiriladi. Forma uchun qoida: `targetStage = UNSORTED` bo'lsa-yu, mijozning mas'uli bor bo'lsa, murojaat 1-bosqichga tushadi (bu 1.8 ning 3-qadamida bor).
   5. `submissionsCount++`, `lastSubmissionAt` yangilanadi.
-  6. `form.submitted` hodisasi yuboriladi: 2-modul chatga «📝 Yangi ariza» yozadi, 6-modul SMS va signal yuboradi.
+  6. `form.submitted` hodisasi yuboriladi, payload S.4.1 bo'yicha: `{ submissionId, leadSourceId, leadSourceName, leadSourceType, kind: 'FORM', clientId, dealId, submittedAt, fields: { label, value }[] }`. 2-modul chatga «📝 Yangi ariza» yozadi, 3-modul `FORM_SUBMITTED` vazifasini ochadi, 6-modul SMS va signal yuboradi.
 - Javob `200 { ok: true }`. Frontend «✅ Rahmat! Arizangiz qabul qilindi…» matnini ko'rsatadi.
+
+**Tashqi forma arizasi (Lead Ads).** 9-modul `recordExternalFormSubmission({ leadSourceId, kind: 'LEAD_ADS', externalId, submittedAt, fields, clientId, dealId }, opts) → { submissionId }` servisini chaqiradi (S.3.2): `FormSubmission` yozadi, `submissionsCount` va `lastSubmissionAt`ni yangilaydi va `form.submitted { kind: 'LEAD_ADS' }` chiqaradi. Mijoz va murojaatni 9-modul oldin `ingestLead` bilan ochadi. Bir xil `(leadSourceId, externalId)` ikkinchi marta kelsa, mavjud `submissionId` qaytadi.
 
 ### 1.11.4. Umumiy sozlamalar
 | Kalit | Standart |
@@ -384,11 +403,13 @@ Ruxsat `clients.assign`. Tana: `{ clientIds: uuid[] (1–500), ownerId: uuid | n
 
 ### 1.12.1. `Complaint`
 `id`, `clientId`, `text` (1–2000, majburiy), `orderId?`, `status` (`OPEN` | `RESOLVED`), `resolution?` (`REPLACED` | `REFUNDED` | `EXPLAINED` | `OTHER`), `resolutionComment?`, `createdById`, `resolvedById?`, `createdAt`, `resolvedAt?`.
-API: `POST /api/v1/clients/:id/complaints`, `POST /api/v1/complaints/:id/resolve`, `GET /api/v1/clients/:id/complaints`. Chatga hodisa qatorini 2-modul `complaint.created` hodisasi orqali yozadi.
+API: `POST /api/v1/clients/:id/complaints`, `POST /api/v1/complaints/:id/resolve`, `GET /api/v1/clients/:id/complaints`. Chatga hodisa qatorini 2-modul `complaint.created` hodisasi orqali yozadi. Payload (S.4.1): `{ complaintId, clientId, orderId?, text, createdById }`; 3-modul `COMPLAINT` bildirishnomasini beradi.
 
 ### 1.12.2. `ProductRequest` (tovar so'rovi)
-`id`, `clientId`, `dealId?`, `vehicleId?`, `text` (1–500), `status` (`PENDING` | `RESOLVED`), `resolution?` (`TOLD_CLIENT` | `CLIENT_BOUGHT` | `NOT_NEEDED` | `OTHER`), `resolutionComment?`, `createdById`, `resolvedById?`, `createdAt`, `resolvedAt?`.
+`id`, `clientId`, `dealId?`, `vehicleId?`, `text` (1–500), `status` (`PENDING` | `RESOLVED`), `resolution?` (`FOUND` | `TOLD_CLIENT` | `CLIENT_BOUGHT` | `NOT_NEEDED` | `OTHER`), `resolutionComment?`, `createdById`, `resolvedById?`, `createdAt`, `resolvedAt?`.
 - Yaratilganda `client.waitingForProduct = true`. Mijozning oxirgi `PENDING` so'rovi hal bo'lganda `false` bo'ladi.
+- Yaratilganda hodisa `product_request.created { productRequestId, clientId, dealId?, text, createdById }` chiqariladi (2-modul chat yozuvi, 3-modul `PRODUCT_REQUEST`).
+- `resolvePendingProductRequests(clientId, { resolution: 'FOUND', actor }, opts) → { count }` servisi (3-modul tovar topilganda chaqiradi): mijozning hamma `PENDING` so'rovlarini yopadi.
 - API: `POST /api/v1/clients/:id/product-requests`, `POST /api/v1/product-requests/:id/resolve`.
 
 ## 1.13. Mijozlar sahifasi
@@ -416,7 +437,9 @@ Tana: `{ name, phone, vehicle?: { model, vehicleTypeCode? } }`.
 - Tarix: `client.created`.
 
 ### 1.13.4. Eksport — `GET /api/v1/clients/export.csv`
-Ruxsat `clients.export`. Filtrlar 1.13.1 dagidek. Ustunlar: ID, ism, telefonlar, mas'ul, mashinalar. Javob **oqim** (stream) bilan yuboriladi: kursor bilan 1000 tadan o'qiladi, xotiraga hammasi yuklanmaydi. UTF-8 BOM qo'yiladi (Excel uchun).
+Ruxsat `clients.export`. Filtrlar 1.13.1 dagidek. So'rov `exportClientRows(ctx)` servisi bilan bajariladi (7.9 fon eksporti bilan umumiy). Ustunlar 7-modulning 7.9.3 to'plami bo'yicha: `id` (`Client.number`), `name`, `phone` (`;` bilan), `region`, `source`, `owner` (login), `vehicle_model`, `vehicle_year` (bir nechta mashina bo'lsa birinchisi), `telegram`. Javob **oqim** (stream) bilan yuboriladi: kursor bilan 1000 tadan o'qiladi, xotiraga hammasi yuklanmaydi. UTF-8 BOM qo'yiladi (Excel uchun).
+
+Import va fon eksporti uchun 1-modul `lib/registries.ts` dagi registrga o'zini ulaydi: `registerDataEntity({ entity: 'CLIENTS', importPermission: 'clients.import', exportPermission: 'clients.export', importRow: importClient, exportRows: exportClientRows })` (S.2.9, 7.9.3).
 
 ### 1.13.5. Savat
 - `POST /api/v1/clients/trash` (`clients.trash`), tana: `{ clientIds }`. Natija: `deletedAt`, `deletedById`, tarixda «Savatga yuborildi». Telefon noyobligi bo'shaydi.
@@ -430,7 +453,9 @@ Ruxsat `clients.export`. Filtrlar 1.13.1 dagidek. Ustunlar: ID, ism, telefonlar,
 Javob: mijoz maydonlari, `phones`, `identities`, `vehicles`, `addresses` (8 tagacha), `customFields` (faqat o'chirilmagan ta'riflar), `wholesaleProfile`, `owner { id, name }`, `starred`, `activeDeal` (bosqich, raqam, sana, summa, mashina), `closedDeals` (oxirgi 20 tasi), `counts { purchases, openComplaints, pendingRequests }`.
 
 ### 1.14.2. Tahrirlash — `PATCH /api/v1/clients/:id`
-Tana (hammasi ixtiyoriy): `{ name, phones: string[], telegramUsername, region, sourceCode, locale, customFields: { [id]: value|null }, wholesaleProfile, version }`.
+Tana (hammasi ixtiyoriy): `{ name, phones: string[], telegramUsername, region, sourceCode, locale, isBlocked, customFields: { [id]: value|null }, wholesaleProfile, version }`.
+- `isBlocked` ni faqat `clients.block` ruxsati bor xodim o'zgartiradi, aks holda `403`.
+- Servislar (S.3.2): `updateClient(clientId, patch: { name?, region?, locale?, telegramUsername?, customFields?, isBlocked? }, actor, opts)` va `replaceClientPhones(clientId, phones[], actor, opts)`; ikkinchisi quyidagi qoidani bajaradi.
 - `phones` berilsa, ro'yxat to'liq almashtiriladi: takrorlar birlashtiriladi, birinchisi asosiy bo'ladi. Boshqa kartadagi raqam → `409 CLIENT_PHONE_TAKEN`, `details: { phone, clientId, clientName }`.
 - `customFields` qisman yangilanadi (JSONB `||`). `null` qiymat kalitni o'chiradi.
 - Tarixga faqat o'zgargan maydonlar `before → after` ko'rinishida yoziladi.
@@ -463,7 +488,7 @@ Boshqa hollarda `403`. Bir tranzaksiyada:
 ### 1.14.6. Tarix — `GET /api/v1/clients/:id/events?cursor=`
 Ruxsat `clients.history`. `ClientEvent` jadvali:
 `id`, `clientId`, `dealId?`, `actorType` (`USER` | `AI` | `SYSTEM`), `actorId?`, `type`, `data` (Json: `{ from, to, reason, … }`), `createdAt`.
-Indeks: `(clientId, createdAt desc)`.
+Indekslar: `(clientId, createdAt desc)` va `(createdAt)` (7-modul davr bo'yicha o'qiydi).
 - `ClientEvent` — mijoz bo'yicha biznes tarixi, adminga kartada ko'rsatiladi.
 - `AuditLog` (0.8) esa texnik va admin amallari jurnali. Ikkalasi alohida.
 
@@ -474,7 +499,9 @@ Ruxsat `clients.merge`. Tana: `{ primaryId, secondaryId }`.
 - Ikkalasi bir segmentda, o'chirilmagan va har xil bo'lishi shart. Aks holda `400 CLIENT_MERGE_INVALID`.
 - Ikki karta bir vaqtda birlashtirilmasligi uchun ikkalasi `SELECT … FOR UPDATE` bilan qulflanadi, ID tartibida.
 
-### 1.15.2. `mergeClients(primary, secondary, actor)` servisi
+### 1.15.2. `mergeClients(primaryId, secondaryId, actor, opts)` servisi
+Imzo va hook konteksti S.2.3 da: `mergeClients(...) → { primaryId }`, `registerClientMergeHook(key, fn)`, `ClientMergeContext = { tx, primaryId, secondaryId, dealMoves, actor }`. `dealMoves` — `LOST (MERGED)` qilingan murojaatdan qolgan faol murojaatga ko'rsatuvchi `{ fromDealId, toDealId }` massivi (3-qadam).
+
 Bitta tranzaksiyada:
 1. **Birlashadigan ma'lumotlar** asosiy kartaga qo'shiladi:
    - telefonlar (takrorsiz; avval ikkinchisidan o'chiriladi, keyin asosiyga qo'shiladi, noyob indeks buzilmasligi uchun);
@@ -484,11 +511,11 @@ Bitta tranzaksiyada:
    - optom profili — asosiyda bo'sh bo'lsa;
    - mas'ul — asosiyda bo'lmasa, `firstContactUserId` qoidasi bo'yicha (manba 3.3);
    - ism — asosiyning ismi faqat raqamdan iborat bo'lsa, ikkinchisining ismi olinadi.
-2. **Ko'chiriladigan yozuvlar:** murojaatlar, shikoyatlar, so'rovlar, yulduzchalar, tarix. Boshqa modullar o'z yozuvlarini **merge hook** orqali ko'chiradi: `registerClientMergeHook(fn)`. 2-modul xabarlar va qo'ng'iroqlarni, 3-modul vazifalar va bildirishnomalarni, 4-modul buyurtma va takliflarni ko'chiradi. Hook'lar shu tranzaksiya ichida bajariladi.
+2. **Ko'chiriladigan yozuvlar:** murojaatlar, shikoyatlar, so'rovlar, yulduzchalar, tarix. Boshqa modullar o'z yozuvlarini **merge hook** orqali ko'chiradi: `registerClientMergeHook(key, fn)` (`key` — yagona nom, masalan `4.sales`). 2-modul xabarlar va chatdagi qo'ng'iroq qatorlarini (`Call` ni 9-modul o'zi ko'chiradi), 3-modul vazifalar va bildirishnomalarni, 4-modul buyurtma va takliflarni ko'chiradi. Hook'lar modul raqami tartibida (2 → 3 → 4 → 6 → 8 → 9) va shu tranzaksiya ichida bajariladi.
 3. **Ikkita faol murojaat** bo'lib qolsa:
    - bosqichi voronkada yuqoriroq bo'lgani qoladi (`OPEN` > `UNSORTED` > `SPAM`; ikkala `OPEN` bo'lsa, `position` kattasi);
    - ikkinchisi `LOST` qilinadi, `lostReasonCode = MERGED` (tizim sababi, ro'yxatda ko'rinmaydi);
-   - uning xabarlari qolgan murojaatga bog'lanadi (hook orqali).
+   - uning xabarlari va buyurtmalari qolgan murojaatga bog'lanadi (hook'lar `dealMoves` bo'yicha).
 4. Ikkinchi karta savatga tushadi: `deletedAt`, `mergedIntoId = primaryId`.
 5. Ikkala kartaning tarixiga `client.merged` yoziladi. Asosiy kartaning `searchText`i qayta hisoblanadi.
 6. Hodisa `client.merged { primaryId, secondaryId }` yuboriladi. Ochiq turgan ekranlar ikkinchi kartani yopib, asosiysini ochadi.
@@ -500,36 +527,48 @@ Bitta tranzaksiyada:
 ## 1.16. Hodisalar
 
 ### 1.16.1. Ichki hodisa shinasi
-Modullar bir-birining kodini to'g'ridan-to'g'ri chaqirmasligi uchun **ichki hodisa shinasi** ishlatiladi: `domainEvents.emit(name, payload)`.
-- Tinglovchilar sinxron yoki BullMQ orqali asinxron bo'ladi. Asinxron tinglovchilar faqat tranzaksiya **commit bo'lgandan keyin** ishga tushadi (outbox emas, oddiy `afterCommit` navbati).
-- Bu qoida 01-arxitektura.md ga ham kiritilgan (A.1.8).
+Modullar bir-birining kodini to'g'ridan-to'g'ri chaqirmasligi uchun **ichki hodisa shinasi** ishlatiladi: `domainEvents.emit(name, payload, { tx })` (S.2.2).
+- Tinglovchilar sinxron yoki BullMQ orqali asinxron bo'ladi. Sinxron tinglovchi emit qiluvchining `tx`ida bajariladi; asinxron tinglovchilar faqat tranzaksiya **commit bo'lgandan keyin** ishga tushadi (outbox emas, oddiy `afterCommit` navbati).
+- Bu qoida 01-arxitektura.md ga ham kiritilgan (A.1.8). Hodisa nomlari va payloadlarning yagona manbasi S.4.1: jadvalda yo'q hodisani chiqarish taqiqlanadi.
 
 ### 1.16.2. Bu modul hodisalari
-| Hodisa | Payload | Kim tinglaydi |
+Jadval S.4.1 dagi 1-modul jadvaliga mos. Payload `packages/shared/events.ts` dagi `DomainEventMap`da.
+
+| Hodisa | Payload | Tinglovchilar (rejim) |
 |---|---|---|
-| `client.created` | `{ clientId, segment }` | socket, 6-modul |
-| `client.updated` | `{ clientId, fields }` | socket |
-| `client.assigned` | `{ clientIds, from, to }` | 3 (vazifalarni o'tkazish), bildirishnoma, socket |
-| `client.segment_moved` | `{ clientId, from, to, ownerId }` | 2, 3, socket |
-| `client.merged` | `{ primaryId, secondaryId }` | socket |
-| `client.trashed`, `client.restored` | `{ clientIds }` | 3, socket |
-| `deal.created` | `{ dealId, clientId, status }` | socket, 6 |
-| `deal.stage_changed` | `{ dealId, from, to, actorType }` | 6 (avtoxabar hisoblagichi), socket |
-| `deal.accepted` | `{ dealId, clientId, userId }` | socket (navbatdan olish) |
-| `deal.closed` | `{ dealId, status, reasonCode? }` | 3 (vazifalarni yopish), 6, socket |
-| `deal.won` | `{ dealId, amount?, manual }` | 4 (qo'lda buyurtma) |
-| `form.submitted` | `{ submissionId, leadSourceId, clientId, dealId }` | 2 (chat yozuvi), 6 (SMS, signal) |
+| `client.created` | `{ clientId, segment, leadSourceId?, bulk? }` | 6 proyeksiya (async). `bulk: true` bo'lsa socket yuborilmaydi |
+| `client.updated` | `{ clientId, fields: string[] }` (`isBlocked`, `pausedUntil` ham) | 6 (async) |
+| `client.assigned` | `{ clientIds, from: string \| null, to: string \| null, reason?, via: 'MANUAL' \| 'ROUND_ROBIN' \| 'ACCEPT' \| 'FIRST_REPLY' }` | 3 vazifalarni o'tkazish (**sync**); 3 `DEAL_ASSIGNED` bildirishnomasi va Telegram «📥 Sizga N ta» (async, `to ≠ actor`) |
+| `client.segment_moved` | `{ clientId, from, to, ownerId }` | 3 vazifa segmenti va egasi (**sync**); 2 chatga izoh, 6 (async) |
+| `client.merged` | `{ primaryId, secondaryId }` | socket; ko'chirish hook'lar orqali (S.2.3) |
+| `client.trashed`, `client.restored` | `{ clientIds }` | 4 `Order.clientHidden` (**sync**); 3 vazifalar, 6 (async) |
+| `client.vehicle_added` | `{ clientId, vehicleId, model }` | 6 `ai_stage_advance` (async) |
+| `client.phone_added` | `{ clientId, e164, source: 'USER' \| 'AI_EXTRACT' \| 'LEAD' \| 'IMPORT' }` | 6 `phone_given` (async) |
+| `deal.created` | `{ dealId, clientId, segment, status, leadSourceId? }` | 3 `NEW_DEAL` (`UNSORTED` bo'lsa), 6, 9 CAPI (async) |
+| `deal.stage_changed` | `{ dealId, clientId, segment, from, to, toRole, actorType, at }` | 6 (async) |
+| `deal.accepted` | `{ dealId, clientId, userId }` | socket |
+| `deal.closed` | `{ dealId, clientId, status, reasonCode? }` | 3 vazifalarni bekor qilish, 6 (async) |
+| `deal.won` | `{ dealId, clientId, amount?, manual, orderId?, closedAt }` | 4 qo'lda buyurtma (`manual = true`), 9 CAPI (async) |
+| `deal.reopened` | `{ dealId, clientId }` | 6 (async) |
+| `form.submitted` | `{ submissionId, leadSourceId, leadSourceName, leadSourceType, kind: 'FORM' \| 'LEAD_ADS', clientId, dealId, submittedAt, fields: { label, value }[] }` | 2 chat yozuvi, 3 `FORM_SUBMITTED`, 6 `form_signal`/`form_sms` (async) |
+| `complaint.created` | `{ complaintId, clientId, orderId?, text, createdById }` | 2 chat yozuvi, 3 `COMPLAINT` (async) |
+| `product_request.created` | `{ productRequestId, clientId, dealId?, text, createdById }` | 2 chat yozuvi, 3 `PRODUCT_REQUEST` (async) |
 
 Socket xonasi: segment xonasi. Operatorlarga faqat ular ko'ra oladigan yozuv hodisasi boradi (1.5): mas'uli o'zi bo'lgan yoki mas'ulsiz yozuvlar.
 
-## 1.17. Yangi ruxsatlar (0.3 jadvaliga qo'shiladi)
+## 1.17. Ruxsatlar (yagona manba: S.5.2)
+Ruxsatlar jadvali shartnomaning S.5.2 bandida; 0.3.1 ham shunga havola qiladi. Bu modulning kalitlari: `clients.readAll`, `clients.assign`, `clients.export`, `clients.import`, `clients.trash`, `clients.merge`, `clients.history`, `clients.block`, `clients.moveToWholesale`, `clients.moveToRetail`, `deals.reopenSpam`.
+
+1-modul qo'shadigan kalitlar:
 | Kalit | ADMIN | OPERATOR | WHOLESALE_MANAGER |
 |---|---|---|---|
 | `deals.reopenSpam` | ✓ | — | — |
 | `clients.moveToWholesale` | ✓ | ✓ | — |
 | `clients.moveToRetail` | ✓ | — | ✓ |
+| `clients.import` | ✓ | — | — |
+| `clients.block` | ✓ | — | — |
 
-`clients.readAll`, `clients.assign`, `clients.export`, `clients.trash`, `clients.merge`, `clients.history` 0.3 da bor.
+`clients.import` 7.9 importi uchun (7.14 dan ko'chdi). `clients.block` `isBlocked` ni o'zgartirish uchun (1.14.2). Qolgan kalitlar ham S.5.2 jadvalida.
 
 ## 1.18. Sozlamalar registriga qo'shiladi
 | Kalit | Scope | Standart |
@@ -571,7 +610,7 @@ model Client {
   number               Int       @unique @default(autoincrement())
   segment              Segment
   name                 String
-  ownerId              String?   @db.Uuid
+  ownerId              String?   @db.Uuid  // User'ga FK emas (0-modul jadvali o'zgarmasin); yaxlitlikni servis tekshiradi
   region               String?
   sourceCode           String?
   leadSourceId         String?   @db.Uuid
@@ -589,6 +628,8 @@ model Client {
   lastInboundAt        DateTime? @db.Timestamptz
   lastOutboundAt       DateTime? @db.Timestamptz
   lastMessageAt        DateTime? @db.Timestamptz
+  lastInboundPreview   String?   @db.VarChar(120)
+  lastInboundChannel   Channel?
   firstContactUserId   String?   @db.Uuid
   mergedIntoId         String?   @db.Uuid
   searchText           String    @default("")
@@ -658,18 +699,45 @@ model Deal {
   closedAt               DateTime?  @db.Timestamptz
   stageChangedAt         DateTime?  @db.Timestamptz
   stageChangedManuallyAt DateTime?  @db.Timestamptz
-  autoMessageCounter     Int        @default(0)
+  primaryTaskId          String?    @db.Uuid         // 3-modul `setDealPrimaryTask` yozadi (S.8)
+  primaryTaskDueAt       DateTime?  @db.Timestamptz  // xuddi shunday
   lastActivityAt         DateTime   @default(now()) @db.Timestamptz
   createdAt              DateTime   @default(now()) @db.Timestamptz
   updatedAt              DateTime   @updatedAt @db.Timestamptz
   version                Int        @default(0)
   @@index([segment, status, stageId, lastActivityAt(sort: Desc)])
   @@index([clientId, createdAt(sort: Desc)])
+  // (segment, status) WHERE "primaryTaskId" IS NULL — «Vazifa yo'q» filtri, migratsiyada qisman indeks
   // UNIQUE (clientId) WHERE status IN ('UNSORTED','OPEN','SPAM') — migratsiyada SQL
 }
 
-// ClientVehicle, ClientAddress, ClientWholesaleProfile, ClientStar, VehicleModel,
-// CustomFieldDefinition, LeadSource, FormSubmission, DistributionConfig,
+enum FormSubmissionKind { FORM LEAD_ADS }
+
+model VehicleModel {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  make       String
+  model      String
+  name       String
+  key        String   @unique  // normallashtirilgan `make|model` (S.8, 1.22)
+  imageUrl   String?
+  externalId String?  @unique
+  isActive   Boolean  @default(true)
+  searchText String   @default("")
+  // searchText: GIN gin_trgm_ops — migratsiyada
+}
+
+model FormSubmission {
+  // … 1.11.3 dagi maydonlar bilan, qo'shimcha:
+  kind        FormSubmissionKind @default(FORM)
+  submittedAt DateTime           @default(now()) @db.Timestamptz
+  externalId  String?
+  // UNIQUE (leadSourceId, externalId): Lead Ads arizasi ikki marta yozilmaydi
+}
+
+// ProductRequest.resolution enumiga `FOUND` qo'shiladi (1.12.2).
+// ClientEvent: indekslar (clientId, createdAt desc) va (createdAt) (1.14.6).
+// ClientVehicle, ClientAddress, ClientWholesaleProfile, ClientStar,
+// CustomFieldDefinition, LeadSource, DistributionConfig,
 // Complaint, ProductRequest, ClientEvent — yuqoridagi bandlardagi maydonlar bilan.
 ```
 
@@ -677,6 +745,8 @@ model Deal {
 
 ## 1.20. Xato kodlari (1-modul)
 `STAGE_NOT_EMPTY`, `STAGE_INVALID`, `DEAL_NOT_FOUND`, `DEAL_INVALID_STATUS`, `DEAL_ACTIVE_EXISTS`, `DEAL_ALREADY_TAKEN`, `DEAL_WON_ONLY_FROM_ORDER`, `DEAL_LOST_REASON_INVALID`, `CLIENT_NOT_FOUND`, `CLIENT_EXISTS`, `CLIENT_PHONE_INVALID`, `CLIENT_PHONE_TAKEN`, `CLIENT_OWNER_INVALID`, `CLIENT_MERGE_INVALID`, `CUSTOM_FIELD_INVALID`, `FORM_NOT_FOUND`, `LEAD_SOURCE_NOT_FOUND`.
+
+`DEAL_STATE_CHANGED` kodi shart emas: `expectedFromStageId` mos kelmasa `changeDealStage` xato tashlamaydi, `{ result: 'STATE_CHANGED' }` qaytaradi (1.7.1). Qo'shimcha kod yo'q.
 
 ## 1.21. Qabul qilish mezonlari (testlar)
 
@@ -692,6 +762,7 @@ model Deal {
 - [ ] 5 ta operator bir vaqtda bitta lidni qabul qiladi → faqat 1 tasi `200`, qolgani `409 DEAL_ALREADY_TAKEN` (mas'ul ismi bilan)
 - [ ] `ROUND_ROBIN`: 3 operator, 6 lid → har biriga 2 tadan, navbat bilan; smenada yo'q operatorga berilmaydi
 - [ ] 3 kundan eski navbatdagi lid avtomatik berilmaydi
+- [ ] `ROUND_ROBIN`: mas'ulsiz mijozning `OPEN` murojaati o'z bosqichida qoladi, faqat mas'ul tayinlanadi; `UNSORTED` murojaat 1-bosqichga o'tadi
 - [ ] Mas'ulsiz mijozga birinchi yozgan operator mas'ul bo'ladi; ikkinchisining xabari `TAKEN` qaytaradi
 
 **Mijozlar**
@@ -701,6 +772,9 @@ model Deal {
 - [ ] Savatdan tiklashda telefon band bo'lsa → `409`
 - [ ] Segment almashtirish: optom menejer bitta bo'lsa, u mas'ul bo'ladi; murojaat optom 1-bosqichiga o'tadi
 - [ ] Operator doskada faqat o'z mijozlarini ko'radi, Mijozlar sahifasida esa segmentdagi hammasini
+- [ ] Doska: 30 kundan eski murojaat `count` va `sumUzs`ga kirmaydi, `oldCount`da sanaladi; `includeClosed` bilan `won` va `lost` kalitlari qaytadi
+- [ ] `changeDealStage` `expectedFromStageId` mos kelmasa `STATE_CHANGED` qaytaradi va hech narsa o'zgartirmaydi
+- [ ] `isBlocked` ni `clients.block`siz o'zgartirish → `403`
 
 **Forma**
 - [ ] Honeypot to'ldirilgan ariza `200` qaytaradi, lekin bazaga yozilmaydi
@@ -715,3 +789,55 @@ model Deal {
 ## 1.22. Qarorlar (14.12.2026)
 1. **Operator Mijozlar sahifasida** segmentdagi hamma mijozni ko'radi (manba 02, 1.3-band). Savdo doskasida esa faqat o'z mijozlarini ko'radi. Boshqa xodim mijoziga yozish 2-modulda «sabab» qoidasi bilan cheklanadi.
 2. **Javob berilgan lid navbatdan darhol chiqadi** (1.9.3). Manbadagi 2 daqiqalik fon ishi kerak emas: natija bir xil, faqat tezroq.
+3. **`ingestLead` qidirishdan oldin tranzaksiya qulfini oladi** (1.8, 1-qadam): telefon va identity kalitlariga `pg_advisory_xact_lock`. Sabab: PostgreSQL xatodan keyin tranzaksiyani bekor qiladi, shuning uchun «noyob indeks xatosini ushlab, qayta o'qish» bitta tranzaksiyada ishlamaydi. Noyob indekslar (1.4.2, 1.4.3) oxirgi to'siq bo'lib qoladi.
+4. **Doskada `count` va `sumUzs` faqat oxirgi 30 kunda faol murojaatlarni sanaydi** (1.6.1). Eskilari `oldCount`da. Yopilganlar (`WON`, `LOST`) javobda `won` va `lost` kalitlarida.
+5. **Taqsimlashda faqat `UNSORTED` murojaat 1-bosqichga o'tkaziladi** (1.9.5). Mas'ulsiz mijozning `OPEN` murojaati o'z bosqichida qoladi, faqat mas'ul tayinlanadi.
+6. **Usta va kuryer `accept` uchun alohida tekshirilmaydi** (1.9.2): ular CRM'ga umuman kira olmaydi (0.6.3), ruxsat to'plami bo'sh.
+7. **`Client.ownerId` bazada `User`ga FK emas** (0-modul jadvali o'zgarmasligi uchun). Yaxlitlikni servis tekshiradi (`CLIENT_OWNER_INVALID`, 1.9.7).
+8. **`VehicleModel` noyobligi** `make` va `model`dan normallashtirilgan `key` ustuni bo'yicha (1.4.4, 1.19).
+9. **Taqsimlash a'zolari o'qishda segment xodimlaridan hisoblanadi** (1.9.4). `user.*` tinglovchilari saqlangan ro'yxatni tozalaydi.
+10. **Eksport ustunlari** 7-modulning 7.9.3 to'plami bo'yicha (1.13.4).
+11. **Formaning standart matnlari** (sarlavha, tugma) hozircha kodda turadi: shartnoma S.6 da bunga kalit yo'q (1.11.1).
+
+## 1.23. Boshqa modullarga beriladigan servislar
+Jadval shartnomaning S.3.2 bandiga mos (imzo va nomlarda S.3.2 ustun). Yozuvchi servislar oxirgi argument sifatida `opts?: { tx? }` oladi (S.1.4), jadvalda takrorlanmaydi.
+
+| Servis | Imzo | Kim chaqiradi |
+|---|---|---|
+| `ingestLead` | `(input, opts) → { client, deal: Deal \| null, isNewClient, isNewDeal }`; 1.8 dagi maydonlar + `inbound?`, `noDeal?` | 1 (forma), 2, 8, 9 |
+| `recordExternalFormSubmission` | `({ leadSourceId, kind: 'LEAD_ADS', externalId, submittedAt, fields, clientId, dealId }, opts) → { submissionId }`; `form.submitted` chiqaradi | 9 |
+| `claimOnFirstReply` | `(clientId, userId, opts) → { result: 'CLAIMED' \| 'NOT_CLAIMED' \| 'TAKEN', ownerId, ownerName }` | 2, 9 |
+| `clearNeedsReply`, `markNeedsReply` | `(clientId, opts) → void` | 2 |
+| `touchClientMessageTimes` | `(clientId, { lastInboundAt?, lastOutboundAt?, lastMessageAt, lastInboundPreview?, lastInboundChannel? }, opts)`. `lastInboundAt` bo'lsa faol murojaatning `lastActivityAt` ham yangilanadi | 2 |
+| `addAddress` | `(clientId, { lat, lng, label? }, opts) → { added: boolean }` | 2 |
+| `addClientPhone` | `(clientId, phone, { source: 'USER' \| 'AI_EXTRACT' \| 'LEAD' \| 'IMPORT' }, actor, opts) → { added, e164 }`; band raqam → `CLIENT_PHONE_TAKEN` | 6, 9 |
+| `replaceClientPhones` | `(clientId, phones[], actor, opts)` (1.14.2 qoidasi) | 8 |
+| `addClientVehicle` | `(clientId, { model, year?, vehicleTypeCode? }, actor, opts) → ClientVehicle` | 6, 9 |
+| `updateClient` | `(clientId, patch: { name?, region?, locale?, telegramUsername?, customFields?, isBlocked? }, actor, opts)` | 6, 8 |
+| `attachIdentity` | `(clientId, identity, opts)` | 9 |
+| `getClientBrief` | `(clientId, opts) → { id, number, name, segment, ownerId, ownerName, locale, isBlocked, isHiddenNumberBucket, deletedAt, pausedUntil, phones: { e164, isPrimary }[], vehicles: { id, model, year, vehicleTypeCode }[] }` | 2–9 |
+| `findClientByPhone` | `(segment, phone) → Client \| null` | 8, 9 |
+| `findClientsByVin` | `(vin, segment) → ClientBrief[]` | 8 |
+| `getClientDefaultAddress` | `(clientId) → { lat, lng, label } \| null` | 4, 8 |
+| `getHiddenNumberBucket` | `(segment, opts) → Client` | 9 |
+| `createLeadSource` | `(input, actor, opts) → LeadSource` | 8, 9 |
+| `setClientPause` | `(clientId, until: Date \| null, reason, opts)` | 3 |
+| `setPurchaseStats` | `(clientId, { count, sumUzs }, opts)` | 4 |
+| `recordClientEvent` | `({ clientId, dealId?, actor: ActorRef, type, data }, opts)` | 3, 4, 6, 8, 9 |
+| `resolvePendingProductRequests` | `(clientId, { resolution: 'FOUND', actor }, opts) → { count }` | 3 |
+| `searchClientIds` | `(q, segment, limit) → string[]` | 4, 7 |
+| `importClient`, `exportClientRows` | 7.9.1 `DataEntityHandler` (`CLIENTS`) | 7 |
+| `mergeClients`, `registerClientMergeHook` | S.2.3 (1.15.2) | 9 / 2, 3, 4, 6, 8, 9 |
+| `getDealById` | `(dealId, opts) → Deal \| null` | 4 |
+| `getActiveDeal` | `(clientId, opts) → Deal \| null` | 2, 4, 6 |
+| `changeDealStage` | `(dealId, { stageId, expectedFromStageId?, version? }, actor, opts) → { result: 'CHANGED' \| 'STATE_CHANGED' }` | 1 (API), 6 |
+| `loseDeal` | `(dealId, { reasonCode, comment?, commentCode?, productText?, version? }, actor, opts)` | 1 (API), 6 |
+| `winDealFromOrder` | `(dealId, { orderId, amount }, actor, opts)`; `deal.won { manual: false }` | 4 |
+| `ensureActiveDealForOrder` | `(clientId, { amount, stageId? }, actor, opts) → { dealId }` | 4 |
+| `getStageByRole`, `getFirstStage` | `(segment, role?) → PipelineStage \| null` | 4, 6 |
+| `setDealPrimaryTask` | `(dealId, { taskId, dueAt } \| null, opts)` | 3 |
+| `getDistributionMembers` | `(segment) → { userId, receivesLeads }[]` (`userId` tartibida, faqat faol) | 3, 6 |
+| `resolveVehicleModel` | `(text, { create }, opts) → { vehicleModelId } \| null` | 4, 8 |
+| `upsertVehicleModels` | `(items: { make, model, imageUrl?, externalId? }[], opts) → { created, updated }` | 9 (1C) |
+| `getLeadsDayStats` | `({ segment, date }) → { newDeals, wonToday, unsortedNow }` | 6 |
+| `toSearchText`, `normalizePhone` | `packages/shared` | 2, 4, 7, 8, 9 |
