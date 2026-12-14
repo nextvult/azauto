@@ -6,6 +6,7 @@ import { createRedis } from './redis.js';
 export const QUEUES = {
   domainEvents: 'domain-events',
   maintenance: 'maintenance',
+  crm: 'crm',
 } as const;
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
 

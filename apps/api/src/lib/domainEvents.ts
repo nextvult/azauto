@@ -19,9 +19,12 @@ import { getQueue, QUEUES } from './queue.js';
  */
 export interface DomainEvents {
   'session.revoked': { sessionId: string; userId: string; reason: RevokeReason };
-  'user.created': { userId: string; role: Role };
-  'user.updated': { userId: string; fields: string[]; role: Role; isActive: boolean };
-  'user.deactivated': { userId: string };
+  'user.created': { userId: string; role: Role; isActive: boolean };
+  /** S.4.1: faqat o'zgargan maydonlar (yangi qiymati bilan). */
+  'user.updated': {
+    userId: string;
+    changes: { role?: Role; isActive?: boolean; name?: string; locale?: string; login?: string };
+  };
   'user.deleted': { userId: string };
   'settings.updated': { keys: string[] };
 }

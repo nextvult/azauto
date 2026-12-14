@@ -1,14 +1,16 @@
 import {
   ROLES,
   ROLE_PERMISSIONS,
+  ROLE_SEGMENT,
   type Role,
+  type Segment,
   type UserCreateBody,
   type UserListQuery,
   type UserUpdateBody,
 } from '@azauto/shared';
 import type { Actor, RequestMeta } from '../../lib/actor.js';
 import { metaOf } from '../../lib/actor.js';
-import { domainEvents } from '../../lib/domainEvents.js';
+import { domainEvents, type DomainEvents } from '../../lib/domainEvents.js';
 import { AppError } from '../../lib/errors.js';
 import { hashPassword } from '../../lib/password.js';
 import {
@@ -17,6 +19,7 @@ import {
   prisma,
   transaction,
   uniqueViolationTarget,
+  type Db,
   type Prisma,
   type Tx,
 } from '../../lib/prisma.js';
@@ -140,7 +143,7 @@ async function insertUser(tx: Tx, input: UserCreateBody, meta: RequestMeta): Pro
     entityId: id,
     after: { login, name, role, isActive, phone, extension, locale },
   });
-  await domainEvents.emit('user.created', { userId: id, role }, { tx });
+  await domainEvents.emit('user.created', { userId: id, role, isActive }, { tx });
   return user;
 }
 
@@ -228,12 +231,15 @@ export async function updateUser(
     if (roleChanged || deactivated || loginChanged) {
       await revokeAllUserSessions(id, 'USER_CHANGED', meta, { tx });
     }
-    await domainEvents.emit(
-      'user.updated',
-      { userId: id, fields: Object.keys(after), role: updated.role, isActive: updated.isActive },
-      { tx },
-    );
-    if (deactivated) await domainEvents.emit('user.deactivated', { userId: id }, { tx });
+    const changes: DomainEvents['user.updated']['changes'] = {};
+    if ('role' in after) changes.role = updated.role;
+    if ('isActive' in after) changes.isActive = updated.isActive;
+    if ('name' in after) changes.name = updated.name;
+    if ('locale' in after) changes.locale = updated.locale;
+    if ('login' in after) changes.login = updated.login;
+    if (Object.keys(changes).length) {
+      await domainEvents.emit('user.updated', { userId: id, changes }, { tx });
+    }
     return updated;
   });
 }
@@ -311,6 +317,36 @@ export async function deleteUser(actor: Actor, id: string): Promise<void> {
     });
     await revokeAllUserSessions(id, 'USER_CHANGED', meta, { tx });
     await domainEvents.emit('user.deleted', { userId: id }, { tx });
+  });
+}
+
+// --- Boshqa modullar uchun o'qish servislari (S.3.1) ---
+
+export interface UserBasic {
+  id: string;
+  name: string;
+  role: Role;
+  isActive: boolean;
+  locale: string;
+}
+
+/** `users.getBasic`: o'chirilganlar ham qaytadi (tarixda ism ko'rinishi uchun). */
+export async function getBasicUsers(ids: string[], db: Db = prisma): Promise<UserBasic[]> {
+  const unique = [...new Set(ids)];
+  if (!unique.length) return [];
+  return db.user.findMany({
+    where: { id: { in: unique } },
+    select: { id: true, name: true, role: true, isActive: true, locale: true },
+  });
+}
+
+/** `users.listSegmentStaff`: segmentga mos roldagi faol xodimlar, `createdAt` tartibida (S.3.1). */
+export async function listSegmentStaff(segment: Segment, db: Db = prisma): Promise<UserBasic[]> {
+  const roles = ROLES.filter((r) => ROLE_SEGMENT[r] === segment);
+  return db.user.findMany({
+    where: { role: { in: roles }, isActive: true, deletedAt: null },
+    orderBy: { createdAt: 'asc' },
+    select: { id: true, name: true, role: true, isActive: true, locale: true },
   });
 }
 

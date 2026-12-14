@@ -25,6 +25,7 @@ export async function createUser(
   } = {},
 ) {
   seq += 1;
+  const n = seq; // parallel chaqiruvlarda ham noyob login
   const password = opts.password ?? DEFAULT_PASSWORD;
   // Argon2 sekin: standart parol xeshi bir marta hisoblanadi.
   const passwordHash =
@@ -33,8 +34,8 @@ export async function createUser(
       : await hashPassword(password);
   return prisma.user.create({
     data: {
-      login: opts.login ?? `user${seq}`,
-      name: opts.name ?? `User ${seq}`,
+      login: opts.login ?? `user${n}`,
+      name: opts.name ?? `User ${n}`,
       role: opts.role ?? 'OPERATOR',
       passwordHash,
       isActive: opts.isActive ?? true,
