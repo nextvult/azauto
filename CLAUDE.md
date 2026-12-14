@@ -23,6 +23,12 @@ KALODKA CRM'ga xuddi o'xshash CRM'ni noldan quramiz. Manba tavsifi repo ildizida
 - Manbada qanday bo'lsa, shunday qiling. Manbada yo'q cheklov qo'shmang.
 - **Har ish qadamidan keyin [HOLAT.md](HOLAT.md) yangilanadi.** Yangi sessiya faqat shu fayllardan davom etadi.
 
+## Git va portfolio
+- Har tugagan ish **commit + push** qilinadi. Branch: `miraziz`. Push SSH orqali (`pushurl` sozlangan).
+- Commitlar mazmun bo'yicha alohida qilinadi. Xabari batafsil va o'zbekcha: nima, nega, qanday. Format: `feat(api): …`, `docs(tz): …`, `fix: …`. Portfolio uchun kerak.
+- Agentlar commit qilmaydi. Commitni faqat asosiy sessiya qiladi (git index to'qnashmasligi uchun).
+- Har sessiya `docs/sessiyalar/YYYY-MM-DD.md` jurnaliga yoziladi: maqsad, nima qilindi, qarorlar va sabablari, natija. Portfolio uslubida.
+
 ## Texnik qarorlar (o'zgarmas)
 - **Backend:** Node.js 24 LTS + Express 5 + TypeScript (strict, **ESM**: faqat `import`/`export`, `require` yo'q) + Prisma + PostgreSQL 17 + Redis/BullMQ + Socket.IO + Zod + Pino.
 - **Auth:** JWT. Access token 15 daqiqa, xotirada saqlanadi. Refresh token 14 kun (mutlaq), httpOnly cookie'da, har ishlatilganda almashadi (rotatsiya).
