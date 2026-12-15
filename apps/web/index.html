@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <title>%APP_NAME%</title>
+    <script>
+      // F.12.2: tema sahifa chizilishidan OLDIN o'rnatiladi (miltillashsiz). Kalit — src/lib/storage.ts
+      // (`azauto.theme`, JSON). Standart — qorong'i. Xotira taqiqlangan bo'lsa ham jim ishlaydi.
+      (function () {
+        try {
+          var raw = window.localStorage.getItem('azauto.theme');
+          var theme = raw ? JSON.parse(raw) : null;
+          if (theme === 'light' || theme === 'dark') {
+            document.documentElement.setAttribute('data-theme', theme);
+          }
+          var lang = window.localStorage.getItem('azauto.locale');
+          lang = lang ? JSON.parse(lang) : null;
+          if (lang === 'uz' || lang === 'ru') document.documentElement.lang = lang;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
