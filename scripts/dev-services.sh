@@ -69,7 +69,9 @@ start() {
   "$PGB/pg_ctl" -D "$D/pg" status >/dev/null 2>&1 || \
     "$PGB/pg_ctl" -D "$D/pg" -o "-p 5432 -k $D/pg-sock -c listen_addresses=localhost" -l "$D/pg.log" -w start
   for db in azauto_dev azauto_test; do
-    PGPASSWORD=1 "$PGB/psql" -h localhost -U postgres -tAc "select 1 from pg_database where datname='$db'" | grep -q 1 || \
+    # -X: ~/.psqlrc o'qilmaydi. `| grep -q` ishlatilmaydi: psqlrc ko'p qatorli chiqish bersa,
+    # grep erta yopilib psql SIGPIPE oladi va pipefail tufayli skript Redis'gacha yetmay to'xtaydi.
+    [ "$(PGPASSWORD=1 "$PGB/psql" -X -h localhost -U postgres -tAc "select 1 from pg_database where datname='$db'")" = 1 ] || \
       PGPASSWORD=1 "$PGB/createdb" -h localhost -U postgres "$db"
   done
   "$RB/redis-cli" ping >/dev/null 2>&1 || \
