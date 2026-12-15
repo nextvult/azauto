@@ -8,6 +8,7 @@
  */
 import { registerCrm } from './clients/crm.listeners.js';
 import { registerConversations } from './conversations/conversations.listeners.js';
+import { registerTasks } from './tasks/tasks.listeners.js';
 
 let registered = false;
 
@@ -16,4 +17,5 @@ export function registerListeners(): void {
   registered = true;
   registerCrm();
   registerConversations();
+  registerTasks();
 }

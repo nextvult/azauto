@@ -33,6 +33,13 @@ import {
   testChannelRouter,
 } from './modules/conversations/conversations.routes.js';
 import { filesRouter, publicFilesRouter } from './modules/files/files.routes.js';
+import {
+  badgesRouter,
+  clientTasksRouter,
+  notificationsRouter,
+  pushRouter,
+  tasksRouter,
+} from './modules/tasks/tasks.routes.js';
 
 export interface AppOptions {
   appVersion?: string;
@@ -91,6 +98,8 @@ export function createApp(opts: AppOptions = {}): Express {
   // 1-modul
   api.use('/pipeline', pipelineRouter);
   api.use('/deals', dealsRouter);
+  // `GET /clients/:id/tasks` (3-modul) — `clientsRouter` dan oldin.
+  api.use('/clients', clientTasksRouter);
   api.use('/clients', clientsRouter);
   api.use('/vehicles', vehiclesRouter);
   api.use('/complaints', complaintsRouter);
@@ -106,6 +115,11 @@ export function createApp(opts: AppOptions = {}): Express {
   api.use('/interventions', interventionsRouter);
   api.use('/channel-accounts', channelAccountsRouter);
   api.use('/test-channel', testChannelRouter);
+  // 3-modul
+  api.use('/tasks', tasksRouter);
+  api.use('/notifications', notificationsRouter);
+  api.use('/push', pushRouter);
+  api.use('/badges', badgesRouter);
 
   app.use('/api/v1', api);
   app.use(notFound);
