@@ -35,7 +35,10 @@ export const PERMISSIONS = [
   // 9-modul kalitlari, lekin 2-modul yo'llarida tekshiriladi (S.5.2): hamma CRM rollarida.
   'ai.use',
   'stt.transcribe',
+  // 3-modul (3.24, S.5.2)
   'tasks.bulk',
+  'tasks.readAll',
+  'notifications.allClients',
   'orders.create',
   'orders.deliver',
   'products.costPrice',

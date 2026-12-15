@@ -387,11 +387,53 @@ export const messagesSettings = {
   }),
 };
 
+const days = z.number().int().min(1).max(365);
+
+/** 3-modul sozlamalari (3.25, S.6). */
+export const tasksSettings = {
+  'tasks.defaultDueTime': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'tasks',
+    schema: hhmm,
+    default: '14:00',
+  }),
+  'tasks.autoInactiveDays': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'tasks',
+    schema: days,
+    default: 30,
+  }),
+  'notifications.retention': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'notifications',
+    schema: z.object({ newMessageDays: days, otherDays: days }).strict(),
+    default: { newMessageDays: 2, otherDays: 30 },
+  }),
+  'notifications.adminCopy': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'notifications',
+    schema: z.boolean(),
+    default: true,
+  }),
+  'push.promptSnoozeDays': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'notifications',
+    schema: z.number().int().min(0).max(90),
+    default: 3,
+  }),
+};
+
 /** Hamma modullar registri. Yangi modul: `...moduleSettings` qo'shiladi. */
 export const SETTINGS_REGISTRY = {
   ...coreSettings,
   ...crmSettings,
   ...messagesSettings,
+  ...tasksSettings,
 };
 
 /** Kalitning standart qiymati (segment bo'yicha farqli standart hisobga olinadi). */
