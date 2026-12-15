@@ -1,0 +1,139 @@
+import { useVirtualizer } from '@tanstack/react-virtual';
+import { useCallback, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { errorMessage } from '@/api/errors';
+import { useLocale } from '@/app/preferences';
+import { formatDate } from '@/lib/format';
+import { Button, EmptyState, ErrorState, Spinner } from '@/ui';
+import { nowMs } from '../presence/clock';
+import type { Conversation } from '../types';
+import { ConversationItem } from './ConversationItem';
+import type { useConversationList } from './queries';
+
+/** Qator balandligi taxmini (px); haqiqiysi `measureElement` bilan o'lchanadi (F.14.2). */
+const ROW_ESTIMATE = 84;
+/** F.14.2: oxirgi 5 qator ko'ringanda keyingi sahifa. */
+const PREFETCH_ROWS = 5;
+
+export type ConversationListProps = {
+  list: ReturnType<typeof useConversationList>;
+  /** Tanlangan suhbat (`:id`). */
+  selectedId: string | undefined;
+  /** `/inbox/:id` + filtr query'i. */
+  hrefFor: (clientId: string) => string;
+  filtered: boolean;
+  timeZone: string;
+};
+
+/** Bugun — vaqt, boshqa kun — sana (kompaniya zonasida). */
+function timeLabel(at: string, opts: { locale: string; timeZone: string; today: string }): string {
+  const sameDay = formatDate(at, { ...opts, style: 'date' }) === opts.today;
+  return formatDate(at, { ...opts, style: sameDay ? 'time' : 'date' });
+}
+
+/** Kursorli virtual ro'yxat (F.5.4, F.14.2). */
+export function ConversationList({
+  list,
+  selectedId,
+  hrefFor,
+  filtered,
+  timeZone,
+}: ConversationListProps) {
+  const { t } = useTranslation(['conversations', 'common']);
+  const { locale } = useLocale();
+  const { query, items } = list;
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const virtualizer = useVirtualizer({
+    count: items.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ROW_ESTIMATE,
+    getItemKey: (i) => items[i]?.clientId ?? i,
+    overscan: 8,
+  });
+  const virtualItems = virtualizer.getVirtualItems();
+
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
+  const lastVisible = virtualItems.at(-1)?.index ?? -1;
+  useEffect(() => {
+    if (
+      lastVisible >= items.length - PREFETCH_ROWS &&
+      items.length > 0 &&
+      hasNextPage &&
+      !isFetchingNextPage
+    ) {
+      void fetchNextPage();
+    }
+  }, [lastVisible, items.length, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const measure = useCallback(
+    (el: Element | null) => {
+      if (el) virtualizer.measureElement(el);
+    },
+    [virtualizer],
+  );
+
+  if (query.isPending) return <Spinner label={t('list.loading')} />;
+  if (query.isError && items.length === 0) {
+    return (
+      <ErrorState
+        message={errorMessage(query.error)}
+        requestId={query.error.requestId}
+        onRetry={() => void query.refetch()}
+      />
+    );
+  }
+  if (items.length === 0) {
+    return <EmptyState title={filtered ? t('list.emptyFiltered') : t('list.empty')} />;
+  }
+
+  const today = formatDate(new Date(nowMs()).toISOString(), { locale, timeZone, style: 'date' });
+  const timeOpts = { locale, timeZone, today };
+
+  return (
+    <div ref={scrollRef} className="conv-list" data-testid="conversation-scroll">
+      <div
+        role="list"
+        aria-label={t('list.label')}
+        className="conv-list__inner"
+        style={{ height: virtualizer.getTotalSize() }}
+      >
+        {virtualItems.map((v) => {
+          const row: Conversation | undefined = items[v.index];
+          if (!row) return null;
+          return (
+            <div
+              key={v.key}
+              ref={measure}
+              data-index={v.index}
+              className="conv-list__row"
+              style={{ transform: `translateY(${v.start}px)` }}
+            >
+              <ConversationItem
+                row={row}
+                to={hrefFor(row.clientId)}
+                time={timeLabel(row.lastMessage.at, timeOpts)}
+                selected={row.clientId === selectedId}
+                position={v.index + 1}
+                total={items.length}
+              />
+            </div>
+          );
+        })}
+      </div>
+      {query.isError && (
+        <div role="alert" className="conv-list__error">
+          <span>{t('page.loadFailed')}</span>
+          <Button onClick={() => void query.fetchNextPage()}>{t('page.retry')}</Button>
+        </div>
+      )}
+      {hasNextPage && (
+        <div className="conv-list__more">
+          <Button loading={isFetchingNextPage} onClick={() => void fetchNextPage()}>
+            {t('list.loadMore')}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

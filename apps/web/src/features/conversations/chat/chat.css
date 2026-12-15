@@ -1,0 +1,262 @@
+/* Chat (F.8.2): minimal joylashuv, faqat tokenlar. Dizayn keyin keladi (F.16.15). */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  /* F.14.4: klaviatura ochilganda sakramasin. */
+  max-height: 100dvh;
+}
+
+.chat-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.chat-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+.chat-owner {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.chat-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.chat-history {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.chat-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overflow-anchor: none;
+  padding: var(--space-2) var(--space-3);
+}
+.chat-older {
+  display: flex;
+  justify-content: center;
+}
+.chat-rows {
+  position: relative;
+  width: 100%;
+}
+.chat-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding-block: var(--space-1);
+}
+.chat-day,
+.chat-unread {
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+.chat-unread {
+  color: var(--color-danger);
+  border-top: 1px solid var(--color-danger);
+}
+.chat-new {
+  position: absolute;
+  bottom: var(--space-3);
+  right: var(--space-3);
+}
+
+.chat-bubble {
+  max-width: min(80%, 40rem);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+}
+.chat-bubble[data-kind='out'] {
+  margin-left: auto;
+  border-color: var(--color-primary);
+}
+.chat-bubble[data-kind='note'],
+.chat-bubble[data-kind='admin-note'] {
+  margin-inline: auto;
+  border-style: dashed;
+  border-color: var(--color-warning);
+}
+.chat-bubble[data-kind='system'] {
+  margin-inline: auto;
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+.chat-bubble[data-highlighted] {
+  outline: 2px solid var(--color-focus);
+}
+.chat-bubble p {
+  margin: 0;
+}
+.chat-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat-muted,
+.chat-deleted,
+.chat-file-state {
+  color: var(--color-text-muted);
+}
+.chat-note-label {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-warning);
+}
+.chat-quote {
+  display: block;
+  max-width: 100%;
+  text-align: start;
+  border-left: 3px solid var(--color-border);
+  font-size: var(--font-size-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-image,
+.chat-media,
+.chat-thumb {
+  max-width: 100%;
+  border-radius: var(--radius-md);
+}
+.chat-thumb {
+  max-height: 4rem;
+}
+.chat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+.chat-failed {
+  color: var(--color-danger);
+}
+.chat-warnings {
+  margin: 0;
+  padding-left: var(--space-4);
+  font-size: var(--font-size-xs);
+  color: var(--color-warning);
+}
+
+.chat-presence {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-warning);
+}
+.chat-presence:empty {
+  display: none;
+}
+
+.chat-composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) calc(var(--space-2) + var(--safe-bottom));
+  border-top: 1px solid var(--color-border);
+}
+.chat-composer[data-mode='NOTE'],
+.chat-composer[data-mode='ADMIN_NOTE'] {
+  border-top-color: var(--color-warning);
+}
+.chat-target p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+.chat-reply {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border-left: 3px solid var(--color-primary);
+  padding-left: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+.chat-attachments,
+.chat-pick {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.chat-attachments li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+.chat-popup {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-1);
+  max-height: 40vh;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  z-index: var(--z-dropdown);
+}
+.chat-popup [role='option'] {
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.chat-popup [role='option'][aria-selected='true'] {
+  background: var(--color-surface);
+  outline: 1px solid var(--color-focus);
+}
+.chat-input {
+  resize: none;
+  field-sizing: content;
+  max-height: 40vh;
+}
+.chat-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.chat-toolbar > :last-child {
+  margin-left: auto;
+}
+.chat-modes {
+  display: flex;
+  gap: var(--space-1);
+}
+.chat-modes [aria-pressed='true'] {
+  border-color: var(--color-primary);
+}
+
+/* F.14.4: telefonda chat to'liq kenglikda, pufak kengroq. */
+@media (max-width: 680px) {
+  .chat-bubble {
+    max-width: 92%;
+  }
+  .chat-header {
+    padding: var(--space-2);
+  }
+}
