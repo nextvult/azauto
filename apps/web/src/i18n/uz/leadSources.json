@@ -1,0 +1,149 @@
+{
+  "title": "Lid manbalari",
+  "sectionDescription": "Mijozlar qayerdan keladi va murojaat qaysi bosqichga, kimga tushadi; ariza formalari",
+  "intro": "Mijozlar qayerdan kelishi va yangi murojaat qayerga (qaysi bosqichga, kimga) tushishi.",
+  "toggles": {
+    "title": "Umumiy",
+    "unsorted": "Saralanmagan",
+    "unsortedHint": "Yoqilgan bo'lsa yangi murojaat avval «Yangi kelganlar»ga tushadi, xodim qabul qilgach voronkaga o'tadi; o'chirilsa darhol birinchi bosqichga.",
+    "duplicate": "Dublikat nazorati",
+    "duplicateHint": "Arizadagi telefon bazada bor bo'lsa, yangi mijoz ochilmaydi — ariza mavjud mijoz kartasiga qo'shiladi.",
+    "saved": "Saqlandi"
+  },
+  "channels": {
+    "title": "Kanallar"
+  },
+  "forms": {
+    "title": "Formalar va reklama",
+    "add": "＋ Forma qo'shish",
+    "empty": "Hozircha forma yo'q",
+    "emptyHint": "Sayt, Instagram bio yoki e'lon uchun ariza formasini yarating."
+  },
+  "table": {
+    "name": "Nomi",
+    "submissions": "Arizalar",
+    "lastSubmission": "Oxirgi ariza",
+    "target": "Qayerga tushadi",
+    "status": "Holat",
+    "actions": "Amallar",
+    "never": "—"
+  },
+  "type": {
+    "CHANNEL": "Kanal",
+    "FORM": "Forma",
+    "LEAD_ADS": "Facebook Lead Ads",
+    "MOBILE_APP": "Mobil ilova"
+  },
+  "kind": {
+    "none": "Ko'rsatilmagan",
+    "SITE": "Sayt",
+    "OLX": "OLX",
+    "UZUM": "Uzum",
+    "INSTAGRAM_BIO": "Instagram bio"
+  },
+  "status": {
+    "active": "Faol",
+    "paused": "To'xtatilgan"
+  },
+  "target": {
+    "DEFAULT": "Umumiy qoida bo'yicha",
+    "UNSORTED": "Saralanmagan",
+    "deletedStage": "O'chirilgan bosqich",
+    "autoOwner": "Taqsimot bo'yicha (avtomatik)",
+    "unknownOwner": "Noma'lum xodim",
+    "summary": "{{stage}} · {{owner}}"
+  },
+  "actions": {
+    "copy": "🔗 Nusxalash",
+    "copyLabel": "«{{name}}» havolasini nusxalash",
+    "copied": "Havola nusxalandi",
+    "copyFailed": "Nusxalab bo'lmadi. Havola: {{url}}",
+    "open": "Ochish ↗",
+    "openLabel": "«{{name}}» formasini yangi oynada ochish",
+    "pause": "❚❚",
+    "pauseLabel": "«{{name}}» ni to'xtatish",
+    "resume": "▶",
+    "resumeLabel": "«{{name}}» ni yoqish",
+    "paused": "«{{name}}» to'xtatildi",
+    "resumed": "«{{name}}» yoqildi",
+    "edit": "✎",
+    "editLabel": "«{{name}}» ni tahrirlash",
+    "delete": "O'chirish",
+    "deleteLabel": "«{{name}}» ni o'chirish"
+  },
+  "delete": {
+    "title": "Manbani o'chirish",
+    "confirm": "«{{name}}» o'chirilsinmi? Kelgan arizalar o'chmaydi.",
+    "submit": "O'chirish",
+    "done": "«{{name}}» o'chirildi"
+  },
+  "editor": {
+    "createTitle": "Yangi forma",
+    "editTitle": "Tahrirlash: {{name}}",
+    "main": "Asosiy",
+    "name": "Forma nomi",
+    "kind": "Qayerda ishlatiladi",
+    "targetStage": "Qaysi bosqichga tushsin",
+    "owner": "Mas'ul",
+    "active": "Faol (arizalar qabul qilinadi)",
+    "fieldsTitle": "Forma maydonlari",
+    "appearance": "Forma ko'rinishi",
+    "formTitle": "Sarlavha",
+    "description": "Qisqa matn",
+    "buttonText": "Tugma matni",
+    "created": "«{{name}}» yaratildi",
+    "saved": "«{{name}}» saqlandi",
+    "invalid": "Belgilangan maydonlarni tekshiring."
+  },
+  "fields": {
+    "row": "Savol {{n}}",
+    "label": "Mijoz ko'radigan savol",
+    "type": "Turi",
+    "mapTo": "CRM'da qayerga yoziladi",
+    "key": "Maydon kaliti",
+    "keyHint": "Tashqi sayt shu nom bilan yuboradi: lotin harfi, raqam va _.",
+    "required": "Majburiy",
+    "add": "+ Savol qo'shish",
+    "up": "↑",
+    "down": "↓",
+    "remove": "✕",
+    "upLabel": "{{n}}-savolni yuqoriga",
+    "downLabel": "{{n}}-savolni pastga",
+    "removeLabel": "{{n}}-savolni o'chirish"
+  },
+  "fieldType": {
+    "TEXT": "Matn",
+    "PHONE": "Telefon",
+    "TEXTAREA": "Katta matn"
+  },
+  "mapTo": {
+    "auto": "Nomidan aniqlansin",
+    "client": {
+      "name": "Ism",
+      "phone": "Telefon",
+      "vehicle": "Mashina",
+      "region": "Viloyat"
+    },
+    "deal": {
+      "note": "Izoh"
+    },
+    "skip": "Saqlamaslik",
+    "custom": "Qo'shimcha: {{name}}",
+    "deleted": "O'chirilgan qo'shimcha maydon"
+  },
+  "preview": {
+    "title": "Oldindan ko'rish",
+    "requiredMark": "*",
+    "phonePrefix": "+998"
+  },
+  "validation": {
+    "REQUIRED": "Majburiy maydon",
+    "TOO_LONG": "Ko'pi bilan {{max}} belgi",
+    "KEY_INVALID": "Lotin harfi bilan boshlansin; faqat harf, raqam va _ (40 belgigacha)",
+    "KEY_DUPLICATE": "Bu kalit boshqa savolda bor",
+    "KEY_RESERVED": "«website» nomi band (bot tuzog'i uchun)",
+    "FIELDS_MIN": "Kamida bitta savol bo'lsin",
+    "FIELDS_MAX": "Ko'pi bilan 20 ta savol",
+    "SERVER": "Server bu qiymatni qabul qilmadi"
+  }
+}

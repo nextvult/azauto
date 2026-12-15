@@ -1,0 +1,163 @@
+/* Lid manbalari va forma konstruktori — dizaynsiz (F.1, F.16.15): faqat joylashuv, qiymatlar tokenlardan. */
+
+.ls-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.ls-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+.ls-error {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+.ls-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.ls-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+.ls-table {
+  overflow-x: auto;
+}
+.ls-name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.ls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+}
+.ls-link {
+  color: var(--color-primary);
+  min-height: var(--touch-target);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-2);
+}
+.ls-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.ls-toggles__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Konstruktor: chapda sozlamalar, o'ngda oldindan ko'rish. */
+.ls-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+.ls-editor__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.ls-editor__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  margin: 0;
+}
+.ls-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.ls-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  margin: 0;
+}
+.ls-field-row__actions {
+  display: flex;
+  gap: var(--space-1);
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.ls-preview {
+  position: sticky;
+  top: 0;
+}
+.ls-preview__caption {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin: 0 0 var(--space-2);
+}
+.ls-preview__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+.ls-preview__title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  margin: 0;
+}
+.ls-preview__description {
+  color: var(--color-text-muted);
+  margin: 0;
+}
+.ls-preview__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.ls-preview__box {
+  min-height: var(--touch-target);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  color: var(--color-text-muted);
+}
+.ls-preview__box--tall {
+  min-height: calc(var(--touch-target) * 2);
+}
+.ls-preview__button {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  text-align: center;
+}
+
+/* F.14.4: telefonda bitta ustun, oldindan ko'rish pastda. */
+@media (max-width: 680px) {
+  .ls-editor,
+  .ls-field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ls-preview {
+    position: static;
+  }
+}

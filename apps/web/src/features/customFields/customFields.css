@@ -1,0 +1,113 @@
+/* Mijoz maydonlari — dizaynsiz (F.1, F.16.15): faqat joylashuv, qiymatlar tokenlardan. */
+
+.cf-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.cf-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+.cf-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+.cf-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.cf-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  margin: 0;
+}
+.cf-row .cf-options {
+  grid-column: 1 / -1;
+}
+.cf-row__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--space-1);
+  justify-content: flex-end;
+}
+.cf-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.cf-options__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cf-options__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  padding-left: var(--space-2);
+}
+.cf-toolbar,
+.cf-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.cf-preview {
+  position: sticky;
+  top: 0;
+}
+.cf-preview__caption {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin: 0 0 var(--space-2);
+}
+.cf-preview__card {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+.cf-preview__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+.cf-preview__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.cf-preview__row dt {
+  color: var(--color-text-muted);
+}
+.cf-preview__row dd {
+  margin: 0;
+  text-align: right;
+}
+
+/* F.14.4: telefonda bitta ustun, namuna pastda. */
+@media (max-width: 680px) {
+  .cf-layout,
+  .cf-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cf-preview {
+    position: static;
+  }
+}

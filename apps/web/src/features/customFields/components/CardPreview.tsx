@@ -1,0 +1,36 @@
+import type { Segment } from '@azauto/shared';
+import { useTranslation } from 'react-i18next';
+import { namedRows, type FieldRow } from '../model';
+
+/**
+ * «Kartada shunday ko'rinadi» (manba 4.10): mijoz kartasidagi qo'shimcha maydonlar namunasi —
+ * tanlangan segment uchun (umumiy + shu segmentniki). Faqat ko'rinish: haqiqiy boshqaruv elementi
+ * yo'q (fokus va label qidiruvlari tahrir maydonlari bilan aralashmasin).
+ */
+export function CardPreview({ rows, segment }: { rows: readonly FieldRow[]; segment: Segment }) {
+  const { t } = useTranslation('customFields');
+  const visible = namedRows(rows).filter((r) => r.segment === null || r.segment === segment);
+  return (
+    <section className="cf-preview" aria-label={t('preview.title')}>
+      <p className="cf-preview__caption">{t('preview.title')}</p>
+      <div className="cf-preview__card">
+        {visible.length === 0 ? (
+          <p className="cf-hint">{t('preview.empty')}</p>
+        ) : (
+          <dl className="cf-preview__list">
+            {visible.map((r) => (
+              <div key={r.uid} className="cf-preview__row">
+                <dt>{r.name}</dt>
+                <dd>
+                  {r.type === 'SELECT'
+                    ? r.options.join(' · ') || t('preview.sample.SELECT')
+                    : t(`preview.sample.${r.type}`)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </section>
+  );
+}
