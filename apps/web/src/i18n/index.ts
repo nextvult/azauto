@@ -4,12 +4,20 @@
  * yangi namespace uchun fayl qo'shish kifoya. Kalit shakli: `ns:kalit.yo'l` (`t('errors:NETWORK')`).
  * Tanlov shu brauzerda saqlanadi (F.16.13) va `user.locale`dan ustun.
  */
-import { LOCALES, type Locale } from '@azauto/shared';
+import type { Locale } from '@azauto/shared';
 import i18next, { type BackendModule, type ReadCallback } from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { storage } from '@/lib/storage';
 
 export const DEFAULT_LOCALE: Locale = 'uz';
+/**
+ * `@azauto/shared`dagi `LOCALES` bilan bir xil. Ish vaqtida shared'dan import qilinmaydi: barrel
+ * butun Zod sxemalarini tortadi, ochiq forma esa yengil bundle bo'lishi kerak (F.14.1). Tur
+ * `Locale` shared'dan, shuning uchun ro'yxat o'zgarsa kompilyator xato beradi (pastdagi tekshiruv).
+ */
+const LOCALES = ['uz', 'ru'] as const satisfies readonly Locale[];
+type _AllLocalesListed = Locale extends (typeof LOCALES)[number] ? true : never;
+const _allLocalesListed: _AllLocalesListed = true;
+void _allLocalesListed;
 /** Ilova ochilganda darhol kerak bo'ladigan namespace'lar. */
 export const PRELOAD_NAMESPACES = ['common', 'errors'] as const;
 
@@ -51,12 +59,40 @@ export function isLocale(v: unknown): v is Locale {
   return typeof v === 'string' && (LOCALES as readonly string[]).includes(v);
 }
 
+/**
+ * Tanlangan tilning brauzerdagi nusxasi. `@/lib/storage` o'rniga ataylab shu yerda: u `zod` va
+ * `@azauto/shared`ni tortadi, `@/i18n` esa (`api/errors.ts` orqali) ochiq formaning yengil bundle'iga
+ * ham kiradi (F.14.1). Kalit va shakl `storage` dagi bilan bir xil (`azauto.locale`, JSON); tenglikni
+ * `src/i18n/index.test.ts` tekshiradi. Xotira yo'q/taqiqlangan bo'lsa jim ishlaydi.
+ */
+const LOCALE_KEY = 'azauto.locale';
+
+function readStoredLocale(): Locale | null {
+  try {
+    // eslint-disable-next-line no-restricted-properties -- yuqoridagi izoh
+    const raw = window.localStorage.getItem(LOCALE_KEY);
+    const value: unknown = raw === null ? null : JSON.parse(raw);
+    return isLocale(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredLocale(lng: Locale): void {
+  try {
+    // eslint-disable-next-line no-restricted-properties -- yuqoridagi izoh
+    window.localStorage.setItem(LOCALE_KEY, JSON.stringify(lng));
+  } catch {
+    // Kvota tugagan yoki xotira taqiqlangan — til saqlanmaydi, ilova ishlashda davom etadi.
+  }
+}
+
 /** Boshlang'ich til (F.4.4.4): brauzerdagi tanlov → `user.locale` → `company.defaultLocale` → `uz`. */
 export function resolveInitialLocale(opts?: {
   userLocale?: string | null;
   companyDefault?: string | null;
 }): Locale {
-  const stored = storage.get('locale');
+  const stored = readStoredLocale();
   if (stored) return stored;
   if (isLocale(opts?.userLocale)) return opts.userLocale;
   if (isLocale(opts?.companyDefault)) return opts.companyDefault;
@@ -129,7 +165,7 @@ export function initTestI18n(lng: Locale = DEFAULT_LOCALE): typeof i18next {
 
 /** Til almashtirish: qayta yuklamasdan (F.12.1) va brauzerda eslab qolinadi. */
 export async function setLocale(lng: Locale): Promise<void> {
-  storage.set('locale', lng);
+  writeStoredLocale(lng);
   await i18n.changeLanguage(lng);
   document.documentElement.lang = lng;
 }

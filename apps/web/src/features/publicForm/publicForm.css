@@ -1,0 +1,66 @@
+/* Ochiq forma (F.8.4) — dizaynsiz (F.1, F.16.15): faqat joylashuv, qiymatlar tokenlardan. */
+
+.pf-page {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: calc(var(--space-6) + var(--safe-top)) var(--space-4)
+    calc(var(--space-6) + var(--safe-bottom));
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.pf-card {
+  width: 100%;
+  max-width: 28rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  position: relative;
+}
+.pf-logo {
+  height: 3rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  align-self: flex-start;
+}
+.pf-company {
+  font-weight: var(--font-weight-bold);
+  margin: 0;
+}
+.pf-title {
+  font-size: var(--font-size-xl);
+  margin: 0;
+}
+.pf-muted {
+  color: var(--color-text-muted);
+  margin: 0;
+}
+.pf-success {
+  font-size: var(--font-size-lg);
+  margin: 0;
+}
+/* Bot tuzog'i: ekrandan tashqarida (display:none ba'zi botlarni aldamaydi). */
+.pf-hp {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (max-width: 680px) {
+  .pf-page {
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+  }
+  .pf-card {
+    padding: var(--space-4);
+  }
+}

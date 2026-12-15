@@ -1,0 +1,203 @@
+import type { Locale } from '@azauto/shared';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { isApiError } from '@/api/errors';
+import { Banner, Button, ErrorState, Field, Input, Spinner, Textarea } from '@/ui';
+import { submitPublicForm } from './api';
+import {
+  buildBody,
+  detectFormLocale,
+  fieldErrorsFromDetails,
+  HONEYPOT,
+  initialValues,
+  MAX_LENGTH,
+  validate,
+  type FieldErrorCode,
+  type PublicFormView,
+} from './model';
+import { usePublicForm } from './usePublicForm';
+import './publicForm.css';
+
+type Props = {
+  slug: string | undefined;
+  /** Berilmasa brauzer tilidan (F.8.4). */
+  locale?: Locale;
+};
+
+type Notice = 'tooMany' | 'failed' | null;
+
+function browserLanguages(): readonly string[] {
+  if (typeof navigator === 'undefined') return [];
+  return navigator.languages.length > 0 ? navigator.languages : [navigator.language];
+}
+
+/**
+ * Ochiq forma (`/f/:slug`, F.8.4, manba 3.4): login talab qilinmaydi. Router'ga bog'liq emas —
+ * alohida kirish nuqtasidan (`slug` URL'dan) ham shu komponent chiziladi. Faqat `@/api/client`ning
+ * ochiq varianti, `@/ui` va i18n; Shell, auth holati, socket va TanStack Query yo'q.
+ */
+export function PublicForm({ slug, locale }: Props) {
+  const lng = locale ?? detectFormLocale(browserLanguages());
+  // Xodim tanlagan til (storage) emas, brauzer tili: `lng` bilan qat'iy tarjima (global til o'zgarmaydi).
+  const { t } = useTranslation('publicForm', { lng });
+  const { state, retry, markNotFound } = usePublicForm(slug);
+
+  let content;
+  if (state.status === 'loading') {
+    content = <Spinner label={t('loading')} />;
+  } else if (state.status === 'notFound') {
+    content = (
+      <div className="pf-card" role="status">
+        <h1 className="pf-title">{t('notFound.title')}</h1>
+        <p className="pf-muted">{t('notFound.hint')}</p>
+      </div>
+    );
+  } else if (state.status === 'error') {
+    content = <ErrorState message={t('loadError')} onRetry={retry} />;
+  } else {
+    content = <FormView slug={slug ?? ''} form={state.form} lng={lng} onGone={markNotFound} />;
+  }
+
+  return (
+    <main className="pf-page" lang={lng}>
+      {content}
+    </main>
+  );
+}
+
+function FormView({
+  slug,
+  form,
+  lng,
+  onGone,
+}: {
+  slug: string;
+  form: PublicFormView;
+  lng: Locale;
+  onGone: () => void;
+}) {
+  const { t } = useTranslation('publicForm', { lng });
+  const [values, setValues] = useState<Record<string, string>>(() => initialValues(form.fields));
+  const [errors, setErrors] = useState<Record<string, FieldErrorCode>>({});
+  const [notice, setNotice] = useState<Notice>(null);
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState(false);
+  const honeypot = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    document.title = form.title;
+  }, [form.title]);
+
+  const setValue = (key: string, value: string) => {
+    setValues((v) => ({ ...v, [key]: value }));
+    // Xato qiymat o'zgarishi bilan yo'qoladi; qayta yuborishda yana tekshiriladi.
+    setErrors((e) => {
+      if (!(key in e)) return e;
+      const next = { ...e };
+      delete next[key];
+      return next;
+    });
+  };
+
+  const onSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (sending) return;
+    setNotice(null);
+    const found = validate(form.fields, values);
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+    setSending(true);
+    try {
+      await submitPublicForm(slug, buildBody(form.fields, values, honeypot.current?.value ?? ''));
+      setDone(true);
+    } catch (err) {
+      if (isApiError(err) && err.code === 'VALIDATION_ERROR') {
+        setErrors(fieldErrorsFromDetails(err.details));
+      } else if (isApiError(err) && err.status === 404) {
+        onGone(); // forma shu orada to'xtatilgan yoki o'chirilgan
+      } else if (isApiError(err) && err.status === 429) {
+        setNotice('tooMany');
+      } else {
+        setNotice('failed');
+      }
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const header = (
+    <>
+      {form.logoUrl && <img className="pf-logo" src={form.logoUrl} alt={form.companyName ?? ''} />}
+      {!form.logoUrl && form.companyName && <p className="pf-company">{form.companyName}</p>}
+    </>
+  );
+
+  if (done) {
+    return (
+      <div className="pf-card">
+        {header}
+        <p className="pf-success" role="status">
+          {t('success')}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <form className="pf-card" onSubmit={(e) => void onSubmit(e)} noValidate>
+      {header}
+      <h1 className="pf-title">{form.title}</h1>
+      {form.description && <p className="pf-muted">{form.description}</p>}
+      {notice && (
+        <Banner tone="danger" role="alert">
+          {t(`notice.${notice}`)}
+        </Banner>
+      )}
+      {form.fields.map((f) => {
+        const error = errors[f.key];
+        const label = (
+          <>
+            {f.label}
+            {f.required && <span aria-hidden="true">{t('requiredMark')}</span>}
+          </>
+        );
+        const common = {
+          name: f.key,
+          value: values[f.key] ?? '',
+          maxLength: MAX_LENGTH[f.type],
+          required: f.required,
+        };
+        return (
+          <Field
+            key={f.key}
+            label={label}
+            required={f.required}
+            error={error ? t(`errors.${error}`) : undefined}
+          >
+            {f.type === 'TEXTAREA' ? (
+              <Textarea {...common} rows={4} onChange={(e) => setValue(f.key, e.target.value)} />
+            ) : (
+              <Input
+                {...common}
+                type={f.type === 'PHONE' ? 'tel' : 'text'}
+                inputMode={f.type === 'PHONE' ? 'tel' : undefined}
+                autoComplete={f.type === 'PHONE' ? 'tel' : undefined}
+                onChange={(e) => setValue(f.key, e.target.value)}
+              />
+            )}
+          </Field>
+        );
+      })}
+      {/* Bot tuzog'i (1.11.3): odamga ko'rinmaydi va fokus olmaydi; to'ldirilsa server jim tashlaydi. */}
+      <div className="pf-hp" aria-hidden="true">
+        <label>
+          {t('honeypot')}
+          <Input ref={honeypot} name={HONEYPOT} tabIndex={-1} autoComplete="off" defaultValue="" />
+        </label>
+      </div>
+      <Button type="submit" variant="primary" loading={sending}>
+        {form.buttonText}
+      </Button>
+    </form>
+  );
+}
