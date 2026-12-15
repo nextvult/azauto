@@ -1,0 +1,195 @@
+import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useSearchParams } from 'react-router';
+import { hashKey } from '@tanstack/react-query';
+import {
+  usePipelineStagesQuery,
+  usePublicSettingsQuery,
+  type PipelineStage,
+} from '@/app/bootQueries';
+import { useLocale } from '@/app/preferences';
+import { useSegment } from '@/app/segmentStore';
+import { errorMessage } from '@/api/errors';
+import { usePermissions } from '@/auth/usePermission';
+import { useIsMobile } from '@/lib/useIsMobile';
+import { Button, EmptyState, ErrorState, Spinner, toast } from '@/ui';
+import {
+  AmountDialog,
+  LoseDialog,
+  ReopenDialog,
+  SpamDialog,
+  WinDialog,
+} from '../actions/DealDialogs';
+import { useMarkUnread } from '../actions/mutations';
+import { QuickAddClientDialog } from '../actions/QuickAddClientDialog';
+import type { BoardColumnBlock, DealCard } from '../types';
+import { BoardActionsProvider, type BoardActions, type DealActionKind } from './BoardContext';
+import { BoardColumn } from './BoardColumn';
+import { BoardToolbar } from './BoardToolbar';
+import { filtersFromSearch } from './filters';
+import { useBoardQuery, useStageMove } from './queries';
+import { useBoardDnd } from './useBoardDnd';
+import './board.css';
+
+const DIALOGS: Record<DealActionKind, typeof WinDialog> = {
+  win: WinDialog,
+  lose: LoseDialog,
+  spam: SpamDialog,
+  reopen: ReopenDialog,
+  amount: AmountDialog,
+};
+
+const DEFAULT_TIME_ZONE = 'UTC';
+
+/** `/deals` — Savdo doskasi (kanban), F.8.1 / F.8.5. */
+export default function BoardPage() {
+  // Namespace'lar lazy (F.12.1): `deals` yuklanguncha xom kalit ko'rinmasin.
+  const { t, ready } = useTranslation('deals');
+  const { t: tc } = useTranslation('common');
+  const { locale } = useLocale();
+  const segment = useSegment();
+  const isMobile = useIsMobile();
+  const [sp] = useSearchParams();
+  const canFilterOwner = usePermissions(['clients.readAll', 'users.readBasic']);
+  const filters = useMemo(() => filtersFromSearch(sp, canFilterOwner), [sp, canFilterOwner]);
+
+  const stagesQuery = usePipelineStagesQuery(segment);
+  const settings = usePublicSettingsQuery();
+  const board = useBoardQuery(filters);
+  // `mutate` barqaror (TanStack): kontekst har renderda yangilanmasin, kartochkalar memo'si saqlansin.
+  const { mutate: moveMutate } = useStageMove();
+  const { mutate: markUnreadMutate } = useMarkUnread();
+
+  const [dialog, setDialog] = useState<{ kind: DealActionKind; card: DealCard } | null>(null);
+  const [quickAdd, setQuickAdd] = useState(false);
+
+  const stageName = useCallback(
+    (s: PipelineStage) => (locale === 'ru' && s.nameRu ? s.nameRu : s.nameUz),
+    [locale],
+  );
+
+  const onDrop = useCallback(
+    (card: { dealId: string }, toColumn: string) =>
+      moveMutate({ dealId: card.dealId, toStageId: toColumn }),
+    [moveMutate],
+  );
+  // F.14.4: telefonda sudrash yo'q — kartochka menyusi.
+  const dnd = useBoardDnd({ enabled: !isMobile, onDrop });
+
+  const stages = useMemo(() => stagesQuery.data ?? [], [stagesQuery.data]);
+  const actions = useMemo<BoardActions>(
+    () => ({
+      stages,
+      stageName,
+      moveTo: (card, from, to) => {
+        if (from !== to) moveMutate({ dealId: card.dealId, toStageId: to });
+      },
+      openAction: (kind, card) => setDialog({ kind, card }),
+      markUnread: (card) =>
+        markUnreadMutate({ dealId: card.dealId }, { onError: (e) => toast.error(errorMessage(e)) }),
+      cardDragProps: dnd.cardProps,
+      draggingId: dnd.draggingId,
+      currency: settings.data?.['company.currency']?.base,
+      timeZone: settings.data?.['company.timezone'] ?? DEFAULT_TIME_ZONE,
+    }),
+    [stages, stageName, moveMutate, markUnreadMutate, dnd.cardProps, dnd.draggingId, settings.data],
+  );
+
+  const data = board.data;
+  const blockOf = useMemo(() => {
+    const m = new Map<string, BoardColumnBlock>();
+    for (const s of data?.stages ?? []) m.set(s.stageId, s);
+    return m;
+  }, [data]);
+  // Filtr o'zgarsa ustunlar holati (ochilgan sahifalar, «Eskilar») boshidan boshlanadi.
+  const filtersHash = hashKey([filters]);
+
+  const ActionDialog = dialog ? DIALOGS[dialog.kind] : null;
+
+  let body;
+  if (board.isPending || stagesQuery.isPending) {
+    body = <Spinner label={t('loading')} />;
+  } else if (board.isError || stagesQuery.isError) {
+    const err = board.error ?? stagesQuery.error;
+    body = (
+      <ErrorState
+        message={errorMessage(err)}
+        requestId={err?.requestId}
+        onRetry={() => {
+          void board.refetch();
+          void stagesQuery.refetch();
+        }}
+      />
+    );
+  } else if (stages.length === 0) {
+    body = <EmptyState title={t('noStages')} />;
+  } else {
+    const closed: Array<[string, BoardColumnBlock | undefined, string]> = filters.includeClosed
+      ? [
+          ['WON', data?.won, t('column.won')],
+          ['LOST', data?.lost, t('column.lost')],
+        ]
+      : [];
+    body = (
+      <div className="deal-board" data-mobile={isMobile || undefined}>
+        {stages.map((s) => {
+          const block = blockOf.get(s.id);
+          if (!block) return null;
+          return (
+            <BoardColumn
+              key={`${s.id}|${filtersHash}`}
+              column={s.id}
+              title={stageName(s)}
+              color={s.color}
+              filters={filters}
+              block={block}
+              boardUpdatedAt={board.dataUpdatedAt}
+              dropProps={dnd.columnProps(s.id, true)}
+              isOver={dnd.overColumn === s.id}
+            />
+          );
+        })}
+        {closed.map(([id, block, title]) =>
+          block ? (
+            <BoardColumn
+              key={`${id}|${filtersHash}`}
+              column={id}
+              title={title}
+              filters={filters}
+              block={block}
+              boardUpdatedAt={board.dataUpdatedAt}
+              dropProps={{}}
+              isOver={false}
+            />
+          ) : null,
+        )}
+      </div>
+    );
+  }
+
+  if (!ready) return <Spinner label={tc('loading')} />;
+
+  return (
+    <BoardActionsProvider value={actions}>
+      <div className="deal-page">
+        <div className="deal-page-head">
+          <h1>{t('title')}</h1>
+          {data && (
+            <Link to="/deals/unsorted" className="deal-unsorted-link">
+              {t('unsortedLink', { count: data.unsortedCount })}
+            </Link>
+          )}
+          <Button variant="primary" onClick={() => setQuickAdd(true)}>
+            {t('quickAdd.open')}
+          </Button>
+        </div>
+        <BoardToolbar canFilterOwner={canFilterOwner} noTaskCount={data?.noTaskCount} />
+        {body}
+      </div>
+      {ActionDialog && dialog && (
+        <ActionDialog card={dialog.card} onClose={() => setDialog(null)} />
+      )}
+      {quickAdd && <QuickAddClientDialog onClose={() => setQuickAdd(false)} />}
+    </BoardActionsProvider>
+  );
+}

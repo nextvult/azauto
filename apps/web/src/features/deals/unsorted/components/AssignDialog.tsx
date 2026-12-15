@@ -1,0 +1,121 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useId, useMemo } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { errorMessage, isApiError, mapFieldErrors } from '@/api/errors';
+import { Banner, Button, Dialog, ErrorState, Field, Select, Spinner, Textarea, toast } from '@/ui';
+import { useAssignableStaff, useAssignClients } from '../queries';
+import { assignForm, type AssignFormInput, type AssignFormValues } from '../schemas';
+
+export type AssignDialogProps = {
+  /** Tanlangan qatorlarning mijoz id'lari (takrorsiz). */
+  clientIds: readonly string[];
+  onClose: () => void;
+  /** Muvaffaqiyatdan keyin (tanlovni tozalash uchun). */
+  onDone: () => void;
+};
+
+/**
+ * «Xodimga berish…» (F.8.6, `clients.assign`): xodim tanlanadi, sabab majburiy (1–500).
+ * Server xatosi (`CLIENT_OWNER_INVALID` va h.k.) oynada qoladi; tanlov va sabab yo'qolmaydi.
+ */
+export function AssignDialog({ clientIds, onClose, onDone }: AssignDialogProps) {
+  const { t } = useTranslation(['dealsUnsorted', 'common', 'shell']);
+  const formId = useId();
+  const staff = useAssignableStaff(true);
+  const assign = useAssignClients();
+  const form = useForm<AssignFormInput, unknown, AssignFormValues>({
+    resolver: zodResolver(assignForm),
+    defaultValues: { ownerId: '', reason: '' },
+  });
+  const { errors } = form.formState;
+
+  const options = useMemo(
+    () =>
+      (staff.data ?? []).map((u) => ({
+        value: u.id,
+        label: `${u.name} — ${t(`shell:roles.${u.role}`, { defaultValue: u.role })}`,
+      })),
+    [staff.data, t],
+  );
+
+  const onSubmit = form.handleSubmit(async (v) => {
+    try {
+      const res = await assign.mutateAsync({
+        clientIds: [...clientIds],
+        ownerId: v.ownerId,
+        reason: v.reason,
+      });
+      if (res.updated > 0) toast.success(t('assign.success', { n: res.updated }));
+      else toast.info(t('assign.nothing'));
+      onDone();
+    } catch (e) {
+      if (mapFieldErrors(e, form.setError)) return;
+      form.setError('root.server', { type: 'server', message: errorMessage(e) });
+    }
+  });
+
+  const rootError = errors.root?.server?.message;
+  const submitting = form.formState.isSubmitting;
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={t('assign.title')}
+      dismissOnOverlay={false}
+      footer={
+        <>
+          <Button onClick={onClose}>{t('common:cancel')}</Button>
+          <Button
+            type="submit"
+            form={formId}
+            variant="primary"
+            loading={submitting}
+            disabled={staff.isPending || staff.isError}
+          >
+            {t('assign.submit')}
+          </Button>
+        </>
+      }
+    >
+      <p>{t('assign.selected', { n: clientIds.length })}</p>
+      {staff.isPending ? (
+        <Spinner label={t('assign.staffLoading')} />
+      ) : staff.isError ? (
+        <ErrorState
+          message={errorMessage(staff.error)}
+          requestId={isApiError(staff.error) ? staff.error.requestId : undefined}
+          onRetry={() => void staff.refetch()}
+        />
+      ) : (
+        <form id={formId} onSubmit={(e) => void onSubmit(e)} noValidate className="unsorted-assign">
+          <Field
+            label={t('assign.staff')}
+            error={errors.ownerId ? t('assign.validation.ownerId') : undefined}
+            required
+          >
+            <Select
+              {...form.register('ownerId')}
+              options={options}
+              placeholder={t('assign.staffPlaceholder')}
+            />
+          </Field>
+          <Field
+            label={t('assign.reason')}
+            hint={t('assign.reasonHint')}
+            error={errors.reason ? t('assign.validation.reason') : undefined}
+            required
+          >
+            <Textarea {...form.register('reason')} rows={3} maxLength={600} />
+          </Field>
+          {rootError && (
+            <Banner tone="danger" role="alert">
+              {rootError}
+            </Banner>
+          )}
+        </form>
+      )}
+    </Dialog>
+  );
+}

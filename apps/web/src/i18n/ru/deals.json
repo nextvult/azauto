@@ -1,0 +1,130 @@
+{
+  "title": "Продажи",
+  "loading": "Загрузка доски…",
+  "noStages": "Этапы воронки не настроены",
+  "unsortedLink": "Новые обращения: {{count}}",
+  "card": {
+    "number": "№{{number}}",
+    "needsReply": "Нужен ответ",
+    "actionsFor": "{{name}}: действия",
+    "taskDue": "Задача: {{due}}",
+    "taskNoDue": "Есть задача",
+    "taskOverdue": "Задача просрочена: {{due}}"
+  },
+  "channels": {
+    "TELEGRAM": "Telegram",
+    "TELEGRAM_BUSINESS": "Telegram Business",
+    "INSTAGRAM": "Instagram",
+    "MESSENGER": "Messenger",
+    "WHATSAPP": "WhatsApp",
+    "SMS": "SMS",
+    "PHONE": "Телефон",
+    "FORM": "Форма",
+    "TEST": "Тест"
+  },
+  "actions": {
+    "moveTo": "Перевести на этап «{{stage}}»",
+    "win": "Продано",
+    "lose": "Не купил",
+    "spam": "Спам",
+    "reopen": "Открыть заново",
+    "amount": "Изменить сумму",
+    "markUnread": "Отметить «Нужен ответ»"
+  },
+  "column": {
+    "countLabel": "Количество обращений: {{count}}",
+    "sumLabel": "Сумма (последние 30 дней)",
+    "loadMore": "Загрузить ещё",
+    "loading": "Загрузка…",
+    "empty": "Нет обращений",
+    "old": "Старые ({{count}})",
+    "oldList": "{{stage}}: старые",
+    "won": "Продано",
+    "lost": "Не купил"
+  },
+  "filters": {
+    "search": "Поиск",
+    "searchPlaceholder": "Имя, телефон, машина…",
+    "owner": "Ответственный",
+    "ownerAll": "Все",
+    "noTask": "Без задачи",
+    "noTaskCount": "Без задачи ({{count}})",
+    "includeClosed": "Показать закрытые"
+  },
+  "win": {
+    "title": "Продано: {{name}}",
+    "amount": "Сумма",
+    "amountHint": "Необязательно",
+    "submit": "Закрыть как продано",
+    "done": "{{name}}: продано",
+    "validation": {
+      "amount": "Неверная сумма (например 125000 или 125000.50)"
+    }
+  },
+  "lose": {
+    "title": "Не купил: {{name}}",
+    "reason": "Причина",
+    "reasonPlaceholder": "Выберите причину",
+    "comment": "Комментарий",
+    "productText": "Какой товар был нужен",
+    "submit": "Закрыть как не купил",
+    "done": "{{name}}: не купил",
+    "validation": {
+      "reasonCode": "Причина не выбрана",
+      "comment": "Для этой причины комментарий обязателен",
+      "productText": "Для этой причины укажите товар"
+    }
+  },
+  "spam": {
+    "title": "Спам: {{name}}",
+    "reason": "Причина",
+    "reasons": {
+      "AD_SPAM": "Реклама / спам",
+      "WRONG_CHAT": "Написал по ошибке"
+    },
+    "comment": "Комментарий",
+    "submit": "Отметить как спам",
+    "done": "{{name}}: спам",
+    "validation": {
+      "reason": "Выберите причину",
+      "comment": "Комментарий слишком длинный"
+    }
+  },
+  "reopen": {
+    "title": "Открыть заново: {{name}}",
+    "reason": "Причина",
+    "submit": "Открыть заново",
+    "done": "{{name}}: открыто заново",
+    "validation": {
+      "reason": "Причина обязательна (до 500 символов)"
+    }
+  },
+  "amount": {
+    "title": "Сумма: {{name}}",
+    "amount": "Сумма",
+    "hint": "Если оставить пустым, сумма будет удалена",
+    "submit": "Сохранить сумму",
+    "done": "Сумма сохранена",
+    "validation": {
+      "amount": "Неверная сумма (например 125000 или 125000.50)"
+    }
+  },
+  "quickAdd": {
+    "open": "Новый клиент",
+    "title": "Новый клиент",
+    "name": "Имя",
+    "phone": "Телефон",
+    "vehicleModel": "Модель машины",
+    "vehicleType": "Тип машины",
+    "vehicleTypeNone": "Не выбран",
+    "submit": "Добавить клиента",
+    "done": "{{name}} добавлен",
+    "openExisting": "Открыть карточку существующего клиента",
+    "validation": {
+      "name": "Имя обязательно (до 150 символов)",
+      "phone": "Неверный номер телефона",
+      "vehicleModel": "Модель машины до 100 символов",
+      "vehicleTypeCode": "Неверный тип машины"
+    }
+  }
+}

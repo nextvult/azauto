@@ -1,0 +1,123 @@
+/* «Yangi kelganlar» — dizaynsiz (F.1, F.16.15): faqat joylashuv, qiymatlar tokenlardan. */
+
+.unsorted-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+.unsorted-page__header h2 {
+  margin: 0;
+}
+
+.unsorted-switch {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+.unsorted-switch__link {
+  padding: var(--space-2) var(--space-3);
+  min-height: var(--touch-target);
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.unsorted-switch__link[aria-current='page'] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.unsorted-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin-block: var(--space-3);
+}
+
+.unsorted-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.unsorted-list__item {
+  border-bottom: 1px solid var(--color-border);
+}
+/* Virtual rejim: qatorlar absolyut joylashadi, balandlikni `measureElement` o'lchaydi. */
+.unsorted-scroll {
+  max-height: 70vh;
+  overflow: auto;
+}
+.unsorted-list--virtual {
+  position: relative;
+  width: 100%;
+}
+.unsorted-list__item--virtual {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.unsorted-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) 0;
+}
+.unsorted-row__main {
+  flex: 1;
+  min-width: 0;
+}
+.unsorted-row__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.unsorted-row__number {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.unsorted-row__message {
+  margin: var(--space-1) 0;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.unsorted-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.unsorted-more {
+  margin-top: var(--space-4);
+  text-align: center;
+}
+
+.unsorted-assign {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* F.14: telefonda qator ustun bo'ladi, tugma butun kenglikda. */
+@media (max-width: 680px) {
+  .unsorted-row {
+    flex-wrap: wrap;
+  }
+  .unsorted-row > .ui-button {
+    width: 100%;
+    min-height: var(--touch-target);
+  }
+}
