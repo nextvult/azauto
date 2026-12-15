@@ -3,7 +3,7 @@
 ## >>> KEYINGI CLAUDE UCHUN (15.12.2026) <<<
 1. `CLAUDE.md` ni o'qing (qoidalar, stack, muhit, git va portfolio tartibi).
 2. **Tayyor:** 0-modul (asos), 1-modul (mijozlar va lidlar) va 2-modul (suhbatlar) va 3-modul (vazifalar, bildirishnomalar). 317 ta test o'tadi. TZ to'liq: `tz/00`–`tz/13`. `tz/13-shartnomalar.md` ustun turadi.
-3. **Keyingi ish: 4-modul (Sotuv) kodi** — `tz/06-modul-4-sotuv.md` + shartnoma. **Foydalanuvchi aytgandan keyin boshlanadi.** Quruvchi agent (Opus/high) yozadi; keyin alohida tekshiruvchi agent (Opus/high, faqat o'qiydi) kodni TZ bilan solishtiradi — 3-modulda bu jiddiy xato topdi. Asosiy sessiya tuzatadi, tekshiradi, commit + push qiladi.
+3. **HOZIR ISHLAYAPTI: agent «Quruvchi-4» (Opus/high) 4-modul (Sotuv) kodini yozyapti** — `tz/06-modul-4-sotuv.md` + shartnoma. Sessiya uzilgan bo'lsa: kod commit qilinmagan holda diskda bo'ladi (`git status`), uni o'chirmang; tekshirib davom ettiring. Quruvchi agent (Opus/high) yozadi; keyin alohida tekshiruvchi agent (Opus/high, faqat o'qiydi) kodni TZ bilan solishtiradi — 3-modulda bu jiddiy xato topdi. Asosiy sessiya tuzatadi, tekshiradi, commit + push qiladi.
    - 3-modulda ochiq qolgan mayda narsalar `tz/05` oxirida («Ochiq qolgan mayda narsalar»).
 4. Keyin modullar ketma-ket: 4 → 5/7/8 (parallel mumkin) → 6. Integratsiyalar (9) eng oxirida.
 5. **Har bosqich oxirida to'xtab, foydalanuvchiga hisobot bering.** Foydalanuvchi bilan o'zbekcha, qisqa gaplashing.
@@ -19,7 +19,7 @@ KALODKA CRM'ga o'xshash CRM'ni noldan quryapmiz. Bu qayta ishlatiladigan shablon
 | 1 Mijozlar va lidlar | 03 | ✅ | — |
 | 2 Suhbatlar (inbox, xabarlar, fayllar) | 04 | ✅ | — |
 | 3 Vazifalar va bildirishnomalar | 05 | ✅ | — |
-| 4 Sotuv (buyurtma, to'lov, qoldiq, fx) | 06 | ⏭ keyingi | 60–90 daq |
+| 4 Sotuv (buyurtma, to'lov, qoldiq, fx) | 06 | 🔨 Quruvchi-4 yozyapti | 60–90 daq |
 | 5 Xodimlar (davomat, oylik) | 07 | ⏳ | 50–70 daq |
 | 6 Avtomatika (qoidalar, fon ishlari) | 08 | ⏳ | 60–90 daq |
 | 7 Analitika, zaxira, import | 09 | ⏳ | 40–60 daq |
