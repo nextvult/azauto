@@ -1,0 +1,21 @@
+{
+  "restored": "Aloqa tiklandi — saqlandi",
+  "status": {
+    "dirty": "Saqlanmagan o'zgarish bor",
+    "saving": "Saqlanmoqda…",
+    "saved": "Saqlandi",
+    "error": "Xato",
+    "conflict": "Boshqa xodim o'zgartirdi"
+  },
+  "conflict": {
+    "title": "Yozuv boshqa xodim tomonidan o'zgartirildi",
+    "mine": "Sizniki",
+    "theirs": "Serverdagi",
+    "changedByOther": "Boshqa xodim o'zgartirdi — yangilash"
+  },
+  "pending": {
+    "title": "Kiritilmay qolgan o'zgarishlar bor",
+    "apply": "Qo'llash",
+    "discard": "Bekor qilish"
+  }
+}
