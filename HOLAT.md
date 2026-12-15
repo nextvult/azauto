@@ -3,7 +3,11 @@
 ## >>> KEYINGI CLAUDE UCHUN (15.12.2026) <<<
 1. `CLAUDE.md` ni o'qing (qoidalar, stack, muhit, git va portfolio tartibi).
 2. **Tayyor:** 0-modul (asos), 1-modul (mijozlar va lidlar) va 2-modul (suhbatlar). 257 ta test o'tadi. TZ to'liq: `tz/00`–`tz/13`. `tz/13-shartnomalar.md` ustun turadi.
-3. **HOZIR ISHLAYAPTI (15.12 kechqurun): agent «Quruvchi-3» (Opus/high) 3-modul kodini yozyapti.** Agar sessiya uzilgan bo'lsa: `git status` bilan commit qilinmagan ishni ko'ring, tekshiring va davom ettiring. **3-modul (Vazifalar va bildirishnomalar) kodi** — `tz/05-modul-3-vazifalar.md` + shartnoma S.3.4 va S.4. Quruvchi agent (Opus/high) yozadi; asosiy sessiya tekshiradi (`pnpm typecheck && pnpm lint && pnpm test && pnpm format:check`), mazmun bo'yicha batafsil commitlar qiladi va `miraziz` branchiga push qiladi.
+3. **3-MODUL YARIM YO'LDA, COMMIT QILINMAGAN (15.12 kechqurun).** Foydalanuvchi noutbukni o'chirdi, shuning uchun agent «Quruvchi-3» to'xtatildi. Kod diskda, ishchi papkada turibdi (`git status`: 36 ta o'zgargan/yangi fayl). **Uni o'chirmang, `git checkout`/`stash` qilmang.**
+   - Yozilgan: `apps/api/src/modules/tasks/`, `apps/api/src/modules/notifications/`, `apps/api/src/jobs/tasks.ts`, migratsiya `20261215125449_tasks_module3`, `packages/shared/src/{tasks,notifications}.ts` va `i18n/`, `scripts/perf-tasks.ts`, testlar (`tasks`, `auto`, `board`, `events`, `races`, `notifications`, `push`). 0/1-modul fayllarida ham o'zgarishlar bor.
+   - Holati: `pnpm typecheck` toza. **Testlar to'liq o'tgani tasdiqlanmagan** — agent `notifications.test.ts` ustida ishlayotganda to'xtatildi va yakuniy hisobot bermadi.
+   - Davom ettirish: `scripts/dev-services.sh start` → `pnpm db:migrate` → `pnpm typecheck && pnpm lint && pnpm format:check && pnpm test`. Yiqilgan testlarni yangi quruvchi agent (Opus/high) yoki asosiy sessiya tuzatadi; `tz/05` va shartnoma S.3.4, S.4 bilan solishtirib, qilinmagan joy qolmaganini tekshiring. To'plam kamida 3 marta o'tsin, `pg.log`da yangi `deadlock detected` bo'lmasin. Keyin commitlar (shared → infra → sxema → kod → testlar), push, TZ «Qarorlar»i, hisobot.
+   - **Bu tugagach to'xtang** (foydalanuvchi shunday dedi): 4-modul u aytgandan keyin.
 4. Keyin modullar ketma-ket: 4 → 5/7/8 (parallel mumkin) → 6. Integratsiyalar (9) eng oxirida.
 5. **Har bosqich oxirida to'xtab, foydalanuvchiga hisobot bering.** Foydalanuvchi bilan o'zbekcha, qisqa gaplashing.
 6. Lokal xizmatlar: `scripts/dev-services.sh start` (PostgreSQL parol `1`, Redis).
@@ -17,7 +21,7 @@ KALODKA CRM'ga o'xshash CRM'ni noldan quryapmiz. Bu qayta ishlatiladigan shablon
 | 0 Asos | 02 | ✅ | — |
 | 1 Mijozlar va lidlar | 03 | ✅ | — |
 | 2 Suhbatlar (inbox, xabarlar, fayllar) | 04 | ✅ | — |
-| 3 Vazifalar va bildirishnomalar | 05 | 🔨 Quruvchi-3 yozyapti | 40–60 daq |
+| 3 Vazifalar va bildirishnomalar | 05 | 🔨 yarim yo'lda, commit qilinmagan | 40–60 daq |
 | 4 Sotuv (buyurtma, to'lov, qoldiq, fx) | 06 | ⏳ | 60–90 daq |
 | 5 Xodimlar (davomat, oylik) | 07 | ⏳ | 50–70 daq |
 | 6 Avtomatika (qoidalar, fon ishlari) | 08 | ⏳ | 60–90 daq |
@@ -200,6 +204,7 @@ Modullar bir-biridan so'ragan narsalar. Kerakli fayllarga kiritiladi, keyin umum
 - 15.12: sherik (Fedora) `dev-services.sh`ga podman yo'lini qo'shdi (`485f4ab`).
 - 15.12: 2-modul kodi yozildi (Quruvchi-2). Asosiy sessiya tekshiruvida beqaror test topildi (TRUNCATE va worker deadlock); `pauseWorkers` bilan tuzatildi. 5 ta commit, 256 ta test.
 - 15.12: sessiya ko'rib chiqildi. 2-modulda haqiqiy deadlock topildi va tuzatildi (yuborish worker'i ↔ kiruvchi xabar; xabar ikki marta ketishi mumkin edi). `dev-services.sh` `~/.psqlrc` bor kompyuterda Redis'ni yoqmay to'xtab qolardi, tuzatildi. 257 ta test.
+- 15.12: 3-modul kodi boshlandi (Quruvchi-3). Foydalanuvchi noutbukni o'chirgani uchun agent to'xtatildi; kod commit qilinmagan holda diskda qoldi.
 - 14.12: 1-modul bosqichi yopildi: TZ kodga moslashtirildi, `recordClientEvent` qo'shildi, foydalanuvchiga hisobot berildi.
 - 14.12: Tozalovchi yakuniy tuzatishlarni qildi (commit `5d3322c`).
 - 14.12: Quruvchi-1 1-modul kodini yozdi. U 5 ta commitga bo'linib push qilindi (`54861dd`..`8cc670f`).
