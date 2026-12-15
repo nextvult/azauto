@@ -912,3 +912,28 @@ Umumiy qoida: manbada qanday bo'lsa, shunday; mo'rt joylar to'g'ri loyihalashtir
 22. **Bildirishnoma turi** `Notification.type` `String` va registr (`registerNotificationType`): boshqa modullar o'z turlarini 3-modul migratsiyasisiz qo'shadi (S.10, 18-qaror).
 23. **Bildirishnomani 3-modul yaratadi**: 2 va 9-modul hodisalarini tinglab o'zi; 4–9-modullar `notify` ni to'g'ridan-to'g'ri chaqiradi (S.10, 16-qaror).
 24. **Web Push 3-modulda** (VAPID `.env`, `PushSubscription`); 9-modul faqat FCM transporti (`registerPushSender('FCM')`) (S.10, 39-qaror).
+
+### Kod yozishda qabul qilingan qarorlar (15.12.2026)
+25. **Qulflash** (3.2.7 o'rniga): advisory lock emas, mijoz qatori `FOR NO KEY UPDATE` bilan qulflanadi (`lockTaskClient`), tartib `Client` → `Deal` → `Task` (tz/04, 33–34-qarorlar). 1-moduldagi murojaat amallari (`loadForAction`) ham endi avval mijozni, keyin murojaatni qulflaydi.
+26. **Yopiq murojaatdagi aloqa vazifasi.** Noyob indeks murojaat holatiga qaramaydi: bitta murojaatda bitta ochiq `FOLLOW_UP`/`REPLY`. Yopiq murojaatga ikkinchisi qo'yilsa, eskisi `DUPLICATE` («takror — olib tashlandi») bilan yopiladi; pauza qo'yilmaydi (`clearContactSlot`). Tekshiruvda topilgan: ilgari bu holat `500` berardi.
+27. **FK:** faqat `Task.clientId` → `Client`. `Task.ownerId` va `Notification.userId` uchun FK yo'q (1–2-moduldagidek, 0-modul jadvaliga bog'lanmaydi).
+28. `createTask` `{ task, action }` qaytaradi (`action`: `CREATED` yoki `UPDATED`), shartnomadagi `→ Task` o'rniga: API `201`/`200` ni shundan ajratadi.
+29. Registrlar `packages/shared/src/tasks.ts` va `packages/shared/src/notifications.ts` fayllarida.
+30. `client.assigned` da uchinchi xodimga qo'yilgan **avtomatik** vazifalar ham yangi mas'ulga o'tadi (qo'lda qo'yilganlari o'zgarmaydi): soatlik xavfsizlik to'ri bilan bir xil natija.
+31. `message.received` da `kind = FORM` bo'lsa `NEW_MESSAGE` bildirishnomasi yaratilmaydi: `FORM_SUBMITTED` bilan ikki marta signal bo'lmasin.
+32. `client.assigned` payloadiga `actorId` qo'shildi (bildirishnomada «kim biriktirdi» uchun).
+33. `session.revoked` tinglovchisi `sync`, `user.*` tinglovchilari `afterCommit` rejimida (shartnomada `async`): push obunasi darhol o'chadi.
+34. Ommaviy vazifa javobida qo'shimcha sabab `ERROR`: bo'lak xato bersa mijozlar bittadan qayta ishlanadi.
+35. Qo'lda tahrirlangan avtomatik vazifada `autoKind`, `closeOnlyByCall` va `autoLines` saqlanadi (tarix va kartadagi amallar yo'qolmasin); `origin` `MANUAL` bo'ladi.
+36. Vazifa socket hodisalari `admins` xonasiga segmentga ajratilmay boradi (1 va 2-moduldagidek, xona bitta).
+37. `badges.changed` kalitlari `tasks` va `notifications`; `GET /badges` maydonlari `tasksOverdue` va `notificationsUnread`. Frontend kalit bo'yicha `GET /badges` ni qayta so'raydi.
+38. Bildirishnoma ID'si (UUID v7) Node'da yasaladi (`lib/uuid.ts`): PostgreSQL 17 da `uuidv7()` yo'q.
+39. Push xatosida `failCount` bitta xabar uchun bir marta oshadi (faqat oxirgi urinishda), aks holda 3 ta qayta urinish obunani muddatidan oldin o'chirardi.
+40. Baza ulanishi `TimeZone=UTC` bilan ochiladi (`lib/prisma.ts`): server zonasi boshqa bo'lsa vaqtlar siljimaydi.
+
+**Ochiq qolgan mayda narsalar** (tekshiruvda topilgan, hozir tuzatilmagan):
+- `once()` idempotentligi atomar emas: jarayon o'rtada tushsa bildirishnoma sanog'i bittaga oshishi mumkin;
+- `markEscalated` mijoz qulfisiz ishlaydi (kam uchraydigan deadlock, 6-modul qayta uradi);
+- merge paytida ikkinchi mijozga yangi bildirishnoma tushsa, merge bekor bo'lishi mumkin (oyna juda kichik);
+- `bulkOne` va `upsertAutoTask` mas'ul faolligini qayta tekshirmaydi;
+- testsiz: `markEscalated`, `listTasksForDigest`, tashqi bildirishnoma (`notifyUserExternal`), merge'da bildirishnomalarni yig'ish, `autoMaintenance` xavfsizlik to'ri.
