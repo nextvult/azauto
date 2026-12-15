@@ -4,10 +4,10 @@
 // bo'lib chiqadi va keyingi `migrate dev` ularni o'chirib yubormaydi.
 
 generator client {
-  provider        = "prisma-client"
-  output          = "../src/generated/prisma"
-  moduleFormat    = "esm"
-  previewFeatures = ["partialIndexes"]
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  previewFeatures     = ["partialIndexes"]
   importFileExtension = "js"
 }
 
@@ -232,38 +232,38 @@ model PipelineStage {
 }
 
 model Client {
-  id                   String           @id @default(uuid(7)) @db.Uuid
-  number               Int              @unique @default(autoincrement())
+  id                   String                  @id @default(uuid(7)) @db.Uuid
+  number               Int                     @unique @default(autoincrement())
   segment              Segment
   name                 String
-  ownerId              String?          @db.Uuid
+  ownerId              String?                 @db.Uuid
   region               String?
   sourceCode           String?
-  leadSourceId         String?          @db.Uuid
-  locale               Locale           @default(uz)
-  contactHours         Json             @default("{\"start\":\"09:00\",\"end\":\"19:00\"}")
+  leadSourceId         String?                 @db.Uuid
+  locale               Locale                  @default(uz)
+  contactHours         Json                    @default("{\"start\":\"09:00\",\"end\":\"19:00\"}")
   telegramUsername     String?
   avatarUrl            String?
-  customFields         Json             @default("{}")
-  isBlocked            Boolean          @default(false)
-  isHiddenNumberBucket Boolean          @default(false)
-  pausedUntil          DateTime?        @db.Timestamptz
-  waitingForProduct    Boolean          @default(false)
-  purchasesCount       Int              @default(0)
-  purchasesSumUzs      Decimal          @default(0) @db.Decimal(14, 2)
-  lastInboundAt        DateTime?        @db.Timestamptz
-  lastOutboundAt       DateTime?        @db.Timestamptz
-  lastMessageAt        DateTime?        @db.Timestamptz
-  lastInboundPreview   String?          @db.VarChar(120)
+  customFields         Json                    @default("{}")
+  isBlocked            Boolean                 @default(false)
+  isHiddenNumberBucket Boolean                 @default(false)
+  pausedUntil          DateTime?               @db.Timestamptz
+  waitingForProduct    Boolean                 @default(false)
+  purchasesCount       Int                     @default(0)
+  purchasesSumUzs      Decimal                 @default(0) @db.Decimal(14, 2)
+  lastInboundAt        DateTime?               @db.Timestamptz
+  lastOutboundAt       DateTime?               @db.Timestamptz
+  lastMessageAt        DateTime?               @db.Timestamptz
+  lastInboundPreview   String?                 @db.VarChar(120)
   lastInboundChannel   Channel?
-  firstContactUserId   String?          @db.Uuid
-  mergedIntoId         String?          @db.Uuid
-  searchText           String           @default("")
-  createdAt            DateTime         @default(now()) @db.Timestamptz
-  updatedAt            DateTime         @updatedAt @db.Timestamptz
-  deletedAt            DateTime?        @db.Timestamptz
-  deletedById          String?          @db.Uuid
-  version              Int              @default(0)
+  firstContactUserId   String?                 @db.Uuid
+  mergedIntoId         String?                 @db.Uuid
+  searchText           String                  @default("")
+  createdAt            DateTime                @default(now()) @db.Timestamptz
+  updatedAt            DateTime                @updatedAt @db.Timestamptz
+  deletedAt            DateTime?               @db.Timestamptz
+  deletedById          String?                 @db.Uuid
+  version              Int                     @default(0)
   phones               ClientPhone[]
   identities           ClientIdentity[]
   vehicles             ClientVehicle[]
@@ -274,10 +274,12 @@ model Client {
   complaints           Complaint[]
   productRequests      ProductRequest[]
   events               ClientEvent[]
-  leadSource           LeadSource?      @relation(fields: [leadSourceId], references: [id])
+  leadSource           LeadSource?             @relation(fields: [leadSourceId], references: [id])
   /// 2-modul (FK `ON DELETE RESTRICT`, 2.21 izohi)
   conversation         Conversation?
   messages             Message[]
+  /// 3-modul (FK `ON DELETE RESTRICT`, 3.26 izohi)
+  tasks                Task[]
 
   @@index([segment, ownerId])
   @@index([segment, lastMessageAt(sort: Desc)])
@@ -637,31 +639,31 @@ enum TranscriptStatus {
 }
 
 model Conversation {
-  clientId              String             @id @db.Uuid
-  client                Client             @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  clientId              String            @id @db.Uuid
+  client                Client            @relation(fields: [clientId], references: [id], onDelete: Restrict)
   segment               Segment
-  ownerId               String?            @db.Uuid
-  isDeleted             Boolean            @default(false)
-  activeDealId          String?            @db.Uuid
+  ownerId               String?           @db.Uuid
+  isDeleted             Boolean           @default(false)
+  activeDealId          String?           @db.Uuid
   activeDealStatus      DealStatus?
-  needsReply            Boolean            @default(false)
-  unreadCount           Int                @default(0)
-  lastReadAt            DateTime?          @db.Timestamptz
-  lastReadById          String?            @db.Uuid
+  needsReply            Boolean           @default(false)
+  unreadCount           Int               @default(0)
+  lastReadAt            DateTime?         @db.Timestamptz
+  lastReadById          String?           @db.Uuid
   channels              Channel[]
-  lastMessageId         String             @db.Uuid
-  lastMessageAt         DateTime           @db.Timestamptz
+  lastMessageId         String            @db.Uuid
+  lastMessageAt         DateTime          @db.Timestamptz
   lastMessageType       MessageType
-  lastMessagePreview    String             @default("")
+  lastMessagePreview    String            @default("")
   lastMessageDirection  MessageDirection
   lastMessageAuthorType MessageAuthorType
   lastMessageChannel    Channel?
   lastMessageStatus     MessageStatus?
-  lastInboundAt         DateTime?          @db.Timestamptz
+  lastInboundAt         DateTime?         @db.Timestamptz
   lastInboundPreview    String?
   lastInboundChannel    Channel?
-  createdAt             DateTime           @default(now()) @db.Timestamptz
-  updatedAt             DateTime           @updatedAt @db.Timestamptz
+  createdAt             DateTime          @default(now()) @db.Timestamptz
+  updatedAt             DateTime          @updatedAt @db.Timestamptz
 
   @@index([segment, needsReply(sort: Desc), lastMessageAt(sort: Desc), clientId(sort: Desc)], map: "Conversation_list_idx", where: raw("NOT \"isDeleted\""))
   @@index([segment, ownerId, needsReply(sort: Desc), lastMessageAt(sort: Desc), clientId(sort: Desc)], map: "Conversation_owner_list_idx", where: raw("NOT \"isDeleted\""))
@@ -858,4 +860,168 @@ model ChannelAccount {
 
   @@unique([channel, externalAccountId], map: "ChannelAccount_channel_external_active_key", where: raw("(\"deletedAt\" IS NULL)"))
   @@index([channel, isActive])
+}
+
+// =====================================================================
+// 3-modul (Vazifalar va bildirishnomalar). tz/05-modul-3-vazifalar.md, 3.26; shartnoma S.8.
+// `Task.clientId` — `Client`ga FK. Xodim ustunlari (`ownerId`, `userId`) `User`ga FK emas
+// (1 va 2-moduldagi kabi: 0-modul jadvali o'zgartirilmaydi). `Deal.primaryTaskId` ga FK yo'q,
+// uni faqat `refreshPrimaryTask` → 1-modul `setDealPrimaryTask` boshqaradi.
+// =====================================================================
+
+enum TaskType {
+  FOLLOW_UP
+  REPLY
+  CHECK_AND_REPLY
+  COMPLAINT
+  POST_PURCHASE
+  PRODUCT_ARRIVED
+  FIND_PRODUCT
+}
+
+enum TaskStatus {
+  OPEN
+  DONE
+  CANCELLED
+}
+
+enum TaskOrigin {
+  MANUAL
+  AUTO
+}
+
+enum TaskResult {
+  TALKED
+  WROTE_WAITING
+  CALLED_NO_ANSWER
+  RESOLVED
+  WILL_CONTACT_LATER
+}
+
+enum TaskCloseReason {
+  STAFF_CONTACTED
+  CALL_TALKED
+  DEAL_CLOSED
+  CLIENT_TRASHED
+  CLIENT_INACTIVE
+  DUPLICATE
+  REPLACED
+  CHAIN_NEXT_STEP
+  CHAIN_STOPPED
+}
+
+enum PushType {
+  WEBPUSH
+  FCM
+}
+
+model Task {
+  id                 String           @id @default(uuid(7)) @db.Uuid
+  segment            Segment
+  clientId           String           @db.Uuid
+  client             Client           @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  dealId             String?          @db.Uuid
+  ownerId            String           @db.Uuid
+  type               TaskType
+  text               String?
+  /// `[{ kind, code, params, at }]` — matn kod ko'rinishida (A.4.10)
+  autoLines          Json             @default("[]")
+  preparedMessage    String?
+  dueAt              DateTime         @db.Timestamptz
+  status             TaskStatus       @default(OPEN)
+  origin             TaskOrigin
+  autoKind           String?
+  createdByType      ActorType
+  createdById        String?          @db.Uuid
+  isAutoSlot         Boolean          @default(false)
+  closeOnlyByCall    Boolean          @default(false)
+  isRecontact        Boolean          @default(false)
+  penaltyEligible    Boolean          @default(false)
+  sourceMessageId    String?          @db.Uuid
+  result             TaskResult?
+  resultComment      String?
+  completedAt        DateTime?        @db.Timestamptz
+  cancelledAt        DateTime?        @db.Timestamptz
+  closedByType       ActorType?
+  closedById         String?          @db.Uuid
+  closeReason        TaskCloseReason?
+  dueChangedByUserAt DateTime?        @db.Timestamptz
+  duePushSentAt      DateTime?        @db.Timestamptz
+  escalatedAt        DateTime?        @db.Timestamptz
+  meta               Json             @default("{}")
+  createdAt          DateTime         @default(now()) @db.Timestamptz
+  updatedAt          DateTime         @updatedAt @db.Timestamptz
+  version            Int              @default(0)
+
+  /// 3.7.3: bitta murojaatga bitta ochiq aloqa vazifasi
+  @@unique([dealId], map: "Task_contact_open_key", where: raw("((status = 'OPEN'::\"TaskStatus\") AND (type = ANY (ARRAY['FOLLOW_UP'::\"TaskType\", 'REPLY'::\"TaskType\"])))"))
+  /// 3.12.2: bir mijozga bitta ochiq avtomatik slot vazifa
+  @@unique([clientId], map: "Task_auto_slot_open_key", where: raw("((status = 'OPEN'::\"TaskStatus\") AND \"isAutoSlot\")"))
+  @@index([ownerId, status, dueAt])
+  @@index([segment, status, dueAt])
+  @@index([ownerId, status, completedAt(sort: Desc)])
+  @@index([segment, status, completedAt(sort: Desc)])
+  @@index([clientId, status])
+  /// 3.11.2: asosiy vazifa so'rovi
+  @@index([dealId, dueAt, id], map: "Task_primary_idx", where: raw("((status = 'OPEN'::\"TaskStatus\") AND (type = ANY (ARRAY['FOLLOW_UP'::\"TaskType\", 'REPLY'::\"TaskType\", 'CHECK_AND_REPLY'::\"TaskType\"])))"))
+  /// 3.17.6: vazifa vaqti push
+  @@index([dueAt], map: "Task_due_push_idx", where: raw("((status = 'OPEN'::\"TaskStatus\") AND (\"duePushSentAt\" IS NULL))"))
+  /// 3.12.6: 6-modul «15 daqiqada bajarilmagan»
+  @@index([dueAt], map: "Task_escalation_idx", where: raw("((status = 'OPEN'::\"TaskStatus\") AND (origin = 'AUTO'::\"TaskOrigin\") AND (\"escalatedAt\" IS NULL))"))
+  /// 3.15.2: jarima nomzodlari
+  @@index([ownerId, dueAt], map: "Task_penalty_idx", where: raw("\"penaltyEligible\""))
+}
+
+model TaskDedupKey {
+  clientId  String   @db.Uuid
+  kind      String
+  key       String
+  taskId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@id([clientId, kind, key])
+}
+
+model Notification {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  /// Turlar registri kodi (3.16.2, S.4.3)
+  type      String
+  segment   Segment?
+  clientId  String?   @db.Uuid
+  dealId    String?   @db.Uuid
+  taskId    String?   @db.Uuid
+  data      Json      @default("{}")
+  count     Int       @default(1)
+  isRead    Boolean   @default(false)
+  readAt    DateTime? @db.Timestamptz
+  createdAt DateTime  @default(now()) @db.Timestamptz
+  lastAt    DateTime  @default(now()) @db.Timestamptz
+
+  /// 3.16.4: «× n» birlashtirish
+  @@unique([userId, type, clientId], map: "Notification_unread_merge_key", where: raw("((NOT \"isRead\") AND (\"clientId\" IS NOT NULL))"))
+  @@index([userId, lastAt(sort: Desc)])
+  @@index([type, lastAt])
+  @@index([clientId])
+  /// `unread-count`
+  @@index([userId], map: "Notification_unread_idx", where: raw("(NOT \"isRead\")"))
+}
+
+model PushSubscription {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  userId        String    @db.Uuid
+  sessionId     String?   @db.Uuid
+  type          PushType  @default(WEBPUSH)
+  /// Web Push endpoint yoki FCM token
+  endpoint      String    @unique
+  /// FCM uchun bo'sh
+  p256dh        String?
+  auth          String?
+  userAgent     String?
+  failCount     Int       @default(0)
+  lastSuccessAt DateTime? @db.Timestamptz
+  createdAt     DateTime  @default(now()) @db.Timestamptz
+
+  @@index([userId])
+  @@index([sessionId])
 }
