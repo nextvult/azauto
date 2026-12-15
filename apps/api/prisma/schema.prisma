@@ -275,6 +275,9 @@ model Client {
   productRequests      ProductRequest[]
   events               ClientEvent[]
   leadSource           LeadSource?      @relation(fields: [leadSourceId], references: [id])
+  /// 2-modul (FK `ON DELETE RESTRICT`, 2.21 izohi)
+  conversation         Conversation?
+  messages             Message[]
 
   @@index([segment, ownerId])
   @@index([segment, lastMessageAt(sort: Desc)])
@@ -536,4 +539,323 @@ model Deal {
   @@index([segment, status, stageId, lastActivityAt(sort: Desc)])
   @@index([clientId, createdAt(sort: Desc)])
   @@index([segment, status], map: "Deal_segment_status_no_task_idx", where: raw("\"primaryTaskId\" IS NULL"))
+}
+
+// =====================================================================
+// 2-modul (Suhbatlar: inbox, xabarlar, fayllar). tz/04-modul-2-suhbatlar.md, 2.21; shartnoma S.8.
+// `Conversation` qatoridagi `segment`, `ownerId`, `isDeleted` va faol murojaat maydonlarini
+// `Client`/`Deal` triggerlari yangilaydi (2.4.4, migratsiyada SQL). Xodim ustunlari `User`ga FK emas
+// (1-moduldagi kabi: 0-modul jadvali o'zgartirilmaydi).
+// =====================================================================
+
+enum MessageDirection {
+  IN
+  OUT
+  INTERNAL
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  VIDEO
+  AUDIO
+  VOICE
+  FILE
+  STICKER
+  LOCATION
+  CONTACT
+  CALL
+  EVENT
+  NOTE
+  ADMIN_NOTE
+}
+
+enum MessageAuthorType {
+  USER
+  CLIENT
+  AI
+  AUTO
+  SYSTEM
+  EXTERNAL
+}
+
+enum MessageStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+enum ComposeMode {
+  MESSAGE
+  NOTE
+  ADMIN_NOTE
+}
+
+enum FileKind {
+  IMAGE
+  VIDEO
+  AUDIO
+  VOICE
+  FILE
+  STICKER
+}
+
+enum FileStatus {
+  PENDING
+  READY
+  FAILED
+}
+
+enum FilePurpose {
+  CHAT_UPLOAD
+  INBOUND_MEDIA
+  CALL_RECORDING
+  AUTO_MESSAGE
+  PRICE_LIST
+  CATALOG_IMAGE
+  SHOP_BANNER
+  APK
+  SYSTEM
+}
+
+enum FileVisibility {
+  PRIVATE
+  PUBLIC
+}
+
+enum InterventionKind {
+  MESSAGE
+  CALL
+}
+
+enum TranscriptStatus {
+  PENDING
+  DONE
+  FAILED
+}
+
+model Conversation {
+  clientId              String             @id @db.Uuid
+  client                Client             @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  segment               Segment
+  ownerId               String?            @db.Uuid
+  isDeleted             Boolean            @default(false)
+  activeDealId          String?            @db.Uuid
+  activeDealStatus      DealStatus?
+  needsReply            Boolean            @default(false)
+  unreadCount           Int                @default(0)
+  lastReadAt            DateTime?          @db.Timestamptz
+  lastReadById          String?            @db.Uuid
+  channels              Channel[]
+  lastMessageId         String             @db.Uuid
+  lastMessageAt         DateTime           @db.Timestamptz
+  lastMessageType       MessageType
+  lastMessagePreview    String             @default("")
+  lastMessageDirection  MessageDirection
+  lastMessageAuthorType MessageAuthorType
+  lastMessageChannel    Channel?
+  lastMessageStatus     MessageStatus?
+  lastInboundAt         DateTime?          @db.Timestamptz
+  lastInboundPreview    String?
+  lastInboundChannel    Channel?
+  createdAt             DateTime           @default(now()) @db.Timestamptz
+  updatedAt             DateTime           @updatedAt @db.Timestamptz
+
+  @@index([segment, needsReply(sort: Desc), lastMessageAt(sort: Desc), clientId(sort: Desc)], map: "Conversation_list_idx", where: raw("NOT \"isDeleted\""))
+  @@index([segment, ownerId, needsReply(sort: Desc), lastMessageAt(sort: Desc), clientId(sort: Desc)], map: "Conversation_owner_list_idx", where: raw("NOT \"isDeleted\""))
+  @@index([segment, ownerId], map: "Conversation_needs_reply_idx", where: raw("\"needsReply\" AND (NOT \"isDeleted\")"))
+  @@index([segment], map: "Conversation_unsorted_idx", where: raw("(\"activeDealStatus\" = 'UNSORTED'::\"DealStatus\") AND (\"ownerId\" IS NULL) AND (NOT \"isDeleted\")"))
+  @@index([segment, ownerId], map: "Conversation_unread_idx", where: raw("(\"unreadCount\" > 0) AND (NOT \"isDeleted\")"))
+  @@index([channels], type: Gin)
+  @@index([lastMessageDirection, lastMessageAt])
+}
+
+model Message {
+  id               String               @id @default(uuid(7)) @db.Uuid
+  clientId         String               @db.Uuid
+  client           Client               @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  dealId           String?              @db.Uuid
+  segment          Segment
+  direction        MessageDirection
+  type             MessageType
+  authorType       MessageAuthorType
+  userId           String?              @db.Uuid
+  channel          Channel?
+  channelAccountId String?              @db.Uuid
+  identityId       String?              @db.Uuid
+  address          String?
+  text             String?
+  originalText     String?
+  payload          Json                 @default("{}")
+  fileId           String?              @db.Uuid
+  file             File?                @relation(fields: [fileId], references: [id])
+  replyToId        String?              @db.Uuid
+  forwardedFromId  String?              @db.Uuid
+  batchId          String?              @db.Uuid
+  mentions         String[]             @db.Uuid
+  status           MessageStatus?
+  failReason       String?
+  failDetail       String?
+  attempts         Int                  @default(0)
+  idempotencyKey   String?              @unique
+  templateId       String?              @db.Uuid
+  interventionId   String?              @db.Uuid
+  /// Faqat IN: xabar kelgan paytdagi `Client.ownerId` (5-modul jarimasi, S.8)
+  ownerIdAtReceive String?              @db.Uuid
+  /// `sendSystemMessage` maqsadi (2.3.1)
+  purpose          String?
+  ownerIdAtSend    String?              @db.Uuid
+  starredAt        DateTime?            @db.Timestamptz
+  starredById      String?              @db.Uuid
+  occurredAt       DateTime             @db.Timestamptz
+  sentAt           DateTime?            @db.Timestamptz
+  deliveredAt      DateTime?            @db.Timestamptz
+  readAt           DateTime?            @db.Timestamptz
+  failedAt         DateTime?            @db.Timestamptz
+  editedAt         DateTime?            @db.Timestamptz
+  clientDeletedAt  DateTime?            @db.Timestamptz
+  createdAt        DateTime             @default(now()) @db.Timestamptz
+  externalRefs     MessageExternalRef[]
+  transcript       MessageTranscript?
+
+  @@index([clientId, occurredAt(sort: Desc), id(sort: Desc)])
+  @@index([identityId, direction, occurredAt(sort: Desc)])
+  @@index([dealId])
+  @@index([batchId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([ownerIdAtReceive, createdAt], map: "Message_owner_at_receive_idx", where: raw("(direction = 'IN'::\"MessageDirection\")"))
+  @@index([createdAt], type: Brin, map: "Message_createdAt_brin")
+  @@index([status, createdAt], map: "Message_queued_idx", where: raw("(status = 'QUEUED'::\"MessageStatus\")"))
+  @@index([clientId, starredAt], map: "Message_starred_idx", where: raw("(\"starredAt\" IS NOT NULL)"))
+}
+
+model MessageExternalRef {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  messageId        String   @db.Uuid
+  message          Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  channelAccountId String   @db.Uuid
+  externalId       String
+  part             Int      @default(0)
+  createdAt        DateTime @default(now()) @db.Timestamptz
+
+  @@unique([channelAccountId, externalId])
+  @@index([messageId])
+}
+
+model MessageTranscript {
+  messageId String           @id @db.Uuid
+  message   Message          @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  status    TranscriptStatus
+  text      String?
+  analysis  String?
+  provider  String?
+  error     String?
+  updatedAt DateTime         @updatedAt @db.Timestamptz
+}
+
+model File {
+  id           String         @id @default(uuid(7)) @db.Uuid
+  storageKey   String
+  previewKey   String?
+  originalName String
+  mime         String
+  sizeBytes    BigInt
+  sha256       String
+  kind         FileKind
+  width        Int?
+  height       Int?
+  durationSec  Int?
+  status       FileStatus     @default(READY)
+  purpose      FilePurpose
+  visibility   FileVisibility @default(PRIVATE)
+  ownerType    String?
+  ownerId      String?        @db.Uuid
+  clientId     String?        @db.Uuid
+  uploadedById String?        @db.Uuid
+  meta         Json           @default("{}")
+  createdAt    DateTime       @default(now()) @db.Timestamptz
+  deletedAt    DateTime?      @db.Timestamptz
+  messages     Message[]
+
+  @@index([clientId, createdAt(sort: Desc)])
+  @@index([status, createdAt])
+  @@index([ownerType, ownerId])
+}
+
+model MessageDraft {
+  userId    String      @db.Uuid
+  clientId  String      @db.Uuid
+  mode      ComposeMode @default(MESSAGE)
+  text      String      @default("")
+  replyToId String?     @db.Uuid
+  fileIds   String[]    @db.Uuid
+  targetKey String?
+  updatedAt DateTime    @updatedAt @db.Timestamptz
+
+  @@id([userId, clientId])
+  @@index([clientId])
+}
+
+model MessageTemplate {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  segment     Segment?
+  command     String
+  name        String
+  textUz      String    @default("")
+  textRu      String    @default("")
+  channels    Channel[]
+  position    Int       @default(0)
+  createdById String?   @db.Uuid
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+  updatedAt   DateTime  @updatedAt @db.Timestamptz
+  version     Int       @default(0)
+
+  @@index([segment, position])
+  @@index([command])
+}
+
+model Intervention {
+  id              String           @id @default(uuid(7)) @db.Uuid
+  userId          String           @db.Uuid
+  clientId        String           @db.Uuid
+  ownerId         String           @db.Uuid
+  kind            InterventionKind
+  localDate       DateTime         @db.Date
+  reasonCode      String?
+  comment         String?
+  reasonGivenAt   DateTime?        @db.Timestamptz
+  firstMessageId  String?          @db.Uuid
+  firstText       String?
+  messageCount    Int              @default(0)
+  callId          String?
+  callDurationSec Int?
+  createdAt       DateTime         @default(now()) @db.Timestamptz
+
+  @@unique([userId, clientId, ownerId, localDate, kind])
+  @@index([createdAt(sort: Desc)])
+  @@index([ownerId, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([clientId, createdAt(sort: Desc)])
+}
+
+model ChannelAccount {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  channel           Channel
+  name              String
+  externalAccountId String?
+  leadSourceId      String?   @db.Uuid
+  isDefault         Boolean   @default(false)
+  isActive          Boolean   @default(true)
+  /// 9-modul `Integration` (S.10, 5-qaror); FK 9-modul migratsiyasida
+  integrationId     String?   @unique @db.Uuid
+  config            Json      @default("{}")
+  lastEventAt       DateTime? @db.Timestamptz
+  createdAt         DateTime  @default(now()) @db.Timestamptz
+  updatedAt         DateTime  @updatedAt @db.Timestamptz
+  deletedAt         DateTime? @db.Timestamptz
+
+  @@unique([channel, externalAccountId], map: "ChannelAccount_channel_external_active_key", where: raw("(\"deletedAt\" IS NULL)"))
+  @@index([channel, isActive])
 }
