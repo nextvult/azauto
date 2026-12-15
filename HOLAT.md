@@ -1,5 +1,13 @@
 # HOLAT — ish jurnali
 
+## >>> KEYINGI CLAUDE UCHUN (15.12.2026) <<<
+1. `CLAUDE.md` ni o'qing (qoidalar, stack, muhit, git va portfolio tartibi).
+2. **Tayyor:** 0-modul (asos) va 1-modul (mijozlar va lidlar), 189 ta test o'tadi. TZ to'liq: `tz/00`–`tz/13`. `tz/13-shartnomalar.md` ustun turadi.
+3. **Keyingi ish: 2-modul (Suhbatlar) kodi** — `tz/04-modul-2-suhbatlar.md` + shartnoma S.3.3 va S.4. Quruvchi agent (Opus/high) yozadi; asosiy sessiya tekshiradi (`pnpm typecheck && pnpm lint && pnpm test && pnpm format:check`), mazmun bo'yicha batafsil commitlar qiladi va `miraziz` branchiga push qiladi.
+4. Keyin modullar ketma-ket: 3 → 4 → 5/7/8 (parallel mumkin) → 6. Integratsiyalar (9) eng oxirida.
+5. **Har bosqich oxirida to'xtab, foydalanuvchiga hisobot bering.** Foydalanuvchi bilan o'zbekcha, qisqa gaplashing.
+6. Lokal xizmatlar: `scripts/dev-services.sh start` (PostgreSQL parol `1`, Redis).
+
 Oxirgi yangilanish: 14.12.2026
 
 ## Hozirgi bosqich
