@@ -1,7 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { defineConfig, loadEnv, type ConfigEnv, type Plugin, type UserConfig } from 'vite';
+import {
+  defineConfig,
+  loadEnv,
+  type ConfigEnv,
+  type Connect,
+  type Plugin,
+  type PluginOption,
+  type UserConfig,
+} from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
+import { buildManifest, readTokenColor } from './src/pwa/manifest.ts';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
   version: string;
@@ -10,8 +20,9 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 /** Og'ir kutubxonalar alohida bo'lakka (F.14.1): kesh uzoq yashaydi, ilova kodi alohida yangilanadi. */
 function manualChunks(id: string): string | undefined {
   if (!id.includes('node_modules')) return undefined;
-  if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/.test(id))
-    return 'react';
+  // `react-router` alohida: ochiq forma (F.14.1) react'ni oladi, router'ni emas.
+  if (/[\\/]node_modules[\\/]react-router[\\/]/.test(id)) return 'router';
+  if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'react';
   if (id.includes('@tanstack')) return 'tanstack';
   if (/i18next/.test(id)) return 'i18n';
   if (/socket\.io|engine\.io/.test(id)) return 'socket';
@@ -26,13 +37,57 @@ function appName(name: string): Plugin {
   };
 }
 
+/**
+ * F.14.1: ochiq forma (`/f/:slug`) alohida kirish (`form.html`). Dev'da Vite SPA zaxirasi `index.html`
+ * beradi, shuning uchun `/f/*` navigatsiyasi shu yerda `form.html` ga yo'naltiriladi. Productionda
+ * buni veb-server qiladi (README: nginx `location ^~ /f/`).
+ */
+function publicFormEntry(): Plugin {
+  const rewrite: Connect.NextHandleFunction = (req, _res, next) => {
+    if (req.method === 'GET' && /^\/f\/[^/?#]+\/?(\?|#|$)/.test(req.url ?? ''))
+      req.url = '/form.html';
+    next();
+  };
+  return {
+    name: 'azauto-public-form-entry',
+    configureServer: (server) => void server.middlewares.use(rewrite),
+    configurePreviewServer: (server) => void server.middlewares.use(rewrite),
+  };
+}
+
+/** F.13.1–F.13.2: manifest (nom va ikonkalar `.env` dan, ranglar tokenlardan) va service worker. */
+function pwa(mode: string): PluginOption {
+  const env = loadEnv(mode, import.meta.dirname, 'VITE_');
+  const tokens = readFileSync(new URL('./src/ui/tokens.css', import.meta.url), 'utf8');
+  const bg = readTokenColor(tokens, '--color-bg', '#121417');
+  return VitePWA({
+    strategies: 'injectManifest',
+    srcDir: 'src/pwa',
+    filename: 'sw.ts',
+    registerType: 'prompt',
+    injectRegister: false,
+    manifest: buildManifest(
+      { appName: env.VITE_APP_NAME, iconsDir: env.VITE_PWA_ICONS_DIR },
+      { theme: bg, background: bg },
+    ),
+    injectManifest: {
+      // Statik fayllar: JS, CSS, shrift, ikonka, ovoz, oflayn sahifa (F.13.2). Source map yo'q.
+      globPatterns: ['**/*.{js,css,html,woff2,png,svg,ico,wav,webmanifest}'],
+      rollupFormat: 'iife',
+    },
+    devOptions: { enabled: false },
+  });
+}
+
 export default defineConfig(({ mode }: ConfigEnv): UserConfig => ({
   plugins: [
     react(),
+    publicFormEntry(),
     appName(loadEnv(mode, import.meta.dirname, 'VITE_').VITE_APP_NAME || 'CRM'),
-    // PWA (F.13): vite-plugin-pwa o'rnatilgan, lekin service worker (`src/pwa/sw.ts`,
-    // `injectManifest`) F6 bosqichida yoziladi. Hozir ulanmaydi, build buzilmasin.
-    // VitePWA({ strategies: 'injectManifest', srcDir: 'src/pwa', filename: 'sw.ts', registerType: 'prompt', ... })
+    // PWA (F.13): service worker `src/pwa/sw.ts` (`injectManifest`), manifest `.env` dan (F.16.6).
+    // Ro'yxatdan o'tkazishni ilova o'zi qiladi (`src/pwa/update.ts`), shuning uchun `injectRegister: false`.
+    // Testda (vitest) ulanmaydi.
+    ...(mode === 'test' ? [] : [pwa(mode)]),
   ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
@@ -53,6 +108,11 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => ({
     target: 'es2022',
     sourcemap: true,
     rolldownOptions: {
+      // Ikki kirish (F.14.1): asosiy ilova va ochiq forma (`/f/:slug`) alohida yengil bundle.
+      input: {
+        index: fileURLToPath(new URL('./index.html', import.meta.url)),
+        form: fileURLToPath(new URL('./form.html', import.meta.url)),
+      },
       output: { manualChunks },
     },
   },

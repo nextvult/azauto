@@ -1,0 +1,116 @@
+/* Bildirishnomalar — minimal, faqat tokenlar (dizayn keyin, F.1.2). */
+.notif-bell {
+  position: relative;
+}
+
+.notif-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 100%;
+  z-index: var(--z-dropdown);
+  width: 24rem;
+  max-width: calc(100vw - 2 * var(--space-3));
+  margin-top: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.notif-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.notif-panel__header h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.notif-list {
+  max-height: min(70vh, 36rem);
+  overflow-y: auto;
+}
+
+.notif-list__inner {
+  position: relative;
+  width: 100%;
+}
+
+.notif-list__item {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+}
+
+.notif-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.notif-row[data-unread] {
+  background: var(--color-surface);
+}
+
+.notif-row__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-row__title {
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.notif-row[data-unread] .notif-row__title {
+  font-weight: var(--font-weight-bold);
+}
+
+.notif-row__body,
+.notif-row__meta {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.notif-row__meta {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.notif-page {
+  max-width: 48rem;
+}
+
+.notif-page .notif-list {
+  max-height: none;
+  height: calc(100dvh - 12rem);
+}
+
+/* F.14.4: telefonda oyna butun kenglikda. */
+@media (max-width: 680px) {
+  .notif-panel {
+    position: fixed;
+    inset-inline: 0;
+    top: auto;
+    width: auto;
+    max-width: none;
+    border-radius: 0;
+  }
+
+  .notif-list {
+    max-height: calc(100dvh - 10rem - var(--safe-bottom));
+  }
+}
+
+.notif-panel__header > :only-child {
+  margin-left: auto;
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Offline</title>
+    <!--
+      F.10.3 / F.13.2: service worker navigatsiya tarmoqqa chiqmasa shu statik sahifani beradi (precache).
+      i18n ishlamaydi (ilova yuklanmagan), shuning uchun ikkala til ham shu yerda; kompaniya nomi yo'q.
+      Aloqa tiklanganda (`online`) sahifa o'zi qayta yuklanadi.
+    -->
+    <style>
+      :root {
+        color-scheme: dark light;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        box-sizing: border-box;
+        text-align: center;
+      }
+      p {
+        margin: 0.5rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p lang="uz"><strong>Internet aloqasi yo'q</strong> — aloqa tiklangach o'zi ochiladi.</p>
+      <p lang="ru"><strong>Нет подключения к интернету</strong> — страница откроется сама.</p>
+    </main>
+    <script>
+      window.addEventListener('online', function () {
+        window.location.reload();
+      });
+    </script>
+  </body>
+</html>
