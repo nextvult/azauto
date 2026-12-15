@@ -16,7 +16,7 @@ KALODKA CRM'ga o'xshash CRM'ni noldan quryapmiz. Bu qayta ishlatiladigan shablon
 |---|---|---|---|
 | 0 Asos | 02 | ✅ | — |
 | 1 Mijozlar va lidlar | 03 | ✅ | — |
-| 2 Suhbatlar (inbox, xabarlar, fayllar) | 04 | ⏭ keyingi | 60–90 daq |
+| 2 Suhbatlar (inbox, xabarlar, fayllar) | 04 | 🔨 **Quruvchi-2 (Opus/high) yozyapti** (15.12) | 60–90 daq |
 | 3 Vazifalar va bildirishnomalar | 05 | ⏳ | 40–60 daq |
 | 4 Sotuv (buyurtma, to'lov, qoldiq, fx) | 06 | ⏳ | 60–90 daq |
 | 5 Xodimlar (davomat, oylik) | 07 | ⏳ | 50–70 daq |
