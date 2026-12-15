@@ -1317,3 +1317,13 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday qilinadi; mo'rt joylar to'g'ri lo
 22. **Ichki izoh** uchun sabab so'ralmaydi, u mas'ulni ham, «javob kerak» belgisini ham o'zgartirmaydi.
 23. **Shablon buyrug'i** segmentda ko'rinadigan shablonlar orasida noyob. Boshlang'ich shablon matnlari seed'da turadi, kodda emas.
 24. **Kanal akkaunti** `LeadSource` orqali segmentga bog'lanadi (segment, boshlang'ich bosqich, standart mas'ul bitta joyda). Faqat chiqish uchun ishlatiladigan akkaunt (SMS) ikkala segmentga xizmat qiladi.
+
+### Kod yozishda qabul qilingan qarorlar (15.12.2026)
+25. `conversation.updated` socket hodisasi `async` emas, `afterCommit` rejimida yuboriladi: ekran worker'ni kutmasdan yangilanadi.
+26. Socket'dagi `message.created` ichida fayl havolasi `null` keladi, chunki imzolangan havola foydalanuvchi sessiyasiga bog'langan. Frontend havolani API orqali oladi.
+27. Presence ro'yxatidan xodimning o'zini server chiqarmaydi, buni frontend qiladi.
+28. `sendSystemMessage` 24 soatlik oynani oldindan faqat `windowSafetyHours` berilganda tekshiradi. Aks holda worker xabarni `FAILED` (`WINDOW_EXPIRED`) qiladi.
+29. `recordIntervention` qoida qo'llanmagan holatda `null` qaytaradi.
+30. Echo (o'zimiz yuborgan xabarning kanaldan qaytishi) faqat `crmMessageId` va tashqi ID bo'yicha aniqlanadi. Matnni solishtirib taxmin qilinmaydi.
+31. `Message` va `Conversation` jadvallari `Client`ga FK bilan bog'langan. `userId` maydonlari uchun FK yo'q (1-moduldagidek).
+32. Testlar uchun: jadvallarni tozalashdan oldin worker'lar pauza qilinadi (`pauseWorkers`). Aks holda `TRUNCATE` fonda qayta urinayotgan ish bilan deadlock beradi.

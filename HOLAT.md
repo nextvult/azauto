@@ -2,22 +2,22 @@
 
 ## >>> KEYINGI CLAUDE UCHUN (15.12.2026) <<<
 1. `CLAUDE.md` ni o'qing (qoidalar, stack, muhit, git va portfolio tartibi).
-2. **Tayyor:** 0-modul (asos) va 1-modul (mijozlar va lidlar), 189 ta test o'tadi. TZ to'liq: `tz/00`–`tz/13`. `tz/13-shartnomalar.md` ustun turadi.
-3. **Keyingi ish: 2-modul (Suhbatlar) kodi** — `tz/04-modul-2-suhbatlar.md` + shartnoma S.3.3 va S.4. Quruvchi agent (Opus/high) yozadi; asosiy sessiya tekshiradi (`pnpm typecheck && pnpm lint && pnpm test && pnpm format:check`), mazmun bo'yicha batafsil commitlar qiladi va `miraziz` branchiga push qiladi.
-4. Keyin modullar ketma-ket: 3 → 4 → 5/7/8 (parallel mumkin) → 6. Integratsiyalar (9) eng oxirida.
+2. **Tayyor:** 0-modul (asos), 1-modul (mijozlar va lidlar) va 2-modul (suhbatlar). 256 ta test o'tadi. TZ to'liq: `tz/00`–`tz/13`. `tz/13-shartnomalar.md` ustun turadi.
+3. **Keyingi ish: 3-modul (Vazifalar va bildirishnomalar) kodi** — `tz/05-modul-3-vazifalar.md` + shartnoma S.3.4 va S.4. Quruvchi agent (Opus/high) yozadi; asosiy sessiya tekshiradi (`pnpm typecheck && pnpm lint && pnpm test && pnpm format:check`), mazmun bo'yicha batafsil commitlar qiladi va `miraziz` branchiga push qiladi.
+4. Keyin modullar ketma-ket: 4 → 5/7/8 (parallel mumkin) → 6. Integratsiyalar (9) eng oxirida.
 5. **Har bosqich oxirida to'xtab, foydalanuvchiga hisobot bering.** Foydalanuvchi bilan o'zbekcha, qisqa gaplashing.
 6. Lokal xizmatlar: `scripts/dev-services.sh start` (PostgreSQL parol `1`, Redis).
 
 ### Nima qilyapmiz
 KALODKA CRM'ga o'xshash CRM'ni noldan quryapmiz. Bu qayta ishlatiladigan shablon: keyingi mijoz uchun kod o'zgarmaydi, faqat sozlamalar o'zgaradi. Avval backend, keyin frontend (dizaynni boshqa dasturchi beradi). Loyiha foydalanuvchining portfoliosi, shuning uchun commitlar batafsil yoziladi.
 
-### Qancha qoldi (10 ta moduldan 2 tasi tayyor)
+### Qancha qoldi (10 ta moduldan 3 tasi tayyor)
 | Modul | TZ fayli | Holati | Taxminiy vaqt |
 |---|---|---|---|
 | 0 Asos | 02 | ✅ | — |
 | 1 Mijozlar va lidlar | 03 | ✅ | — |
-| 2 Suhbatlar (inbox, xabarlar, fayllar) | 04 | 🔨 **Quruvchi-2 (Opus/high) yozyapti** (15.12) | 60–90 daq |
-| 3 Vazifalar va bildirishnomalar | 05 | ⏳ | 40–60 daq |
+| 2 Suhbatlar (inbox, xabarlar, fayllar) | 04 | ✅ | — |
+| 3 Vazifalar va bildirishnomalar | 05 | ⏭ keyingi | 40–60 daq |
 | 4 Sotuv (buyurtma, to'lov, qoldiq, fx) | 06 | ⏳ | 60–90 daq |
 | 5 Xodimlar (davomat, oylik) | 07 | ⏳ | 50–70 daq |
 | 6 Avtomatika (qoidalar, fon ishlari) | 08 | ⏳ | 60–90 daq |
@@ -30,7 +30,7 @@ Yadro (2–8) taxminan 5–7 soat. Meta ilova tekshiruviga (Instagram, WhatsApp)
 
 ### Har modulda nima qilinadi
 1. Quruvchi agentga modul TZ'si, shartnoma (S.3, S.4, S.5, S.6, S.9) va mavjud kod naqshlari beriladi. Agent commit qilmaydi, `tz/` fayllariga tegmaydi.
-2. Asosiy sessiya natijani tekshiradi: `pnpm typecheck`, `lint`, `test`, `format:check`.
+2. Asosiy sessiya natijani tekshiradi: `pnpm typecheck`, `lint`, `test`, `format:check`. **Test to'plamini kamida 2 marta ishga tushiring:** 2-modulda beqaror test faqat takroriy ishga tushirishda ko'rindi.
 3. Mazmun bo'yicha alohida commitlar qilinadi: shared → infra → sxema → kod → testlar. Keyin push.
 4. Agent kodda TZ'dan chetga chiqqan bo'lsa, modul TZ'si kodga moslashtiriladi.
 5. `HOLAT.md` va `docs/sessiyalar/YYYY-MM-DD.md` yangilanadi.
@@ -195,6 +195,8 @@ Modullar bir-biridan so'ragan narsalar. Kerakli fayllarga kiritiladi, keyin umum
   - TZ'ga kiritilishi kerak: `audit.retentionDays` sozlamasi; `USER_ROLE_NOT_ALLOWED` = 400; `LAST_ADMIN` tekshiruvi `SELF_PROTECTION`dan oldin.
 - 14.12: 4 ta commit qilinib, `miraziz` branchiga push qilindi (SSH).
 - 14.12: 8 ta Tahrirchi va Quruvchi-1 ishga tushirildi.
+- 15.12: sherik (Fedora) `dev-services.sh`ga podman yo'lini qo'shdi (`485f4ab`).
+- 15.12: 2-modul kodi yozildi (Quruvchi-2). Asosiy sessiya tekshiruvida beqaror test topildi (TRUNCATE va worker deadlock); `pauseWorkers` bilan tuzatildi. 5 ta commit, 256 ta test.
 - 14.12: 1-modul bosqichi yopildi: TZ kodga moslashtirildi, `recordClientEvent` qo'shildi, foydalanuvchiga hisobot berildi.
 - 14.12: Tozalovchi yakuniy tuzatishlarni qildi (commit `5d3322c`).
 - 14.12: Quruvchi-1 1-modul kodini yozdi. U 5 ta commitga bo'linib push qilindi (`54861dd`..`8cc670f`).
