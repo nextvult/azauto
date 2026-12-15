@@ -140,9 +140,8 @@ export default function UsersPage() {
   const du = p.dialogUser;
 
   return (
-    <section aria-labelledby="users-title">
+    <section aria-label={t('title')}>
       <header>
-        <h1 id="users-title">{t('title')}</h1>
         <Button variant="primary" onClick={() => p.open({ kind: 'create' })}>
           {t('add')}
         </Button>

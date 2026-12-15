@@ -173,7 +173,6 @@ export default function BoardPage() {
     <BoardActionsProvider value={actions}>
       <div className="deal-page">
         <div className="deal-page-head">
-          <h1>{t('title')}</h1>
           {data && (
             <Link to="/deals/unsorted" className="deal-unsorted-link">
               {t('unsortedLink', { count: data.unsortedCount })}

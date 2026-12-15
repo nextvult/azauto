@@ -1,5 +1,6 @@
-// Hodisa → ovozli signal xaritasi (F.12.3). F0 da ovoz chalinmaydi: fayllar va AudioContext F6 da.
-// Faqat xarita va «ovoz yoqilganmi» tekshiruvi tayyor, shunda keyinroq faqat `playSound` ichi to'ldiriladi.
+// Hodisa → ovozli signal xaritasi (F.12.3). Ijro (fayllar, AudioContext, avtoplay qoidasi, takror
+// signal filtri) `features/notifications/sound.ts` da: u yuqori qatlam, shuning uchun ilova ishga
+// tushganda `setSoundPlayer(...)` bilan ulanadi (inversiya, `main.tsx`). Ulanmagan bo'lsa — jim.
 import { storage } from '@/lib/storage';
 import type { ServerEventName } from './events';
 import { registerRealtimeHandlers } from './registry';
@@ -21,10 +22,19 @@ export function isSoundEnabled(): boolean {
   return storage.get('sound') === true;
 }
 
-/** F0: no-op. F6 da shu yerga AudioContext chaliladi. */
+export type SoundPlayer = (kind: SoundKind) => void;
+
+let player: SoundPlayer | null = null;
+
+/** Ijrochini ulaydi (`null` — o'chiradi). */
+export function setSoundPlayer(fn: SoundPlayer | null): void {
+  player = fn;
+}
+
+/** Ovoz yoqiq bo'lsa ulangan ijrochiga beradi. */
 export function playSound(kind: SoundKind): void {
-  if (!isSoundEnabled()) return;
-  void kind;
+  if (!isSoundEnabled() || !player) return;
+  player(kind);
 }
 
 /** Xaritadagi har hodisaga signal ulaydi. Qaytgan funksiya o'chiradi. */
@@ -34,4 +44,9 @@ export function registerSoundHandlers(): () => void {
     handlers[event] = () => playSound(kind);
   }
   return registerRealtimeHandlers(handlers);
+}
+
+/** Testlar uchun. */
+export function resetForTests(): void {
+  player = null;
 }

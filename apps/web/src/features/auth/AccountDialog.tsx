@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/useAuth';
+import { InstallSection } from '@/pwa';
 import { Button, Dialog } from '@/ui';
 import { ChangePasswordForm } from './ChangePasswordForm';
 import { SessionsSection } from './SessionsSection';
@@ -10,7 +11,7 @@ export type AccountDialogProps = { open: boolean; onClose: () => void };
 
 /**
  * «Mening akkauntim» oynasi (manba 1.3–1.4, F.4.10, F.8.1): ism, login, ichki raqam (bo'lsa);
- * parol almashtirish; «Mening sessiyalarim»; «Chiqish». Profil `authStore.user` dan — bu
+ * parol almashtirish; «Mening sessiyalarim»; «Ilova qilib o'rnatish» (F.13.3); «Chiqish». Profil `authStore.user` dan — bu
  * `GET /auth/me` javobi (boot va `useMeQuery` yangilab turadi), alohida so'rov kerak emas.
  * Shell ochadi: `UserMenu` → `onOpenAccount` (lazy import, default eksport).
  */
@@ -38,7 +39,6 @@ export function AccountDialog({ open, onClose }: AccountDialogProps): ReactNode 
       title={t('dialog.title')}
       footer={
         <>
-          {/* TODO(F6): «Ilova qilib o'rnatish» (F.13.3) — brauzer hali ilova rejimida bo'lmasa. */}
           <Button variant="danger" loading={loggingOut} onClick={() => void onLogout()}>
             {t('dialog.logout')}
           </Button>
@@ -63,6 +63,8 @@ export function AccountDialog({ open, onClose }: AccountDialogProps): ReactNode 
         </section>
         <ChangePasswordForm />
         <SessionsSection enabled={open} />
+        {/* F.13.3: «Ilova qilib o'rnatish» — faqat hali o'rnatilmagan bo'lsa (aks holda hech narsa). */}
+        <InstallSection />
       </div>
     </Dialog>
   );

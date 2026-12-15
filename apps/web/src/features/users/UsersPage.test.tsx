@@ -486,7 +486,7 @@ describe('F.8.1 /settings/users — sessiyalar va ruxsat (F.7)', () => {
   it('T-U22: `users.manage` bilan — marshrut sahifani ochadi', async () => {
     mockUsers([[makeStaff({ name: 'Ali' })]]);
     renderRoute({ user: makeAdmin() });
-    expect(await screen.findByRole('heading', { name: tu('title') })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: tu('add') })).toBeInTheDocument();
     expect(await screen.findByText('Ali')).toBeInTheDocument();
   });
 });

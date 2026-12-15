@@ -24,7 +24,27 @@ const loaders = import.meta.glob<AnyModule>([
   '/src/app/preferences.ts',
   '/src/realtime/socket.ts',
   '/src/realtime/registry.ts',
+  '/src/realtime/sounds.ts',
   '/src/lib/autosave.ts',
+  // PWA (F.13): o'rnatish taklifi, push obunasi, SW yangilanishi.
+  '/src/pwa/install.ts',
+  '/src/pwa/push.ts',
+  '/src/pwa/update.ts',
+  // Feature registrlari va modul holati (slotlar, ovoz, presence, chat qoralamasi…).
+  '/src/app/navBadges.ts',
+  '/src/features/clients/card/slotRegistry.ts',
+  '/src/features/clients/list/bulkActions.ts',
+  '/src/features/conversations/realtime.ts',
+  '/src/features/conversations/presence/channel.ts',
+  '/src/features/conversations/presence/store.ts',
+  '/src/features/conversations/chat/draftStore.ts',
+  '/src/features/conversations/chat/pending.ts',
+  '/src/features/conversations/chat/slots.ts',
+  '/src/features/deals/realtime.ts',
+  '/src/features/deals/board/slots.ts',
+  '/src/features/notifications/open.ts',
+  '/src/features/notifications/sound.ts',
+  '/src/features/tasks/slots.ts',
 ]);
 
 const loaded = new Map<string, AnyModule>();

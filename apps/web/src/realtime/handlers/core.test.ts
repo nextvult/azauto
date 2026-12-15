@@ -9,7 +9,7 @@ import {
   resetForTests as resetRegistryForTests,
   type BindableSocket,
 } from '../registry';
-import { isSoundEnabled, playSound, SOUND_BY_EVENT } from '../sounds';
+import { isSoundEnabled, playSound, setSoundPlayer, SOUND_BY_EVENT } from '../sounds';
 import { storage } from '@/lib/storage';
 
 vi.mock(import('@/auth/session'), async (importOriginal) => ({
@@ -124,5 +124,18 @@ describe('sounds (F0)', () => {
     expect(() =>
       socket.serverEmit('deal.created', { dealId: 'd', clientId: 'c', status: 'UNSORTED' }),
     ).not.toThrow();
+  });
+
+  it("setSoundPlayer: ulangan ijrochi faqat ovoz yoqiq bo'lsa chaqiriladi", () => {
+    const player = vi.fn();
+    setSoundPlayer(player);
+    playSound('form');
+    expect(player).not.toHaveBeenCalled();
+    storage.set('sound', true);
+    socket.serverEmit('form.submitted', { clientId: 'c', dealId: null });
+    expect(player).toHaveBeenCalledWith('form');
+    setSoundPlayer(null);
+    playSound('message');
+    expect(player).toHaveBeenCalledOnce();
   });
 });

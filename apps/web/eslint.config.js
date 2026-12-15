@@ -102,9 +102,10 @@ export default tseslint.config(
       'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX, QUERY_KEY_SYNTAX],
     },
   },
-  // Yagona tarmoq joyi (F.4.1).
+  // Tarmoq joyi (F.4.1): `client.ts` (tokenli) va `publicClient.ts` (`fetch` shu yerda; ochiq forma
+  // bundle'i uchun alohida fayl, F.14.1).
   {
-    files: ['src/api/client.ts'],
+    files: ['src/api/client.ts', 'src/api/publicClient.ts'],
     rules: {
       'no-restricted-globals': ['error', ...STORAGE_GLOBALS],
       'no-restricted-properties': ['error', ...storageProps],

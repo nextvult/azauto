@@ -11,7 +11,10 @@ import { loadNamespaces } from '@/i18n';
 export type NavGroup = 'main' | 'sales' | 'manage';
 
 export type RouteHandle = {
-  /** Sahifa nomi — i18n kaliti (`nav:deals`). TopBar sarlavhasi va breadcrumb shundan. */
+  /**
+   * Sahifa nomi — i18n kaliti (`nav:deals`). TopBar'dagi `<h1>` (sahifaning YAGONA sarlavhasi) va
+   * breadcrumb shundan; sahifalar o'zi takroriy sarlavha chizmaydi (ichki bo'limlar — `<h2>`).
+   */
   title?: string;
   /** Hammasi kerak (AND, 0.3.3). */
   permission?: Permission | Permission[];
@@ -22,14 +25,15 @@ export type RouteHandle = {
   /**
    * Menyu punkti (manba 3.1). `order` — manba 3.1 jadvalidagi № × 10 (`router.tsx` dagi ro'yxat).
    * `personal` — admin bo'lmaganlar uchun «Shaxsiy» guruhidagi punkt (Mening oyligim, F.12.6).
-   * `badge` — sanoq belgisi hook'i (F.8.2: modul ulanganda; `null` — belgi yo'q).
+   * `badgeKey` — sanoq kaliti (F.8.2, 3.19 `GET /badges`: `tasksOverdue`, …). Qiymatni
+   * `app/navBadges.ts` beradi (feature kodi app'ga statik kirmaydi); 0 yoki yo'q — belgi yo'q.
    */
   nav?: {
     group: NavGroup;
     order: number;
     icon?: string;
     personal?: boolean;
-    badge?: () => number | null;
+    badgeKey?: string;
   };
   /** Telefonda (≤ 680 px) menyuda yo'q, havola orqali ochilsa «faqat kompyuterda» (F.14.4). */
   desktopOnly?: boolean;
@@ -38,11 +42,6 @@ export type RouteHandle = {
    * (masalan `/clients/:id` → `/clients`).
    */
   listPath?: string;
-  /**
-   * Sahifa sarlavhasini o'zi chizadi (`<h1>`/`<h2>`): ichki layout (masalan Sozlamalar) o'z
-   * sarlavhasida bo'lim nomini takrorlamaydi.
-   */
-  ownHeading?: boolean;
   /** Sahifa chunk'ini oldindan yuklash (menyu hover/focus, F.14.1). `page()` o'zi qo'yadi. */
   preload?: () => Promise<unknown>;
 };

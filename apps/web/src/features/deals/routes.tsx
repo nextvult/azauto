@@ -3,7 +3,7 @@ import { page } from '@/app/routePage';
 
 /**
  * `router.tsx` dagi `featureRoutes` jadvaliga aynan qo'yiladigan qatorlar (asosiy sessiya ulaydi).
- * `deals` qatori hozirgi `DealsPlaceholderPage` qatorining o'rnini bosadi (handle.nav o'sha).
+ * (`router.tsx` da ulangan; moslik `routes.consistency.test.ts` da.)
  * `/deals/unsorted` qatorini F3-Navbat beradi (`features/deals/unsorted`).
  */
 export const dealsRoutes: RouteObject[] = [

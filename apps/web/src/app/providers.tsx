@@ -10,6 +10,7 @@ import {
   usePipelineStagesQuery,
   usePublicSettingsQuery,
 } from '@/app/bootQueries';
+import { FEATURE_WIRING } from '@/app/featureWiring';
 import { useFeatureRealtime } from '@/app/realtimeFeatures';
 import { getAppRouter, type AppRouter } from '@/app/router';
 import { getCurrentSegment, useSegment } from '@/app/segmentStore';
@@ -102,12 +103,14 @@ function SessionEffects(): ReactNode {
 }
 
 /**
- * Feature hodisa → kesh qoidalari (`realtimeFeatures.ts`): faqat kirgan sessiyada, sessiya
- * tugaganda o'chadi. `SessionEffects` dan alohida: test yordamchilari `SessionEffects` ni chizadi,
- * feature testlari esa o'z handlerini o'zi ro'yxatdan o'tkazadi (global nusxa aralashmasin).
+ * Feature hodisa → kesh qoidalari (`realtimeFeatures.ts`) va feature'lararo slotlar
+ * (`featureWiring.tsx`): faqat kirgan sessiyada, sessiya tugaganda o'chadi. `SessionEffects` dan
+ * alohida: test yordamchilari `SessionEffects` ni chizadi, feature testlari esa o'z handler/slotini
+ * o'zi ro'yxatdan o'tkazadi (global nusxa aralashmasin).
  */
 function FeatureRealtimeEffects(): null {
   useFeatureRealtime();
+  useFeatureRealtime(FEATURE_WIRING);
   return null;
 }
 

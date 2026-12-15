@@ -67,6 +67,22 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     permission: 'settings.manage',
     group: 'sales',
   },
+  // features/leadSources (`settingsSections.ts`)
+  {
+    path: '/settings/lead-sources',
+    titleKey: 'leadSources:title',
+    descriptionKey: 'leadSources:sectionDescription',
+    permission: 'settings.manage',
+    group: 'sales',
+  },
+  // features/customFields (`settingsSections.ts`): manba 4 «Mijozlar va jamoa» boshida.
+  {
+    path: '/settings/custom-fields',
+    titleKey: 'customFields:title',
+    descriptionKey: 'customFields:sectionDescription',
+    permission: 'settings.manage',
+    group: 'clientsTeam',
+  },
   // features/users, features/audit
   {
     path: '/settings/users',
@@ -81,6 +97,14 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     descriptionKey: 'settings:sections.audit.description',
     permission: 'audit.read',
     group: 'clientsTeam',
+  },
+  // features/conversations (`settingsSections.ts`): tayyor javoblar.
+  {
+    path: '/settings/templates',
+    titleKey: 'conversations:sections.quickReplies.title',
+    descriptionKey: 'conversations:sections.quickReplies.description',
+    permission: 'templates.manage',
+    group: 'channelsAi',
   },
 ];
 

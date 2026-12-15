@@ -157,8 +157,7 @@ export default function AuditPage() {
   const firstLoadFailed = query.isError && items.length === 0;
 
   return (
-    <section aria-labelledby="audit-title">
-      <h2 id="audit-title">{t('title')}</h2>
+    <section aria-label={t('title')}>
       <p>{t('description')}</p>
 
       <AuditFilters

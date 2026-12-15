@@ -1,4 +1,5 @@
 import { authHandlers } from './auth';
+import { badgesHandlers } from './badges';
 import { customFieldsHandlers } from './customFields';
 import { pipelineHandlers } from './pipeline';
 import { settingsHandlers } from './settings';
@@ -9,9 +10,11 @@ export const handlers = [
   ...settingsHandlers,
   ...pipelineHandlers,
   ...customFieldsHandlers,
+  ...badgesHandlers,
 ];
 
 export { createAuthHandlers, refreshUnauthorized } from './auth';
 export { createSettingsHandlers } from './settings';
 export { createPipelineHandlers, defaultStages } from './pipeline';
 export { createCustomFieldsHandlers } from './customFields';
+export { createBadgesHandlers } from './badges';

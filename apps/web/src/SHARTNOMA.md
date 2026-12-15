@@ -246,11 +246,11 @@ export type AutosaveOptions<T extends object> = {
 };
 export function useAutosave<T extends object>(o: AutosaveOptions<T>): {
   status: AutosaveStatus;
-  setField<K extends keyof T>(key: K, value: T[K], opts?: { immediate?: boolean }): void;   // select/checkbox: immediate
+  setField: <K extends keyof T>(key: K, value: T[K], opts?: { immediate?: boolean }) => void;   // select/checkbox: immediate (xossa-funksiya: destrukturlash xavfsiz)
   fieldErrors: Partial<Record<keyof T, string>>;
   conflicts: Array<{ field: keyof T; mine: unknown; theirs: unknown }>;                     // bo'sh emas → status 'conflict'
-  resolveConflict(field: keyof T, choice: 'mine' | 'theirs'): void;
-  flush(): Promise<void>;
+  resolveConflict: (field: keyof T, choice: 'mine' | 'theirs') => void;
+  flush: () => Promise<void>;
   isDirty: boolean;
 };
 export function flushAllAutosaves(o?: { keepalive?: boolean }): Promise<void>;   // pagehide / yangi versiya oldidan

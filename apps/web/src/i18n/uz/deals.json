@@ -29,7 +29,10 @@
     "spam": "Spam",
     "reopen": "Qayta ochish",
     "amount": "Summani o'zgartirish",
-    "markUnread": "«Javob kerak» deb belgilash"
+    "markUnread": "«Javob kerak» deb belgilash",
+    "menu": "Murojaat",
+    "menuFor": "{{name}}: murojaat amallari",
+    "markLost": "❌ Sotilmadi"
   },
   "column": {
     "countLabel": "Murojaatlar soni: {{count}}",

@@ -36,6 +36,11 @@ export function fetchBoardColumn(
 const dealPath = (id: string, action?: string) =>
   `/deals/${encodeURIComponent(id)}${action ? `/${action}` : ''}`;
 
+/** `GET /deals/:id` (vazifa/chatdan yopish oynasi uchun: `version` kerak). */
+export function fetchDeal(id: string, signal?: AbortSignal): Promise<Deal> {
+  return api.get<Deal>(dealPath(id), { signal });
+}
+
 export function changeDealStage(id: string, body: { stageId: string; version: number }) {
   return api.patch<Deal>(dealPath(id, 'stage'), { body });
 }

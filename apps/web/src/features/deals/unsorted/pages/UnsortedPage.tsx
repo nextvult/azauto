@@ -73,9 +73,8 @@ export default function UnsortedPage() {
   const firstLoadFailed = query.isError && items.length === 0;
 
   return (
-    <section aria-labelledby="unsorted-title" className="unsorted-page">
+    <section aria-label={t('title')} className="unsorted-page">
       <header className="unsorted-page__header">
-        <h2 id="unsorted-title">{t('title')}</h2>
         <DealsViewSwitch current="unsorted" />
       </header>
       <p>{t('description')}</p>

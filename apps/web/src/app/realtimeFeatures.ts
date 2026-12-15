@@ -17,6 +17,16 @@ export type FeatureRealtimeLoader = () => Promise<() => void>;
 export const FEATURE_REALTIME: readonly FeatureRealtimeLoader[] = [
   () => import('@/features/settings/realtime').then((m) => m.registerSettingsRealtimeHandlers()),
   () => import('@/features/deals/unsorted/realtime').then((m) => m.registerUnsortedRealtime()),
+  () => import('@/features/deals/realtime').then((m) => m.registerDealsRealtime()),
+  // `client.assigned` toast'i («sizga biriktirildi») faqat shu yerda (clients ro'yxati); karta va
+  // doska handlerlari faqat keshni bekor qiladi.
+  () => import('@/features/clients/realtime').then((m) => m.registerClientsRealtime()),
+  () => import('@/features/clients/card/realtime').then((m) => m.registerClientCardRealtime()),
+  () => import('@/features/conversations/realtime').then((m) => m.registerConversationsRealtime()),
+  () => import('@/features/conversations/chat/realtime').then((m) => m.registerChatRealtime()),
+  () => import('@/features/tasks/realtime').then((m) => m.registerTasksRealtime()),
+  () => import('@/features/notifications/realtime').then((m) => m.registerNotificationsRealtime()),
+  () => import('@/features/leadSources/realtime').then((m) => m.registerLeadSourcesRealtime()),
 ];
 
 /**

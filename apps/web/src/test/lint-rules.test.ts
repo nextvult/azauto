@@ -27,7 +27,7 @@ async function ruleIds(code: string, filePath: string): Promise<string[]> {
   return msgs.filter((m) => m.severity === 2).map((m) => m.ruleId ?? '');
 }
 
-describe('T29: tarmoq faqat src/api/client.ts da (F.2.2)', () => {
+describe('T29: tarmoq faqat src/api/client.ts va publicClient.ts da (F.2.2)', () => {
   it('komponentda fetch(...) — xato', async () => {
     const ids = await ruleIds(
       "export function A() { void fetch('/api/v1/x'); return null; }\n",
@@ -52,6 +52,13 @@ describe('T29: tarmoq faqat src/api/client.ts da (F.2.2)', () => {
     const ids = await ruleIds(
       "export const go = () => fetch('/api/v1/x', { credentials: 'same-origin' });\n",
       'src/api/client.ts',
+    );
+    expect(ids).toEqual([]);
+  });
+  it('src/api/publicClient.ts da fetch — xato yo’q (ochiq forma bundle’i, F.14.1)', async () => {
+    const ids = await ruleIds(
+      "export const go = () => fetch('/api/public/x', { credentials: 'same-origin' });\n",
+      'src/api/publicClient.ts',
     );
     expect(ids).toEqual([]);
   });

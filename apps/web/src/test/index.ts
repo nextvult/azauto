@@ -21,6 +21,7 @@ export {
   createSettingsHandlers,
   createPipelineHandlers,
   createCustomFieldsHandlers,
+  createBadgesHandlers,
   defaultStages,
 } from './handlers';
 export { createTestQueryClient } from './queryClient';

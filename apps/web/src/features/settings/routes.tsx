@@ -1,5 +1,5 @@
 import type { RouteObject } from 'react-router';
-import { page } from '@/app/router';
+import { page, SETTINGS_ANY_OF } from '@/app/router';
 
 /**
  * Sozlamalar marshrutlari (F.8.1). `router.tsx` dagi `featureRoutes` ga:
@@ -28,7 +28,7 @@ export const settingsChildRoutes: RouteObject[] = [
     index: true,
     ...page(() => import('./pages/SettingsIndexPage'), {
       title: 'nav:settings',
-      anyOf: ['settings.read', 'settings.manage'],
+      anyOf: SETTINGS_ANY_OF,
       nav: { group: 'manage', order: 120, icon: 'settings' },
     }),
   },

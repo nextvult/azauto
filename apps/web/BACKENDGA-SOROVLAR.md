@@ -4,15 +4,90 @@ Frontendga backenddan nima kerakligi shu yerda yoziladi (FRONTEND.md 2.3). Javob
 
 | № | Nima kerak | Qayer uchun | TZ bandi | Holat |
 |---|---|---|---|---|
-| 1 | `packages/shared` ga **javob** Zod sxemalari: `meResponse` (`/auth/me`), `loginResponse`, `tokenResponse` (`/auth/refresh`, `/auth/change-password`), `sessionsResponse` (`/auth/sessions`), `pipelineStagesResponse`, `customFieldsResponse`, `publicSettingsResponse` va ulardan turlar (`AuthUser`, `PipelineStage`, `CustomField`). Hozir shared'da faqat so'rov sxemalari bor; frontend vaqtincha `apps/web/src/test/contracts.ts` da backend kodidan ko'chirib yozgan — bu F.3.2 ga zid (sxema ikki joyda). | `@/api/client` `schema` parse (F.4.6), MSW handlerlari (F.15.0.2), `@/auth/authStore` `AuthUser` turi | F.3.2, F.4.6, F.15.0.2 | ochiq |
+| 1 | `packages/shared` ga **javob** Zod sxemalari: `meResponse` (`/auth/me`), `loginResponse`, `tokenResponse` (`/auth/refresh`, `/auth/change-password`), `sessionsResponse` (`/auth/sessions`), `pipelineStagesResponse`, `customFieldsResponse`, `publicSettingsResponse` va ulardan turlar (`AuthUser`, `PipelineStage`, `CustomField`). Hozir shared'da faqat so'rov sxemalari bor; frontend vaqtincha `apps/web/src/test/contracts.ts` va har feature'da (`features/{auth/api.ts,users/schemas.ts,settings/schemas.ts,pipeline/types.ts,leadSources/schemas.ts,customFields/api.ts,deals/types.ts,clients/types.ts,conversations/types.ts,tasks/types.ts,notifications/types.ts,audit/types.ts}`) backend kodidan ko'chirib yozgan — bu F.3.2 ga zid (sxema ikki joyda). | `@/api/client` `schema` parse (F.4.6), MSW handlerlari (F.15.0.2), `@/auth/authStore` `AuthUser` turi | F.3.2, F.4.6, F.15.0.2 | ochiq (kengaytirildi: barcha modullar) |
 | 2 | `POST /auth/login` javobidagi `user` `/auth/me` bilan bir xil shaklda bo'lsin: hozir `login`, `extension`, `phone` yo'q. Frontend hozircha login'dan keyin `GET /auth/me` chaqirib to'ldiradi (ortiqcha so'rov). | Login → `authStore.user` | F.4.2 («Login javobidagi `user` ham shu shaklga keltiriladi») | ochiq (shoshilinch emas) |
 | 3 | `X-Min-Client-Version` faqat `.env MIN_CLIENT_VERSION` berilganda yuboriladi (`middleware/appVersion.ts`). S.2.13 «har javobda» deydi. Frontend sarlavha yo'qligini «cheklov yo'q» deb tushunadi — shu kelishuvni tasdiqlash yoki standart qiymat berish. | `@/api/version` (F.13.4) | S.2.13, F.16.7 | tasdiqlash kerak |
 | 4 | Ma'lumot uchun (o'zgartirish shart emas): `POST /auth/refresh` cookie **yo'q** bo'lsa ham `401 AUTH_SESSION_REVOKED` qaytaradi (`AUTH_TOKEN_INVALID` emas). Frontend boot paytida buni jim `anonymous` deb qabul qiladi (F.4.4.5), ish paytida esa `forceLogout('AUTH_SESSION_REVOKED')`. Agar cookie yo'qligi uchun alohida kod (masalan `AUTH_TOKEN_INVALID`) qulayroq bo'lsa — kelishamiz. | `@/auth/session` boot | F.4.3.6, F.4.4.5 | ma'lumot |
-| 5 | Eskirgan klientga `POST /auth/refresh` va `POST /auth/logout` ham `426 CLIENT_OUTDATED` qaytaradi. Shu ataylabmi? Agar ataylab bo'lsa, `logout` ni istisno qilish kerak: aks holda eskirgan klient chiqa olmaydi. | `@/api/client` + `@/api/version` (F.13.4): frontend 426 ni `versionStore` ga `required` qilib yozadi; `logout` 426 olsa ham sessiyani mahalliy tugatadi. | S.2.13, F.13.4 | savol |
+| 5 | Eskirgan klientga `POST /auth/refresh` va `POST /auth/logout` ham `426 CLIENT_OUTDATED` qaytaradi. Shu ataylabmi? Agar ataylab bo'lsa, `logout` ni istisno qilish kerak: aks holda eskirgan klient chiqa olmaydi. | `@/api/client` + `@/api/version` (F.13.4): frontend 426 ni `versionStore` ga `required` qilib yozadi; `logout` 426 olsa ham sessiyani mahalliy tugatadi. | S.2.13, F.13.4 | savol. Tasdiqlandi: `apps/api/src/app.ts` `exempt: ['/health']`, `/auth/refresh` va `/auth/logout` ham bloklanadi. So'rov: ikkalasini ham ozod qilish; frontend endi ularni bloklamaydi. |
 | 6 | TZ ichida socket hodisa nomlari ikki xil: S.4.1 `integration.status_changed`, `data.job_finished`, `print.job_finished`; S.4.2 `integration.status`, `data.job.progress` / `data.job.updated`, `print.job.updated`. Qaysi biri to'g'ri (backend nima yuboradi)? | `@/realtime/events.ts` (`SERVER_EVENT_NAMES`): frontend S.4.2 nomlarini oldi. | S.4.1, S.4.2 | savol |
 | 7 | `segment.set` ack `{ ok: true, segment } \| { ok: false, error: { code } }` va handshake `auth: { token, segment }` TZ'da yozilmagan (faqat backend kodida bor). Hujjatlashtirish so'rovi: S.4 ga qo'shing. | `@/realtime/socket.ts` (`SegmentSetAck`, `SocketAuthPayload`), `emitSegment`. | S.4, F.9.5 | hujjat |
 | 8 | Socket payloadlarida TZ'da yo'q maydonlar: `segment` (hodisalarda), deal hodisalarida `version`, `client.assigned.via`, `deal.stage_changed.at`, `conversation.removed.mergedInto`. TZ S.4.2 ga qo'shing (yoki olib tashlang). | `@/realtime/events.ts` turlari shu maydonlarni o'z ichiga oladi (ixtiyoriy deb). | S.4.2 | hujjat |
 | 9 | Ma'lumot uchun: `GET /settings/public` javobi `actor.segment` ga bog'liq. Admin segmentni almashtirganda frontend uni qayta oladi (kalit segmentga bog'langan emas, `settings.updated` ham shuni bekor qiladi). Backend o'zgarishi shart emas. | `@/app/bootQueries` `usePublicSettingsQuery`, `@/app/segmentStore`. | F.9.5 | ma'lumot |
+
+## Ustuvorlik
+
+| Daraja | Bandlar |
+| --- | --- |
+| Foydalanuvchiga ko'rinadi | 5, 15, 16, 21, 23, 26, 29, 30, 31, 33 |
+| TZ bilan farq | 1, 12, 13, 24, 27, 28, 36 |
+| Qulaylik | 2, 3, 10, 11, 14, 17, 18, 19, 20, 22, 25, 32, 34, 35, 37, 38 |
+
+## Yangi bandlar (F1–F6 agentlari). «Tekshirildi» = backend kodida ko'rildi
+
+### Auth / sessiyalar
+**№10.** O'z sessiyalarini ommaviy yopish yo'q. Taklif: `DELETE /auth/sessions?except=current`. Ko'rilgan: `modules/auth/auth.routes.ts` da faqat `GET /sessions` va `DELETE /sessions/:id` (tekshirildi). Frontend: har sessiyani alohida DELETE qiladi.
+
+### Sozlamalar
+**№11.** Logotip yuklash endpoint'i yo'q; `company.logoUrl` faqat URL. Frontend: URL maydoni. Tekshirilmadi (`modules/files` da logo uchun yo'l ko'rinmadi).
+
+**№12.** `audit.retentionDays`: TZ 0.7.3 da 30–3650, shared sxemada `min(1).max(3650)` (`packages/shared/src/settings.ts`, tekshirildi). Frontend: shared bo'yicha tekshiradi.
+
+**№13.** `GET /settings` faqat `settings.read` ni tekshiradi (`modules/settings/settings.routes.ts`, tekshirildi); TZ «`settings.read` yoki `settings.manage`» deydi. Frontend TZ bo'yicha ishlaydi.
+
+**№14.** Server Zod xatolari kodsiz inglizcha matn; maydon xatosida faqat umumiy matn chiqadi. Taklif: maydon yo'li + kod (`details: [{ path, code }]`). Tekshirilmadi (xato middleware to'liq o'qilmadi).
+
+**№15.** `leads.unsortedEnabled` public emas (`packages/shared/src/settings.ts`, tekshirildi), shuning uchun «Yangi kelganlar» menyusini yashirib bo'lmaydi. Taklif: `public: true`.
+
+### Xodimlar / audit
+**№16.** `GET /users` `users.read` siz qisqa javob (`login`, `version` yo'q): `users.controller.ts` (tekshirildi). `/settings/users` faqat `users.manage` talab qiladi, rollar o'zgarsa yiqiladi. `users.read` ni `users.manage` ga qo'shilishini tasdiqlash so'raladi.
+
+**№17.** «Mas'ul bo'la oladigan xodimlar» endpoint'i yo'q: `GET /users?isActive=true` segment/rol bo'yicha filtrlamaydi. Taklif: `?assignable=true&segment=`. Frontend shared jadvallari bilan o'zi filtrlaydi. Tekshirilmadi (users.schemas to'liq o'qilmadi).
+
+**№18.** `GET /audit` da xodim ismi yo'q, faqat `actorId` (`audit.service.ts`, tekshirildi); o'chirilgan xodim «Noma'lum». Taklif: `actor: { id, name }`.
+
+**№19.** Audit `action` va `entityType` ro'yxati uchun endpoint yo'q (filtr qo'lda). Taklif: `GET /audit/meta`.
+
+**№20.** Manba 4.8 «Aralashuvlar jurnali» (`interventions.read`, sabab, oxirgi 300) texnik auditdan boshqa narsa. Backendda `modules/conversations/interventions.service.ts` bor, lekin route'i tekshirilmadi. Qaysi endpoint? Frontendda hali yo'q.
+
+### Voronka / formalar / manbalar
+**№21.** `GET /pipeline/stages` (`pipeline.routes.ts`) bosqichdagi ochiq murojaatlar sonini bermaydi. Taklif: `openDealsCount` (manba 4.1). Bosqichni o'chirish dialogi uchun kerak.
+
+**№22.** `GET /distribution` (`distribution.routes.ts`) smena/ish vaqti ma'lumotini bermaydi (5-modul). Frontend ko'rsatmaydi.
+
+**№23.** `PATCH /lead-sources/:id` `version` qabul qilmaydi (`leads.routes.ts`, tekshirildi): jim ustidan yozish. Taklif: `version` + `STATE_CHANGED`.
+
+**№24.** `leadFormSchema` da `successText` yo'q (F.8.4); mijoz maydonlarida `required` yo'q. Tekshirilmadi (`packages/shared` da grep topmadi).
+
+**№25.** Ishlatilayotgan custom maydonni o'chirish va unga bog'langan forma (`mapTo: custom:{id}`) tekshirilmaydi. Tekshirilmadi. Taklif: `409` + bog'langan formalar ro'yxati.
+
+### Savdo / mijozlar
+**№26.** Doska kartochkasi (`deals/board.service.ts` `card()`) telefon va mas'ulni bermaydi (`ownerId` faqat filtrda; tekshirildi). Taklif: `client.phone`, `owner: { id, name }`.
+
+**№27.** TZ 1.7.1 `expectedFromStageId`: servisda bor (`deals.test.ts`), shared `dealStageBody` da bor-yo'qligi tekshirilmadi; frontend yubormaydi.
+
+**№28.** `deal.primary_task_changed.primaryTask` shakli aniqlanmagan; doska DTO'sida `primaryTask.id` yo'q (`board.service.ts` `primaryTask` ichida `dueAt`; dealView'da bor). Hodisa shaklini TZ S.4.2 ga yozing.
+
+**№29.** `GET /clients/:id/vehicles` yo'q (`clients.routes.ts`: faqat `POST /:id/vehicles`; tekshirildi). TZ F.8.1 da bor. `PATCH /vehicles/:id` da `version` yo'q (tekshirilmadi, schema o'qilmadi).
+
+**№30.** Boshqa bo'limdagi karta uchun `GET /clients/:id` oddiy 404: «boshqa bo'limda» ni ajratib bo'lmaydi. Taklif: `403 FORBIDDEN_SEGMENT` + `segment`. `client.merged` hodisasida `segment` yo'q. Tekshirilmadi.
+
+### Suhbatlar
+**№31.** `presence.ping` TTL'ni uzaytiradi, lekin `presence.changed` yubormaydi (`conversations/presence.ts`): ro'yxatdagi «kim ochgan» 45 s da yo'qoladi. `presence.changed` o'zini ro'yxatdan chiqarmaydi. Tekshirildi qisman.
+
+**№32.** `conversation.updated` `admins` xonasiga hamma segment uchun ketadi, unda `starred`/`presence` yo'q. Tekshirilmadi.
+
+**№33.** `message.created` da `file.url = null` (`conversations/dto.ts`, tekshirildi) va faqat `conv:{clientId}` xonasiga boradi. Taklif: `GET /messages/:id` yoki url'ni hodisaga qo'shish. `clientMessageId` MessageDto va socket'ga qo'shilsin (hozir faqat `send.service.ts` idempotentlikda; frontend optimistik xabarni moslay olmaydi).
+
+**№34.** EVENT `params` da faqat id'lar (ism, sabab nomi yo'q): frontend qayta so'raydi. «O'qilmagan» filtri yo'q. Tekshirilmadi. Ma'lumot uchun: fayl yuklashda progress frontend cheklovi.
+
+### Vazifalar / bildirishnomalar
+**№35.** Vazifalar `board/done/counts` faqat `ownerId`, `q`, `only` (`tasks.schemas.ts`); tur va mijoz filtri yo'q. Tekshirilmadi (qisman).
+
+**№36.** Push payloadi `{ title, body, url, tag, ts }` (`push.service.ts`), TZ F.13.5 `data: { clientId, url }`. `clientId` qo'shilsin yoki TZ tuzatilsin.
+
+**№37.** `notification.updated` da `type` yo'q; bildirishnoma `data` da xodim ismi yo'q (taklif `actorName`); S.4.3 dagi 6–9-modul turlari shared'da yo'q (frontend qo'lda yozgan). Tekshirilmadi.
+
+**№38.** Push obunasi chiqishda frontend tomonidan DELETE qilinmaydi (token allaqachon tozalangan). Backend `session.revoked` da obunani o'chirishi tasdiqlansin. Tekshirilmadi.
 
 ## Tekshirilgan va mos (so'rov kerak emas)
 - `X-App-Version`, `X-Min-Client-Version`, `X-Request-Id`, `Retry-After` — CORS `exposedHeaders` da bor (`app.ts`); `426 CLIENT_OUTDATED` faqat yozuvchi so'rovlarga (`appVersion.ts`).

@@ -1,6 +1,5 @@
 import { Link, Outlet, useMatches } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import type { RouteHandle } from '@/app/router';
 import { Spinner } from '@/ui';
 import { SETTINGS_SECTIONS, useVisibleSections } from '../sections';
 import { SectionLinks } from './SectionLinks';
@@ -29,13 +28,7 @@ export default function SettingsLayout() {
   const sections = useVisibleSections();
   const leaf = matches[matches.length - 1];
   const isIndex = leaf?.pathname.replace(/\/+$/, '') === '/settings';
-  let title: string | undefined;
-  for (const m of matches) {
-    const h = m.handle as RouteHandle | undefined;
-    if (h?.title) title = h.title;
-  }
-  // Sahifa sarlavhani o'zi chizsa (`handle.ownHeading`), layout bo'lim nomini takrorlamaydi.
-  const ownHeading = (leaf?.handle as RouteHandle | undefined)?.ownHeading === true;
+  // Sahifa nomi Shell'ning yuqori panelida (`handle.title`), bu yerda takrorlanmaydi.
 
   if (!ready) return <Spinner label={t('common:loading')} />;
 
@@ -43,7 +36,6 @@ export default function SettingsLayout() {
     <div className="settings-layout">
       <header className="settings-layout__header">
         {!isIndex && <Link to="/settings">{t('common:back')}</Link>}
-        {!ownHeading && <h1>{isIndex || !title ? t('title') : t(title)}</h1>}
         <p className="settings-hint">{t('subtitle')}</p>
       </header>
       {!isIndex && sections.length > 0 && (

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
+import { useNavBadge } from '@/app/navBadges';
 import { useMenuCollapsed } from '@/app/preferences';
 import { type NavGroup, type NavItem, useNavItems } from '@/app/router';
 import { useSegment } from '@/app/segmentStore';
@@ -19,25 +20,35 @@ function groupLabelKey(group: NavGroup, items: readonly NavItem[]): string {
   return `groups.${group}`;
 }
 
-/** Sanoq belgisi (F.8.2: modul ulanganda `nav.badge` hook'i). 99 dan oshsa «99+» (manba 3.2). */
-function NavBadge({ useCount }: { useCount: () => number | null }): ReactNode {
-  const count = useCount();
+/** Sanoq belgisi (F.8.2, `nav.badgeKey` → `app/navBadges.ts`). 99 dan oshsa «99+» (manba 3.2). */
+function NavBadge({ badgeKey }: { badgeKey: string }): ReactNode {
+  const count = useNavBadge(badgeKey);
   if (!count) return null;
   return <Badge>{count > 99 ? '99+' : String(count)}</Badge>;
 }
 
-function NavEntry({ item, compact }: { item: NavItem; compact: boolean }): ReactNode {
+function NavEntry({
+  item,
+  compact,
+  end,
+}: {
+  item: NavItem;
+  compact: boolean;
+  /** Ichida boshqa menyu punkti bor yo'l (`/deals` ↔ `/deals/unsorted`): faqat aniq mos kelganda faol. */
+  end: boolean;
+}): ReactNode {
   const { t } = useTranslation('nav');
   const label = item.handle.title ? t(item.handle.title) : item.path;
   // F.14.1: hover/focus da sahifa chunk'i oldindan yuklanadi. Xato bo'lsa jim — bosilganda qayta urinadi.
   const preload = () => {
     item.handle.preload?.().catch(() => undefined);
   };
-  const badge = item.handle.nav?.badge;
+  const badgeKey = item.handle.nav?.badgeKey;
   return (
     <li>
       <NavLink
         to={item.path}
+        end={end}
         className="sidebar__link"
         onMouseEnter={preload}
         onFocus={preload}
@@ -46,7 +57,7 @@ function NavEntry({ item, compact }: { item: NavItem; compact: boolean }): React
       >
         <span className="sidebar__icon" aria-hidden="true" data-icon={item.handle.nav?.icon} />
         {compact ? <VisuallyHidden>{label}</VisuallyHidden> : <span>{label}</span>}
-        {badge && <NavBadge useCount={badge} />}
+        {badgeKey && <NavBadge badgeKey={badgeKey} />}
       </NavLink>
     </li>
   );
@@ -88,7 +99,12 @@ export function Sidebar(): ReactNode {
               )}
               <ul className="sidebar__list">
                 {groupItems.map((item) => (
-                  <NavEntry key={item.path} item={item} compact={compact} />
+                  <NavEntry
+                    key={item.path}
+                    item={item}
+                    compact={compact}
+                    end={items.some((o) => o.path.startsWith(`${item.path}/`))}
+                  />
                 ))}
               </ul>
             </section>

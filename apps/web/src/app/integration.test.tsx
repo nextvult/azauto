@@ -1,11 +1,33 @@
 /**
- * Birlashtirish (F1–F3): feature sahifalari haqiqiy ilova jadvalida (`router.tsx`), Shell, menyu
- * va guard'lar bilan ishlaydi.
+ * Birlashtirish (F1–F6): feature sahifalari haqiqiy ilova jadvalida (`router.tsx`), Shell, menyu,
+ * guard'lar va feature'lararo slotlar (`featureWiring.tsx`) bilan ishlaydi.
  */
 import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { API, http, HttpResponse, makeAdmin, makeUser, server } from '@/test';
+import { afterEach, describe, expect, it } from 'vitest';
+import { FEATURE_WIRING } from '@/app/featureWiring';
+import { makeCard } from '@/features/clients/card/testing/factories';
+import { createCardHandlers, createCardStore } from '@/features/clients/card/testing/handlers';
+import { CLIENT_ID, makeDetail, setupChat } from '@/features/conversations/chat/testing/fixtures';
+import { makeConversation } from '@/features/conversations/testing/factories';
+import {
+  conversationCountsHandler,
+  conversationsListHandler,
+} from '@/features/conversations/testing/handlers';
+import { makeBoard, makeDealCard, makeStageColumn } from '@/features/deals/testing/factories';
+import { mockBoard, setupStages } from '@/features/deals/testing/handlers';
+import { API, createBadgesHandlers, http, HttpResponse, makeAdmin, makeUser, server } from '@/test';
 import { renderApp } from '@/test/renderWithProviders';
+
+let offs: Array<() => void> = [];
+
+/** Ilovadagidek slotlar ulanadi (`providers.tsx` kirgan sessiyada qiladi). */
+async function wireFeatures(): Promise<void> {
+  offs = await Promise.all(FEATURE_WIRING.map((load) => load()));
+}
+
+afterEach(() => {
+  for (const off of offs.splice(0)) off();
+});
 
 const menu = () => screen.findByRole('navigation', { name: 'Asosiy menyu' });
 
@@ -16,34 +38,37 @@ describe('Sozlamalar (F.8.1) ilova ichida', () => {
 
     await user.click(within(await menu()).getByRole('link', { name: 'Sozlamalar' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings'));
+    // Sahifa sarlavhasi yagona — TopBar'da (`<h1>`).
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Boshqaruv sozlamalari' }),
+      await screen.findByRole('heading', { level: 1, name: 'Sozlamalar' }),
     ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     const main = within(screen.getByRole('main'));
     const sales = main.getByRole('region', { name: 'Savdo' });
     expect(
       within(sales)
         .getAllByRole('link')
         .map((a) => a.getAttribute('href')),
-    ).toEqual(['/settings/pipeline', '/settings/distribution']);
+    ).toEqual(['/settings/pipeline', '/settings/distribution', '/settings/lead-sources']);
     expect(within(sales).getByRole('link', { name: 'Voronka bosqichlari' })).toBeInTheDocument();
 
     const team = main.getByRole('region', { name: 'Mijozlar va jamoa' });
     await user.click(within(team).getByRole('link', { name: 'Xodimlar va loginlar' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings/users'));
 
-    // Layout joyida: orqaga va ichki navigatsiya; bo'lim nomi sahifaning o'zida (takrorlanmaydi).
+    // Layout joyida: orqaga va ichki navigatsiya; bo'lim nomi faqat TopBar'da (takrorlanmaydi).
     expect(await screen.findByRole('link', { name: 'Orqaga' })).toHaveAttribute(
       'href',
       '/settings',
     );
     expect(screen.getByRole('navigation', { name: "Sozlamalar bo'limlari" })).toBeInTheDocument();
-    const content = document.querySelector('.settings-layout__content')!;
     expect(
-      await within(content as HTMLElement).findByRole('heading', { name: 'Xodimlar va loginlar' }),
+      await screen.findByRole('heading', { level: 1, name: 'Xodimlar va loginlar' }),
     ).toBeInTheDocument();
-    const header = document.querySelector('.settings-layout__header')!;
-    expect(within(header as HTMLElement).queryByRole('heading')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(
+      within(screen.getByRole('main')).queryByRole('heading', { name: 'Xodimlar va loginlar' }),
+    ).not.toBeInTheDocument();
   });
 
   it("ruxsatsiz xodim menyuda «Sozlamalar» ni ko'rmaydi, havola orqali — «Ruxsat yo'q»", async () => {
@@ -84,5 +109,115 @@ describe('Kirish va akkaunt', () => {
     expect(within(dialog).getByText('bosh')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Yopish' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+});
+
+describe('Menyu (manba 3.1) va yuqori panel', () => {
+  it("hamma ulangan bo'lim manba tartibida; «Sozlamalar» — oxirida", async () => {
+    renderApp({ route: '/settings', user: makeAdmin() });
+    const links = within(await menu())
+      .getAllByRole('link')
+      .map((a) => a.getAttribute('href'));
+    expect(links).toEqual([
+      '/inbox',
+      '/deals',
+      '/deals/unsorted',
+      '/tasks',
+      '/clients',
+      '/settings',
+    ]);
+  });
+
+  it("sanoqlar `GET /badges` dan: Vazifalar (muddati o'tgan) va Suhbatlar (99+)", async () => {
+    server.use(...createBadgesHandlers({ tasksOverdue: 3, conversationsUnread: 120 }));
+    renderApp({ route: '/settings', user: makeAdmin() });
+    const nav = within(await menu());
+    await waitFor(() =>
+      expect(nav.getByRole('link', { name: /Vazifalar/ })).toHaveTextContent('3'),
+    );
+    expect(nav.getByRole('link', { name: /Suhbatlar/ })).toHaveTextContent('99+');
+    expect(nav.getByRole('link', { name: /Mijozlar/ })).not.toHaveTextContent(/\d/);
+  });
+
+  it("bildirishnoma qo'ng'irog'i TopBar'da (o'qilmaganlar soni bilan)", async () => {
+    server.use(...createBadgesHandlers({ notificationsUnread: 2 }));
+    renderApp({ route: '/settings', user: makeAdmin() });
+    await menu();
+    const topbar = within(document.querySelector('.topbar') as HTMLElement);
+    expect(
+      await topbar.findByRole('button', { name: "Bildirishnomalar: 2 ta o'qilmagan" }),
+    ).toBeInTheDocument();
+  });
+
+  it("«Yangi kelganlar» ochiq bo'lsa «Savdo» faol emas", async () => {
+    server.use(
+      http.get(`${API}/deals/unsorted`, () => HttpResponse.json({ items: [], nextCursor: null })),
+    );
+    renderApp({ route: '/deals/unsorted' });
+    const nav = within(await menu());
+    expect(nav.getByRole('link', { name: 'Yangi kelganlar' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(nav.getByRole('link', { name: 'Savdo' })).not.toHaveAttribute('aria-current');
+  });
+});
+
+describe("Feature'lararo ulanish (featureWiring)", () => {
+  it('/deals haqiqiy doska → kartochkadan mijoz kartasi: chat va vazifalar slotlari', async () => {
+    await wireFeatures();
+    const [stage] = setupStages(['Yangi']);
+    const card = makeDealCard({
+      clientId: CLIENT_ID,
+      clientName: 'Ali Valiyev',
+      primaryTask: { dueAt: new Date(Date.now() + 3_600_000).toISOString(), isOverdue: false },
+    });
+    const store = createCardStore({ card: makeCard({ id: CLIENT_ID, name: 'Ali Valiyev' }) });
+    server.use(
+      ...createCardHandlers(store),
+      http.get(`${API}/clients/:id/tasks`, () =>
+        HttpResponse.json({ primaryTask: null, open: [], recentDone: [] }),
+      ),
+    );
+    // Doska handler'i oxirida: karta handler'idagi `GET /deals/:id` `/deals/board` ni ushlamasin.
+    mockBoard(makeBoard([makeStageColumn(stage!.id, [card])]));
+    setupChat({ detail: makeDetail() });
+
+    const { user, router } = renderApp({ route: '/deals' });
+    const column = await screen.findByRole('region', { name: 'Yangi' });
+    // Doska kartochkasidagi «asosiy vazifa» — vazifalar modulidan (slot).
+    expect(
+      await within(column).findByRole('button', { name: /^Asosiy vazifa:/ }),
+    ).toBeInTheDocument();
+
+    await user.click(within(column).getByRole('link', { name: 'Ali Valiyev' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/clients/${CLIENT_ID}`));
+    expect(within(await menu()).getByRole('link', { name: 'Mijozlar' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    // Vazifa qatori (vazifa yo'q — «Vazifa qo'yish») va chat (kartada «Karta» havolasisiz).
+    const tasks = await screen.findByRole('region', { name: 'Mijoz vazifalari' });
+    expect(within(tasks).getByRole('button', { name: "Vazifa qo'yish" })).toBeInTheDocument();
+    await waitFor(() => expect(document.querySelector('[data-slot="chat"] .chat')).not.toBeNull());
+    const chat = within(document.querySelector('[data-slot="chat"]') as HTMLElement);
+    expect(chat.getByRole('heading', { level: 2, name: 'Ali Valiyev' })).toBeInTheDocument();
+    expect(chat.queryByRole('link', { name: 'Karta' })).not.toBeInTheDocument();
+  });
+
+  it("/inbox/:id chatni ochadi (ro'yxat yonida)", async () => {
+    await wireFeatures();
+    server.use(
+      conversationsListHandler([[makeConversation({ clientId: CLIENT_ID, name: 'Ali Valiyev' })]])
+        .handler,
+      conversationCountsHandler().handler,
+    );
+    setupChat({ detail: makeDetail() });
+    renderApp({ route: `/inbox/${CLIENT_ID}` });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Suhbatlar' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Karta' })).toHaveAttribute(
+      'href',
+      `/clients/${CLIENT_ID}`,
+    );
   });
 });

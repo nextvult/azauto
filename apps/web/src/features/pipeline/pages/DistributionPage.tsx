@@ -65,8 +65,7 @@ export default function DistributionPage() {
   ];
 
   return (
-    <section className="pipeline-page" aria-labelledby="distribution-title">
-      <h2 id="distribution-title">{t('distribution.title')}</h2>
+    <section className="pipeline-page" aria-label={t('distribution.title')}>
       <p>{t('distribution.description')}</p>
 
       {canSwitch && <SegmentTabs value={segment} onChange={setSegment} />}

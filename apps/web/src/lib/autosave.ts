@@ -21,15 +21,15 @@ export type AutosaveOptions<T extends object> = {
   id: string;
   /** Boshlang'ich `version`; har muvaffaqiyatdan keyin navbat o'zi yangilaydi (F.11.2). */
   version: number;
-  save(
+  save: (
     patch: Partial<T>,
     version: number,
     o: { keepalive?: boolean },
-  ): Promise<{ version: number }>;
+  ) => Promise<{ version: number }>;
   /** 409 da yozuvni serverdan qayta olish (F.11.5.2). */
-  refetch(): Promise<{ version: number; values: T }>;
+  refetch: () => Promise<{ version: number; values: T }>;
   /** Xato bo'lsa maydon yuborilmaydi va navbatda qolmaydi (F.11.2). */
-  validate?(patch: Partial<T>): Partial<Record<keyof T, string>> | null;
+  validate?: (patch: Partial<T>) => Partial<Record<keyof T, string>> | null;
   debounceMs?: number;
   /**
    * Joriy server qiymatlari (shartnomaga qo'shimcha, ixtiyoriy). Maydon tahrirlana boshlanganda
@@ -43,11 +43,11 @@ export type AutosaveConflict<T extends object> = FieldConflict<T>;
 
 export type AutosaveResult<T extends object> = {
   status: AutosaveStatus;
-  setField<K extends keyof T>(key: K, value: T[K], opts?: { immediate?: boolean }): void;
+  setField: <K extends keyof T>(key: K, value: T[K], opts?: { immediate?: boolean }) => void;
   fieldErrors: Partial<Record<keyof T, string>>;
   conflicts: Array<AutosaveConflict<T>>;
-  resolveConflict(field: keyof T, choice: 'mine' | 'theirs'): void;
-  flush(): Promise<void>;
+  resolveConflict: (field: keyof T, choice: 'mine' | 'theirs') => void;
+  flush: () => Promise<void>;
   isDirty: boolean;
 };
 

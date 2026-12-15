@@ -1,6 +1,7 @@
 import { lazy, type ReactNode, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
+import { NavBadgesSync } from '@/app/layout/featureSlots';
 import { RouteGuards, SegmentListRedirect } from '@/app/guards/RouteGuards';
 import { Banners } from '@/app/layout/Banners';
 import { GlobalFetchIndicator } from '@/app/layout/GlobalFetchIndicator';
@@ -15,7 +16,7 @@ import './shell.css';
 const AccountDialog = lazy(async () => {
   const [mod] = await Promise.all([
     import('@/features/auth/AccountDialog'),
-    loadNamespaces('account').catch(() => undefined),
+    loadNamespaces(['account', 'pwa']).catch(() => undefined),
   ]);
   return mod;
 });
@@ -44,6 +45,10 @@ export function Shell(): ReactNode {
         <GlobalFetchIndicator />
       </div>
       <SegmentListRedirect />
+      {/* Menyu sanoqlari manbai (`GET /badges`, 3.19) — ko'rinmaydi. */}
+      <Suspense fallback={null}>
+        <NavBadgesSync />
+      </Suspense>
       {accountOpen && (
         <Suspense fallback={null}>
           <AccountDialog open onClose={() => setAccountOpen(false)} />

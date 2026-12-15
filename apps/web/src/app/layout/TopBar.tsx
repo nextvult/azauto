@@ -1,6 +1,14 @@
-import { type ComponentType, type KeyboardEvent, type ReactNode, useRef, useState } from 'react';
+import {
+  type ComponentType,
+  type KeyboardEvent,
+  type ReactNode,
+  Suspense,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMatches } from 'react-router';
+import { NotificationsSlot } from '@/app/layout/featureSlots';
 import { UserMenu } from '@/app/layout/UserMenu';
 import type { RouteHandle } from '@/app/router';
 import { useSegment } from '@/app/segmentStore';
@@ -12,15 +20,14 @@ import { Input, Spinner } from '@/ui';
 
 /**
  * Keyingi modullar to'ldiradigan joylar (manba 3.2 tartibida, qidiruvdan keyin). Modul ulanganda
- * asosiy sessiya shu jadvalga komponentni yozadi (masalan `notifications: NotificationBell`).
- * `null` — joy bo'sh, hech narsa chizilmaydi.
+ * shu jadvalga `app/featureWiring.tsx` dagi lazy komponent yoziladi. `null` — joy bo'sh.
  */
 export type TopBarSlotName = 'order' | 'attendance' | 'systemStatus' | 'notifications';
 const SLOTS: Record<TopBarSlotName, ComponentType | null> = {
   order: null, // «+ Buyurtma» — 4-modul
   attendance: null, // davomat tugmasi — 5-modul
   systemStatus: null, // tizim holati belgisi (admin) — 9-modul
-  notifications: null, // bildirishnoma qo'ng'irog'i — 3-modul
+  notifications: NotificationsSlot, // bildirishnoma qo'ng'irog'i — 3-modul (lazy)
 };
 const SLOT_ORDER: readonly TopBarSlotName[] = [
   'order',
@@ -96,7 +103,11 @@ export function TopBar(props: { onOpenAccount?: () => void }): ReactNode {
       <div className="topbar__actions">
         {SLOT_ORDER.map((name) => {
           const Slot = SLOTS[name];
-          return Slot ? <Slot key={name} /> : null;
+          return Slot ? (
+            <Suspense key={name} fallback={null}>
+              <Slot />
+            </Suspense>
+          ) : null;
         })}
         <UserMenu onOpenAccount={props.onOpenAccount} />
       </div>

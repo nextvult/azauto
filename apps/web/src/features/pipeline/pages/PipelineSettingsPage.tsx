@@ -114,8 +114,7 @@ export default function PipelineSettingsPage() {
   const blockedId = failure?.kind === 'notEmpty' ? failure.stage?.id : undefined;
 
   return (
-    <section className="pipeline-page" aria-labelledby="pipeline-title">
-      <h2 id="pipeline-title">{t('title')}</h2>
+    <section className="pipeline-page" aria-label={t('title')}>
       <p>{t('description')}</p>
 
       {canSwitch && <SegmentTabs value={segment} onChange={switchSegment} />}

@@ -5,11 +5,12 @@ import { useLocale, useSound, useTheme } from '@/app/preferences';
 import { useSegmentSwitch } from '@/app/segmentStore';
 import { useAuth } from '@/auth/useAuth';
 import { useEscStack } from '@/lib/hotkeys';
+import { requestNotificationPermission, SystemMenuSection } from '@/pwa';
 import { Button, Checkbox } from '@/ui';
 
 // Xodim menyusi (manba 3.2, F.12.6): ism va rol; Mening akkauntim; Ko'rinish (Savdo turi — faqat
 // `segment.switch`, Til, Qorong'i fon, Ovozli bildirishnoma); Chiqish.
-// «Tizim» bo'limi (Yangilash, Ilova qilib o'rnatish) — PWA bilan F6 da.
+// «Tizim» bo'limi (Yangilash, Ilova qilib o'rnatish) — `@/pwa` (F.13.3).
 
 const SEGMENT_OPTIONS: readonly Segment[] = ['RETAIL', 'WHOLESALE'];
 
@@ -110,9 +111,16 @@ export function UserMenu(props: { onOpenAccount?: () => void }): ReactNode {
             <Checkbox
               label={t('userMenu.sound')}
               checked={sound.enabled}
-              onChange={() => sound.toggle()}
+              onChange={() => {
+                // F.12.3/F.13.6: yoqilganda ekran bildirishnomasi ruxsati — shu bosish ichida
+                // (brauzerlar ruxsat oynasini faqat foydalanuvchi harakatida ko'rsatadi).
+                if (!sound.enabled) void requestNotificationPermission();
+                sound.toggle();
+              }}
             />
           </section>
+
+          <SystemMenuSection onAction={() => setOpen(false)} />
 
           <Button variant="ghost" onClick={() => void logout()}>
             {t('userMenu.logout')}

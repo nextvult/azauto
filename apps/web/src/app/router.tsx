@@ -1,3 +1,4 @@
+import type { Permission } from '@azauto/shared';
 import { useMemo } from 'react';
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { checkAccess, type AccessContext } from '@/app/guards/access';
@@ -48,15 +49,24 @@ export const HOME_PATH = '/deals';
  * `/settings` layouti ichidagi bo'limlar (F.8.1). Har bola o'z `handle.permission` ini beradi
  * (layout'da ruxsat yo'q — `RouteGuards` zanjirdagi hamma `handle` ni tekshiradi). Bo'lim
  * ro'yxatida ko'rinishi uchun `features/settings/sections.ts` ga ham qator qo'shiladi.
- * `ownHeading` — sahifa sarlavhani o'zi chizadi, layout bo'lim nomini takrorlamaydi.
+ * Sahifa sarlavhasi faqat TopBar'da (`handle.title` → `<h1>`); sahifa va layout uni takrorlamaydi.
  */
+export const SETTINGS_ANY_OF: Permission[] = [
+  'settings.manage',
+  'users.manage',
+  'audit.read',
+  'templates.manage',
+];
+
 const settingsChildren: RouteObject[] = [
   // features/settings
   {
     index: true,
+    // Menyu punkti va ro'yxat sahifasi — kamida bitta bo'limga ruxsat bo'lsa (bo'limlar
+    // ruxsatlari birlashmasi; `routes.consistency.test.ts` `SETTINGS_SECTIONS` bilan solishtiradi).
     ...page(() => import('@/features/settings/pages/SettingsIndexPage'), {
       title: 'nav:settings',
-      anyOf: ['settings.read', 'settings.manage'],
+      anyOf: SETTINGS_ANY_OF,
       nav: { group: 'manage', order: 120, icon: 'settings' },
     }),
   },
@@ -87,7 +97,6 @@ const settingsChildren: RouteObject[] = [
     ...page(() => import('@/features/users/pages/UsersPage'), {
       title: 'users:title',
       permission: 'users.manage',
-      ownHeading: true,
     }),
   },
   // features/audit
@@ -96,7 +105,6 @@ const settingsChildren: RouteObject[] = [
     ...page(() => import('@/features/audit/pages/AuditPage'), {
       title: 'audit:title',
       permission: 'audit.read',
-      ownHeading: true,
     }),
   },
   // features/pipeline
@@ -105,7 +113,6 @@ const settingsChildren: RouteObject[] = [
     ...page(() => import('@/features/pipeline/pages/PipelineSettingsPage'), {
       title: 'pipeline:title',
       permission: 'settings.manage',
-      ownHeading: true,
     }),
   },
   {
@@ -113,16 +120,62 @@ const settingsChildren: RouteObject[] = [
     ...page(() => import('@/features/pipeline/pages/DistributionPage'), {
       title: 'pipeline:distribution.title',
       permission: 'settings.manage',
-      ownHeading: true,
+    }),
+  },
+  // features/leadSources
+  {
+    path: 'lead-sources',
+    ...page(() => import('@/features/leadSources/pages/LeadSourcesPage'), {
+      title: 'leadSources:title',
+      permission: 'settings.manage',
+    }),
+  },
+  // features/customFields
+  {
+    path: 'custom-fields',
+    ...page(() => import('@/features/customFields/pages/CustomFieldsPage'), {
+      title: 'customFields:title',
+      permission: 'settings.manage',
+    }),
+  },
+  // features/conversations: tayyor javoblar
+  {
+    path: 'templates',
+    ...page(() => import('@/features/conversations/quickReplies/QuickRepliesPage'), {
+      title: 'conversations:quickReplies.title',
+      permission: 'templates.manage',
     }),
   },
 ];
 
 const featureRoutes: RouteObject[] = [
-  // F3: Savdo doskasi shu qatorni `@/features/deals/pages/BoardPage` bilan almashtiradi.
+  // features/conversations (manba 3.1 №2)
+  {
+    path: 'inbox',
+    ...page(() => import('@/features/conversations/list/ConversationsPage'), {
+      title: 'nav:inbox',
+      nav: { group: 'main', order: 20, icon: 'inbox', badgeKey: 'conversationsUnread' },
+    }),
+    children: [
+      {
+        index: true,
+        ...page(() => import('@/features/conversations/list/NoChatSelected'), {
+          title: 'nav:inbox',
+        }),
+      },
+      {
+        path: ':id',
+        ...page(() => import('@/features/conversations/chat/ChatPane'), {
+          title: 'nav:inbox',
+          listPath: '/inbox',
+        }),
+      },
+    ],
+  },
+  // features/deals/board
   {
     path: 'deals',
-    ...page(() => import('@/app/pages/DealsPlaceholderPage'), {
+    ...page(() => import('@/features/deals/board/BoardPage'), {
       title: 'nav:deals',
       nav: { group: 'sales', order: 30, icon: 'deals' },
     }),
@@ -135,7 +188,44 @@ const featureRoutes: RouteObject[] = [
       nav: { group: 'sales', order: 35, icon: 'unsorted' },
     }),
   },
-  // features/settings: layout (sarlavha, orqaga, ichki navigatsiya) va bo'limlar.
+  // features/tasks
+  {
+    path: 'tasks',
+    ...page(() => import('@/features/tasks/pages/TasksPage'), {
+      title: 'nav:tasks',
+      nav: { group: 'sales', order: 80, icon: 'tasks', badgeKey: 'tasksOverdue' },
+    }),
+  },
+  // features/clients (`clients/trash` statik yo'l `clients/:id` dan ustun)
+  {
+    path: 'clients',
+    ...page(() => import('@/features/clients/list/ClientsPage'), {
+      title: 'nav:clients',
+      nav: { group: 'sales', order: 90, icon: 'clients' },
+    }),
+  },
+  {
+    path: 'clients/trash',
+    ...page(() => import('@/features/clients/trash/TrashPage'), {
+      title: 'clients:trash.title',
+      permission: 'clients.trash',
+    }),
+  },
+  {
+    path: 'clients/:id',
+    ...page(() => import('@/features/clients/card/ClientCardPage'), {
+      title: 'nav:clients',
+      listPath: '/clients',
+    }),
+  },
+  // features/notifications (menyu punkti yo'q: TopBar qo'ng'irog'i → «Hammasi»)
+  {
+    path: 'notifications',
+    ...page(() => import('@/features/notifications/pages/NotificationsPage'), {
+      title: 'notifications:title',
+    }),
+  },
+  // features/settings: layout (orqaga, ichki navigatsiya) va bo'limlar.
   {
     path: 'settings',
     ...page(() => import('@/features/settings/components/SettingsLayout')),
@@ -182,6 +272,12 @@ export const routes: RouteObject[] = [
             errorElement: <RouteErrorBoundary />,
           },
         ],
+      },
+      // features/publicForm — ochiq forma (F.8.4): login shart emas, Shell'siz; kirgan xodim ham,
+      // kirmagan mijoz ham ochadi. `*` dan oldin.
+      {
+        path: 'f/:slug',
+        ...page(() => import('@/features/publicForm/PublicFormPage')),
       },
       // F.8.1 `*` — ruxsat talab qilinmaydi: kirgan xodimga Shell ichida, kirmaganga AuthLayout'da.
       {
