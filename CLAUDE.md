@@ -2,16 +2,21 @@
 
 **Avval [HOLAT.md](HOLAT.md) ni o'qing**: unda hozir nima qilinayotgani, agentlar holati va keyingi qadamlar yozilgan.
 
+## Ikki ish oqimi (to'qnashuv bo'lmasligi uchun)
+- **Backend — Miraziz**, branch `miraziz`: `apps/api`, `packages/shared`, `tz/`, `scripts/`, `docs/`, ildiz fayllari. Shu fayldagi qoidalar bo'yicha.
+- **Frontend — Abdulloh**, branch `abdulloh`: **faqat `apps/web/`**. Agar siz frontend ustida ishlayotgan bo'lsangiz, avval [FRONTEND.md](FRONTEND.md) ni o'qing: u bu fayldagi «Git va portfolio» va `HOLAT.md` qoidalaridan ustun turadi (holat fayli `apps/web/HOLAT.md`).
+- Backend sessiyasi `apps/web/` ga yozmaydi, frontend sessiyasi undan tashqariga yozmaydi. Frontendning backenddan so'rovlari `apps/web/BACKENDGA-SOROVLAR.md` da: backend sessiyasi har bosqich boshida `git fetch origin abdulloh && git show origin/abdulloh:apps/web/BACKENDGA-SOROVLAR.md` bilan o'qiydi.
+
 ## Loyiha nima
 KALODKA CRM'ga xuddi o'xshash CRM'ni noldan quramiz. Manba tavsifi repo ildizida: `00-MUNDARIJA.md` … `06-telefoniya-va-boshqalar.md`. Ombor qismi kirmaydi.
 - Bu **qayta ishlatiladigan shablon**: boshqa mijozga CRM kerak bo'lsa, shuni nusxalab ishlatamiz. Kompaniyaga xos narsa (nom, brendlar, bosqichlar, stavkalar) **kodga yozilmaydi**, hammasi Sozlamalarda.
 - Har mijozga alohida server va alohida baza (single-tenant).
-- Jamoa: 2 kishi, ikkalasi backend qiladi. Dizaynni boshqa dasturchi backend tugagach beradi.
+- Jamoa: Miraziz (backend) va Abdulloh (frontend, parallel ishlaydi). Dizayn keyin keladi; ungacha frontend dizaynsiz, `ui/` o'ramlari bilan quriladi (tz/12, F.1).
 
 ## Ish tartibi
 1. TZ (`tz/` papkasi) modulma-modul yoziladi.
 2. Backend modullari ketma-ket quriladi.
-3. Frontend quriladi.
+3. Frontend backend bilan parallel quriladi (Abdulloh, `FRONTEND.md`): faqat tayyor modullar uchun.
 4. Pullik va qiyin integratsiyalar (Telegram, Instagram, WhatsApp, SMS, telefoniya, Payme/Click, AI, 1C) **eng oxirida**.
 
 ## Foydalanuvchi bilan ishlash

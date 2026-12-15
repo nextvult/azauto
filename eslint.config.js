@@ -12,6 +12,8 @@ export default tseslint.config(
       '**/coverage/**',
       'apps/api/src/generated/**',
       'apps/api/prisma/migrations/**',
+      // Frontend o'z sozlamasi bilan tekshiriladi: apps/web/eslint.config.js (FRONTEND.md).
+      'apps/web/**',
     ],
   },
   js.configs.recommended,

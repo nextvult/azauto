@@ -12,6 +12,8 @@
 5. **Har bosqich oxirida to'xtab, foydalanuvchiga hisobot bering.** Foydalanuvchi bilan o'zbekcha, qisqa gaplashing.
 6. Lokal xizmatlar: `scripts/dev-services.sh start` (PostgreSQL parol `1`, Redis).
 
+7. **Frontendni Abdulloh parallel quradi** (branch `abdulloh`, faqat `apps/web/`, yo'riqnoma `FRONTEND.md`). Backend sessiyasi `apps/web/` ga tegmaydi. Har bosqich boshida uning so'rovlarini o'qing: `git fetch origin abdulloh && git show origin/abdulloh:apps/web/BACKENDGA-SOROVLAR.md`.
+
 ### Nima qilyapmiz
 KALODKA CRM'ga o'xshash CRM'ni noldan quryapmiz. Bu qayta ishlatiladigan shablon: keyingi mijoz uchun kod o'zgarmaydi, faqat sozlamalar o'zgaradi. Avval backend, keyin frontend (dizaynni boshqa dasturchi beradi). Loyiha foydalanuvchining portfoliosi, shuning uchun commitlar batafsil yoziladi.
 
@@ -28,7 +30,7 @@ KALODKA CRM'ga o'xshash CRM'ni noldan quryapmiz. Bu qayta ishlatiladigan shablon
 | 7 Analitika, zaxira, import | 09 | ⏳ | 40–60 daq |
 | 8 Kuryer, usta, katalog | 10 | ⏳ | 60–80 daq |
 | 9 Integratsiyalar | 11 | ⏳ eng oxirida | 5–8 soat |
-| Frontend | 12 | backenddan keyin | dizaynga bog'liq |
+| Frontend | 12 | Abdulloh, parallel (`FRONTEND.md`) | dizaynga bog'liq |
 
 Yadro (2–8) taxminan 5–7 soat. Meta ilova tekshiruviga (Instagram, WhatsApp) arizani erta topshirish tavsiya qilingan: u 1–4 hafta oladi.
 
