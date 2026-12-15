@@ -1,0 +1,89 @@
+{
+  "title": "Voronka bosqichlari",
+  "description": "Murojaat voronkasining bosqichlari: nom, rang, tartib va vazifa. Dona va Optom uchun alohida.",
+  "loading": "Voronka yuklanmoqda…",
+  "segment": {
+    "label": "Savdo turi"
+  },
+  "saved": "Voronka saqlandi",
+  "list": {
+    "label": "Voronka bosqichlari",
+    "minOne": "Kamida bitta bosqich qolishi shart."
+  },
+  "row": {
+    "color": "Rang",
+    "nameUz": "Nomi (o'zbekcha)",
+    "nameRu": "Nomi (ruscha)",
+    "nameRuHint": "Bo'sh bo'lsa o'zbekcha nom ishlatiladi.",
+    "role": "Vazifasi",
+    "newName": "Yangi bosqich",
+    "moveUp": "{{n}}-bosqichni yuqoriga",
+    "moveDown": "{{n}}-bosqichni pastga",
+    "remove": "{{n}}-bosqichni o'chirish"
+  },
+  "role": {
+    "none": "Vazifasiz",
+    "NEW": "Yangi so'rov",
+    "VEHICLE": "Avtomobil aniqlanmoqda",
+    "INTERESTED": "Qiziqmoqda",
+    "PRICE_GIVEN": "Narx berildi",
+    "FOLLOW_UP": "Qayta aloqa"
+  },
+  "actions": {
+    "add": "Bosqich qo'shish",
+    "save": "Saqlash",
+    "cancel": "Bekor qilish"
+  },
+  "validation": {
+    "nameRequired": "Har bir bosqichga nom yozing",
+    "nameTooLong": "Nom {{max}} belgidan oshmasin"
+  },
+  "errors": {
+    "notEmpty": "«{{name}}» bosqichida {{count}} ta ochiq murojaat bor. Avval ularni boshqa bosqichga o'tkazing.",
+    "unknownStage": "Bosqich",
+    "duplicateRole": "Bitta vazifa faqat bitta bosqichda bo'lishi mumkin."
+  },
+  "system": {
+    "title": "Doimiy bosqichlar",
+    "won": "Sotildi",
+    "wonHint": "buyurtma berilganda avtomatik, o'zgartirib bo'lmaydi",
+    "lost": "Olmadi",
+    "lostHint": "sabab tanlab yopiladi, o'zgartirib bo'lmaydi"
+  },
+  "unsaved": {
+    "title": "Saqlanmagan o'zgarishlar bor",
+    "body": "Savdo turini almashtirsangiz, voronkadagi saqlanmagan o'zgarishlar yo'qoladi.",
+    "stay": "Qolish",
+    "discard": "O'zgarishlarni tashlash"
+  },
+  "distribution": {
+    "title": "Murojaatlarni taqsimlash",
+    "description": "Yangi mijoz yozganda yoki qo'ng'iroq qilganda murojaat kimga tushishi. Dona va Optom uchun alohida. O'zgarishlar darhol saqlanadi.",
+    "mode": "Qanday taqsimlansin",
+    "modes": {
+      "ROUND_ROBIN": "Navbat bilan (avtomatik)",
+      "FIRST_REPLY": "Kim birinchi javob bersa"
+    },
+    "modeHint": {
+      "ROUND_ROBIN": "Har yangi murojaat smenadagi xodimlarga navbatma-navbat beriladi. Smenada hech kim bo'lmasa murojaat «Yangi kelganlar»da qoladi.",
+      "FIRST_REPLY": "Murojaat «Yangi kelganlar»da turadi va birinchi javob bergan xodimga biriktiriladi."
+    },
+    "lastAssigned": "Oxirgi biriktirilgan xodim: {{name}}"
+  },
+  "members": {
+    "title": "Xodimlar",
+    "name": "Xodim",
+    "status": "Holat",
+    "receives": "Murojaat oladi",
+    "receivesOn": "Oladi",
+    "receivesOff": "Olmaydi",
+    "receivesFor": "{{name}} murojaat oladi",
+    "onShift": "Hozir smenada",
+    "offShift": "Hozir smenada emas",
+    "excluded": "Taqsimotdan chiqarilgan",
+    "unknown": "Noma'lum xodim",
+    "firstReplyNote": "Bu rejimda ro'yxat ishlatilmaydi: u «Navbat bilan» rejimiga o'tganda kuchga kiradi.",
+    "empty": "Bu savdo turida murojaat oladigan xodim yo'q.",
+    "openUsers": "Xodimlar va loginlar"
+  }
+}
