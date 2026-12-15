@@ -17,6 +17,9 @@ describe('ruxsatlar (0.3)', () => {
     expect(ROLE_PERMISSIONS.ADMIN.has('attendance.self')).toBe(false);
     expect([...ROLE_PERMISSIONS.OPERATOR].sort()).toEqual(
       [
+        // S.5.2 (2-modul): AI tugmalari va ovoz→matn hamma CRM rollarida.
+        'ai.use',
+        'stt.transcribe',
         'attendance.self',
         'clients.merge',
         'clients.moveToWholesale',

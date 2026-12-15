@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { LOCALES, SEGMENTS } from './roles.js';
+import { DEFAULT_INTERVENTION_REASONS } from './messages.js';
+import { LOCALES, SEGMENTS, type Segment } from './roles.js';
 
 /**
  * Sozlamalar registri (0.7.1). Har kalit: Zod sxema, standart qiymat, scope turi,
@@ -14,6 +15,8 @@ export interface SettingDefinition<S extends z.ZodType = z.ZodType> {
   section: string;
   schema: S;
   default: z.output<S>;
+  /** Segmentga bog'liq kalitda segment bo'yicha boshqa standart (masalan 2.20 `RETAIL: true`). */
+  segmentDefaults?: Partial<Record<Segment, z.output<S>>>;
 }
 
 /** Tur sxemadan olinadi; standart qiymat shu turga mos bo'lishi shart. */
@@ -314,11 +317,91 @@ export const crmSettings = {
   }),
 };
 
+const interventionReason = z
+  .object({
+    code: z.string().regex(/^[A-Z_]{2,32}$/),
+    nameUz: z.string().trim().min(1).max(100),
+    nameRu: z.string().trim().max(100).default(''),
+    requiresComment: z.boolean().default(false),
+  })
+  .strict();
+
+/** 2-modul sozlamalari (2.20, S.6). */
+export const messagesSettings = {
+  'messages.interventionReasonRequired': define({
+    scope: 'SEGMENT',
+    public: false,
+    section: 'messages',
+    schema: z.boolean(),
+    default: true,
+    segmentDefaults: { RETAIL: true, WHOLESALE: false },
+  }),
+  'messages.interventionReasons': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'messages',
+    schema: z.array(interventionReason).min(1).max(20).refine(uniqueCodes, { error: 'DUPLICATE' }),
+    default: DEFAULT_INTERVENTION_REASONS,
+  }),
+  'messages.outboundRetries': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'messages',
+    schema: z.number().int().min(0).max(10),
+    default: 3,
+  }),
+  'messages.uncertainAfterSeconds': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'messages',
+    schema: z.number().int().min(30).max(3600),
+    default: 180,
+  }),
+  'messages.savedLocations': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'messages',
+    schema: z
+      .array(
+        z
+          .object({
+            label: z.string().trim().min(1).max(100),
+            lat: z.number().min(-90).max(90),
+            lng: z.number().min(-180).max(180),
+          })
+          .strict(),
+      )
+      .max(50),
+    default: [] as Array<{ label: string; lat: number; lng: number }>,
+  }),
+  'files.maxUploadBytes': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'files',
+    schema: z
+      .number()
+      .int()
+      .min(1024 * 1024)
+      .max(100 * 1024 * 1024),
+    default: 8 * 1024 * 1024,
+  }),
+};
+
 /** Hamma modullar registri. Yangi modul: `...moduleSettings` qo'shiladi. */
 export const SETTINGS_REGISTRY = {
   ...coreSettings,
   ...crmSettings,
+  ...messagesSettings,
 };
+
+/** Kalitning standart qiymati (segment bo'yicha farqli standart hisobga olinadi). */
+export function settingDefault<K extends SettingKey>(key: K, segment?: Segment): SettingValue<K> {
+  const def = SETTINGS_REGISTRY[key] as SettingDefinition;
+  const seg = segment
+    ? (def.segmentDefaults as Record<string, unknown> | undefined)?.[segment]
+    : undefined;
+  return (seg !== undefined ? seg : def.default) as SettingValue<K>;
+}
 
 export type SettingsRegistry = typeof SETTINGS_REGISTRY;
 export type SettingKey = keyof SettingsRegistry;

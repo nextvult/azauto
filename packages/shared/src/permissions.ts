@@ -29,6 +29,12 @@ export const PERMISSIONS = [
   'messages.adminNotes',
   'messages.writeOthersNoReason',
   'templates.manage',
+  // 2-modul (2.19, S.5.2)
+  'interventions.read',
+  'channels.simulate',
+  // 9-modul kalitlari, lekin 2-modul yo'llarida tekshiriladi (S.5.2): hamma CRM rollarida.
+  'ai.use',
+  'stt.transcribe',
   'tasks.bulk',
   'orders.create',
   'orders.deliver',
@@ -50,6 +56,8 @@ const STAFF: Permission[] = [
   'clients.merge',
   'orders.create',
   'attendance.self',
+  'ai.use',
+  'stt.transcribe',
 ];
 
 export const ROLE_PERMISSIONS: Readonly<Record<Role, ReadonlySet<Permission>>> = {
