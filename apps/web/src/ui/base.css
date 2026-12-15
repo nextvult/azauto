@@ -1,0 +1,129 @@
+/* Minimal reset (F.1.2). Ko'rinish dizayn bilan keladi. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height);
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ui-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.ui-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--color-overlay);
+  display: grid;
+  place-items: center;
+  z-index: var(--z-dialog);
+}
+.ui-dialog {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  max-width: min(560px, 100vw - var(--space-4));
+  max-height: 90dvh;
+  overflow: auto;
+}
+.ui-toaster {
+  position: fixed;
+  bottom: calc(var(--space-4) + var(--safe-bottom));
+  right: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+  z-index: var(--z-toast);
+}
+.ui-toast,
+.ui-banner {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+.ui-banner[data-tone='danger'],
+.ui-toast[data-tone='error'] {
+  border-color: var(--color-danger);
+}
+.ui-banner[data-tone='warning'] {
+  border-color: var(--color-warning);
+}
+.ui-toast[data-tone='success'] {
+  border-color: var(--color-success);
+}
+.ui-button {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+.ui-button[data-variant='primary'] {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  border-color: var(--color-primary);
+}
+.ui-button[data-variant='danger'] {
+  background: var(--color-danger);
+  color: var(--color-primary-text);
+  border-color: var(--color-danger);
+}
+.ui-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.ui-field {
+  display: grid;
+  gap: var(--space-1);
+}
+.ui-field-error {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+.ui-field-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.ui-input {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.ui-input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}

@@ -1,0 +1,42 @@
+/** Dizayn qatlami (F.1.2, F.16.15): feature kodi faqat shu barrel'dan oladi. */
+import './tokens.css';
+import './base.css';
+export { Button, type ButtonProps, type ButtonVariant } from './Button';
+export {
+  Input,
+  Textarea,
+  Select,
+  Checkbox,
+  type InputProps,
+  type TextareaProps,
+  type SelectProps,
+  type SelectOption,
+  type CheckboxProps,
+} from './inputs';
+export { Field, type FieldProps, type FieldControlProps } from './Field';
+export { Dialog, type DialogProps } from './Dialog';
+export { Table, type TableProps, type TableColumn } from './Table';
+export { Tabs, type TabsProps, type TabItem } from './Tabs';
+export { Menu, type MenuProps, type MenuItem } from './Menu';
+export { Spinner, type SpinnerProps } from './Spinner';
+export { Banner, type BannerProps, type BannerTone } from './Banner';
+export {
+  Badge,
+  EmptyState,
+  ErrorState,
+  VisuallyHidden,
+  type BadgeProps,
+  type EmptyStateProps,
+  type ErrorStateProps,
+} from './misc';
+export {
+  toast,
+  toastStore,
+  useToasts,
+  type ToastItem,
+  type ToastTone,
+  type ToastOptions,
+} from './toast';
+export { Toaster } from './Toaster';
+/** Dropdown — Menu bilan bir xil (nom moslik uchun). */
+export { Menu as Dropdown } from './Menu';

@@ -1,0 +1,23 @@
+{
+  "save": "Saqlash",
+  "cancel": "Bekor qilish",
+  "retry": "Qayta urinish",
+  "close": "Yopish",
+  "loading": "Yuklanmoqda…",
+  "yes": "Ha",
+  "no": "Yo'q",
+  "ok": "Tushunarli",
+  "delete": "O'chirish",
+  "edit": "Tahrirlash",
+  "add": "Qo'shish",
+  "search": "Qidirish",
+  "back": "Orqaga",
+  "apply": "Qo'llash",
+  "required": "Majburiy maydon",
+  "empty": "Hozircha hech narsa yo'q",
+  "error": {
+    "title": "Nimadir xato ketdi",
+    "requestId": "So'rov raqami: {{requestId}}"
+  },
+  "notifications": "Bildirishnomalar"
+}

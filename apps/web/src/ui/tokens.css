@@ -1,0 +1,85 @@
+/*
+ * Dizayn tokenlari (F.1.2): rang, o'lcham, shrift FAQAT shu yerda. Dizayn kelganda faqat shu fayl
+ * va src/ui/ ichi almashadi. Hozirgi qiymatlar neytral va minimal.
+ * Tema: <html data-theme="dark|light">, standart qorong'i (F.12.2).
+ */
+:root {
+  /* Breakpoint (F.14.4) — useIsMobile() dagi MOBILE_QUERY bilan bir xil */
+  --bp-mobile: 680px;
+
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 48px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-family-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600;
+  --line-height: 1.45;
+
+  --touch-target: 44px; /* F.14.4 */
+  --z-dropdown: 100;
+  --z-banner: 200;
+  --z-dialog: 300;
+  --z-toast: 400;
+  --duration-fast: 120ms;
+
+  /* Xavfsiz hududlar (F.14.4, viewport-fit=cover) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #121417;
+  --color-surface: #1b1e23;
+  --color-surface-raised: #23272e;
+  --color-border: #343a42;
+  --color-text: #e6e8eb;
+  --color-text-muted: #9aa1ab;
+  --color-primary: #4c8dff;
+  --color-primary-text: #ffffff;
+  --color-danger: #f0525a;
+  --color-warning: #e0a526;
+  --color-success: #3fbf74;
+  --color-info: #4c8dff;
+  --color-focus: #7aaaff;
+  --color-overlay: rgb(0 0 0 / 55%);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-border: #d6dae0;
+  --color-text: #1b1e23;
+  --color-text-muted: #5f6873;
+  --color-primary: #2463d6;
+  --color-primary-text: #ffffff;
+  --color-danger: #c9343c;
+  --color-warning: #a9750b;
+  --color-success: #23864c;
+  --color-info: #2463d6;
+  --color-focus: #2463d6;
+  --color-overlay: rgb(0 0 0 / 35%);
+}
