@@ -43,4 +43,5 @@ KALODKA CRM'ga xuddi o'xshash CRM'ni noldan quramiz. Manba tavsifi repo ildizida
 - pnpm 12.29 (corepack, `~/.local/bin/pnpm`). PATH: `export PATH=$HOME/.nvm/versions/node/v24.24.0/bin:$HOME/.local/bin:$PATH`. Buyruqlar: `pnpm dev`, `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm db:migrate`, `pnpm create-admin`.
 - Prisma 7.10.1. NixOS'da engine'ni `scripts/prisma-engine-nixos.mjs` yuklaydi (nix-ld orqali). `apps/api/.env` gitignore'da.
 - Ishga tushirish: `scripts/dev-services.sh start | stop | status`. Ma'lumotlar `~/.local/share/azauto` papkasida.
+- **NixOS bo'lmagan kompyuter (masalan Fedora):** `nix` topilmasa skript rootless podman konteynerlarini ishlatadi (`azauto-pg`, `azauto-redis`; ma'lumotlar `azauto-pgdata` va `azauto-redisdata` volume'larida). Node va pnpm `~/.local/bin` da bo'lsa, PATH'ga faqat shu qo'shiladi.
 - NixOS: tizim profilidagi postgres paketining `initdb` buyrug'i buzuq, shuning uchun skript paketlarni `nix build` bilan oladi. sudo ishlatilmaydi.
