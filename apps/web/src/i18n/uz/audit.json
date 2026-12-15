@@ -1,0 +1,101 @@
+{
+  "title": "Aralashuvlar jurnali",
+  "description": "Tizimdagi muhim o'zgarishlar: kim, qachon va nimani o'zgartirgani.",
+  "loading": "Jurnal yuklanmoqda…",
+  "loadMore": "Yana yuklash",
+  "columns": {
+    "time": "Vaqt",
+    "actor": "Kim",
+    "action": "Nima qildi",
+    "entity": "Obyekt",
+    "detail": "Tafsilot"
+  },
+  "actor": {
+    "none": "Tizim yoki kirmagan foydalanuvchi",
+    "unknown": "Noma'lum xodim"
+  },
+  "filters": {
+    "title": "Jurnal filtrlari",
+    "actor": "Xodim",
+    "action": "Harakat",
+    "entityType": "Obyekt turi",
+    "entityId": "Obyekt ID",
+    "from": "Sanadan",
+    "to": "Sanagacha",
+    "all": "Hammasi",
+    "reset": "Filtrlarni tozalash"
+  },
+  "empty": {
+    "title": "Jurnal hozircha bo'sh",
+    "filtered": "Bu filtrlar bo'yicha yozuv topilmadi",
+    "filteredHint": "Filtrlarni o'zgartiring yoki tozalang."
+  },
+  "detail": {
+    "title": "O'zgargan qiymatlar",
+    "show": "Ko'rsatish",
+    "hide": "Yopish",
+    "showFor": "Tafsilotni ko'rsatish: {{action}}",
+    "hideFor": "Tafsilotni yopish: {{action}}",
+    "field": "Maydon",
+    "before": "Eski qiymat",
+    "after": "Yangi qiymat",
+    "value": "Qiymat",
+    "noFields": "O'zgargan maydon yo'q",
+    "ip": "IP: {{ip}}",
+    "requestId": "So'rov raqami: {{id}}"
+  },
+  "actions": {
+    "auth": {
+      "login": "Tizimga kirdi",
+      "login_failed": "Kirish urinishi muvaffaqiyatsiz",
+      "logout": "Tizimdan chiqdi",
+      "password_changed": "Parolini o'zgartirdi"
+    },
+    "session": {
+      "revoked": "Sessiya tugatildi"
+    },
+    "user": {
+      "create": "Xodim qo'shdi",
+      "update": "Xodim ma'lumotini o'zgartirdi",
+      "password_reset": "Xodim parolini almashtirdi",
+      "delete": "Xodimni o'chirdi"
+    },
+    "setting": {
+      "update": "Sozlamani o'zgartirdi",
+      "reset": "Sozlamani standart qiymatga qaytardi"
+    },
+    "pipeline": {
+      "update": "Voronka bosqichlarini o'zgartirdi"
+    },
+    "distribution": {
+      "update": "Murojaatlarni taqsimlashni o'zgartirdi"
+    },
+    "customFields": {
+      "update": "Mijoz maydonlarini o'zgartirdi"
+    },
+    "leadSource": {
+      "create": "Lid manbasini qo'shdi",
+      "update": "Lid manbasini o'zgartirdi",
+      "delete": "Lid manbasini o'chirdi"
+    },
+    "channelAccount": {
+      "create": "Kanal akkauntini ulab qo'ydi",
+      "update": "Kanal akkauntini o'zgartirdi",
+      "delete": "Kanal akkauntini o'chirdi"
+    },
+    "task": {
+      "bulk_create": "Ko'pchilikka vazifa qo'ydi"
+    }
+  },
+  "entities": {
+    "User": "Xodim",
+    "Session": "Sessiya",
+    "Setting": "Sozlama",
+    "PipelineStage": "Voronka bosqichi",
+    "DistributionConfig": "Taqsimlash sozlamasi",
+    "CustomFieldDefinition": "Mijoz maydoni",
+    "LeadSource": "Lid manbasi",
+    "ChannelAccount": "Kanal akkaunti",
+    "Task": "Vazifa"
+  }
+}
