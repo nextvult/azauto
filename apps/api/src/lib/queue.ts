@@ -19,6 +19,9 @@ export const QUEUES = {
   outbound: 'outbound',
   media: 'media',
   conversations: 'conversations',
+  // 3-modul (3.20): vazifa fon ishlari va push yuborish.
+  tasks: 'tasks',
+  push: 'push',
 } as const;
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
 

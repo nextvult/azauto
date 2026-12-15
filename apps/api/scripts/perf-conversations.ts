@@ -30,6 +30,10 @@ Object.assign(process.env, {
   FILES_DIR: process.env.FILES_DIR ?? '/tmp/azauto-perf-files',
   FILE_URL_SECRET: 'perf-file-url-secret-that-is-long-enough-0123456789',
   TEST_CHANNEL_ENABLED: 'true',
+  VAPID_PUBLIC_KEY:
+    'BEXgQ3z1eiNYQalKhSehUxnN5rbFCcNglTN851-hj0XUT9obaribNg4bAHOMmvE6wqUycQKhPuTkTr1OCA9VAP4',
+  VAPID_PRIVATE_KEY: 'KfArqM85ozbuD9NT7mEuDBCwgNBc5ew08JXONJLEQ1o',
+  VAPID_SUBJECT: 'mailto:perf@example.com',
 });
 
 async function ensureDatabase(): Promise<boolean> {

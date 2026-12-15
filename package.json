@@ -15,6 +15,7 @@
     "db:generate": "pnpm --filter @azauto/api db:generate",
     "create-admin": "pnpm --filter @azauto/api create-admin",
     "conversations:rebuild": "pnpm --filter @azauto/api conversations:rebuild",
+    "vapid:generate": "pnpm --filter @azauto/api vapid:generate",
     "test": "pnpm -r --workspace-concurrency=1 test",
     "lint": "eslint .",
     "format": "prettier --write .",

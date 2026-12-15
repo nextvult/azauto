@@ -16,6 +16,10 @@ export const TEST_ENV = {
   FILES_DIR: process.env.TEST_FILES_DIR ?? '/tmp/azauto-test-files',
   FILE_URL_SECRET: 'test-file-url-secret-that-is-long-enough-0123456789',
   TEST_CHANNEL_ENABLED: 'true',
+  VAPID_PUBLIC_KEY:
+    'BN2csLhPRCa2yv7lyBJL_ejdiiL9E6743Sg0eY2btKle3fWEv-MCuT7pvBvf_ni4YWg2KkBrwjLfUUZSyM0o5do',
+  VAPID_PRIVATE_KEY: 'Z4LzQ-qU7v6YrNyPEgZ6tcMrBO-5sc4bKsDE1yMtTbo',
+  VAPID_SUBJECT: 'mailto:test@example.com',
 };
 
 export default defineConfig({

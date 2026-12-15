@@ -8,7 +8,10 @@ export { Prisma };
 
 function createClient() {
   return new PrismaClient({
-    adapter: new PrismaPg({ connectionString: env.DATABASE_URL }),
+    // Sessiya vaqt zonasi UTC (A.4.6: bazada UTC). Driver adapteri `Date` parametrini zonasiz
+    // matn sifatida yuboradi; server zonasi boshqa bo'lsa (masalan `Asia/Tashkent`) yozilgan
+    // qiymat va SQL'dagi `now()` bir-biridan zona farqicha siljib qolardi.
+    adapter: new PrismaPg({ connectionString: env.DATABASE_URL, options: '-c TimeZone=UTC' }),
     // passwordHash hech qachon tasodifan qaytmasin: kerak joyda `omit: { passwordHash: false }`.
     omit: { user: { passwordHash: true } },
     log: isTest
