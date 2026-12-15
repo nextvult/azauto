@@ -1,0 +1,185 @@
+/* Mijoz kartasi — dizaynsiz (F.1, F.16.15): faqat joylashuv, qiymatlar tokenlardan. */
+
+.client-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+.client-card__header,
+.client-card__title,
+.client-card__header-actions,
+.client-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.client-card__header {
+  justify-content: space-between;
+}
+.client-card__title h1 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.client-card__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  font-weight: var(--font-weight-bold);
+}
+
+.client-card__muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.client-card__error {
+  color: var(--color-danger);
+}
+.client-card__save-status {
+  min-height: var(--touch-target);
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.client-card__save-status[data-status='error'],
+.client-card__save-status[data-status='conflict'] {
+  color: var(--color-danger);
+}
+
+/* Uch ustun (manba 6.1): ma'lumot | yozishma | buyurtmalar; mobil — bitta ustun. */
+.client-card__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  min-height: 0;
+}
+.client-card__info,
+.client-card__center,
+.client-card__side,
+.client-card__main,
+.client-card__shop,
+.client-card__vehicles,
+.client-card__vehicle,
+.client-card__deal,
+.client-card__complaints,
+.client-card__requests,
+.client-card__purchases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+@media (max-width: 680px) {
+  .client-card__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.client-card__deal,
+.client-card__vehicle {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.client-card__phones {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.client-card__phone {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-end;
+}
+.client-card__phone .ui-field {
+  flex: 1;
+}
+
+.client-card__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+.client-card__facts dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.client-card__records,
+.client-card__identities,
+.client-card__suggestions,
+.client-card__history ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.client-card__records li,
+.client-card__event {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.client-card__records p,
+.client-card__event p {
+  margin: var(--space-1) 0;
+}
+
+.client-card__history[data-virtual] {
+  max-height: 70vh;
+  overflow: auto;
+}
+.client-card__history .client-card__virtual {
+  position: relative;
+  display: block;
+}
+.client-card__virtual > li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.client-card__conflict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.client-card__conflict h3 {
+  width: 100%;
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+.client-card__conflict dl {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+.client-card__conflict dd {
+  margin: 0;
+}

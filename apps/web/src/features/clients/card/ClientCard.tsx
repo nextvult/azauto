@@ -1,0 +1,357 @@
+import type { Segment } from '@azauto/shared';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useNavigate } from 'react-router';
+import { errorMessage, isApiError } from '@/api/errors';
+import { useCustomFieldsQuery, type CustomField } from '@/app/bootQueries';
+import { useSegmentSwitch } from '@/app/segmentStore';
+import { usePermission } from '@/auth/usePermission';
+import { useIsMobile } from '@/lib/useIsMobile';
+import { registerRealtimeHandlers } from '@/realtime/registry';
+import { Banner, Button, EmptyState, ErrorState, Spinner, Tabs, toast, type TabItem } from '@/ui';
+import type { ClientCard as ClientCardData } from '../types';
+import { ConflictDialog, PendingChangesBanner, SaveStatus } from './components/AutosaveUi';
+import { ComplaintsTab } from './components/ComplaintsTab';
+import { DealBlock } from './components/DealBlock';
+import { HistoryTab } from './components/HistoryTab';
+import { MainTab } from './components/MainTab';
+import { PurchasesTab } from './components/PurchasesTab';
+import { ProductRequestDialog, RequestsTab } from './components/RequestsTab';
+import { ShopTab } from './components/ShopTab';
+import { VehiclesTab } from './components/VehiclesTab';
+import { refetchClientCard, useClientCardQuery, useStarMutation } from './queries';
+import { serverFieldErrors } from './serverErrors';
+import { ClientCardSlot } from './slots';
+import type { ClientFormValues } from './types';
+import { CLIENT_ENTITY, useClientForm, visibleCustomFields } from './useClientForm';
+import { usePendingChanges } from './usePendingChanges';
+import './card.css';
+
+export type ClientCardProps = {
+  clientId: string;
+  /** Modal/panel rejimida yopish (F.8.3 «modal-route»); sahifada berilmaydi. */
+  onClose?: () => void;
+};
+
+type TabValue = 'main' | 'vehicles' | 'shop' | 'purchases' | 'complaints' | 'requests' | 'history';
+type Gone = { reason: 'moved' | 'trashed'; to?: Segment };
+
+const LIST_PATH = '/clients';
+const NO_DEFS: readonly CustomField[] = [];
+
+function show(value: unknown, t: (k: string) => string): string {
+  if (value === null || value === undefined || value === '') return '—';
+  if (Array.isArray(value)) return value.map((v) => show(v, t)).join(', ');
+  if (typeof value === 'boolean') return value ? t('common:yes') : t('common:no');
+  if (typeof value === 'string' || typeof value === 'number') return String(value);
+  return JSON.stringify(value);
+}
+
+/** Holat sahifasi: topilmadi / ruxsat yo'q / boshqa bo'lim / ko'chirildi (F.8.3, F.9.5.3). */
+function CardState({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+}) {
+  const { t } = useTranslation('clientCard');
+  return (
+    <EmptyState
+      title={title}
+      description={description}
+      action={
+        <>
+          {action}
+          <Link to={LIST_PATH}>{t('state.backToList')}</Link>
+        </>
+      }
+    />
+  );
+}
+
+/** Mijoz kartasi (manba 6, F.8.3): ma'lumot yuklash, holatlar va jonli hodisalar. */
+export function ClientCard({ clientId, onClose }: ClientCardProps) {
+  const { t } = useTranslation('clientCard');
+  const navigate = useNavigate();
+  const query = useClientCardQuery(clientId);
+  const { segment, canSwitch, setSegment } = useSegmentSwitch();
+  const { data: defs = NO_DEFS } = useCustomFieldsQuery();
+  const [gone, setGone] = useState<Gone | null>(null);
+
+  // F.6.2: kartaning o'zi uchun muhim hodisalar (kesh qoidalari — realtime.ts).
+  useEffect(
+    () =>
+      registerRealtimeHandlers({
+        'client.segment_moved': (p) => {
+          if (p.clientId === clientId && p.to !== segment) setGone({ reason: 'moved', to: p.to });
+        },
+        'client.trashed': (p) => {
+          if (p.clientIds.includes(clientId)) setGone({ reason: 'trashed' });
+        },
+        'client.restored': (p) => {
+          if (p.clientIds.includes(clientId)) setGone(null);
+        },
+        'client.merged': (p) => {
+          if (p.secondaryId !== clientId) return;
+          toast.info(t('state.merged'));
+          void navigate(`/clients/${p.primaryId}`, { replace: true });
+        },
+      }),
+    [clientId, segment, navigate, t],
+  );
+
+  const onMoved = useCallback(() => {
+    if (onClose) onClose();
+    else void navigate(LIST_PATH);
+  }, [onClose, navigate]);
+
+  if (gone?.reason === 'trashed') return <CardState title={t('state.trashed')} />;
+  if (gone?.reason === 'moved' && gone.to) {
+    return <CardState title={t('state.moved', { segment: t(`segment.${gone.to}`) })} />;
+  }
+  if (query.isPending) return <Spinner label={t('state.loading')} />;
+  if (query.isError) {
+    const e = query.error;
+    if (isApiError(e) && e.status === 404) {
+      const other: Segment = segment === 'RETAIL' ? 'WHOLESALE' : 'RETAIL';
+      return (
+        <CardState
+          title={t('state.notFound')}
+          description={t('state.notFoundHint')}
+          action={
+            canSwitch ? (
+              <Button onClick={() => setSegment(other)}>
+                {t('state.trySegment', { segment: t(`segment.${other}`) })}
+              </Button>
+            ) : undefined
+          }
+        />
+      );
+    }
+    if (isApiError(e) && e.status === 403) return <CardState title={t('state.forbidden')} />;
+    return (
+      <ErrorState
+        message={errorMessage(e)}
+        requestId={e.requestId}
+        onRetry={() => void query.refetch()}
+      />
+    );
+  }
+  const card = query.data;
+  if (card.segment !== segment) {
+    // F.9.5.3: boshqa bo'lim kartasi ochilmaydi; almashtira oladigan admin uchun tugma.
+    return (
+      <CardState
+        title={t('state.otherSegment', { segment: t(`segment.${card.segment}`) })}
+        action={
+          canSwitch ? (
+            <Button onClick={() => setSegment(card.segment)}>
+              {t('state.switchSegment', { segment: t(`segment.${card.segment}`) })}
+            </Button>
+          ) : undefined
+        }
+      />
+    );
+  }
+  return (
+    <CardView
+      key={card.id}
+      card={card}
+      defs={visibleCustomFields(defs, card)}
+      onClose={onClose}
+      onMoved={onMoved}
+    />
+  );
+}
+
+type CardViewProps = {
+  card: ClientCardData;
+  defs: readonly CustomField[];
+  onClose: (() => void) | undefined;
+  onMoved: () => void;
+};
+
+function CardView({ card, defs, onClose, onMoved }: CardViewProps) {
+  const { t } = useTranslation(['clientCard', 'common']);
+  const qc = useQueryClient();
+  const isMobile = useIsMobile();
+  const canHistory = usePermission('clients.history');
+  const { form, isOwnEcho } = useClientForm(card, defs);
+  const serverErrors = useMemo(() => serverFieldErrors(form.serverError), [form.serverError]);
+  const pending = usePendingChanges<ClientFormValues>(CLIENT_ENTITY, card.id, form.apply);
+  const star = useStarMutation(card.id);
+  const [tab, setTab] = useState<TabValue>('main');
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [requesting, setRequesting] = useState(false);
+  const [external, setExternal] = useState(false);
+
+  // F.6.2.6: boshqa xodim o'zgartirsa tahrirlanayotgan maydon ustidan yozilmaydi — faqat xabar.
+  const dirtyRef = useRef(form.isDirty);
+  useEffect(() => {
+    dirtyRef.current = form.isDirty;
+  }, [form.isDirty]);
+  useEffect(
+    () =>
+      registerRealtimeHandlers({
+        'client.updated': (p) => {
+          if (p.clientId !== card.id || !dirtyRef.current || isOwnEcho(p.fields)) return;
+          setExternal(true);
+        },
+      }),
+    [card.id, isOwnEcho],
+  );
+  const { discardDraft } = form;
+  const reload = useCallback(async () => {
+    setExternal(false);
+    await discardDraft();
+    await refetchClientCard(qc, card.id).catch(() => undefined);
+  }, [discardDraft, qc, card.id]);
+
+  const defsById = useMemo(() => new Map(defs.map((d) => [d.id, d])), [defs]);
+  const fieldLabel = (field: keyof ClientFormValues): string => {
+    const f = String(field);
+    if (f.startsWith('cf.')) return defsById.get(f.slice(3))?.name ?? f;
+    if (f.startsWith('wp.')) return t(`shop.${f.slice(3)}`);
+    return t(`field.${f === 'telegramUsername' ? 'telegram' : f === 'sourceCode' ? 'source' : f}`);
+  };
+
+  const slotProps = {
+    clientId: card.id,
+    segment: card.segment,
+    dealId: card.activeDeal?.id ?? null,
+  };
+  const formProps = { form, serverErrors };
+  const wholesale = card.segment === 'WHOLESALE';
+  const tabs: Array<TabItem<TabValue>> = [
+    { value: 'main', label: t('tab.main') },
+    wholesale
+      ? { value: 'shop', label: t('tab.shop') }
+      : { value: 'vehicles', label: t('tab.vehicles'), badge: card.vehicles.length || undefined },
+    { value: 'purchases', label: t('tab.purchases'), badge: card.counts.purchases || undefined },
+    {
+      value: 'complaints',
+      label: t('tab.complaints'),
+      badge: card.counts.openComplaints || undefined,
+    },
+    {
+      value: 'requests',
+      label: t('tab.requests'),
+      badge: card.counts.pendingRequests || undefined,
+    },
+  ];
+  // Manba 6.9: «Tarix» faqat `clients.history` ruxsati bilan (1.14.6).
+  if (canHistory) tabs.push({ value: 'history', label: t('tab.history') });
+  const current: TabValue = tabs.some((i) => i.value === tab) ? tab : 'main';
+
+  const panel = (value: TabValue) => {
+    switch (value) {
+      case 'main':
+        return <MainTab card={card} defs={defs} onMoved={onMoved} {...formProps} />;
+      case 'vehicles':
+        return <VehiclesTab card={card} />;
+      case 'shop':
+        return <ShopTab card={card} {...formProps} />;
+      case 'purchases':
+        return <PurchasesTab card={card} />;
+      case 'complaints':
+        return <ComplaintsTab clientId={card.id} />;
+      case 'requests':
+        return <RequestsTab card={card} />;
+      case 'history':
+        return <HistoryTab clientId={card.id} />;
+    }
+  };
+
+  const showInfo = !isMobile || infoOpen;
+  const showChat = !isMobile || !infoOpen;
+
+  return (
+    <article className="client-card" aria-label={card.name}>
+      <header className="client-card__header">
+        <div className="client-card__title">
+          <span className="client-card__avatar" aria-hidden="true">
+            {card.name.trim().charAt(0).toUpperCase() || '#'}
+          </span>
+          <h1>{card.name}</h1>
+          <span className="client-card__muted">№{card.number}</span>
+          <Button
+            variant="ghost"
+            aria-pressed={card.starred}
+            aria-label={card.starred ? t('star.remove') : t('star.add')}
+            disabled={star.isPending}
+            onClick={() =>
+              star.mutate(!card.starred, {
+                onError: (e) => toast.error(errorMessage(e)),
+              })
+            }
+          >
+            {card.starred ? '★' : '☆'}
+          </Button>
+        </div>
+        <ClientCardSlot name="presence" {...slotProps} />
+        <div className="client-card__header-actions">
+          <Button onClick={() => setRequesting(true)}>{t('request.short')}</Button>
+          <ClientCardSlot name="headerActions" {...slotProps} />
+          {isMobile && (
+            <Button variant="ghost" aria-expanded={infoOpen} onClick={() => setInfoOpen((v) => !v)}>
+              {infoOpen ? t('mobile.chat') : t('mobile.info')}
+            </Button>
+          )}
+          {onClose && (
+            <Button variant="ghost" aria-label={t('common:close')} onClick={onClose}>
+              ✕
+            </Button>
+          )}
+        </div>
+        <SaveStatus status={form.status} serverError={form.serverError} onRetry={form.flush} />
+      </header>
+
+      {pending.fields && (
+        <PendingChangesBanner onApply={pending.apply} onDiscard={pending.discard} />
+      )}
+      {external && form.isDirty && (
+        <Banner
+          tone="warning"
+          action={{ label: t('external.reload'), onClick: () => void reload() }}
+          onClose={() => setExternal(false)}
+        >
+          {t('external.message')}
+        </Banner>
+      )}
+      <ConflictDialog<ClientFormValues>
+        conflicts={form.conflicts}
+        label={fieldLabel}
+        format={(_f, v) => show(v, t)}
+        onResolve={form.resolveConflict}
+      />
+
+      <div className="client-card__body">
+        {showInfo && (
+          <div className="client-card__info">
+            <DealBlock card={card} />
+            <Tabs items={tabs} value={current} onChange={setTab} label={t('tab.label')}>
+              {panel(current)}
+            </Tabs>
+          </div>
+        )}
+        {showChat && (
+          <div className="client-card__center">
+            <ClientCardSlot name="tasks" {...slotProps} />
+            <ClientCardSlot name="chat" {...slotProps} />
+          </div>
+        )}
+        {!isMobile && (
+          <aside className="client-card__side">
+            <ClientCardSlot name="orders" {...slotProps} />
+          </aside>
+        )}
+      </div>
+
+      {requesting && <ProductRequestDialog card={card} onClose={() => setRequesting(false)} />}
+    </article>
+  );
+}

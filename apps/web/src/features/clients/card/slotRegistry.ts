@@ -1,0 +1,66 @@
+import type { Segment } from '@azauto/shared';
+import type { ComponentType } from 'react';
+
+// Karta ichidagi nomlangan joylar (slot): keyingi modullar o'z komponentini shu yerga ulaydi.
+// Feature'lar bir-birini import qilmaydi (F.3.1), shuning uchun ulash app qatlamida:
+//   registerClientCardSlot('chat', ChatPanel)   // 2-modul
+// Ulanmagan slot hech narsa chizmaydi.
+
+export type ClientCardSlotName =
+  /** F.6.3: «{ism} shu mijoz bilan ishlayapti» — 2-modul (`presence.*`) bilan F5 to'ldiradi. */
+  | 'presence'
+  /** Manba 6.8: yozishma va yozish maydoni — 2-modul. */
+  | 'chat'
+  /** Manba 6.8: vazifa qatori (asosiy vazifa / «+ Vazifa qo'yish») — 3-modul. */
+  | 'tasks'
+  /** Manba 6.6 / 6.10: xaridlar va takliflar — 4-modul. */
+  | 'orders'
+  /** Manba 6.1: sarlavhadagi qo'shimcha tugmalar («Prays», «Tovarlar», «+ Buyurtma»). */
+  | 'headerActions';
+
+export type ClientCardSlotProps = {
+  clientId: string;
+  segment: Segment;
+  /** Faol murojaat (`UNSORTED`/`OPEN`/`SPAM`) yoki `null`. */
+  dealId: string | null;
+};
+
+export type ClientCardSlotComponent = ComponentType<ClientCardSlotProps>;
+
+const slots = new Map<ClientCardSlotName, ClientCardSlotComponent>();
+const listeners = new Set<() => void>();
+let version = 0;
+
+function emit(): void {
+  version += 1;
+  for (const l of [...listeners]) l();
+}
+
+/** Slotga komponent ulaydi. Qaytgan funksiya ulanishni bekor qiladi. */
+export function registerClientCardSlot(
+  name: ClientCardSlotName,
+  component: ClientCardSlotComponent,
+): () => void {
+  slots.set(name, component);
+  emit();
+  return () => {
+    if (slots.get(name) === component) {
+      slots.delete(name);
+      emit();
+    }
+  };
+}
+
+export function subscribeSlots(cb: () => void): () => void {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+}
+export const slotsVersion = (): number => version;
+export const getSlot = (name: ClientCardSlotName): ClientCardSlotComponent | undefined =>
+  slots.get(name);
+
+/** Testlar uchun: ulangan slotlarni tozalaydi. */
+export function resetForTests(): void {
+  slots.clear();
+  emit();
+}

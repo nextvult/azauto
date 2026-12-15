@@ -1,0 +1,143 @@
+{
+  "title": "Mijozlar",
+  "loading": "Mijozlar yuklanmoqda…",
+  "loadingMore": "Yana yuklanmoqda…",
+  "loadMore": "Yana yuklash",
+  "tabsLabel": "Mijozlar tablari",
+  "tabs": {
+    "ALL": "Hammasi",
+    "BOUGHT": "Xarid qilganlar",
+    "NOT_BOUGHT": "Hali olmaganlar",
+    "REQUESTS_PENDING": "So'rovlar: kutmoqda",
+    "REQUESTS_RESOLVED": "So'rovlar: topildi",
+    "COMPLAINTS_OPEN": "Shikoyatlar: ochiq",
+    "COMPLAINTS_RESOLVED": "Shikoyatlar: hal qilingan"
+  },
+  "toolbar": {
+    "new": "+ Yangi mijoz",
+    "export": "↓ Excel",
+    "trash": "Savat"
+  },
+  "search": {
+    "label": "Qidiruv",
+    "placeholder": "Ism, ID, telefon, @profil, mashina yoki davlat raqami",
+    "hint": "Kamida 2 belgi"
+  },
+  "owner": {
+    "label": "Mas'ul",
+    "all": "Barcha mas'ullar"
+  },
+  "columns": {
+    "selectAll": "Hammasini tanlash",
+    "client": "Mijoz",
+    "vehicle": "Avtomobil",
+    "channel": "Kanal",
+    "owner": "Mas'ul",
+    "purchases": "Xaridlar (so'm)",
+    "lastContact": "Oxirgi aloqa"
+  },
+  "row": {
+    "select": "{{name}} — tanlash",
+    "noPhone": "Telefon yo'q",
+    "starred": "Muhim",
+    "moreVehicles": "+{{count}}"
+  },
+  "channels": {
+    "TELEGRAM": "Telegram",
+    "TELEGRAM_BUSINESS": "Telegram Business",
+    "INSTAGRAM": "Instagram",
+    "MESSENGER": "Messenger",
+    "WHATSAPP": "WhatsApp",
+    "SMS": "SMS",
+    "PHONE": "Telefon",
+    "FORM": "Forma",
+    "TEST": "Test"
+  },
+  "empty": {
+    "title": "Hozircha mijoz yo'q",
+    "filtered": "Bu filtr bo'yicha mijoz topilmadi"
+  },
+  "bulk": {
+    "label": "Tanlangan mijozlar bilan amallar",
+    "selected": "{{count}} ta tanlandi",
+    "assign": "Mas'ulni o'zgartirish",
+    "merge": "Birlashtirish",
+    "trash": "Savatga",
+    "clear": "Tanlovni bekor qilish",
+    "mergeNeedsTwo": "Birlashtirish uchun 2 ta karta tanlang",
+    "tooMany": "Bir martada ko'pi bilan {{max}} ta mijoz tanlash mumkin"
+  },
+  "trashConfirm": {
+    "title": "Savatga yuborish",
+    "body": "{{count}} ta mijoz. Qayta tiklash mumkin.",
+    "submit": "Savatga yuborish",
+    "done": "{{count}} ta mijoz savatga yuborildi"
+  },
+  "assign": {
+    "title": "Mas'ulni o'zgartirish ({{count}} ta mijoz)",
+    "owner": "Yangi mas'ul",
+    "ownerPlaceholder": "Xodimni tanlang",
+    "none": "Mas'ulsiz",
+    "loadingStaff": "Xodimlar yuklanmoqda…",
+    "reason": "Sabab",
+    "reasonHint": "Tarixga yoziladi",
+    "submit": "O'zgartirish",
+    "done": "{{count}} ta mijoz mas'uli o'zgardi"
+  },
+  "create": {
+    "title": "Yangi mijoz",
+    "name": "Ism",
+    "phone": "Telefon",
+    "phoneHint": "Bu raqam bazada bo'lsa, mavjud mijoz kartasi ochiladi.",
+    "vehicleModel": "Avtomobil modeli",
+    "vehicleType": "Turi",
+    "vehicleTypeNone": "Tanlanmagan",
+    "submit": "Mijozni yaratish",
+    "done": "Mijoz yaratildi",
+    "exists": "Bu telefonli mijoz bazada bor.",
+    "openExisting": "Mavjud kartani ochish"
+  },
+  "merge": {
+    "title": "Kartalarni birlashtirish",
+    "number": "ID {{number}}",
+    "primary": "Asosiy karta — ID saqlanadi",
+    "primaryBadge": "Asosiy karta",
+    "secondaryBadge": "Savatga tushadi",
+    "rulesTitle": "Birlashtirishda:",
+    "rules": {
+      "combined": "telefonlar (takrorsiz), kanallar, profillar, mashinalar va manzillar asosiy kartaga qo'shiladi;",
+      "ifEmpty": "rasm, viloyat, Telegram, optom profili va qo'shimcha maydonlar — asosiy kartada bo'sh bo'lsa olinadi;",
+      "owner": "mas'ul — asosiy kartada bo'lmasa, mijoz bilan birinchi bog'langan xodim;",
+      "name": "ism — asosiy kartaning ismi faqat raqamdan iborat bo'lsa, ikkinchisining ismi olinadi;",
+      "moved": "yozishmalar, murojaatlar, buyurtmalar, vazifalar, shikoyatlar va so'rovlar asosiy kartaga ko'chadi;",
+      "deals": "ikkita ochiq murojaat bo'lsa, voronkada yuqoriroq bo'lgani qoladi, ikkinchisi yopiladi;",
+      "secondary": "«{{name}}» kartasi savatga tushadi."
+    },
+    "warning": "Birlashtirishni qaytarib bo'lmaydi.",
+    "submit": "Birlashtirish",
+    "done": "Birlashtirildi — endi bitta karta"
+  },
+  "trash": {
+    "title": "Savat",
+    "description": "Oxirgi 30 kunda o'chirilgan mijozlar. Tiklangan mijoz ro'yxatga qaytadi.",
+    "back": "Mijozlarga qaytish",
+    "deletedAt": "Qachon o'chirildi",
+    "deletedBy": "Kim o'chirdi",
+    "mergedInto": "Birlashtirilgan kartani ochish",
+    "actions": "Amallar",
+    "restore": "Tiklash",
+    "restoreFor": "{{name}} — tiklash",
+    "restored": "«{{name}}» tiklandi",
+    "empty": "Savat bo'sh",
+    "phoneTaken": "Tiklab bo'lmaydi: {{phone}} raqami boshqa kartada.",
+    "openHolder": "O'sha kartani ochish"
+  },
+  "realtime": {
+    "assignedToMe": "Sizga {{count}} ta mijoz biriktirildi"
+  },
+  "validation": {
+    "required": "Majburiy maydon",
+    "tooLong": "Juda uzun",
+    "phone": "Telefon raqami noto'g'ri (kamida 9 raqam)"
+  }
+}

@@ -1,0 +1,32 @@
+import type { RouteObject } from 'react-router';
+import { page } from '@/app/router';
+
+/**
+ * `router.tsx` dagi `featureRoutes` jadvaliga aynan qo'yiladigan qatorlar (F.8.1; asosiy sessiya ulaydi).
+ * `clients/trash` statik yo'l `clients/:id` dan ustun (React Router reytingi), tartib muhim emas.
+ * Karta sahifasini F4-Karta yozadi (`card/ClientCardPage`, default eksport).
+ */
+export const clientsRoutes: RouteObject[] = [
+  {
+    path: 'clients',
+    ...page(() => import('@/features/clients/list/ClientsPage'), {
+      title: 'nav:clients',
+      nav: { group: 'sales', order: 90, icon: 'clients' },
+    }),
+  },
+  {
+    path: 'clients/trash',
+    ...page(() => import('@/features/clients/trash/TrashPage'), {
+      title: 'clients:trash.title',
+      permission: 'clients.trash',
+      // F.9.5.3: segment almashsa savat ham o'sha segmentniki bo'ladi; ro'yxatga qaytish shart emas.
+    }),
+  },
+  {
+    path: 'clients/:id',
+    ...page(() => import('@/features/clients/card/ClientCardPage'), {
+      title: 'nav:clients',
+      listPath: '/clients',
+    }),
+  },
+];

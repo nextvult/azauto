@@ -1,0 +1,148 @@
+/* Mijozlar ro'yxati va savat — dizaynsiz (F.1, F.16.15): faqat joylashuv, qiymatlar tokenlardan. */
+
+.clients-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+.clients-header,
+.clients-toolbar,
+.clients-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.clients-header {
+  justify-content: space-between;
+}
+.clients-header h1 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+.clients-toolbar .ui-field {
+  min-width: 12rem;
+  flex: 1;
+}
+.clients-bulk {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+/* Virtual jadval (F.14.2): sarlavha va qatorlar bir xil grid ustunlari bilan. */
+.clients-table {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.clients-row {
+  display: grid;
+  grid-template-columns:
+    2.5rem minmax(12rem, 3fr) minmax(8rem, 2fr) 7rem minmax(6rem, 1.5fr)
+    8rem 9rem;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.clients-row[data-columns='mobile'] {
+  grid-template-columns: 2.5rem minmax(0, 1fr) 6rem;
+}
+.clients-row--header {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.clients-row--body {
+  cursor: pointer;
+}
+.clients-row--body:hover,
+.clients-row--body:focus-within {
+  background: var(--color-surface-raised);
+}
+.clients-row[aria-selected='true'] {
+  background: var(--color-surface-raised);
+}
+.clients-scroll {
+  overflow-y: auto;
+  height: 65vh;
+  height: 65dvh;
+}
+.clients-scroll__inner {
+  position: relative;
+  width: 100%;
+}
+.clients-scroll__row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.clients-cell-client {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+}
+.clients-avatar {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-sm);
+  overflow: hidden;
+}
+.clients-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.clients-cell-client__text {
+  min-width: 0;
+}
+.clients-cell-client__text > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clients-muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.clients-footer {
+  padding: var(--space-2) var(--space-3);
+  display: flex;
+  justify-content: center;
+}
+
+.clients-merge-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-2);
+}
+.clients-merge-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+}
+.clients-merge-card[data-primary='true'] {
+  border-color: var(--color-primary);
+}
+.clients-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
