@@ -8,6 +8,34 @@
 5. **Har bosqich oxirida to'xtab, foydalanuvchiga hisobot bering.** Foydalanuvchi bilan o'zbekcha, qisqa gaplashing.
 6. Lokal xizmatlar: `scripts/dev-services.sh start` (PostgreSQL parol `1`, Redis).
 
+### Nima qilyapmiz
+KALODKA CRM'ga o'xshash CRM'ni noldan quryapmiz. Bu qayta ishlatiladigan shablon: keyingi mijoz uchun kod o'zgarmaydi, faqat sozlamalar o'zgaradi. Avval backend, keyin frontend (dizaynni boshqa dasturchi beradi). Loyiha foydalanuvchining portfoliosi, shuning uchun commitlar batafsil yoziladi.
+
+### Qancha qoldi (10 ta moduldan 2 tasi tayyor)
+| Modul | TZ fayli | Holati | Taxminiy vaqt |
+|---|---|---|---|
+| 0 Asos | 02 | ✅ | — |
+| 1 Mijozlar va lidlar | 03 | ✅ | — |
+| 2 Suhbatlar (inbox, xabarlar, fayllar) | 04 | ⏭ keyingi | 60–90 daq |
+| 3 Vazifalar va bildirishnomalar | 05 | ⏳ | 40–60 daq |
+| 4 Sotuv (buyurtma, to'lov, qoldiq, fx) | 06 | ⏳ | 60–90 daq |
+| 5 Xodimlar (davomat, oylik) | 07 | ⏳ | 50–70 daq |
+| 6 Avtomatika (qoidalar, fon ishlari) | 08 | ⏳ | 60–90 daq |
+| 7 Analitika, zaxira, import | 09 | ⏳ | 40–60 daq |
+| 8 Kuryer, usta, katalog | 10 | ⏳ | 60–80 daq |
+| 9 Integratsiyalar | 11 | ⏳ eng oxirida | 5–8 soat |
+| Frontend | 12 | backenddan keyin | dizaynga bog'liq |
+
+Yadro (2–8) taxminan 5–7 soat. Meta ilova tekshiruviga (Instagram, WhatsApp) arizani erta topshirish tavsiya qilingan: u 1–4 hafta oladi.
+
+### Har modulda nima qilinadi
+1. Quruvchi agentga modul TZ'si, shartnoma (S.3, S.4, S.5, S.6, S.9) va mavjud kod naqshlari beriladi. Agent commit qilmaydi, `tz/` fayllariga tegmaydi.
+2. Asosiy sessiya natijani tekshiradi: `pnpm typecheck`, `lint`, `test`, `format:check`.
+3. Mazmun bo'yicha alohida commitlar qilinadi: shared → infra → sxema → kod → testlar. Keyin push.
+4. Agent kodda TZ'dan chetga chiqqan bo'lsa, modul TZ'si kodga moslashtiriladi.
+5. `HOLAT.md` va `docs/sessiyalar/YYYY-MM-DD.md` yangilanadi.
+6. Foydalanuvchiga qisqa hisobot beriladi. Keyingi modul u aytgandan keyin boshlanadi.
+
 Oxirgi yangilanish: 14.12.2026
 
 ## Hozirgi bosqich
