@@ -24,7 +24,7 @@ import {
   vis,
   type IdentityInput,
 } from '../clients/clients.service.js';
-import { publish, writeClientEvent, type AssignVia } from '../clients/crm.events.js';
+import { publish, toActorRef, writeClientEvent, type AssignVia } from '../clients/crm.events.js';
 import { mergeCustomFields, validateCustomFields } from '../clients/customFields.service.js';
 import { getFirstStage } from '../pipeline/pipeline.service.js';
 import { getSetting } from '../settings/settings.service.js';
@@ -367,7 +367,13 @@ export async function recordAssigned(
   await publish(
     tx,
     'client.assigned',
-    { clientIds: [input.client.id], from: input.from, to: input.to, via: input.via },
+    {
+      clientIds: [input.client.id],
+      from: input.from,
+      to: input.to,
+      via: input.via,
+      actorId: toActorRef(input.actor).userId ?? null,
+    },
     { to: { segment: input.client.segment, ownerId: input.to } },
   );
 }

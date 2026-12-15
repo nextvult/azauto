@@ -53,7 +53,14 @@ export async function assignClients(
       await publish(
         tx,
         'client.assigned',
-        { clientIds, from, to: input.ownerId, reason: input.reason, via: 'MANUAL' },
+        {
+          clientIds,
+          from,
+          to: input.ownerId,
+          reason: input.reason,
+          via: 'MANUAL',
+          actorId: actor.userId,
+        },
         { to: [...new Set([...rooms(segment, from), ...rooms(segment, input.ownerId)])] },
       );
     }
