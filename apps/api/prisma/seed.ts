@@ -8,7 +8,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { SETTINGS_REGISTRY, isSettingKey } from '@azauto/shared';
 import { prisma } from '../src/lib/prisma.js';
 import { closeAllRedis } from '../src/lib/redis.js';
+import { testChannelEnabled } from '../src/config/env.js';
 import { upsertVehicleModels } from '../src/modules/clients/clients.service.js';
+import { ensureTestChannel } from '../src/modules/conversations/accounts.service.js';
+import { ensureDefaultTemplates } from '../src/modules/conversations/templates.service.js';
 import { ensureDefaultStages } from '../src/modules/pipeline/pipeline.service.js';
 import { updateSettings } from '../src/modules/settings/settings.service.js';
 
@@ -49,8 +52,98 @@ async function seedCrm() {
   );
 }
 
+/**
+ * 2-modul (2.12.6): boshlang'ich tayyor javoblar — umumiy matnlar, admin o'zgartiradi.
+ * Jadval bo'sh bo'lsagina yoziladi. SMS shablonlari `[SMS]` kanaliga.
+ */
+const TEMPLATES = [
+  {
+    command: 'salom',
+    name: 'Salomlashish',
+    textUz: 'Assalomu alaykum, {client}! Sizga qanday yordam bera olaman?',
+    textRu: 'Здравствуйте, {client}! Чем могу помочь?',
+  },
+  {
+    command: 'avto',
+    name: "Mashina so'rash",
+    textUz: '{client}, mashinangiz modeli va yilini yozib yuboring, iltimos.',
+    textRu: '{client}, напишите, пожалуйста, модель и год вашего автомобиля.',
+  },
+  {
+    command: 'manzil',
+    name: 'Manzil',
+    textUz: 'Manzilimiz: ... . Ish vaqti: 09:00–20:00.',
+    textRu: 'Наш адрес: ... . Время работы: 09:00–20:00.',
+  },
+  {
+    command: 'qayta',
+    name: "Qayta bog'lanish",
+    textUz: "{client}, ma'lumotni aniqlab, sizga qayta yozaman.",
+    textRu: '{client}, уточню информацию и напишу вам.',
+  },
+  {
+    command: 'tayyor',
+    name: 'Buyurtma tayyor (SMS)',
+    textUz: 'Buyurtmangiz {buyurtma} tayyor. Rahmat!',
+    textRu: 'Ваш заказ {buyurtma} готов. Спасибо!',
+    channels: ['SMS' as const],
+  },
+  {
+    command: 'yetkazish',
+    name: 'Yetkazish (SMS)',
+    textUz: "Buyurtmangiz {buyurtma} yo'lda.",
+    textRu: 'Ваш заказ {buyurtma} в пути.',
+    channels: ['SMS' as const],
+  },
+  {
+    command: 'javobsiz',
+    name: 'Javob bermadi (SMS)',
+    textUz: "Sizga qo'ng'iroq qildik, javob bo'lmadi. Qulay vaqtda qayta qo'ng'iroq qiling.",
+    textRu: 'Мы звонили вам, но не дозвонились. Перезвоните в удобное время.',
+    channels: ['SMS' as const],
+  },
+  {
+    command: 'almashtirish',
+    name: 'Almashtirish (SMS)',
+    textUz: 'Almashtirish uchun mahsulotni chek bilan olib keling.',
+    textRu: 'Для обмена принесите товар с чеком.',
+    channels: ['SMS' as const],
+  },
+  {
+    command: 'rahmat',
+    name: 'Rahmat (SMS)',
+    textUz: 'Xaridingiz uchun rahmat, {client}!',
+    textRu: 'Спасибо за покупку, {client}!',
+    channels: ['SMS' as const],
+  },
+  {
+    command: 'telegramyoq',
+    name: "Telegram'da topilmadi (SMS)",
+    textUz: "Telegram'da sizni topa olmadik. Bizga yozing: ...",
+    textRu: 'Не нашли вас в Telegram. Напишите нам: ...',
+    channels: ['SMS' as const],
+  },
+  {
+    command: 'qarz',
+    name: 'Qarz (SMS)',
+    textUz: 'Hurmatli {client}, qarzingiz: {qarz}.',
+    textRu: 'Уважаемый {client}, ваш долг: {qarz}.',
+    channels: ['SMS' as const],
+  },
+];
+
+async function seedConversations() {
+  const n = await ensureDefaultTemplates(TEMPLATES);
+  console.log(`Tayyor javoblar: +${n}.`);
+  if (testChannelEnabled) {
+    const acc = await ensureTestChannel();
+    console.log(`TEST kanali akkauntlari: ${Object.keys(acc).join(', ')}.`);
+  }
+}
+
 async function main() {
   await seedCrm();
+  await seedConversations();
   if (!existsSync(file)) {
     console.log(
       `${file} yo'q — hamma sozlamalar standart qiymatda (${Object.keys(SETTINGS_REGISTRY).length} ta kalit).`,

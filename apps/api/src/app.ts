@@ -24,6 +24,15 @@ import { dealsRouter } from './modules/deals/deals.routes.js';
 import { distributionRouter } from './modules/distribution/distribution.routes.js';
 import { leadSourcesRouter, publicFormsRouter } from './modules/leads/leads.routes.js';
 import { pipelineRouter } from './modules/pipeline/pipeline.routes.js';
+import {
+  channelAccountsRouter,
+  conversationsRouter,
+  interventionsRouter,
+  messagesRouter,
+  templatesRouter,
+  testChannelRouter,
+} from './modules/conversations/conversations.routes.js';
+import { filesRouter, publicFilesRouter } from './modules/files/files.routes.js';
 
 export interface AppOptions {
   appVersion?: string;
@@ -42,11 +51,20 @@ export function createApp(opts: AppOptions = {}): Express {
       logger,
       genReqId: (req) => (req as express.Request).requestId,
       autoLogging: { ignore: (req) => req.url === '/api/v1/health' },
+      // 2.11.4: imzolangan fayl havolasidagi `t` logga yozilmaydi.
+      serializers: {
+        req: (req: { url?: string }) => {
+          if (req.url) req.url = req.url.replace(/([?&]t=)[^&]+/, '$1[maxfiy]');
+          return req;
+        },
+      },
     }),
   );
   app.use(helmet());
   // 1.11.3: ochiq forma — o'z CORS (hamma manba) va tana o'qigichlari bilan, umumiy CORS'dan oldin.
   app.use('/api/public/forms', publicFormsRouter);
+  // 2.11.6: ochiq fayllar (tokensiz, faqat PUBLIC).
+  app.use('/api/public/files', publicFilesRouter);
   app.use(
     cors({
       origin: env.WEB_ORIGIN,
@@ -80,6 +98,14 @@ export function createApp(opts: AppOptions = {}): Express {
   api.use('/custom-fields', customFieldsRouter);
   api.use('/distribution', distributionRouter);
   api.use('/lead-sources', leadSourcesRouter);
+  // 2-modul
+  api.use('/conversations', conversationsRouter);
+  api.use('/messages', messagesRouter);
+  api.use('/files', filesRouter);
+  api.use('/templates', templatesRouter);
+  api.use('/interventions', interventionsRouter);
+  api.use('/channel-accounts', channelAccountsRouter);
+  api.use('/test-channel', testChannelRouter);
 
   app.use('/api/v1', api);
   app.use(notFound);

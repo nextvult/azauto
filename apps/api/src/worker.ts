@@ -1,4 +1,5 @@
 import type { Job } from 'bullmq';
+import { scheduleConversations, startConversationWorkers } from './jobs/conversations.js';
 import { processCrm, scheduleCrm } from './jobs/crm.js';
 import { processMaintenance, scheduleMaintenance } from './jobs/maintenance.js';
 import { domainEvents, type DomainEventJobData } from './lib/domainEvents.js';
@@ -25,6 +26,7 @@ const workers = [
   ),
   createWorker(QUEUES.maintenance, processMaintenance, { concurrency: 1 }),
   createWorker(QUEUES.crm, processCrm, { concurrency: 1 }),
+  ...startConversationWorkers(),
 ];
 for (const w of workers) {
   w.on('failed', (job, err) =>
@@ -33,6 +35,7 @@ for (const w of workers) {
 }
 await scheduleMaintenance();
 await scheduleCrm();
+await scheduleConversations();
 logger.info('worker ishga tushdi');
 
 let stopping = false;
