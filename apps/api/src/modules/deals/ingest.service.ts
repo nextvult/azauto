@@ -192,7 +192,7 @@ async function ingestTx(
     if (input.vehicle?.model) await addVehicleTx(tx, client, input.vehicle, actor);
   } else {
     // 2. Mavjud mijozni boyitish.
-    await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR NO KEY UPDATE`;
     const cur = await tx.client.findUniqueOrThrow({
       where: { id: clientId },
       select: {

@@ -26,7 +26,7 @@ export async function assignClients(
     const clients = await tx.$queryRaw<Array<{ id: string; ownerId: string | null }>>`
       SELECT id, "ownerId" FROM "Client"
       WHERE id = ANY(${ids}::uuid[]) AND segment = ${segment}::"Segment" AND "deletedAt" IS NULL
-      ORDER BY id FOR UPDATE`;
+      ORDER BY id FOR NO KEY UPDATE`;
     const changed = clients.filter((c) => c.ownerId !== input.ownerId);
     const byFrom = new Map<string | null, string[]>();
     for (const c of changed) {
@@ -135,7 +135,7 @@ export async function listTrash(actor: Actor, q: { limit: number; cursor?: strin
 
 export async function restoreClient(actor: Actor, clientId: string) {
   return transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR NO KEY UPDATE`;
     const c = await tx.client.findFirst({
       where: { id: clientId, segment: actor.segment, deletedAt: { not: null } },
       select: {

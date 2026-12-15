@@ -177,6 +177,17 @@ export async function appendMessage(tx: Tx, data: AppendInput): Promise<MessageR
   return msg;
 }
 
+/**
+ * Mijoz bo'yicha yagona qulf. Bitta mijozning `Message`, `Conversation` va `Deal` qatorlariga
+ * yozadigan har tranzaksiya avval shu qulfni oladi, shunda qulf tartibi hamma joyda bir xil:
+ * `Client` → `Deal` → `Conversation`. Aks holda yuborish worker'i va kiruvchi xabar
+ * bir-birini kutib qoladi (deadlock, `40P01`).
+ * `FOR NO KEY UPDATE`: tashqi kalit tekshiruvi (`FOR KEY SHARE`) bu qulfda kutib qolmaydi.
+ */
+export async function lockClient(tx: Tx, clientId: string): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR NO KEY UPDATE`;
+}
+
 /** Oxirgi xabar holatini suhbat qatorida ham yangilash (2.7.4). */
 export async function syncLastMessageStatus(
   tx: Tx,

@@ -267,6 +267,32 @@ describe('yuborish (2.7)', () => {
     }
   });
 
+  it("xodim javobi va mijozning yangi xabari bir vaqtda → deadlock yo'q, har xabar kanalga bir marta ketadi", async () => {
+    const op = await createAndLogin('OPERATOR');
+    const from = { externalId: nextExternalId(), displayName: 'Mijoz' };
+    const a = await inbound({ from });
+    const first = await sendAs(op.accessToken, a.clientId!);
+    expect(first.status).toBe(201);
+    const ids: string[] = [first.body.messages[0].id];
+    await waitStatus(ids[0]!, 'SENT');
+    // `markSent` (worker) va kiruvchi xabar bitta mijoz qatorlariga parallel yozadi.
+    for (let i = 0; i < 25; i++) {
+      const [res] = await Promise.all([
+        sendAs(op.accessToken, a.clientId!, { expectedOwnerId: op.userId, text: `Javob ${i}` }),
+        inbound({ from, text: `Savol ${i}` }),
+        inbound({ from, text: `Yana ${i}` }),
+      ]);
+      expect(res.status).toBe(201);
+      ids.push(res.body.messages[0].id);
+    }
+    // Mijoz keyin yozgani uchun oldingi javoblar `READ` bo'lishi ham mumkin.
+    for (const id of ids) {
+      const m = await waitStatus(id, ['SENT', 'DELIVERED', 'READ']);
+      expect(m.attempts).toBe(1);
+    }
+    expect(await outbox()).toHaveLength(ids.length);
+  });
+
   it('oyna: 25 soat → xodim humanAgent bilan; AI → FAILED WINDOW_EXPIRED; 8 kun → xodim ham FAILED', async () => {
     const op = await createAndLogin('OPERATOR');
     const from = { externalId: nextExternalId() };

@@ -90,7 +90,7 @@ export async function requireClient(db: Db, clientId: string, actor: ServiceActo
 
 /** Yozishdan oldin qulf (`FOR UPDATE`) va `version` tekshiruvi (A.5.4). */
 export async function lockClient(tx: Tx, clientId: string, actor: ServiceActor, version?: number) {
-  await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR UPDATE`;
+  await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR NO KEY UPDATE`;
   const c = await requireClient(tx, clientId, actor);
   if (version !== undefined && version !== c.version) {
     throw new AppError('CONFLICT', { details: { version: c.version } });
@@ -686,7 +686,7 @@ export async function addAddress(
   opts: Opts = {},
 ): Promise<{ added: boolean }> {
   return withTx(opts.tx, async (tx) => {
-    await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR NO KEY UPDATE`;
     const list = await tx.clientAddress.findMany({
       where: { clientId },
       select: { lat: true, lng: true },
