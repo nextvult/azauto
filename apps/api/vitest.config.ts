@@ -13,6 +13,9 @@ export const TEST_ENV = {
   COOKIE_SECURE: 'true',
   APP_VERSION: '1.0.0',
   LOG_LEVEL: 'silent',
+  FILES_DIR: process.env.TEST_FILES_DIR ?? '/tmp/azauto-test-files',
+  FILE_URL_SECRET: 'test-file-url-secret-that-is-long-enough-0123456789',
+  TEST_CHANNEL_ENABLED: 'true',
 };
 
 export default defineConfig({

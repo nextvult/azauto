@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, vi } from 'vitest';
 import { prisma, queryStats } from '../src/lib/prisma.js';
-import { closeQueues } from '../src/lib/queue.js';
+import { closeQueues, pauseWorkers, resumeWorkers } from '../src/lib/queue.js';
 import { closeAllRedis, redis } from '../src/lib/redis.js';
 import { settingsStore } from '../src/modules/settings/settings.service.js';
 
@@ -15,8 +15,15 @@ beforeEach(async () => {
       WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`;
     tables = rows.map((r) => `"${r.tablename}"`).join(', ');
   }
-  await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${tables} RESTART IDENTITY CASCADE`);
-  await redis.flushdb();
+  // Oldingi testdan qolgan fon ishlari (masalan qayta urinishlar) tugashini kutamiz:
+  // aks holda TRUNCATE ular bilan to'qnashib deadlock beradi.
+  await pauseWorkers();
+  try {
+    await prisma.$executeRawUnsafe(`TRUNCATE TABLE ${tables} RESTART IDENTITY CASCADE`);
+    await redis.flushdb();
+  } finally {
+    await resumeWorkers();
+  }
   settingsStore.invalidateLocal();
   queryStats.count = 0;
 });

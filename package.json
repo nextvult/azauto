@@ -14,6 +14,7 @@
     "db:seed": "pnpm --filter @azauto/api db:seed",
     "db:generate": "pnpm --filter @azauto/api db:generate",
     "create-admin": "pnpm --filter @azauto/api create-admin",
+    "conversations:rebuild": "pnpm --filter @azauto/api conversations:rebuild",
     "test": "pnpm -r --workspace-concurrency=1 test",
     "lint": "eslint .",
     "format": "prettier --write .",

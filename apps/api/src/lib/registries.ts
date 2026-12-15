@@ -46,3 +46,36 @@ export function registerDataEntity<Opts>(handler: DataEntityHandler<Opts>): void
 export function getDataEntity(entity: string): DataEntityHandler<unknown> | undefined {
   return dataEntities.get(entity);
 }
+
+// --- Tozalash ishlari (S.2.9). Ishga tushiruvchi va jurnal 7-modulda; hozircha egasi modul o'zi
+// rejalashtiradi va `cleanupReport` natijani xotirada saqlaydi. ---
+
+export interface CleanupJobDef {
+  key: string;
+  module: number;
+  everyHours: number;
+  description: string;
+}
+
+const cleanupJobs = new Map<string, CleanupJobDef>();
+const cleanupResults = new Map<string, { at: Date; deleted: number; error?: string }>();
+
+export function registerCleanupJob(def: CleanupJobDef): void {
+  cleanupJobs.set(def.key, def);
+}
+
+export function listCleanupJobs(): CleanupJobDef[] {
+  return [...cleanupJobs.values()];
+}
+
+export function cleanupReport(
+  key: string,
+  result: { deleted: number; error?: string },
+): Promise<void> {
+  cleanupResults.set(key, { at: new Date(), ...result });
+  return Promise.resolve();
+}
+
+export function lastCleanupResult(key: string) {
+  return cleanupResults.get(key) ?? null;
+}

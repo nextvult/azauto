@@ -43,6 +43,19 @@ const envSchema = z.object({
   COOKIE_SECURE: bool.default(true),
   APP_VERSION: z.string().regex(SEMVER).default(pkg.version),
   MIN_CLIENT_VERSION: z.string().regex(SEMVER).optional(),
+  // Fayl saqlash (S.2.4, S.7; egasi 0-modul).
+  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  FILES_DIR: z.string().min(1),
+  S3_ENDPOINT: z.url().optional(),
+  S3_REGION: z.string().min(1).optional(),
+  S3_BUCKET: z.string().min(1).optional(),
+  S3_ACCESS_KEY: z.string().min(1).optional(),
+  S3_SECRET_KEY: z.string().min(1).optional(),
+  // 2-modul (S.7): imzolangan fayl havolasi va TEST kanali.
+  FILE_URL_SECRET: z
+    .string()
+    .refine((s) => Buffer.byteLength(s, 'utf8') >= 32, { error: 'kamida 32 bayt' }),
+  TEST_CHANNEL_ENABLED: bool.optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -65,9 +78,27 @@ function loadEnv(): Env {
     console.error(`Muhit o'zgaruvchilari noto'g'ri:\n${lines.join('\n')}`);
     process.exit(1);
   }
-  return parsed.data;
+  const data = parsed.data;
+  if (
+    data.STORAGE_DRIVER === 's3' &&
+    !(
+      data.S3_ENDPOINT &&
+      data.S3_REGION &&
+      data.S3_BUCKET &&
+      data.S3_ACCESS_KEY &&
+      data.S3_SECRET_KEY
+    )
+  ) {
+    console.error(
+      "Muhit o'zgaruvchilari noto'g'ri:\n  S3_*: STORAGE_DRIVER=s3 uchun hammasi kerak",
+    );
+    process.exit(1);
+  }
+  return data;
 }
 
 export const env: Env = loadEnv();
 export const isTest = env.NODE_ENV === 'test';
 export const isProd = env.NODE_ENV === 'production';
+/** 2.10.5: standart — development va test'da yoqiq, production'da o'chiq. */
+export const testChannelEnabled = env.TEST_CHANNEL_ENABLED ?? !isProd;

@@ -1,4 +1,11 @@
-import { Queue, Worker, type JobsOptions, type Processor, type WorkerOptions } from 'bullmq';
+import {
+  Queue,
+  QueueEvents,
+  Worker,
+  type JobsOptions,
+  type Processor,
+  type WorkerOptions,
+} from 'bullmq';
 import type { Redis } from 'ioredis';
 import { createRedis } from './redis.js';
 
@@ -7,6 +14,11 @@ export const QUEUES = {
   domainEvents: 'domain-events',
   maintenance: 'maintenance',
   crm: 'crm',
+  // 2-modul (2.7.4, 2.10.4, 2.11.5)
+  inbound: 'inbound',
+  outbound: 'outbound',
+  media: 'media',
+  conversations: 'conversations',
 } as const;
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
 
@@ -18,6 +30,18 @@ function queueConnection(): Redis {
 }
 
 const queues = new Map<string, Queue>();
+const queueEvents = new Map<string, QueueEvents>();
+
+/** Ish tugashini kutish uchun (`job.waitUntilFinished`). */
+export async function getQueueEvents(name: QueueName): Promise<QueueEvents> {
+  let e = queueEvents.get(name);
+  if (!e) {
+    e = new QueueEvents(name, { connection: createRedis({ maxRetriesPerRequest: null }) });
+    queueEvents.set(name, e);
+    await e.waitUntilReady();
+  }
+  return e;
+}
 const workers = new Set<Worker>();
 
 export const DEFAULT_JOB_OPTIONS: JobsOptions = {
@@ -50,8 +74,24 @@ export function createWorker(
   return worker;
 }
 
+/**
+ * Hamma worker'larni pauza qiladi va ularning joriy (active) ishlari tugashini kutadi.
+ * Testlarda jadvallarni tozalashdan oldin ishlatiladi: aks holda tozalash fonda bazaga
+ * yozayotgan ish bilan to'qnashib, deadlock beradi.
+ */
+export async function pauseWorkers(): Promise<void> {
+  await Promise.all([...workers].map((w) => w.pause()));
+}
+
+/** `pauseWorkers` dan keyin worker'larni qayta yoqadi. */
+export async function resumeWorkers(): Promise<void> {
+  await Promise.all([...workers].map((w) => w.resume()));
+}
+
 export async function closeQueues(): Promise<void> {
   await Promise.all([...workers].map((w) => w.close()));
+  await Promise.all([...queueEvents.values()].map((e) => e.close()));
+  queueEvents.clear();
   await Promise.all([...queues.values()].map((q) => q.close()));
   queues.clear();
   workers.clear();

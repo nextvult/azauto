@@ -1,5 +1,6 @@
 import {
   isSettingKey,
+  settingDefault,
   SETTINGS_REGISTRY,
   type Segment,
   type SettingKey,
@@ -98,12 +99,12 @@ export class SettingsStore {
     const def = SETTINGS_REGISTRY[key];
     const scope = scopeFor(key, segment);
     const row = (await this.rows())[rowKey(key, scope)];
-    if (!row) return def.default as SettingValue<K>;
+    if (!row) return settingDefault(key, segment);
     // Registr sxemasi o'zgargan bo'lsa (eski qiymat yaroqsiz) — standart qiymat.
     const parsed = def.schema.safeParse(row.value);
     if (!parsed.success) {
       logger.warn({ key, scope }, 'sozlama qiymati sxemaga mos emas, standart ishlatiladi');
-      return def.default as SettingValue<K>;
+      return settingDefault(key, segment);
     }
     return parsed.data as SettingValue<K>;
   }
@@ -228,7 +229,9 @@ export async function updateSettings(items: SettingsPatchBody['items'], meta: Re
           details: { key: p.key, scope: p.scope, version: currentVersion },
         });
       }
-      const before = existing ? existing.value : SETTINGS_REGISTRY[p.key].default;
+      const before = existing
+        ? existing.value
+        : settingDefault(p.key, p.scope === 'GLOBAL' ? undefined : p.scope);
       if (existing) {
         const res = await tx.setting.updateMany({
           where: { key: p.key, scope: p.scope, version: currentVersion },
@@ -286,7 +289,7 @@ export async function resetSetting(key: string, scope: SettingScope, meta: Reque
       entityType: 'Setting',
       entityId: rowKey(k, scope),
       before: { value: existing.value },
-      after: { value: SETTINGS_REGISTRY[k].default },
+      after: { value: settingDefault(k, scope === 'GLOBAL' ? undefined : scope) },
     });
     await domainEvents.emit('settings.updated', { keys: [k] }, { tx });
     afterCommit(tx, () => invalidateAll([k]));

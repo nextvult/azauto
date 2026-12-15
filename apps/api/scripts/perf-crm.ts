@@ -25,6 +25,8 @@ Object.assign(process.env, {
   LOG_LEVEL: 'silent',
   JWT_ACCESS_SECRET: 'perf-access-secret-that-is-long-enough-0123456789',
   ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
+  FILES_DIR: process.env.FILES_DIR ?? '/tmp/azauto-perf-files',
+  FILE_URL_SECRET: 'perf-file-url-secret-that-is-long-enough-0123456789',
 });
 
 async function ensureDatabase(): Promise<boolean> {

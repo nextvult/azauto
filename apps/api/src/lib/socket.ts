@@ -16,7 +16,20 @@ export const rooms = {
   session: (sessionId: string) => `session:${sessionId}`,
   segment: (segment: Segment) => `segment:${segment}`,
   admins: 'admins',
+  /** 2-modul: ochiq chat (2.14) va admin izohlari uchun alohida xona. */
+  conv: (clientId: string) => `conv:${clientId}`,
+  convadm: (clientId: string) => `convadm:${clientId}`,
 } as const;
+
+/**
+ * Modullar socket'dan keladigan hodisalarni shu registr orqali tinglaydi (S.2.13: masalan
+ * 2-modul `conversation.join`, `presence.*`). `lib` modulni bilmaydi — modul o'zi ro'yxatdan o'tadi.
+ */
+export type SocketConnectionHandler = (socket: Socket, identity: SocketIdentity) => void;
+const connectionHandlers = new Map<string, SocketConnectionHandler>();
+export function registerSocketHandler(key: string, fn: SocketConnectionHandler): void {
+  connectionHandlers.set(key, fn);
+}
 
 export interface SocketIdentity {
   userId: string;
@@ -89,6 +102,8 @@ export function initSocket(httpServer: HttpServer, deps: SocketDeps): Server {
       await socket.join(rooms.segment(next));
       ack?.({ ok: true, segment: next });
     });
+
+    for (const fn of connectionHandlers.values()) fn(socket, id);
   });
 
   io = server;
