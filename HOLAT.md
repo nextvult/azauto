@@ -3,7 +3,7 @@
 ## >>> KEYINGI CLAUDE UCHUN (15.12.2026) <<<
 1. `CLAUDE.md` ni o'qing (qoidalar, stack, muhit, git va portfolio tartibi).
 2. **Tayyor:** 0-modul (asos), 1-modul (mijozlar va lidlar) va 2-modul (suhbatlar). 257 ta test o'tadi. TZ to'liq: `tz/00`–`tz/13`. `tz/13-shartnomalar.md` ustun turadi.
-3. **Keyingi ish: 3-modul (Vazifalar va bildirishnomalar) kodi** — `tz/05-modul-3-vazifalar.md` + shartnoma S.3.4 va S.4. Quruvchi agent (Opus/high) yozadi; asosiy sessiya tekshiradi (`pnpm typecheck && pnpm lint && pnpm test && pnpm format:check`), mazmun bo'yicha batafsil commitlar qiladi va `miraziz` branchiga push qiladi.
+3. **HOZIR ISHLAYAPTI (15.12 kechqurun): agent «Quruvchi-3» (Opus/high) 3-modul kodini yozyapti.** Agar sessiya uzilgan bo'lsa: `git status` bilan commit qilinmagan ishni ko'ring, tekshiring va davom ettiring. **3-modul (Vazifalar va bildirishnomalar) kodi** — `tz/05-modul-3-vazifalar.md` + shartnoma S.3.4 va S.4. Quruvchi agent (Opus/high) yozadi; asosiy sessiya tekshiradi (`pnpm typecheck && pnpm lint && pnpm test && pnpm format:check`), mazmun bo'yicha batafsil commitlar qiladi va `miraziz` branchiga push qiladi.
 4. Keyin modullar ketma-ket: 4 → 5/7/8 (parallel mumkin) → 6. Integratsiyalar (9) eng oxirida.
 5. **Har bosqich oxirida to'xtab, foydalanuvchiga hisobot bering.** Foydalanuvchi bilan o'zbekcha, qisqa gaplashing.
 6. Lokal xizmatlar: `scripts/dev-services.sh start` (PostgreSQL parol `1`, Redis).
@@ -17,7 +17,7 @@ KALODKA CRM'ga o'xshash CRM'ni noldan quryapmiz. Bu qayta ishlatiladigan shablon
 | 0 Asos | 02 | ✅ | — |
 | 1 Mijozlar va lidlar | 03 | ✅ | — |
 | 2 Suhbatlar (inbox, xabarlar, fayllar) | 04 | ✅ | — |
-| 3 Vazifalar va bildirishnomalar | 05 | ⏭ keyingi | 40–60 daq |
+| 3 Vazifalar va bildirishnomalar | 05 | 🔨 Quruvchi-3 yozyapti | 40–60 daq |
 | 4 Sotuv (buyurtma, to'lov, qoldiq, fx) | 06 | ⏳ | 60–90 daq |
 | 5 Xodimlar (davomat, oylik) | 07 | ⏳ | 50–70 daq |
 | 6 Avtomatika (qoidalar, fon ishlari) | 08 | ⏳ | 60–90 daq |
