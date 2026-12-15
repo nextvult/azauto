@@ -1,0 +1,131 @@
+import type { Permission } from '@azauto/shared';
+import { useMemo } from 'react';
+import { hasRoutePermission } from '@/app/guards/access';
+import { useAuthStore } from '@/auth/authStore';
+import { useIsMobile } from '@/lib/useIsMobile';
+
+/**
+ * Sozlamalar bo'limlari (F.8.1, manba 4): `/settings` ro'yxati, qidiruv va ichki navigatsiya
+ * SHU BITTA jadvaldan. Yangi bo'lim (xodimlar, audit, F2 dagi voronka, taqsimlash, lid manbalari,
+ * mijoz maydonlari, keyingi modullar) shu jadvalga bitta qator qo'shadi; marshruti esa
+ * `routes.tsx` dagi `settingsLayoutRoute(children)` ga.
+ *
+ * Guruhlar manba 4 tartibida; «Umumiy» (kompaniya, xavfsizlik, ro'yxatlar) manbada alohida bo'lim
+ * sifatida yo'q (TZ F.8.1 dan), shuning uchun eng boshida.
+ */
+export const SETTINGS_GROUPS = ['general', 'sales', 'clientsTeam', 'channelsAi', 'system'] as const;
+export type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
+
+export type SettingsSection = {
+  /** To'liq yo'l (`/settings/company`). */
+  path: string;
+  /** i18n kalitlari (`settings:` namespace'ida). */
+  titleKey: string;
+  descriptionKey: string;
+  /** Hammasi kerak (AND) — marshrut `handle.permission` bilan bir xil bo'lishi shart. */
+  permission: Permission | Permission[];
+  group: SettingsGroup;
+  /** F.14.4: telefonda ro'yxatda ko'rinmaydi (kanallar, AI, zaxira…). */
+  desktopOnly?: boolean;
+};
+
+export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
+  {
+    path: '/settings/company',
+    titleKey: 'settings:sections.company.title',
+    descriptionKey: 'settings:sections.company.description',
+    permission: 'settings.manage',
+    group: 'general',
+  },
+  {
+    path: '/settings/security',
+    titleKey: 'settings:sections.security.title',
+    descriptionKey: 'settings:sections.security.description',
+    permission: 'settings.manage',
+    group: 'general',
+  },
+  {
+    path: '/settings/lists',
+    titleKey: 'settings:sections.lists.title',
+    descriptionKey: 'settings:sections.lists.description',
+    permission: 'settings.manage',
+    group: 'general',
+  },
+  // Sahifalari boshqa feature'larda — bu yerda faqat ro'yxat qatori (feature'lararo import yo'q).
+  // features/pipeline (`settingsSections.ts`): manba 4 «Savdo» guruhi.
+  {
+    path: '/settings/pipeline',
+    titleKey: 'pipeline:title',
+    descriptionKey: 'pipeline:description',
+    permission: 'settings.manage',
+    group: 'sales',
+  },
+  {
+    path: '/settings/distribution',
+    titleKey: 'pipeline:distribution.title',
+    descriptionKey: 'pipeline:distribution.description',
+    permission: 'settings.manage',
+    group: 'sales',
+  },
+  // features/users, features/audit
+  {
+    path: '/settings/users',
+    titleKey: 'settings:sections.users.title',
+    descriptionKey: 'settings:sections.users.description',
+    permission: 'users.manage',
+    group: 'clientsTeam',
+  },
+  {
+    path: '/settings/audit',
+    titleKey: 'settings:sections.audit.title',
+    descriptionKey: 'settings:sections.audit.description',
+    permission: 'audit.read',
+    group: 'clientsTeam',
+  },
+];
+
+export function filterSections(
+  sections: readonly SettingsSection[],
+  ctx: { permissions: ReadonlySet<Permission>; isMobile: boolean },
+): SettingsSection[] {
+  return sections.filter(
+    (s) =>
+      hasRoutePermission({ permission: s.permission }, ctx.permissions) &&
+      !(s.desktopOnly && ctx.isMobile),
+  );
+}
+
+/** Joriy xodimga ko'rinadigan bo'limlar (ruxsatsiz bo'lim ko'rinmaydi, F.7.4). */
+export function useVisibleSections(
+  sections: readonly SettingsSection[] = SETTINGS_SECTIONS,
+): SettingsSection[] {
+  const permissions = useAuthStore((s) => s.permissions);
+  const isMobile = useIsMobile();
+  return useMemo(
+    () => filterSections(sections, { permissions, isMobile }),
+    [sections, permissions, isMobile],
+  );
+}
+
+/** Qidiruv (manba 4: «bo'lim nomi bo'yicha ro'yxatni filtrlaydi»): nom va tavsif, katta-kichik harf farqsiz. */
+export function searchSections(
+  sections: readonly SettingsSection[],
+  query: string,
+  translate: (key: string) => string,
+): SettingsSection[] {
+  const q = query.trim().toLocaleLowerCase();
+  if (!q) return [...sections];
+  return sections.filter((s) =>
+    `${translate(s.titleKey)} ${translate(s.descriptionKey)}`.toLocaleLowerCase().includes(q),
+  );
+}
+
+/** Guruhlar tartibida (bo'sh guruh tashlanadi). */
+export function groupSections(
+  sections: readonly SettingsSection[],
+): Array<{ group: SettingsGroup; sections: SettingsSection[] }> {
+  return SETTINGS_GROUPS.map((group) => ({
+    group,
+    sections: sections.filter((s) => s.group === group),
+  })).filter((g) => g.sections.length > 0);
+}

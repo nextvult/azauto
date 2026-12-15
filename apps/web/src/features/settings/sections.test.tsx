@@ -1,0 +1,171 @@
+import type { Permission } from '@azauto/shared';
+import { screen, waitFor, within } from '@testing-library/react';
+import { Outlet, type RouteObject } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { RouteGuards } from '@/app/guards/RouteGuards';
+import type { RouteHandle } from '@/app/router';
+import { makeAdmin, makeUser, server } from '@/test';
+import { renderRoutes } from '@/test/renderWithProviders';
+import { settingsChildRoutes, settingsRoutes } from './routes';
+import {
+  filterSections,
+  groupSections,
+  searchSections,
+  SETTINGS_SECTIONS,
+  type SettingsSection,
+} from './sections';
+import { createSettingsBackend } from './test-utils';
+
+/** Shell'dagidek: `RouteGuards` + `<Outlet/>` ichida sozlamalar marshrutlari. */
+const tree: RouteObject[] = [
+  {
+    path: '/',
+    element: (
+      <RouteGuards>
+        <Outlet />
+      </RouteGuards>
+    ),
+    children: settingsRoutes,
+  },
+];
+
+function renderAt(route: string, permissions?: Permission[]) {
+  const backend = createSettingsBackend();
+  server.use(...backend.handlers);
+  const user = permissions ? makeUser({ permissions }) : makeAdmin();
+  return renderRoutes(tree, { route, user });
+}
+
+describe("sections.ts — bo'limlar jadvali", () => {
+  const all = new Set<Permission>(['settings.manage', 'users.manage', 'audit.read']);
+
+  it("ruxsat bo'yicha filtrlanadi; desktopOnly telefonda yashiriladi", () => {
+    expect(filterSections(SETTINGS_SECTIONS, { permissions: all, isMobile: false })).toHaveLength(
+      SETTINGS_SECTIONS.length,
+    );
+    expect(
+      filterSections(SETTINGS_SECTIONS, {
+        permissions: new Set(['audit.read']),
+        isMobile: false,
+      }).map((s) => s.path),
+    ).toEqual(['/settings/audit']);
+    const mobileOnly: SettingsSection = {
+      ...SETTINGS_SECTIONS[0]!,
+      path: '/settings/x',
+      desktopOnly: true,
+    };
+    expect(filterSections([mobileOnly], { permissions: all, isMobile: true })).toEqual([]);
+    expect(filterSections([mobileOnly], { permissions: all, isMobile: false })).toHaveLength(1);
+  });
+
+  it("qidiruv nom va tavsif bo'yicha, guruhlar manba tartibida", () => {
+    const tr = (k: string) => ({ a: 'Kompaniya', b: 'Logotip va nom' })[k] ?? k;
+    const list: SettingsSection[] = [
+      { ...SETTINGS_SECTIONS[0]!, titleKey: 'a', descriptionKey: 'b' },
+      { ...SETTINGS_SECTIONS[3]!, titleKey: 'c', descriptionKey: 'd' },
+    ];
+    expect(searchSections(list, '  LOGO ', tr)).toHaveLength(1);
+    expect(searchSections(list, '', tr)).toHaveLength(2);
+    expect(groupSections(SETTINGS_SECTIONS).map((g) => g.group)).toEqual([
+      'general',
+      'sales',
+      'clientsTeam',
+    ]);
+  });
+
+  it("har bo'lim ruxsati o'z marshruti `handle` i bilan bir xil", () => {
+    const own = settingsChildRoutes.filter((r) => r.path);
+    for (const r of own) {
+      const section = SETTINGS_SECTIONS.find((s) => s.path === `/settings/${r.path}`);
+      expect(section?.permission).toEqual((r.handle as RouteHandle).permission);
+    }
+    const index = settingsChildRoutes.find((r) => r.index)!.handle as RouteHandle;
+    expect(index.anyOf).toEqual(['settings.read', 'settings.manage']);
+    expect(index.nav).toMatchObject({ group: 'manage', order: 120 });
+  });
+});
+
+describe("F.8.1 /settings — ro'yxat sahifasi", () => {
+  it("admin: hamma bo'lim guruhlar bilan, sarlavha va izoh", async () => {
+    renderAt('/settings');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Boshqaruv sozlamalari' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("O'zgarishlar serverga saqlanadi")).toBeInTheDocument();
+    const general = screen.getByRole('region', { name: 'Umumiy' });
+    expect(
+      within(general)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Kompaniya', 'Xavfsizlik', "Ro'yxatlar"]);
+    const team = screen.getByRole('region', { name: 'Mijozlar va jamoa' });
+    expect(within(team).getByRole('link', { name: 'Xodimlar va loginlar' })).toHaveAttribute(
+      'href',
+      '/settings/users',
+    );
+    expect(within(team).getByRole('link', { name: 'Aralashuvlar jurnali' })).toBeInTheDocument();
+    // Ichki sahifada emas: orqaga va ichki navigatsiya yo'q.
+    expect(screen.queryByRole('link', { name: 'Orqaga' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  });
+
+  it("qidiruv ro'yxatni filtrlaydi; topilmasa bo'sh holat", async () => {
+    const { user } = renderAt('/settings');
+    const search = await screen.findByLabelText('Sozlama qidirish');
+    await user.type(search, 'URINISH');
+    expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Xavfsizlik']);
+    await user.clear(search);
+    await user.type(search, 'yo‘q-bunday');
+    expect(screen.getByText('Hech narsa topilmadi')).toBeInTheDocument();
+  });
+
+  it("ruxsatsiz bo'lim ko'rinmaydi (faqat `audit.read`)", async () => {
+    renderAt('/settings', ['settings.read', 'audit.read']);
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Aralashuvlar jurnali']);
+  });
+
+  it("`settings.read` bor, ochiq bo'lim yo'q — bo'sh holat", async () => {
+    renderAt('/settings', ['settings.read']);
+    expect(await screen.findByText("Sizga ochiq sozlama bo'limi yo'q")).toBeInTheDocument();
+  });
+
+  it("F.7.3: `settings.*` yo'q xodim — «Ruxsat yo'q»", async () => {
+    renderAt('/settings', ['users.readBasic']);
+    expect(await screen.findByRole('heading', { name: "Ruxsat yo'q" })).toBeInTheDocument();
+  });
+
+  it('F.8.1: ichki sahifa `settings.manage` talab qiladi', async () => {
+    renderAt('/settings/company', ['settings.read']);
+    expect(await screen.findByRole('heading', { name: "Ruxsat yo'q" })).toBeInTheDocument();
+  });
+});
+
+describe('SettingsLayout — ichki sahifa', () => {
+  it("orqaga, bo'lim nomi, ichki navigatsiya; boshqa bo'limga o'tish", async () => {
+    const { user, router } = renderAt('/settings/company');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kompaniya' })).toBeInTheDocument();
+    expect(await screen.findByLabelText('Kompaniya nomi')).toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: "Sozlamalar bo'limlari" });
+    await user.click(within(nav).getByRole('link', { name: 'Xavfsizlik' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Xavfsizlik' }),
+    ).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/settings/security');
+    expect(await screen.findByLabelText('Sessiya muddati (kun)')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Orqaga' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings'));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Boshqaruv sozlamalari' }),
+    ).toBeInTheDocument();
+  });
+
+  it("Ro'yxatlar sahifasi ham layout ichida ochiladi", async () => {
+    renderAt('/settings/lists');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: "Ro'yxatlar" }),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('list', { name: 'Viloyatlar' })).toBeInTheDocument();
+  });
+});
