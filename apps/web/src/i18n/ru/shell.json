@@ -1,0 +1,60 @@
+{
+  "sidebar": {
+    "label": "Главное меню",
+    "collapse": "Свернуть меню",
+    "expand": "Развернуть меню",
+    "currentSegment": "Текущий раздел"
+  },
+  "segment": {
+    "RETAIL": "Розница",
+    "WHOLESALE": "Опт",
+    "trade": "{{segment}}: продажи"
+  },
+  "topbar": {
+    "breadcrumb": "Расположение",
+    "searchLabel": "Поиск",
+    "searchPlaceholder": "Поиск клиента, телефона или заказа",
+    "loading": "Загрузка"
+  },
+  "userMenu": {
+    "open": "Меню сотрудника",
+    "account": "Мой аккаунт",
+    "view": "Вид",
+    "segment": "Тип продаж",
+    "language": "Язык",
+    "dark": "Тёмная тема",
+    "sound": "Звуковые уведомления",
+    "logout": "Выйти"
+  },
+  "languages": {
+    "uz": "UZ",
+    "ru": "RU",
+    "uzFull": "O'zbekcha",
+    "ruFull": "Русский"
+  },
+  "roles": {
+    "ADMIN": "Админ",
+    "OPERATOR": "Оператор",
+    "WHOLESALE_MANAGER": "Оптовый менеджер",
+    "MASTER": "Мастер",
+    "COURIER": "Курьер"
+  },
+  "forbidden": {
+    "title": "Нет доступа",
+    "text": "У вас нет доступа к этой странице. При необходимости обратитесь к администратору."
+  },
+  "notFound": {
+    "title": "Страница не найдена",
+    "text": "Такой страницы нет или она удалена.",
+    "home": "На главную"
+  },
+  "desktopOnly": {
+    "title": "Этот раздел доступен только на компьютере"
+  },
+  "segmentUnavailable": {
+    "title": "Этот раздел не работает в текущем типе продаж"
+  },
+  "placeholder": {
+    "text": "Этот раздел готовится."
+  }
+}

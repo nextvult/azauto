@@ -1,0 +1,22 @@
+{
+  "groups": {
+    "main": "Asosiy",
+    "sales": "Savdo",
+    "manage": "Boshqaruv",
+    "personal": "Shaxsiy"
+  },
+  "dashboard": "Ish stoli",
+  "inbox": "Suhbatlar",
+  "deals": "Savdo",
+  "unsorted": "Yangi kelganlar",
+  "postCalc": "Pochta hisoblash",
+  "catalog": "Katalog (FMSI)",
+  "payments": "To'lovlar",
+  "delivery": "Kuryer va usta",
+  "tasks": "Vazifalar",
+  "clients": "Mijozlar",
+  "staff": "Xodimlar",
+  "myPayroll": "Mening oyligim",
+  "analytics": "Analitika",
+  "settings": "Sozlamalar"
+}

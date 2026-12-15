@@ -1,0 +1,107 @@
+import type { Locale } from '@azauto/shared';
+import { useTranslation } from 'react-i18next';
+import { create } from 'zustand';
+import { setLocale as setI18nLocale } from '@/i18n';
+import { storage, type Theme } from '@/lib/storage';
+
+// F.16.13: tema, til, ovoz, menyu yig'ilishi — faqat shu brauzerda (manba 3.1, 3.3, 3.4).
+// Serverga yozilmaydi. Hammasi `@/lib/storage` orqali (F.2.2).
+
+const DEFAULT_THEME: Theme = 'dark'; // F.12.2: standart qorong'i
+
+type PrefsState = { theme: Theme; sound: boolean; menuCollapsed: boolean };
+
+function readPrefs(): PrefsState {
+  return {
+    theme: storage.get('theme') ?? DEFAULT_THEME,
+    sound: storage.get('sound') ?? false,
+    menuCollapsed: storage.get('menuCollapsed') ?? false,
+  };
+}
+
+const usePrefsStore = create<PrefsState>(() => readPrefs());
+
+/** `<html data-theme>`: CSS o'zgaruvchilari shunga qarab almashadi (F.12.2). */
+function applyTheme(theme: Theme): void {
+  document.documentElement.dataset.theme = theme;
+}
+
+/**
+ * Ilova ishga tushganda bir marta. `index.html` dagi inline skript temani birinchi chizishdan
+ * oldin qo'yadi (miltillashsiz); bu yerda store bilan moslashtiriladi.
+ */
+export function initPreferences(): void {
+  applyTheme(usePrefsStore.getState().theme);
+}
+
+export function useTheme(): {
+  theme: Theme;
+  setTheme: (t: Theme) => void;
+  toggle: () => void;
+} {
+  const theme = usePrefsStore((s) => s.theme);
+  return { theme, setTheme, toggle: () => setTheme(theme === 'dark' ? 'light' : 'dark') };
+}
+
+function setTheme(theme: Theme): void {
+  usePrefsStore.setState({ theme });
+  storage.set('theme', theme);
+  applyTheme(theme);
+}
+
+/**
+ * Interfeys tili (F.12.1). Almashtirish qayta yuklamasdan; `setLocale` tanlovni storage'ga yozadi —
+ * brauzerdagi tanlov keyingi safar `user.locale` dan ustun turadi (F.16.13).
+ */
+export function useLocale(): { locale: Locale; setLocale: (l: Locale) => Promise<void> } {
+  const { i18n } = useTranslation();
+  const locale: Locale = i18n.resolvedLanguage === 'ru' ? 'ru' : 'uz';
+  return { locale, setLocale: setI18nLocale };
+}
+
+/** Ovozli bildirishnoma (F.12.3). Ekran bildirishnomasi ruxsatini so'rash F6 da (F.13.5). */
+export function useSound(): {
+  enabled: boolean;
+  setEnabled: (v: boolean) => void;
+  toggle: () => void;
+} {
+  const enabled = usePrefsStore((s) => s.sound);
+  return { enabled, setEnabled: setSound, toggle: () => setSound(!enabled) };
+}
+
+function setSound(sound: boolean): void {
+  usePrefsStore.setState({ sound });
+  storage.set('sound', sound);
+}
+
+/** Ovoz yoqilganmi — komponentdan tashqarida (realtime signali uchun). */
+export function isSoundEnabled(): boolean {
+  return usePrefsStore.getState().sound;
+}
+
+/** Menyu yig'ilgani (manba 3.1: tanlov eslab qolinadi). */
+export function useMenuCollapsed(): {
+  collapsed: boolean;
+  setCollapsed: (v: boolean) => void;
+  toggle: () => void;
+} {
+  const collapsed = usePrefsStore((s) => s.menuCollapsed);
+  return { collapsed, setCollapsed, toggle: () => setCollapsed(!collapsed) };
+}
+
+function setCollapsed(menuCollapsed: boolean): void {
+  usePrefsStore.setState({ menuCollapsed });
+  storage.set('menuCollapsed', menuCollapsed);
+}
+
+/** Test uchun: storage'dan qayta o'qiydi va temani qo'llaydi. */
+export function resetPreferences(): void {
+  usePrefsStore.setState(readPrefs());
+  initPreferences();
+}
+
+/** `resetAppState` avtomatik chaqiradi (storage hali tozalanmagan bo'lishi mumkin — standartga qaytadi). */
+export function resetForTests(): void {
+  usePrefsStore.setState({ theme: DEFAULT_THEME, sound: false, menuCollapsed: false });
+  initPreferences();
+}
