@@ -10,6 +10,7 @@ import {
   usePipelineStagesQuery,
   usePublicSettingsQuery,
 } from '@/app/bootQueries';
+import { useFeatureRealtime } from '@/app/realtimeFeatures';
 import { getAppRouter, type AppRouter } from '@/app/router';
 import { getCurrentSegment, useSegment } from '@/app/segmentStore';
 import { useAuthStore } from '@/auth/authStore';
@@ -100,6 +101,16 @@ function SessionEffects(): ReactNode {
   return status === 'authenticated' ? <BootQueries /> : null;
 }
 
+/**
+ * Feature hodisa → kesh qoidalari (`realtimeFeatures.ts`): faqat kirgan sessiyada, sessiya
+ * tugaganda o'chadi. `SessionEffects` dan alohida: test yordamchilari `SessionEffects` ni chizadi,
+ * feature testlari esa o'z handlerini o'zi ro'yxatdan o'tkazadi (global nusxa aralashmasin).
+ */
+function FeatureRealtimeEffects(): null {
+  useFeatureRealtime();
+  return null;
+}
+
 /** F.4.2: `booting` paytida marshrutlar render qilinmaydi — faqat yuklanish ko'rsatkichi. */
 function AppRouterGate(props: { router?: AppRouter }): ReactNode {
   const status = useAuthStore((s) => s.status);
@@ -125,6 +136,7 @@ export function AppProviders(props: { children?: ReactNode }): ReactNode {
   return (
     <QueryClientProvider client={getQueryClient()}>
       <SessionEffects />
+      <FeatureRealtimeEffects />
       {props.children ?? <AppRouterGate />}
       <Toaster />
     </QueryClientProvider>

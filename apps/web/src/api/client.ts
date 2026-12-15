@@ -37,6 +37,11 @@ const DEFAULT_TIMEOUT_MS = 15_000; // F.16.5
 const NO_REFRESH_PATHS = new Set(['/auth/login', '/auth/refresh', '/auth/logout']);
 const REFRESHABLE = new Set(['AUTH_TOKEN_EXPIRED', 'AUTH_TOKEN_INVALID']);
 const SESSION_ENDED = new Set(['AUTH_SESSION_REPLACED', 'AUTH_SESSION_REVOKED']);
+/**
+ * F.13.4 istisnosi: majburiy yangilanishda ham yuboriladigan yozuvchi so'rovlar. Ular ma'lumot
+ * yozmaydi: chiqish (xodim eski versiyada ham chiqa olsin) va token yangilash (o'qish ishlab tursin).
+ */
+const ALLOWED_WHEN_OUTDATED = new Set(['/auth/logout', '/auth/refresh']);
 
 // --- Ro'yxatdan o'tkazish (inversiya: yuqori qatlam beradi) ---
 
@@ -282,10 +287,16 @@ async function request<T>(
   retried = false,
 ): Promise<T> {
   const isApi = kind === 'api';
-  const cycle = isApi && !NO_REFRESH_PATHS.has(path.split('?')[0] ?? path);
+  const bare = path.split('?')[0] ?? path;
+  const cycle = isApi && !NO_REFRESH_PATHS.has(bare);
 
   // F.13.4: majburiy yangilanishda yozuvchi so'rovlar yuborilmaydi (saqlanmasligi aniq).
-  if (isApi && method !== 'GET' && versionStore.get() === 'required') {
+  if (
+    isApi &&
+    method !== 'GET' &&
+    versionStore.get() === 'required' &&
+    !ALLOWED_WHEN_OUTDATED.has(bare)
+  ) {
     throw new ApiError({ status: 426, code: 'CLIENT_OUTDATED' });
   }
 

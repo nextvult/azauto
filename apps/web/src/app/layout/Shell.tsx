@@ -1,4 +1,4 @@
-import { type ReactNode, Suspense } from 'react';
+import { lazy, type ReactNode, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 import { RouteGuards, SegmentListRedirect } from '@/app/guards/RouteGuards';
@@ -6,21 +6,33 @@ import { Banners } from '@/app/layout/Banners';
 import { GlobalFetchIndicator } from '@/app/layout/GlobalFetchIndicator';
 import { Sidebar } from '@/app/layout/Sidebar';
 import { TopBar } from '@/app/layout/TopBar';
+import { loadNamespaces } from '@/i18n';
 import { Spinner } from '@/ui';
 import './shell.css';
 
+// «Mening akkauntim» (F.4.8, manba 3.2) — oyna, marshrut emas. Chunk va til fayli faqat birinchi
+// ochilganda (namespace bilan birga: matn xom kalit bo'lib miltillamasin).
+const AccountDialog = lazy(async () => {
+  const [mod] = await Promise.all([
+    import('@/features/auth/AccountDialog'),
+    loadNamespaces('account').catch(() => undefined),
+  ]);
+  return mod;
+});
+
 /**
  * Asosiy ekran (manba 3.1–3.2, F.12.6): chap menyu, yuqori panel, banner'lar (F.10), sahifa va
- * pastki chapdagi «Ma'lumot yuklanmoqda…» (F.5.6). Sahifa darajasida `Suspense` (F.14.1);
+ * pastki chapdagi «Ma'lumot yuklanmoqda…» (F.5.6), xodim menyusidan «Mening akkauntim» oynasi. Sahifa darajasida `Suspense` (F.14.1);
  * ruxsat/segment/telefon cheklovi `RouteGuards` da — URL o'zgarmaydi (F.7.3).
  */
 export function Shell(): ReactNode {
   const { t } = useTranslation('common');
+  const [accountOpen, setAccountOpen] = useState(false);
   return (
     <div className="shell">
       <Sidebar />
       <div className="shell__main">
-        <TopBar />
+        <TopBar onOpenAccount={() => setAccountOpen(true)} />
         <Banners />
         <main className="shell__content">
           <Suspense fallback={<Spinner label={t('loading')} />}>
@@ -32,6 +44,11 @@ export function Shell(): ReactNode {
         <GlobalFetchIndicator />
       </div>
       <SegmentListRedirect />
+      {accountOpen && (
+        <Suspense fallback={null}>
+          <AccountDialog open onClose={() => setAccountOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -1,5 +1,4 @@
-import type { Permission, Segment } from '@azauto/shared';
-import { type ComponentType, useMemo } from 'react';
+import { useMemo } from 'react';
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { checkAccess, type AccessContext } from '@/app/guards/access';
 import { RequireAnonymous, RequireAuth } from '@/app/guards/RequireAuth';
@@ -9,6 +8,7 @@ import { Shell } from '@/app/layout/Shell';
 import { ForbiddenPage } from '@/app/pages/ForbiddenPage';
 import { NotFoundPage } from '@/app/pages/NotFoundPage';
 import { RouteErrorBoundary } from '@/app/pages/RouteErrorBoundary';
+import { page, type NavGroup, type RouteHandle } from '@/app/routePage';
 import { useSegment } from '@/app/segmentStore';
 import { useAuthStore } from '@/auth/authStore';
 import { useIsMobile } from '@/lib/useIsMobile';
@@ -16,73 +16,26 @@ import { useIsMobile } from '@/lib/useIsMobile';
 // F.7.3 / F.8 / F.16.11–12: marshrutlar jadvali. Menyu ham SHU jadvaldan (`handle.nav`) olinadi:
 // modul ulanmagan bo'lsa marshruti yo'q, demak menyu punkti ham yo'q.
 
-export type NavGroup = 'main' | 'sales' | 'manage';
-
-export type RouteHandle = {
-  /** Sahifa nomi — i18n kaliti (`nav:deals`). TopBar sarlavhasi va breadcrumb shundan. */
-  title?: string;
-  /** Hammasi kerak (AND, 0.3.3). */
-  permission?: Permission | Permission[];
-  /** Kamida bittasi kerak (OR). `permission` bilan birga bo'lsa ikkalasi ham bajarilishi shart. */
-  anyOf?: Permission[];
-  /** Faqat shu segment(lar)da ochiladi (masalan Pochta hisoblash — faqat Dona). */
-  segments?: Segment[];
-  /**
-   * Menyu punkti (manba 3.1). `order` — manba 3.1 jadvalidagi № × 10 (pastdagi ro'yxat).
-   * `personal` — admin bo'lmaganlar uchun «Shaxsiy» guruhidagi punkt (Mening oyligim, F.12.6).
-   * `badge` — sanoq belgisi hook'i (F.8.2: modul ulanganda; `null` — belgi yo'q).
-   */
-  nav?: {
-    group: NavGroup;
-    order: number;
-    icon?: string;
-    personal?: boolean;
-    badge?: () => number | null;
-  };
-  /** Telefonda (≤ 680 px) menyuda yo'q, havola orqali ochilsa «faqat kompyuterda» (F.14.4). */
-  desktopOnly?: boolean;
-  /**
-   * F.9.5.3: segment almashtirilganda `:id` li sahifa shu ro'yxat yo'liga qaytariladi
-   * (masalan `/clients/:id` → `/clients`).
-   */
-  listPath?: string;
-  /** Sahifa chunk'ini oldindan yuklash (menyu hover/focus, F.14.1). `page()` o'zi qo'yadi. */
-  preload?: () => Promise<unknown>;
-};
+// `page()` va `RouteHandle` — `routePage.tsx` da (feature `routes.tsx` lari ham shu nomlar bilan
+// `@/app/router` dan olishi mumkin: aylanma import yo'q, chunki bu fayl feature'larni faqat lazy
+// `import()` bilan yuklaydi).
+export { page };
+export type { NavGroup, RouteHandle };
 
 /** Bosh sahifa (F.16.11): 7-modulgacha Savdo; 7-modul ulangach `/` Ish stoliga o'zgaradi. */
 export const HOME_PATH = '/deals';
 
-type PageModule = { default: ComponentType };
-
-/**
- * Lazy sahifa (F.14.1): chunk faqat kirilganda yuklanadi. `handle` statik qoladi (menyu va
- * guard'lar sahifa kodi yuklanmasdan ishlaydi). Har sahifada o'z `errorElement` i bor: xato
- * bo'lsa Shell (menyu, yuqori panel) joyida qoladi, faqat sahifa o'rnida xato ko'rinadi.
- */
-export function page(
-  load: () => Promise<PageModule>,
-  handle: RouteHandle = {},
-): Pick<RouteObject, 'lazy' | 'handle' | 'errorElement'> {
-  return {
-    // Funksiya shakli: obyekt shaklidagi `lazy` ni router yuklagach o'zgartiradi (`lazy.Component =
-    // undefined`), statik jadval bir nechta router (testlar) orasida buzilmasin.
-    lazy: async () => ({ Component: (await load()).default }),
-    handle: { ...handle, preload: load } satisfies RouteHandle,
-    errorElement: <RouteErrorBoundary />,
-  };
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // FEATURE MARSHRUTLARI (F1–F6 va keyingilar). Shell ichida, kirgan xodim uchun.
-// Har feature shu ro'yxatga O'Z QATORINI qo'shadi (parallel ishda birlashtirishni faqat
-// asosiy sessiya qiladi, shuning uchun boshqa joy o'zgarmaydi). Namuna:
+// Har feature `features/<nom>/routes.tsx` da o'z qatorlarini beradi (o'sha yerdagi testlar uchun);
+// bu yerga ular QO'LDA ko'chiriladi, sahifa faqat lazy `import()` bilan (F.3.1: `app` `features` ni
+// statik import qilmaydi). Moslik `routes.consistency.test.ts` da tekshiriladi — farq bo'lsa test
+// yiqiladi. Namuna:
 //   { path: 'clients', ...page(() => import('@/features/clients/pages/ClientsPage'),
 //       { title: 'nav:clients', nav: { group: 'sales', order: 90, icon: 'clients' } }) },
 //   { path: 'clients/:id', ...page(() => import('@/features/clients/pages/ClientPage'),
 //       { title: 'nav:clients', listPath: '/clients' }) },
-//   { path: 'settings/users', ...page(() => import('@/features/users/pages/UsersPage'),
-//       { title: 'nav:settingsUsers', permission: 'users.manage' }) },
+// Sozlama bo'limi esa `settingsChildren` ga NISBIY yo'l bilan (`'users'`, `/settings/users` emas).
 //
 // `nav.order` (manba 3.1, № × 10) va guruh:
 //   main:   10 Ish stoli (7-modul), 20 Suhbatlar (2)
@@ -90,6 +43,81 @@ export function page(
 //           60 To'lovlar, 70 Kuryer va usta, 80 Vazifalar, 90 Mijozlar
 //   manage: 100 Xodimlar / Mening oyligim (`personal: true`), 110 Analitika, 120 Sozlamalar
 // ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * `/settings` layouti ichidagi bo'limlar (F.8.1). Har bola o'z `handle.permission` ini beradi
+ * (layout'da ruxsat yo'q — `RouteGuards` zanjirdagi hamma `handle` ni tekshiradi). Bo'lim
+ * ro'yxatida ko'rinishi uchun `features/settings/sections.ts` ga ham qator qo'shiladi.
+ * `ownHeading` — sahifa sarlavhani o'zi chizadi, layout bo'lim nomini takrorlamaydi.
+ */
+const settingsChildren: RouteObject[] = [
+  // features/settings
+  {
+    index: true,
+    ...page(() => import('@/features/settings/pages/SettingsIndexPage'), {
+      title: 'nav:settings',
+      anyOf: ['settings.read', 'settings.manage'],
+      nav: { group: 'manage', order: 120, icon: 'settings' },
+    }),
+  },
+  {
+    path: 'company',
+    ...page(() => import('@/features/settings/pages/CompanySettingsPage'), {
+      title: 'settings:sections.company.title',
+      permission: 'settings.manage',
+    }),
+  },
+  {
+    path: 'security',
+    ...page(() => import('@/features/settings/pages/SecuritySettingsPage'), {
+      title: 'settings:sections.security.title',
+      permission: 'settings.manage',
+    }),
+  },
+  {
+    path: 'lists',
+    ...page(() => import('@/features/settings/pages/ListsSettingsPage'), {
+      title: 'settings:sections.lists.title',
+      permission: 'settings.manage',
+    }),
+  },
+  // features/users
+  {
+    path: 'users',
+    ...page(() => import('@/features/users/pages/UsersPage'), {
+      title: 'users:title',
+      permission: 'users.manage',
+      ownHeading: true,
+    }),
+  },
+  // features/audit
+  {
+    path: 'audit',
+    ...page(() => import('@/features/audit/pages/AuditPage'), {
+      title: 'audit:title',
+      permission: 'audit.read',
+      ownHeading: true,
+    }),
+  },
+  // features/pipeline
+  {
+    path: 'pipeline',
+    ...page(() => import('@/features/pipeline/pages/PipelineSettingsPage'), {
+      title: 'pipeline:title',
+      permission: 'settings.manage',
+      ownHeading: true,
+    }),
+  },
+  {
+    path: 'distribution',
+    ...page(() => import('@/features/pipeline/pages/DistributionPage'), {
+      title: 'pipeline:distribution.title',
+      permission: 'settings.manage',
+      ownHeading: true,
+    }),
+  },
+];
+
 const featureRoutes: RouteObject[] = [
   // F3: Savdo doskasi shu qatorni `@/features/deals/pages/BoardPage` bilan almashtiradi.
   {
@@ -98,6 +126,20 @@ const featureRoutes: RouteObject[] = [
       title: 'nav:deals',
       nav: { group: 'sales', order: 30, icon: 'deals' },
     }),
+  },
+  // features/deals/unsorted
+  {
+    path: 'deals/unsorted',
+    ...page(() => import('@/features/deals/unsorted/pages/UnsortedPage'), {
+      title: 'nav:unsorted',
+      nav: { group: 'sales', order: 35, icon: 'unsorted' },
+    }),
+  },
+  // features/settings: layout (sarlavha, orqaga, ichki navigatsiya) va bo'limlar.
+  {
+    path: 'settings',
+    ...page(() => import('@/features/settings/components/SettingsLayout')),
+    children: settingsChildren,
   },
 ];
 
@@ -115,10 +157,10 @@ export const routes: RouteObject[] = [
           </RequireAnonymous>
         ),
         children: [
-          // F1: `@/features/auth/pages/LoginPage` bilan almashtiriladi.
+          // features/auth
           {
             path: 'login',
-            ...page(() => import('@/app/pages/LoginPlaceholderPage'), {
+            ...page(() => import('@/features/auth/pages/LoginPage'), {
               title: 'auth:login.title',
             }),
           },

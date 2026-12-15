@@ -13,7 +13,7 @@ import {
 } from '@/test';
 import { api, setLocaleProvider, setSegmentProvider } from './client';
 import { ApiError } from './errors';
-import { versionStore } from './version';
+import { markClientOutdated, versionStore } from './version';
 
 /** So'rov sarlavhalarini ushlab oluvchi handler. */
 function captureGet(path: string, body: Record<string, unknown> = { ok: true }) {
@@ -429,6 +429,28 @@ describe('Versiya (F.13.4)', () => {
     expect(posts).toHaveLength(0); // tarmoqqa chiqmadi
     captureGet('/clients');
     await expect(api.get('/clients')).resolves.toEqual({ ok: true });
+  });
+
+  it('required holatida ham chiqish va token yangilash yuboriladi (F.13.4 istisnosi)', async () => {
+    login();
+    markClientOutdated();
+    expect(versionStore.get()).toBe('required');
+    const logouts: Request[] = [];
+    server.use(
+      http.post(`${API}/auth/logout`, ({ request }) => {
+        logouts.push(request);
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    await expect(api.post('/auth/logout')).resolves.toBeUndefined();
+    expect(logouts).toHaveLength(1);
+    const refreshes = capturePost('/auth/refresh', { accessToken: 'x' });
+    await api.post('/auth/refresh');
+    expect(refreshes).toHaveLength(1);
+    // Boshqa yozuvchi so'rov hamon bloklanadi.
+    const posts = capturePost('/clients');
+    await expect(api.post('/clients', { body: {} })).rejects.toMatchObject({ status: 426 });
+    expect(posts).toHaveLength(0);
   });
 
   it("javobdagi X-App-Version store'ga uzatiladi", async () => {

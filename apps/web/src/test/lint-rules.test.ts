@@ -202,6 +202,26 @@ describe('F.3.1: qatlam chegaralari', () => {
     );
     expect(ids).toContain('azauto/boundaries');
   });
+  it('istisno: feature ichidagi test yordamchilari `@/test` ni oladi, boshqa qoidalar amal qiladi', async () => {
+    const code = "import { server } from '@/test';\nexport { server };\n";
+    for (const file of [
+      'src/features/a/testing/handlers.ts',
+      'src/features/a/sub/testing/factories.ts',
+      'src/features/a/test-utils.ts',
+      'src/features/a/testUtils.ts',
+    ]) {
+      expect(await ruleIds(code, file)).toEqual([]);
+    }
+    // Oddiy feature fayli hamon taqiqda.
+    expect(await ruleIds(code, 'src/features/a/api.ts')).toContain('azauto/boundaries');
+    // Yordamchi boshqa feature'ga kira olmaydi.
+    expect(
+      await ruleIds(
+        "import { b } from '@/features/b/api';\nexport { b };\n",
+        'src/features/a/testing/handlers.ts',
+      ),
+    ).toContain('azauto/boundaries');
+  });
 });
 
 describe('F.1.2: UI kutubxonasi faqat src/ui/ ichida', () => {

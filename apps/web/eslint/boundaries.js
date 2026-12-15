@@ -3,7 +3,8 @@
  * Qatlam chegaralari (F.3.1, src/SHARTNOMA.md):
  *   lib, ui, i18n  ←  api, auth  ←  realtime  ←  app  ←  features
  * Pastki qatlam yuqorisini import qilmaydi; `features/A` `features/B` ga kirmaydi;
- * ishlab chiqish kodi `src/test` ni import qilmaydi. Nisbiy yo'l va `@/` alias ikkalasi tekshiriladi.
+ * ishlab chiqish kodi `src/test` ni import qilmaydi (istisno: feature ichidagi test yordamchilari —
+ * `features/<nom>/…/testing/`, `test-utils.ts`, `testUtils.ts`). Nisbiy yo'l va `@/` alias ikkalasi tekshiriladi.
  * Dinamik `import()` (lazy sahifa, F.14.1) cheklanmaydi.
  */
 import path from 'node:path';
@@ -27,6 +28,18 @@ function zoneOf(rel) {
 /** @param {string} file */
 function isTestFile(file) {
   return /\.test\.[jt]sx?$/.test(file) || /[\\/]src[\\/]test[\\/]/.test(file);
+}
+
+/**
+ * Feature ichidagi test yordamchilari (MSW handlerlari, fabrikalar): `@/test` ni import qila oladi,
+ * lekin test fayli emas — qatlam va feature'lararo qoidalar ular uchun ham amal qiladi.
+ * @param {string} file
+ */
+function isTestHelper(file) {
+  return (
+    /[\\/]src[\\/]features[\\/].+[\\/]testing[\\/]/.test(file) ||
+    /[\\/](test-utils|testUtils)\.[jt]sx?$/.test(file)
+  );
 }
 
 /** @type {import('eslint').Rule.RuleModule} */
@@ -58,6 +71,7 @@ const rule = {
     const from = zoneOf(fromRel);
     if (!from) return {};
     const testFile = isTestFile(filename);
+    const testHelper = !testFile && isTestHelper(filename);
     /** Aniq istisno (eslint.config.js da fayl bo'yicha): shu zonalarga yuqoriga import ruxsat. */
     const allowZones = new Set(
       /** @type {{ allowZones?: string[] } | undefined} */ (context.options[0])?.allowZones ?? [],
@@ -76,7 +90,7 @@ const rule = {
       if (!to || !from) return;
 
       if (to.zone === 'test') {
-        if (!testFile) context.report({ node, messageId: 'testImport' });
+        if (!testFile && !testHelper) context.report({ node, messageId: 'testImport' });
         return;
       }
       if (testFile) return;
