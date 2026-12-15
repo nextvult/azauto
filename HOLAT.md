@@ -5,7 +5,10 @@
 2. **Tayyor:** 0-modul (asos), 1-modul (mijozlar va lidlar) va 2-modul (suhbatlar) va 3-modul (vazifalar, bildirishnomalar). 317 ta test o'tadi. TZ to'liq: `tz/00`–`tz/13`. `tz/13-shartnomalar.md` ustun turadi.
 3. **HOZIR ISHLAYAPTI: agent «Quruvchi-4» (Opus/high) 4-modul (Sotuv) kodini yozyapti** — `tz/06-modul-4-sotuv.md` + shartnoma. Sessiya uzilgan bo'lsa: kod commit qilinmagan holda diskda bo'ladi (`git status`), uni o'chirmang; tekshirib davom ettiring. Quruvchi agent (Opus/high) yozadi; keyin alohida tekshiruvchi agent (Opus/high, faqat o'qiydi) kodni TZ bilan solishtiradi — 3-modulda bu jiddiy xato topdi. Asosiy sessiya tuzatadi, tekshiradi, commit + push qiladi.
    - 3-modulda ochiq qolgan mayda narsalar `tz/05` oxirida («Ochiq qolgan mayda narsalar»).
-4. Keyin modullar ketma-ket: 4 → 5/7/8 (parallel mumkin) → 6. Integratsiyalar (9) eng oxirida.
+4. **Keyin 5, 7 va 8-modullar PARALLEL** (foydalanuvchi 15.12 da so'radi), keyin 6. Integratsiyalar (9) eng oxirida.
+   - 5/7/8 ning uchalasi 4-modul servislariga tayanadi, shuning uchun 4-modul commit qilingandan keyin boshlanadi.
+   - Har quruvchi agent alohida git worktree'da ishlaydi (Agent `isolation: worktree`), o'z bazalari bilan: `TEST_DATABASE_URL` (`azauto_m5_test`, `azauto_m7_test`, `azauto_m8_test` — nom `_test` bilan tugashi shart), `TEST_REDIS_URL` (Redis 11/13/14-baza; 12 perf, 15 asosiy test), `TEST_FILES_DIR`, va `apps/api/.env` da alohida dev baza. Aks holda testlar bir-birining bazasini tozalab yuboradi.
+   - Asosiy sessiya worktree'larni ketma-ket birlashtiradi (5 → 7 → 8): `schema.prisma`, migratsiyalar tartibi, `shared/permissions.ts`, `settings.ts`, `listeners.ts`, `app.ts`, `worker.ts` da to'qnashuv bo'ladi — qo'lda hal qilinadi, har birlashtirishdan keyin to'liq test.
 5. **Har bosqich oxirida to'xtab, foydalanuvchiga hisobot bering.** Foydalanuvchi bilan o'zbekcha, qisqa gaplashing.
 6. Lokal xizmatlar: `scripts/dev-services.sh start` (PostgreSQL parol `1`, Redis).
 
