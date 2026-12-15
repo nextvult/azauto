@@ -1,0 +1,397 @@
+import {
+  settingDefault,
+  taskCreateBody,
+  taskPatchBody,
+  TASK_TYPES,
+  type TaskType,
+} from '@azauto/shared';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { z } from 'zod';
+import { errorMessage, isApiError, mapFieldErrors, validationErrorFromZod } from '@/api/errors';
+import { usePublicSettingsQuery } from '@/app/bootQueries';
+import { useLocale } from '@/app/preferences';
+import { useSegment } from '@/app/segmentStore';
+import { i18n } from '@/i18n';
+import { formatDate } from '@/lib/format';
+import {
+  Banner,
+  Button,
+  Dialog,
+  EmptyState,
+  ErrorState,
+  Field,
+  Input,
+  Select,
+  Spinner,
+  Textarea,
+  toast,
+} from '@/ui';
+import { defaultDueAt } from '../due';
+import { useCreateTask, usePatchTask, useTask, useTaskOwners } from '../queries';
+import type { ClientOption, TaskDetail } from '../types';
+import { fromInputValue, toInputValue } from '../zoned';
+import { ClientPicker } from './ClientPicker';
+import { CompleteTaskDialog } from './CompleteTaskDialog';
+import { autoLineText } from './format';
+import { canOwnTasks } from './ownerOptions';
+import '../tasks.css';
+
+export type TaskDialogProps = {
+  open: boolean;
+  onClose: () => void;
+  /** Berilsa — tahrirlash; berilmasa — yaratish. */
+  taskId?: string | undefined;
+  /** Yaratishda oldindan to'ldiriladi (mijoz kartasi, savdo doskasi, chat). */
+  defaults?: { clientId?: string | undefined; dealId?: string | undefined } | undefined;
+  /** Saqlangach (yaratish yoki tahrir). */
+  onSaved?: (task: TaskDetail) => void;
+};
+
+/**
+ * Vazifa oynasi («Vazifa va keyingi aloqa», 3.7): yaratish, tahrirlash va bajarish. Boshqa
+ * feature'lar (mijoz kartasi, doska, chat) shu komponentni to'g'ridan-to'g'ri ochadi.
+ */
+export function TaskDialog(props: TaskDialogProps) {
+  if (!props.open) return null;
+  return <TaskDialogOpen {...props} />;
+}
+
+function TaskDialogOpen({ onClose, taskId, defaults, onSaved }: TaskDialogProps) {
+  const { t } = useTranslation('tasks');
+  const detail = useTask(taskId);
+  return (
+    <TaskForm
+      title={taskId ? t('dialog.editTitle') : t('dialog.createTitle')}
+      taskId={taskId}
+      task={detail.data ?? null}
+      loadError={taskId && detail.isError ? detail.error : null}
+      loading={!!taskId && detail.isPending}
+      refetch={() => void detail.refetch()}
+      defaults={defaults}
+      onClose={onClose}
+      onSaved={onSaved}
+    />
+  );
+}
+
+/** Forma maydonlari (matn qiymatlari). Xato matnlari i18n kaliti (`tasks:validation.*`). */
+const formSchema = z.object({
+  type: z.enum(TASK_TYPES),
+  dueAt: z.string().min(1, 'tasks:validation.dueRequired'),
+  ownerId: z.string(),
+  text: z.string().max(2000, 'tasks:validation.textTooLong'),
+});
+type FormValues = z.infer<typeof formSchema>;
+
+type FormProps = {
+  title: string;
+  taskId: string | undefined;
+  /** Tahrirda yuklangan vazifa; yuklanguncha `null` (oyna bir xil qoladi, qayta chizilmaydi). */
+  task: TaskDetail | null;
+  loading: boolean;
+  loadError: unknown;
+  refetch: () => void;
+  defaults: TaskDialogProps['defaults'];
+  onClose: () => void;
+  onSaved: TaskDialogProps['onSaved'];
+};
+
+function TaskForm({
+  title,
+  taskId,
+  task,
+  loading,
+  loadError,
+  refetch,
+  defaults,
+  onClose,
+  onSaved,
+}: FormProps) {
+  const version = task?.version;
+  const { t } = useTranslation('tasks');
+  const formId = useId();
+  const { locale } = useLocale();
+  const segment = useSegment();
+  const settings = usePublicSettingsQuery();
+  const timeZone = settings.data?.['company.timezone'] ?? settingDefault('company.timezone');
+  const defaultTime =
+    settings.data?.['tasks.defaultDueTime'] ?? settingDefault('tasks.defaultDueTime');
+  const owners = useTaskOwners();
+  const create = useCreateTask();
+  const patch = usePatchTask();
+
+  const [client, setClient] = useState<ClientOption | null>(null);
+  const [clientError, setClientError] = useState<string | undefined>();
+  const [notice, setNotice] = useState<{ tone: 'warning' | 'danger'; text: string } | null>(null);
+  const [completing, setCompleting] = useState(false);
+
+  const editing = taskId !== undefined;
+  const readOnly = task !== null && task.status !== 'OPEN';
+  const pending = editing && !task;
+  const presetClientId = defaults?.clientId;
+
+  const valuesOf = (src: TaskDetail | null): FormValues => ({
+    type: src?.type ?? 'FOLLOW_UP',
+    dueAt: toInputValue(
+      src?.dueAt ?? defaultDueAt({ now: new Date(), timeZone, defaultTime }),
+      timeZone,
+    ),
+    ownerId: src?.owner?.id ?? '',
+    text: src?.text ?? '',
+  });
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: valuesOf(task),
+  });
+  const { register, handleSubmit, setError, formState, reset } = form;
+
+  // Tahrirda vazifa yuklangach forma to'ldiriladi (faqat birinchi marta: keyingi `refetch`
+  // lar — socket yoki 409 — foydalanuvchi kiritganini bosib ketmaydi, F.6.2.6).
+  const filledFor = useRef<string | null>(task?.id ?? null);
+  useEffect(() => {
+    if (task && filledFor.current !== task.id) {
+      filledFor.current = task.id;
+      reset(valuesOf(task));
+    }
+    // valuesOf har chizishda yangilanadi; faqat vazifa kelganda ishlaydi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [task?.id]);
+  const { errors } = formState;
+
+  const fieldError = (name: keyof FormValues): string | undefined => {
+    const m = errors[name]?.message;
+    if (!m) return undefined;
+    return m.startsWith('tasks:') ? i18n.t(m) : m;
+  };
+
+  const ownerOptions = useMemo(() => {
+    const list = (owners.query.data ?? [])
+      .filter((o) => canOwnTasks(o, task?.segment ?? segment))
+      .map((o) => ({ value: o.id, label: o.name }));
+    // Joriy egasi ro'yxatda bo'lmasa ham ko'rinsin (masalan faolsizlantirilgan).
+    if (task?.owner && !list.some((o) => o.value === task.owner?.id)) {
+      list.unshift({ value: task.owner.id, label: task.owner.name });
+    }
+    return list;
+  }, [owners.query.data, task, segment]);
+
+  const busy = create.isPending || patch.isPending;
+  const clientId = presetClientId ?? client?.id;
+
+  const onApiError = (e: unknown) => {
+    if (isApiError(e) && e.status === 409 && e.code === 'CONFLICT') {
+      // F.11.5: forma yopilmaydi, kiritilgan qiymat saqlanadi; yangi versiya olinadi va qayta saqlanadi.
+      refetch();
+      setNotice({ tone: 'warning', text: errorMessage(e) });
+      return;
+    }
+    if (isApiError(e) && e.code === 'TASK_NOT_OPEN') {
+      refetch();
+      setNotice({ tone: 'danger', text: errorMessage(e) });
+      return;
+    }
+    if (mapFieldErrors(e, setError)) return;
+    if (isApiError(e) && e.code === 'TASK_OWNER_INVALID') {
+      setError('ownerId', { type: 'server', message: errorMessage(e) });
+      return;
+    }
+    setNotice({ tone: 'danger', text: errorMessage(e) });
+  };
+
+  const onSubmit = handleSubmit(async (v) => {
+    setNotice(null);
+    const dueAt = fromInputValue(v.dueAt, timeZone);
+    if (!dueAt) {
+      setError('dueAt', { type: 'validate', message: t('validation.dueInvalid') });
+      return;
+    }
+    const text = v.text.trim();
+    if (editing) {
+      if (!task) return;
+      const body: Record<string, unknown> = { version: version ?? task.version };
+      if (v.type !== task.type) body.type = v.type;
+      if (dueAt !== new Date(task.dueAt).toISOString()) body.dueAt = dueAt;
+      if (text !== (task.text ?? '')) body.text = text;
+      if (v.ownerId && v.ownerId !== task.owner?.id) body.ownerId = v.ownerId;
+      if (Object.keys(body).length === 1) {
+        onClose();
+        return;
+      }
+      const parsed = taskPatchBody.safeParse(body);
+      if (!parsed.success)
+        return void mapFieldErrors(validationErrorFromZod(parsed.error), setError);
+      try {
+        const saved = await patch.mutateAsync({ id: task.id, body: body as never });
+        toast.success(t('toast.saved'));
+        onSaved?.(saved);
+        onClose();
+      } catch (e) {
+        onApiError(e);
+      }
+      return;
+    }
+    if (!clientId) {
+      setClientError(t('validation.clientRequired'));
+      return;
+    }
+    const body = {
+      clientId,
+      type: v.type,
+      dueAt,
+      ...(text ? { text } : {}),
+      ...(v.ownerId ? { ownerId: v.ownerId } : {}),
+      ...(defaults?.dealId ? { dealId: defaults.dealId } : {}),
+    };
+    const parsed = taskCreateBody.safeParse(body);
+    if (!parsed.success) return void mapFieldErrors(validationErrorFromZod(parsed.error), setError);
+    try {
+      const r = await create.mutateAsync(body);
+      // Bitta murojaatga bitta aloqa vazifasi (3.7.3): mavjudi yangilanishi mumkin — aytib qo'yamiz.
+      toast.success(t(r.action === 'UPDATED' ? 'toast.updatedExisting' : 'toast.created'));
+      onSaved?.(r.task);
+      onClose();
+    } catch (e) {
+      onApiError(e);
+    }
+  });
+
+  return (
+    <>
+      <Dialog
+        open
+        onClose={onClose}
+        title={title}
+        dismissOnOverlay={false}
+        footer={
+          pending ? (
+            <Button onClick={onClose}>{t('common:close')}</Button>
+          ) : (
+            <>
+              <Button onClick={onClose}>{readOnly ? t('common:close') : t('common:cancel')}</Button>
+              {editing && !readOnly && (
+                <Button onClick={() => setCompleting(true)}>{t('dialog.complete')}</Button>
+              )}
+              {!readOnly && (
+                <Button type="submit" form={formId} variant="primary" loading={busy}>
+                  {t('common:save')}
+                </Button>
+              )}
+            </>
+          )
+        }
+      >
+        {pending ? (
+          loading ? (
+            <Spinner label={t('common:loading')} />
+          ) : (
+            <ErrorState
+              message={errorMessage(loadError)}
+              requestId={isApiError(loadError) ? loadError.requestId : undefined}
+              onRetry={refetch}
+            />
+          )
+        ) : (
+          <form id={formId} className="task-dialog-form" noValidate onSubmit={onSubmit}>
+            {notice && (
+              <Banner tone={notice.tone} role={notice.tone === 'danger' ? 'alert' : 'status'}>
+                {notice.text}
+              </Banner>
+            )}
+            {readOnly && task && (
+              <Banner tone="info">
+                {t(task.status === 'DONE' ? 'dialog.readonlyDone' : 'dialog.readonlyCancelled')}
+              </Banner>
+            )}
+            {task ? (
+              <p className="task-dialog-note">
+                <Link to={`/clients/${task.client.id}`}>
+                  {task.client.name
+                    ? `#${task.client.number ?? ''} ${task.client.name}`.trim()
+                    : t('dialog.openClient')}
+                </Link>
+              </p>
+            ) : presetClientId ? null : (
+              <ClientPicker
+                value={client}
+                onChange={(c) => {
+                  setClient(c);
+                  setClientError(undefined);
+                }}
+                error={clientError}
+              />
+            )}
+            {task && task.autoLines.length > 0 && (
+              <p className="task-dialog-note">
+                {task.autoLines.map((l) => autoLineText(l, t)).join(' · ')}
+              </p>
+            )}
+            {task?.preparedMessage && (
+              <p className="task-dialog-note">
+                <strong>{t('dialog.preparedMessage')}</strong> {task.preparedMessage}
+              </p>
+            )}
+            <div className="task-dialog-form__row">
+              <Field label={t('dialog.type')} error={fieldError('type')} required>
+                <Select
+                  disabled={readOnly}
+                  options={TASK_TYPES.map((v: TaskType) => ({ value: v, label: t(`types.${v}`) }))}
+                  {...register('type')}
+                />
+              </Field>
+              <Field label={t('dialog.dueAt')} error={fieldError('dueAt')} required>
+                <Input type="datetime-local" disabled={readOnly} {...register('dueAt')} />
+              </Field>
+            </div>
+            {owners.canPick && (
+              <Field label={t('dialog.owner')} error={fieldError('ownerId')}>
+                <Select
+                  disabled={readOnly}
+                  placeholder={t(task && !task.owner ? 'dialog.ownerKeep' : 'dialog.ownerDefault')}
+                  options={ownerOptions}
+                  {...register('ownerId')}
+                />
+              </Field>
+            )}
+            <Field label={t('dialog.text')} error={fieldError('text')}>
+              <Textarea rows={3} maxLength={2000} disabled={readOnly} {...register('text')} />
+            </Field>
+            {readOnly && task?.status === 'DONE' && (
+              <div className="task-dialog-note">
+                {task.result && (
+                  <p>
+                    <strong>{t('dialog.result')}:</strong> {t(`results.${task.result}`)}
+                  </p>
+                )}
+                {task.resultComment && <p>{task.resultComment}</p>}
+                {task.completedAt && (
+                  <p>
+                    {t('dialog.completedAt', {
+                      at: formatDate(task.completedAt, { locale, timeZone }),
+                    })}
+                  </p>
+                )}
+                {!task.result && !task.resultComment && <EmptyState title={t('dialog.noResult')} />}
+              </div>
+            )}
+            {settings.isError && <Banner tone="warning">{t('dialog.settingsFailed')}</Banner>}
+          </form>
+        )}
+      </Dialog>
+      {task && (
+        <CompleteTaskDialog
+          open={completing}
+          onClose={() => setCompleting(false)}
+          task={{ id: task.id, version: version ?? task.version }}
+          onDone={(r) => {
+            onSaved?.(r.task);
+            onClose();
+          }}
+        />
+      )}
+    </>
+  );
+}

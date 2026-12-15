@@ -1,0 +1,68 @@
+import { useTranslation } from 'react-i18next';
+import { errorMessage, isApiError } from '@/api/errors';
+import { useSegment } from '@/app/segmentStore';
+import { useFlatItems, useInfiniteList, useInfiniteScroll } from '@/lib/infinite';
+import { Button, EmptyState, ErrorState, Spinner } from '@/ui';
+import type { DueContext } from '../due';
+import { taskKeys } from '../keys';
+import { DONE_PAGE_SIZE } from '../queries';
+import { DONE_PATH } from '../api';
+import type { TaskCardData, TaskFilters } from '../types';
+import { TaskCard } from './TaskCard';
+
+/** «✓ Bajarilganlar» (3.6.5): yangisi tepada, pastga yetganda keyingi sahifa (F.5.4). */
+export function DoneList({
+  filters,
+  due,
+  onEdit,
+}: {
+  filters: TaskFilters;
+  due: DueContext;
+  onEdit: (task: TaskCardData) => void;
+}) {
+  const { t } = useTranslation('tasks');
+  const segment = useSegment();
+  const query = useInfiniteList<TaskCardData>({
+    queryKey: taskKeys.done(segment, filters),
+    path: DONE_PATH,
+    filters,
+    limit: DONE_PAGE_SIZE,
+  });
+  const items = useFlatItems(query.data);
+  const sentinel = useInfiniteScroll({
+    hasNextPage: query.hasNextPage,
+    isFetchingNextPage: query.isFetchingNextPage,
+    fetchNextPage: query.fetchNextPage,
+  });
+
+  if (query.isPending) return <Spinner label={t('common:loading')} />;
+  if (query.isError && !query.data) {
+    return (
+      <ErrorState
+        message={errorMessage(query.error)}
+        requestId={isApiError(query.error) ? query.error.requestId : undefined}
+        onRetry={() => void query.refetch()}
+      />
+    );
+  }
+  if (items.length === 0) return <EmptyState title={t('done.empty')} />;
+  return (
+    <>
+      <ul className="tasks-column__list" aria-label={t('filters.done')}>
+        {items.map((task) => (
+          <li key={task.id}>
+            <TaskCard task={task} due={due} variant="done" onEdit={onEdit} />
+          </li>
+        ))}
+      </ul>
+      {query.isError && <p role="alert">{errorMessage(query.error)}</p>}
+      {query.hasNextPage && (
+        <div ref={sentinel}>
+          <Button loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+            {t('done.more')}
+          </Button>
+        </div>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,167 @@
+{
+  "title": "Vazifalar",
+  "page": {
+    "new": "+ Vazifa"
+  },
+  "filters": {
+    "title": "Vazifalar filtri",
+    "search": "Qidirish",
+    "owner": "Mas'ul",
+    "allOwners": "Hamma xodimlar",
+    "view": "Ko'rinish",
+    "all": "Hammasi",
+    "auto": "✨ Avtomatik ({{n}})",
+    "recontact": "🔁 Qayta aloqa ({{n}})",
+    "doneCount": "✓ Bajarilganlar ({{n}})",
+    "done": "Bajarilgan vazifalar"
+  },
+  "columns": {
+    "overdue": "Muddati o'tgan",
+    "today": "Bugun",
+    "upcoming": "Keyingi kunlar",
+    "count": "{{n}} ta vazifa",
+    "more": "Yana ko'rsatish ({{n}})",
+    "empty": "Vazifa yo'q",
+    "tabs": "Vazifa ustunlari"
+  },
+  "due": {
+    "today": "bugun {{time}}",
+    "tomorrow": "ertaga {{time}}",
+    "date": "{{date}} {{time}}"
+  },
+  "types": {
+    "FOLLOW_UP": "Keyingi aloqa",
+    "REPLY": "Javob berish",
+    "CHECK_AND_REPLY": "Tekshirib javob berish",
+    "COMPLAINT": "Shikoyat",
+    "POST_PURCHASE": "Xariddan keyingi aloqa",
+    "PRODUCT_ARRIVED": "Tovar keldi",
+    "FIND_PRODUCT": "Mahsulot topish"
+  },
+  "results": {
+    "TALKED": "Gaplashdim",
+    "WROTE_WAITING": "Yozdim — javob kutilmoqda",
+    "CALLED_NO_ANSWER": "Qo'ng'iroq qildim — javob bermadi",
+    "RESOLVED": "Masala hal qilindi",
+    "WILL_CONTACT_LATER": "Keyinroq bog'lanaman"
+  },
+  "card": {
+    "client": "Mijoz",
+    "auto": "Avto",
+    "recontact": "Qayta aloqa",
+    "callOnly": "Faqat qo'ng'iroq",
+    "prepared": "Tayyor xabar bor",
+    "complete": "✓ Bajarildi",
+    "move": "⏰ Ko'chirish",
+    "moveLabel": "Muddatni ko'chirish: {{name}}",
+    "edit": "Tahrirlash",
+    "open": "Ochish",
+    "doneNoResult": "Natija yo'q"
+  },
+  "move": {
+    "today": "Bugun",
+    "tomorrow": "Ertaga",
+    "in3days": "3 kundan keyin",
+    "nextWeek": "Keyingi hafta",
+    "custom": "Boshqa vaqt…"
+  },
+  "dialog": {
+    "createTitle": "Yangi vazifa",
+    "editTitle": "Vazifa va keyingi aloqa",
+    "client": "Mijoz",
+    "clientChange": "O'zgartirish",
+    "clientHint": "Ismi, raqami yoki telefoni (kamida 2 belgi)",
+    "clientNone": "Mijoz topilmadi",
+    "clientResults": "Topilgan mijozlar",
+    "complete": "✓ Bajarildi",
+    "readonlyDone": "Vazifa bajarilgan, o'zgartirib bo'lmaydi.",
+    "readonlyCancelled": "Vazifa bekor qilingan, o'zgartirib bo'lmaydi.",
+    "openClient": "Mijozni ochish",
+    "preparedMessage": "📝 Tayyor xabar:",
+    "type": "Turi",
+    "dueAt": "Muddati",
+    "owner": "Mas'ul xodim",
+    "ownerDefault": "Standart (mijoz mas'uli yoki o'zim)",
+    "ownerKeep": "O'zgarmaydi",
+    "text": "Nima qilish kerak",
+    "result": "Natija",
+    "completedAt": "Bajarilgan vaqt: {{at}}",
+    "noResult": "Natija kiritilmagan",
+    "settingsFailed": "Sozlamalar yuklanmadi: vaqt standart zonada ko'rsatiladi."
+  },
+  "validation": {
+    "dueRequired": "Sanani tanlang",
+    "dueInvalid": "Sana noto'g'ri",
+    "textTooLong": "Matn 2000 belgidan oshmasin",
+    "clientRequired": "Mijozni tanlang",
+    "resultRequired": "Natijani tanlang",
+    "invalid": "Qiymat noto'g'ri",
+    "bulkTextRequired": "Vazifa matnini kiriting"
+  },
+  "toast": {
+    "saved": "Vazifa saqlandi",
+    "created": "Vazifa qo'yildi",
+    "updatedExisting": "Murojaatda aloqa vazifasi bor edi: u yangilandi",
+    "completed": "Vazifa bajarildi"
+  },
+  "complete": {
+    "title": "Vazifa natijasi",
+    "result": "Natija",
+    "resultPlaceholder": "Natijani tanlang",
+    "comment": "Izoh",
+    "nextDue": "Keyingi aloqa sanasi",
+    "nextDueHint": "Berilsa, yangi vazifa qo'yiladi",
+    "submit": "Bajarildi"
+  },
+  "bulk": {
+    "title": "Ommaviy vazifa",
+    "info": "{{n}} ta mijozga «Keyingi aloqa» vazifasi qo'yiladi.",
+    "text": "Vazifa matni",
+    "submit": "Vazifa qo'yish",
+    "done": "Yangi: {{created}}, yangilandi: {{updated}}",
+    "skippedTitle": "O'tkazib yuborilgan mijozlar: {{n}}",
+    "clientsInvalid": "Mijozlar ro'yxati noto'g'ri (1–500, takrorsiz)",
+    "reason": {
+      "NO_OPEN_DEAL": "ochiq murojaati yo'q",
+      "NOT_FOUND": "mijoz topilmadi",
+      "OTHER_SEGMENT": "boshqa bo'limdagi mijoz",
+      "ERROR": "xatolik yuz berdi"
+    },
+    "button": "Vazifa qo'yish"
+  },
+  "done": {
+    "empty": "Bajarilgan vazifa yo'q",
+    "more": "Yana yuklash"
+  },
+  "main": {
+    "none": "⚠ Vazifa yo'q",
+    "open": "Asosiy vazifa: {{due}}",
+    "create": "Vazifa qo'yish"
+  },
+  "autoLine": {
+    "awaitingReply": "Mijoz javob bermadi — tekshiring",
+    "followUp": "Keyingi aloqa",
+    "phoneGiven": "Mijoz raqamini berdi",
+    "callMissed": "Javobsiz qo'ng'iroq — qayta telefon qiling",
+    "formSignal": "Forma arizasi — qo'ng'iroq qiling",
+    "silence": "Mijoz jim ({{attempt}}/{{of}})",
+    "chainStep": "Qayta aloqa",
+    "purchaseReminder": "Xariddan keyingi aloqa"
+  },
+  "autoKinds": {
+    "AWAITING_REPLY": "Javob kutyapti",
+    "PHONE_GIVEN": "Mijoz raqamini berdi",
+    "CALL_MISSED": "Javobsiz qo'ng'iroq",
+    "FORM_SIGNAL": "Forma signali",
+    "SILENCE_1": "Jimlik (1)",
+    "SILENCE_2": "Jimlik (2)",
+    "SILENCE_3": "Jimlik (3)",
+    "CHAIN_STEP": "Qayta aloqa",
+    "FOLLOW_UP_AUTO": "Keyingi aloqa (avto)",
+    "PURCHASE_REMINDER": "Xariddan keyingi aloqa"
+  },
+  "clientPanel": {
+    "label": "Mijoz vazifalari",
+    "loading": "Vazifalar yuklanmoqda…"
+  }
+}

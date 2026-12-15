@@ -1,0 +1,160 @@
+/* Vazifalar — dizaynsiz (F.1, F.16.15): faqat joylashuv, qiymatlar tokenlardan. */
+
+.tasks-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+  margin-bottom: var(--space-4);
+}
+.tasks-toolbar__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tasks-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+@media (max-width: 680px) {
+  .tasks-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tasks-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  min-height: 120px;
+}
+.tasks-column[data-drop='true'] {
+  outline: 2px dashed var(--color-primary);
+}
+.tasks-column__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.tasks-column__head h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+.tasks-column__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+.task-card[data-overdue='true'] {
+  border-color: var(--color-danger);
+}
+.task-card[draggable='true'] {
+  cursor: grab;
+}
+.task-card__badges,
+.task-card__meta,
+.task-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.task-card__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.task-card__meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.task-card__due[data-overdue='true'] {
+  color: var(--color-danger);
+}
+
+.task-dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.task-dialog-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+@media (max-width: 680px) {
+  .task-dialog-form__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.task-dialog-note {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.task-client-picker__results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deal-main-task {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+.deal-main-task[data-overdue='true'] {
+  color: var(--color-danger);
+}
+.deal-main-task[data-empty='true'] {
+  color: var(--color-warning);
+}
+
+/* Mijoz kartasidagi vazifa qatori (ClientTasksPanel). */
+.client-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.client-tasks__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.client-tasks__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
