@@ -181,3 +181,47 @@ tekshiradi). Marshrut → kalit jadvali: `src/app/router.tsx` boshidagi izoh; si
     to'g'ri bo'lsa ham. Tavsiya: parol to'g'ri bo'lganda alohida kod (`AUTH_NO_CRM_ACCESS`, «Siz Telegram bot orqali
     ishlaysiz») — frontend tarjimasi bilan ko'rsatadi.
 16. `tz/12` va `CLAUDE.md`: standart tema endi yorug', telefonda menyu ikonka ustuni, sahifalar ro'yxati kengaydi.
+
+## 2026-12-16 (kech): to'liq sinovda topilgan backend bandlari
+
+Manba: 7 sinovchi (96 topilma) va 8 tuzatuvchi hisobotlari. Frontend tomoni tuzatilgan; quyidagilar backendda qoladi.
+
+### Tuzat-D: BACKEND UCHUN
+
+**D-03 — Yuqori. Yangi aloqa vazifasi mavjud ochiq vazifaning matnini o'chiradi va mas'ulini almashtiradi**
+- Joy: `apps/api/src/modules/tasks/tasks.service.ts:69,85-97` (`createTask` → `setContactTask`) va `bulkOne` (~:355).
+- Takrorlash: 1) Mijozda ochiq `FOLLOW_UP` vazifa bor: mas'uli operator, matni «X». 2) Admin `POST /api/v1/tasks {clientId, type:"FOLLOW_UP", dueAt}` yuboradi, `text` va `ownerId` siz.
+- Javob: `200 {action:"UPDATED"}`, o'sha vazifa, lekin `text: null` va `owner: Admin`. Ommaviy `POST /tasks/bulk` da mas'ul doim `c.ownerId ?? actor.userId` ga almashadi.
+- Kutilgan: `text`/`ownerId` berilmagan bo'lsa mavjud vazifaniki saqlansin (`input.text !== undefined ? input.text : existing.text`, `input.ownerId ?? existing.ownerId`); standart ega faqat YANGI vazifada hisoblansin. PATCH (`tasks.service.ts:194,212`) allaqachon shunday ishlaydi. TZ 3.7.3 ga «berilmagan maydon saqlanadi» qarorini qo'shish taklif qilinadi.
+- Frontend: oyna mavjud matn va mas'ulni o'zi yuboradi (UI orqali zarar yo'q), lekin API/ommaviy amalda xato qoladi.
+
+**D-04 — Vazifa tayinlanganda bildirishnoma: manbada talab yo'q** (`TASK_ASSIGNED` turi yo'q; mahsulot qarori kerak bo'lsa alohida).
+- Bog'liq: manba 01:396 Android fon xizmati «vazifa vaqti kelgani» bildirishnomasini kutadi; backend vazifa muddati uchun ilova ichida qator yaratmaydi (`jobs/tasks.ts`) — tekshirilsin.
+
+**D-05 — Usta va kuryer «Login yoki parol noto'g'ri» ko'radi** (`auth.service.ts:60-69`)
+- Taklif: parol TO'G'RI, roli CRMga kira olmasa `403 AUTH_NO_CRM_ACCESS`, `registerFailure` chaqirilmasin; kod `errors` registriga. Frontend matni tayyor (`auth:login.noCrmAccess`).
+
+**D-06 — Kirish bloki IP bo'yicha** (`loginLimiter.ts`, `auth:fail:${ip}`, 8 urinish / 15 daqiqa)
+- Muammo: ofis NAT ortida bo'lsa bitta xodim butun ofisni, adminni ham, 15 daqiqaga bloklaydi.
+- Taklif: asosiy hisoblagich `login + ip`; IP bo'yicha ancha yuqori chegara (masalan 50/15 daq); D-05 rad etilishi hisobga qo'shilmasin.
+
+### Tuzat-A: BACKEND UCHUN
+**deals: summa va «Javob kerak» o'zgarishi uchun socket hodisasi (sinov A-02).** `PATCH /deals/:id` (`patchDeal`: `amount`, `vehicleId`) va `POST /deals/:id/mark-unread` (`markUnread`) socket hodisasi yubormaydi — boshqa xodimning doskasida summa va «Javob kerak» nuqtasi jonli yangilanmaydi. So'rov: ikkala amaldan keyin `deal.stage_changed` bilan bir xil auditoriyaga (segment xonasi + mas'ul) `deal.updated` hodisasi. Payload: `{ dealId: uuid, clientId: uuid, segment: 'RETAIL'|'WHOLESALE', version: number, fields: Array<'amount'|'needsReply'|'vehicleId'>, amount: string|null, needsReply: boolean }`. `needsReply` boshqa joyda o'zgarsa ham (xodim javob yozganda) shu hodisa. TZ F.6.2 hodisalar jadvaliga qo'shilsin. Frontend hozircha doskani oynaga qaytganda va 60 s da bir fonda qayta so'raydi; hodisa kelgach `deal.updated` handler qo'shiladi.
+- `deals.lostReasons` va `vehicles.types` standart qiymatlarida `nameRu` yo'q (ru tilida o'zbekcha chiqadi).
+
+### Tuzat-B: BACKEND UCHUN
+1. **GET /clients/:id — birlashtirilgan karta.** `mergedIntoId != null` bo'lsa 404 `CLIENT_NOT_FOUND` javobiga `details: { mergedIntoId }` qo'shilsin (frontend allaqachon o'qiydi). Hozircha vaqtinchalik yechim savat so'rovi orqali — faqat `clients.trash` ruxsati borlarda ishlaydi.
+2. **GET /clients?q= — telefon bo'lagi qidiruvi (B-01).** `clientData.ts:112-118`, `clients.list.ts:53-55`, `deals/board.service.ts:44-46`: raqam faqat `endsWith` bilan qidiriladi. Boshi/o'rtasidagi bo'lak ham topilsin (`contains`), so'rovdagi bo'shliq va belgilar serverda ham olib tashlansin.
+3. **GET /clients?q= — faqat belgilardan iborat matn (B-13).** `toSearchText` dan keyin 2 belgidan qisqa qolsa hozir filtrsiz HAMMA mijoz qaytadi → bo'sh natija yoki `400 VALIDATION_ERROR`.
+4. **GET /clients — saralash.** `clientListQuery` ga `sort=lastMessageAt|name|number|createdAt|purchases`, `order=asc|desc` (kursor sahifalash bilan mos; standart hozirgidek).
+5. **CSV eksport — telefon formati:** E.164 qolishi tavsiya qilinadi (qaror backendniki); `owner` ustuniga qo'shimcha `ownerName`.
+6. Telefon validatsiyasi: `normalizePhone` 9–15 raqamni qabul qiladi — `+998` bilan boshlangan 11 raqamli (bitta belgisi o'chgan) qiymat ham saqlanadi. `998…` uchun aniq 12 raqam qoidasi kerakmi — manbada yo'q, qaror kerak.
+
+### Tuzat-E: BACKEND UCHUN
+- `deals.lostReasons` standart qiymatida `nameRu` yo'q (`packages/shared/src/settings.ts`) — ru tilida yo'qotish sabablari o'zbekcha chiqadi. Standart ruscha nomlar qo'shilsin.
+- Audit jurnali: `GET /audit` javobiga `entityLabel` (obyekt nomi) qo'shilsin — lid manbai va sessiya uchun frontend nomni bila olmaydi (ayniqsa o'chirilganlarida), ID ko'rinadi.
+
+### Tuzat-G / Tuzat-UI: BACKEND UCHUN
+- **Davomat API** (hozir namuna, faqat brauzer xotirasida): `POST /attendance/arrive`, `POST /attendance/leave`, `GET /attendance/today` (joriy xodim, kompaniya vaqt zonasida; javob `{status: 'out'|'in'|'left', since}`), ruxsat `attendance.self`.
+- **Mahsulot importi uchun alohida ruxsat kaliti** (masalan `products.import`); hozir `settings.manage` ishlatildi.
+- **tz/12 yangilanishi:** F.5.1 `gcTime` 30 daqiqa; F.10 sarlavha yonidagi spinner olib tashlangan; CSP `style-src 'self'` (`'unsafe-inline'` olib tashlandi); chap menyu ≤1100px da ikonka ustuniga yig'iladi; tema uch variantli (yorug'/qorong'i/tizim).

@@ -2,7 +2,38 @@
 
 Har sessiyada avval [`../../FRONTEND.md`](../../FRONTEND.md), keyin shu fayl o'qiladi.
 
-## Hozir: silliqlik bosqichi tugadi, keyingisi — to'liq sinov (2026-12-16, kech)
+## Hozir: to'liq sinov o'tkazildi va topilgan xatolar tuzatildi (2026-12-16, tun)
+
+Foydalanuvchi topshirig'i: (1) silliqlik ✔; (2) qolgan ishlar ✔; (3) agentlar bilan har element sinovi ✔; (4) topilgan xatolarni tuzatish ✔; (5) chuqur audit — **foydalanuvchi bekor qildi** («chuqur audit zarur emas»; xavfsizlik qismi oldin bajarilgan).
+
+**Sinov (Sinov2 A–G):** 7 sinovchi, 96 topilma (kritik 0, yuqori 10). Sahifa buzilishi va xom tarjima kaliti topilmadi. Hisobotlar sessiya scratchpad'ida edi (saqlanmaydi); mazmuni shu bo'limda va `BACKENDGA-SOROVLAR.md` da.
+
+**Tuzatish (Tuzat-A…G, Tuzat-UI):**
+- `ui/`: `Menu` body'ga portal (`ui/placement.ts`; sabab — `.ui-reveal` animatsiyasi `both` → `backwards`); Dialog/Drawer `dirty` + `closeRef` (Esc/fon/× avval «O'zgarishlar saqlanmagan» so'raydi) — hamma formali oynaga ulangan; yopilayotgan fon bosishni yutadi; fokus zaxirasi; Tab menyuni yopadi.
+- `app/`: global qidiruv ishlaydi (`app/layout/{useGlobalSearch.ts,globalSearch.tsx,keys.ts}` — sahifalar + mijozlar, combobox); tema Yorug'/Qorong'i/Tizim; ≤1100px da chap menyu ikonka ustuniga yig'iladi (`useIsNarrow`); 403 sahifada «Bosh sahifaga»/«Orqaga»; `index.html` statik splash; yo'l satrida takror nom bitta; davomat bloki «Namuna» deb belgilangan, kun davomida saqlanadi; chiqishda buyurtma qoralamasi o'chadi; CSP `style-src 'self'` (X-5 yopildi); `lib/format.formatDayMonth`, `lib/autosave.autosaveFailureKind`.
+- deals: «Eskilar» yig'iladigan bo'lim; summa `1 250 000,50` (`normalizeMoneyInput`); doska fokusda va 60 s da qayta so'raladi (socket hodisasi yo'q — backend so'rovi); ikki marta submit bloki.
+- clients: telefon tozalansa PATCH ketmaydi (o'chirish faqat ✕); telefon bo'lagi qidiruvi; birlashtirilgan/savatdagi karta havolasi; `card/historyFormat.ts`; `?open=chat`; 5xx ≠ «Aloqa yo'q».
+- conversations: uzun suhbat pastdan ochiladi; qoralama F5 oldidan saqlanadi; tor kenglikda tugmalar ikonkaga yig'iladi; «Suhbat topilmadi» holati.
+- tasks/auth: ochiq aloqa vazifasi bo'lsa ogohlantirish va mavjud matn/mas'ul formaga qo'yiladi (backend D-03 ni chetlab o'tadi); qator so'nishi (`useLeavingItems`); bo'sh qidiruv holati; filtr tarixi; login xatosi til bilan tarjima; `AUTH_NO_CRM_ACCESS` matni tayyor.
+- sozlamalar: audit tafsiloti o'qiladigan (`audit/diff.ts`), «Obyekt»da nom; xodimlar jadvalida yopishqoq «Amallar»; o'z roli/faolligi o'chiq; sozlama qidiruvida Enter/strelkalar; ro'yxatlarda «Standartga qaytarish».
+- orders/payments/delivery/postCalc: hisob-kitob va qoralama tuzatishlari (21 dan 19).
+- catalog/products/staff/payroll/analytics/control: namuna filtrga deterministik javob beradi (`buildAnalyticsReport`, `buildControlReport`, invariant testlar); qo'lda davomat hisobi (`payroll/attendance.ts`); CSV import brauzerda (`products/importCsv.ts`); ustun bo'yicha saralash; yolg'on «muvaffaqiyat» xabarlari olib tashlandi.
+
+**Ochiq qolganlar (kichik):**
+- «Buyurtmaga qo'shish» (katalog) o'chiq — `/orders/new` `location.state.addItem` ni qabul qilishi kerak.
+- G-12: toast ba'zan panel tugmalarini yopadi (`ui/Toaster` joylashuvi).
+- `{open && <Dialog/>}` shaklidagi oynalar (masalan `/deals` «Yangi murojaat») chiqish animatsiyasisiz yo'qoladi → `<Dialog open={x}>` ga o'tkazish.
+- B-15: mijoz kartasi ochilganda `read` ikki marta ketadi (chat sloti).
+- `main.tsx` ga `z.config({ jitless: true })` — CSP'da zararsiz `eval` xabarini yo'qotadi.
+- Telefon: `+998…` uchun aniq 12 raqam qoidasi — manbada yo'q, foydalanuvchi qarori kutilmoqda.
+- «Eskilar» sahifa ochilgach 1–2 s ichida bosilsa ba'zan yopiladi (dev HMR yoki til yuklanishi?) — tekshirilmagan.
+- uz tilida suhbatlarda «★ Muhim» tabi ikkinchi qatorda; 320px da chat tugmalariga 9px yetmaydi; `/staff` 2,6 ekran.
+- Tuzatishlardan keyin MUSTAQIL qayta sinov o'tkazilmagan (har tuzatuvchi o'zinikini brauzerda tekshirgan); tinch holatda tezlik qayta o'lchovi ham qilinmagan.
+- **Boshlang'ich CSS 11,9/12 KB — chegarada.** Yangi umumiy uslub qo'shishdan oldin joy bo'shatish kerak.
+
+**Tekshiruv (2026-12-16, tuzatishlardan keyin, asosiy sessiya):** `typecheck` toza; `lint` 0 xato (1 ogohlantirish — `useVirtualizer`); `test` 155 fayl / 1605 test, ikki marta ketma-ket toza; `i18n:check` 36 namespace; `prettier` toza; `build` o'tdi; `size`: ilova 192,2/200 KB, CSS 11,9/12, ochiq forma 97,8/100, forma CSS 5,3/8, eng katta lazy CSS 3,9/4 (ChatPane).
+
+## Oldingi: silliqlik bosqichi (2026-12-16, kech)
 
 Foydalanuvchi topshirig'i (tartib): (1) silliqlik ✔; (2) qolgan ishlar ✔ (pastda); (3) agentlar bilan HAR element sinovi — NAVBATDA; (4) topilgan xatolarni tuzatish; (5) katta chuqur audit (xavfsizlik qismi bajarildi).
 
