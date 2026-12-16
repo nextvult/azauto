@@ -3,7 +3,9 @@
 ## >>> KEYINGI CLAUDE UCHUN (15.12.2026) <<<
 1. `CLAUDE.md` ni o'qing (qoidalar, stack, muhit, git va portfolio tartibi).
 2. **Tayyor:** 0-modul (asos), 1-modul (mijozlar va lidlar) va 2-modul (suhbatlar) 3-modul (vazifalar, bildirishnomalar) va 4-modul (sotuv). 429 ta test o'tadi. TZ to'liq: `tz/00`–`tz/13`. `tz/13-shartnomalar.md` ustun turadi.
-3. **Keyingi ish: 5, 7 va 8-modullar parallel** (pastdagi 4-band). **Foydalanuvchi aytgandan keyin boshlanadi.** Har modulda uch qadam: quruvchi agent (Opus/high) → tekshiruvchi agent (Opus/high, faqat o'qiydi) → tuzatuvchi agent yoki asosiy sessiya. 4-modulda tekshiruvchi 1 ta jiddiy va 5 ta o'rta xato topdi.
+3. **HOZIR ISHLAYAPTI (16.12): Quruvchi-5, Quruvchi-7, Quruvchi-8 (Opus/high) uchta alohida git worktree'da parallel yozyapti** (`git worktree list`). Sessiya uzilgan bo'lsa: worktree'lardagi commit qilinmagan kodni o'chirmang; har birini tekshirib, asosiy papkaga ketma-ket ko'chiring (5 → 7 → 8). Bog'lanish nuqtalari: `lib/staff.ts` (5-modul servislari va `WORKS` oylik manbasi) va `lib/registries.ts` (`registerHealthCheck`, `registerReportSection`).
+   - **Abdullohning so'rovlari** (`origin/abdulloh:apps/web/BACKENDGA-SOROVLAR.md`, 38 band) hali ko'rilmagan: 5/7/8 birlashtirilgach alohida bosqich. Eng muhimi №1 (shared'ga javob sxemalari) va №5 (`/auth/refresh`, `/auth/logout` 426 dan ozod).
+   - Tartib: Har modulda uch qadam: quruvchi agent (Opus/high) → tekshiruvchi agent (Opus/high, faqat o'qiydi) → tuzatuvchi agent yoki asosiy sessiya. 4-modulda tekshiruvchi 1 ta jiddiy va 5 ta o'rta xato topdi.
    - Keyingi modullar 4-modul servislarini `apps/api/src/modules/sales/sales.contract.ts` dan oladi.
    - **Kuzatish kerak (beqaror test):** `notifications.test.ts` «bir mijozdan 5 ta xabar → count = 5» 16.12 da to'liq to'plamda bir marta yiqildi; alohida 8 marta va to'liq to'plamda yana 1 marta o'tdi. Xato matni saqlanmagan. Taxmin: sekin mashinada `waitFor` 8 s chegarasi yoki tz/05 dagi `once()` atomar emasligi. Yana yiqilsa, xato matnini saqlab sababini toping.
    - To'liq to'plam endi ~6 daqiqa oladi: `timeout` ni kamida 560 s qo'ying.

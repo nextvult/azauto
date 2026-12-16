@@ -1,5 +1,7 @@
 import type { Locale, Permission, Segment } from '@azauto/shared';
+import type { Logger } from 'pino';
 import type { ZodType } from 'zod';
+import type { getSetting } from '../modules/settings/settings.service.js';
 import type { ServiceActor } from './actor.js';
 
 /**
@@ -110,4 +112,86 @@ export function registerPrintable<P>(p: Printable<P>): () => void {
 
 export function getPrintable(type: string): Printable<unknown> | undefined {
   return printables.get(type);
+}
+
+// --- Tizim holati tekshiruvlari (S.2.9, 7.7.2). Ishga tushiruvchi (monitor) 7-modulda; modullar
+// o'z tekshiruvini shu yerda ro'yxatdan o'tkazadi. ---
+
+export type CheckStatus = 'OK' | 'WARN' | 'CRIT' | 'OFF';
+
+export interface CheckResult {
+  subject?: string;
+  status: CheckStatus;
+  code: string;
+  params?: Record<string, unknown>;
+}
+
+export interface HealthCheckCtx {
+  now: Date;
+  getSetting: typeof getSetting;
+  logger: Logger;
+}
+
+export interface HealthCheck {
+  /** `modul.nom` */
+  key: string;
+  group: 'core' | 'backup' | 'channels' | 'billing' | 'integrations' | 'phone';
+  external: boolean;
+  ignorable: boolean;
+  timeoutMs?: number;
+  run(ctx: HealthCheckCtx): Promise<CheckResult | CheckResult[]>;
+}
+
+const healthChecks = new Map<string, HealthCheck>();
+
+/** Takroriy `key` xato; qaytgan funksiya ro'yxatdan chiqaradi (testlar uchun). */
+export function registerHealthCheck(check: HealthCheck): () => void {
+  if (healthChecks.has(check.key)) {
+    throw new Error(`registerHealthCheck: "${check.key}" allaqachon bor`);
+  }
+  healthChecks.set(check.key, check);
+  return () => {
+    if (healthChecks.get(check.key) === check) healthChecks.delete(check.key);
+  };
+}
+
+export function listHealthChecks(): HealthCheck[] {
+  return [...healthChecks.values()];
+}
+
+// --- Hisobot bo'limlari (S.2.11). Egasi 6-modul (hisobotni u yig'adi); 7, 8, 9-modullar o'z
+// bo'limini shu yerda ro'yxatdan o'tkazadi. Registr `lib/`da, chunki 7 va 8-modul 6-moduldan
+// oldin quriladi. ---
+
+export type ReportKey = 'daily_summary' | 'morning_plan' | 'team_digest';
+
+export type ReportSectionProvider = (ctx: {
+  date: string;
+  segment?: Segment;
+  userId?: string;
+}) => Promise<unknown>;
+
+const reportSections = new Map<string, ReportSectionProvider>();
+
+/** Takroriy (`reportKey`, `sectionKey`) xato; qaytgan funksiya ro'yxatdan chiqaradi. */
+export function registerReportSection(
+  reportKey: ReportKey,
+  sectionKey: string,
+  provider: ReportSectionProvider,
+): () => void {
+  const k = `${reportKey}:${sectionKey}`;
+  if (reportSections.has(k)) throw new Error(`registerReportSection: "${k}" allaqachon bor`);
+  reportSections.set(k, provider);
+  return () => {
+    if (reportSections.get(k) === provider) reportSections.delete(k);
+  };
+}
+
+export function listReportSections(
+  reportKey: ReportKey,
+): Array<{ sectionKey: string; provider: ReportSectionProvider }> {
+  const prefix = `${reportKey}:`;
+  return [...reportSections.entries()]
+    .filter(([k]) => k.startsWith(prefix))
+    .map(([k, provider]) => ({ sectionKey: k.slice(prefix.length), provider }));
 }
