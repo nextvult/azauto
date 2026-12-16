@@ -19,19 +19,26 @@ Foydalanuvchi topshirig'i: (1) silliqlik ✔; (2) qolgan ishlar ✔; (3) agentla
 - orders/payments/delivery/postCalc: hisob-kitob va qoralama tuzatishlari (21 dan 19).
 - catalog/products/staff/payroll/analytics/control: namuna filtrga deterministik javob beradi (`buildAnalyticsReport`, `buildControlReport`, invariant testlar); qo'lda davomat hisobi (`payroll/attendance.ts`); CSV import brauzerda (`products/importCsv.ts`); ustun bo'yicha saralash; yolg'on «muvaffaqiyat» xabarlari olib tashlandi.
 
-**Ochiq qolganlar (kichik):**
-- «Buyurtmaga qo'shish» (katalog) o'chiq — `/orders/new` `location.state.addItem` ni qabul qilishi kerak.
-- G-12: toast ba'zan panel tugmalarini yopadi (`ui/Toaster` joylashuvi).
-- `{open && <Dialog/>}` shaklidagi oynalar (masalan `/deals` «Yangi murojaat») chiqish animatsiyasisiz yo'qoladi → `<Dialog open={x}>` ga o'tkazish.
-- B-15: mijoz kartasi ochilganda `read` ikki marta ketadi (chat sloti).
-- `main.tsx` ga `z.config({ jitless: true })` — CSP'da zararsiz `eval` xabarini yo'qotadi.
-- Telefon: `+998…` uchun aniq 12 raqam qoidasi — manbada yo'q, foydalanuvchi qarori kutilmoqda.
-- «Eskilar» sahifa ochilgach 1–2 s ichida bosilsa ba'zan yopiladi (dev HMR yoki til yuklanishi?) — tekshirilmagan.
-- uz tilida suhbatlarda «★ Muhim» tabi ikkinchi qatorda; 320px da chat tugmalariga 9px yetmaydi; `/staff` 2,6 ekran.
-- Tuzatishlardan keyin MUSTAQIL qayta sinov o'tkazilmagan (har tuzatuvchi o'zinikini brauzerda tekshirgan); tinch holatda tezlik qayta o'lchovi ham qilinmagan.
-- **Boshlang'ich CSS 11,9/12 KB — chegarada.** Yangi umumiy uslub qo'shishdan oldin joy bo'shatish kerak.
+**Qoldiqlar bosqichi (2026-12-16/17 tun; Qoldiq-1, Qoldiq-2, Barqaror):**
+- **Uch sahifa foydalanuvchi buyrug'i bilan BUTUNLAY olib tashlandi:** «Katalog (FMSI)» (`/catalog`), «Pochta hisoblash» (`/post`), «Kuryer va usta» (`/delivery`) — `features/{catalog,postCalc,delivery}`, i18n, marshrutlar, menyu, testlar. Eski manzillar → «Sahifa topilmadi». Chap menyu 13 → 11 band; i18n 36 → 33 namespace. «Tovar bazasi» (`/products`) endi menyuda alohida band (oldin Katalog tabi edi). Buyurtmaning o'zidagi kuryer/yetkazish maydonlari SAQLANDI. `DELIVERY_*` bildirishnomalari `/orders` ga olib boradi; `COURIER_INACTIVE`, `MASTER_WORK_PENDING` havolasiz. `orders.deliver` ruxsat kaliti endi frontendda ishlatilmaydi. Pastdagi eski bo'limlarda bu sahifalar tilga olingan joylar — tarix.
+- G-12: `ui/Toaster` pastki panelni (Dialog/Drawer footeri, `data-toast-avoid`) o'lchab, toastni uning ustiga ko'taradi.
+- Shartli mount qilingan oynalar (`{open && <Dialog/>}`) hamma joyda `open` prop + `usePresence` ga o'tkazildi (chiqish animatsiyasi, ostiga bosish tushmaydi).
+- B-15: suhbat `read` so'rovi bitta ketadi (`conversations/chat/readThrottle.ts`, mijoz bo'yicha modul darajasida).
+- Suhbat tablari bir qatorda (sig'masa yonga suriladi); 320px da chat tugmalari sig'adi.
+- `src/zodSetup.ts` — zod `jitless` (CSP'da `eval` xabari yo'q; `z.config` importi bundle'ni oshirgani uchun global orqali).
+- Beqaror testlar ildizdan tuzatildi: sabab — `RouterProvider` DOMni transition bilan yangilaydi, testlar eski elementni ushlab qolardi (OrdersPage F-04, settings sections). 403 sarlavhasi `useLayoutEffect` ga o'tdi (bir kadr eski nom chiqardi — kichik ilova xatosi).
+- «Eskilar» o'zi yopilishi: 26 urinishda takrorlanmadi, kodda sabab yo'q — dev HMR deb baholandi.
 
-**Tekshiruv (2026-12-16, tuzatishlardan keyin, asosiy sessiya):** `typecheck` toza; `lint` 0 xato (1 ogohlantirish — `useVirtualizer`); `test` 155 fayl / 1605 test, ikki marta ketma-ket toza; `i18n:check` 36 namespace; `prettier` toza; `build` o'tdi; `size`: ilova 192,2/200 KB, CSS 11,9/12, ochiq forma 97,8/100, forma CSS 5,3/8, eng katta lazy CSS 3,9/4 (ChatPane).
+**Ochiq qolganlar (kichik):**
+- Telefon: `+998…` uchun aniq 12 raqam qoidasi — manbada yo'q, foydalanuvchi qarori kutilmoqda.
+- Sinov F-11, F-18, F-19 (ish stoli namunasi) qayta tekshirilmagan.
+- `clients/card/ClientCardDialog.tsx` ishlatilmaydi — o'chirsa bo'ladi.
+- Skeletdan kartaga o'tishda chat DOM'i qayta yaratiladi (ma'lumot keshdan) — karta tuzilishini o'zgartirish kerak.
+- `/staff` 2,6 ekran.
+- Tinch holatda tezlik qayta o'lchovi qilinmagan.
+- **Boshlang'ich CSS 11,9/12 KB va ChatPane CSS 3,9/4 KB — chegarada.**
+
+**Tekshiruv (2026-12-17 tun, asosiy sessiya):** `typecheck` toza; `lint` 0 xato (1 ogohlantirish — `useVirtualizer`); `test` 150 fayl / 1562 test (tuzatishdan keyin 5 marta toza, 2 tasi CPU yuki ostida); `i18n:check` 33 namespace; `prettier` toza; `build` o'tdi; `size`: ilova 191,6/200 KB, CSS 11,9/12, ochiq forma 97,5/100, forma CSS 5,3/8, eng katta lazy CSS 3,9/4.
 
 ## Oldingi: silliqlik bosqichi (2026-12-16, kech)
 
