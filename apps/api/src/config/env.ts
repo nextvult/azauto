@@ -56,7 +56,24 @@ const envSchema = z.object({
     .string()
     .refine((s) => Buffer.byteLength(s, 'utf8') >= 32, { error: 'kamida 32 bayt' }),
   TEST_CHANNEL_ENABLED: bool.optional(),
+  // 3-modul (3.17.1, S.7): Web Push VAPID kalitlari. Yaratish: `pnpm vapid:generate`.
+  VAPID_PUBLIC_KEY: z
+    .string()
+    .refine((s) => base64UrlBytes(s) === 65, { error: '65 baytli base64url kalit' }),
+  VAPID_PRIVATE_KEY: z
+    .string()
+    .refine((s) => base64UrlBytes(s) === 32, { error: '32 baytli base64url kalit' }),
+  VAPID_SUBJECT: z
+    .string()
+    .regex(/^(mailto:|https:\/\/)\S+$/, { error: '`mailto:` yoki `https://` bilan boshlanadi' }),
+  // 4-modul (4.13.3, 7.10.3): PDF dvigateli (Playwright + Chromium). Bo'lmasa Playwright o'zi
+  // o'rnatgan Chromium ishlatiladi (`playwright install chromium`).
+  PDF_CHROMIUM_PATH: z.string().min(1).optional(),
 });
+
+function base64UrlBytes(s: string): number {
+  return /^[A-Za-z0-9_-]+$/.test(s) ? Buffer.from(s, 'base64url').length : -1;
+}
 
 export type Env = z.infer<typeof envSchema>;
 

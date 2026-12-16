@@ -47,7 +47,7 @@ type Opts = { tx?: Tx };
 const ACTIVE = ['UNSORTED', 'OPEN', 'SPAM'] as const;
 
 async function lockClientRow(tx: Tx, clientId: string, segment?: Segment) {
-  await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR UPDATE`;
+  await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR NO KEY UPDATE`;
   const c = await tx.client.findFirst({
     where: { id: clientId, deletedAt: null, ...(segment ? { segment } : {}) },
     select: { id: true, segment: true, ownerId: true, isBlocked: true, name: true },
@@ -717,7 +717,7 @@ export async function sendSystemMessage(
   const run = async (tx: Tx): Promise<SendSystemResult> => {
     const ex = await tx.message.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
     if (ex) return { status: 'QUEUED', message: ex };
-    await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${input.clientId}::uuid FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${input.clientId}::uuid FOR NO KEY UPDATE`;
     const client = await tx.client.findUnique({
       where: { id: input.clientId },
       select: { id: true, segment: true, isBlocked: true, deletedAt: true },

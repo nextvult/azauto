@@ -132,11 +132,17 @@ export const chatEntryHandlers = {
       idempotencyKey: `invoice:${p.invoiceId}:${kind}`,
     });
   },
-  receiptConfirmed: async (p: { receiptId: string; clientId: string }) => {
-    // Matn 4-modul sozlamasida (`payments.receiptConfirmedText`); u hali bo'lmasa — o'tkaziladi.
+  receiptConfirmed: async (p: { receiptId: string; clientId: string; locale: string }) => {
+    // Matn 4-modul sozlamasida (`payments.receiptConfirmedText`, 4.21: `{ uz, ru }` — mijoz tilida).
     const key = 'payments.receiptConfirmedText';
     if (!isSettingKey(key)) return;
-    const text = (await getSetting(key)) as unknown;
+    const raw = (await getSetting(key)) as unknown;
+    const text =
+      typeof raw === 'string'
+        ? raw
+        : raw && typeof raw === 'object'
+          ? ((raw as Record<string, unknown>)[p.locale] ?? (raw as Record<string, unknown>).uz)
+          : null;
     if (typeof text !== 'string' || !text.trim()) return;
     await sendSystemMessage({
       clientId: p.clientId,

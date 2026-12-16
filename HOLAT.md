@@ -2,35 +2,48 @@
 
 ## >>> KEYINGI CLAUDE UCHUN (15.12.2026) <<<
 1. `CLAUDE.md` ni o'qing (qoidalar, stack, muhit, git va portfolio tartibi).
-2. **Tayyor:** 0-modul (asos), 1-modul (mijozlar va lidlar) va 2-modul (suhbatlar). 256 ta test o'tadi. TZ to'liq: `tz/00`–`tz/13`. `tz/13-shartnomalar.md` ustun turadi.
-3. **Keyingi ish: 3-modul (Vazifalar va bildirishnomalar) kodi** — `tz/05-modul-3-vazifalar.md` + shartnoma S.3.4 va S.4. Quruvchi agent (Opus/high) yozadi; asosiy sessiya tekshiradi (`pnpm typecheck && pnpm lint && pnpm test && pnpm format:check`), mazmun bo'yicha batafsil commitlar qiladi va `miraziz` branchiga push qiladi.
-4. Keyin modullar ketma-ket: 4 → 5/7/8 (parallel mumkin) → 6. Integratsiyalar (9) eng oxirida.
+2. **Tayyor:** 0-modul (asos), 1-modul (mijozlar va lidlar) va 2-modul (suhbatlar) 3-modul (vazifalar, bildirishnomalar) va 4-modul (sotuv). 429 ta test o'tadi. TZ to'liq: `tz/00`–`tz/13`. `tz/13-shartnomalar.md` ustun turadi.
+3. **HOZIR ISHLAYAPTI (16.12): Quruvchi-5, Quruvchi-7, Quruvchi-8 (Opus/high) uchta alohida git worktree'da parallel yozyapti** (`git worktree list`). Sessiya uzilgan bo'lsa: worktree'lardagi commit qilinmagan kodni o'chirmang; har birini tekshirib, asosiy papkaga ketma-ket ko'chiring (5 → 7 → 8). Bog'lanish nuqtalari: `lib/staff.ts` (5-modul servislari va `WORKS` oylik manbasi) va `lib/registries.ts` (`registerHealthCheck`, `registerReportSection`).
+   - **Abdullohning so'rovlari** (`origin/abdulloh:apps/web/BACKENDGA-SOROVLAR.md`, 38 band) hali ko'rilmagan: 5/7/8 birlashtirilgach alohida bosqich. Eng muhimi №1 (shared'ga javob sxemalari) va №5 (`/auth/refresh`, `/auth/logout` 426 dan ozod).
+   - Tartib: Har modulda uch qadam: quruvchi agent (Opus/high) → tekshiruvchi agent (Opus/high, faqat o'qiydi) → tuzatuvchi agent yoki asosiy sessiya. 4-modulda tekshiruvchi 1 ta jiddiy va 5 ta o'rta xato topdi.
+   - Keyingi modullar 4-modul servislarini `apps/api/src/modules/sales/sales.contract.ts` dan oladi.
+   - **Kuzatish kerak (beqaror test):** `notifications.test.ts` «bir mijozdan 5 ta xabar → count = 5» 16.12 da to'liq to'plamda bir marta yiqildi; alohida 8 marta va to'liq to'plamda yana 1 marta o'tdi. Xato matni saqlanmagan. Taxmin: sekin mashinada `waitFor` 8 s chegarasi yoki tz/05 dagi `once()` atomar emasligi. Yana yiqilsa, xato matnini saqlab sababini toping.
+   - To'liq to'plam endi ~6 daqiqa oladi: `timeout` ni kamida 560 s qo'ying.
+   - **Foydalanuvchidan so'rash kerak:** solishtirma dalolatnoma (`getReconciliation`) dona va berilmagan buyurtmalarni ham qarzga qo'shsinmi (tz/06, «Ochiq qolgan narsalar»).
+4. **Keyin 5, 7 va 8-modullar PARALLEL** (foydalanuvchi 15.12 da so'radi), keyin 6. Integratsiyalar (9) eng oxirida.
+   - 5/7/8 ning uchalasi 4-modul servislariga tayanadi, shuning uchun 4-modul commit qilingandan keyin boshlanadi.
+   - Har quruvchi agent alohida git worktree'da ishlaydi (Agent `isolation: worktree`), o'z bazalari bilan: `TEST_DATABASE_URL` (`azauto_m5_test`, `azauto_m7_test`, `azauto_m8_test` — nom `_test` bilan tugashi shart), `TEST_REDIS_URL` (Redis 11/13/14-baza; 12 perf, 15 asosiy test), `TEST_FILES_DIR`, va `apps/api/.env` da alohida dev baza. Aks holda testlar bir-birining bazasini tozalab yuboradi.
+   - Asosiy sessiya worktree'larni ketma-ket birlashtiradi (5 → 7 → 8): `schema.prisma`, migratsiyalar tartibi, `shared/permissions.ts`, `settings.ts`, `listeners.ts`, `app.ts`, `worker.ts` da to'qnashuv bo'ladi — qo'lda hal qilinadi, har birlashtirishdan keyin to'liq test.
 5. **Har bosqich oxirida to'xtab, foydalanuvchiga hisobot bering.** Foydalanuvchi bilan o'zbekcha, qisqa gaplashing.
 6. Lokal xizmatlar: `scripts/dev-services.sh start` (PostgreSQL parol `1`, Redis).
+
+7. **Frontendni Abdulloh parallel quradi** (branch `abdulloh`, faqat `apps/web/`, yo'riqnoma `FRONTEND.md`). Backend sessiyasi `apps/web/` ga tegmaydi. Har bosqich boshida uning so'rovlarini o'qing: `git fetch origin abdulloh && git show origin/abdulloh:apps/web/BACKENDGA-SOROVLAR.md`.
 
 ### Nima qilyapmiz
 KALODKA CRM'ga o'xshash CRM'ni noldan quryapmiz. Bu qayta ishlatiladigan shablon: keyingi mijoz uchun kod o'zgarmaydi, faqat sozlamalar o'zgaradi. Avval backend, keyin frontend (dizaynni boshqa dasturchi beradi). Loyiha foydalanuvchining portfoliosi, shuning uchun commitlar batafsil yoziladi.
 
-### Qancha qoldi (10 ta moduldan 3 tasi tayyor)
+### Qancha qoldi (10 ta moduldan 5 tasi tayyor)
 | Modul | TZ fayli | Holati | Taxminiy vaqt |
 |---|---|---|---|
 | 0 Asos | 02 | ✅ | — |
 | 1 Mijozlar va lidlar | 03 | ✅ | — |
 | 2 Suhbatlar (inbox, xabarlar, fayllar) | 04 | ✅ | — |
-| 3 Vazifalar va bildirishnomalar | 05 | ⏭ keyingi | 40–60 daq |
-| 4 Sotuv (buyurtma, to'lov, qoldiq, fx) | 06 | ⏳ | 60–90 daq |
-| 5 Xodimlar (davomat, oylik) | 07 | ⏳ | 50–70 daq |
+| 3 Vazifalar va bildirishnomalar | 05 | ✅ | — |
+| 4 Sotuv (buyurtma, to'lov, qoldiq, fx) | 06 | ✅ | — |
+| 5 Xodimlar (davomat, oylik) | 07 | ⏭ keyingi (parallel) | 50–70 daq |
 | 6 Avtomatika (qoidalar, fon ishlari) | 08 | ⏳ | 60–90 daq |
-| 7 Analitika, zaxira, import | 09 | ⏳ | 40–60 daq |
-| 8 Kuryer, usta, katalog | 10 | ⏳ | 60–80 daq |
+| 7 Analitika, zaxira, import | 09 | ⏭ keyingi (parallel) | 40–60 daq |
+| 8 Kuryer, usta, katalog | 10 | ⏭ keyingi (parallel) | 60–80 daq |
 | 9 Integratsiyalar | 11 | ⏳ eng oxirida | 5–8 soat |
-| Frontend | 12 | backenddan keyin | dizaynga bog'liq |
+| Frontend | 12 | Abdulloh, parallel (`FRONTEND.md`) | dizaynga bog'liq |
 
 Yadro (2–8) taxminan 5–7 soat. Meta ilova tekshiruviga (Instagram, WhatsApp) arizani erta topshirish tavsiya qilingan: u 1–4 hafta oladi.
 
 ### Har modulda nima qilinadi
 1. Quruvchi agentga modul TZ'si, shartnoma (S.3, S.4, S.5, S.6, S.9) va mavjud kod naqshlari beriladi. Agent commit qilmaydi, `tz/` fayllariga tegmaydi.
 2. Asosiy sessiya natijani tekshiradi: `pnpm typecheck`, `lint`, `test`, `format:check`. **Test to'plamini kamida 2 marta ishga tushiring:** 2-modulda beqaror test faqat takroriy ishga tushirishda ko'rindi.
+   - **Testdan keyin `~/.local/share/azauto/pg.log` dan `deadlock detected` ni qidiring.** Testlar o'tsa ham jurnalda deadlock bo'lishi mumkin (15.12 da shunday topildi).
+   - **Qulf qoidasi (tz/04, 33–34-qarorlar):** bitta mijoz qatorlariga yozadigan tranzaksiya avval `lockClient` (`FOR NO KEY UPDATE`) oladi; tartib `Client` → `Deal` → `Conversation`. Keyingi modullar (vazifa, buyurtma) ham shunga amal qiladi.
 3. Mazmun bo'yicha alohida commitlar qilinadi: shared → infra → sxema → kod → testlar. Keyin push.
 4. Agent kodda TZ'dan chetga chiqqan bo'lsa, modul TZ'si kodga moslashtiriladi.
 5. `HOLAT.md` va `docs/sessiyalar/YYYY-MM-DD.md` yangilanadi.
@@ -197,6 +210,11 @@ Modullar bir-biridan so'ragan narsalar. Kerakli fayllarga kiritiladi, keyin umum
 - 14.12: 8 ta Tahrirchi va Quruvchi-1 ishga tushirildi.
 - 15.12: sherik (Fedora) `dev-services.sh`ga podman yo'lini qo'shdi (`485f4ab`).
 - 15.12: 2-modul kodi yozildi (Quruvchi-2). Asosiy sessiya tekshiruvida beqaror test topildi (TRUNCATE va worker deadlock); `pauseWorkers` bilan tuzatildi. 5 ta commit, 256 ta test.
+- 15.12: sessiya ko'rib chiqildi. 2-modulda haqiqiy deadlock topildi va tuzatildi (yuborish worker'i ↔ kiruvchi xabar; xabar ikki marta ketishi mumkin edi). `dev-services.sh` `~/.psqlrc` bor kompyuterda Redis'ni yoqmay to'xtab qolardi, tuzatildi. 257 ta test.
+- 15.12: 3-modul kodi boshlandi (Quruvchi-3). Foydalanuvchi noutbukni o'chirgani uchun agent to'xtatildi; kod commit qilinmagan holda diskda qoldi.
+- 15.12: 3-modul yakunlandi. Tekshiruvchi-3 topgan xatolar tuzatildi (yopiq murojaatda aloqa vazifasi 500 berardi; push `failCount`). 317 ta test 3 marta o'tdi, deadlock yo'q. Tezlik: doska p95 19–29 ms.
+- 15.12: frontend Abdullohga ajratildi (`FRONTEND.md`, branch `abdulloh`, faqat `apps/web/`).
+- 15.12: 4-modul (Sotuv) yakunlandi: Quruvchi-4 → Tekshiruvchi-4 → Tuzatuvchi-4 (17 ta tuzatish). 429 ta test, deadlock yo'q.
 - 14.12: 1-modul bosqichi yopildi: TZ kodga moslashtirildi, `recordClientEvent` qo'shildi, foydalanuvchiga hisobot berildi.
 - 14.12: Tozalovchi yakuniy tuzatishlarni qildi (commit `5d3322c`).
 - 14.12: Quruvchi-1 1-modul kodini yozdi. U 5 ta commitga bo'linib push qilindi (`54861dd`..`8cc670f`).

@@ -1,0 +1,109 @@
+# FRONTEND — Abdulloh uchun yo'riqnoma
+
+Bu fayl frontend ishini kim, qayerda va qaysi tartibda qilishini belgilaydi. Maqsad: backend (Miraziz) va frontend (Abdulloh) bir vaqtda ishlasin va git'da to'qnashuv chiqmasin.
+
+**Abdullohning Claude'i uchun:** har sessiyada avval shu faylni, keyin `apps/web/HOLAT.md` ni o'qi. Bu fayldagi qoidalar ildizdagi `CLAUDE.md` ning «Git va portfolio» va «HOLAT.md» qismlaridan ustun turadi. Qolgan hamma qoida (o'zbekcha qisqa muloqot, mustaqil ishlash, texnik qarorlar, kompaniyaga xos narsa kodga yozilmaydi) o'zgarmaydi.
+
+## 1. Kim nima qiladi
+
+| | Miraziz (backend) | Abdulloh (frontend) |
+|---|---|---|
+| Branch | `miraziz` | `abdulloh` |
+| Yozadigan joyi | `apps/api/`, `packages/shared/`, `tz/`, `scripts/`, `docs/`, ildiz fayllari | **faqat `apps/web/`** |
+| Holat fayli | `HOLAT.md` | `apps/web/HOLAT.md` |
+| Sessiya jurnali | `docs/sessiyalar/` | `apps/web/docs/sessiyalar/` |
+
+Frontend spetsifikatsiyasi: [tz/12-frontend.md](tz/12-frontend.md) (F.1–F.16). U to'liq o'qiladi va aynan bajariladi.
+
+## 2. To'qnashuv chiqmasligi uchun qoidalar
+
+Bu qoidalar buzilmasa, ikki branch hech qachon bitta faylni o'zgartirmaydi.
+
+1. **Faqat `apps/web/` ichiga yoz.** Holat, jurnal, eslatmalar, konfiguratsiya — hammasi shu papka ichida.
+2. **Bu joylarga tegma, hatto bitta qator ham:** `apps/api/`, `packages/shared/`, `tz/`, `docs/`, `scripts/`, `CLAUDE.md`, `HOLAT.md`, `FRONTEND.md`, ildizdagi `package.json`, `eslint.config.js`, `tsconfig.base.json`, `pnpm-workspace.yaml`, `.prettierrc`, `.prettierignore`, `.gitignore`.
+3. **Backenddan biror narsa kerak bo'lsa** (yangi maydon, endpoint, sxema, eksport, ildiz sozlamasi) — o'zing qo'shma. `apps/web/BACKENDGA-SOROVLAR.md` fayliga yoz: nima kerak, qaysi sahifa uchun, qaysi TZ bandi. Abdulloh buni Mirazizga aytadi. Javob kelguncha MSW handler bilan ishlab tur.
+4. **`pnpm-lock.yaml`** — ikkalamiz o'zgartiradigan yagona fayl (paket qo'shilganda). Qoida:
+   - paketni faqat `apps/web` ga qo'sh: `pnpm --filter @azauto/web add <paket>`;
+   - merge'da to'qnashsa, qo'lda tuzatma: `git checkout --theirs pnpm-lock.yaml && pnpm install`, keyin commit.
+5. **Branch:** `abdulloh`, `origin/miraziz` dan ochiladi. `miraziz` va `main` ga push qilinmaydi.
+6. **Har sessiya boshida** backendning yangi kodini ol:
+   ```
+   git fetch origin
+   git merge origin/miraziz        # rebase EMAS: branch push qilingan
+   pnpm install
+   pnpm db:migrate
+   ```
+   Fayllar ajratilgani uchun bu merge to'qnashuvsiz o'tadi (ko'pi bilan `pnpm-lock.yaml`, 4-qoida).
+7. **`main` ga birlashtirish** — bosqich tugaganda GitHub'da PR orqali (`abdulloh` → `main`). Miraziz ham o'z branchini `main` ga PR bilan beradi. Bir-birining branchiga to'g'ridan-to'g'ri merge qilinmaydi.
+8. **Commit:** har tugagan ish commit + push. Xabar o'zbekcha va batafsil (nima, nega, qanday), format `feat(web): …`, `test(web): …`, `fix(web): …`, `docs(web): …`. Agentlar commit qilmaydi, faqat asosiy sessiya.
+
+## 3. Backendni lokal ishga tushirish
+
+Frontend haqiqiy API bilan ishlaydi (testlarda esa MSW).
+
+```
+export PATH=$HOME/.local/bin:$PATH          # Fedora; NixOS uchun CLAUDE.md ga qarang
+scripts/dev-services.sh start               # PostgreSQL + Redis (Fedora'da podman)
+cp apps/api/.env.example apps/api/.env      # bir marta; ichidagi kalitlarni to'ldiring
+pnpm install
+pnpm db:migrate
+pnpm create-admin                           # bir marta: birinchi admin
+pnpm dev                                    # API: http://localhost:3000
+pnpm --filter @azauto/web dev               # Web: http://localhost:5173
+```
+
+- Vite `/api` va `/socket.io` so'rovlarini `http://localhost:3000` ga proxy qiladi (web va API bitta domenda, F.16.1). `WEB_ORIGIN=http://localhost:5173`.
+- Backend xato bersa yoki migratsiya o'tmasa — tuzatma, Mirazizga ayt.
+
+## 4. API haqida haqiqat manbai
+
+1. `packages/shared/src/` — Zod sxemalar, enumlar, ruxsatlar, xato kodlari, sozlama kalitlari. Frontend ularni import qiladi, **qayta yozmaydi** (F.3.2).
+2. Modul TZ'si (`tz/02`…`tz/11`) va oxiridagi «Qarorlar» bandi — xatti-harakat.
+3. `apps/api/src/modules/<modul>/*.routes.ts` va `*.schemas.ts` — aniq yo'l, tana va javob.
+4. `tz/13-shartnomalar.md` — modul fayliga zid bo'lsa, shartnoma ustun.
+
+**Faqat tayyor modul uchun sahifa yoz.** Qaysi modul tayyorligi ildizdagi `HOLAT.md` jadvalida (✅). Tayyor bo'lmagan modul sahifasi yozilmaydi: API o'zgarishi mumkin.
+
+## 5. Frontend bosqichlari
+
+Har bosqich oxirida: `pnpm --filter @azauto/web typecheck && lint && test` toza, commit + push, `apps/web/HOLAT.md` yangilanadi, Abdullohga qisqa hisobot. Keyingi bosqich u aytgandan keyin.
+
+| № | Bosqich | Nima kiradi | TZ | Backend |
+|---|---|---|---|---|
+| F0 | **Poydevor** | `apps/web` (Vite, React 19, TS strict), o'z `eslint.config.js` (taqiqlar F.2.2), `ui/` o'ramlari va `tokens.css`, `apiClient`, auth store va single-flight refresh, QueryClient va key fabrikasi, socket, guard'lar, segment, i18n (uz/ru), Shell (menyu, yuqori panel), banner'lar, avtosaqlash yordamchisi, test utilitalari va MSW. Testlar T1–T8, T10–T14, T19–T25, T29 | F.2–F.7, F.9–F.12, F.15 | 0 ✅ |
+| F1 | **0-modul sahifalari** | Login, «Mening akkauntim», `/403`, `*`; Sozlamalar: kompaniya, xavfsizlik, ro'yxatlar, xodimlar va loginlar, audit. Test T9 | F.4.8, F.4.10, F.8.1 | 0 ✅ |
+| F2 | **1-modul: sozlamalar** | Voronka bosqichlari, taqsimlash, lid manbalari va forma konstruktori, mijoz maydonlari; ochiq forma `/f/:slug` (alohida yengil bundle). Test T28 | F.8.1, F.8.4 | 1 ✅ |
+| F3 | **1-modul: savdo** | Savdo doskasi (kanban, sudrash, optimistic, 409), «Yangi kelganlar», murojaat amallari. Testlar T15–T18, T26 | F.8.5, F.8.6, F.5.5, F.6 | 1 ✅ |
+| F4 | **1-modul: mijozlar** | Ro'yxat va tablar, mijoz kartasi (avtosaqlash), mashinalar, shikoyat va tovar so'rovlari, tarix, savat, birlashtirish, eksport. Test T27 | F.8.3, F.8.7, F.11 | 1 ✅ |
+| F5 | **2-modul: suhbatlar** | Inbox ro'yxati, chat (tarix, yuborish, fayl, ichki izoh, `@mention`, javob/forward), tayyor javoblar va sozlamasi, qoralama, «kim ochgan» (presence), aralashuv sababi oynasi | F.8.2, F.6.3, tz/04 | 2 ✅ |
+| F6 | **3-modul: vazifalar** | Vazifalar doskasi, vazifa oynasi, ommaviy vazifa, doska kartochkasida asosiy vazifa; bildirishnomalar oynasi, menyu sanoqlari (`/badges`), ovoz, Web Push va PWA | F.8.2, F.12.3, F.13, tz/05 | 3 ✅ |
+| F7 | **4-modul: sotuv** | Buyurtmalar, yangi buyurtma, to'lovlar, pochta hisoblash | F.8.2, tz/06 | 4 — yozilyapti |
+| F8 | **5-modul: xodimlar** | Davomat, jadval, oylik, «Mening oyligim» | tz/07 | 5 ⏳ |
+| F9 | **8-modul** | Katalog, kuryer va usta | tz/10 | 8 ⏳ |
+| F10 | **7-modul** | Ish stoli (`/`), analitika, global qidiruv (Ctrl+K), zaxira, tizim holati | F.12.4, tz/09 | 7 ⏳ |
+| F11 | **6-modul** | Avtoxabarlar, eslatma va smena sozlamalari, zanjir qadami | tz/08 | 6 ⏳ |
+| F12 | **9-modul** | Kanallar, AI, telefoniya, onlayn to'lov sozlamalari | tz/11 | 9 — eng oxirida |
+| F13 | **Dizayn** | Dizayn tizimi kelganda faqat `apps/web/src/ui/` ichi almashadi; E2E (Playwright) | F.1.2, F.16.10, F.16.15 | — |
+
+F0–F6 ni hoziroq boshlash mumkin: 0–3-modullar tayyor. F7 dan keyingilar backend moduli ✅ bo'lgach boshlanadi.
+
+**Parallel ishlash:** F0 tugagach F1–F6 ni parallel agentlarga bo'lish mumkin, chunki har feature o'z papkasida (`features/A` `features/B` ga kirmaydi, F.3.1). Umumiy fayllar (`router.tsx`, `i18n/*.json`, `realtime/handlers`) ni faqat asosiy sessiya birlashtiradi.
+
+## 6. Dizayn bo'lmaguncha
+
+Dizayn hali yo'q (F.1.1). Shuning uchun:
+- feature kodi UI kutubxonasini import qilmaydi, faqat `src/ui/` o'ramlarini;
+- rang, o'lcham, shrift kodda yozilmaydi — faqat `ui/tokens.css` dagi CSS o'zgaruvchilari;
+- matn kodda yozilmaydi — faqat i18n kaliti;
+- test markupga emas, rol va matnga tayanadi (`getByRole`, `getByLabelText`).
+
+Shunda dizayn kelganda sahifalar qayta yozilmaydi.
+
+## 7. Birinchi sessiyada Claude'ga beriladigan xabar
+
+```
+Men Abdullohman, shu loyihada faqat frontend qilaman. FRONTEND.md ni o'qi va unga qat'iy amal qil:
+faqat apps/web/ ichiga yoz, branch abdulloh. origin/miraziz dan abdulloh branchini och
+(bor bo'lsa origin/miraziz ni merge qil), tz/12-frontend.md ni to'liq o'qi va F0 bosqichini boshla.
+Tugagach to'xtab, hisobot ber.
+```

@@ -1038,6 +1038,8 @@ Zod bilan ishga tushishda tekshiriladi (A.6). «Majburiy» — yo'q bo'lsa serve
 
 ---
 
+> **Qo'shimcha (15.12.2026, 4-modul):** `PDF_CHROMIUM_PATH` — PDF yasash uchun Chromium yo'li (ixtiyoriy; berilmasa tizimdan qidiriladi). Serverda Chromium o'rnatilgan bo'lishi shart, aks holda prays PDF ishlamaydi.
+
 ## S.8. Ma'lumot modeli egaligi
 
 Jadvalga faqat egasi migratsiya yozadi. «Boshqalar so'ragan» — shartnoma bo'yicha egasi qo'shadigan yoki o'zgartiradigan ustunlar.

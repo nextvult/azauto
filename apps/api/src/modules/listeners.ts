@@ -8,6 +8,10 @@
  */
 import { registerCrm } from './clients/crm.listeners.js';
 import { registerConversations } from './conversations/conversations.listeners.js';
+import { registerSales } from './sales/sales.listeners.js';
+import { registerTasks } from './tasks/tasks.listeners.js';
+// --- 5-modul ---
+import { registerStaff } from './staff/staff.listeners.js';
 
 let registered = false;
 
@@ -16,4 +20,8 @@ export function registerListeners(): void {
   registered = true;
   registerCrm();
   registerConversations();
+  registerTasks();
+  registerSales();
+  // --- 5-modul ---
+  registerStaff();
 }

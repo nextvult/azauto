@@ -56,7 +56,7 @@ export async function mergeClients(
     // Ikki karta bir vaqtda birlashtirilmasligi uchun ID tartibida qulflanadi (1.15.1).
     const ids = [primaryId, secondaryId].sort();
     await tx.$queryRaw`SELECT id FROM "Client" WHERE id IN (${ids[0]}::uuid, ${ids[1]}::uuid)
-      ORDER BY id FOR UPDATE`;
+      ORDER BY id FOR NO KEY UPDATE`;
     // Tranzaksiya bitta ulanishda: so'rovlar ketma-ket.
     const p = await tx.client.findUnique({
       where: { id: primaryId },

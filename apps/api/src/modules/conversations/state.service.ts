@@ -245,7 +245,8 @@ export async function findClientsByPhoneInMessages(
 
 /**
  * `listInboundForPenalty` (5-modul jarimasi): mas'ulga kelgan `IN` xabarlar va ularga birinchi
- * xodim javobi vaqti.
+ * javob vaqti. Javob (5.12.6, 5.17.2): har qanday chiquvchi xabar (AI, avtomatik, xodim; ichki
+ * izoh va `FORM_SMS` emas) yoki gaplashilgan qo'ng'iroq.
  */
 export async function listInboundForPenalty(input: { ownerIds: string[]; from: Date; to: Date }) {
   if (!input.ownerIds.length) return [];
@@ -265,8 +266,10 @@ export async function listInboundForPenalty(input: { ownerIds: string[]; from: D
     JOIN "Client" c ON c.id = m."clientId"
     LEFT JOIN LATERAL (
       SELECT o."occurredAt" AS at FROM "Message" o
-      WHERE o."clientId" = m."clientId" AND o.direction = 'OUT'
-        AND o."authorType" IN ('USER', 'EXTERNAL') AND o.status IS DISTINCT FROM 'FAILED'
+      WHERE o."clientId" = m."clientId"
+        AND ((o.direction = 'OUT' AND o.type NOT IN ('CALL', 'EVENT')
+              AND o.status IS DISTINCT FROM 'FAILED' AND o.purpose IS DISTINCT FROM 'FORM_SMS')
+          OR (o.type = 'CALL' AND o.payload->>'result' = 'ANSWERED'))
         AND o."occurredAt" >= m."occurredAt"
       ORDER BY o."occurredAt" ASC LIMIT 1) r ON true
     WHERE m.direction = 'IN' AND m."ownerIdAtReceive" = ANY(${input.ownerIds}::uuid[])

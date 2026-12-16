@@ -10,9 +10,12 @@ import { resolveSegment } from './modules/auth/segment.js';
 import { authenticateAccessToken } from './modules/auth/session.service.js';
 import { registerListeners } from './modules/listeners.js';
 import { settingsStore } from './modules/settings/settings.service.js';
+// --- 5-modul ---
+import { scheduleCache } from './modules/staff/schedule.cache.js';
 
 registerListeners();
 await settingsStore.subscribe();
+await scheduleCache.subscribe(); // --- 5-modul --- jadval keshi invalidatsiyasi (5.5.2)
 
 const app = createApp();
 const server = createServer(app);
@@ -49,6 +52,7 @@ async function shutdown(signal: string) {
   force.unref();
   await closeSocket(); // http serverni ham yopadi
   await settingsStore.unsubscribe();
+  await scheduleCache.unsubscribe(); // --- 5-modul ---
   await closeQueues();
   await closeAllRedis();
   await prisma.$disconnect();

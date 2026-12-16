@@ -2,11 +2,16 @@ import type { Job } from 'bullmq';
 import { scheduleConversations, startConversationWorkers } from './jobs/conversations.js';
 import { processCrm, scheduleCrm } from './jobs/crm.js';
 import { processMaintenance, scheduleMaintenance } from './jobs/maintenance.js';
+import { startSalesWorkers } from './jobs/sales.js';
+import { scheduleTasks, startTaskWorkers } from './jobs/tasks.js';
 import { domainEvents, type DomainEventJobData } from './lib/domainEvents.js';
 import { logger } from './lib/logger.js';
 import { prisma } from './lib/prisma.js';
 import { closeQueues, createWorker, QUEUES } from './lib/queue.js';
 import { closeAllRedis } from './lib/redis.js';
+// --- 5-modul ---
+import { scheduleStaff, startStaffWorkers } from './jobs/staff.js';
+import { scheduleCache } from './modules/staff/schedule.cache.js';
 import { useSocketEmitter } from './lib/socket.js';
 import { registerListeners } from './modules/listeners.js';
 import { settingsStore } from './modules/settings/settings.service.js';
@@ -27,6 +32,10 @@ const workers = [
   createWorker(QUEUES.maintenance, processMaintenance, { concurrency: 1 }),
   createWorker(QUEUES.crm, processCrm, { concurrency: 1 }),
   ...startConversationWorkers(),
+  ...startTaskWorkers(),
+  ...startSalesWorkers(),
+  // --- 5-modul ---
+  ...startStaffWorkers(),
 ];
 for (const w of workers) {
   w.on('failed', (job, err) =>
@@ -36,6 +45,10 @@ for (const w of workers) {
 await scheduleMaintenance();
 await scheduleCrm();
 await scheduleConversations();
+await scheduleTasks();
+// --- 5-modul ---
+await scheduleCache.subscribe();
+await scheduleStaff();
 logger.info('worker ishga tushdi');
 
 let stopping = false;
@@ -47,6 +60,7 @@ async function shutdown(signal: string) {
   force.unref();
   await closeQueues();
   await settingsStore.unsubscribe();
+  await scheduleCache.unsubscribe(); // --- 5-modul ---
   await closeAllRedis();
   await prisma.$disconnect();
   process.exit(0);

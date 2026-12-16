@@ -2,6 +2,7 @@ import {
   ROLES,
   ROLE_PERMISSIONS,
   ROLE_SEGMENT,
+  type Permission,
   type Role,
   type Segment,
   type UserCreateBody,
@@ -346,6 +347,29 @@ export async function listSegmentStaff(segment: Segment, db: Db = prisma): Promi
   return db.user.findMany({
     where: { role: { in: roles }, isActive: true, deletedAt: null },
     orderBy: { createdAt: 'asc' },
+    select: { id: true, name: true, role: true, isActive: true, locale: true },
+  });
+}
+
+/**
+ * `users.listActiveWithPermission` (S.3.1): ruxsat kaliti bor roldagi faol xodimlar, `createdAt`
+ * tartibida. `segment` berilsa — roli shu segmentga tegishli yoki segmentsiz (admin) xodimlar.
+ * Rol nomi bilan solishtirilmaydi (0.2).
+ */
+export async function listActiveWithPermission(
+  permission: Permission,
+  o: { segment?: Segment } = {},
+  db: Db = prisma,
+): Promise<UserBasic[]> {
+  const roles = ROLES.filter(
+    (r) =>
+      ROLE_PERMISSIONS[r].has(permission) &&
+      (!o.segment || ROLE_SEGMENT[r] === null || ROLE_SEGMENT[r] === o.segment),
+  );
+  if (!roles.length) return [];
+  return db.user.findMany({
+    where: { role: { in: roles }, isActive: true, deletedAt: null },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: { id: true, name: true, role: true, isActive: true, locale: true },
   });
 }

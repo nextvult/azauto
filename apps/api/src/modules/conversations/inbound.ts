@@ -22,6 +22,7 @@ import {
 } from '../files/files.service.js';
 import {
   appendMessage,
+  lockClient,
   previewOf,
   syncLastMessagePreview,
   syncLastMessageStatus,
@@ -347,6 +348,13 @@ async function applyStatus(
 ): Promise<InboundResult> {
   const ref = await refOf(tx, accountId, ev.externalId);
   if (!ref) return { duplicate: false };
+  const head = await tx.message.findUnique({
+    where: { id: ref.messageId },
+    select: { clientId: true },
+  });
+  if (!head) return { duplicate: false, messageId: ref.messageId };
+  // Avval qulf, keyin o'qish: holat tekshiruvi eskirgan qatorga tayanmasin.
+  await lockClient(tx, head.clientId);
   const m = await tx.message.findUnique({ where: { id: ref.messageId } });
   if (!m || m.direction !== 'OUT') return { duplicate: false, messageId: ref.messageId };
   if (ev.status === 'FAILED') {
@@ -386,6 +394,7 @@ async function applyReadUpTo(
     select: { id: true, clientId: true },
   });
   if (!identity) return { duplicate: false };
+  await lockClient(tx, identity.clientId);
   const rows = await tx.message.findMany({
     where: {
       identityId: identity.id,
@@ -417,6 +426,13 @@ async function applyEditDelete(
 ): Promise<InboundResult> {
   const ref = await refOf(tx, accountId, ev.externalId);
   if (!ref) return { duplicate: false };
+  const head = await tx.message.findUnique({
+    where: { id: ref.messageId },
+    select: { clientId: true },
+  });
+  if (!head) return { duplicate: false, messageId: ref.messageId };
+  // Avval qulf, keyin o'qish: holat tekshiruvi eskirgan qatorga tayanmasin.
+  await lockClient(tx, head.clientId);
   const m = await tx.message.findUnique({ where: { id: ref.messageId } });
   if (!m || m.direction !== 'IN') return { duplicate: false, messageId: ref.messageId };
   if (ev.kind === 'edited') {

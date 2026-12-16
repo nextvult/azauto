@@ -1,6 +1,10 @@
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 /** Test bazasi `azauto_test`, Redis 15-baza (A.8). Har test oldidan tozalanadi (test/setup.ts). */
+const CHROMIUM = findChromium();
+
 export const TEST_ENV = {
   NODE_ENV: 'test',
   DATABASE_URL:
@@ -16,7 +20,34 @@ export const TEST_ENV = {
   FILES_DIR: process.env.TEST_FILES_DIR ?? '/tmp/azauto-test-files',
   FILE_URL_SECRET: 'test-file-url-secret-that-is-long-enough-0123456789',
   TEST_CHANNEL_ENABLED: 'true',
+  VAPID_PUBLIC_KEY:
+    'BN2csLhPRCa2yv7lyBJL_ejdiiL9E6743Sg0eY2btKle3fWEv-MCuT7pvBvf_ni4YWg2KkBrwjLfUUZSyM0o5do',
+  VAPID_PRIVATE_KEY: 'Z4LzQ-qU7v6YrNyPEgZ6tcMrBO-5sc4bKsDE1yMtTbo',
+  VAPID_SUBJECT: 'mailto:test@example.com',
+  // 4-modul: prays PDF testi uchun Chromium (4.13.3). Topilmasa PDF testi o'tkazib yuboriladi.
+  ...(CHROMIUM ? { PDF_CHROMIUM_PATH: CHROMIUM } : {}),
 };
+
+/**
+ * Chromium yo'li: `PDF_CHROMIUM_PATH`, PATH'dagi `chromium`/`google-chrome`, yoki NixOS'da
+ * `nix build nixpkgs#chromium` bilan olingan nusxa (`/nix/store/<hash>-chromium-<versiya>`).
+ */
+function findChromium(): string | null {
+  if (process.env.PDF_CHROMIUM_PATH) return process.env.PDF_CHROMIUM_PATH;
+  for (const dir of (process.env.PATH ?? '').split(':')) {
+    for (const name of ['chromium', 'chromium-browser', 'google-chrome']) {
+      if (dir && existsSync(join(dir, name))) return join(dir, name);
+    }
+  }
+  try {
+    const hit = readdirSync('/nix/store').find((n) => /^[a-z0-9]{32}-chromium-\d[\d.]*$/.test(n));
+    if (hit && existsSync(`/nix/store/${hit}/bin/chromium`))
+      return `/nix/store/${hit}/bin/chromium`;
+  } catch {
+    // NixOS emas
+  }
+  return null;
+}
 
 export default defineConfig({
   test: {
