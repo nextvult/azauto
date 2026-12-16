@@ -54,11 +54,11 @@ const SECTION_BY_TYPE: Record<string, string> = {
   DEAL_ASSIGNED: '/clients',
   MONITOR_ALERT: '/settings/system',
   AUTOMATION_RULE_FAILING: '/settings/auto-messages',
-  DELIVERY_DELIVERED: '/delivery',
-  DELIVERY_DELIVERED_SHORT: '/delivery',
-  DELIVERY_RETURNED: '/delivery',
-  COURIER_INACTIVE: '/delivery',
-  MASTER_WORK_PENDING: '/delivery',
+  // «Kuryer va usta» sahifasi olib tashlangan (2026-12-16): yetkazish holati — buyurtmada;
+  // kuryer/usta turlarining alohida bo'limi yo'q (faqat o'qildi).
+  DELIVERY_DELIVERED: '/orders',
+  DELIVERY_DELIVERED_SHORT: '/orders',
+  DELIVERY_RETURNED: '/orders',
   SHOP_ORDER_CREATED: '/orders',
   SHOP_ORDER_CANCELLED: '/orders',
   COACH_DAILY_REPORT: '/analytics',

@@ -2,7 +2,16 @@ import { COMPLAINT_RESOLUTIONS } from '@azauto/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
-import { Badge, Button, EmptyState, ErrorState, SkeletonList, toast } from '@/ui';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  ErrorState,
+  SkeletonList,
+  toast,
+  usePresence,
+  usePresenceValue,
+} from '@/ui';
 import { useCardFormat } from '../format';
 import {
   useComplaintsQuery,
@@ -24,7 +33,10 @@ export function ComplaintsTab({ clientId }: { clientId: string }) {
   const create = useCreateComplaintMutation(clientId);
   const resolve = useResolveComplaintMutation(clientId);
   const [adding, setAdding] = useState(false);
-  const [resolving, setResolving] = useState<ClientComplaint | null>(null);
+  const [liveResolving, setResolving] = useState<ClientComplaint | null>(null);
+  // Yopilgan oynalar chiqish animatsiyasi davomida oxirgi holat bilan chiziladi (`open={false}`).
+  const { value: resolving, open: resolveOpen } = usePresenceValue(liveResolving);
+  const addingPresence = usePresence(adding);
 
   const closeAdd = () => {
     setAdding(false);
@@ -76,8 +88,9 @@ export function ComplaintsTab({ clientId }: { clientId: string }) {
           ))}
         </ul>
       )}
-      {adding && (
+      {addingPresence.mounted && (
         <TextCreateDialog
+          open={adding}
           title={t('complaint.addTitle')}
           description={t('complaint.addHint')}
           label={t('complaint.text')}
@@ -100,6 +113,8 @@ export function ComplaintsTab({ clientId }: { clientId: string }) {
       )}
       {resolving && (
         <ResolveDialog<Resolution>
+          key={resolving.id}
+          open={resolveOpen}
           title={t('complaint.resolveTitle')}
           options={options}
           pending={resolve.isPending}

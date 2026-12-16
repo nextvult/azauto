@@ -11,7 +11,16 @@ import { useDocumentTitleOverride } from '@/app/useDocumentMeta';
 import { usePermission } from '@/auth/usePermission';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { registerRealtimeHandlers } from '@/realtime/registry';
-import { Banner, Button, EmptyState, ErrorState, Tabs, toast, type TabItem } from '@/ui';
+import {
+  Banner,
+  Button,
+  EmptyState,
+  ErrorState,
+  Tabs,
+  toast,
+  usePresence,
+  type TabItem,
+} from '@/ui';
 import { ClientsIcon } from '../icons';
 import { channelIcon, initials } from '../iconUtils';
 import { formatPhone } from '../list/format';
@@ -274,6 +283,7 @@ function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: 
   // `?open=chat` (bildirishnoma havolasi, B-11) esa har doim chatni ochadi.
   const [infoOpen, setInfoOpen] = useState(() => tab !== 'main' && !opensChat(search));
   const [requesting, setRequesting] = useState(false);
+  const requestPresence = usePresence(requesting);
   const [external, setExternal] = useState(false);
   const hasSide = useHasClientCardSlot('orders');
 
@@ -514,7 +524,9 @@ function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: 
         )}
       </div>
 
-      {requesting && <ProductRequestDialog card={card} onClose={() => setRequesting(false)} />}
+      {requestPresence.mounted && (
+        <ProductRequestDialog open={requesting} card={card} onClose={() => setRequesting(false)} />
+      )}
     </article>
   );
 }

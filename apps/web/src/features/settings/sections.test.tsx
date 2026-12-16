@@ -223,8 +223,13 @@ describe('SettingsLayout — ichki sahifa', () => {
 
     await user.click(screen.getByRole('link', { name: 'Orqaga' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings'));
-    expect(await screen.findByText(/Chapdan bo'limni tanlang/)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Orqaga' })).not.toBeInTheDocument();
+    // Izoh matni ichki bo'limda ham bor (layout sarlavhasi), shuning uchun u o'tish tugaganini
+    // bildirmaydi: `router.state` darhol, DOM esa `startTransition` bilan keyinroq almashadi.
+    // O'tish tugashini — «Orqaga» havolasi yo'qolishini — kutamiz.
+    await waitFor(() =>
+      expect(screen.queryByRole('link', { name: 'Orqaga' })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText(/Chapdan bo'limni tanlang/)).toBeInTheDocument();
   });
 
   it("E-09: qidiruvda Enter birinchi natijani ochadi; ↓/↑ natijalar bo'ylab yuradi", async () => {

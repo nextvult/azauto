@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { usePipelineStagesQuery, usePublicSettingsQuery } from '@/app/bootQueries';
 import { usePermission } from '@/auth/usePermission';
-import { Badge, Button, Field, Select, toast, type BadgeProps } from '@/ui';
+import { Badge, Button, Field, Select, toast, usePresenceValue, type BadgeProps } from '@/ui';
 import { ClientsIcon } from '../../icons';
 import type { ClientCard, ClientCardDeal } from '../../types';
 import { cardApi, type DealLose, type DealReopen, type DealSpam, type DealWin } from '../api';
@@ -60,7 +60,9 @@ export function DealBlock({ card }: { card: ClientCard }) {
   const { data: stages = [] } = usePipelineStagesQuery(card.segment);
   const { data: settings } = usePublicSettingsQuery();
   const canReopenSpam = usePermission('deals.reopenSpam');
-  const [dialog, setDialog] = useState<{ kind: DialogKind; deal: ClientCardDeal } | null>(null);
+  const [liveDialog, setDialog] = useState<{ kind: DialogKind; deal: ClientCardDeal } | null>(null);
+  // Yopilgan oyna chiqish animatsiyasi davomida oxirgi holat bilan chiziladi (`open={false}`).
+  const { value: dialog, open: dialogOpen } = usePresenceValue(liveDialog);
 
   const deal = card.activeDeal;
   const ru = i18n.resolvedLanguage === 'ru';
@@ -222,6 +224,7 @@ export function DealBlock({ card }: { card: ClientCard }) {
 
       {dialog?.kind === 'win' && (
         <WinDialog
+          open={dialogOpen}
           version={dialog.deal.version}
           pending={a.win.isPending}
           error={a.win.error}
@@ -233,6 +236,7 @@ export function DealBlock({ card }: { card: ClientCard }) {
       )}
       {dialog?.kind === 'lose' && (
         <LoseDialog
+          open={dialogOpen}
           version={dialog.deal.version}
           pending={a.lose.isPending}
           error={a.lose.error}
@@ -244,6 +248,7 @@ export function DealBlock({ card }: { card: ClientCard }) {
       )}
       {dialog?.kind === 'spam' && (
         <SpamDialog
+          open={dialogOpen}
           version={dialog.deal.version}
           pending={a.spam.isPending}
           error={a.spam.error}
@@ -255,6 +260,7 @@ export function DealBlock({ card }: { card: ClientCard }) {
       )}
       {dialog?.kind === 'reopen' && (
         <ReopenDialog
+          open={dialogOpen}
           version={dialog.deal.version}
           pending={a.reopen.isPending}
           error={a.reopen.error}

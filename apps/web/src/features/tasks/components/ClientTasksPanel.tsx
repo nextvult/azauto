@@ -14,6 +14,9 @@ import { TaskCard } from './TaskCard';
 import { TaskDialog } from './TaskDialog';
 import '../tasks.css';
 
+/** Yopiq oyna uchun to'ldiruvchi (oyna doim chiziladi — chiqish animatsiyasi uchun). */
+const NO_TASK = { id: '', version: 0 };
+
 export type ClientTasksPanelProps = {
   clientId: string;
   /** Faol murojaat: yangi vazifa unga bog'lanadi (3.7). */
@@ -106,9 +109,12 @@ export function ClientTasksPanel({ clientId, dealId }: ClientTasksPanelProps) {
         onClose={() => setEditing(null)}
         taskId={editing ?? undefined}
       />
-      {completing && (
-        <CompleteTaskDialog open task={completing} onClose={() => setCompleting(null)} />
-      )}
+      {/* Doim chiziladi (yopiq — hech narsa): yopilganda chiqish animatsiyasi oxirgi vazifa bilan. */}
+      <CompleteTaskDialog
+        open={completing !== null}
+        task={completing ?? NO_TASK}
+        onClose={() => setCompleting(null)}
+      />
     </section>
   );
 }

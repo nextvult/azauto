@@ -20,10 +20,12 @@ type Props = {
   user: StaffMember | null;
   onClose: () => void;
   onDone: (created: boolean) => void;
+  /** `false` — yopilmoqda (chiqish animatsiyasi). Standart `true`. */
+  open?: boolean;
 };
 
 /** Maket «Yangi xodim» / «Tahrirlash: login» oynasi — haqiqiy `POST/PATCH /users`. */
-export function StaffDialog({ user, onClose, onDone }: Props) {
+export function StaffDialog({ user, onClose, onDone, open = true }: Props) {
   const { t } = useTranslation('staff');
   const f = useStaffDialogForm(user, () => onDone(!user));
   const { register, watch } = f.form;
@@ -33,7 +35,7 @@ export function StaffDialog({ user, onClose, onDone }: Props) {
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       dirty={f.form.formState.isDirty}
       closeRef={closeRef}

@@ -1,7 +1,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
-import { Badge, Button, EmptyState, ErrorState, Field, Select, SkeletonList, toast } from '@/ui';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  ErrorState,
+  Field,
+  Select,
+  SkeletonList,
+  toast,
+  usePresence,
+  usePresenceValue,
+} from '@/ui';
 import type { ClientCard, ClientProductRequest } from '../../types';
 import { useCardFormat } from '../format';
 import {
@@ -19,12 +30,22 @@ const RESOLUTIONS = ['TOLD_CLIENT', 'CLIENT_BOUGHT', 'NOT_NEEDED', 'OTHER'] as c
 type Resolution = (typeof RESOLUTIONS)[number];
 
 /** Yangi so'rov oynasi: matn + ixtiyoriy mashina; faol murojaatga bog'lanadi (1.12.2). */
-export function ProductRequestDialog({ card, onClose }: { card: ClientCard; onClose: () => void }) {
+export function ProductRequestDialog({
+  card,
+  onClose,
+  open = true,
+}: {
+  card: ClientCard;
+  onClose: () => void;
+  /** `false` — yopilmoqda (chiqish animatsiyasi). */
+  open?: boolean;
+}) {
   const { t } = useTranslation('clientCard');
   const create = useCreateProductRequestMutation(card.id);
   const [vehicleId, setVehicleId] = useState(card.activeDeal?.vehicleId ?? '');
   return (
     <TextCreateDialog
+      open={open}
       title={t('request.addTitle')}
       description={t('request.addHint')}
       label={t('request.text')}
@@ -69,7 +90,10 @@ export function RequestsTab({ card }: { card: ClientCard }) {
   const query = useProductRequestsQuery(card.id);
   const resolve = useResolveProductRequestMutation(card.id);
   const [adding, setAdding] = useState(false);
-  const [resolving, setResolving] = useState<ClientProductRequest | null>(null);
+  const [liveResolving, setResolving] = useState<ClientProductRequest | null>(null);
+  // Yopilgan oynalar chiqish animatsiyasi davomida oxirgi holat bilan chiziladi (`open={false}`).
+  const { value: resolving, open: resolveOpen } = usePresenceValue(liveResolving);
+  const addingPresence = usePresence(adding);
   const vehicles = new Map(card.vehicles.map((v) => [v.id, vehicleTitle(v)]));
 
   const closeResolve = () => {
@@ -118,9 +142,13 @@ export function RequestsTab({ card }: { card: ClientCard }) {
           ))}
         </ul>
       )}
-      {adding && <ProductRequestDialog card={card} onClose={() => setAdding(false)} />}
+      {addingPresence.mounted && (
+        <ProductRequestDialog open={adding} card={card} onClose={() => setAdding(false)} />
+      )}
       {resolving && (
         <ResolveDialog<Resolution>
+          key={resolving.id}
+          open={resolveOpen}
           title={t('request.resolveTitle')}
           options={options}
           pending={resolve.isPending}

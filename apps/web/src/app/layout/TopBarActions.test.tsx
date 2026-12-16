@@ -132,7 +132,7 @@ describe('Menyu: maket tab-sahifalari (NAV_PARENTS)', () => {
   it('navParentOf: ildiz va ichki yo`llar prefiks bo`yicha', () => {
     expect(navParentOf('/payroll')).toBe('/staff');
     expect(navParentOf('/payroll/attendance')).toBe('/staff');
-    expect(navParentOf('/products/abc/history')).toBe('/catalog');
+    expect(navParentOf('/products/abc/history')).toBeNull(); // o'zi menyu punkti
     expect(navParentOf('/payrollx')).toBeNull();
     expect(navParentOf('/dashboard/team')).toBeNull(); // menyu punkti o'zi prefiks — NavLink faol
   });
@@ -146,15 +146,14 @@ describe('Menyu: maket tab-sahifalari (NAV_PARENTS)', () => {
     );
   });
 
-  it('/products ochiq — «Katalog (FMSI)» punkti faol, yo`l Katalog orqali', async () => {
+  it('/products ochiq — «Tovar bazasi» o`zi menyu punkti, yo`l «Savdo › Tovar bazasi»', async () => {
     renderApp({ route: '/products', user: makeAdmin() });
-    const link = within(await menu()).getByRole('link', { name: 'Katalog (FMSI)' });
+    const title = i18n.t('products:title');
+    const link = within(await menu()).getByRole('link', { name: title });
     expect(link).toHaveAttribute('aria-current', 'page');
-    // Maket: sarlavha — ota sahifa nomi, yo'l — «Savdo › Katalog › Tovar bazasi».
-    const parentTitle = i18n.t('catalog:title');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(parentTitle);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title);
     expect(screen.getByRole('navigation', { name: 'Joylashuv' })).toHaveTextContent(
-      `Savdo › ${parentTitle} › ${i18n.t('products:title')}`,
+      `Savdo › ${title}`,
     );
   });
 });

@@ -6,7 +6,15 @@ import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useSegment } from '@/app/segmentStore';
 import { usePermission } from '@/auth/usePermission';
 import { NEXT_PAGE_ONCE, useInfiniteScroll } from '@/lib/infinite';
-import { Button, Checkbox, EmptyState, ErrorState, PageHeader } from '@/ui';
+import {
+  Button,
+  Checkbox,
+  EmptyState,
+  ErrorState,
+  PageHeader,
+  usePresence,
+  usePresenceValue,
+} from '@/ui';
 import { UnsortedSkeleton } from '../components/UnsortedSkeleton';
 import { SpamDialog } from '../../actions/DealDialogs';
 import { IncomingIcon } from '../../icons';
@@ -45,6 +53,10 @@ export default function UnsortedPage() {
   // Bitta qatorni berish (qator tugmasi) — tanlovga tegmaydi.
   const [assignOne, setAssignOne] = useState<string | null>(null);
   const [spamCard, setSpamCard] = useState<DealCard | null>(null);
+  // Yopilgan oynalar chiqish animatsiyasi davomida oxirgi holat bilan chiziladi (`open={false}`).
+  const assignOneShown = usePresenceValue(assignOne);
+  const spamShown = usePresenceValue(spamCard);
+  const assigningPresence = usePresence(assigning);
   const onAssignOne = useCallback((c: DealCard) => setAssignOne(c.clientId), []);
   const onSpam = useCallback((c: DealCard) => setSpamCard(c), []);
 
@@ -176,16 +188,24 @@ export default function UnsortedPage() {
         )}
       </div>
 
-      {assignOne && (
+      {assignOneShown.value && (
         <AssignDialog
-          clientIds={[assignOne]}
+          open={assignOneShown.open}
+          clientIds={[assignOneShown.value]}
           onClose={() => setAssignOne(null)}
           onDone={() => setAssignOne(null)}
         />
       )}
-      {spamCard && <SpamDialog card={spamCard} onClose={() => setSpamCard(null)} />}
-      {assigning && (
+      {spamShown.value && (
+        <SpamDialog
+          open={spamShown.open}
+          card={spamShown.value}
+          onClose={() => setSpamCard(null)}
+        />
+      )}
+      {assigningPresence.mounted && (
         <AssignDialog
+          open={assigning}
           clientIds={clientIds}
           onClose={() => setAssigning(false)}
           onDone={() => {

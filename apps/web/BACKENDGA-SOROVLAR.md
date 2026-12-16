@@ -143,17 +143,17 @@ tekshiradi). Marshrut → kalit jadvali: `src/app/router.tsx` boshidagi izoh; si
    `Stock`, `CarModel`. Kalit `orders.create` (yaratish), «Berildi»/bekor — `orders.deliver`.
 2. `/payments` — `GET /payments/receipts` (chatdagi cheklar, AI o'qigan), chekni buyurtmaga bog'lash; DTO
    `payments/types.ts`: `PaymentReceipt`, `PaymentStatus`, `PaymentSource`, `OrderOption`. Kalit `orders.create`.
-3. `/catalog`, `/catalog/item/:id` — `GET /catalog/search?q&mode&make&model&year&axle`, `GET /catalog/items/:id`,
+3. **[Foydalanuvchi qarori bilan frontenddan olib tashlandi (2026-12-16) — so'rov dolzarb emas.]** ~~`/catalog`, `/catalog/item/:id` — `GET /catalog/search?q&mode&make&model&year&axle`, `GET /catalog/items/:id`,
    OE bog'lash; DTO `catalog/types.ts`: `CatalogItem`, `CrossRef`, `OeLink`, `Vehicle`, `CodeRef`. O'qish — hamma CRM
-   roli; o'chirish faqat admin (manba 04) — **yangi kalit kerak: `catalog.delete`**.
+   roli; o'chirish faqat admin (manba 04) — **yangi kalit kerak: `catalog.delete`**.~~
 4. `/products` — `GET /products` (+ guruhlar, sotuvlar), import; DTO `products/types.ts`: `Product`, `ProductGroup`,
    `ProductSale`, `ImportField`. Tannarx — `products.costPrice`; yozish faqat admin — **yangi kalit: `products.manage`**.
-5. `/post` — `GET /settings/post-tariffs` (yoki shu ma'nodagi), DTO `postCalc/types.ts`: `PostTariff`. Faqat Dona
-   segmenti (frontend `segments: ['RETAIL']`).
-6. `/delivery`, `/delivery/works` — `GET /deliveries`, `GET /master-works`, holat o'zgartirish; DTO `delivery/types.ts`:
+5. **[Foydalanuvchi qarori bilan frontenddan olib tashlandi (2026-12-16) — so'rov dolzarb emas.]** ~~`/post` — `GET /settings/post-tariffs` (yoki shu ma'nodagi), DTO `postCalc/types.ts`: `PostTariff`. Faqat Dona
+   segmenti (frontend `segments: ['RETAIL']`).~~
+6. **[Foydalanuvchi qarori bilan frontenddan olib tashlandi (2026-12-16) — so'rov dolzarb emas.]** ~~`/delivery`, `/delivery/works` — `GET /deliveries`, `GET /master-works`, holat o'zgartirish; DTO `delivery/types.ts`:
    `Delivery`, `Courier`, `DeliveryZone` (narx faqat admin), `MasterWork`, `Master`, `ServiceOption`. Yetkazishlar —
    `orders.create` (hamma CRM roli); «Usta ishlari» faqat admin — hozir `orders.deliver`, **alohida kalit kerak:
-   `masterWorks.read`**; zona narxi — **`delivery.zonePrices`** (yoki javobda admin bo'lmaganga narx berilmasin).
+   `masterWorks.read`**; zona narxi — **`delivery.zonePrices`** (yoki javobda admin bo'lmaganga narx berilmasin).~~
 7. `/staff`, `/staff/schedule` — jamoa haqiqiy (`GET /users`); kerak: bugungi davomat sanoqlari, ish jadvali (oklad
    bilan), dam olish kunlari; DTO `staff/types.ts`: `StaffMember`. Kalit `users.read`.
 8. `/payroll` (+ `?xodim=` hisob oynasi), `/payroll/attendance|my|closed` — oylik hisobi, davomat jadvali, oy yopish,

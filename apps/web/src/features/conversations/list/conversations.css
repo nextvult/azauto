@@ -323,17 +323,18 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  /* Sig'masa (C-05: uz tilida sanoqlar bilan) keyingi qatorga o'tadi — kesilgan, ko'rinmaydigan tab
-     qolmaydi. Odatda bitta qator. */
-  flex-wrap: wrap;
-  row-gap: 4px;
-  overflow: visible;
+  /* Doim bitta qator: ixcham tablar kompyuterda sig'adi; tor ekranda (telefon) yonga aylanadi
+     (C-05: tanlangan tab ko'rinishga suriladi — InboxFilters). */
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .inbox-filters__tabs .ui-tabs[data-variant='pills'] [role='tab'] {
+  flex: none;
   min-height: 26px;
   height: 26px;
-  gap: 4px;
-  padding: 0 6px;
+  gap: 3px;
+  padding: 0 4px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface);
@@ -354,9 +355,6 @@
   border-color: transparent;
   background: var(--color-accent-soft);
   color: var(--color-accent-text);
-}
-.inbox-filters__tabs [role='tab'][id$='-tab-STARRED'] {
-  padding: 0 5px;
 }
 .inbox-filters__tabs [role='tab'] .cv-ico {
   width: 14px;
@@ -759,12 +757,6 @@
   .conversations:has(> .conv-aside) {
     grid-template-columns: minmax(0, 316px) minmax(0, 1fr) minmax(0, 256px);
   }
-  .inbox-filters__tabs .ui-tabs[data-variant='pills'] [role='tab'] {
-    padding: 0 6px;
-  }
-  .inbox-filters__tabs [role='tab'][id$='-tab-STARRED'] {
-    padding: 0 5px;
-  }
 }
 @media (max-width: 1100px) {
   .conversations:has(> .conv-aside) {
@@ -774,7 +766,7 @@
     display: none;
   }
   .inbox-filters__tabs .ui-tabs[data-variant='pills'] [role='tab'] {
-    padding: 0 5px;
+    padding: 0 3px;
     font-size: var(--font-size-xs);
   }
   .conversations {
@@ -792,8 +784,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .inbox-filters__tabs .ui-tabs[data-variant='pills'] [role='tab'] {
-    padding: 0 8px;
-    font-size: var(--font-size-sm);
+    padding: 0 4px;
   }
 }
 

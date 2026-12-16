@@ -1,3 +1,4 @@
+import './zodSetup'; // birinchi: zod `jitless` (CSP ostida eval sinovi yo'q)
 import i18next from 'i18next';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

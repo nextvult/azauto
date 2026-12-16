@@ -13,6 +13,8 @@ export type ResolveDialogProps<R extends string> = {
   error: unknown;
   onSubmit: (body: { resolution: R; comment?: string }) => void;
   onClose: () => void;
+  /** `false` — yopilmoqda (chiqish animatsiyasi). Standart `true`. */
+  open?: boolean;
 };
 
 /** Shikoyat va tovar so'rovini yopish oynasi (1.12): natija + izoh («Boshqa» da majburiy). */
@@ -23,6 +25,7 @@ export function ResolveDialog<R extends string>({
   error,
   onSubmit,
   onClose,
+  open = true,
 }: ResolveDialogProps<R>) {
   const { t } = useTranslation(['clientCard', 'common']);
   const [resolution, setResolution] = useState('');
@@ -45,7 +48,7 @@ export function ResolveDialog<R extends string>({
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       title={title}
       size="sm"

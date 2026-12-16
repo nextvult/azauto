@@ -899,10 +899,20 @@ a.chat-name:hover {
 .chat-toolbar[data-compact] .chat-target-name {
   display: none;
 }
-/* Juda tor telefon (360 px va kamroq): «/» tugmasi o'rniga maydonga «/» yoziladi (placeholder aytadi). */
+/* Juda tor telefon (360 px va kamroq): «/» tugmasi o'rniga maydonga «/» yoziladi (placeholder aytadi);
+   rejimlar va kanal tugmasi ixchamroq — 320 px da yuborish tugmasigacha hammasi sig'adi. */
 @media (max-width: 370px) {
   .chat-toolbar[data-compact] .chat-slash {
     display: none;
+  }
+  .chat-toolbar[data-compact] .chat-mode {
+    padding: 0 3px;
+  }
+  .chat-toolbar[data-compact] .chat-modes {
+    gap: 1px;
+  }
+  .chat-toolbar .chat-target-menu .ui-menu > button {
+    padding: 0 2px;
   }
 }
 @media (min-width: 681px) {
@@ -1090,13 +1100,6 @@ a.chat-name:hover {
   }
   .chat-target-menu .ui-menu > button {
     padding: 0 4px;
-  }
-  .chat-modes {
-    flex: 0 1 auto;
-    flex-wrap: nowrap;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
   .chat-send {
     width: var(--touch-target);

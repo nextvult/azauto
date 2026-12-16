@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { Can } from '@/auth/Can';
-import { Badge, Button, Dialog, EmptyState, ErrorState, SkeletonList, toast } from '@/ui';
+import {
+  Badge,
+  Button,
+  Dialog,
+  EmptyState,
+  ErrorState,
+  SkeletonList,
+  toast,
+  usePresenceValue,
+} from '@/ui';
 import { Icon } from '../icons';
 import type { QuickReply } from '../types';
 import './quickReplies.css';
@@ -66,8 +75,13 @@ export default function QuickRepliesPage() {
     }
   }
 
-  const formReply = dialog?.kind === 'form' ? byId(dialog.id) : null;
-  const deleteReply = dialog?.kind === 'delete' ? byId(dialog.id) : null;
+  const formLive = dialog?.kind === 'form' ? byId(dialog.id) : null;
+  const formKey = dialog?.kind === 'form' ? (dialog.id ?? 'new') : null;
+  // Yopilgan oynalar chiqish animatsiyasi davomida oxirgi holat bilan chiziladi (`open={false}`).
+  const formShown = usePresenceValue(formKey);
+  const formReply = formShown.open ? formLive : (byId(formShown.value) ?? null);
+  const deleteShown = usePresenceValue(dialog?.kind === 'delete' ? byId(dialog.id) : null);
+  const deleteReply = deleteShown.value;
 
   const row = (r: QuickReply, index: number) => {
     const text = r.textUz.trim() ? r.textUz : r.textRu;
@@ -189,8 +203,10 @@ export default function QuickRepliesPage() {
         </div>
       )}
 
-      {dialog?.kind === 'form' && (
+      {formShown.value && (
         <QuickReplyFormDialog
+          key={formShown.value}
+          open={formShown.open}
           reply={formReply}
           onClose={() => setDialog(null)}
           onDone={(r) => {
@@ -203,7 +219,7 @@ export default function QuickRepliesPage() {
       )}
       {deleteReply && (
         <Dialog
-          open
+          open={deleteShown.open}
           onClose={() => setDialog(null)}
           title={t('quickReplies.delete.title')}
           footer={

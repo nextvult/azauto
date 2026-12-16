@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMatches } from 'react-router';
 import { useTheme } from '@/app/preferences';
@@ -71,9 +71,14 @@ function subscribeStatus(l: () => void): () => void {
   return () => statusListeners.delete(l);
 }
 
-/** `ForbiddenPage`: yopiq sahifa nomi o'rniga «Ruxsat yo'q» (h1, yo'l satri, brauzer tabi). */
+/**
+ * `ForbiddenPage`: yopiq sahifa nomi o'rniga «Ruxsat yo'q» (h1, yo'l satri, brauzer tabi).
+ * `useLayoutEffect`: TopBar (`useSyncExternalStore`) shu commit ichida, chizilishdan OLDIN
+ * yangilanadi. Oddiy `useEffect` da 403 sahifasi bir kadr yopiq sahifa nomi bilan chizilardi va
+ * D-08 testi h2 paydo bo'lgan zahoti h1 ni o'qiganda (yuk ostida) eski nomni ko'rardi.
+ */
 export function useStatusTitleOverride(title: string): void {
-  useEffect(() => {
+  useLayoutEffect(() => {
     setStatusTitle(title);
     return () => {
       if (statusTitle === title) setStatusTitle(null);

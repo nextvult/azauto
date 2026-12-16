@@ -53,6 +53,20 @@ export function InboxFilters({
     return () => document.removeEventListener('mousedown', onDown);
   }, [open]);
 
+  // Tablar bitta qatorda; tor ekranda yonga aylanadi — tanlangan tab doim ko'rinishda bo'lsin
+  // (sanoqlar kelganda tablar kengayadi — qayta tekshiriladi).
+  useEffect(() => {
+    const tab = rootRef.current?.querySelector<HTMLElement>(
+      '.inbox-filters__tabs [role="tab"][aria-selected="true"]',
+    );
+    const list = tab?.parentElement;
+    if (!tab || !list || list.scrollWidth <= list.clientWidth) return;
+    const l = list.getBoundingClientRect();
+    const r = tab.getBoundingClientRect();
+    if (r.left < l.left) list.scrollLeft -= l.left - r.left;
+    else if (r.right > l.right) list.scrollLeft += r.right - l.right;
+  }, [state.filter, counts]);
+
   const badgeOf = (f: InboxFilter): number | undefined => {
     if (f === 'NEEDS_REPLY') return counts?.needsReply;
     if (f === 'UNSORTED') return counts?.unsorted;

@@ -1,6 +1,5 @@
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { useState } from 'react';
 import { Badge, Button, Drawer } from '@/ui';
 import { money, usd } from '../filter';
@@ -32,7 +31,6 @@ type Props = { data: ProductsData; product: Product | null; onClose: () => void 
 /** Tovar tafsiloti (maket `#drawer-tovar`: o'ngdan chiqadigan panel, 480 px). */
 export function ProductDrawer({ data, product: current, onClose }: Props) {
   const { t } = useTranslation('products');
-  const navigate = useNavigate();
   // Yopilayotganda (chiqish animatsiyasi) oxirgi tovar ko'rinib tursin.
   const [last, setLast] = useState(current);
   if (current && current !== last) setLast(current);
@@ -46,21 +44,7 @@ export function ProductDrawer({ data, product: current, onClose }: Props) {
       onClose={onClose}
       title={product.name}
       description={`${product.code} · ${product.brand} · ${t('drawer.unit')}`}
-      footer={
-        <>
-          <Button onClick={onClose}>{t('drawer.close')}</Button>
-          <Button
-            variant="primary"
-            onClick={() => {
-              onClose();
-              void navigate(`/catalog?q=${encodeURIComponent(product.catalogNo ?? product.code)}`);
-            }}
-          >
-            <Ico name="katalog" />
-            {t('drawer.openCatalog')}
-          </Button>
-        </>
-      }
+      footer={<Button onClick={onClose}>{t('drawer.close')}</Button>}
     >
       <div className="pd-drawer">
         <div className="pd-d-top">

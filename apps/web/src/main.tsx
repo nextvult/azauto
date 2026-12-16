@@ -1,3 +1,4 @@
+import './zodSetup'; // birinchi: zod `jitless` (CSP ostida eval sinovi yo'q)
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { setLocaleProvider, setSegmentProvider } from '@/api/client';

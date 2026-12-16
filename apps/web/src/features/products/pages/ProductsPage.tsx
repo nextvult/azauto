@@ -13,7 +13,6 @@ import {
 } from '@/ui';
 import { usePermission } from '@/auth/usePermission';
 import { ImportDialog } from '../components/ImportDialog';
-import { PageTabs } from '../components/PageTabs';
 import { ProductDrawer } from '../components/ProductDrawer';
 import { ProductsSkeleton } from '../components/ProductsSkeleton';
 import { ProductsTable } from '../components/ProductsTable';
@@ -40,11 +39,10 @@ const GROUPS: readonly ProductGroup[] = ['pads', 'discs', 'filters'];
 export default function ProductsPage() {
   const { data, isPending, isError, refetch } = useProductsData();
   if (data) return <Products data={data} />;
-  // Sarlavha va tablar joyida; mazmun o'rnida unga teng skelet (yoki xato).
+  // Sarlavha joyida; mazmun o'rnida unga teng skelet (yoki xato).
   return (
     <div className="pd-page">
       <ProductsHeader />
-      <PageTabs />
       {isPending ? <ProductsSkeleton /> : isError && <ErrorState onRetry={() => void refetch()} />}
     </div>
   );
@@ -140,7 +138,6 @@ function Products({ data }: { data: ProductsData }) {
         onExport={exportCsv}
         onImport={canImport ? () => setImportOpen(true) : undefined}
       />
-      <PageTabs />
       <Reveal>
         <StatCards data={data} />
         <div className="pd-filters" role="search">

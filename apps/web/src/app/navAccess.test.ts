@@ -66,16 +66,14 @@ const access = (role: Role, path: string, segment: Segment = 'RETAIL') => {
 };
 
 describe('rol cheklovi (manba 01 § 2.2, 3.1)', () => {
-  it('menyu: admin — hamma 13 punkt («Mening oyligim» yo`q)', () => {
+  it('menyu: admin — hamma 11 punkt («Mening oyligim» yo`q)', () => {
     expect(menuOf(ctxOf('ADMIN'))).toEqual([
       '/dashboard',
       '/inbox',
       '/deals',
       '/orders',
       '/payments',
-      '/catalog',
-      '/post',
-      '/delivery',
+      '/products',
       '/tasks',
       '/clients',
       '/staff',
@@ -91,24 +89,27 @@ describe('rol cheklovi (manba 01 § 2.2, 3.1)', () => {
       '/deals',
       '/orders',
       '/payments',
-      '/catalog',
-      '/post',
-      '/delivery',
+      '/products',
       '/tasks',
       '/clients',
       '/payroll/my',
     ]);
   });
 
-  it('menyu: optom menejer — Pochta hisoblash yo`q (faqat Dona)', () => {
-    const menu = menuOf(ctxOf('WHOLESALE_MANAGER', 'WHOLESALE'));
-    expect(menu).not.toContain('/post');
-    expect(menu).toEqual(menuOf(ctxOf('OPERATOR')).filter((p) => p !== '/post'));
+  it('menyu: optom menejer — operator bilan bir xil', () => {
+    expect(menuOf(ctxOf('WHOLESALE_MANAGER', 'WHOLESALE'))).toEqual(menuOf(ctxOf('OPERATOR')));
   });
 
-  it('admin Optom rejimida — Pochta hisoblash menyuda yo`q, manzil «segment» sahifasi', () => {
-    expect(menuOf(ctxOf('ADMIN', 'WHOLESALE'))).not.toContain('/post');
-    expect(access('ADMIN', '/post', 'WHOLESALE')).toBe('segment');
+  it('olib tashlangan sahifalar (Katalog, Pochta, Kuryer va usta) — marshrut yo`q', () => {
+    const paths = shellRows().map((r) => r.path);
+    for (const gone of [
+      '/catalog',
+      '/catalog/item/:itemId',
+      '/post',
+      '/delivery',
+      '/delivery/works',
+    ])
+      expect(paths, gone).not.toContain(gone);
   });
 
   it.each([
@@ -117,7 +118,6 @@ describe('rol cheklovi (manba 01 § 2.2, 3.1)', () => {
     '/payroll/attendance',
     '/payroll/closed',
     '/tasks/team',
-    '/delivery/works',
     '/analytics',
     '/analytics/sales',
     '/analytics/funnel',
@@ -144,10 +144,7 @@ describe('rol cheklovi (manba 01 § 2.2, 3.1)', () => {
     '/orders',
     '/orders/new',
     '/payments',
-    '/catalog',
-    '/catalog/item/:itemId',
     '/products',
-    '/delivery',
     '/tasks/done',
     '/payroll',
     '/payroll/my',
@@ -239,7 +236,6 @@ describe('pageCrumbsOf: h1 va yo`l (umumiy qoida)', () => {
     ['/control', 'control:title', 'analytics:title'],
     ['/control/alerts', 'control:title', 'analytics:title'],
     ['/control/interventions', 'control:title', 'analytics:title'],
-    ['/products', 'catalog:title', 'catalog:title'],
     ['/payroll/attendance', 'staff:title', 'staff:title'],
     ['/dashboard/team', 'dashboard:title', 'dashboard:title'],
     ['/analytics/sales', 'analytics:title', 'analytics:title'],
@@ -247,7 +243,6 @@ describe('pageCrumbsOf: h1 va yo`l (umumiy qoida)', () => {
     ['/orders/new', 'orders:title', 'orders:title'],
     ['/clients/x1/cars', 'nav:clients', 'nav:clients'],
     ['/settings/company', 'nav:settings', 'nav:settings'],
-    ['/catalog/item/x1', 'catalog:title', 'catalog:title'],
   ])('%s — h1 %s, ota %s', (path, heading, section) => {
     const c = pageCrumbsOf(path, adminItems, 'x:title');
     expect(c).toMatchObject({ heading, section });
@@ -256,12 +251,12 @@ describe('pageCrumbsOf: h1 va yo`l (umumiy qoida)', () => {
     expect(topbarHeadingOf(c, 'x:title', true)).toBe('x:title');
   });
 
-  it('telefonda `/products` h1 — «Tovar bazasi» (products:title), kompyuterda — «Katalog»', () => {
-    const c = pageCrumbsOf('/products', adminItems, 'products:title');
-    expect(topbarHeadingOf(c, 'products:title', false)).toBe('catalog:title');
-    expect(topbarHeadingOf(c, 'products:title', true)).toBe('products:title');
+  it('telefonda `/payroll` h1 — «Oylik» (payroll:title), kompyuterda — «Xodimlar»', () => {
+    const c = pageCrumbsOf('/payroll', adminItems, 'payroll:title');
+    expect(topbarHeadingOf(c, 'payroll:title', false)).toBe('staff:title');
+    expect(topbarHeadingOf(c, 'payroll:title', true)).toBe('payroll:title');
     // Nomi yo'q marshrut: ikkala holatda ham `heading`.
-    expect(topbarHeadingOf(c, null, true)).toBe('catalog:title');
+    expect(topbarHeadingOf(c, null, true)).toBe('staff:title');
   });
 
   it('ota punkt ko`rinmasa (operator, `/payroll/my`): o`z punkti, «Shaxsiy» guruhi', () => {

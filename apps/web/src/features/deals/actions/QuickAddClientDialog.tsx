@@ -20,7 +20,13 @@ function existingClientId(e: unknown): string | null {
   return typeof d?.clientId === 'string' ? d.clientId : null;
 }
 
-export function QuickAddClientDialog({ onClose }: { onClose: () => void }) {
+export function QuickAddClientDialog({
+  onClose,
+  open = true,
+}: {
+  onClose: () => void;
+  open?: boolean;
+}) {
   const { t } = useTranslation('deals');
   const settings = usePublicSettingsQuery();
   const vehicleTypes = settings.data?.['vehicles.types'] ?? [];
@@ -56,6 +62,7 @@ export function QuickAddClientDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <FormDialog
+      open={open}
       title={t('quickAdd.title')}
       description={t('quickAdd.description')}
       descriptionMd

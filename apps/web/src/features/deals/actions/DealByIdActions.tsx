@@ -1,7 +1,7 @@
 import { useEffect, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
-import { Button, Menu, toast } from '@/ui';
+import { Button, Menu, toast, usePresence, usePresenceValue } from '@/ui';
 import { CheckIcon, ShieldIcon, XIcon } from '../icons';
 import type { Deal, DealCard } from '../types';
 import { useDealQuery } from './dealQuery';
@@ -45,10 +45,18 @@ export type DealActionDialogProps = {
   dealId: string;
   clientName: string;
   onClose: () => void;
+  /** `false` — yopilmoqda (chiqish animatsiyasi). */
+  open?: boolean;
 };
 
 /** Murojaat yuklangach tegishli oyna; yuklanmasa xato toast'i va yopiladi. */
-export function DealActionDialog({ kind, dealId, clientName, onClose }: DealActionDialogProps) {
+export function DealActionDialog({
+  kind,
+  dealId,
+  clientName,
+  onClose,
+  open = true,
+}: DealActionDialogProps) {
   const deal = useDealQuery(dealId);
   const failed = deal.isError ? deal.error : null;
   useEffect(() => {
@@ -58,7 +66,7 @@ export function DealActionDialog({ kind, dealId, clientName, onClose }: DealActi
   }, [failed, onClose]);
   if (!deal.data) return null;
   const Dialog = DIALOGS[kind];
-  return <Dialog card={toCard(deal.data, clientName)} onClose={onClose} />;
+  return <Dialog open={open} card={toCard(deal.data, clientName)} onClose={onClose} />;
 }
 
 /**
@@ -67,7 +75,8 @@ export function DealActionDialog({ kind, dealId, clientName, onClose }: DealActi
  */
 export function DealQuickActions({ dealId, clientName }: { dealId: string; clientName: string }) {
   const { t } = useTranslation('deals');
-  const [kind, setKind] = useState<DealActionKind | null>(null);
+  const [liveKind, setKind] = useState<DealActionKind | null>(null);
+  const { value: kind, open } = usePresenceValue(liveKind);
   return (
     <>
       {/* Matnli tugma: chat sarlavhasidagi ikonka-menyu kengligi (28px) unga tegmasin. */}
@@ -100,6 +109,7 @@ export function DealQuickActions({ dealId, clientName }: { dealId: string; clien
       </span>
       {kind && (
         <DealActionDialog
+          open={open}
           kind={kind}
           dealId={dealId}
           clientName={clientName}
@@ -114,13 +124,15 @@ export function DealQuickActions({ dealId, clientName }: { dealId: string; clien
 export function MarkLostButton({ dealId, clientName }: { dealId: string; clientName: string }) {
   const { t } = useTranslation('deals');
   const [open, setOpen] = useState(false);
+  const { mounted } = usePresence(open);
   return (
     <>
       <Button variant="danger" onClick={() => setOpen(true)}>
         {t('actions.markLost')}
       </Button>
-      {open && (
+      {mounted && (
         <DealActionDialog
+          open={open}
           kind="lose"
           dealId={dealId}
           clientName={clientName}

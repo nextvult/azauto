@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage, isApiError } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useSearchTerm } from '@/lib/useSearchQuery';
-import { Button, Dialog, EmptyState, Field, Input, Select, toast } from '@/ui';
+import { Button, Dialog, EmptyState, Field, Input, Select, toast, usePresence } from '@/ui';
 import type { ClientCard } from '../../types';
 import {
   useAddVehicleMutation,
@@ -31,7 +31,15 @@ const MAX_SUGGESTIONS = 8;
 type Errors = Partial<Record<keyof VehicleFormValues | 'root', string>>;
 
 /** Yangi mashina oynasi (manba 6.4): yaratish — aniq tugma bilan (F.11.1), shared sxema bilan. */
-function AddVehicleDialog({ clientId, onClose }: { clientId: string; onClose: () => void }) {
+function AddVehicleDialog({
+  clientId,
+  onClose,
+  open,
+}: {
+  clientId: string;
+  onClose: () => void;
+  open: boolean;
+}) {
   const { t } = useTranslation(['clientCard', 'common']);
   const { data: settings } = usePublicSettingsQuery();
   const [values, setValues] = useState<VehicleFormValues>(EMPTY);
@@ -90,7 +98,7 @@ function AddVehicleDialog({ clientId, onClose }: { clientId: string; onClose: ()
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       title={t('vehicle.addTitle')}
       dirty={dirty}
@@ -191,6 +199,8 @@ function DealVehicleSelect({ card }: { card: ClientCard }) {
 export function VehiclesTab({ card }: { card: ClientCard }) {
   const { t } = useTranslation('clientCard');
   const [adding, setAdding] = useState(false);
+  // Yopilgach chiqish animatsiyasi tugaguncha chiziladi; keyin olinadi (forma qayta toza ochiladi).
+  const addingPresence = usePresence(adding);
   return (
     <div className="client-card__vehicles">
       <DealVehicleSelect card={card} />
@@ -199,7 +209,9 @@ export function VehiclesTab({ card }: { card: ClientCard }) {
         <VehicleRow key={v.id} clientId={card.id} vehicle={v} />
       ))}
       <Button onClick={() => setAdding(true)}>{t('vehicle.add')}</Button>
-      {adding && <AddVehicleDialog clientId={card.id} onClose={() => setAdding(false)} />}
+      {addingPresence.mounted && (
+        <AddVehicleDialog open={adding} clientId={card.id} onClose={() => setAdding(false)} />
+      )}
     </div>
   );
 }

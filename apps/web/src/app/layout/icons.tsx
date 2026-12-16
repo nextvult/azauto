@@ -48,29 +48,11 @@ const PATHS = {
       <circle cx="16.5" cy="14" r="1" />
     </>
   ),
-  catalog: (
+  products: (
     <>
-      <path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z" />
-      <path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3" />
-      <path d="M9 7.5h6" />
-    </>
-  ),
-  postCalc: (
-    <>
-      <path d="M12 3v3" />
-      <path d="M5 6h14" />
-      <path d="M5 6l-3 7a3.5 3.5 0 0 0 6 0z" />
-      <path d="M19 6l-3 7a3.5 3.5 0 0 0 6 0z" />
-      <path d="M8 21h8" />
-      <path d="M12 6v15" />
-    </>
-  ),
-  delivery: (
-    <>
-      <path d="M2 5.5A1.5 1.5 0 0 1 3.5 4H14v12H2z" />
-      <path d="M14 8h4l4 4v4h-8" />
-      <circle cx="6.5" cy="17.5" r="2" />
-      <circle cx="17.5" cy="17.5" r="2" />
+      <path d="M21 8l-9-5-9 5v8l9 5 9-5z" />
+      <path d="M3 8l9 5 9-5" />
+      <path d="M12 13v8" />
     </>
   ),
   tasks: (

@@ -79,7 +79,9 @@ function RouteProgress(): ReactNode {
  */
 export function Shell(): ReactNode {
   const { t } = useTranslation('common');
-  const [accountOpen, setAccountOpen] = useState(false);
+  // Oyna bir marta ochilgach joyida qoladi (`open={…}`): yopilganda chiqish animatsiyasi o'ynaydi va
+  // yopilish paytidagi ikkinchi bosish fonga tushadi. `key` har ochilishda yangi — ichki holat toza.
+  const [account, setAccount] = useState<{ open: boolean; key: number } | null>(null);
   // Telefonda (F.14.4) menyu ikonka ustuni bo'lib qoladi (maket, manba 3.10) — `Sidebar` o'zi biladi.
   const isMobile = useIsMobile();
   const mainRef = usePageEnter();
@@ -98,7 +100,7 @@ export function Shell(): ReactNode {
       </a>
       <Sidebar />
       <div className="shell__main">
-        <TopBar onOpenAccount={() => setAccountOpen(true)} />
+        <TopBar onOpenAccount={() => setAccount((a) => ({ open: true, key: (a?.key ?? 0) + 1 }))} />
         <Banners />
         <main ref={mainRef} id="main-content" className="shell__content" tabIndex={-1}>
           {/* Markaziy spinner emas — sahifa skeleti (sidebar/topbar joyida qoladi). */}
@@ -118,9 +120,13 @@ export function Shell(): ReactNode {
       <Suspense fallback={null}>
         <NavBadgesSync />
       </Suspense>
-      {accountOpen && (
+      {account && (
         <Suspense fallback={null}>
-          <AccountDialog open onClose={() => setAccountOpen(false)} />
+          <AccountDialog
+            key={account.key}
+            open={account.open}
+            onClose={() => setAccount((a) => a && { ...a, open: false })}
+          />
         </Suspense>
       )}
     </div>

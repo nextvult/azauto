@@ -9,11 +9,6 @@
     "exported": "Tovar bazasi eksport qilindi (CSV)",
     "import": "Import"
   },
-  "tabs": {
-    "label": "Katalog bo'limlari",
-    "catalog": "Katalog",
-    "products": "Tovar bazasi"
-  },
   "stats": {
     "total": "Jami tovar",
     "totalSub": "1C dan olingan",
@@ -85,8 +80,7 @@
     "salesSub": "oxirgi 3 ta",
     "retailKind": "dona",
     "wholesaleKind": "optom",
-    "readonly": "Tovar 1C dan faqat o'qiladi. Maydonlarni faqat admin o'zgartira oladi.",
-    "openCatalog": "Katalogda ochish"
+    "readonly": "Tovar 1C dan faqat o'qiladi. Maydonlarni faqat admin o'zgartira oladi."
   },
   "import": {
     "title": "Tovarlarni import qilish",

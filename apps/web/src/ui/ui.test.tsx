@@ -222,6 +222,25 @@ describe('ui o’ramlari (F.1.2)', () => {
     expect(screen.getAllByRole('status').map((e) => e.textContent)).toEqual(['B', 'C']);
   });
 
+  it('Toast: pastdagi panel (data-toast-avoid) bo‘lsa uning ustiga ko‘tariladi (G-12)', () => {
+    vi.useFakeTimers();
+    const bar = document.createElement('div');
+    bar.setAttribute('data-toast-avoid', '');
+    const h = window.innerHeight;
+    bar.getBoundingClientRect = () =>
+      ({ top: h - 60, bottom: h - 10, height: 50, left: 0, right: 100, width: 100 }) as DOMRect;
+    document.body.append(bar);
+    const { container } = wrap(<Toaster />);
+    act(() => {
+      toast.success('Saqlandi');
+    });
+    expect(container.querySelector<HTMLElement>('.ui-toaster')!.style.bottom).toBe('68px');
+    bar.remove();
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+  });
+
   it('Banner: danger — alert, yopish tugmasi ixtiyoriy', async () => {
     const onClose = vi.fn();
     wrap(

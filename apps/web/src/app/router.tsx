@@ -35,18 +35,17 @@ export const HOME_PATH = '/dashboard';
  * `/clients/:id/cars`) ochiq bo'lsa menyudagi `/a` faol (`NavLink`), yo'l «guruh › ota › sahifa»
  * (`TopBar` eng uzun mos menyu punktini oladi) — ichki marshrutlar ro'yxatga yozilmaydi.
  * Bu jadval faqat menyuda punkti yo'q va boshqa punkt PREFIKSI bo'lmagan ildiz sahifalar uchun
- * (maketda boshqa sahifaning tabi, `data-menyu`); ularning ichki yo'llari ham shu qoida bilan. Tovar bazasi — Katalog tabi, Oylik va
+ * (maketda boshqa sahifaning tabi, `data-menyu`); ularning ichki yo'llari ham shu qoida bilan. Oylik va
  * davomat — Xodimlar tabi, Xodim nazorati — Analitika tabi.
  */
 export const NAV_PARENTS: Readonly<Record<string, string>> = {
-  '/products': '/catalog',
   '/payroll': '/staff',
   '/control': '/analytics',
 };
 
 /**
  * Tab-sahifalardan qaysilarining `<h1>` i ota sahifa nomi EMAS, o'z ildiz sahifasining nomi (maket
- * `data-sarlavha`): Tovar bazasi → «Katalog», Oylik → «Xodimlar», lekin Nazorat → «Nazorat».
+ * `data-sarlavha`): Oylik → «Xodimlar», lekin Nazorat → «Nazorat».
  */
 export const NAV_PARENT_OWN_HEADING: ReadonlySet<string> = new Set(['/control']);
 
@@ -73,19 +72,18 @@ export function navParentOf(pathname: string): string | null {
 //
 // Menyu (maket `.menyu`, manba 3.1; `nav.order`):
 //   main:   10 Ish stoli, 20 Suhbatlar, 80 Vazifalar, 90 Mijozlar
-//   sales:  30 Savdo, 40 Buyurtmalar, 50 To'lovlar, 60 Katalog (FMSI), 70 Pochta hisoblash,
-//           75 Kuryer va usta
+//   sales:  30 Savdo, 40 Buyurtmalar, 50 To'lovlar, 60 Tovar bazasi
 //   manage: 100 Xodimlar, 105 Mening oyligim (faqat admin bo'lmaganlarga), 110 Analitika,
 //           120 Sozlamalar
-// Menyuda yo'q (maketda tab): Tovar bazasi, Oylik va davomat, Xodim nazorati — `NAV_PARENTS`.
+// Menyuda yo'q (maketda tab): Oylik va davomat, Xodim nazorati — `NAV_PARENTS`.
+// Katalog (FMSI), Pochta hisoblash, Kuryer va usta — foydalanuvchi qarori bilan olib tashlandi
+// (2026-12-16); Tovar bazasi o'shanda Katalog tabidan menyu punktiga aylandi.
 //
 // Ruxsatlar (manba 01 § 2.2 va 3.1; kalitlar `@azauto/shared` `PERMISSIONS`). Usta va kuryer
 // CRM'ga kirmaydi (ruxsatlari bo'sh, backend kirishni rad etadi) — ular uchun marshrut yo'q.
-//   hamma CRM roli (kalitsiz): Ish stoli (+ ichki), Suhbatlar, Savdo, Katalog (+ tafsilot), Tovar
-//     bazasi, Vazifalar, Bajarilganlar, Mijozlar (+ karta), Bildirishnomalar
-//   `orders.create` (admin, operator, optom): Buyurtmalar, Yangi buyurtma, To'lovlar, Kuryer va usta
-//   `segments: ['RETAIL']`: Pochta hisoblash (optom menejerga yo'q; admin Optom rejimida — yo'q)
-//   `orders.deliver` (admin): Usta ishlari (`/delivery/works`, manba 04 «faqat admin»)
+//   hamma CRM roli (kalitsiz): Ish stoli (+ ichki), Suhbatlar, Savdo, Tovar bazasi, Vazifalar,
+//     Bajarilganlar, Mijozlar (+ karta), Bildirishnomalar
+//   `orders.create` (admin, operator, optom): Buyurtmalar, Yangi buyurtma, To'lovlar
 //   `users.read` (admin): Xodimlar, Ish jadvali
 //   `payroll.readAll` | `attendance.self`: Oylik (admin bo'lmaganni `/payroll/my` ga o'tkazadi),
 //     Mening oyligim; `attendance.manage` (admin): Davomat; `payroll.readAll` (admin): Yopilgan oylar
@@ -301,54 +299,12 @@ const featureRoutes: RouteObject[] = [
       namespaces: ['payments'],
     }),
   },
-  // features/catalog
-  {
-    path: 'catalog',
-    ...page(() => import('@/features/catalog/pages/CatalogPage'), {
-      title: 'catalog:title',
-      nav: { group: 'sales', order: 60, icon: 'catalog', label: 'nav:catalog' },
-    }),
-  },
-  {
-    // Ichki sahifa (ota — `/catalog`): tanlangan kolodka tafsiloti (avval natijalar yonidagi panel).
-    path: 'catalog/item/:itemId',
-    ...page(() => import('@/features/catalog/pages/CatalogItemPage'), {
-      title: 'catalog:detailPage.title',
-    }),
-  },
   // features/products
   {
     path: 'products',
     ...page(() => import('@/features/products/pages/ProductsPage'), {
       title: 'products:title',
-    }),
-  },
-  // features/postCalc
-  {
-    path: 'post',
-    ...page(() => import('@/features/postCalc/pages/PostCalcPage'), {
-      title: 'postCalc:title',
-      segments: ['RETAIL'],
-      nav: { group: 'sales', order: 70, icon: 'postCalc', label: 'nav:postCalc' },
-      namespaces: ['postCalc'],
-    }),
-  },
-  // features/delivery
-  {
-    path: 'delivery',
-    ...page(() => import('@/features/delivery/pages/DeliveryPage'), {
-      title: 'delivery:title',
-      permission: 'orders.create',
-      nav: { group: 'sales', order: 75, icon: 'delivery', label: 'nav:delivery' },
-      namespaces: ['delivery'],
-    }),
-  },
-  {
-    path: 'delivery/works',
-    ...page(() => import('@/features/delivery/pages/DeliveryWorksPage'), {
-      title: 'delivery:tabs.works',
-      permission: 'orders.deliver',
-      namespaces: ['delivery'],
+      nav: { group: 'sales', order: 60, icon: 'products', label: 'nav:products' },
     }),
   },
   // features/tasks
@@ -725,7 +681,7 @@ function trimSlash(path: string): string {
 /**
  * Umumiy qoida (maket `data-sarlavha` / `data-yol`), ko'ringan menyu punktlari bo'yicha:
  * - menyu sahifasining o'zi (`/a`): h1 — o'z nomi, yo'l «guruh › sahifa»;
- * - ichki sahifa (`/a/b`, `/a/:id`) va tab-sahifa (`NAV_PARENTS`: `/products` → `/catalog`):
+ * - ichki sahifa (`/a/b`, `/a/:id`) va tab-sahifa (`NAV_PARENTS`: `/payroll` → `/staff`):
  *   menyuda `/a` (ota) faol, yo'l «guruh › ota › sahifa», h1 — OTA sahifa nomi;
  * - istisno `NAV_PARENT_OWN_HEADING` (`/control` va ichkilari): h1 — o'sha ildiz sahifa nomi.
  * Ota punkt xodimga ko'rinmasa (ruxsat yo'q) — eng uzun mos ko'ringan punkt; u ham yo'q bo'lsa

@@ -13,7 +13,16 @@ import { useSegment } from '@/app/segmentStore';
 import { errorMessage } from '@/api/errors';
 import { usePermissions } from '@/auth/usePermission';
 import { useIsMobile } from '@/lib/useIsMobile';
-import { Button, EmptyState, ErrorState, PageHeader, Refreshing, toast } from '@/ui';
+import {
+  Button,
+  EmptyState,
+  ErrorState,
+  PageHeader,
+  Refreshing,
+  toast,
+  usePresence,
+  usePresenceValue,
+} from '@/ui';
 import {
   AmountDialog,
   LoseDialog,
@@ -69,8 +78,11 @@ export default function BoardPage() {
   const { mutate: moveMutate } = useStageMove();
   const { mutate: markUnreadMutate } = useMarkUnread();
 
-  const [dialog, setDialog] = useState<{ kind: DealActionKind; card: DealCard } | null>(null);
+  const [liveDialog, setDialog] = useState<{ kind: DealActionKind; card: DealCard } | null>(null);
   const [quickAdd, setQuickAdd] = useState(false);
+  // Yopilgan oyna chiqish animatsiyasi davomida oxirgi holat bilan chiziladi (`open={false}`).
+  const { value: dialog, open: dialogOpen } = usePresenceValue(liveDialog);
+  const quickAddPresence = usePresence(quickAdd);
 
   const stageName = useCallback(
     (s: PipelineStage) => (locale === 'ru' && s.nameRu ? s.nameRu : s.nameUz),
@@ -234,9 +246,11 @@ export default function BoardPage() {
         )}
       </div>
       {ActionDialog && dialog && (
-        <ActionDialog card={dialog.card} onClose={() => setDialog(null)} />
+        <ActionDialog open={dialogOpen} card={dialog.card} onClose={() => setDialog(null)} />
       )}
-      {quickAdd && <QuickAddClientDialog onClose={() => setQuickAdd(false)} />}
+      {quickAddPresence.mounted && (
+        <QuickAddClientDialog open={quickAdd} onClose={() => setQuickAdd(false)} />
+      )}
     </BoardActionsProvider>
   );
 }

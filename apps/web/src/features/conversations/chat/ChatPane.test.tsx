@@ -829,6 +829,18 @@ describe("ChatPane — qoralama va o'qildi (2.13, 2.5.5)", () => {
     await screen.findByText('salom');
     await waitFor(() => expect(state.reads).toBe(1));
   });
+
+  it("B-15: chat darhol qayta mount bo'lsa (karta skeleti → karta) `read` ikkinchi marta ketmaydi", async () => {
+    const { state } = setupChat({ history: [msg({ text: 'salom' })] });
+    const first = renderChat();
+    await screen.findByText('salom');
+    await waitFor(() => expect(state.reads).toBe(1));
+    first.unmount();
+    renderChat();
+    await screen.findByText('salom');
+    await new Promise((r) => setTimeout(r, 50));
+    expect(state.reads).toBe(1);
+  });
 });
 
 describe('ChatPane — aralashuv sababi (2.8)', () => {

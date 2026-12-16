@@ -193,7 +193,10 @@ describe('T11: marshrut va menyu ruxsati', () => {
         path: '/settings',
         handle: { permission: 'settings.manage', nav: { group: 'manage', order: 120 } },
       },
-      { path: '/post-calc', handle: { segments: ['RETAIL'], nav: { group: 'sales', order: 40 } } },
+      {
+        path: '/retail-only',
+        handle: { segments: ['RETAIL'], nav: { group: 'sales', order: 40 } },
+      },
       { path: '/settings/ai', handle: { desktopOnly: true, nav: { group: 'manage', order: 121 } } },
     ];
     const op = new Set(makeUser().permissions);
@@ -202,7 +205,7 @@ describe('T11: marshrut va menyu ruxsati', () => {
       filterNavItems(items, ctx).map((i) => i.path);
     expect(paths({ permissions: op, segment: 'RETAIL', isMobile: false })).toEqual([
       '/deals',
-      '/post-calc',
+      '/retail-only',
       '/settings/ai',
     ]);
     expect(paths({ permissions: admin, segment: 'WHOLESALE', isMobile: true })).toEqual([

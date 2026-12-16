@@ -8,13 +8,13 @@ vi.mock('./queries', () => ({
 }));
 
 describe('Tovar bazasi yuklanayotganda', () => {
-  it("sarlavha va tablar joyida; ko'rsatkich, filtr va jadval skeleti; amallar o'chiq", () => {
+  it("sarlavha joyida; ko'rsatkich, filtr va jadval skeleti; amallar o'chiq", () => {
     const { container } = renderWithProviders(<ProductsPage />, {
       route: '/products',
       path: '/products',
       permissions: ['settings.manage'],
     });
-    expect(screen.getByRole('link', { name: 'Katalog' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^Tovar bazasi/ })).toBeInTheDocument();
     const group = screen.getAllByRole('status').find((el) => el.getAttribute('aria-busy'))!;
     expect(group.querySelectorAll('.pd-stat')).toHaveLength(4);
     expect(group.querySelector('.pd-section')).not.toBeNull();

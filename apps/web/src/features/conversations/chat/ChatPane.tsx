@@ -16,6 +16,7 @@ import { InterventionDialog, type ReasonValue } from './components/InterventionD
 import { MessageList } from './components/MessageList';
 import { getLocalDraft, type ReplyRef } from './draftStore';
 import { flattenMessages, type MessagesData } from './messageCache';
+import { takeReadSlot } from './readThrottle';
 import {
   dropOptimistic,
   failOptimistic,
@@ -45,7 +46,6 @@ import './chat.css';
 // Suhbat oynasi (F.8.2, TZ 2.6–2.9, manba 2). Marshrut `conversations/:id` — F5-Inbox ulaydi.
 
 /** O'qildi so'rovlari orasidagi eng kam oraliq (yangi xabarlar ketma-ket kelsa). */
-const READ_THROTTLE_MS = 2_000;
 
 export default function ChatPane() {
   const { id } = useParams();
@@ -165,7 +165,6 @@ function ChatBody({
   }, [navigate, embedded]);
 
   // --- O'qildi (2.5.5): chat ochiq va oyna faol bo'lganda; server o'zi hal qiladi (mas'ul/mas'ulsiz) ---
-  const lastRead = useRef(0);
   const readPending = useRef(false);
   const { mutate: markReadMutate } = markRead;
   const requestRead = useCallback(() => {
@@ -173,12 +172,10 @@ function ChatBody({
       readPending.current = true;
       return;
     }
-    const now = Date.now();
-    if (now - lastRead.current < READ_THROTTLE_MS) return;
-    lastRead.current = now;
+    if (!takeReadSlot(clientId)) return;
     readPending.current = false;
     markReadMutate();
-  }, [markReadMutate]);
+  }, [markReadMutate, clientId]);
 
   useEffect(() => {
     requestRead();

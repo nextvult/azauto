@@ -1,7 +1,15 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePermission } from '@/auth/usePermission';
-import { Badge, Button, PageHeader, PageTabs, toast, type PageTabItem } from '@/ui';
+import {
+  Badge,
+  Button,
+  PageHeader,
+  PageTabs,
+  toast,
+  usePresenceValue,
+  type PageTabItem,
+} from '@/ui';
 import { Ico } from '../icons';
 import type { StaffMember } from '../types';
 import { StaffDialog } from './StaffDialog';
@@ -26,7 +34,9 @@ export function StaffLayout({
 }) {
   const { t } = useTranslation('staff');
   const canManage = usePermission('users.manage');
-  const [dialog, setDialog] = useState<DialogState>(null);
+  const [liveDialog, setDialog] = useState<DialogState>(null);
+  // Yopilgan oyna chiqish animatsiyasi davomida oxirgi holat bilan chiziladi (`open={false}`).
+  const { value: dialog, open: dialogOpen } = usePresenceValue(liveDialog);
   const tabs = useStaffTabs(count);
   return (
     <div className="st-page">
@@ -54,6 +64,8 @@ export function StaffLayout({
 
       {dialog && (
         <StaffDialog
+          key={dialog.user?.id ?? 'new'}
+          open={dialogOpen}
           user={dialog.user}
           onClose={() => setDialog(null)}
           onDone={(created) => {

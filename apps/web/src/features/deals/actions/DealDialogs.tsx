@@ -38,7 +38,12 @@ import {
 // F.8.5: yopish amallari (`win`, `lose`, `spam`, `reopen`) va summa — oyna orqali, optimistic
 // emas (F.5.5). Server xatosi oynada ko'rinadi, oyna ochiq qoladi (qayta urinish mumkin).
 
-export type DealDialogProps = { card: DealCard; onClose: () => void };
+export type DealDialogProps = {
+  card: DealCard;
+  onClose: () => void;
+  /** `false` — chiqish animatsiyasi (chaqiruvchi `usePresenceValue` bilan ushlab turadi). */
+  open?: boolean;
+};
 
 /** Maydon xatosi → maydonga; qolgani (409 `CONFLICT`, `DEAL_*`) → oyna tepasiga. */
 function applyServerError<T extends FieldValues>(e: unknown, setError: UseFormSetError<T>) {
@@ -115,7 +120,7 @@ function ReasonRadios(p: {
 
 // --- Sotildi (1.7.2) ---
 
-export function WinDialog({ card, onClose }: DealDialogProps) {
+export function WinDialog({ card, onClose, open = true }: DealDialogProps) {
   const { t } = useTranslation('deals');
   const fieldError = useFieldError();
   const win = useWinDeal();
@@ -139,6 +144,7 @@ export function WinDialog({ card, onClose }: DealDialogProps) {
   });
   return (
     <FormDialog
+      open={open}
       title={t('win.title', { name: card.clientName })}
       description={t('win.description')}
       width={420}
@@ -159,7 +165,7 @@ export function WinDialog({ card, onClose }: DealDialogProps) {
 
 // --- Olmadi (1.7.3) ---
 
-export function LoseDialog({ card, onClose }: DealDialogProps) {
+export function LoseDialog({ card, onClose, open = true }: DealDialogProps) {
   const { t } = useTranslation('deals');
   const { locale } = useLocale();
   const fieldError = useFieldError();
@@ -203,6 +209,7 @@ export function LoseDialog({ card, onClose }: DealDialogProps) {
 
   return (
     <FormDialog
+      open={open}
       title={t('lose.title', { name: card.clientName })}
       description={t('lose.description')}
       descriptionMd
@@ -267,7 +274,7 @@ const spamForm = z.object({
 });
 type SpamValues = { reason: SpamReason; comment: string };
 
-export function SpamDialog({ card, onClose }: DealDialogProps) {
+export function SpamDialog({ card, onClose, open = true }: DealDialogProps) {
   const { t } = useTranslation('deals');
   const fieldError = useFieldError();
   const spam = useSpamDeal();
@@ -292,6 +299,7 @@ export function SpamDialog({ card, onClose }: DealDialogProps) {
   });
   return (
     <FormDialog
+      open={open}
       title={t('spam.title', { name: card.clientName })}
       description={t('spam.description')}
       width={420}
@@ -327,7 +335,7 @@ export function SpamDialog({ card, onClose }: DealDialogProps) {
 const reopenForm = z.object({ reason: dealReopenBody.shape.reason });
 type ReopenValues = z.output<typeof reopenForm>;
 
-export function ReopenDialog({ card, onClose }: DealDialogProps) {
+export function ReopenDialog({ card, onClose, open = true }: DealDialogProps) {
   const { t } = useTranslation('deals');
   const fieldError = useFieldError();
   const reopen = useReopenDeal();
@@ -348,6 +356,7 @@ export function ReopenDialog({ card, onClose }: DealDialogProps) {
   });
   return (
     <FormDialog
+      open={open}
       title={t('reopen.title', { name: card.clientName })}
       width={420}
       onClose={onClose}
@@ -370,7 +379,7 @@ export function ReopenDialog({ card, onClose }: DealDialogProps) {
 
 // --- Summa (1.7.6) ---
 
-export function AmountDialog({ card, onClose }: DealDialogProps) {
+export function AmountDialog({ card, onClose, open = true }: DealDialogProps) {
   const { t } = useTranslation('deals');
   const fieldError = useFieldError();
   const patch = usePatchDealAmount();
@@ -394,6 +403,7 @@ export function AmountDialog({ card, onClose }: DealDialogProps) {
   });
   return (
     <FormDialog
+      open={open}
       title={t('amount.title', { name: card.clientName })}
       width={420}
       onClose={onClose}

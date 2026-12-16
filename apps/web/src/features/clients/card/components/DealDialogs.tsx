@@ -18,9 +18,12 @@ type Base<B> = {
   error: unknown;
   onSubmit: (body: B) => void;
   onClose: () => void;
+  /** `false` — yopilmoqda (chiqish animatsiyasi). Standart `true`. */
+  open?: boolean;
 };
 
 function ActionDialog({
+  open = true,
   title,
   description,
   submitLabel,
@@ -32,6 +35,7 @@ function ActionDialog({
   dirty = false,
   children,
 }: {
+  open?: boolean;
   title: string;
   /** Sarlavha ostidagi izoh (maket `.modal-bosh .card-izoh`). */
   description?: string;
@@ -49,7 +53,7 @@ function ActionDialog({
   const closeRef = useRef<(() => void) | null>(null);
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       title={title}
       description={description}
@@ -76,7 +80,7 @@ function ActionDialog({
 }
 
 /** «Sotildi»: summa ixtiyoriy (bo'sh — murojaat summasi qoladi). */
-export function WinDialog({ version, pending, error, onSubmit, onClose }: Base<DealWin>) {
+export function WinDialog({ version, pending, error, onSubmit, onClose, open }: Base<DealWin>) {
   const { t } = useTranslation('clientCard');
   const [amount, setAmount] = useState('');
   const [invalid, setInvalid] = useState(false);
@@ -87,6 +91,7 @@ export function WinDialog({ version, pending, error, onSubmit, onClose }: Base<D
   };
   return (
     <ActionDialog
+      open={open}
       title={t('deal.winTitle')}
       description={t('deal.winHint')}
       submitLabel={t('deal.win')}
@@ -114,7 +119,7 @@ export function WinDialog({ version, pending, error, onSubmit, onClose }: Base<D
  * «Sotilmadi» (1.7.4): sabab sozlamalardan (`deals.lostReasons`); `requiresComment` — izoh,
  * `requiresProduct` — tovar matni majburiy (so'rov yaratiladi).
  */
-export function LoseDialog({ version, pending, error, onSubmit, onClose }: Base<DealLose>) {
+export function LoseDialog({ version, pending, error, onSubmit, onClose, open }: Base<DealLose>) {
   const { t, i18n } = useTranslation('clientCard');
   const { data: settings } = usePublicSettingsQuery();
   const reasons = settings?.['deals.lostReasons'] ?? [];
@@ -147,6 +152,7 @@ export function LoseDialog({ version, pending, error, onSubmit, onClose }: Base<
 
   return (
     <ActionDialog
+      open={open}
       title={t('deal.loseTitle')}
       description={t('deal.loseWarning')}
       submitLabel={t('deal.lose')}
@@ -185,7 +191,7 @@ export function LoseDialog({ version, pending, error, onSubmit, onClose }: Base<
 }
 
 /** «Spam» (1.7.5): sabab — reklama yoki adashib yozgan. */
-export function SpamDialog({ version, pending, error, onSubmit, onClose }: Base<DealSpam>) {
+export function SpamDialog({ version, pending, error, onSubmit, onClose, open }: Base<DealSpam>) {
   const { t } = useTranslation('clientCard');
   const [reason, setReason] = useState('');
   const [comment, setComment] = useState('');
@@ -197,6 +203,7 @@ export function SpamDialog({ version, pending, error, onSubmit, onClose }: Base<
   };
   return (
     <ActionDialog
+      open={open}
       title={t('deal.spamTitle')}
       description={t('deal.spamHint')}
       submitLabel={t('deal.spam')}
@@ -230,7 +237,14 @@ export function SpamDialog({ version, pending, error, onSubmit, onClose }: Base<
 }
 
 /** Qayta ochish (1.9.2): sabab majburiy; boshqa faol murojaat bo'lsa `DEAL_ACTIVE_EXISTS`. */
-export function ReopenDialog({ version, pending, error, onSubmit, onClose }: Base<DealReopen>) {
+export function ReopenDialog({
+  version,
+  pending,
+  error,
+  onSubmit,
+  onClose,
+  open,
+}: Base<DealReopen>) {
   const { t } = useTranslation('clientCard');
   const [reason, setReason] = useState('');
   const [local, setLocal] = useState<string | undefined>();
@@ -242,6 +256,7 @@ export function ReopenDialog({ version, pending, error, onSubmit, onClose }: Bas
   };
   return (
     <ActionDialog
+      open={open}
       title={t('deal.reopenTitle')}
       submitLabel={t('deal.reopen')}
       pending={pending}

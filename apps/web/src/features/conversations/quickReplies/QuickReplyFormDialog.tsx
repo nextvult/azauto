@@ -11,10 +11,17 @@ export type QuickReplyFormDialogProps = {
   reply: QuickReply | null;
   onClose: () => void;
   onDone: (r: QuickReplyFormResult) => void;
+  /** `false` — yopilmoqda (chiqish animatsiyasi). Standart `true`. */
+  open?: boolean;
 };
 
 /** Tayyor javob qo'shish/tahrirlash oynasi (2.12). */
-export function QuickReplyFormDialog({ reply, onClose, onDone }: QuickReplyFormDialogProps) {
+export function QuickReplyFormDialog({
+  reply,
+  onClose,
+  onDone,
+  open = true,
+}: QuickReplyFormDialogProps) {
   const { t } = useTranslation(['conversations', 'common']);
   const f = useQuickReplyForm({ reply, onDone });
   const { register } = f.form;
@@ -24,7 +31,7 @@ export function QuickReplyFormDialog({ reply, onClose, onDone }: QuickReplyFormD
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       dirty={f.form.formState.isDirty}
       closeRef={closeRef}

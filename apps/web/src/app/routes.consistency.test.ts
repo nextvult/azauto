@@ -9,14 +9,11 @@ import { auditRoutes } from '@/features/audit/routes';
 import { authRoutes } from '@/features/auth/routes';
 import { staffRoutes } from '@/features/staff/routes';
 import { productsRoutes } from '@/features/products/routes';
-import { postCalcRoutes } from '@/features/postCalc/routes';
 import { payrollRoutes } from '@/features/payroll/routes';
 import { paymentsRoutes } from '@/features/payments/routes';
 import { ordersRoutes } from '@/features/orders/routes';
-import { deliveryRoutes } from '@/features/delivery/routes';
 import { dashboardRoutes } from '@/features/dashboard/routes';
 import { controlRoutes } from '@/features/control/routes';
-import { catalogRoutes } from '@/features/catalog/routes';
 import { analyticsRoutes } from '@/features/analytics/routes';
 import { clientsRoutes } from '@/features/clients/routes';
 import { conversationsRoutes, conversationsSettingsRoutes } from '@/features/conversations/routes';
@@ -88,14 +85,11 @@ const FEATURES: Array<[string, RouteObject[], string]> = [
   ['customFields', customFieldsRoutes, '/'],
   ['publicForm', publicFormRoutes, '/'],
   ['analytics', analyticsRoutes, '/'],
-  ['catalog', catalogRoutes, '/'],
   ['control', controlRoutes, '/'],
   ['dashboard', dashboardRoutes, '/'],
-  ['delivery', deliveryRoutes, '/'],
   ['orders', ordersRoutes, '/'],
   ['payments', paymentsRoutes, '/'],
   ['payroll', payrollRoutes, '/'],
-  ['postCalc', postCalcRoutes, '/'],
   ['products', productsRoutes, '/'],
   ['staff', staffRoutes, '/'],
 ];

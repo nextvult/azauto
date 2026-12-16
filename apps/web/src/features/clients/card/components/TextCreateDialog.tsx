@@ -15,6 +15,8 @@ export type TextCreateDialogProps = {
   children?: ReactNode;
   onSubmit: (text: string) => void;
   onClose: () => void;
+  /** `false` — yopilmoqda (chiqish animatsiyasi). Standart `true`. */
+  open?: boolean;
 };
 
 /** Matnli yozuv yaratish oynasi (shikoyat, tovar so'rovi): aniq tugma bilan (F.11.1). */
@@ -28,6 +30,7 @@ export function TextCreateDialog({
   children,
   onSubmit,
   onClose,
+  open = true,
 }: TextCreateDialogProps) {
   const { t } = useTranslation(['clientCard', 'common']);
   const [text, setText] = useState('');
@@ -44,7 +47,7 @@ export function TextCreateDialog({
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       title={title}
       description={description}

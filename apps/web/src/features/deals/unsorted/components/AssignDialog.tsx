@@ -13,13 +13,15 @@ export type AssignDialogProps = {
   onClose: () => void;
   /** Muvaffaqiyatdan keyin (tanlovni tozalash uchun). */
   onDone: () => void;
+  /** `false` — yopilmoqda (chiqish animatsiyasi). Standart `true`. */
+  open?: boolean;
 };
 
 /**
  * «Xodimga berish…» (F.8.6, `clients.assign`): xodim tanlanadi, sabab majburiy (1–500).
  * Server xatosi (`CLIENT_OWNER_INVALID` va h.k.) oynada qoladi; tanlov va sabab yo'qolmaydi.
  */
-export function AssignDialog({ clientIds, onClose, onDone }: AssignDialogProps) {
+export function AssignDialog({ clientIds, onClose, onDone, open = true }: AssignDialogProps) {
   const { t } = useTranslation(['dealsUnsorted', 'common', 'shell']);
   const formId = useId();
   const staff = useAssignableStaff(true);
@@ -62,7 +64,7 @@ export function AssignDialog({ clientIds, onClose, onDone }: AssignDialogProps) 
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       title={t('assign.title')}
       dirty={isDirty}

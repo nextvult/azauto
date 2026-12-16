@@ -5,6 +5,8 @@ import { CheckIcon } from '../icons';
 import '../deals.css';
 
 export type FormDialogProps = {
+  /** `false` — yopilmoqda (chiqish animatsiyasi). Standart `true`. */
+  open?: boolean;
   title: string;
   /** Sarlavha ostidagi bir qatorli izoh (maket `.modal-bosh .card-izoh`). */
   description?: string;
@@ -55,7 +57,7 @@ export function FormDialog(p: FormDialogProps) {
   };
   return (
     <Dialog
-      open
+      open={p.open ?? true}
       onClose={p.onClose}
       title={p.title}
       description={

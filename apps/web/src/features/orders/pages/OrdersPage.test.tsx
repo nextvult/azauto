@@ -256,6 +256,11 @@ describe("Yangi buyurtma — yopish, ikki marta bosish, bo'lim almashish", () =>
     await pickClient(dialog, user);
     await user.keyboard('{Escape}');
     await waitFor(() => expect(router.state.location.pathname).toBe('/orders'));
+    // `router.state` darhol yangilanadi, DOM esa `RouterProvider` ning `startTransition` i bilan
+    // keyinroq (yuk ostida sezilarli kech) almashadi. Oyna DOM'dan ketmaguncha kutiladi: aks holda
+    // pastdagi `findByRole('dialog')` eski (hali uzilmagan) oynani ushlab qoladi va uning
+    // «Bekor qilish» tugmasi uzilgan elementga bosiladi (beqaror test).
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     const me = useAuthStore.getState().user!.id;
     expect(loadSavedDraft(me)?.drafts.retail.client?.name).toBe(TEST_CLIENT.name);
     expect(await screen.findByText(/Qoralama saqlandi/)).toBeVisible();
