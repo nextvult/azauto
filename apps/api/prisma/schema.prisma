@@ -73,6 +73,11 @@ model User {
   sessions     Session[]
   /// 4-modul: `Order.sellerId` (4.2.5)
   ordersSold   Order[]   @relation("OrderSeller")
+  /// 8-modul: kuryer va usta (8.15)
+  deliveriesAsCourier Delivery[] @relation("DeliveryCourier")
+  deliveriesCreated   Delivery[] @relation("DeliveryCreator")
+  cashHandovers       CourierCashHandover[] @relation("HandoverCourier")
+  masterWorks         MasterWork[] @relation("MasterWorkMaster")
 
   @@unique([login], map: "User_login_active_key", where: raw("\"deletedAt\" IS NULL"))
   @@unique([extension], map: "User_extension_active_key", where: raw("\"deletedAt\" IS NULL"))
@@ -1956,4 +1961,397 @@ model CleanupRun {
   error   String?
 
   @@index([key, ranAt(sort: Desc)])
+}
+
+// --- 8-modul --- Kuryer, usta, kross-katalog, mobil do'kon (8.15)
+
+enum DeliveryStatus {
+  ON_ROUTE
+  DELIVERED
+  RETURNED
+  CANCELLED
+}
+
+enum CloseVia {
+  BOT
+  CRM
+}
+
+enum MasterWorkKind {
+  LISTED
+  FREE
+}
+
+enum MasterWorkStatus {
+  APPROVED
+  PENDING
+}
+
+enum CatalogCodeKind {
+  STANDARD
+  BRAND
+  OE
+}
+
+enum OeTargetKind {
+  STANDARD
+  BRAND
+}
+
+enum ImportStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+}
+
+enum ShopAccountKind {
+  RETAIL
+  WHOLESALE
+}
+
+enum ShopOrderStatus {
+  NEW
+  CONFIRMED
+  READY
+  SHIPPED
+  COMPLETED
+  CANCELLED
+}
+
+model DeliveryZone {
+  id         String     @id @default(uuid(7)) @db.Uuid
+  name       String
+  priceUzs   Decimal    @db.Decimal(14, 2)
+  position   Int
+  isDeleted  Boolean    @default(false)
+  createdAt  DateTime   @default(now()) @db.Timestamptz
+  updatedAt  DateTime   @updatedAt @db.Timestamptz
+  deliveries Delivery[]
+
+  @@index([isDeleted, position])
+}
+
+/// `UNIQUE (orderId) WHERE status = 'ON_ROUTE'` va CHECK'lar migratsiyada SQL.
+model Delivery {
+  id                String         @id @default(uuid(7)) @db.Uuid
+  code              String         @unique
+  /// 4-modul `Order` (FK yo'q, 8.15)
+  orderId           String         @db.Uuid
+  orderLabel        String
+  clientId          String         @db.Uuid
+  segment           Segment
+  courierId         String         @db.Uuid
+  courier           User           @relation("DeliveryCourier", fields: [courierId], references: [id])
+  zoneId            String         @db.Uuid
+  zone              DeliveryZone   @relation(fields: [zoneId], references: [id])
+  zoneName          String
+  zonePriceUzs      Decimal        @db.Decimal(14, 2)
+  phone             String
+  addressText       String?
+  lat               Decimal?       @db.Decimal(9, 6)
+  lng               Decimal?       @db.Decimal(9, 6)
+  note              String?
+  itemsSnapshot     Json
+  cashToCollectUzs  Decimal        @db.Decimal(14, 2)
+  status            DeliveryStatus @default(ON_ROUTE)
+  cashCollectedUzs  Decimal?       @db.Decimal(14, 2)
+  returnReasonCode  String?
+  returnReasonText  String?
+  feeUzs            Decimal?       @db.Decimal(14, 2)
+  returnPercentUsed Int?
+  notifyClient      Boolean        @default(true)
+  createdById       String         @db.Uuid
+  createdBy         User           @relation("DeliveryCreator", fields: [createdById], references: [id])
+  createdAt         DateTime       @default(now()) @db.Timestamptz
+  closedAt          DateTime?      @db.Timestamptz
+  closedById        String?        @db.Uuid
+  closedVia         CloseVia?
+  cancelledAt       DateTime?      @db.Timestamptz
+  cancelledById     String?        @db.Uuid
+  cancelReason      String?
+  version           Int            @default(0)
+
+  @@index([courierId, status, closedAt])
+  @@index([segment, status, createdAt(sort: Desc)])
+  @@index([segment, status, closedAt(sort: Desc)])
+  @@index([orderId])
+  @@index([clientId])
+}
+
+model CourierCashHandover {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  courierId    String    @db.Uuid
+  courier      User      @relation("HandoverCourier", fields: [courierId], references: [id])
+  amountUzs    Decimal   @db.Decimal(14, 2)
+  receivedById String    @db.Uuid
+  receivedAt   DateTime  @default(now()) @db.Timestamptz
+  note         String?
+  deletedAt    DateTime? @db.Timestamptz
+  deletedById  String?   @db.Uuid
+
+  @@index([courierId, deletedAt, receivedAt(sort: Desc)])
+}
+
+model MasterService {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  name      String
+  priceUzs  Decimal      @db.Decimal(14, 2)
+  position  Int
+  isDeleted Boolean      @default(false)
+  createdAt DateTime     @default(now()) @db.Timestamptz
+  updatedAt DateTime     @updatedAt @db.Timestamptz
+  works     MasterWork[]
+
+  @@index([isDeleted, position])
+}
+
+model MasterWork {
+  id           String           @id @default(uuid(7)) @db.Uuid
+  masterId     String           @db.Uuid
+  master       User             @relation("MasterWorkMaster", fields: [masterId], references: [id])
+  kind         MasterWorkKind
+  serviceId    String?          @db.Uuid
+  service      MasterService?   @relation(fields: [serviceId], references: [id])
+  title        String
+  amountUzs    Decimal          @db.Decimal(14, 2)
+  workedAt     DateTime         @db.Timestamptz
+  status       MasterWorkStatus
+  createdById  String           @db.Uuid
+  createdVia   CloseVia
+  approvedById String?          @db.Uuid
+  approvedAt   DateTime?        @db.Timestamptz
+  sourceKey    String?
+  createdAt    DateTime         @default(now()) @db.Timestamptz
+  deletedAt    DateTime?        @db.Timestamptz
+  deletedById  String?          @db.Uuid
+
+  @@unique([masterId, sourceKey])
+  @@index([masterId, workedAt(sort: Desc)])
+  @@index([status, workedAt])
+}
+
+/// `UNIQUE (isPrimary) WHERE isPrimary AND isActive` migratsiyada SQL.
+model CatalogCodeType {
+  id             String  @id @default(uuid(7)) @db.Uuid
+  key            String  @unique
+  name           String
+  pattern        String?
+  optionalPrefix String?
+  isPrimary      Boolean @default(false)
+  position       Int     @default(0)
+  isActive       Boolean @default(true)
+}
+
+model CatalogVehicleName {
+  original     String    @id
+  latin        String?
+  attempts     Int       @default(0)
+  translatedAt DateTime? @db.Timestamptz
+}
+
+/// `searchText` GIN `gin_trgm_ops` migratsiyada SQL.
+model CatalogFactoryRow {
+  id              String         @id @default(uuid(7)) @db.Uuid
+  rowHash         String         @unique
+  vehicleOriginal String
+  vehicleLatin    String?
+  positionCode    String?
+  searchText      String         @default("")
+  isDeleted       Boolean        @default(false)
+  importJobId     String?        @db.Uuid
+  createdAt       DateTime       @default(now()) @db.Timestamptz
+  updatedAt       DateTime       @updatedAt @db.Timestamptz
+  codes           CatalogCode[]
+  images          CatalogImage[]
+  basedCards      CatalogCard[]
+
+  @@index([isDeleted])
+  @@index([vehicleOriginal])
+}
+
+/// `UNIQUE (basedOnFactoryRowId) WHERE deletedAt IS NULL`, `searchText` GIN — migratsiyada SQL.
+model CatalogCard {
+  id                  String             @id @default(uuid(7)) @db.Uuid
+  positionCode        String?
+  note                String?
+  vehicles            String[]
+  basedOnFactoryRowId String?            @db.Uuid
+  basedOnFactoryRow   CatalogFactoryRow? @relation(fields: [basedOnFactoryRowId], references: [id])
+  searchText          String             @default("")
+  createdById         String             @db.Uuid
+  updatedById         String?            @db.Uuid
+  createdAt           DateTime           @default(now()) @db.Timestamptz
+  updatedAt           DateTime           @updatedAt @db.Timestamptz
+  deletedAt           DateTime?          @db.Timestamptz
+  deletedById         String?            @db.Uuid
+  version             Int                @default(0)
+  codes               CatalogCode[]
+  images              CatalogImage[]
+
+  @@index([deletedAt, updatedAt(sort: Desc)])
+  @@index([basedOnFactoryRowId])
+}
+
+/// `(norm text_pattern_ops)` va CHECK (aynan bitta ega) migratsiyada SQL.
+model CatalogCode {
+  id           String             @id @default(uuid(7)) @db.Uuid
+  factoryRowId String?            @db.Uuid
+  factoryRow   CatalogFactoryRow? @relation(fields: [factoryRowId], references: [id], onDelete: Cascade)
+  cardId       String?            @db.Uuid
+  card         CatalogCard?       @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  kind         CatalogCodeKind
+  /// STANDARD uchun `CatalogCodeType.key`
+  typeKey      String?
+  /// BRAND uchun
+  brand        String?
+  value        String
+  norm         String
+  digits       String
+  position     Int                @default(0)
+
+  @@index([norm])
+  @@index([typeKey, norm])
+  @@index([digits])
+  @@index([cardId])
+  @@index([factoryRowId])
+}
+
+model CatalogImage {
+  id           String             @id @default(uuid(7)) @db.Uuid
+  cardId       String?            @db.Uuid
+  card         CatalogCard?       @relation(fields: [cardId], references: [id], onDelete: SetNull)
+  factoryRowId String?            @db.Uuid
+  factoryRow   CatalogFactoryRow? @relation(fields: [factoryRowId], references: [id], onDelete: SetNull)
+  /// 2-modul `File` (PUBLIC, CATALOG_IMAGE)
+  fileId       String             @db.Uuid
+  /// 2-modul `File` (PUBLIC, miniatyura)
+  thumbFileId  String             @db.Uuid
+  width        Int
+  height       Int
+  bytes        Int
+  position     Int                @default(0)
+  uploadedById String             @db.Uuid
+  createdAt    DateTime           @default(now()) @db.Timestamptz
+
+  @@index([cardId, position])
+  @@index([factoryRowId])
+  @@index([createdAt])
+}
+
+/// Noyoblik `(oeNorm, targetKind, coalesce(targetTypeKey,''), lower(coalesce(targetBrand,'')), targetNorm)` migratsiyada SQL.
+model CatalogOeLink {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  oeValue       String
+  oeNorm        String
+  targetKind    OeTargetKind
+  targetTypeKey String?
+  targetBrand   String?
+  targetValue   String
+  targetNorm    String
+  vehicleNote   String?
+  createdById   String       @db.Uuid
+  createdAt     DateTime     @default(now()) @db.Timestamptz
+
+  @@index([oeNorm])
+  @@index([targetNorm])
+}
+
+model CatalogImportJob {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  status      ImportStatus @default(QUEUED)
+  mode        String
+  fileKey     String
+  fileName    String       @default("")
+  total       Int          @default(0)
+  created     Int          @default(0)
+  updated     Int          @default(0)
+  skipped     Int          @default(0)
+  errors      Json         @default("[]")
+  createdById String       @db.Uuid
+  createdAt   DateTime     @default(now()) @db.Timestamptz
+  finishedAt  DateTime?    @db.Timestamptz
+}
+
+/// `UNIQUE (login) WHERE login IS NOT NULL` migratsiyada SQL.
+model ShopAccount {
+  id           String          @id @default(uuid(7)) @db.Uuid
+  /// 1-modul `Client`
+  clientId     String          @unique @db.Uuid
+  kind         ShopAccountKind
+  login        String?
+  passwordHash String?
+  isBlocked    Boolean         @default(false)
+  tokenVersion Int             @default(0)
+  address      String?
+  lastLoginAt  DateTime?       @db.Timestamptz
+  createdAt    DateTime        @default(now()) @db.Timestamptz
+  sessions     ShopSession[]
+  cart         ShopCart?
+  orders       ShopOrder[]
+}
+
+model ShopSession {
+  id                String      @id @default(uuid(7)) @db.Uuid
+  accountId         String      @db.Uuid
+  account           ShopAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  refreshTokenHash  String      @unique
+  previousTokenHash String?     @unique
+  rotatedAt         DateTime?   @db.Timestamptz
+  userAgent         String?
+  ip                String?
+  createdAt         DateTime    @default(now()) @db.Timestamptz
+  expiresAt         DateTime    @db.Timestamptz
+  revokedAt         DateTime?   @db.Timestamptz
+
+  @@index([accountId, revokedAt])
+  @@index([expiresAt])
+}
+
+model ShopCart {
+  accountId String      @id @db.Uuid
+  account   ShopAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  items     Json        @default("[]")
+  updatedAt DateTime    @updatedAt @db.Timestamptz
+}
+
+model ShopBanner {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  /// 2-modul `File` (PUBLIC, SHOP_BANNER)
+  imageFileId String   @db.Uuid
+  title       String?
+  query       String?
+  position    Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz
+}
+
+model ShopOrder {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  number         Int             @unique @default(autoincrement())
+  accountId      String          @db.Uuid
+  account        ShopAccount     @relation(fields: [accountId], references: [id])
+  clientId       String          @db.Uuid
+  segment        Segment
+  /// 4-modul `Order`
+  orderId        String          @unique @db.Uuid
+  status         ShopOrderStatus @default(NEW)
+  isTest         Boolean
+  /// `[{ productId, name, catalogNumber, qty, unitPriceUzs, unitPriceUsd? }]`
+  items          Json
+  totalUzs       Decimal         @db.Decimal(14, 2)
+  totalUsd       Decimal?        @db.Decimal(14, 2)
+  rate           Decimal?        @db.Decimal(14, 4)
+  deliveryMethod String
+  address        String?
+  comment        String?
+  idempotencyKey String
+  createdAt      DateTime        @default(now()) @db.Timestamptz
+  updatedAt      DateTime        @updatedAt @db.Timestamptz
+  version        Int             @default(0)
+
+  @@unique([accountId, idempotencyKey])
+  @@index([segment, status, createdAt(sort: Desc)])
+  @@index([accountId, createdAt(sort: Desc)])
+  @@index([clientId])
 }

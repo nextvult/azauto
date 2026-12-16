@@ -14,3 +14,6 @@ export * from './sales.js';
 export * from './staff.js';
 // --- 7-modul ---
 export * from './analytics.js';
+// --- 8-modul ---
+export * from './delivery.js';
+export * from './shop.js';

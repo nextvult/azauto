@@ -33,6 +33,8 @@ export const QUEUES = {
   data: 'data',
   print: 'print',
   cleanup: 'cleanup',
+  // --- 8-modul --- (8.9.4, 8.9.11, 8.9.12): katalog importi, tarjima, rasm tozalash.
+  catalog: 'catalog',
 } as const;
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
 

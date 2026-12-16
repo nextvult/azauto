@@ -8,6 +8,8 @@ import { scheduleTasks, startTaskWorkers } from './jobs/tasks.js';
 import { scheduleModule7, startHeartbeat, startModule7Workers } from './jobs/module7.js';
 import { closePdfBrowser } from './lib/pdf.js';
 import { domainEvents, type DomainEventJobData } from './lib/domainEvents.js';
+// --- 8-modul ---
+import { scheduleCatalog, startCatalogWorkers } from './jobs/catalog.js';
 import { logger } from './lib/logger.js';
 import { prisma } from './lib/prisma.js';
 import { closeQueues, createWorker, QUEUES } from './lib/queue.js';
@@ -41,6 +43,8 @@ const workers = [
   ...startStaffWorkers(),
   // --- 7-modul ---
   ...startModule7Workers(),
+  // --- 8-modul ---
+  ...startCatalogWorkers(),
 ];
 for (const w of workers) {
   w.on('failed', (job, err) =>
@@ -57,6 +61,8 @@ await scheduleStaff();
 // --- 7-modul ---
 await scheduleModule7();
 const stopHeartbeat = startHeartbeat();
+// --- 8-modul ---
+await scheduleCatalog();
 logger.info('worker ishga tushdi');
 
 let stopping = false;
