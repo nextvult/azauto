@@ -1517,3 +1517,35 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday qilinadi; mo'rt joylar to'g'ri lo
 24. **Optom «To'landi»dan orqaga qaytish** hisob-kitob qatorini bekor qiladi va holatni `NEW`ga qaytaradi; murojaat va vazifa o'zgarmaydi.
 25. **Pochta narxi og'irlik oralig'i jadvali** bilan, oxirgi oraliqdan keyin har boshlangan kg uchun qo'shimcha narx (4.15). Manbada faqat «og'irlik bo'yicha, admin sozlaydi» deyilgan.
 26. **Admin kursni qo'lda kirita oladi** (4.4.4), chunki 1C ulanmagan mijozda kursni yangilashning boshqa yo'li yo'q.
+
+### Kod yozishda qabul qilingan qarorlar (15.12.2026)
+27. **Qulf tartibi:** `Client` → faol `Deal` → `Order` → `Invoice` → `Product` → `ProductStock` (`id` tartibida). Mijoz qatori `FOR NO KEY UPDATE` (tz/04, 33–34-qarorlar). Buyurtma yaratishda mijoz qulflangandan keyin idempotentlik kaliti qayta tekshiriladi.
+28. **Qoldiq yozish:** avval `UPDATE`, qator bo'lmasa `INSERT`. `INSERT … ON CONFLICT` da PostgreSQL CHECK'ni taklif qilingan (manfiy) qatorga ham qo'llab, noto'g'ri xato berardi. CHECK buzilsa `ORDER_STOCK_CHANGED`.
+29. **Baza darajasidagi himoya:** pul va qoldiq uchun CHECK cheklovlari; `OrderPayment_not_exceeds_total` trigger'i (online bo'lmagan to'lovlar yig'indisi summadan oshmaydi). Kod xato qilsa ham ortiqcha to'lov va manfiy qoldiq yozilmaydi.
+30. **Online to'lov** reja qatorlarini kamaytiradi (avval naqd); 0 ga tushgan qator o'chirilmaydi, `VOIDED` bo'ladi (tarix saqlanadi).
+31. **Ko'rish huquqi:** `orders.readAll` bo'lmasa ro'yxat va optom doskasi `sellerId` bo'yicha filtrlanadi. Bitta buyurtmani ochish va unga amal qilish segment ichida ruxsat (1.5 dagidek): operator hamkasbining buyurtmasiga ham `PATCH`, online hisob va bosqich o'zgartirishni qila oladi.
+32. **`voidPayment`** faqat optom buyurtmada, holat `NEW`/`DELIVERED` da. Dona buyurtmada `409 ORDER_WRONG_SEGMENT` (qabul qilingan to'lovni bekor qilish chegirmani sun'iy oshirardi). `PAID` bosqichida `409 ORDER_INVALID_STATUS`: avval bosqich orqaga qaytariladi.
+33. **Ro'yxat matnidan buyurtma** (`parseListText`): tire faqat oldida bo'shliq bo'lsa miqdor ajratuvchisi. `D-1660` — tovar kodi (1 dona), `D-1660 - 5` — 5 dona. Tekshiruvda topilgan: ilgari `D-1660` «`D`, 1660 dona» deb o'qilardi.
+34. **Narx konteksti** faqat xodim segmentidagi mijoz uchun: boshqa segment mijozi ID'si bilan `CLIENT_NOT_FOUND`. Aks holda dona operatori optom narxlarini ko'rardi.
+35. **Tashqi tasdiqlangan (`CONFIRMED`) optom buyurtma** `PAID`ga o'tganda bron bo'shatiladi; qoldiq kamaytirilmaydi (4.9.1: optomda qoldiqni tashqi tizim yuritadi).
+36. **`GET /invoices`** joriy segment bo'yicha; `status=PAID` da tartib ham, kursor ham `(paidAt, id)`.
+37. **`upsertFromExternal`:** partiyadagi tovarlar avval `id` tartibida qulflanadi. Kod boshqa faol tovarda band bo'lsa qator o'tkazib yuboriladi va javobdagi `skipped` ro'yxatiga tushadi (partiya to'xtamaydi). Kod bo'yicha topilgan `MANUAL`/`CSV` tovar 1C yozuviga bog'lanadi (`source = ONE_C`, 4.17.6).
+38. **`createExternal`** mijoz segmentini, yashirin/o'chirilgan tovarni, manfiy narxni va kursni tekshiradi; bir xil tovar qatorlari birlashtiriladi (turli narx bilan kelsa `400`). `rateSource`: 1C kursi → `ONE_C`, do'kon kursi → `MANUAL`.
+39. **Chekni avtomatik bog'lash:** cheki bor buyurtma (qo'lda bog'langan bo'lsa ham) nomzod emas (4.11.3).
+40. **Shartnoma nomlari** (S.3.5) `sales.contract.ts` da: `orders.*`, `clientBalances.*`, `products`, `warehouses`, `crossSell`, `fx`, `invoices`. Keyingi modullar shu fayldan oladi. `orders.salesDayStats` qo'shildi (6-modul uchun).
+41. **Optom buyurtmada murojaat bosqichi** (`ensureActiveDealForOrder`) xodim nomidan o'zgaradi, shuning uchun `stageChangedManuallyAt` yoziladi va 6-modul AI 3 kun bosqichga tegmaydi. Buyurtma — xodim harakati, AI uni orqaga siljitmasligi to'g'ri.
+42. **Band to'lov kodi** faqat `SETTLEMENT`. Provayder kodlari (`CLICK`, `PAYME`) band emas, chunki standart ro'yxatda qo'lda `CLICK` usuli bor; hisobotlar qo'lda va online to'lovni `source` orqali ajratadi.
+43. **Ro'yxat sozlamalari:** PUT ro'yxatida bo'lmagan ombor va tovar turi o'chirilmaydi, nofaol bo'ladi (tarixiy buyurtmalar buzilmasin). Qo'shib sotish qoidasi esa o'chiriladi.
+44. **Sxema farqlari (4.22):** `Order.vehicleId` FK `SET NULL` (mashina o'chirilsa buyurtma qoladi); tovar ro'yxati indeksi qisman `(name, id) WHERE ko'rinadigan`.
+45. **PDF** `playwright-core` + tizimdagi Chromium bilan (`PDF_CHROMIUM_PATH`, S.7 ga qo'shimcha): JS o'chiq, `data:` dan boshqa hamma so'rov bloklangan, hamma qiymat escape qilinadi. Logotip faqat `data:` URI bo'lsa chiqadi. Chromium topilmasa PDF ishlamaydi (serverda o'rnatilishi shart); testlar Chromium'siz mashinada o'tkazib yuboriladi. Shrift NotoSans (OFL 1.1, `assets/fonts/OFL.txt`).
+46. **CSV import** har qatorni alohida tranzaksiyada yozadi (4.5.4 dagi «500 qator bitta tranzaksiya» o'rniga): bitta yomon qator 499 ta yaxshisini bekor qilmaydi. `product.import` auditi 7-modul `DataJob`i bilan yoziladi.
+47. `receipt.confirmed` matni sozlamasi `{uz, ru}` (4.21); 2-moduldagi tinglovchi shunga moslandi (ilgari satr kutgani uchun matn yuborilmasdi).
+
+**Ochiq qolgan narsalar:**
+- `getReconciliation` dona va hali berilmagan (`NEW`) buyurtmalarni ham qarzga qo'shadi. Solishtirma dalolatnoma odatda faqat optom va berilgan buyurtmalar bo'yicha bo'ladi — **foydalanuvchidan aniqlash kerak**.
+- `productLookup` ning «bog'lanmagan tovar» metodlari 8-modul filtriga bog'liq; u qurilguncha har tovar «bog'lanmagan».
+- Sozlamadagi optom bosqichi (`orders.wholesaleDealStageId`) o'chirilgan bo'lsa, optom buyurtma yaratish xato beradi.
+- `ensureCategory` da kam uchraydigan `upsert` poygasi (brendda tuzatilgan, turda yo'q).
+- `PAID` → orqaga → yana `PAID` da `finishDelivery` keyin ochilgan boshqa faol murojaatni «Sotildi» qilishi mumkin (shubha, testsiz).
+- PDF `--no-sandbox` bilan ishlaydi: xavf past (JS o'chiq, escape), lekin konteyner izolyatsiyasiga tayanadi.
+- Testsiz: `productLookup.*`, `findByNumber`, `crossSell.dailyStats`, `warehouses.ensure`, `registerOrderListParser` (AI yo'li).

@@ -2,9 +2,12 @@
 
 ## >>> KEYINGI CLAUDE UCHUN (15.12.2026) <<<
 1. `CLAUDE.md` ni o'qing (qoidalar, stack, muhit, git va portfolio tartibi).
-2. **Tayyor:** 0-modul (asos), 1-modul (mijozlar va lidlar) va 2-modul (suhbatlar) va 3-modul (vazifalar, bildirishnomalar). 317 ta test o'tadi. TZ to'liq: `tz/00`–`tz/13`. `tz/13-shartnomalar.md` ustun turadi.
-3. **HOZIR ISHLAYAPTI: agent «Quruvchi-4» (Opus/high) 4-modul (Sotuv) kodini yozyapti** — `tz/06-modul-4-sotuv.md` + shartnoma. Sessiya uzilgan bo'lsa: kod commit qilinmagan holda diskda bo'ladi (`git status`), uni o'chirmang; tekshirib davom ettiring. Quruvchi agent (Opus/high) yozadi; keyin alohida tekshiruvchi agent (Opus/high, faqat o'qiydi) kodni TZ bilan solishtiradi — 3-modulda bu jiddiy xato topdi. Asosiy sessiya tuzatadi, tekshiradi, commit + push qiladi.
-   - 3-modulda ochiq qolgan mayda narsalar `tz/05` oxirida («Ochiq qolgan mayda narsalar»).
+2. **Tayyor:** 0-modul (asos), 1-modul (mijozlar va lidlar) va 2-modul (suhbatlar) 3-modul (vazifalar, bildirishnomalar) va 4-modul (sotuv). 429 ta test o'tadi. TZ to'liq: `tz/00`–`tz/13`. `tz/13-shartnomalar.md` ustun turadi.
+3. **Keyingi ish: 5, 7 va 8-modullar parallel** (pastdagi 4-band). **Foydalanuvchi aytgandan keyin boshlanadi.** Har modulda uch qadam: quruvchi agent (Opus/high) → tekshiruvchi agent (Opus/high, faqat o'qiydi) → tuzatuvchi agent yoki asosiy sessiya. 4-modulda tekshiruvchi 1 ta jiddiy va 5 ta o'rta xato topdi.
+   - Keyingi modullar 4-modul servislarini `apps/api/src/modules/sales/sales.contract.ts` dan oladi.
+   - **Kuzatish kerak (beqaror test):** `notifications.test.ts` «bir mijozdan 5 ta xabar → count = 5» 16.12 da to'liq to'plamda bir marta yiqildi; alohida 8 marta va to'liq to'plamda yana 1 marta o'tdi. Xato matni saqlanmagan. Taxmin: sekin mashinada `waitFor` 8 s chegarasi yoki tz/05 dagi `once()` atomar emasligi. Yana yiqilsa, xato matnini saqlab sababini toping.
+   - To'liq to'plam endi ~6 daqiqa oladi: `timeout` ni kamida 560 s qo'ying.
+   - **Foydalanuvchidan so'rash kerak:** solishtirma dalolatnoma (`getReconciliation`) dona va berilmagan buyurtmalarni ham qarzga qo'shsinmi (tz/06, «Ochiq qolgan narsalar»).
 4. **Keyin 5, 7 va 8-modullar PARALLEL** (foydalanuvchi 15.12 da so'radi), keyin 6. Integratsiyalar (9) eng oxirida.
    - 5/7/8 ning uchalasi 4-modul servislariga tayanadi, shuning uchun 4-modul commit qilingandan keyin boshlanadi.
    - Har quruvchi agent alohida git worktree'da ishlaydi (Agent `isolation: worktree`), o'z bazalari bilan: `TEST_DATABASE_URL` (`azauto_m5_test`, `azauto_m7_test`, `azauto_m8_test` — nom `_test` bilan tugashi shart), `TEST_REDIS_URL` (Redis 11/13/14-baza; 12 perf, 15 asosiy test), `TEST_FILES_DIR`, va `apps/api/.env` da alohida dev baza. Aks holda testlar bir-birining bazasini tozalab yuboradi.
@@ -17,18 +20,18 @@
 ### Nima qilyapmiz
 KALODKA CRM'ga o'xshash CRM'ni noldan quryapmiz. Bu qayta ishlatiladigan shablon: keyingi mijoz uchun kod o'zgarmaydi, faqat sozlamalar o'zgaradi. Avval backend, keyin frontend (dizaynni boshqa dasturchi beradi). Loyiha foydalanuvchining portfoliosi, shuning uchun commitlar batafsil yoziladi.
 
-### Qancha qoldi (10 ta moduldan 4 tasi tayyor)
+### Qancha qoldi (10 ta moduldan 5 tasi tayyor)
 | Modul | TZ fayli | Holati | Taxminiy vaqt |
 |---|---|---|---|
 | 0 Asos | 02 | ✅ | — |
 | 1 Mijozlar va lidlar | 03 | ✅ | — |
 | 2 Suhbatlar (inbox, xabarlar, fayllar) | 04 | ✅ | — |
 | 3 Vazifalar va bildirishnomalar | 05 | ✅ | — |
-| 4 Sotuv (buyurtma, to'lov, qoldiq, fx) | 06 | 🔨 Quruvchi-4 yozyapti | 60–90 daq |
-| 5 Xodimlar (davomat, oylik) | 07 | ⏳ | 50–70 daq |
+| 4 Sotuv (buyurtma, to'lov, qoldiq, fx) | 06 | ✅ | — |
+| 5 Xodimlar (davomat, oylik) | 07 | ⏭ keyingi (parallel) | 50–70 daq |
 | 6 Avtomatika (qoidalar, fon ishlari) | 08 | ⏳ | 60–90 daq |
-| 7 Analitika, zaxira, import | 09 | ⏳ | 40–60 daq |
-| 8 Kuryer, usta, katalog | 10 | ⏳ | 60–80 daq |
+| 7 Analitika, zaxira, import | 09 | ⏭ keyingi (parallel) | 40–60 daq |
+| 8 Kuryer, usta, katalog | 10 | ⏭ keyingi (parallel) | 60–80 daq |
 | 9 Integratsiyalar | 11 | ⏳ eng oxirida | 5–8 soat |
 | Frontend | 12 | Abdulloh, parallel (`FRONTEND.md`) | dizaynga bog'liq |
 
@@ -208,6 +211,8 @@ Modullar bir-biridan so'ragan narsalar. Kerakli fayllarga kiritiladi, keyin umum
 - 15.12: sessiya ko'rib chiqildi. 2-modulda haqiqiy deadlock topildi va tuzatildi (yuborish worker'i ↔ kiruvchi xabar; xabar ikki marta ketishi mumkin edi). `dev-services.sh` `~/.psqlrc` bor kompyuterda Redis'ni yoqmay to'xtab qolardi, tuzatildi. 257 ta test.
 - 15.12: 3-modul kodi boshlandi (Quruvchi-3). Foydalanuvchi noutbukni o'chirgani uchun agent to'xtatildi; kod commit qilinmagan holda diskda qoldi.
 - 15.12: 3-modul yakunlandi. Tekshiruvchi-3 topgan xatolar tuzatildi (yopiq murojaatda aloqa vazifasi 500 berardi; push `failCount`). 317 ta test 3 marta o'tdi, deadlock yo'q. Tezlik: doska p95 19–29 ms.
+- 15.12: frontend Abdullohga ajratildi (`FRONTEND.md`, branch `abdulloh`, faqat `apps/web/`).
+- 15.12: 4-modul (Sotuv) yakunlandi: Quruvchi-4 → Tekshiruvchi-4 → Tuzatuvchi-4 (17 ta tuzatish). 429 ta test, deadlock yo'q.
 - 14.12: 1-modul bosqichi yopildi: TZ kodga moslashtirildi, `recordClientEvent` qo'shildi, foydalanuvchiga hisobot berildi.
 - 14.12: Tozalovchi yakuniy tuzatishlarni qildi (commit `5d3322c`).
 - 14.12: Quruvchi-1 1-modul kodini yozdi. U 5 ta commitga bo'linib push qilindi (`54861dd`..`8cc670f`).
