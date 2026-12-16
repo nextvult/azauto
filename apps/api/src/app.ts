@@ -34,6 +34,22 @@ import {
 } from './modules/conversations/conversations.routes.js';
 import { filesRouter, publicFilesRouter } from './modules/files/files.routes.js';
 import {
+  brandsRouter,
+  categoriesRouter,
+  clientSalesRouter,
+  crossSellRulesRouter,
+  exchangeRatesRouter,
+  invoicesRouter,
+  ordersRouter,
+  paymentProvidersRouter,
+  postalRouter,
+  priceListsRouter,
+  productsRouter,
+  quotesRouter,
+  receiptsRouter,
+  warehousesRouter,
+} from './modules/sales/sales.routes.js';
+import {
   badgesRouter,
   clientTasksRouter,
   notificationsRouter,
@@ -100,6 +116,7 @@ export function createApp(opts: AppOptions = {}): Express {
   api.use('/deals', dealsRouter);
   // `GET /clients/:id/tasks` (3-modul) — `clientsRouter` dan oldin.
   api.use('/clients', clientTasksRouter);
+  api.use('/clients', clientSalesRouter);
   api.use('/clients', clientsRouter);
   api.use('/vehicles', vehiclesRouter);
   api.use('/complaints', complaintsRouter);
@@ -120,6 +137,20 @@ export function createApp(opts: AppOptions = {}): Express {
   api.use('/notifications', notificationsRouter);
   api.use('/push', pushRouter);
   api.use('/badges', badgesRouter);
+  // 4-modul (4.19)
+  api.use('/products', productsRouter);
+  api.use('/brands', brandsRouter);
+  api.use('/product-categories', categoriesRouter);
+  api.use('/warehouses', warehousesRouter);
+  api.use('/exchange-rates', exchangeRatesRouter);
+  api.use('/orders', ordersRouter);
+  api.use('/invoices', invoicesRouter);
+  api.use('/payment-providers', paymentProvidersRouter);
+  api.use('/receipts', receiptsRouter);
+  api.use('/quotes', quotesRouter);
+  api.use('/price-lists', priceListsRouter);
+  api.use('/cross-sell-rules', crossSellRulesRouter);
+  api.use('/postal', postalRouter);
 
   app.use('/api/v1', api);
   app.use(notFound);

@@ -2,6 +2,7 @@ import type { Job } from 'bullmq';
 import { scheduleConversations, startConversationWorkers } from './jobs/conversations.js';
 import { processCrm, scheduleCrm } from './jobs/crm.js';
 import { processMaintenance, scheduleMaintenance } from './jobs/maintenance.js';
+import { startSalesWorkers } from './jobs/sales.js';
 import { scheduleTasks, startTaskWorkers } from './jobs/tasks.js';
 import { domainEvents, type DomainEventJobData } from './lib/domainEvents.js';
 import { logger } from './lib/logger.js';
@@ -29,6 +30,7 @@ const workers = [
   createWorker(QUEUES.crm, processCrm, { concurrency: 1 }),
   ...startConversationWorkers(),
   ...startTaskWorkers(),
+  ...startSalesWorkers(),
 ];
 for (const w of workers) {
   w.on('failed', (job, err) =>
