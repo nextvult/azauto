@@ -4,8 +4,8 @@ import type { ServiceActor } from './actor.js';
 /**
  * AI registri (S.2.10, egasi 9-modul). Amalga oshirishni 9-modul `registerAiProvider` bilan
  * qo'yadi; ulanmagan bo'lsa `getAiProvider()` `null` — chaqiruvchi «ulanmagan» natija qaytaradi
- * (S.1.3), xato tashlanmaydi. Bu fayl 8-modulga kerak minimal interfeys (vazifalar ro'yxati
- * va Zod sxemalari 9-modulda `packages/shared/ai-tasks.ts` ga ko'chadi).
+ * (S.1.3), xato tashlanmaydi. Bu fayl minimal interfeys skeleti (vazifalar ro'yxati va Zod
+ * sxemalari 9-modulda `packages/shared/ai-tasks.ts` ga ko'chadi).
  */
 export type AiTask =
   | 'REPLY_SUGGEST'
@@ -13,8 +13,6 @@ export type AiTask =
   | 'EXTRACT_CLIENT_INFO'
   | 'RECEIPT_READ'
   | 'WHOLESALE_LIST_PARSE'
-  | 'CATALOG_IMPORT'
-  | 'CAR_NAME_TRANSLATE'
   | 'STAGE_SIGNALS'
   | 'TASK_SUGGEST'
   | 'CALL_SUMMARY'
@@ -24,15 +22,11 @@ export type AiTask =
   | 'COACH_TIPS'
   | 'COACH_MONTHLY_MISTAKES';
 
-/** 8-modul vazifalari kirish/chiqish turlari (qolganlari 9-modulda aniqlanadi). */
+/** Vazifalar kirish/chiqish turlari (9-modulda aniqlanadi). */
 export interface AiTaskInput {
-  CATALOG_IMPORT: { text?: string; image?: { mime: string; data: Buffer } };
-  CAR_NAME_TRANSLATE: { names: string[] };
   [task: string]: unknown;
 }
 export interface AiTaskOutput {
-  CATALOG_IMPORT: unknown;
-  CAR_NAME_TRANSLATE: Array<{ original: string; latin: string }>;
   [task: string]: unknown;
 }
 

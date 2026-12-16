@@ -35,14 +35,7 @@ describe('ruxsatlar (0.3)', () => {
         // 7-modul (7.14)
         'dashboard.read',
         'search.global',
-        // 8-modul (8.13)
-        'deliveries.read',
-        'deliveries.create',
-        'deliveries.cancel',
-        'services.read',
-        'catalog.read',
-        'catalog.write',
-        'catalog.ai',
+        // 8-modul (8.6)
         'shop.orders',
       ].sort(),
     );

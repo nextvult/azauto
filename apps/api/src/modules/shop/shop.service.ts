@@ -7,8 +7,8 @@ import { type Prisma, isUniqueViolation, prisma, transaction } from '../../lib/p
 import { uuidv7 } from '../../lib/uuid.js';
 import { writeAudit } from '../audit/audit.service.js';
 import { replaceClientPhones, updateClient } from '../clients/clients.service.js';
-import { publish8, segmentRooms } from '../delivery/delivery.events.js';
-import { dayRange } from '../delivery/common.js';
+import { publish8, segmentRooms } from './shop.events.js';
+import { dayRange } from './common.js';
 import { publicFileUrl } from '../files/files.service.js';
 import { D, money, r2 } from '../sales/money.js';
 import {
@@ -21,7 +21,7 @@ import {
 import { getSetting } from '../settings/settings.service.js';
 import { accountView, type ShopCtx } from './shop.auth.js';
 
-/** Mobil do'kon: katalog, savatcha, buyurtma, kabinet (8.10.3–8.10.6). */
+/** Mobil do'kon: katalog, savatcha, buyurtma, kabinet (8.3.3–8.3.6). */
 
 type Price = Awaited<ReturnType<typeof productLookup.shopPrice>>[number]['price'];
 type Stock = 'IN_STOCK' | 'LOW' | 'ON_ORDER';
@@ -75,7 +75,7 @@ const priceArgs = (ctx: ShopCtx | null) => ({
   ...(ctx ? { clientId: ctx.clientId } : {}),
 });
 
-// --- Katalog (8.10.3) ---
+// --- Katalog (8.3.3) ---
 
 export async function shopConfig() {
   const [enabled, testMode, companyName, logoUrl, contacts, deliveryMethods, stockLabels] =
@@ -176,7 +176,7 @@ export async function home(ctx: ShopCtx | null) {
   };
 }
 
-// --- Savatcha (8.10.4) ---
+// --- Savatcha (8.3.4) ---
 
 type CartItem = { productId: string; qty: number };
 
@@ -256,7 +256,7 @@ export async function putCart(ctx: ShopCtx, body: ShopCartPutBody) {
   return getCart(ctx);
 }
 
-// --- Buyurtma (8.10.5) ---
+// --- Buyurtma (8.3.5) ---
 
 function orderView(
   o: {
@@ -491,7 +491,7 @@ export async function cancelMyOrder(ctx: ShopCtx, id: string) {
   return myOrder(ctx, id);
 }
 
-// --- Kabinet (8.10.6) ---
+// --- Kabinet (8.3.6) ---
 
 export async function me(ctx: ShopCtx) {
   const [v, contacts] = await Promise.all([

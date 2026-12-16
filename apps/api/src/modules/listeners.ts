@@ -15,8 +15,6 @@ import { registerStaff } from './staff/staff.listeners.js';
 // --- 7-modul ---
 import { registerModule7 } from './module7.js';
 // --- 8-modul ---
-import { registerDelivery } from './delivery/delivery.listeners.js';
-import { registerCatalog } from './catalog/catalog.listeners.js';
 import { registerShop } from './shop/shop.listeners.js';
 
 let registered = false;
@@ -33,7 +31,5 @@ export function registerListeners(): void {
   // --- 7-modul ---
   registerModule7();
   // --- 8-modul ---
-  registerDelivery();
-  registerCatalog();
   registerShop();
 }

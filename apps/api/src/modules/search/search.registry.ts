@@ -1,7 +1,7 @@
 import type { Actor } from '../../lib/actor.js';
 
 /**
- * Global qidiruvga qo'shimcha manbalar (7.6): masalan 8-modul katalogi keyin shu yerdan ulanadi.
+ * Global qidiruvga qo'shimcha manbalar (7.6): keyingi modullar shu yerdan ulanadi.
  * Provayder normallashtirilgan so'rovni oladi va o'z natijalarini qaytaradi; javobda `key` nomli
  * maydon bo'lib chiqadi. Xato bergan provayder javobni buzmaydi (`[]`).
  */

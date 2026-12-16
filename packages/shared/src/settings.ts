@@ -605,126 +605,13 @@ export const salesSettings = {
   }),
 };
 
-// --- 8-modul --- (8.14, S.6): yetkazish, katalog, mobil do'kon.
-const nameUzRu = z
-  .object({
-    code: z.string().regex(/^[A-Z_]{2,20}$/),
-    nameUz: z.string().trim().min(1).max(100),
-    nameRu: z.string().trim().min(1).max(100),
-  })
-  .strict();
+// --- 8-modul --- (8.7, S.6): mobil do'kon.
 const localizedWith = (max: number, mustContain: string[]) =>
   localized(max).refine((v) => mustContain.every((m) => v.uz.includes(m) && v.ru.includes(m)), {
     error: 'MISSING_PLACEHOLDER',
   });
-const clientTextTemplate = z
-  .object({
-    body: z.string().trim().min(1).max(500),
-    stockLineYes: z.string().trim().min(1).max(500),
-    stockLineNo: z.string().trim().min(1).max(500),
-  })
-  .strict();
 
-export const deliverySettings = {
-  'delivery.returnPercent': define({
-    scope: 'GLOBAL',
-    public: false,
-    section: 'delivery',
-    schema: z.number().int().min(0).max(100),
-    default: 50,
-  }),
-  'delivery.returnReasons': define({
-    scope: 'GLOBAL',
-    public: true,
-    section: 'delivery',
-    schema: z
-      .array(nameUzRu.refine((r) => r.code !== 'OTHER', { error: 'RESERVED_CODE', path: ['code'] }))
-      .max(30)
-      .refine(uniqueCodes, { error: 'DUPLICATE_CODE' }),
-    default: [
-      { code: 'NO_ANSWER', nameUz: 'Mijoz javob bermadi', nameRu: 'Клиент не ответил' },
-      { code: 'REFUSED', nameUz: 'Mijoz rad etdi', nameRu: 'Клиент отказался' },
-      { code: 'ADDRESS_NOT_FOUND', nameUz: 'Manzil topilmadi', nameRu: 'Адрес не найден' },
-      { code: 'WRONG_ITEM', nameUz: 'Tovar mos kelmadi', nameRu: 'Товар не подошёл' },
-    ],
-  }),
-  'delivery.messages': define({
-    scope: 'GLOBAL',
-    public: false,
-    section: 'delivery',
-    schema: z.object({ onRoute: localized(500), delivered: localized(500) }).strict(),
-    default: {
-      onRoute: {
-        uz: "Buyurtmangiz yo'lga chiqdi! Kuryer: {courier}.",
-        ru: 'Ваш заказ в пути! Курьер: {courier}.',
-      },
-      delivered: {
-        uz: '✅ Buyurtmangiz yetkazildi. Xaridingiz uchun rahmat!',
-        ru: '✅ Ваш заказ доставлен. Спасибо за покупку!',
-      },
-    },
-  }),
-  'delivery.mapUrlTemplate': define({
-    scope: 'GLOBAL',
-    public: false,
-    section: 'delivery',
-    schema: z
-      .string()
-      .max(500)
-      .regex(/^https:\/\/\S+$/)
-      .refine((v) => v.includes('{lat}') && v.includes('{lng}'), { error: 'MISSING_PLACEHOLDER' }),
-    default: 'https://www.google.com/maps?q={lat},{lng}',
-  }),
-  'catalog.positions': define({
-    scope: 'GLOBAL',
-    public: true,
-    section: 'catalog',
-    schema: z.array(nameUzRu).min(1).max(10).refine(uniqueCodes, { error: 'DUPLICATE_CODE' }),
-    default: [
-      { code: 'FRONT', nameUz: 'Old', nameRu: 'Передняя' },
-      { code: 'REAR', nameUz: 'Orqa', nameRu: 'Задняя' },
-      { code: 'PARKING', nameUz: 'Ruchnoy', nameRu: 'Ручник' },
-    ],
-  }),
-  'catalog.externalLookups': define({
-    scope: 'GLOBAL',
-    public: true,
-    section: 'catalog',
-    schema: z
-      .array(
-        z
-          .object({
-            key: z.string().regex(/^[a-z0-9_]{1,30}$/),
-            name: z.string().trim().min(1).max(60),
-            url: z
-              .string()
-              .max(500)
-              .regex(/^https:\/\/\S+$/)
-              .refine((u) => u.includes('{code}'), { error: 'MISSING_PLACEHOLDER' }),
-          })
-          .strict(),
-      )
-      .max(10),
-    default: [] as Array<{ key: string; name: string; url: string }>,
-  }),
-  'catalog.clientTextTemplates': define({
-    scope: 'GLOBAL',
-    public: false,
-    section: 'catalog',
-    schema: z.object({ uz: clientTextTemplate, ru: clientTextTemplate }).strict(),
-    default: {
-      uz: {
-        body: '{codeType} {code} — {position} ({vehicle}). Narxi: {price}. {stockLine}',
-        stockLineYes: 'Omborda bor ✅',
-        stockLineNo: 'Hozircha qolmagan, buyurtma bilan olib beramiz',
-      },
-      ru: {
-        body: '{codeType} {code} — {position} ({vehicle}). Цена: {price}. {stockLine}',
-        stockLineYes: 'В наличии ✅',
-        stockLineNo: 'Сейчас нет в наличии, привезём под заказ',
-      },
-    },
-  }),
+export const shopSettings = {
   'shop.enabled': define({
     scope: 'GLOBAL',
     public: true,
@@ -904,7 +791,7 @@ export const SETTINGS_REGISTRY = {
   // --- 7-modul ---
   ...analyticsSettings,
   // --- 8-modul ---
-  ...deliverySettings,
+  ...shopSettings,
 };
 
 /** Kalitning standart qiymati (segment bo'yicha farqli standart hisobga olinadi). */

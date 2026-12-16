@@ -167,7 +167,7 @@ describe('global qidiruv', () => {
     expect((await search(a.accessToken, String(foreign.body.number))).body.orders).toHaveLength(1);
 
     const off = registerGlobalSearchProvider({
-      key: 'catalog',
+      key: 'extra',
       search: ({ qn }) => Promise.resolve([{ id: 'p1', qn }]),
     });
     const bad = registerGlobalSearchProvider({
@@ -176,14 +176,14 @@ describe('global qidiruv', () => {
     });
     try {
       expect(() =>
-        registerGlobalSearchProvider({ key: 'catalog', search: () => Promise.resolve([]) }),
+        registerGlobalSearchProvider({ key: 'extra', search: () => Promise.resolve([]) }),
       ).toThrow();
       expect(() =>
         registerGlobalSearchProvider({ key: 'clients', search: () => Promise.resolve([]) }),
       ).toThrow();
       const r = await search(op.accessToken, 'Kolodka');
       expect(r.status).toBe(200);
-      expect(r.body.catalog).toEqual([{ id: 'p1', qn: 'kolodka' }]);
+      expect(r.body.extra).toEqual([{ id: 'p1', qn: 'kolodka' }]);
       expect(r.body.broken).toEqual([]);
     } finally {
       off();

@@ -71,21 +71,7 @@ export const PERMISSIONS = [
   'backup.read',
   'backup.run',
   'backup.download',
-  // --- 8-modul --- (8.13, S.5.2)
-  'deliveries.read',
-  'deliveries.create',
-  'deliveries.cancel',
-  'deliveries.manage',
-  'deliveries.seeFee',
-  'couriers.cash',
-  'masterWorks.read',
-  'masterWorks.manage',
-  'services.read',
-  'catalog.read',
-  'catalog.write',
-  'catalog.delete',
-  'catalog.import',
-  'catalog.ai',
+  // --- 8-modul --- (8.6, S.5.2)
   'shop.orders',
   'shop.manage',
 ] as const;
@@ -112,14 +98,7 @@ const STAFF: Permission[] = [
   // --- 7-modul ---
   'dashboard.read',
   'search.global',
-  // --- 8-modul --- (8.13): kuryer va usta sahifasi, katalog, do'kon buyurtmalari.
-  'deliveries.read',
-  'deliveries.create',
-  'deliveries.cancel',
-  'services.read',
-  'catalog.read',
-  'catalog.write',
-  'catalog.ai',
+  // --- 8-modul --- (8.6): do'kon buyurtmalari.
   'shop.orders',
 ];
 

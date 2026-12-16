@@ -31,8 +31,7 @@
     "backup:restore": "tsx src/cli/backup.ts restore",
     "backup:restore-files": "tsx src/cli/backup.ts restore-files",
     "backup:verify": "tsx src/cli/backup.ts verify",
-    "backup:decrypt": "tsx src/cli/backup.ts decrypt",
-    "perf:catalog": "tsx scripts/perf-catalog.ts"
+    "backup:decrypt": "tsx src/cli/backup.ts decrypt"
   },
   "dependencies": {
     "@azauto/shared": "workspace:*",

@@ -173,9 +173,9 @@ export function listHealthChecks(): HealthCheck[] {
   return [...healthChecks.values()];
 }
 
-// --- Hisobot bo'limlari (S.2.11). Egasi 6-modul (hisobotni u yig'adi); 7, 8, 9-modullar o'z
-// bo'limini shu yerda ro'yxatdan o'tkazadi. Registr `lib/`da, chunki 7 va 8-modul 6-moduldan
-// oldin quriladi. ---
+// --- Hisobot bo'limlari (S.2.11). Egasi 6-modul (hisobotni u yig'adi); 7 va 9-modullar o'z
+// bo'limini shu yerda ro'yxatdan o'tkazadi. Registr `lib/`da, chunki 7-modul 6-moduldan oldin
+// quriladi. ---
 
 export type ReportKey = 'daily_summary' | 'morning_plan' | 'team_digest';
 

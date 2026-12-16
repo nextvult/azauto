@@ -9,15 +9,15 @@ import { AppError } from '../../lib/errors.js';
 import { hashPassword } from '../../lib/password.js';
 import { isUniqueViolation, prisma, transaction } from '../../lib/prisma.js';
 import { writeAudit } from '../audit/audit.service.js';
-import { decodeCursor, encodeCursor } from '../delivery/common.js';
-import { publish8, segmentRooms } from '../delivery/delivery.events.js';
+import { decodeCursor, encodeCursor } from './common.js';
+import { publish8, segmentRooms } from './shop.events.js';
 import { bufferStream, createFileFromStream, publicFileUrl } from '../files/files.service.js';
 import { money } from '../sales/money.js';
 import { orders } from '../sales/sales.contract.js';
 import { getSetting } from '../settings/settings.service.js';
 import { dropAccountState, revokeAllSessions } from './shop.auth.js';
 
-/** Do'kon — xodim tomoni (8.10.1, 8.10.3, 8.10.7). */
+/** Do'kon — xodim tomoni (8.3.1, 8.3.3, 8.3.7). */
 
 const meta = (a: Actor) => ({ actorId: a.userId, ip: a.ip, requestId: a.requestId });
 
@@ -154,7 +154,7 @@ export async function setOrderStatus(
   return getOrder(actor, id);
 }
 
-/** 4-modul hodisalari: `order.delivered` → `COMPLETED`, `order.cancelled` → `CANCELLED` (8.10.5). */
+/** 4-modul hodisalari: `order.delivered` → `COMPLETED`, `order.cancelled` → `CANCELLED` (8.3.5). */
 export async function syncFromOrder(orderId: string, to: 'COMPLETED' | 'CANCELLED'): Promise<void> {
   await transaction(async (tx) => {
     const o = await tx.shopOrder.findUnique({ where: { orderId } });
@@ -293,7 +293,7 @@ export async function deleteBanner(actor: Actor, id: string) {
   });
 }
 
-// --- Optom hisob (8.10.1) ---
+// --- Optom hisob (8.3.1) ---
 
 async function clientInSegment(actor: Actor, clientId: string) {
   const c = await prisma.client.findFirst({

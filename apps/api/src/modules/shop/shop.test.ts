@@ -1,20 +1,27 @@
 import { randomUUID } from 'node:crypto';
 import type { Worker } from 'bullmq';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { startCatalogTestWorkers } from '../../../test/catalog.js';
 import { api, bearer, createAndLogin, waitFor, type LoggedIn } from '../../../test/helpers.js';
-import { adminActor, customer, product, rate, seedSales, settings } from '../../../test/sales.js';
+import {
+  adminActor,
+  customer,
+  product,
+  rate,
+  seedSales,
+  settings,
+  startSalesTestWorkers,
+} from '../../../test/sales.js';
 import { registerSmsService, type SmsService } from '../../lib/sms.js';
 import { prisma } from '../../lib/prisma.js';
 import { orders } from '../sales/sales.contract.js';
 import { registerShop } from './shop.listeners.js';
 
-/** 8-modul: mobil do'kon (8.10, 8.17). */
+/** 8-modul: mobil do'kon (8.3, 8.10). */
 
 let workers: Worker[] = [];
 beforeAll(() => {
   registerShop();
-  workers = startCatalogTestWorkers();
+  workers = startSalesTestWorkers();
 });
 afterAll(async () => {
   await Promise.all(workers.map((w) => w.close()));
@@ -69,7 +76,7 @@ async function wholesaleAccount(login = 'optom1', password = 'parol-12345') {
   return { clientId, login, password };
 }
 
-describe("O'chiq do'kon (8.10)", () => {
+describe("O'chiq do'kon (8.3)", () => {
   it("shop.enabled=false → hamma yo'l 404 SHOP_DISABLED, config esa { enabled:false }", async () => {
     await settings({ 'shop.enabled': false });
     expect((await api().get(`${S}/config`)).body).toEqual({ enabled: false });
@@ -94,7 +101,7 @@ describe("O'chiq do'kon (8.10)", () => {
   });
 });
 
-describe('Kirish (8.10.2)', () => {
+describe('Kirish (8.3.2)', () => {
   it("SMS kod: ism so'raladi (kod sarflanmaydi), keyin hisob va mijoz yaratiladi; kod bir marta", async () => {
     const phone = '90 111 22 33';
     expect((await api().post(`${S}/auth/otp/request`).send({ phone })).status).toBe(204);
@@ -235,7 +242,7 @@ describe('Kirish (8.10.2)', () => {
   });
 });
 
-describe('Katalog (8.10.3)', () => {
+describe('Katalog (8.3.3)', () => {
   it("mehmon: narx 100 so'mga yaxlitlangan, eski narx, qoldiq so'z bilan; optom: dollar va aniq son", async () => {
     await rate('12500');
     const a = await product({
@@ -328,7 +335,7 @@ describe('Katalog (8.10.3)', () => {
   });
 });
 
-describe('Savatcha va buyurtma (8.10.4, 8.10.5)', () => {
+describe('Savatcha va buyurtma (8.3.4, 8.3.5)', () => {
   it("savatcha: takror qo'shiladi, yashirin tashlanadi; buyurtma narx nusxasi bilan, 4-modul buyurtmasi isTest, lid va bildirishnoma", async () => {
     const p1 = await product({ name: 'Disk', retailPrice: '100050' });
     const p2 = await product({ name: 'Yashirin', isHidden: true });
@@ -522,7 +529,7 @@ describe('Savatcha va buyurtma (8.10.4, 8.10.5)', () => {
   });
 });
 
-describe('Kabinet (8.10.6)', () => {
+describe('Kabinet (8.3.6)', () => {
   it('ism va manzil, telefon almashtirish kod bilan; dona mijozga balans 403, optomga balans va akt sverka', async () => {
     const { token } = await retailLogin();
     const t = bearer(token);

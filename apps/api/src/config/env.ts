@@ -89,7 +89,7 @@ const envSchema = z.object({
   EXTERNAL_CHECKS_ENABLED: bool.optional(),
   /** 7.12: worker jarayoni qaysi 7-modul navbatlarini oladi (`all` yoki vergul bilan ro'yxat). */
   WORKER_QUEUES: z.string().default('all'),
-  // --- 8-modul --- (S.7, 8.10.8): mobil do'kon tokeni (xodim kalitidan boshqa) va CORS.
+  // --- 8-modul --- (S.7, 8.3.8): mobil do'kon tokeni (xodim kalitidan boshqa) va CORS.
   JWT_SHOP_SECRET: z
     .string()
     .refine((s) => Buffer.byteLength(s, 'utf8') >= 32, { error: 'kamida 32 bayt' })

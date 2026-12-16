@@ -15,8 +15,6 @@ import { ensureDefaultTemplates } from '../src/modules/conversations/templates.s
 import { ensureDefaultStages } from '../src/modules/pipeline/pipeline.service.js';
 import { ensureDefaultWarehouse } from '../src/modules/sales/catalog.service.js';
 import { updateSettings } from '../src/modules/settings/settings.service.js';
-// --- 8-modul ---
-import { ensureCodeTypes } from '../src/modules/catalog/codeTypes.service.js';
 
 const file = process.env.SEED_SETTINGS_FILE ?? 'prisma/seed.settings.json';
 
@@ -154,8 +152,6 @@ async function main() {
   await seedCrm();
   await seedConversations();
   await seedSales();
-  // --- 8-modul --- (8.9.2): umumiy `FMSI` kod turi (jadval bo'sh bo'lsa).
-  await ensureCodeTypes();
   if (!existsSync(file)) {
     console.log(
       `${file} yo'q — hamma sozlamalar standart qiymatda (${Object.keys(SETTINGS_REGISTRY).length} ta kalit).`,

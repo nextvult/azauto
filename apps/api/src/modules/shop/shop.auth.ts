@@ -16,7 +16,7 @@ import { ingestLead } from '../deals/ingest.service.js';
 import { createLeadSource } from '../leads/leads.service.js';
 import { getSetting } from '../settings/settings.service.js';
 
-/** Mobil do'kon: mijoz kirishi, tokenlar, `shopAuth` (8.10.2, 8.10.8). Xodim auth'idan alohida. */
+/** Mobil do'kon: mijoz kirishi, tokenlar, `shopAuth` (8.3.2, 8.3.8). Xodim auth'idan alohida. */
 
 export const SHOP_REFRESH_COOKIE = 'srt';
 export const SHOP_ACCESS_TTL_SECONDS = 15 * 60;
@@ -43,7 +43,7 @@ function secret(): Uint8Array {
   return new TextEncoder().encode(env.JWT_SHOP_SECRET);
 }
 
-/** O'chiq do'kon: hamma yo'l `404 SHOP_DISABLED` (8.10). */
+/** O'chiq do'kon: hamma yo'l `404 SHOP_DISABLED` (8.3). */
 export const shopEnabled: RequestHandler = async (_req, _res, next) => {
   if (!(await getSetting('shop.enabled')) || !env.JWT_SHOP_SECRET) {
     next(new AppError('SHOP_DISABLED'));
@@ -186,7 +186,7 @@ async function accountView(accountId: string) {
   };
 }
 
-/** Hisobning hamma sessiyasini yopish va tokenlarni bekor qilish (8.10.8). */
+/** Hisobning hamma sessiyasini yopish va tokenlarni bekor qilish (8.3.8). */
 export async function revokeAllSessions(accountId: string): Promise<void> {
   await prisma.$transaction([
     prisma.shopSession.updateMany({
@@ -264,7 +264,7 @@ async function hit(key: string, max: number, windowSec: number): Promise<void> {
   }
 }
 
-// --- SMS kod (8.10.2) ---
+// --- SMS kod (8.3.2) ---
 
 let otpKey: Buffer | null = null;
 function otpHash(phone: string, code: string): string {
@@ -349,7 +349,7 @@ export async function verifyPhoneOtp(
   return phone;
 }
 
-/** Lid manbasi (8.10.2): `MOBILE_APP`, segment va nom bo'yicha bitta. */
+/** Lid manbasi (8.3.2): `MOBILE_APP`, segment va nom bo'yicha bitta. */
 export async function ensureShopLeadSource(
   segment: Segment,
   purpose: 'signup' | 'order',

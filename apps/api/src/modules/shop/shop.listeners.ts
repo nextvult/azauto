@@ -2,6 +2,7 @@ import { domainEvents } from '../../lib/domainEvents.js';
 import { logger } from '../../lib/logger.js';
 import { prisma } from '../../lib/prisma.js';
 import { redis } from '../../lib/redis.js';
+import { registerClientMergeHook, type ClientMergeContext } from '../clients/merge.service.js';
 import { ingestLead } from '../deals/ingest.service.js';
 import { notify } from '../notifications/notifications.service.js';
 import { registerNotificationType } from '../notifications/registry.js';
@@ -11,11 +12,11 @@ import { listActiveWithPermission } from '../users/users.service.js';
 import { ensureShopLeadSource } from './shop.auth.js';
 import { syncFromOrder } from './shop.admin.service.js';
 
-/** Do'kon tinglovchilari (8.10.5, 8.11). */
+/** Do'kon tinglovchilari va merge hook (8.3.5, 8.4, 8.5). */
 
 let registered = false;
 
-/** Buyurtma lidi (8.10.5, 5-qadam). Bir marta: Redis belgisi bilan; xato bo'lsa ish qayta uriniladi. */
+/** Buyurtma lidi (8.3.5, 5-qadam). Bir marta: Redis belgisi bilan; xato bo'lsa ish qayta uriniladi. */
 export async function ingestShopOrderLead(shopOrderId: string): Promise<void> {
   const flag = `shop:order:${shopOrderId}:lead`;
   if (await redis.get(flag)) return;
@@ -52,12 +53,39 @@ export async function ingestShopOrderLead(shopOrderId: string): Promise<void> {
   await redis.set(flag, '1', 'EX', 30 * 86400);
 }
 
+/** Merge hook (8.5, S.2.3): `ShopOrder` va `ShopAccount` asosiy mijozga. */
+export async function mergeShopHook({
+  tx,
+  primaryId,
+  secondaryId,
+}: ClientMergeContext): Promise<void> {
+  await tx.shopOrder.updateMany({
+    where: { clientId: secondaryId },
+    data: { clientId: primaryId },
+  });
+  const sec = await tx.shopAccount.findUnique({ where: { clientId: secondaryId } });
+  if (!sec) return;
+  const prim = await tx.shopAccount.findUnique({ where: { clientId: primaryId } });
+  if (!prim) {
+    await tx.shopAccount.update({ where: { id: sec.id }, data: { clientId: primaryId } });
+    return;
+  }
+  // Ikkalasida bor: ikkinchisining buyurtmalari asosiy hisobga, sessiyalari yopiladi, hisob o'chadi.
+  await tx.shopOrder.updateMany({ where: { accountId: sec.id }, data: { accountId: prim.id } });
+  await tx.shopSession.updateMany({
+    where: { accountId: sec.id, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
+  await tx.shopAccount.delete({ where: { id: sec.id } });
+}
+
 export function registerShop(): void {
   if (registered) return;
   registered = true;
   for (const code of ['SHOP_ORDER_CREATED']) {
     registerNotificationType({ code, audience: 'TARGETED', push: true, retention: 'LONG' });
   }
+  registerClientMergeHook('8.shop', mergeShopHook);
   domainEvents.on(
     'shop.order_created',
     async (p) => {

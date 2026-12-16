@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { loginField } from './schemas.js';
 
-/** 8-modul: mijozlar uchun mobil do'kon (8.10). So'rov sxemalari. */
+/** 8-modul: mijozlar uchun mobil do'kon (8.3). So'rov sxemalari. */
 
 export const SHOP_ORDER_STATUSES = [
   'NEW',
@@ -13,7 +13,7 @@ export const SHOP_ORDER_STATUSES = [
 ] as const;
 export type ShopOrderStatusCode = (typeof SHOP_ORDER_STATUSES)[number];
 
-/** 8.10.5 jadvali: xodim o'zgartiradigan holat o'tishlari. */
+/** 8.3.5 jadvali: xodim o'zgartiradigan holat o'tishlari. */
 export const SHOP_ORDER_TRANSITIONS: Readonly<
   Record<ShopOrderStatusCode, readonly ShopOrderStatusCode[]>
 > = {

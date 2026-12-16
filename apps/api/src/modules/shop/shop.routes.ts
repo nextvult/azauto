@@ -24,14 +24,14 @@ import { actorOf, authenticate } from '../../middleware/auth.js';
 import { rateLimit } from '../../middleware/rateLimit.js';
 import { requirePermission as P } from '../../middleware/requirePermission.js';
 import { validate, validated } from '../../middleware/validate.js';
-import { readFiles } from '../catalog/multipart.js';
+import { readFiles } from './multipart.js';
 import * as admin from './shop.admin.service.js';
 import * as auth from './shop.auth.js';
 import { maybeShop, shopAuth, shopEnabled, shopOf, shopOptional } from './shop.auth.js';
 import * as svc from './shop.service.js';
 
 /**
- * Mobil do'kon (8.10). `/api/v1/shop` umumiy CORS'dan oldin, o'z CORS'i (`SHOP_ORIGIN`) bilan.
+ * Mobil do'kon (8.3). `/api/v1/shop` umumiy CORS'dan oldin, o'z CORS'i (`SHOP_ORIGIN`) bilan.
  * Mijoz yo'llari `shopAuth` (alohida JWT), xodim yo'llari (`/admin`) — oddiy `authenticate`.
  */
 
@@ -110,7 +110,7 @@ shopRouter.post(
   }),
 );
 
-// --- Xodim tomoni (8.10.7) — mijoz yo'llaridan oldin (`/admin/...`) ---
+// --- Xodim tomoni (8.3.7) — mijoz yo'llaridan oldin (`/admin/...`) ---
 const adminR = Router();
 adminR.use(authenticate);
 adminR.get(
@@ -344,7 +344,7 @@ shopRouter.get(
   }),
 );
 
-/** `/api/v1/clients/:id/shop-account` (8.10.1, `shop.manage`). */
+/** `/api/v1/clients/:id/shop-account` (8.3.1, `shop.manage`). */
 export const clientShopAccountRouter = Router();
 clientShopAccountRouter.use('/:id/shop-account', authenticate);
 clientShopAccountRouter.get(

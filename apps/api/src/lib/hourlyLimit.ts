@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { redis } from './redis.js';
 
 /**
- * Sirpanuvchi bir soatlik limit (8.9.11): Redis sorted set, a'zo — chaqiruv vaqti. 9-modul AI va
+ * Sirpanuvchi bir soatlik limit: Redis sorted set, a'zo — chaqiruv vaqti. 9-modul AI va
  * ovoz limitlari ham shuni ishlatadi. `consume` limitni band qiladi; chaqiruv muvaffaqiyatsiz
  * bo'lsa `release` bilan qaytariladi (xato chaqiruv limitga sanalmaydi).
  */
