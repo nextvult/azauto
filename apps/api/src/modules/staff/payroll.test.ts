@@ -19,6 +19,7 @@ import { setRate } from '../sales/fx.service.js';
 import {
   addFine,
   closeMonth,
+  closureCsv,
   computeMany,
   getPayroll,
   getPayrollDetails,
@@ -702,5 +703,87 @@ describe("ko'rish huquqi va kesh (5.15, 5.16)", () => {
       totalUsd: '10.00',
     });
     expect((await api().get('/api/v1/payroll?month=x').set(A)).status).toBe(400);
+  });
+});
+
+describe('tuzatishlar: CSV, snapshot, oy chegarasi (Tuzatuvchi-5)', () => {
+  it("CSV: =, +, -, @, tab bilan boshlangan ism zararsizlantiriladi (oldiga '); manfiy summa son bo'lib qoladi", async () => {
+    const admin = await adminA();
+    const month = todayLocal().slice(0, 7);
+    const cases: Array<[string, string]> = [
+      ['=HYPERLINK("http://x")', `"'=HYPERLINK(""http://x"")"`],
+      ['+998', "'+998"],
+      ['-Ali', "'-Ali"],
+      ['@SUM(A1)', "'@SUM(A1)"],
+      ['\tTab', "'\tTab"],
+      ['Oddiy Ism', 'Oddiy Ism'],
+    ];
+    for (const [name, cell] of cases) {
+      const m = await staffUser('MASTER', { validFrom: '2026-11-01', name });
+      await addFine(admin, m.id, { month, amountUsd: '5.00' });
+      const cl = await closeMonth(admin, m.id, month);
+      const csv = await closureCsv(admin, cl.id);
+      expect(csv.body.slice(1).split('\r\n')[1]).toBe(`${cell},${month},1,-5.00,-60500.00`);
+    }
+  });
+
+  it("snapshot: usta va kuryerning oylik davomat jamlanmasi bor; qo'lda jarima kartasida so'mdagi qiymat (5.13.1)", async () => {
+    const admin = await adminA();
+    const month = todayLocal().slice(0, 7);
+    const m = await staffUser('MASTER', { validFrom: '2026-11-01' });
+    const c = await staffUser('COURIER', { validFrom: '2026-11-01' });
+    const op = await staffUser('OPERATOR', { validFrom: '2026-11-01' });
+    await activity(m.id, todayLocal(), range('09:00', '09:30'));
+    for (const u of [m, c, op]) await addFine(admin, u.id, { month, amountUsd: '5.00' });
+    const card = await getPayroll(SYSTEM_ACTOR, m.id, month);
+    expect(card.components.manualFines).toEqual({ usd: '5.00', count: 1, uzs: '60500.00' });
+    expect((await getPayroll(SYSTEM_ACTOR, c.id, month)).components.manualFines).toEqual({
+      usd: '5.00',
+      count: 1,
+      uzs: '60500.00',
+    });
+    // Operator kartasi 5.12.13 dagidek (so'msiz).
+    expect((await getPayroll(SYSTEM_ACTOR, op.id, month)).components.manualFines).toEqual({
+      usd: '5.00',
+      count: 1,
+    });
+    for (const u of [m, c, op]) {
+      const cl = await closeMonth(admin, u.id, month);
+      const row = await prisma.payrollClosure.findUniqueOrThrow({ where: { id: cl.id } });
+      const snap = row.snapshot as { extra: { attendance?: Record<string, number> } };
+      expect(snap.extra.attendance).toEqual(
+        expect.objectContaining({
+          workedDays: expect.any(Number),
+          workedMinutes: expect.any(Number),
+          absentDays: expect.any(Number),
+          lateMinutes: expect.any(Number),
+        }),
+      );
+    }
+    const mSnap = (await prisma.payrollClosure.findFirstOrThrow({ where: { userId: m.id } }))
+      .snapshot as { extra: { attendance: { workedDays: number } } };
+    expect(mSnap.extra.attendance.workedDays).toBe(1);
+  });
+
+  it('oy chegarasida kech yozilgan xabar (occurredAt 30-noyabr, createdAt 1-dekabr) noyabr jarimasiga tushadi', async () => {
+    const op = await staffUser('OPERATOR', { validFrom: '2026-11-01', weeklyDaysOff: [] });
+    const A = await client('A', op.id);
+    await prisma.message.create({
+      data: {
+        clientId: A.id,
+        segment: 'RETAIL',
+        direction: 'IN',
+        type: 'TEXT',
+        authorType: 'CLIENT',
+        ownerIdAtReceive: op.id,
+        occurredAt: at('2026-11-30', '10:00'),
+        createdAt: at('2026-12-01', '00:05'),
+      },
+    });
+    const now = at('2026-12-01', '12:00');
+    const nov = await getPayroll(SYSTEM_ACTOR, op.id, '2026-11', { now });
+    const dec = await getPayroll(SYSTEM_ACTOR, op.id, '2026-12', { now });
+    expect(nov.components.responsePenalty!.cases).toBe(1);
+    expect(dec.components.responsePenalty!.cases).toBe(0);
   });
 });

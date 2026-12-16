@@ -23,6 +23,7 @@ import { computeMonths } from './attendance.service.js';
 import {
   assertMonthInRange,
   clock,
+  dayClock,
   dayParams,
   dayStart,
   dbDate,
@@ -144,7 +145,9 @@ async function computeFresh(
   const nowCap = c.now < to ? c.now : to;
   const worksSource = getPayrollSource('WORKS');
   const [months, salesRows, inbound, tasks, fines, adjustments, works] = await Promise.all([
-    salesIds.length ? computeMonths(salesIds, month, c) : null,
+    // Davomat hamma kuzatiladigan rol uchun: operatorda kam ishlangan vaqt, hammada esa snapshot'dagi
+    // «oylik davomat jamlanmasi» (5.14.2).
+    userIds.length ? computeMonths(userIds, month, c) : null,
     salesIds.length ? orders.payrollLines({ sellerIds: salesIds, from, to }) : [],
     salesIds.length && penaltyFrom < nowCap
       ? listInboundForPenalty({ ownerIds: salesIds, from: penaltyFrom, to: nowCap })
@@ -162,7 +165,7 @@ async function computeFresh(
     worksIds.length && worksSource ? worksSource.getMonthWorks({ userIds: worksIds, month }) : null,
   ]);
   // Javob oynasi tekshiruvi uchun xabar kunlarining dam olishlari (jadval keshidan).
-  const responseOffs = months
+  const responseOffs = salesIds.length
     ? await loadDayOffs(snap, salesIds, monthFirstDay(month), monthFirstDay(nextMonth(month)))
     : (new Map() as DayOffMap);
   const percentByBrand = new Map(brandRates.map((b) => [b.brandId, D(b.percent)]));
@@ -255,7 +258,6 @@ async function computeFresh(
         uzsPerMinute:
           m.monthNormMinutes > 0 ? money(r2(salaryUzs.dividedBy(m.monthNormMinutes))) : '0.00',
       };
-      extra.attendance = m.totals;
 
       // Javob kechikishi (5.12.6).
       const thr = respCfg.thresholdMinutes * MINUTE_MS;
@@ -266,9 +268,11 @@ async function computeFresh(
         const { date } = localMinute(t, c.tz);
         const day = resolveDay(snap, userId, date, responseOffs);
         if (!day.employed || day.isDayOff) continue;
-        const base = dayStart(date, c.tz).getTime();
-        const s = base + hhmmMs(day.startTime);
-        const e = base + hhmmMs(day.endTime) - respCfg.cutoffBeforeEndMinutes * MINUTE_MS;
+        // Smena oynasi mahalliy soat bo'yicha (DST kunida ham to'g'ri).
+        const dc = dayClock(date, c.tz);
+        const s = dc.toUtc(hhmmMs(day.startTime)).getTime();
+        const e =
+          dc.toUtc(hhmmMs(day.endTime)).getTime() - respCfg.cutoffBeforeEndMinutes * MINUTE_MS;
         if (t.getTime() < s || t.getTime() >= e) continue;
         const key = `${msg.clientId}|${date}`;
         if (counted.has(key)) continue;
@@ -327,7 +331,12 @@ async function computeFresh(
     // Qo'lda jarimalar (5.12.8).
     const myFines = fines.filter((f) => f.userId === userId);
     const finesUsd = sum(myFines.map((f) => D(f.amountUsd)));
-    components.manualFines = { usd: money(finesUsd), count: myFines.length };
+    components.manualFines = {
+      usd: money(finesUsd),
+      count: myFines.length,
+      // 5.13.1: usta va kuryer kartasida so'mdagi qiymati ham (butun so'mgacha, 5.12.10).
+      ...(WORKS_ROLES.includes(role) ? { uzs: money(r0(finesUsd.times(rate))) } : {}),
+    };
     for (const f of myFines) {
       details.FINES.push({
         id: f.id,
@@ -364,6 +373,10 @@ async function computeFresh(
       }
       parts.push(usd);
     }
+
+    // Oylik davomat jamlanmasi (5.14.2) — hamma rol uchun snapshot'ga.
+    const att = months?.byUser.get(userId);
+    if (att) extra.attendance = att.totals;
 
     const totalUsd = sum(parts);
     const totalUzs = r0(totalUsd.times(rate));
@@ -794,11 +807,15 @@ export async function closureCsv(
   const name = snap.userName ?? user?.name ?? '';
   const month = fromDbDate(row.month).slice(0, 7);
   const cell = (v: string) => (/[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  // Formula injection: `=`, `+`, `-`, `@`, tab yoki CR bilan boshlangan matn katagi Excel'da
+  // formula bo'lib ishlamasin — oldiga `'` qo'yiladi (OWASP CSV injection). Faqat matn (ism):
+  // manfiy summa (`-12.50`) son bo'lib qolishi kerak.
+  const text = (v: string) => (/^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
   const line = (vs: string[]) => `${vs.map(cell).join(',')}\r\n`;
   return {
     filename: `payroll-${month}-v${row.version}.csv`,
     body: `\uFEFF${line(['name', 'month', 'version', 'USD', 'UZS'])}${line([
-      name,
+      text(name),
       month,
       String(row.version),
       money(row.totalUsd),
