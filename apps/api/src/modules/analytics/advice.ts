@@ -86,7 +86,10 @@ export function buildAdvice(i: AdviceInput): Advice[] {
   const lostTotal = i.lostReasons.reduce((a, r) => a + r.count, 0);
   if (lostTotal >= s.lostMinCount && i.lostReasons.length) {
     const top = i.lostReasons.reduce((a, r) => (r.count > a.count ? r : a));
-    const kind: AdviceKind = s.lostReasonKinds[top.code] ?? 'GENERIC';
+    // `Object.hasOwn`: sabab kodi `constructor` kabi bo'lsa prototipdan qiymat olinmaydi.
+    const kind: AdviceKind = Object.hasOwn(s.lostReasonKinds, top.code)
+      ? s.lostReasonKinds[top.code]!
+      : 'GENERIC';
     out.push({
       code: 'LOST_TOP_REASON',
       severity: 'WARN',

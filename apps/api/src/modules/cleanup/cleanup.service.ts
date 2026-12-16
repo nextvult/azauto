@@ -9,7 +9,7 @@ import { workDir } from '../../lib/storage.js';
 import { backupConfig } from '../backup/backup.config.js';
 import { dataAbsPath, dataConfig } from '../data/data.service.js';
 import { printConfig } from '../print/print.service.js';
-import { getCompanyTimezone } from '../settings/settings.service.js';
+import { getCompanyTimezone, getSetting } from '../settings/settings.service.js';
 
 /**
  * 7-modul tozalash ishlari (7.11.1): faqat yakunlangan ishlarning fayllari va eski yozuvlar.
@@ -39,6 +39,18 @@ async function removeQuiet(path: string): Promise<boolean> {
 /** Eksport/import fayllari `expiresAt` dan keyin; `DataJob` yozuvlari 90 kundan keyin. */
 export async function cleanupDataFiles(now = new Date()): Promise<number> {
   let deleted = 0;
+  // Tekshirilib, tasdiqlanmay qolgan import (`AWAITING_CONFIRM`) muddatdan keyin bekor qilinadi:
+  // aks holda yuklangan fayl diskda abadiy qolardi. Fayli shu o'tishda o'chadi.
+  const days = await getSetting('data.fileRetentionDays');
+  await prisma.dataJob.updateMany({
+    where: { status: 'AWAITING_CONFIRM', createdAt: { lt: new Date(now.getTime() - days * DAY) } },
+    data: {
+      status: 'CANCELLED',
+      cancelRequested: true,
+      finishedAt: now,
+      expiresAt: new Date(now.getTime() - 1),
+    },
+  });
   const expired = await prisma.dataJob.findMany({
     where: {
       status: { in: [...FINAL_DATA] },

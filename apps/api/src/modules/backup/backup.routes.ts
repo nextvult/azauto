@@ -12,7 +12,7 @@ import {
   listBackups,
   openDownload,
   requestManualBackup,
-  verifyDownloadToken,
+  consumeDownloadToken,
 } from './backup.service.js';
 
 /** `/api/v1/backups` (7.8.8). */
@@ -28,7 +28,8 @@ export const backupsRouter = Router();
 
 /**
  * Yuklab olish: `Authorization` bilan (`backup.download`) yoki `POST …/download-link` bergan
- * 5 daqiqalik imzolangan havola bilan (brauzer `<a href>` sarlavha yubora olmaydi). Har yuklash auditda.
+ * 5 daqiqalik, bir martalik imzolangan havola bilan (brauzer `<a href>` sarlavha yubora olmaydi).
+ * Havolada xodim faolligi va ruxsati qayta tekshiriladi. Har yuklash auditda.
  */
 backupsRouter.get(
   '/:id/download',
@@ -36,7 +37,7 @@ backupsRouter.get(
   validate(downloadRequest),
   h(async (req, res) => {
     const { params, query } = validated(req, downloadRequest);
-    const userId = verifyDownloadToken(params.id, query.t ?? '');
+    const userId = await consumeDownloadToken(params.id, query.t ?? '');
     if (!userId) throw new AppError('FORBIDDEN');
     const f = await openDownload(params.id, {
       actorId: userId,

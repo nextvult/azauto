@@ -15,7 +15,16 @@ export interface PgTarget {
   user: string;
   password: string;
   database: string;
+  /** URL'dagi `sslmode` va sertifikat parametrlari (`PGSSL*`): TLS talab qiluvchi server uchun. */
+  ssl: Record<string, string>;
 }
+
+const SSL_PARAMS: Record<string, string> = {
+  sslmode: 'PGSSLMODE',
+  sslrootcert: 'PGSSLROOTCERT',
+  sslcert: 'PGSSLCERT',
+  sslkey: 'PGSSLKEY',
+};
 
 export function parseDbUrl(url: string): PgTarget {
   const u = new URL(url);
@@ -25,6 +34,12 @@ export function parseDbUrl(url: string): PgTarget {
     user: decodeURIComponent(u.username || 'postgres'),
     password: decodeURIComponent(u.password),
     database: decodeURIComponent(u.pathname.replace(/^\//, '')),
+    ssl: Object.fromEntries(
+      Object.entries(SSL_PARAMS).flatMap(([p, envName]) => {
+        const v = u.searchParams.get(p);
+        return v ? [[envName, v]] : [];
+      }),
+    ),
   };
 }
 
@@ -45,6 +60,7 @@ function pgEnv(t: PgTarget): NodeJS.ProcessEnv {
     PGPASSWORD: t.password,
     PGDATABASE: t.database,
     PGCONNECT_TIMEOUT: '10',
+    ...t.ssl,
   };
 }
 

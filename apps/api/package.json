@@ -6,9 +6,9 @@
   "scripts": {
     "dev": "pnpm run --parallel \"/^dev:/\"",
     "dev:api": "tsx watch --clear-screen=false src/main.ts",
-    "dev:worker": "tsx watch --clear-screen=false src/worker.ts",
+    "dev:worker": "node scripts/worker.mjs watch",
     "start": "tsx src/main.ts",
-    "start:worker": "tsx src/worker.ts",
+    "start:worker": "node scripts/worker.mjs",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",

@@ -96,6 +96,11 @@ export async function runImportJob(id: string, phase: 'VALIDATE' | 'APPLY'): Pro
       return null;
     }
     const actor = await jobActor(job);
+    // Ruxsat ish bajarilayotganda qayta tekshiriladi (so'rovdan keyin xodim bloklangan bo'lishi mumkin).
+    if (!actor.permissions.has(h.importPermission)) {
+      await failDataJob(id, 'FORBIDDEN');
+      return null;
+    }
     const dryRun = phase === 'VALIDATE';
     const opts = h.optionsSchema.parse(job.options ?? {});
     const errorsRel = dataRelPath('exports', `${id}.errors.csv`);
@@ -304,6 +309,10 @@ export async function runExportJob(id: string): Promise<unknown> {
       return null;
     }
     const actor = await jobActor(job);
+    if (!actor.permissions.has(h.exportPermission)) {
+      await failDataJob(id, 'FORBIDDEN');
+      return null;
+    }
     const filters = ((job.options ?? {}) as { filters?: unknown }).filters ?? null;
     const resultRel = dataRelPath('exports', `${id}.csv`);
     const path = dataAbsPath(resultRel);

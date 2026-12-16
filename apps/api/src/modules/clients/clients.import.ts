@@ -150,12 +150,20 @@ export function registerClientsDataEntity(): void {
     importPermission: 'clients.import',
     exportPermission: 'clients.export',
     columns: [
-      { key: 'name', aliases: ['ism', 'имя', 'name'], required: true, description: '1–150' },
+      // 7-modul (7.9.8): `sample` — `template.csv` namuna qatori.
+      {
+        key: 'name',
+        aliases: ['ism', 'имя', 'name'],
+        required: true,
+        description: '1–150',
+        sample: 'Ali Valiyev',
+      },
       {
         key: 'phone',
         aliases: ['telefon', 'телефон', 'phone'],
         required: true,
         description: "';' bilan",
+        sample: '+998901234567',
       },
       {
         key: 'region',
@@ -175,7 +183,12 @@ export function registerClientsDataEntity(): void {
         required: false,
         description: 'login',
       },
-      { key: 'telegram', aliases: ['telegram'], required: false, description: '@username' },
+      {
+        key: 'telegram',
+        aliases: ['telegram'],
+        required: false,
+        description: '@username',
+      },
       {
         key: 'vehicle_model',
         aliases: ['mashina', 'авто', 'vehicle_model'],

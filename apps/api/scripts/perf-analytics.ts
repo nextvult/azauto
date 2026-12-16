@@ -5,7 +5,9 @@
  *   pnpm --filter @azauto/api perf:analytics
  *   PERF_RESEED=1 pnpm --filter @azauto/api perf:analytics
  *   PERF_IMPORT_APPLY=1 …   — 100 000 qatorli importning APPLY bosqichini ham o'lchash (uzoq)
- *   NODE_OPTIONS='--expose-gc --max-old-space-size=256' …  — worker heap chegarasi bilan import RSS
+ *   NODE_OPTIONS='--expose-gc --max-old-space-size=384' …  — worker heap chegarasi bilan import RSS
+ *     (worker `scripts/worker.mjs` orqali shu chegarada ishlaydi: `WORKER_MAX_OLD_SPACE_MB`, 384)
+ *   PERF_ONLY=import …      — faqat import/eksport o'lchovi
  *
  * Alohida baza (`azauto_perf_m7`) va alohida Redis bazasi (`PERF_REDIS_DB`, standart 9):
  * dev/test bazalariga tegmaydi. Zaxira o'lchovi faqat shu bazani `/tmp/azauto-m7-perf-*` ga yozadi.
@@ -277,39 +279,42 @@ async function main() {
     return s;
   };
 
-  const today = new Date().toISOString().slice(0, 10);
-  const yearAgo = new Date(Date.now() - 364 * 86_400_000).toISOString().slice(0, 10);
-  const year = `/api/v1/analytics?from=${yearAgo}&to=${today}`;
-  await timeGet('GET /analytics, 1 yil, keshsiz', [year], 300, () => redis.incr('an:ver:RETAIL'));
-  await timeGet('GET /analytics, 1 yil, kesh bor', [year], 30);
+  const only = process.env.PERF_ONLY ?? '';
   const clearDash = async () => {
     const keys = await redis.keys('dash:*');
     if (keys.length) await redis.del(...keys);
   };
-  await timeGet('GET /dashboard (admin, keshsiz)', ['/api/v1/dashboard'], 250, clearDash);
-  await timeGet(
-    'GET /dashboard/team (20 xodim, keshsiz)',
-    ['/api/v1/dashboard/team'],
-    200,
-    clearDash,
-  );
-  // Qidiruv: tezlik cheklovidan (30/10 s) qochish uchun kalit har so'rovdan oldin o'chiriladi.
-  const clearRl = async () => {
-    const keys = await redis.keys('rl:*');
-    if (keys.length) await redis.del(...keys);
-  };
-  await timeGet(
-    'GET /search (ism, raqam, telefon, buyurtma)',
-    [
-      '/api/v1/search?q=mijoz%2012345',
-      '/api/v1/search?q=54321',
-      '/api/v1/search?q=%2B998900012345',
-      '/api/v1/search?q=Z1234',
-      '/api/v1/search?q=4567',
-    ],
-    100,
-    clearRl,
-  );
+  if (only !== 'import') {
+    const today = new Date().toISOString().slice(0, 10);
+    const yearAgo = new Date(Date.now() - 364 * 86_400_000).toISOString().slice(0, 10);
+    const year = `/api/v1/analytics?from=${yearAgo}&to=${today}`;
+    await timeGet('GET /analytics, 1 yil, keshsiz', [year], 300, () => redis.incr('an:ver:RETAIL'));
+    await timeGet('GET /analytics, 1 yil, kesh bor', [year], 30);
+    await timeGet('GET /dashboard (admin, keshsiz)', ['/api/v1/dashboard'], 250, clearDash);
+    await timeGet(
+      'GET /dashboard/team (20 xodim, keshsiz)',
+      ['/api/v1/dashboard/team'],
+      200,
+      clearDash,
+    );
+    // Qidiruv: tezlik cheklovidan (30/10 s) qochish uchun kalit har so'rovdan oldin o'chiriladi.
+    const clearRl = async () => {
+      const keys = await redis.keys('rl:*');
+      if (keys.length) await redis.del(...keys);
+    };
+    await timeGet(
+      'GET /search (ism, raqam, telefon, buyurtma)',
+      [
+        '/api/v1/search?q=mijoz%2012345',
+        '/api/v1/search?q=54321',
+        '/api/v1/search?q=%2B998900012345',
+        '/api/v1/search?q=Z1234',
+        '/api/v1/search?q=4567',
+      ],
+      100,
+      clearRl,
+    );
+  }
 
   // Import 100 000 qator (VALIDATE; PERF_IMPORT_APPLY=1 bo'lsa APPLY ham): RSS o'sishi.
   {
@@ -383,7 +388,7 @@ async function main() {
   }
 
   // Zaxira vaqtida API p95 (7.19): GET /dashboard (keshsiz) zaxirasiz va zaxira paytida.
-  {
+  if (only !== 'import') {
     Object.assign(backupConfig, {
       localDir: join(tmpRoot, 'backup'),
       databaseUrl: DATABASE_URL,

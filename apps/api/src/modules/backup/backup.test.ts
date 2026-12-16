@@ -192,8 +192,35 @@ describe('zaxira: asosiy oqim', () => {
     } finally {
       await other.end();
     }
-    // Parallel ikki API so'rovi: bittasi o'tadi.
+    // Jarayon qulab qolgan zaxira (`RUNNING`, qulf yo'q, navbatda ishi yo'q) tugmani bloklamaydi.
     const a = await createAndLogin('ADMIN');
+    const stuck = await prisma.backupRun.create({
+      data: { kind: 'SCHEDULED', status: 'RUNNING', startedAt: new Date(Date.now() - 10 * 60_000) },
+    });
+    const fresh = await prisma.backupRun.create({ data: { kind: 'MANUAL', status: 'RUNNING' } });
+    // Yangi (navbat ishi hali qo'shilmagan bo'lishi mumkin) yozuv — band.
+    expect((await api().post('/api/v1/backups/run').set(bearer(a.accessToken))).status).toBe(409);
+    await prisma.backupRun.update({
+      where: { id: fresh.id },
+      data: { startedAt: new Date(Date.now() - 10 * 60_000) },
+    });
+    await getQueue(QUEUES.backup).pause();
+    try {
+      const ok = await api().post('/api/v1/backups/run').set(bearer(a.accessToken));
+      expect(ok.status).toBe(202);
+      expect(await prisma.backupRun.findUniqueOrThrow({ where: { id: stuck.id } })).toMatchObject({
+        status: 'FAILED',
+        error: 'BACKUP_INTERRUPTED',
+      });
+      // Navbatda kutayotgan qo'lda zaxira bor — band.
+      expect((await api().post('/api/v1/backups/run').set(bearer(a.accessToken))).status).toBe(409);
+      await getQueue(QUEUES.backup).obliterate({ force: true });
+    } finally {
+      await getQueue(QUEUES.backup).resume();
+    }
+    await prisma.backupRun.deleteMany({});
+    await prisma.auditLog.deleteMany({ where: { action: 'backup.run' } });
+    // Parallel ikki API so'rovi: bittasi o'tadi.
     const [x, y] = await Promise.all([
       api().post('/api/v1/backups/run').set(bearer(a.accessToken)),
       api().post('/api/v1/backups/run').set(bearer(a.accessToken)),
@@ -479,6 +506,16 @@ describe('zaxira: API', () => {
     expect(
       await prisma.auditLog.count({ where: { action: 'backup.download', entityId: r.runId } }),
     ).toBe(2);
+    // Havola bir martalik: ikkinchi marta 403.
+    expect((await api().get(link.body.url)).status).toBe(403);
+    // Havola berilgandan keyin bloklangan xodim yuklay olmaydi.
+    const link2 = await api()
+      .post(`/api/v1/backups/${r.runId}/download-link`)
+      .set(bearer(a.accessToken));
+    await prisma.user.update({ where: { id: a.user.id }, data: { isActive: false } });
+    expect((await api().get(link2.body.url)).status).toBe(403);
+    await prisma.user.update({ where: { id: a.user.id }, data: { isActive: true } });
+    expect((await api().get(link2.body.url).buffer(true)).status).toBe(200);
     // Buzilgan imzo va boshqa nusxa uchun havola ishlamaydi.
     expect(
       (await api().get(link.body.url.replace(/.$/, (c: string) => (c === 'A' ? 'B' : 'A')))).status,
@@ -495,5 +532,19 @@ describe('zaxira: API', () => {
     expect(typeof list.body.items[0].dbBytes).toBe('number');
     const status = await backupStatus();
     expect(status.lastOk).not.toBeNull();
+  });
+});
+
+describe('zaxira: pg buyruqlari ulanishi', () => {
+  it('URL’dagi sslmode PGSSLMODE bo‘lib o‘tadi, parol buyruq qatoriga tushmaydi', () => {
+    const t = parseDbUrl('postgresql://u:p%40ss@db.example:6543/crm?sslmode=require&schema=public');
+    expect(t).toEqual({
+      host: 'db.example',
+      port: '6543',
+      user: 'u',
+      password: 'p@ss',
+      database: 'crm',
+      ssl: { PGSSLMODE: 'require' },
+    });
   });
 });

@@ -4,12 +4,14 @@ import { createReadStream, existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rename, rm, stat, statfs, writeFile } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 import pg from 'pg';
+import { permissionsOf } from '@azauto/shared';
 import { env } from '../../config/env.js';
 import { metaOf, type Actor } from '../../lib/actor.js';
 import { domainEvents } from '../../lib/domainEvents.js';
 import { AppError } from '../../lib/errors.js';
 import { logger } from '../../lib/logger.js';
 import { prisma } from '../../lib/prisma.js';
+import { redis } from '../../lib/redis.js';
 import { cleanupReport } from '../../lib/registries.js';
 import { emitTo, rooms } from '../../lib/socket.js';
 import { localDate } from '../../lib/time.js';
@@ -34,6 +36,8 @@ export const backupTuning = {
   uploadAttempts: 3,
   retryDelayMs: 1000,
   resendLimit: 3,
+  /** Qulfsiz `RUNNING` yozuv shundan eski va navbatda ishi yo'q bo'lsa — uzilgan ish. */
+  interruptedAfterMs: 2 * 60_000,
 };
 
 const isPre = (k: BackupKindT) => k === 'PRE_RESTORE' || k === 'PRE_DEPLOY';
@@ -449,14 +453,32 @@ async function finish(runId: string, kind: string, status: string, remoteStatus:
  */
 export async function requestManualBackup(actor: Actor): Promise<{ runId: string }> {
   if (!backupConfig.localDir) throw new AppError('BACKUP_LOCAL_DIR_MISSING');
+  const { getQueue, QUEUES } = await import('../../lib/queue.js');
   const run = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(${API_GATE_LOCK}::bigint)`;
-    const busy =
-      (await isBackupRunning()) ||
-      (await tx.backupRun.count({
-        where: { status: 'RUNNING', startedAt: { gt: new Date(Date.now() - 6 * 3600_000) } },
-      })) > 0;
-    if (busy) throw new AppError('BACKUP_ALREADY_RUNNING');
+    if (await isBackupRunning()) throw new AppError('BACKUP_ALREADY_RUNNING');
+    // Qulf hech kimda yo'q, lekin `RUNNING` yozuv bor: navbatda kutayotgan qo'lda zaxira (band)
+    // yoki jarayon qulab qolgan ish (yozuv `FAILED / BACKUP_INTERRUPTED`, aks holda tugma
+    // soatlab `409` berardi). `VERIFY` zaxira qulfini olmaydi va bu yerda hisobga kirmaydi.
+    const running = await tx.backupRun.findMany({
+      where: { status: 'RUNNING', kind: { not: 'VERIFY' } },
+      select: { id: true, startedAt: true },
+    });
+    for (const r of running) {
+      // Yangi yozuvning navbat ishi commit'dan keyin qo'shiladi: qisqa oraliqda u hali yo'q.
+      if (Date.now() - r.startedAt.getTime() < backupTuning.interruptedAfterMs) {
+        throw new AppError('BACKUP_ALREADY_RUNNING');
+      }
+      const job = await getQueue(QUEUES.backup).getJob(`backup-${r.id}`);
+      const state = job ? await job.getState() : 'unknown';
+      if (['waiting', 'active', 'delayed', 'prioritized', 'waiting-children'].includes(state)) {
+        throw new AppError('BACKUP_ALREADY_RUNNING');
+      }
+      await tx.backupRun.update({
+        where: { id: r.id },
+        data: { status: 'FAILED', error: 'BACKUP_INTERRUPTED', finishedAt: new Date() },
+      });
+    }
     const r = await tx.backupRun.create({
       data: { kind: 'MANUAL', status: 'RUNNING', requestedById: actor.userId },
     });
@@ -468,7 +490,6 @@ export async function requestManualBackup(actor: Actor): Promise<{ runId: string
     });
     return r;
   });
-  const { getQueue, QUEUES } = await import('../../lib/queue.js');
   await getQueue(QUEUES.backup).add(
     'backup:run',
     { kind: 'MANUAL', runId: run.id, requestedById: actor.userId },
@@ -624,6 +645,27 @@ export function verifyDownloadToken(id: string, t: string): string | null {
   const [rid, exp, userId] = payload.split('.');
   if (rid !== id || !exp || Number(exp) < Date.now() || !userId) return null;
   return userId;
+}
+
+/**
+ * Havola bilan yuklab olish: imzo va muddatdan tashqari (1) xodim hali faol va roli
+ * `backup.download` beradi — havola berilgandan keyin bloklangan xodim yuklay olmaydi;
+ * (2) havola **bir martalik** (Redis `SET NX`): URL logga yoki brauzer tarixiga tushsa ham
+ * qayta ishlatilmaydi.
+ */
+export async function consumeDownloadToken(id: string, t: string): Promise<string | null> {
+  const userId = verifyDownloadToken(id, t);
+  if (!userId) return null;
+  const u = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true, isActive: true, deletedAt: true },
+  });
+  if (!u || !u.isActive || u.deletedAt || !permissionsOf(u.role).has('backup.download')) {
+    return null;
+  }
+  const sig = t.slice(t.indexOf('.') + 1);
+  const fresh = await redis.set(`backup:dl:${sig}`, '1', 'PX', LINK_TTL_MS + 60_000, 'NX');
+  return fresh === 'OK' ? userId : null;
 }
 
 export async function requireLocalFile(id: string) {

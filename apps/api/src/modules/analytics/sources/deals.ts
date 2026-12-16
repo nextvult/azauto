@@ -37,28 +37,31 @@ export async function fillDealDay(
 }
 
 /**
- * 7.4.4/1: o'zgarishlar oqimidan «iflos» murojaat va buyurtma kunlarini belgilash. `dealId` bor
- * hodisa — shu murojaat; yo'q bo'lsa mijozning hamma murojaati va buyurtmasi (manba, savat,
- * mas'ul). `client.segment_moved` da eski segment kuni ham.
+ * 7.4.4/1: o'zgarishlar oqimidan «iflos» murojaat va buyurtma kunlarini belgilash. `deal.*`
+ * hodisasi (`dealId` bilan) — shu murojaat. `dealId` yo'q yoki mijoz darajasidagi hodisa
+ * (`client.*`: mas'ul, manba, savat, segment) — mijozning hamma murojaati va buyurtmasi:
+ * `client.owner_changed` murojaat olinganda `dealId` bilan yoziladi, lekin `ownerKey` mijozning
+ * **hamma** murojaatiga ta'sir qiladi. `client.segment_moved` da eski segment kuni ham.
  */
 export async function markDirtyFromClientEvents(since: Date, tz: string): Promise<number> {
   return prisma.$executeRaw`
     WITH ev AS (
-      SELECT DISTINCT "clientId", "dealId", type, data->>'from' AS from_seg
+      SELECT DISTINCT "clientId", "dealId", type, data->>'from' AS from_seg,
+        ("dealId" IS NULL OR type LIKE 'client.%') AS whole
       FROM "ClientEvent" WHERE "createdAt" > ${since}
     ),
     dd AS (
       SELECT d.segment::text AS seg, d."createdAt" AS at FROM ev JOIN "Deal" d ON d.id = ev."dealId"
       UNION
       SELECT d.segment::text, d."createdAt" FROM ev JOIN "Deal" d ON d."clientId" = ev."clientId"
-      WHERE ev."dealId" IS NULL
+      WHERE ev.whole
       UNION
       SELECT ev.from_seg, d."createdAt" FROM ev JOIN "Deal" d ON d."clientId" = ev."clientId"
       WHERE ev.type = 'client.segment_moved' AND ev.from_seg IN ('RETAIL', 'WHOLESALE')
     ),
     od AS (
       SELECT o.segment::text AS seg, o."createdAt" AS at FROM ev JOIN "Order" o ON o."clientId" = ev."clientId"
-      WHERE ev."dealId" IS NULL
+      WHERE ev.whole
     ),
     marks AS (
       SELECT DISTINCT 'DEAL_DAY' AS kind, seg, (at AT TIME ZONE ${tz})::date AS day FROM dd

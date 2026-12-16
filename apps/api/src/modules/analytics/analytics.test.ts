@@ -20,7 +20,7 @@ import { stagesOf } from '../../../test/crm.js';
 import { restoreClient, trashClients, assignClients } from '../clients/clients.admin.js';
 import { winDeal } from '../deals/deals.service.js';
 import { getAnalytics, resolvePeriod } from './analytics.service.js';
-import { rollupRebuild, rollupReconcile, rollupScan } from './rollup.js';
+import { rollupRebuild, rollupReconcile, rollupScan, setState, STATE } from './rollup.js';
 
 /** 7-modul: analitika va rollup (7.19 «Analitika»). Raqamlar qo'lda hisoblangan misollar bilan. */
 
@@ -125,6 +125,42 @@ describe('analitika: murojaatlar', () => {
     expect(b.kpi.deals).toBe(1);
     expect(b.employees).toHaveLength(1);
     expect(b.employees[0]).toMatchObject({ userId: op2.id, deals: 1 });
+  });
+
+  it('mas‘ul murojaat orqali (dealId bilan) o‘zgarsa mijozning boshqa kundagi murojaati ham o‘tadi', async () => {
+    const d1 = addDays(await today(), -5);
+    const d2 = addDays(await today(), -2);
+    const op1 = await createUser({ role: 'OPERATOR' });
+    const op2 = await createUser({ role: 'OPERATOR' });
+    const x = await dealAt({ createdAt: await at(d1), ownerId: op1.id });
+    await setDeal(x.dealId, { status: 'LOST', lostReasonCode: 'PRICE' });
+    const second = await prisma.deal.create({
+      data: {
+        clientId: x.clientId,
+        segment: 'RETAIL',
+        status: 'UNSORTED',
+        createdAt: await at(d2),
+      },
+    });
+    await rollupRebuild();
+    expect((await range(d1, d2, { userId: op1.id })).kpi.deals).toBe(2);
+    // Oqim nuqtasi hozir: avvalgi (mijoz yaratilish) hodisalari qayta o'qilmaydi.
+    await setState(STATE.watermark, new Date(Date.now() + 1000).toISOString());
+    await new Promise((r) => setTimeout(r, 1100));
+    // 1-modul `recordAssigned` kabi: hodisa yangi murojaat bilan yoziladi.
+    await prisma.client.update({ where: { id: x.clientId }, data: { ownerId: op2.id } });
+    await prisma.clientEvent.create({
+      data: {
+        clientId: x.clientId,
+        dealId: second.id,
+        actorType: 'SYSTEM',
+        type: 'client.owner_changed',
+        data: { from: op1.id, to: op2.id },
+      },
+    });
+    await rollupNow();
+    expect((await range(d1, d2, { userId: op1.id })).kpi.deals).toBe(0);
+    expect((await range(d1, d2, { userId: op2.id })).kpi.deals).toBe(2);
   });
 
   it('preset=7d bugun va oldingi 6 kun; from > to → 400', async () => {
@@ -511,5 +547,18 @@ describe('rollup: bardoshlilik', () => {
     expect((await range(d, d)).kpi.deals).toBe(1); // kesh
     await rollupNow();
     expect((await range(d, d)).kpi.deals).toBe(2);
+  });
+
+  it('kesh: manba guruhlari sozlamasi o‘zgarsa eski javob qaytmaydi', async () => {
+    const d = await today();
+    await dealAt({ sourceCode: 'olx' });
+    await rollupNow();
+    expect((await range(d, d)).sources.map((s) => s.key)).toEqual(['OLX']);
+    await settings({
+      'analytics.sourceGroups': [
+        { key: 'BOZOR', nameUz: 'Bozor', nameRu: 'Рынок', match: ['code:olx'] },
+      ],
+    });
+    expect((await range(d, d)).sources.map((s) => s.key)).toEqual(['BOZOR']);
   });
 });

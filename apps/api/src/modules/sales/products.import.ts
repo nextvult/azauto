@@ -143,7 +143,8 @@ export async function importProductRow(
   });
 }
 
-async function* exportProductRows(): AsyncIterable<Record<string, string>[]> {
+// 7-modul (7.9.4): tannarx ustuni faqat `products.costPrice` ruxsati bor xodimga chiqadi.
+async function* exportProductRows(withCost: boolean): AsyncIterable<Record<string, string>[]> {
   let cursor: string | undefined;
   for (;;) {
     const rows = await prisma.product.findMany({
@@ -184,7 +185,7 @@ async function* exportProductRows(): AsyncIterable<Record<string, string>[]> {
         retailPrice: p.retailPrice ? money(p.retailPrice) : '',
         retailSalePrice: p.retailSalePrice ? money(p.retailSalePrice) : '',
         wholesalePriceUsd: p.wholesalePriceUsd ? money(p.wholesalePriceUsd) : '',
-        costPrice: p.costPrice ? money(p.costPrice) : '',
+        costPrice: withCost && p.costPrice ? money(p.costPrice) : '',
         fits: p.fits.map((f) => f.rawName).join(';'),
         hidden: p.isHidden ? '1' : '0',
       };
@@ -226,7 +227,10 @@ export function registerProductImport(): void {
       col('hidden', false, '1/0, true/false'),
     ],
     optionsSchema: productImportOptions,
-    exportRows: () => exportProductRows(),
+    exportRows: (ctx) =>
+      exportProductRows(
+        'permissions' in ctx.actor && ctx.actor.permissions.has('products.costPrice'),
+      ),
     importRow: (row, ctx) => importProductRow(row, ctx),
   });
 }

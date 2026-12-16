@@ -28,7 +28,14 @@ export interface DataEntityHandler<Opts = unknown> {
   entity: string;
   importPermission: Permission;
   exportPermission: Permission;
-  columns: { key: string; aliases: string[]; required: boolean; description: string }[];
+  columns: {
+    key: string;
+    aliases: string[];
+    required: boolean;
+    description: string;
+    // --- 7-modul (7.9.8): `template.csv` namuna qatori uchun qiymat (ixtiyoriy) ---
+    sample?: string;
+  }[];
   optionsSchema: ZodType<Opts>;
   /** Kursor bilan 1000 tadan. */
   exportRows(ctx: {

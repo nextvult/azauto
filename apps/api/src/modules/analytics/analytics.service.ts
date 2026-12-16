@@ -63,8 +63,15 @@ export async function getAnalytics(actor: Actor, q: AnalyticsQuery): Promise<unk
   const period = resolvePeriod(q, tz);
   const segment = actor.segment;
   const ver = (await redis.get(`an:ver:${segment}`)) ?? '0';
+  // Natijaga ta'sir qiluvchi sozlamalar ham kalitda: guruh, maslahat yoki baho chegarasi
+  // o'zgarsa eski javob 10 daqiqa qaytmaydi (sozlamalar jarayon ichida keshlangan, arzon).
+  const cfg = await Promise.all([
+    getSetting('analytics.sourceGroups'),
+    getSetting('analytics.advice'),
+    getSetting('analytics.firstResponse'),
+  ]);
   const hash = createHash('sha1')
-    .update(JSON.stringify({ ...period, userId: q.userId ?? null, tz }))
+    .update(JSON.stringify({ ...period, userId: q.userId ?? null, tz, cfg }))
     .digest('hex');
   const key = `an:${segment}:${ver}:${hash}`;
   const hit = await redis.get(key);
