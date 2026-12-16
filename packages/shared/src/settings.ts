@@ -4,6 +4,8 @@ import { LOCALES, SEGMENTS, type Segment } from './roles.js';
 import { RESERVED_PAYMENT_CODES } from './sales.js';
 // --- 5-modul ---
 import { staffSettings } from './staff.js';
+// --- 6-modul ---
+import { automationSettings } from './automation.js';
 
 /**
  * Sozlamalar registri (0.7.1). Har kalit: Zod sxema, standart qiymat, scope turi,
@@ -635,6 +637,8 @@ export const SETTINGS_REGISTRY = {
   ...salesSettings,
   // --- 5-modul ---
   ...staffSettings,
+  // --- 6-modul ---
+  ...automationSettings,
 };
 
 /** Kalitning standart qiymati (segment bo'yicha farqli standart hisobga olinadi). */

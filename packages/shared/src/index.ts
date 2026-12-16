@@ -12,3 +12,5 @@ export * from './catalog.js';
 export * from './sales.js';
 // --- 5-modul ---
 export * from './staff.js';
+// --- 6-modul ---
+export * from './automation.js';

@@ -249,6 +249,13 @@ export async function openUnsorted(
   return updated;
 }
 
+// --- 6-modul --- tarixdagi avtomatik sabab (`ClientEvent.data.reason`, 6.11.2): AI/SYSTEM actor
+// `reasonCode` bilan kelsa yoziladi (`ai.price_given`, `silence.second` …).
+function autoReason(actor: ServiceActor): { reason?: string; ruleKey?: string } {
+  if (isUserActor(actor) || !actor.reasonCode) return {};
+  return { reason: actor.reasonCode, ...(actor.ruleKey ? { ruleKey: actor.ruleKey } : {}) };
+}
+
 // --- 1.7.1 Bosqich ---
 
 export async function changeDealStage(
@@ -283,7 +290,7 @@ export async function changeDealStage(
       dealId: deal.id,
       actor,
       type: 'deal.stage_changed',
-      data: { from: deal.stageId, to: stage.id },
+      data: { from: deal.stageId, to: stage.id, ...autoReason(actor) },
     });
     await publish(
       tx,
@@ -428,6 +435,7 @@ export async function loseDeal(
         comment: input.comment ?? null,
         commentCode: input.commentCode ?? null,
         productText: input.productText ?? null,
+        ...autoReason(actor),
       },
     });
     if (reason.requiresProduct && input.productText) {

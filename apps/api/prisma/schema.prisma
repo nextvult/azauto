@@ -1722,3 +1722,219 @@ model PayrollClosure {
   @@unique([userId, month], map: "PayrollClosure_active_key", where: raw("((\"supersededAt\" IS NULL) AND (\"deletedAt\" IS NULL))"))
   @@index([month])
 }
+
+// --- 6-modul --- (tz/08-modul-6-avtomatika.md, 6.13). Boshqa modul jadvallariga tashqi kalit
+// qo'yilmaydi (A.1.3): o'chirish va birlashtirish 1-modul hodisalari va hook bilan sinxronlanadi.
+
+enum RuleRunTrigger {
+  SCHEDULE
+  MANUAL
+  RECONCILE
+}
+
+enum RuleRunStatus {
+  OK
+  PARTIAL
+  FAILED
+  SKIPPED
+}
+
+enum FiringStatus {
+  DONE
+  SKIPPED
+  FAILED
+  DRY_RUN
+  BUFFERED
+}
+
+enum FiringAction {
+  TASK
+  STAGE
+  CLOSE
+  MESSAGE
+  SMS
+  NOTIFY
+  REPORT
+  EXTRACT
+}
+
+enum FollowUpChainStatus {
+  ACTIVE
+  WAITING
+  STOPPED
+  DONE
+}
+
+enum MsgDirection {
+  IN
+  OUT
+}
+
+enum MsgAuthor {
+  CLIENT
+  USER
+  AI
+  AUTO
+  PLATFORM
+  SYSTEM
+}
+
+enum InboundKind {
+  MESSAGE
+  COMMENT
+  FORM
+}
+
+/// 6.3.1: qoida holati (har qoidaga bitta qator). Parametrlar sozlamada (6.12).
+model AutomationRule {
+  key                 String         @id
+  enabled             Boolean        @default(false)
+  enabledAt           DateTime?      @db.Timestamptz
+  dryRun              Boolean        @default(false)
+  lastRunAt           DateTime?      @db.Timestamptz
+  lastRunStatus       RuleRunStatus?
+  lastSuccessAt       DateTime?      @db.Timestamptz
+  lastAffected        Int            @default(0)
+  lastError           String?
+  lastErrorAt         DateTime?      @db.Timestamptz
+  consecutiveFailures Int            @default(0)
+  suspendedUntil      DateTime?      @db.Timestamptz
+  suspendReason       String?
+  /// 6.4.10: oxirgi `AUTOMATION_RULE_FAILING` bildirishnomasi (12 soatda bir marta).
+  failingNotifiedAt   DateTime?      @db.Timestamptz
+  /// 6.4.10: tashqi bog'liqlik xatolari ketma-ket soni (5 → `suspendedUntil`).
+  dependencyFailures  Int            @default(0)
+  updatedById         String?        @db.Uuid
+  updatedAt           DateTime       @updatedAt @db.Timestamptz
+  version             Int            @default(0)
+}
+
+/// 6.3.2: rejali o'tishlar jurnali (SWEEP, DUE_SCAN, CRON).
+model RuleRun {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  ruleKey     String
+  trigger     RuleRunTrigger
+  dryRun      Boolean        @default(false)
+  startedAt   DateTime       @db.Timestamptz
+  finishedAt  DateTime?      @db.Timestamptz
+  status      RuleRunStatus?
+  scanned     Int            @default(0)
+  affected    Int            @default(0)
+  skipped     Int            @default(0)
+  failed      Int            @default(0)
+  skipReasons Json           @default("{}")
+  error       String?
+  actorId     String?        @db.Uuid
+
+  @@index([ruleKey, startedAt(sort: Desc)])
+  @@index([startedAt])
+}
+
+/// 6.3.3: har bir harakat va «allaqachon qilindi» belgisi: (ruleKey, dedupeKey) noyob.
+model RuleFiring {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  ruleKey      String
+  dedupeKey    String
+  status       FiringStatus
+  action       FiringAction?
+  reason       String?
+  clientId     String?       @db.Uuid
+  dealId       String?       @db.Uuid
+  taskId       String?       @db.Uuid
+  messageId    String?       @db.Uuid
+  recipientIds String[]      @db.Uuid
+  step         Int?
+  data         Json          @default("{}")
+  attempts     Int           @default(1)
+  runId        String?       @db.Uuid
+  firedAt      DateTime      @default(now()) @db.Timestamptz
+  updatedAt    DateTime      @updatedAt @db.Timestamptz
+
+  @@unique([ruleKey, dedupeKey])
+  @@index([ruleKey, clientId, firedAt(sort: Desc)])
+  @@index([ruleKey, dealId, firedAt(sort: Desc)])
+  @@index([ruleKey, status, firedAt])
+  @@index([clientId, firedAt(sort: Desc)])
+  @@index([firedAt])
+  @@index([messageId])
+}
+
+/// 6.3.4: mijoz yozishmasi proyeksiyasi (1:1 `Client`).
+model AutomationClientState {
+  clientId                    String        @id @db.Uuid
+  segment                     Segment
+  lastMessageAt               DateTime?     @db.Timestamptz
+  lastMessageId               String?       @db.Uuid
+  lastMessageDirection        MsgDirection?
+  lastMessageAuthor           MsgAuthor?
+  lastMessageFailed           Boolean       @default(false)
+  lastOutboundAt              DateTime?     @db.Timestamptz
+  lastOutboundMessageId       String?       @db.Uuid
+  lastManualOutboundAt        DateTime?     @db.Timestamptz
+  lastManualOutboundMessageId String?       @db.Uuid
+  lastManualOutboundUserId    String?       @db.Uuid
+  lastInboundAt               DateTime?     @db.Timestamptz
+  lastInboundMessageId        String?       @db.Uuid
+  lastInboundChannel          Channel?
+  lastInboundAccountId        String?
+  lastInboundKind             InboundKind?
+  lastInboundCyrillic         Boolean       @default(false)
+  lastInboundPreview          String?
+  metaInboundAt               Json          @default("{}")
+  awaitingSince               DateTime?     @db.Timestamptz
+  awaitingMessageId           String?       @db.Uuid
+  lastCallTalkAt              DateTime?     @db.Timestamptz
+  lastCallAttemptAt           DateTime?     @db.Timestamptz
+  lastStaffContactAt          DateTime?     @db.Timestamptz
+  updatedAt                   DateTime      @updatedAt @db.Timestamptz
+
+  @@index([segment, awaitingSince])
+  @@index([segment, lastManualOutboundAt])
+  @@index([segment, lastMessageDirection, lastMessageAt])
+}
+
+/// 6.3.5: «Qayta aloqa» zanjiri. Bir murojaatda bittadan ortiq faol zanjir yo'q.
+model FollowUpChain {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  dealId        String              @db.Uuid
+  clientId      String              @db.Uuid
+  status        FollowUpChainStatus
+  enteredAt     DateTime            @db.Timestamptz
+  anchorAt      DateTime            @db.Timestamptz
+  step          Int                 @default(0)
+  nextStepAt    DateTime            @db.Timestamptz
+  waitUntil     DateTime?           @db.Timestamptz
+  currentTaskId String?             @db.Uuid
+  stopReason    String?
+  createdAt     DateTime            @default(now()) @db.Timestamptz
+  updatedAt     DateTime            @updatedAt @db.Timestamptz
+
+  @@unique([dealId], map: "FollowUpChain_active_deal_key", where: raw("(status = ANY (ARRAY['ACTIVE'::\"FollowUpChainStatus\", 'WAITING'::\"FollowUpChainStatus\"]))"))
+  @@index([status, nextStepAt])
+  @@index([clientId])
+  @@index([dealId])
+}
+
+/// 6.3.6: bosqich avtoxabari. `stageId` va `dealStatus`dan faqat bittasi (CHECK — migratsiyada).
+model AutoMessageRule {
+  id               String      @id @default(uuid(7)) @db.Uuid
+  segment          Segment
+  stageId          String?     @db.Uuid
+  dealStatus       DealStatus?
+  enabled          Boolean     @default(false)
+  delayHours       Int         @default(12)
+  maxPerDeal       Int         @default(1)
+  sendFrom         String      @default("09:00")
+  sendTo           String      @default("19:00")
+  textUz           String      @default("")
+  textRu           String      @default("")
+  attachmentFileId String?     @db.Uuid
+  updatedById      String?     @db.Uuid
+  createdAt        DateTime    @default(now()) @db.Timestamptz
+  updatedAt        DateTime    @updatedAt @db.Timestamptz
+  version          Int         @default(0)
+
+  @@unique([segment, stageId], map: "AutoMessageRule_segment_stage_key", where: raw("(\"stageId\" IS NOT NULL)"))
+  @@unique([segment, dealStatus], map: "AutoMessageRule_segment_status_key", where: raw("(\"dealStatus\" IS NOT NULL)"))
+  @@index([segment])
+}

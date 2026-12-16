@@ -13,8 +13,10 @@ import {
 
 describe('ruxsatlar (0.3)', () => {
   it("0.3.1 jadvali: admin hammasi (attendance.self'dan tashqari), operator va optom menejer bir xil", () => {
-    expect(ROLE_PERMISSIONS.ADMIN.size).toBe(PERMISSIONS.length - 1);
+    // 6-modul (6.11.1): ertalabki shaxsiy reja (`automation.personalReports`) ham adminda yo'q.
+    expect(ROLE_PERMISSIONS.ADMIN.size).toBe(PERMISSIONS.length - 2);
     expect(ROLE_PERMISSIONS.ADMIN.has('attendance.self')).toBe(false);
+    expect(ROLE_PERMISSIONS.ADMIN.has('automation.personalReports')).toBe(false);
     expect([...ROLE_PERMISSIONS.OPERATOR].sort()).toEqual(
       [
         // S.5.2 (2-modul): AI tugmalari va ovoz→matn hamma CRM rollarida.
@@ -35,6 +37,9 @@ describe('ruxsatlar (0.3)', () => {
         // --- 5-modul --- (5.20)
         'payroll.readOwn',
         'schedule.read',
+        // --- 6-modul --- (6.11.1)
+        'automation.personalReports',
+        'automation.reminderSms',
       ].sort(),
     );
     // S.5.2 (1-modul): segment almashtirish yo'nalishi rolga qarab farq qiladi; 4.20: optom
