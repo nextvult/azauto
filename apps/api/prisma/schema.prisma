@@ -19,8 +19,6 @@ enum Role {
   ADMIN
   OPERATOR
   WHOLESALE_MANAGER
-  MASTER
-  COURIER
 }
 
 enum Segment {
@@ -624,7 +622,6 @@ enum FilePurpose {
   CALL_RECORDING
   AUTO_MESSAGE
   PRICE_LIST
-  CATALOG_IMAGE
   SHOP_BANNER
   APK
   SYSTEM
@@ -1203,7 +1200,6 @@ model Product {
   externalId        String?
   searchText        String           @default("")
   codeKey           String           @default("")
-  catalogNormalized String?
   createdAt         DateTime         @default(now()) @db.Timestamptz
   updatedAt         DateTime         @updatedAt @db.Timestamptz
   deletedAt         DateTime?        @db.Timestamptz
@@ -1220,9 +1216,6 @@ model Product {
   @@index([quality])
   @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin)
   @@index([codeKey(ops: raw("gin_trgm_ops"))], type: Gin)
-  /// 8-modul kross-katalog aniq/prefiks solishtiradi (4.5.2). Migratsiyada `text_pattern_ops`
-  /// bilan yaratilgan (sxemada `ops` yozilsa Prisma har safar qayta yaratishni taklif qiladi).
-  @@index([catalogNormalized], map: "Product_catalogNormalized_idx")
   /// Ro'yxat (4.5.5): faqat ko'rinadigan tovarlar, nom bo'yicha
   @@index([name, id], map: "Product_visible_name_idx", where: raw("((NOT \"isHidden\") AND (\"deletedAt\" IS NULL))"))
 }
