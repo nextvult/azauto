@@ -64,6 +64,14 @@ import {
   payrollRouter,
   schedulesRouter,
 } from './modules/staff/staff.routes.js';
+// --- 7-modul ---
+import { analyticsRouter } from './modules/analytics/analytics.routes.js';
+import { backupsRouter } from './modules/backup/backup.routes.js';
+import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
+import { dataRouter } from './modules/data/data.routes.js';
+import { systemRouter } from './modules/monitor/monitor.routes.js';
+import { printRouter } from './modules/print/print.routes.js';
+import { searchRouter } from './modules/search/search.routes.js';
 
 export interface AppOptions {
   appVersion?: string;
@@ -166,6 +174,14 @@ export function createApp(opts: AppOptions = {}): Express {
   api.use('/days-off', daysOffRouter);
   api.use('/attendance', attendanceRouter);
   api.use('/payroll', payrollRouter);
+  // --- 7-modul (7.16) ---
+  api.use('/analytics', analyticsRouter);
+  api.use('/dashboard', dashboardRouter);
+  api.use('/search', searchRouter);
+  api.use('/system', systemRouter);
+  api.use('/backups', backupsRouter);
+  api.use('/data', dataRouter);
+  api.use('/print', printRouter);
 
   app.use('/api/v1', api);
   app.use(notFound);

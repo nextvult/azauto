@@ -7,6 +7,7 @@ import {
   type SettingScope,
   type SettingsPatchBody,
   type SettingValue,
+  type SettingDefinition,
 } from '@azauto/shared';
 import type { Redis } from 'ioredis';
 import type { RequestMeta } from '../../lib/actor.js';
@@ -192,10 +193,18 @@ function assertScope(key: SettingKey, scope: SettingScope, field: string): void 
 const toJson = (v: unknown) => (v === null ? Prisma.JsonNull : (v as Prisma.InputJsonValue));
 
 /** PATCH: hammasi bitta tranzaksiyada; bittasi xato bo'lsa hech biri saqlanmaydi (0.7.4). */
-export async function updateSettings(items: SettingsPatchBody['items'], meta: RequestMeta) {
+export async function updateSettings(
+  items: SettingsPatchBody['items'],
+  meta: RequestMeta,
+  // 7-modul (7.7.7): `apiWritable: false` kalitlarni faqat egasi modul (`internal`) yozadi.
+  o: { internal?: boolean } = {},
+) {
   // 1) Hammasi oldindan tekshiriladi.
   const parsed = items.map((item, i) => {
     const key = assertKey(item.key, i);
+    if ((SETTINGS_REGISTRY[key] as SettingDefinition).apiWritable === false && !o.internal) {
+      throw validationError({ [`items.${i}.key`]: ['NOT_WRITABLE'] });
+    }
     assertScope(key, item.scope, `items.${i}.scope`);
     const result = SETTINGS_REGISTRY[key].schema.safeParse(item.value);
     if (!result.success) {

@@ -4,6 +4,8 @@ import { LOCALES, SEGMENTS, type Segment } from './roles.js';
 import { RESERVED_PAYMENT_CODES } from './sales.js';
 // --- 5-modul ---
 import { staffSettings } from './staff.js';
+// --- 7-modul ---
+import { analyticsSettings } from './analytics.js';
 
 /**
  * Sozlamalar registri (0.7.1). Har kalit: Zod sxema, standart qiymat, scope turi,
@@ -20,6 +22,9 @@ export interface SettingDefinition<S extends z.ZodType = z.ZodType> {
   default: z.output<S>;
   /** Segmentga bog'liq kalitda segment bo'yicha boshqa standart (masalan 2.20 `RETAIL: true`). */
   segmentDefaults?: Partial<Record<Segment, z.output<S>>>;
+  // --- 7-modul ---
+  /** `false`: `PATCH /settings` bilan o'zgartirilmaydi, faqat egasi modul yo'li orqali (7.7.7). */
+  apiWritable?: boolean;
 }
 
 /** Tur sxemadan olinadi; standart qiymat shu turga mos bo'lishi shart. */
@@ -635,6 +640,8 @@ export const SETTINGS_REGISTRY = {
   ...salesSettings,
   // --- 5-modul ---
   ...staffSettings,
+  // --- 7-modul ---
+  ...analyticsSettings,
 };
 
 /** Kalitning standart qiymati (segment bo'yicha farqli standart hisobga olinadi). */

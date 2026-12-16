@@ -62,6 +62,16 @@ export const PERMISSIONS = [
   'payroll.readOwn',
   'schedule.read',
   'schedule.manage',
+  // --- 7-modul (7.14, S.5.2) ---
+  'analytics.manage',
+  'dashboard.read',
+  'dashboard.team',
+  'search.global',
+  'monitor.read',
+  'monitor.manage',
+  'backup.read',
+  'backup.run',
+  'backup.download',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -83,6 +93,9 @@ const STAFF: Permission[] = [
   // --- 5-modul (5.20) ---
   'payroll.readOwn',
   'schedule.read',
+  // --- 7-modul ---
+  'dashboard.read',
+  'search.global',
 ];
 
 export const ROLE_PERMISSIONS: Readonly<Record<Role, ReadonlySet<Permission>>> = {

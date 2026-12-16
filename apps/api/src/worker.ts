@@ -4,6 +4,9 @@ import { processCrm, scheduleCrm } from './jobs/crm.js';
 import { processMaintenance, scheduleMaintenance } from './jobs/maintenance.js';
 import { startSalesWorkers } from './jobs/sales.js';
 import { scheduleTasks, startTaskWorkers } from './jobs/tasks.js';
+// --- 7-modul ---
+import { scheduleModule7, startHeartbeat, startModule7Workers } from './jobs/module7.js';
+import { closePdfBrowser } from './lib/pdf.js';
 import { domainEvents, type DomainEventJobData } from './lib/domainEvents.js';
 import { logger } from './lib/logger.js';
 import { prisma } from './lib/prisma.js';
@@ -36,6 +39,8 @@ const workers = [
   ...startSalesWorkers(),
   // --- 5-modul ---
   ...startStaffWorkers(),
+  // --- 7-modul ---
+  ...startModule7Workers(),
 ];
 for (const w of workers) {
   w.on('failed', (job, err) =>
@@ -49,6 +54,9 @@ await scheduleTasks();
 // --- 5-modul ---
 await scheduleCache.subscribe();
 await scheduleStaff();
+// --- 7-modul ---
+await scheduleModule7();
+const stopHeartbeat = startHeartbeat();
 logger.info('worker ishga tushdi');
 
 let stopping = false;
@@ -58,6 +66,9 @@ async function shutdown(signal: string) {
   logger.info({ signal }, "worker to'xtatilmoqda");
   const force = setTimeout(() => process.exit(1), 15_000);
   force.unref();
+  // --- 7-modul ---
+  stopHeartbeat();
+  await closePdfBrowser().catch(() => undefined);
   await closeQueues();
   await settingsStore.unsubscribe();
   await scheduleCache.unsubscribe(); // --- 5-modul ---

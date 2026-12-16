@@ -35,6 +35,9 @@ describe('ruxsatlar (0.3)', () => {
         // --- 5-modul --- (5.20)
         'payroll.readOwn',
         'schedule.read',
+        // 7-modul (7.14)
+        'dashboard.read',
+        'search.global',
       ].sort(),
     );
     // S.5.2 (1-modul): segment almashtirish yo'nalishi rolga qarab farq qiladi; 4.20: optom

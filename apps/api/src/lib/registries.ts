@@ -3,6 +3,9 @@ import type { Logger } from 'pino';
 import type { ZodType } from 'zod';
 import type { getSetting } from '../modules/settings/settings.service.js';
 import type { ServiceActor } from './actor.js';
+// --- 7-modul ---
+import { logger } from './logger.js';
+import { prisma } from './prisma.js';
 
 /**
  * 7-modul registrlari (S.2.9). Registr shu yerda, ishlovchi (`DataJob` oqimi) 7-modulda quriladi.
@@ -70,12 +73,23 @@ export function listCleanupJobs(): CleanupJobDef[] {
   return [...cleanupJobs.values()];
 }
 
-export function cleanupReport(
+/**
+ * Har tozalash ishi tugagach chaqiriladi (7.11.2). 7-modul: natija `CleanupRun` jurnaliga yoziladi
+ * (`core.cleanup` tekshiruvi va `GET /system/cleanup` shundan o'qiydi). Jurnal yozilmasa tozalash
+ * ishi buzilmaydi: xato faqat logga tushadi.
+ */
+export async function cleanupReport(
   key: string,
   result: { deleted: number; error?: string },
 ): Promise<void> {
   cleanupResults.set(key, { at: new Date(), ...result });
-  return Promise.resolve();
+  try {
+    await prisma.cleanupRun.create({
+      data: { key, deleted: result.deleted, error: result.error?.slice(0, 2000) ?? null },
+    });
+  } catch (err) {
+    logger.error({ err, key }, 'cleanupReport: jurnal yozilmadi');
+  }
 }
 
 export function lastCleanupResult(key: string) {
@@ -194,4 +208,16 @@ export function listReportSections(
   return [...reportSections.entries()]
     .filter(([k]) => k.startsWith(prefix))
     .map(([k, provider]) => ({ sectionKey: k.slice(prefix.length), provider }));
+}
+
+// --- 7-modul: registrlardan o'qish (faqat qo'shimcha) ---
+
+/** `GET /data/entities` uchun hamma ob'ektlar. */
+export function listDataEntities(): DataEntityHandler<unknown>[] {
+  return [...dataEntities.values()];
+}
+
+/** `GET /print/types` uchun hamma hujjat turlari. */
+export function listPrintables(): Printable<unknown>[] {
+  return [...printables.values()];
 }
