@@ -1,4 +1,4 @@
-import type { Permission, Segment } from '@azauto/shared';
+import type { Locale, Permission, Segment } from '@azauto/shared';
 import type { ZodType } from 'zod';
 import type { ServiceActor } from './actor.js';
 
@@ -78,4 +78,36 @@ export function cleanupReport(
 
 export function lastCleanupResult(key: string) {
   return cleanupResults.get(key) ?? null;
+}
+
+// --- Chop etish (S.2.9, 7.10.1). Ishga tushiruvchi (`PrintJob`, `print` navbati) 7-modulda; modullar
+// o'z hujjat turini shu yerda ro'yxatdan o'tkazadi (4-modul: `PRICE_LIST`). ---
+
+export interface Printable<P = unknown> {
+  type: string;
+  permission: Permission;
+  paramsSchema: ZodType<P>;
+  build(
+    params: P,
+    ctx: { actor: ServiceActor; segment: Segment; locale: Locale },
+  ): Promise<{ html: string; filename: string; pageSize?: 'A4' | 'A5'; landscape?: boolean }>;
+}
+
+const printables = new Map<string, Printable<never>>();
+
+/**
+ * Hujjat turi bitta egaga tegishli (7.10.1): takroriy `type` jimgina ustidan yozilmaydi, xato.
+ * Qaytgan funksiya ro'yxatdan chiqaradi (`registerClientMergeHook` dagidek; testlar uchun).
+ */
+export function registerPrintable<P>(p: Printable<P>): () => void {
+  if (printables.has(p.type)) throw new Error(`registerPrintable: "${p.type}" turi allaqachon bor`);
+  const entry = p as unknown as Printable<never>;
+  printables.set(p.type, entry);
+  return () => {
+    if (printables.get(p.type) === entry) printables.delete(p.type);
+  };
+}
+
+export function getPrintable(type: string): Printable<unknown> | undefined {
+  return printables.get(type);
 }

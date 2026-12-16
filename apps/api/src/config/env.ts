@@ -66,6 +66,9 @@ const envSchema = z.object({
   VAPID_SUBJECT: z
     .string()
     .regex(/^(mailto:|https:\/\/)\S+$/, { error: '`mailto:` yoki `https://` bilan boshlanadi' }),
+  // 4-modul (4.13.3, 7.10.3): PDF dvigateli (Playwright + Chromium). Bo'lmasa Playwright o'zi
+  // o'rnatgan Chromium ishlatiladi (`playwright install chromium`).
+  PDF_CHROMIUM_PATH: z.string().min(1).optional(),
 });
 
 function base64UrlBytes(s: string): number {
