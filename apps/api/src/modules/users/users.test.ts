@@ -335,7 +335,6 @@ describe('Xodimlar API — ruxsat va validatsiya matritsasi (A.4.11)', () => {
       expect(res.status).toBe(403);
       expect(res.body.error.code).toBe('FORBIDDEN');
     }
-    // MASTER/COURIER ruxsatlari bo'sh: ro'yxat ham 403 (ular CRM'ga kira olmaydi, lekin token bo'lsa ham).
   });
 
   it("noto'g'ri ma'lumot → 400 VALIDATION_ERROR; yo'q xodim → 404", async () => {

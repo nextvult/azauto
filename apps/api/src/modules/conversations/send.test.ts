@@ -381,7 +381,7 @@ describe('yuborish (2.7)', () => {
     const ws = await sendSystemMessage({
       clientId: a.clientId!,
       authorType: 'SYSTEM',
-      purpose: 'DELIVERY_STATUS',
+      purpose: 'RECEIPT_CONFIRMED',
       text: 'x',
       idempotencyKey: `${key}:3`,
       windowSafetyHours: 30,

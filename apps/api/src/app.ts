@@ -42,7 +42,6 @@ import {
   invoicesRouter,
   ordersRouter,
   paymentProvidersRouter,
-  postalRouter,
   priceListsRouter,
   productsRouter,
   quotesRouter,
@@ -150,7 +149,6 @@ export function createApp(opts: AppOptions = {}): Express {
   api.use('/quotes', quotesRouter);
   api.use('/price-lists', priceListsRouter);
   api.use('/cross-sell-rules', crossSellRulesRouter);
-  api.use('/postal', postalRouter);
 
   app.use('/api/v1', api);
   app.use(notFound);

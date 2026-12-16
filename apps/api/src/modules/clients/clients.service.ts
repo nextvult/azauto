@@ -701,15 +701,6 @@ export async function addAddress(
   });
 }
 
-/** `getClientDefaultAddress` (S.3.2): eng oxirgi qo'shilgan manzil. */
-export async function getClientDefaultAddress(clientId: string) {
-  return prisma.clientAddress.findFirst({
-    where: { clientId },
-    orderBy: { createdAt: 'desc' },
-    select: { lat: true, lng: true, label: true },
-  });
-}
-
 // --- Kanal profillari (1.4.3) ---
 
 export interface IdentityInput {
@@ -806,21 +797,6 @@ export async function findClientByPhone(segment: Segment, phone: string) {
   const holder = await findPhoneHolder(prisma, segment, p.key);
   if (!holder) return null;
   return prisma.client.findUnique({ where: { id: holder.clientId } });
-}
-
-/** `findClientsByVin` (S.3.2). */
-export async function findClientsByVin(vin: string, segment: Segment) {
-  const rows = await prisma.clientVehicle.findMany({
-    where: { vin: vin.trim().toUpperCase(), client: { segment, deletedAt: null } },
-    select: { clientId: true },
-    distinct: ['clientId'],
-  });
-  const out = [];
-  for (const r of rows) {
-    const b = await getClientBrief(r.clientId);
-    if (b) out.push(b);
-  }
-  return out;
 }
 
 /** `getHiddenNumberBucket` (S.3.2): «Yashirin / noma'lum raqamlar» umumiy kartasi. */

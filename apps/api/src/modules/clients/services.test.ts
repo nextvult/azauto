@@ -14,7 +14,6 @@ import {
   addClientPhone,
   attachIdentity,
   findClientByPhone,
-  findClientsByVin,
   getClientBrief,
   getHiddenNumberBucket,
   resolveVehicleModel,
@@ -31,13 +30,10 @@ const SYSTEM = { type: 'SYSTEM' as const };
 
 /** Boshqa modullarga beriladigan servislar (S.3.2). */
 describe('1-modul servislari (S.3.2)', () => {
-  it('getClientBrief, findClientByPhone, findClientsByVin, searchClientIds', async () => {
+  it('getClientBrief, findClientByPhone, searchClientIds', async () => {
     const owner = await createUser({ name: 'Olim' });
     const phone = nextPhone();
     const r = await lead({ phones: [phone], name: 'Jasur', defaultOwnerId: owner.id });
-    await prisma.clientVehicle.create({
-      data: { clientId: r.client.id, model: 'Tracker', vin: 'XTA21099043576182' },
-    });
     const brief = await getClientBrief(r.client.id);
     expect(brief).toMatchObject({
       name: 'Jasur',
@@ -46,9 +42,6 @@ describe('1-modul servislari (S.3.2)', () => {
     });
     expect((await findClientByPhone('RETAIL', phone.slice(-9)))!.id).toBe(r.client.id);
     expect(await findClientByPhone('WHOLESALE', phone)).toBeNull();
-    expect((await findClientsByVin('xta21099043576182', 'RETAIL')).map((c) => c.id)).toEqual([
-      r.client.id,
-    ]);
     expect(await searchClientIds('jasur', 'RETAIL')).toEqual([r.client.id]);
   });
 

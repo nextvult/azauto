@@ -49,7 +49,7 @@ export function productCodeKey(code: string, catalogNumber?: string | null): str
   return [normalizeCode(code), normalizeCode(catalogNumber)].filter(Boolean).join(' ');
 }
 
-/** `searchText`, `codeKey`, `catalogNormalized` ni qayta hisoblash (tovar, brend, moslik o'zgarganda). */
+/** `searchText`, `codeKey` ni qayta hisoblash (tovar, brend, moslik o'zgarganda). */
 export async function refreshProductSearch(tx: Tx, productIds: string[]): Promise<void> {
   if (!productIds.length) return;
   const rows = await tx.product.findMany({
@@ -79,7 +79,6 @@ export async function refreshProductSearch(tx: Tx, productIds: string[]): Promis
           ...p.fits.map((f) => f.rawName),
         ),
         codeKey: productCodeKey(p.code, p.catalogNumber),
-        catalogNormalized: normalizeCode(p.catalogNumber) || null,
       },
     });
   }
@@ -118,7 +117,6 @@ const fullSelect = {
   isHidden: true,
   source: true,
   externalId: true,
-  catalogNormalized: true,
   createdAt: true,
   updatedAt: true,
   deletedAt: true,
