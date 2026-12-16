@@ -2,9 +2,13 @@
 import { sessionStore } from '@/lib/storage';
 import {
   autoCash,
+  invalidPayFields,
   paidWithoutCash,
   parseAmount,
+  parseUsdCents,
   paymentState,
+  usdToSom,
+  type PaymentField,
   type PaymentFields,
   type PaymentState,
 } from './calc';
@@ -123,6 +127,8 @@ export type DraftTotals = {
   state: PaymentState;
   /** Ortiqcha (over) yoki to'lanmagan (discount/debt) farq. */
   diff: number;
+  /** Noto'g'ri yozilgan to'lov maydonlari (bo'lsa saqlab bo'lmaydi). */
+  invalid: PaymentField[];
 };
 
 export function draftTotals(
@@ -137,6 +143,7 @@ export function draftTotals(
   const auto = mode === 'retail' && !d.cashManual;
   const autoValue = autoCash(total, d.pay, rate);
   const cashShown = auto ? (autoValue > 0 ? formatSum(autoValue) : '') : d.pay.cash;
+  // Hammasi butun so'm: avtomatik naqd aniq qolgan summa, `paid === total` (F-01).
   const paid = paidWithoutCash(d.pay, rate) + parseAmount(cashShown);
   return {
     total,
@@ -146,17 +153,18 @@ export function draftTotals(
     paid,
     state: paymentState(total, paid, mode),
     diff: Math.abs(total - paid),
+    invalid: invalidPayFields(d.pay, cashShown),
   };
 }
 
 /** Kiritilgan to'lovlardan buyurtma to'lovlari (nol bo'lmaganlari). */
 export function draftPayments(d: Draft, cash: string, rate: number): OrderPayment[] {
   const out: OrderPayment[] = [];
-  const usd = parseAmount(d.pay.usd);
-  if (usd) out.push({ kind: 'usd', amount: Math.round(usd * rate) });
+  const usd = usdToSom(parseUsdCents(d.pay.usd), rate);
+  if (usd) out.push({ kind: 'usd', amount: usd });
   const add = (kind: OrderPayment['kind'], v: string, extra?: Partial<OrderPayment>) => {
     const n = parseAmount(v);
-    if (n) out.push({ kind, amount: Math.round(n), ...extra });
+    if (n) out.push({ kind, amount: n, ...extra });
   };
   add('cash', cash);
   add('card', d.pay.card);

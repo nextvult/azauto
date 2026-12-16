@@ -735,6 +735,11 @@ button.st-chip:hover {
 .st-link:hover {
   text-decoration: underline;
 }
+.st-link[aria-disabled='true'] {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  cursor: not-allowed;
+}
 .st-link svg,
 .st-sec__foot .ui-button svg {
   width: 15px;

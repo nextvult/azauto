@@ -11,7 +11,7 @@ import { useMenuCollapsed } from '@/app/preferences';
 import { type NavGroup, type NavItem, navParentOf, useNavItems } from '@/app/router';
 import { useSegment } from '@/app/segmentStore';
 import { useAuth } from '@/auth/useAuth';
-import { useIsMobile } from '@/lib/useIsMobile';
+import { useIsMobile, useIsNarrow } from '@/lib/useIsMobile';
 import { Badge, Button, VisuallyHidden } from '@/ui';
 
 // Chap menyu (manba 3.1, F.12.6; maket `.menyu`): yuqorida brend bloki, guruhlangan punktlar
@@ -160,8 +160,10 @@ export function Sidebar(): ReactNode {
   const items = useNavItems();
   const { collapsed, toggle } = useMenuCollapsed();
   const isMobile = useIsMobile();
-  // Telefonda doim yig'iq (saqlangan tanlovga tegmaydi); yig'ish tugmasi faqat kompyuterda.
-  const compact = isMobile || collapsed;
+  const isNarrow = useIsNarrow();
+  // Telefon va ≤1100 px da doim yig'iq (saqlangan tanlovga tegmaydi; mazmun ustuniga joy qolsin);
+  // yig'ish tugmasi faqat keng ekranda.
+  const compact = isMobile || isNarrow || collapsed;
   // Bo'sh vaqtda menyu sahifalari birma-bir oldindan yuklanadi (bosilganda chunk kutilmaydi).
   useEffect(() => preloadWhenIdle(items.map((i) => i.handle)), [items]);
 
@@ -204,7 +206,7 @@ export function Sidebar(): ReactNode {
       </nav>
       <div className="sidebar__foot">
         <SidebarUser compact={compact} />
-        {!isMobile && (
+        {!isNarrow && (
           <Button
             variant="ghost"
             className="sidebar__toggle"

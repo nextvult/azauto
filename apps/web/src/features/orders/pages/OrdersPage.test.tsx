@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useAuthStore } from '@/auth/authStore';
 import { makeUser, server } from '@/test';
@@ -189,5 +189,116 @@ describe('NewOrderPage (bosqichma-bosqich)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Davom etish' }));
     expect(await within(dialog).findByText("To'lov summasini to'g'rilang")).toBeVisible();
     expect(router.state.location.search).toBe('?step=4');
+  });
+});
+
+describe('Buyurtma tafsiloti — havola, kuryer, zona narxi', () => {
+  it("to'liq to'langan buyurtmada havola o'chiq; qisman to'langanida — to'lanmagan qism (F-02)", async () => {
+    const { user } = renderRoutes(routeTree, { route: '/orders' });
+    await user.click(await screen.findByRole('button', { name: 'Buyurtma Z1298 tafsiloti' }));
+    const d1 = await screen.findByRole('dialog', { name: /Buyurtma Z1298/ });
+    expect(within(d1).getByRole('button', { name: "To'lov havolasi" })).toBeDisabled();
+    expect(within(d1).getByText(/to'liq to'langan/)).toBeVisible();
+    await user.click(within(d1).getAllByRole('button', { name: 'Yopish' })[0]!);
+    await user.click(screen.getByRole('button', { name: 'Buyurtma Z1292 tafsiloti' }));
+    const d2 = await screen.findByRole('dialog', { name: /Buyurtma Z1292/ });
+    expect(within(d2).getByRole('button', { name: "To'lov havolasi · 60 000 so'm" })).toBeEnabled();
+  });
+
+  it("berilgan buyurtmani yana kuryerga berib bo'lmaydi (F-12)", async () => {
+    const { user } = renderRoutes(routeTree, { route: '/orders' });
+    const done = DEMO_ORDERS.find((o) => o.status === 'delivered')!;
+    await user.click(await screen.findByRole('button', { name: `Buyurtma ${done.id} tafsiloti` }));
+    const d = await screen.findByRole('dialog', { name: new RegExp(`Buyurtma ${done.id}`) });
+    expect(within(d).queryByRole('button', { name: 'Kuryerga berish' })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['operator', makeUser({ role: 'OPERATOR' }), false],
+    ['admin', makeUser({ role: 'ADMIN' }), true],
+  ] as const)('kuryerga berish: zona narxi %s uchun (F-05)', async (_n, me, prices) => {
+    const { user } = renderRoutes(routeTree, { route: '/orders', user: me });
+    const open = DEMO_ORDERS.find((o) => o.status === 'inProgress')!;
+    await user.click(await screen.findByRole('button', { name: `Buyurtma ${open.id} tafsiloti` }));
+    const d = await screen.findByRole('dialog', { name: new RegExp(`Buyurtma ${open.id}`) });
+    await user.click(within(d).getByRole('button', { name: 'Kuryerga berish' }));
+    const c = await screen.findByRole('dialog', { name: 'Kuryerga berish' });
+    const zone = within(c).getByRole('combobox', { name: 'Zona' });
+    const text = [...zone.querySelectorAll('option')].map((o) => o.textContent).join('|');
+    expect(text.includes("so'm")).toBe(prices);
+  });
+
+  it('boshqa sahifadan `state.open` bilan kelinsa tafsilot darhol ochiladi', async () => {
+    server.use(...orderClientHandlers());
+    const { router } = renderRoutes(routeTree, { route: '/orders/new' });
+    await screen.findByRole('dialog', { name: 'Yangi buyurtma' });
+    await router.navigate('/orders', { state: { open: 'Z1297' } });
+    expect(await screen.findByRole('dialog', { name: /Buyurtma Z1297/ })).toBeVisible();
+  });
+});
+
+describe("Yangi buyurtma — yopish, ikki marta bosish, bo'lim almashish", () => {
+  beforeEach(() => clearSavedDraft());
+
+  async function pickClient(dialog: HTMLElement, user: ReturnType<typeof renderRoutes>['user']) {
+    await user.type(
+      await within(dialog).findByRole('searchbox', { name: 'Mijozni qidirish' }),
+      'Sinov',
+    );
+    const results = await within(dialog).findByRole('list', { name: 'Topilgan mijozlar' });
+    await user.click(within(results).getByRole('button', { name: /Sinov Mijoz/ }));
+  }
+
+  it("Esc oynani yopadi, qoralama saqlanib qoladi; «Bekor qilish» o'chiradi (F-04)", async () => {
+    server.use(...orderClientHandlers());
+    const { user, router } = renderRoutes(routeTree, { route: '/orders/new' });
+    const dialog = await screen.findByRole('dialog', { name: 'Yangi buyurtma' });
+    await pickClient(dialog, user);
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/orders'));
+    const me = useAuthStore.getState().user!.id;
+    expect(loadSavedDraft(me)?.drafts.retail.client?.name).toBe(TEST_CLIENT.name);
+    expect(await screen.findByText(/Qoralama saqlandi/)).toBeVisible();
+
+    await router.navigate('/orders/new');
+    const again = await screen.findByRole('dialog', { name: 'Yangi buyurtma' });
+    expect((await within(again).findAllByText(TEST_CLIENT.name)).length).toBeGreaterThan(0);
+    await user.click(within(again).getByRole('button', { name: 'Bekor qilish' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/orders'));
+    expect(loadSavedDraft(me)).toBeNull();
+  });
+
+  it('saqlash tugmasi bir zumda ikki marta bosilsa ham bitta buyurtma (F-14)', async () => {
+    server.use(...orderClientHandlers());
+    const { user, router } = renderRoutes(routeTree, { route: '/orders/new' });
+    const dialog = await screen.findByRole('dialog', { name: 'Yangi buyurtma' });
+    await pickClient(dialog, user);
+    await user.click(within(dialog).getByRole('button', { name: 'Davom etish' }));
+    const p = DEMO_CATALOG.products.find(
+      (x) => x.mode === 'retail' && x.models.includes('Cobalt'),
+    )!;
+    await user.click(
+      await within(dialog).findByRole('button', { name: `${p.name} ${p.code} — qo'shish` }),
+    );
+    for (let i = 0; i < 3; i += 1)
+      await user.click(within(dialog).getByRole('button', { name: 'Davom etish' }));
+    const save = within(dialog).getByRole('button', { name: 'Buyurtmani saqlash' });
+    fireEvent.click(save);
+    fireEvent.click(save);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/orders'));
+    expect(screen.getAllByRole('button', { name: 'Buyurtma Z1299 tafsiloti' })).toHaveLength(1);
+  });
+
+  it("Dona ↔ Optom: har bo'lim o'z bosqichini eslab qoladi (F-21)", async () => {
+    server.use(...orderClientHandlers());
+    const { user, router } = renderRoutes(routeTree, { route: '/orders/new' });
+    const dialog = await screen.findByRole('dialog', { name: 'Yangi buyurtma' });
+    await pickClient(dialog, user);
+    await user.click(within(dialog).getByRole('button', { name: 'Davom etish' }));
+    expect(router.state.location.search).toBe('?step=2');
+    await user.click(within(dialog).getByRole('tab', { name: 'Optom' }));
+    await waitFor(() => expect(router.state.location.search).toMatch(/^(\?step=1)?$/));
+    await user.click(within(dialog).getByRole('tab', { name: 'Dona' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?step=2'));
   });
 });

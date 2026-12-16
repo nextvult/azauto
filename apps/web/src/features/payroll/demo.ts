@@ -200,7 +200,7 @@ export const PAYROLL_DEMO: PayrollData = {
         profitPct: 10,
         underMin: 856,
         underRate: 206,
-        underUsd: 13.92,
+        underUsd: 13.94,
         reply: [
           r('6-dek 15:02', 'Sherzod Normatov', null),
           r('7-dek 10:56', 'Kamola Yo‘ldosheva', null),
@@ -467,7 +467,7 @@ export const PAYROLL_DEMO: PayrollData = {
       { day: 12, orders: 2, usd: 18.4 },
       { day: 13, orders: 0, usd: 0, off: true },
       { day: 14, orders: 1, usd: 2.17 },
-      { day: 15, orders: 4, usd: 17.55 },
+      { day: 15, orders: 4, usd: 17.52 },
     ],
   },
 };

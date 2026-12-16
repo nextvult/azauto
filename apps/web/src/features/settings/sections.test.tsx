@@ -189,17 +189,23 @@ describe("F.8.1 /settings — telefonda ro'yxat sahifasi", () => {
 
   it("faqat `settings.read` (hech bir bo'limga ruxsat yo'q) — «Ruxsat yo'q»", async () => {
     renderAt('/settings', ['settings.read']);
-    expect(await screen.findByRole('heading', { name: "Ruxsat yo'q" })).toBeInTheDocument();
+    expect(
+      await screen.findByText("Ruxsat yo'q", { selector: 'h1, h2, p, div' }),
+    ).toBeInTheDocument();
   });
 
   it("F.7.3: `settings.*` yo'q xodim — «Ruxsat yo'q»", async () => {
     renderAt('/settings', ['users.readBasic']);
-    expect(await screen.findByRole('heading', { name: "Ruxsat yo'q" })).toBeInTheDocument();
+    expect(
+      await screen.findByText("Ruxsat yo'q", { selector: 'h1, h2, p, div' }),
+    ).toBeInTheDocument();
   });
 
   it('F.8.1: ichki sahifa `settings.manage` talab qiladi', async () => {
     renderAt('/settings/company', ['settings.read']);
-    expect(await screen.findByRole('heading', { name: "Ruxsat yo'q" })).toBeInTheDocument();
+    expect(
+      await screen.findByText("Ruxsat yo'q", { selector: 'h1, h2, p, div' }),
+    ).toBeInTheDocument();
   });
 });
 
@@ -219,6 +225,32 @@ describe('SettingsLayout — ichki sahifa', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings'));
     expect(await screen.findByText(/Chapdan bo'limni tanlang/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Orqaga' })).not.toBeInTheDocument();
+  });
+
+  it("E-09: qidiruvda Enter birinchi natijani ochadi; ↓/↑ natijalar bo'ylab yuradi", async () => {
+    const { user, router } = renderAt('/settings/company');
+    const nav = await screen.findByRole('navigation', { name: "Sozlamalar bo'limlari" });
+    const search = within(nav).getByLabelText('Sozlama qidirish');
+    await user.type(search, 'xavf');
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/security'));
+
+    await user.clear(search);
+    await user.keyboard('{ArrowDown}');
+    const links = within(nav).getAllByRole('link');
+    expect(links[0]).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
+    expect(links[1]).toHaveFocus();
+    await user.keyboard('{ArrowUp}{ArrowUp}');
+    expect(search).toHaveFocus();
+  });
+
+  it("E-06: sarlavha izohi «Saqlash»ni bosishni aytmaydi (darhol saqlanadigan bo'limlar ham bor)", async () => {
+    renderAt('/settings/company');
+    expect(
+      await screen.findByText("Chapdan bo'limni tanlang va o'ngda uni sozlang."),
+    ).toBeVisible();
+    expect(screen.queryByText(/«Saqlash»ni bosing/)).not.toBeInTheDocument();
   });
 
   it("Ro'yxatlar sahifasi ham layout ichida ochiladi", async () => {

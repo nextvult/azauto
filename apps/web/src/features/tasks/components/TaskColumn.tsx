@@ -19,6 +19,7 @@ import { localDay } from '../zoned';
 import type { TaskBoardColumn, TaskCardData, TaskColumnPage, TaskFilters } from '../types';
 import { IconCalendar, IconClock, IconWarning } from './icons';
 import { TASK_DRAG_TYPE, TaskCard } from './TaskCard';
+import { useLeavingItems } from './useLeavingItems';
 
 export type TaskColumnProps = {
   column: ColumnId;
@@ -115,6 +116,8 @@ export const TaskColumn = memo(function TaskColumn({
     () => (expanded && query.data ? flatten(query.data) : data.items),
     [expanded, query.data, data.items],
   );
+  // Bajarilgan/ko'chirilgan vazifa qatori yumshoq so'nib chiqadi (darhol yo'qolmaydi).
+  const rows = useLeavingItems(items);
   const hasMore = expanded && query.data ? query.hasNextPage : data.nextCursor !== null;
   const remaining = Math.max(0, data.count - items.length);
 
@@ -171,14 +174,19 @@ export const TaskColumn = memo(function TaskColumn({
           <p className="tasks-column__hint">{columnHint(column, due, t)}</p>
         </div>
       </header>
-      {items.length === 0 ? (
+      {rows.length === 0 ? (
         <div className="tasks-column__empty">
           <EmptyState title={t('columns.empty')} />
         </div>
       ) : (
         <ul className="tasks-column__list">
-          {items.map((task) => (
-            <li key={task.id}>
+          {rows.map(({ item: task, leaving }) => (
+            <li
+              key={task.id}
+              data-state={leaving ? 'closed' : undefined}
+              aria-hidden={leaving || undefined}
+              inert={leaving}
+            >
               <TaskCard
                 task={task}
                 due={due}

@@ -7,6 +7,7 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 import { useCallback } from 'react';
+import { api } from '@/api/client';
 import { isApiError, type ApiError } from '@/api/errors';
 import { useSegment } from '@/app/segmentStore';
 import { useFlatItems, useInfiniteList } from '@/lib/infinite';
@@ -17,6 +18,7 @@ import type {
   ClientEvent,
   ClientProductRequest,
   ClientVehicle,
+  TrashedClient,
 } from '../types';
 import {
   cardApi,
@@ -40,10 +42,82 @@ export const HISTORY_PAGE_SIZE = 50;
 export function useClientCardQuery(clientId: string): UseQueryResult<ClientCard, ApiError> {
   return useQuery<ClientCard, ApiError>({
     queryKey: clientKeys.detail(clientId),
+    enabled: isClientId(clientId),
     queryFn: ({ signal }) => cardApi.get(clientId, { signal }),
     staleTime: CARD_STALE_MS,
     // Topilmadi / ruxsat yo'q holatini karta o'zi ko'rsatadi (global toast kerak emas).
     meta: { silent: true },
+  });
+}
+
+/** `/clients/abc` kabi buzuq id — so'rovsiz darhol «topilmadi» (B-07). */
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isClientId = (id: string): boolean => UUID_RE.test(id);
+
+/** Karta 404 bo'lganda u qayerda ekani (B-05). */
+export type CardWhereabouts =
+  | { kind: 'merged'; to: string }
+  | { kind: 'trashed' }
+  | { kind: 'otherSegment'; segment: Segment }
+  | { kind: 'none' };
+
+/**
+ * UUID dan keyingi qiymat (oxirgi 12 hex +1). Savat `id desc` tartibida va `cursor` dan KICHIK id'lar
+ * qaytadi (`clients.admin.ts listTrash`), shuning uchun `cursor = keyingi(id), limit = 1` aynan shu
+ * kartani beradi. Oxiri `fff…` bo'lsa `null` (chegaradan oshmaymiz).
+ */
+export function nextUuid(id: string): string | null {
+  const tail = id.slice(-12);
+  if (/^f{12}$/i.test(tail)) return null;
+  const next = (BigInt(`0x${tail}`) + 1n).toString(16).padStart(12, '0');
+  return id.slice(0, -12) + next;
+}
+
+/**
+ * B-05: 404 kartaning taqdiri. Tartib: (1) backend `details.mergedIntoId` bersa — o'sha; (2) savatni
+ * ko'ra oladigan (`clients.trash`) — savatdan shu yozuv (birlashtirilgan → asosiy karta); (3) bo'lim
+ * almashtira oladigan — ikkinchi bo'limdan so'raladi. Hech biri bo'lmasa — oddiy «topilmadi»
+ * (noo'rin «… bo'limida qidirish» tugmasi chiqmaydi).
+ */
+export function useCardWhereabouts(
+  clientId: string,
+  error: ApiError | null,
+  opts: { canTrash: boolean; otherSegment: Segment | null },
+): UseQueryResult<CardWhereabouts, ApiError> {
+  const notFound = error?.status === 404;
+  return useQuery<CardWhereabouts, ApiError>({
+    queryKey: [...clientKeys.detail(clientId), 'whereabouts', opts] as const,
+    enabled: notFound,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
+    meta: { silent: true },
+    queryFn: async ({ signal }) => {
+      const merged = (error?.details as { mergedIntoId?: unknown } | undefined)?.mergedIntoId;
+      if (typeof merged === 'string' && isClientId(merged)) return { kind: 'merged', to: merged };
+      const cursor = nextUuid(clientId);
+      if (opts.canTrash && cursor) {
+        const page = await api
+          .get<{ items: TrashedClient[] }>('/clients/trash', {
+            query: { limit: 1, cursor },
+            signal,
+          })
+          .catch(() => null);
+        const row = page?.items[0];
+        if (row?.id === clientId) {
+          return row.mergedIntoId ? { kind: 'merged', to: row.mergedIntoId } : { kind: 'trashed' };
+        }
+      }
+      if (opts.otherSegment) {
+        const found = await api
+          .get<ClientCard>(`/clients/${clientId}`, { segment: opts.otherSegment, signal })
+          .catch(() => null);
+        if (found && found.segment === opts.otherSegment) {
+          return { kind: 'otherSegment', segment: opts.otherSegment };
+        }
+      }
+      return { kind: 'none' };
+    },
   });
 }
 

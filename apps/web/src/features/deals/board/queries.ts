@@ -36,6 +36,12 @@ import { filtersFromSearch } from './filters';
 
 /** F.5.1: `deals/board` 15 s (socket bilan yangilanadi). */
 export const BOARD_STALE_TIME_MS = 15_000;
+/**
+ * Socket hodisasi kelmaydigan o'zgarishlar (boshqa xodim o'zgartirgan summa, «Javob kerak»:
+ * backend `deal.updated` yubormaguncha) uchun yumshatish: ochiq doska shu oraliqda fonda qayta
+ * so'raladi (yashirin tabda so'ralmaydi). Javob bir xil bo'lsa structural sharing — qayta chizilmaydi.
+ */
+export const BOARD_POLL_MS = 60_000;
 /** F.5.1: `GET /users` 60 s. */
 const OWNERS_STALE_TIME_MS = 60_000;
 
@@ -54,6 +60,10 @@ export function useBoardQuery(filters: BoardFilters) {
     ...boardQueryOptions(segment, filters),
     // Filtr o'zgarganda doska «yo'qolib qolmasin» (F.5.3).
     placeholderData: keepPreviousData,
+    // Oynaga qaytganda doska har doim tekshiriladi (staleTime kutilmaydi): boshqa tabda
+    // ishlab qaytgan xodim jonli kelmagan o'zgarishlarni darhol ko'radi.
+    refetchOnWindowFocus: 'always',
+    refetchInterval: BOARD_POLL_MS,
   });
 }
 

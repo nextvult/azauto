@@ -2,6 +2,7 @@ import type { ComposeMode } from '@azauto/shared';
 import {
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -18,7 +19,7 @@ import { useEscStack } from '@/lib/hotkeys';
 import { uuid } from '@/lib/uuid';
 import { Button, Input, Menu, Spinner, Textarea, toast } from '@/ui';
 import { channelIcon } from '../../iconNames';
-import { Icon } from '../../icons';
+import { Icon, type IconName } from '../../icons';
 import { clearLocalDraft, getLocalDraft, setLocalDraft, type ReplyRef } from '../draftStore';
 import {
   useDraftSaver,
@@ -41,6 +42,59 @@ import {
 
 /** 2.7.1: bitta yuborishda ko'pi bilan 10 ta fayl. */
 export const MAX_FILES = 10;
+
+/** Yozish rejimlari tugmalari (manba 2.4): ikonka tor joyda yorliq o'rnini bosadi (C-03). */
+const MODES: ReadonlyArray<{ mode: ComposeMode; icon: IconName }> = [
+  { mode: 'MESSAGE', icon: 'chat' },
+  { mode: 'NOTE', icon: 'lock' },
+  { mode: 'ADMIN_NOTE', icon: 'shield' },
+];
+
+/**
+ * Rejimlar guruhi sig'masa ixcham (faqat ikonka) ko'rinish (C-03). Chegara tilga va panel kengligiga
+ * bog'liq, shuning uchun o'lchab topiladi: to'liq yorliqlar toshsa kerakli kenglik eslab qolinadi va
+ * panel shunchalik kengaygandagina to'liq ko'rinishga qaytiladi (sakrab-qaytish bo'lmaydi).
+ */
+function useCompactModes(key: string) {
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const modesRef = useRef<HTMLDivElement>(null);
+  const [compact, setCompact] = useState(false);
+  const state = useRef({ compact: false, need: 0, key });
+  useLayoutEffect(() => {
+    const tb = toolbarRef.current;
+    const g = modesRef.current;
+    if (!tb || !g) return;
+    const set = (v: boolean) => {
+      state.current.compact = v;
+      setCompact(v);
+    };
+    // Til yoki rejimlar soni o'zgardi: avvalgi o'lchov eskirgan — to'liq ko'rinishdan qayta o'lchanadi.
+    if (state.current.key !== key) {
+      const was = state.current.compact;
+      state.current = { compact: false, need: 0, key };
+      if (was) {
+        setCompact(false);
+        return;
+      }
+    }
+    const check = () => {
+      const s = state.current;
+      if (!s.compact) {
+        const over = g.scrollWidth - g.clientWidth;
+        if (over > 1) {
+          s.need = tb.clientWidth + over;
+          set(true);
+        }
+      } else if (s.need && tb.clientWidth >= s.need) set(false);
+    };
+    check();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(check);
+    ro.observe(tb);
+    return () => ro.disconnect();
+  }, [key, compact]);
+  return { toolbarRef, modesRef, compact };
+}
 
 type Attachment = {
   localId: string;
@@ -90,6 +144,8 @@ export function Composer({ ref, ...p }: Props) {
   const canReadUsers = usePermission('users.read');
   const canStaff = canReadBasic || canReadUsers;
   const { compose } = p.detail;
+  const modeOptions = MODES.filter((m) => m.mode !== 'ADMIN_NOTE' || canAdminNotes);
+  const { toolbarRef, modesRef, compact } = useCompactModes(`${locale}:${modeOptions.length}`);
 
   // Boshlang'ich holat: shu tabdagi nusxa, bo'lmasa serverdagi qoralama (2.13.2).
   const [initial] = useState(() => {
@@ -571,7 +627,7 @@ export function Composer({ ref, ...p }: Props) {
           onPaste={onPaste}
         />
 
-        <div className="chat-toolbar">
+        <div ref={toolbarRef} className="chat-toolbar" data-compact={compact || undefined}>
           {mode === 'MESSAGE' && compose.targets.length > 0 && (
             <>
               <span className="chat-target-menu" title={targetTitle || undefined}>
@@ -641,35 +697,23 @@ export function Composer({ ref, ...p }: Props) {
           >
             /
           </Button>
-          <div role="group" aria-label={t('mode.label')} className="chat-modes">
-            <button
-              type="button"
-              aria-pressed={mode === 'MESSAGE'}
-              className="chat-mode"
-              onClick={() => setMode('MESSAGE')}
-            >
-              {t('mode.MESSAGE')}
-            </button>
-            <button
-              type="button"
-              aria-pressed={mode === 'NOTE'}
-              className="chat-mode"
-              onClick={() => setMode('NOTE')}
-            >
-              <Icon name="lock" />
-              {t('mode.NOTE')}
-            </button>
-            {canAdminNotes && (
+          {/* Sig'masa (C-03) yorliqlar yashirinadi va faqat ikonka qoladi: matn ekran o'quvchi va
+              testlar uchun nom bo'lib qoladi, `title` sichqoncha ostida ko'rsatadi. */}
+          <div ref={modesRef} role="group" aria-label={t('mode.label')} className="chat-modes">
+            {modeOptions.map((m) => (
               <button
+                key={m.mode}
                 type="button"
-                aria-pressed={mode === 'ADMIN_NOTE'}
+                aria-pressed={mode === m.mode}
                 className="chat-mode"
-                onClick={() => setMode('ADMIN_NOTE')}
+                data-mode={m.mode}
+                title={t(`mode.${m.mode}`)}
+                onClick={() => setMode(m.mode)}
               >
-                <Icon name="lock" />
-                {t('mode.ADMIN_NOTE')}
+                <Icon name={m.icon} />
+                <span className="chat-mode-text">{t(`mode.${m.mode}`)}</span>
               </button>
-            )}
+            ))}
           </div>
           <Button
             variant="primary"

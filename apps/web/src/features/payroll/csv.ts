@@ -9,9 +9,12 @@ export function csvCell(v: string): string {
   return /[",\r\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-/** CSV (Excel uchun BOM bilan) yaratib yuklab berish — namuna ma'lumotdan, brauzerda. */
+/**
+ * CSV: ajratuvchi `;` — o'zbek/rus Excel ro'yxat ajratuvchisi (Tovarlar eksporti bilan bir xil);
+ * vergul bilan bo'lsa fayl bitta ustunda ochiladi.
+ */
 export function toCsv(rows: readonly (readonly string[])[]): string {
-  return rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
+  return rows.map((r) => r.map(csvCell).join(';')).join('\r\n');
 }
 
 export function downloadCsv(filename: string, rows: readonly (readonly string[])[]): void {

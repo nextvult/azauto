@@ -27,14 +27,17 @@ export function inlineScriptBodies(html: string): string[] {
  *   `blob:`/`data:` — yuklashdan oldingi ko'rinish.
  * - `media-src https:` — fayl S3'da bo'lsa API imzolangan tashqi havolaga yo'naltiradi (2.11.4).
  * - `connect-src 'self'` — API va Socket.IO bir saytda (F.4.9); CSP3 da `'self'` shu hostdagi `ws(s):` ni ham oladi.
- * - `style-src 'unsafe-inline'` — komponentlardagi `style` va kutubxonalar qo'shadigan `<style>`.
+ * - `style-src 'self'` (audit X-5, `'unsafe-inline'` OLIB TASHLANDI): React `style={{}}` CSSOM orqali
+ *   qo'yadi (CSP uni to'smaydi), ilovada `<style>` qo'shadigan kutubxona va `style="…"` li HTML satri yo'q.
+ *   Production yig'ilmada 23 sahifa brauzerda ochilib tekshirildi — style-src buzilishi 0. Yangi kutubxona
+ *   `<style>` qo'shsa — `securitypolicyviolation` konsolda ko'rinadi, uni CSS faylga ko'chiring.
  */
 export function buildCsp(page: CspPage, scriptHashes: readonly string[]): string {
   const script = ["'self'", ...scriptHashes.map((h) => `'sha256-${h}'`)].join(' ');
   const directives: Array<[string, string]> = [
     ['default-src', "'self'"],
     ['script-src', script],
-    ['style-src', "'self' 'unsafe-inline'"],
+    ['style-src', "'self'"],
     ['img-src', "'self' data: blob: https:"],
     ['media-src', page === 'app' ? "'self' data: blob: https:" : "'none'"],
     ['font-src', "'self' data:"],

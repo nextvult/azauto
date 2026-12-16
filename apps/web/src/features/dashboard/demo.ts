@@ -11,17 +11,22 @@ export type DemoKpi = {
   /** Bugun kelgan murojaatlar soni. */
   newRequests: { today: number; spark: number[] };
   /** Ochiq bitimlar: kechagidan farq va chiziq. */
-  openDeals: { deltaVsYesterday: number; spark: number[] };
+  openDeals: { spark: number[] };
 };
 
+/** Namuna matni ikki tilda (RU tanlanganda o'zbekcha qolmasin). */
+export type DemoText = { uz: string; ru: string };
+
 export type DemoSystemItem = {
-  name: string;
-  detail: string;
+  id: string;
+  name: DemoText;
+  detail: DemoText;
   status: 'ok' | 'warning';
 };
 export type DemoSystemGroup = {
-  title: string;
-  note: string;
+  id: string;
+  title: DemoText;
+  note: DemoText;
   items: DemoSystemItem[];
 };
 
@@ -70,7 +75,7 @@ export type DashboardDemo = {
   /** Konversiya (30 kun), foiz va o'zgarish (foiz punkti). */
   conversion: { percent: number; delta: number };
   system: { checkedAt: string; nextAt: string; groups: DemoSystemGroup[] };
-  team: { todayDate: string; weekRange: string; rows: DemoTeamRow[] };
+  team: { rows: DemoTeamRow[] };
   /** Haftalik savdo: 7 kun (oxirgisi — bugun), mln so'm. */
   weeklySales: number[];
   /** Murojaat kanallari: oxirgi 7 kun. */
@@ -83,7 +88,7 @@ export const DASHBOARD_DEMO: DashboardDemo = {
   kpi: {
     salesToday: { amount: 2_495_000, orders: 4, spark: [9, 12, 10, 14, 13, 16, 15, 19, 17, 22] },
     newRequests: { today: 27, spark: [4, 6, 5, 9, 7, 8, 12, 10, 14, 13] },
-    openDeals: { deltaVsYesterday: -3, spark: [44, 43, 45, 42, 41, 43, 40, 41, 42, 39] },
+    openDeals: { spark: [44, 43, 45, 42, 41, 43, 40, 41, 42, 39] },
   },
   conversion: { percent: 18.6, delta: 1.2 },
   system: {
@@ -91,61 +96,122 @@ export const DASHBOARD_DEMO: DashboardDemo = {
     nextAt: '14:40',
     groups: [
       {
-        title: "E'tibor kerak",
-        note: "Tez orada hal qilinmasa muammo bo'ladi",
+        id: 'attention',
+        title: { uz: "E'tibor kerak", ru: 'Требует внимания' },
+        note: {
+          uz: "Tez orada hal qilinmasa muammo bo'ladi",
+          ru: 'Если не решить в ближайшее время — будут проблемы',
+        },
         items: [
           {
-            name: 'SMS (Eskiz) balansi',
-            detail: "24 500 so'm qoldi · chegara 30 000 so'm",
+            id: 'sms',
+            name: { uz: 'SMS (Eskiz) balansi', ru: 'Баланс SMS (Eskiz)' },
+            detail: {
+              uz: "24 500 so'm qoldi · chegara 30 000 so'm",
+              ru: 'Осталось 24 500 сум · порог 30 000 сум',
+            },
             status: 'warning',
           },
-          { name: 'Server diski', detail: "Bo'sh joy 17% (chegara 20%)", status: 'warning' },
-        ],
-      },
-      {
-        title: 'Aloqa kanallari',
-        note: "Mijozlar bilan yozishmalar va qo'ng'iroqlar",
-        items: [
-          { name: 'Telegram akkauntlar', detail: '2 ta raqam ulangan', status: 'ok' },
-          { name: 'Facebook forma lidlari', detail: 'Oxirgi lid 14:11 da olindi', status: 'ok' },
           {
-            name: 'Instagram va WhatsApp',
-            detail: 'Oxirgi xabar 6 daqiqa va 22 daqiqa oldin',
-            status: 'ok',
-          },
-          {
-            name: 'Telefon ilovalari (SIM)',
-            detail: '3 ta qurilma aloqada, oxirgisi 2 daqiqa oldin',
-            status: 'ok',
+            id: 'disk',
+            name: { uz: 'Server diski', ru: 'Диск сервера' },
+            detail: { uz: "Bo'sh joy 17% (chegara 20%)", ru: 'Свободно 17% (порог 20%)' },
+            status: 'warning',
           },
         ],
       },
       {
-        title: 'Hisoblar va xizmatlar',
-        note: 'Pullik tashqi xizmatlar balansi',
+        id: 'channels',
+        title: { uz: 'Aloqa kanallari', ru: 'Каналы связи' },
+        note: {
+          uz: "Mijozlar bilan yozishmalar va qo'ng'iroqlar",
+          ru: 'Переписка и звонки с клиентами',
+        },
         items: [
           {
-            name: 'Meta reklama akkauntlari',
-            detail: "Barcha akkaunt faol, qarz yo'q",
+            id: 'telegram',
+            name: { uz: 'Telegram akkauntlar', ru: 'Аккаунты Telegram' },
+            detail: { uz: '2 ta raqam ulangan', ru: 'Подключено 2 номера' },
             status: 'ok',
           },
           {
-            name: 'Server hisobi (DigitalOcean)',
-            detail: 'Faol · shu oy sarfi $18,40',
+            id: 'fbForms',
+            name: { uz: 'Facebook forma lidlari', ru: 'Лиды из форм Facebook' },
+            detail: { uz: 'Oxirgi lid 14:11 da olindi', ru: 'Последний лид получен в 14:11' },
             status: 'ok',
           },
-          { name: 'AI yordamchi hisobi', detail: "Mablag' yetarli", status: 'ok' },
-          { name: 'Aisha (ovoz → matn)', detail: 'Qolgan: 1 840 daqiqa', status: 'ok' },
+          {
+            id: 'igWa',
+            name: { uz: 'Instagram va WhatsApp', ru: 'Instagram и WhatsApp' },
+            detail: {
+              uz: 'Oxirgi xabar 6 daqiqa va 22 daqiqa oldin',
+              ru: 'Последнее сообщение 6 и 22 минуты назад',
+            },
+            status: 'ok',
+          },
+          {
+            id: 'sim',
+            name: { uz: 'Telefon ilovalari (SIM)', ru: 'Телефонные приложения (SIM)' },
+            detail: {
+              uz: '3 ta qurilma aloqada, oxirgisi 2 daqiqa oldin',
+              ru: '3 устройства на связи, последнее 2 минуты назад',
+            },
+            status: 'ok',
+          },
         ],
       },
       {
-        title: "Ma'lumotlar",
-        note: 'Katalog va zaxira nusxa',
+        id: 'accounts',
+        title: { uz: 'Hisoblar va xizmatlar', ru: 'Счета и сервисы' },
+        note: { uz: 'Pullik tashqi xizmatlar balansi', ru: 'Баланс платных внешних сервисов' },
         items: [
-          { name: '1C katalogi', detail: 'Bugun 08:00 da yangilangan', status: 'ok' },
           {
-            name: 'Zaxira',
-            detail: 'Oxirgi nusxa 14:00 · 412 MB · tashqi joyga yuborilgan',
+            id: 'meta',
+            name: { uz: 'Meta reklama akkauntlari', ru: 'Рекламные аккаунты Meta' },
+            detail: {
+              uz: "Barcha akkaunt faol, qarz yo'q",
+              ru: 'Все аккаунты активны, долгов нет',
+            },
+            status: 'ok',
+          },
+          {
+            id: 'server',
+            name: { uz: 'Server hisobi (DigitalOcean)', ru: 'Счёт сервера (DigitalOcean)' },
+            detail: { uz: 'Faol · shu oy sarfi $18,40', ru: 'Активен · расход за месяц $18,40' },
+            status: 'ok',
+          },
+          {
+            id: 'ai',
+            name: { uz: 'AI yordamchi hisobi', ru: 'Счёт AI-помощника' },
+            detail: { uz: "Mablag' yetarli", ru: 'Средств достаточно' },
+            status: 'ok',
+          },
+          {
+            id: 'aisha',
+            name: { uz: 'Aisha (ovoz → matn)', ru: 'Aisha (голос → текст)' },
+            detail: { uz: 'Qolgan: 1 840 daqiqa', ru: 'Осталось: 1 840 минут' },
+            status: 'ok',
+          },
+        ],
+      },
+      {
+        id: 'data',
+        title: { uz: "Ma'lumotlar", ru: 'Данные' },
+        note: { uz: 'Katalog va zaxira nusxa', ru: 'Каталог и резервная копия' },
+        items: [
+          {
+            id: 'catalog1c',
+            name: { uz: '1C katalogi', ru: 'Каталог 1С' },
+            detail: { uz: 'Bugun 08:00 da yangilangan', ru: 'Обновлён сегодня в 08:00' },
+            status: 'ok',
+          },
+          {
+            id: 'backup',
+            name: { uz: 'Zaxira', ru: 'Резервная копия' },
+            detail: {
+              uz: 'Oxirgi nusxa 14:00 · 412 MB · tashqi joyga yuborilgan',
+              ru: 'Последняя копия 14:00 · 412 МБ · отправлена во внешнее хранилище',
+            },
             status: 'ok',
           },
         ],
@@ -153,8 +219,6 @@ export const DASHBOARD_DEMO: DashboardDemo = {
     ],
   },
   team: {
-    todayDate: '15-dekabr',
-    weekRange: '9–15-dekabr',
     rows: [
       {
         id: 'dy',
@@ -283,46 +347,47 @@ export const DASHBOARD_DEMO: DashboardDemo = {
       status: 'inProgress',
     },
   ],
+  // To'lovlar sahifasidagi namuna cheklar bilan bir xil (bir xil mijoz, vaqt, xizmat, holat).
   checks: [
     {
       id: 'c1',
       client: 'Rustam Ergashev',
       initials: 'RE',
-      time: '14:02',
+      time: '14:32',
       service: 'Payme',
       card: '8600 •• 0000',
       amount: 300_000,
-      status: 'pending',
+      status: 'confirmed',
     },
     {
       id: 'c2',
-      client: 'Malika Tursunova',
-      initials: 'MT',
-      time: '11:47',
-      service: 'Click',
+      client: 'Dildora Yusupova',
+      initials: 'DY',
+      time: '13:58',
+      service: 'Payme',
       card: '9860 •• 0000',
-      amount: 300_000,
-      status: 'confirmed',
+      amount: 460_000,
+      status: 'pending',
     },
     {
       id: 'c3',
-      client: 'Javlon Saidov',
-      initials: 'JS',
-      time: '10:15',
-      service: 'Uzcard',
+      client: 'Bekzod aka',
+      initials: 'BA',
+      time: '12:40',
+      service: 'Uzum',
       card: '8600 •• 0000',
-      amount: 460_000,
-      status: 'confirmed',
+      amount: 600_000,
+      status: 'mismatch',
     },
     {
       id: 'c4',
-      client: 'Gulnora Saidova',
-      initials: 'GS',
-      time: '09:30',
+      client: 'Sanjar Aliyev',
+      initials: 'SA',
+      time: '11:15',
       service: 'Payme',
-      card: '9860 •• 0000',
-      amount: 1_060_000,
-      status: 'mismatch',
+      card: '5614 •• 0000',
+      amount: 860_000,
+      status: 'confirmed',
     },
   ],
 };

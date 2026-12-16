@@ -1,13 +1,15 @@
-import type { SettingKey } from '@azauto/shared';
+import { settingDefault, type SettingKey } from '@azauto/shared';
 import { type FormEvent, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
+import { isSameValue } from '@/lib/conflict';
 import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import { Banner, Button, Dialog, ErrorState } from '@/ui';
 import type { SettingCodec } from '../form';
 import { SettingsIcon } from '../icons';
 import { SettingsPageSkeleton } from './SettingsSkeletons';
 import { useSettingsQuery } from '../queries';
+import type { SettingItem } from '../schemas';
 import { useSettingsForm, type SettingsFormApi } from '../useSettingsForm';
 
 type Props = {
@@ -120,6 +122,16 @@ function focusFirstError(root: HTMLElement | null): void {
   first.focus({ preventScroll: true });
 }
 
+/**
+ * Kalit standart qiymatda: bazada qator yo'q YOKI saqlangan qiymat standart bilan bir xil (E-10:
+ * bunda «standartga qaytarish» hech narsani ko'rinadigan darajada o'zgartirmaydi).
+ */
+function isAtDefault(item: SettingItem): boolean {
+  if (item.isDefault) return true;
+  const segment = item.scope === 'GLOBAL' ? undefined : item.scope;
+  return isSameValue(item.value, settingDefault(item.key as SettingKey, segment));
+}
+
 /** «Standartga qaytarish» (`DELETE /settings/:key`), tasdiq oynasi bilan. Faqat o'zgartirilgan kalitda. */
 export function ResetToDefault({
   api,
@@ -134,7 +146,7 @@ export function ResetToDefault({
   const { t } = useTranslation('settings');
   const [open, setOpen] = useState(false);
   const item = api.item(settingKey);
-  if (!api.canManage || !item || item.isDefault) return null;
+  if (!api.canManage || !item || isAtDefault(item)) return null;
   const busy = api.resettingKey === settingKey;
   return (
     <>

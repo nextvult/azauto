@@ -216,6 +216,28 @@ describe('LeadSourcesPage', () => {
     expect(bodies[0]!.form!.fields.map((f) => f.key)).toEqual(['name', 'phone', 'vehicle']);
   });
 
+  it("E-01: kiritilgan narsa bilan Esc / «Bekor qilish» — avval tasdiq; bo'sh oyna darhol yopiladi", async () => {
+    server.use(...leadSourcesHandlers([]));
+    const { user } = setup();
+    await user.click(await screen.findByRole('button', { name: "Forma qo'shish" }));
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: "Forma qo'shish" }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText(/Forma nomi/), 'Aksiya');
+    await user.keyboard('{Escape}');
+    const confirm = await screen.findByRole('dialog', { name: "O'zgarishlar saqlanmagan" });
+    await user.click(within(confirm).getByRole('button', { name: 'Davom etish' }));
+    await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(1));
+    expect(within(dialog).getByLabelText(/Forma nomi/)).toHaveValue('Aksiya');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Bekor qilish' }));
+    const again = await screen.findByRole('dialog', { name: "O'zgarishlar saqlanmagan" });
+    await user.click(within(again).getAllByRole('button', { name: 'Yopish' }).at(-1)!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
   it('server xatolari: VALIDATION_ERROR maydonga, STAGE_INVALID bosqich maydoniga; oyna ochiq qoladi', async () => {
     server.use(...leadSourcesHandlers([]));
     let reply = () => apiErrorOf('VALIDATION_ERROR', { fields: { 'form.fields.1.label': ['X'] } });

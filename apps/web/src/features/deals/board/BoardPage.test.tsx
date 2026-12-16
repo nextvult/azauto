@@ -134,6 +134,14 @@ describe("BoardPage — filtrlar URL'da", () => {
     expect(seen.some((s) => s.url.searchParams.get('q') === 'a')).toBe(false);
   });
 
+  it('A-09: faqat belgilardan iborat qidiruv — butun doska emas, «topilmadi» holati', async () => {
+    const { board } = basicBoard();
+    mockBoard(board);
+    setup({ route: `${ROUTE}?q=${encodeURIComponent('<b>')}` });
+    expect(await screen.findByText("«<b>» bo'yicha hech narsa topilmadi")).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Yangi' })).not.toBeInTheDocument();
+  });
+
   it("admin: «Mas'ul» filtri xodimlar ro'yxatidan, tanlov URL va so'rovga yoziladi", async () => {
     const { board } = basicBoard();
     const seen = mockBoard(board);
@@ -190,9 +198,17 @@ describe('BoardPage — ustun sahifalari', () => {
     }));
     const { user } = setup();
     const col = await findColumn('Yangi');
-    await user.click(within(col).getByRole('button', { name: 'Eskilar (2)' }));
+    const toggle = within(col).getByRole('button', { name: 'Eskilar (2)' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
     expect(await within(col).findByRole('article', { name: 'Eski Mijoz' })).toBeInTheDocument();
     expect(seen[0]!.url.searchParams.get('old')).toBe('true');
+    // A-04: ochilgandan keyin ham sarlavha-tugma joyida (bo'lim nomi), qayta bosilsa yig'iladi.
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(within(col).getByRole('list', { name: 'Yangi: eskilar' })).toBeInTheDocument();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(within(col).queryByRole('article', { name: 'Eski Mijoz' })).not.toBeInTheDocument();
   });
 
   it("filtr o'zgarib yangi javob kelguncha (eski doska ko'rinadi) ustun ochilmaydi: eski kursor yangi filtr bilan so'ralmaydi", async () => {
@@ -448,7 +464,7 @@ describe('BoardPage — yopish amallari (oyna)', () => {
     const amount = within(dialog).getByLabelText('Summa (ixtiyoriy)');
     expect(amount).toHaveValue('125000.00');
     await user.clear(amount);
-    await user.type(amount, '12,5');
+    await user.type(amount, '12,345');
     await user.click(within(dialog).getByRole('button', { name: 'Saqlash' }));
     expect(await within(dialog).findByText(/Summa noto'g'ri/)).toBeInTheDocument();
     expect(win).toHaveLength(0);
@@ -533,6 +549,96 @@ describe('BoardPage — yopish amallari (oyna)', () => {
     await waitFor(() => expect(patch).toHaveLength(1));
     expect(patch[0]!.url.pathname).toBe(`/api/v1/deals/${ali.dealId}`);
     expect(patch[0]!.body).toEqual({ amount: null, version: ali.version });
+  });
+});
+
+describe('BoardPage — oyna kiritishlari (sinov topilmalari)', () => {
+  async function openAction(menuItem: string, name = 'Ali Valiyev') {
+    const r = setup();
+    const from = await findColumn('Yangi');
+    await r.user.click(
+      within(cardIn(from, name)!).getByRole('button', { name: `${name}: amallar` }),
+    );
+    await r.user.click(screen.getByRole('menuitem', { name: menuItem }));
+    return { ...r, dialog: await screen.findByRole('dialog') };
+  }
+
+  it("A-08: summa «1 250 000,50» (kartochkadagi ko'rinish) qabul qilinadi → 1250000.50", async () => {
+    const { ali, board } = basicBoard();
+    mockBoard(board);
+    const patch = mockDealAction('patch', '', (_b, id) => HttpResponse.json(makeDeal({ id })));
+    const { user, dialog } = await openAction("Summani o'zgartirish");
+    const input = within(dialog).getByLabelText('Summa');
+    await user.clear(input);
+    await user.type(input, '1 250 000,50');
+    await user.click(within(dialog).getByRole('button', { name: 'Summani saqlash' }));
+    await waitFor(() => expect(patch).toHaveLength(1));
+    expect(patch[0]!.body).toEqual({ amount: '1250000.50', version: ali.version });
+  });
+
+  it("A-11: bir tick ichida ikki marta submit — bitta so'rov", async () => {
+    const { board } = basicBoard();
+    mockBoard(board);
+    const patch = mockDealAction('patch', '', async (_b, id) => {
+      await delay(30);
+      return HttpResponse.json(makeDeal({ id }));
+    });
+    const { dialog } = await openAction("Summani o'zgartirish");
+    const form = dialog.querySelector('form')!;
+    act(() => {
+      fireEvent.submit(form);
+      fireEvent.submit(form);
+    });
+    await waitFor(() => expect(patch).toHaveLength(1));
+    await act(() => delay(80));
+    expect(patch).toHaveLength(1);
+  });
+
+  it("dirty: o'zgargan oynada «Bekor qilish» va Esc avval tasdiq so'raydi; toza oyna darhol yopiladi", async () => {
+    const { board } = basicBoard();
+    mockBoard(board);
+    const { user, dialog } = await openAction('Olmadi');
+    // Toza forma — tasdiqsiz yopiladi.
+    await user.click(within(dialog).getByRole('button', { name: 'Bekor qilish' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    const from = column('Yangi');
+    await user.click(
+      within(cardIn(from, 'Ali Valiyev')!).getByRole('button', { name: 'Ali Valiyev: amallar' }),
+    );
+    await user.click(screen.getByRole('menuitem', { name: 'Olmadi' }));
+    const d2 = await screen.findByRole('dialog', { name: 'Olmadi: Ali Valiyev' });
+    await user.type(within(d2).getByLabelText(/Izoh/), 'Qimmat');
+    await user.click(within(d2).getByRole('button', { name: 'Bekor qilish' }));
+    const confirm = await screen.findByRole('dialog', { name: "O'zgarishlar saqlanmagan" });
+    await user.click(within(confirm).getByRole('button', { name: 'Davom etish' }));
+    expect(within(d2).getByLabelText(/Izoh/)).toHaveValue('Qimmat');
+
+    await user.keyboard('{Escape}');
+    const confirm2 = await screen.findByRole('dialog', { name: "O'zgarishlar saqlanmagan" });
+    // «×» ham «Yopish» deb ataladi — footer'dagi tasdiq tugmasi.
+    await user.click(
+      within(confirm2.querySelector('footer')!).getByRole('button', { name: 'Yopish' }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('A-05: «Olmadi» — uzun izoh uchun «juda uzun» xabari (majburiy emas)', async () => {
+    const { board } = basicBoard();
+    mockBoard(board);
+    const lose = mockDealAction('post', 'lose', (_b, id) =>
+      HttpResponse.json(makeDeal({ id, status: 'LOST' })),
+    );
+    const { user, dialog } = await openAction('Olmadi');
+    await user.click(within(dialog).getByRole('radio', { name: 'Boshqa sabab' }));
+    const comment = within(dialog).getByLabelText(/Izoh/);
+    expect(comment).toHaveAttribute('maxlength', '1000');
+    // `maxlength` yozishni cheklaydi; dastur orqali kiritilgan (masalan avtoto'ldirish) matn ham tekshiriladi.
+    fireEvent.change(comment, { target: { value: 'x'.repeat(1005) } });
+    await user.click(within(dialog).getByRole('button', { name: 'Murojaatni yopish' }));
+    expect(await within(dialog).findByText('Izoh juda uzun (1000 belgigacha)')).toBeInTheDocument();
+    expect(within(dialog).queryByText('Bu sabab uchun izoh majburiy')).not.toBeInTheDocument();
+    expect(lose).toHaveLength(0);
   });
 });
 

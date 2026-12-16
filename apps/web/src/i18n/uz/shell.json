@@ -13,8 +13,7 @@
   "topbar": {
     "breadcrumb": "Joylashuv",
     "searchLabel": "Qidiruv",
-    "searchPlaceholder": "Mijoz, telefon, buyurtma",
-    "loading": "Yuklanmoqda",
+    "searchPlaceholder": "Mijoz, telefon, sahifa",
     "order": "Buyurtma",
     "newOrder": "Yangi buyurtma",
     "systemStatus": "Tizim holati"
@@ -26,6 +25,12 @@
     "segment": "Savdo turi",
     "language": "Til",
     "dark": "Qorong'i fon",
+    "theme": "Mavzu",
+    "themes": {
+      "light": "Yorug'",
+      "dark": "Qorong'i",
+      "system": "Tizim"
+    },
     "sound": "Ovozli bildirishnoma",
     "logout": "Chiqish"
   },
@@ -44,7 +49,8 @@
   },
   "forbidden": {
     "title": "Ruxsat yo'q",
-    "text": "Bu sahifani ochish uchun ruxsatingiz yo'q. Kerak bo'lsa adminga murojaat qiling."
+    "text": "Bu sahifani ochish uchun ruxsatingiz yo'q. Kerak bo'lsa adminga murojaat qiling.",
+    "back": "Orqaga"
   },
   "notFound": {
     "title": "Sahifa topilmadi",
@@ -67,12 +73,21 @@
     "arrive": "Keldim",
     "back": "Qaytib keldim",
     "leave": "Ketdim",
-    "arrivedToast": "Kelgan vaqtingiz yozildi: {{time}}",
-    "backToast": "Qaytib kelganingiz yozildi",
-    "leftToast": "Ketish vaqti yozildi: {{time}}",
+    "arrivedToast": "Keldingiz: {{time}}. Namuna rejim — davomat hali serverga yozilmaydi",
+    "backToast": "Qaytib keldingiz. Namuna rejim — davomat hali serverga yozilmaydi",
+    "leftToast": "Ketdingiz: {{time}}. Namuna rejim — davomat hali serverga yozilmaydi",
     "confirmTitle": "Ishni tugatasizmi?",
-    "confirmText": "Bugun {{time}} da kelgansiz. «Ketdim» vaqti davomat jadvaliga yoziladi.",
+    "confirmText": "Bugun {{time}} da kelgansiz. Namuna rejim: vaqt faqat shu brauzerda saqlanadi, davomat jadvaliga hali yozilmaydi.",
     "cancel": "Bekor qilish",
-    "confirm": "Ha, ketdim"
+    "confirm": "Ha, ketdim",
+    "sample": "Namuna",
+    "sampleHint": "Namuna rejim: davomat hali serverga yozilmaydi"
+  },
+  "search": {
+    "pages": "Sahifalar",
+    "clients": "Mijozlar",
+    "allClients": "Barcha mijozlar: «{{q}}»",
+    "empty": "«{{q}}» bo'yicha hech narsa topilmadi",
+    "loading": "Qidirilmoqda…"
   }
 }

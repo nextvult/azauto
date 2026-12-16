@@ -38,6 +38,14 @@ export function totalUsd(e: PayEmployee, rate: number) {
 
 export const toSom = (usd: number, rate: number) => Math.round(usd * rate);
 
+/**
+ * Fond so'mda — qatorlardagi so'm summalarining yig'indisi (har qator alohida yaxlitlanadi):
+ * jami qator ustundagi raqamlar bilan aynan mos bo'lsin.
+ */
+export function fundSom(employees: readonly PayEmployee[], rate: number): number {
+  return employees.reduce((a, e) => a + toSom(totalUsd(e, rate), rate), 0);
+}
+
 export type PayTotals = {
   fund: number;
   oklad: number;

@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { Badge, Button, toast } from '@/ui';
 import { Ico } from '../icons';
 import { money, vehicleLabel } from '../search';
@@ -19,11 +18,25 @@ export function DetailSection({
   onEdit: (item: CatalogItem) => void;
 }) {
   const { t } = useTranslation('catalog');
-  const navigate = useNavigate();
-  const copy = (code: string) => {
-    void navigator.clipboard?.writeText(code).catch(() => undefined);
-    toast.success(t('detail.copied', { code }));
+  // Muvaffaqiyat faqat nusxa haqiqatan olinganda (ruxsat yo'q yoki HTTP bo'lsa — xato xabari).
+  const clip = (text: string, ok: string) => {
+    if (!navigator.clipboard) {
+      toast.error(t('detail.copyFailed'));
+      return;
+    }
+    navigator.clipboard.writeText(text).then(
+      () => toast.success(ok),
+      () => toast.error(t('detail.copyFailed')),
+    );
   };
+  const copy = (code: string) => clip(code, t('detail.copied', { code }));
+  const clientText = (i: CatalogItem) =>
+    t('detail.clientText', {
+      code: i.code,
+      name: i.name,
+      cars: i.vehicles.map(vehicleLabel).join(', '),
+      price: money(i.price),
+    });
   return (
     <section className="ct-section ct-detail" aria-labelledby="ct-detail-title">
       <div className="ct-section__head">
@@ -135,11 +148,15 @@ export function DetailSection({
               </div>
             </div>
             <div className="ct-actions">
-              <Button variant="primary" onClick={() => void navigate('/orders/new')}>
+              {/* Buyurtma oynasi hali kolodkani qabul qilmaydi — bo'sh oyna ochmaymiz (tez orada). */}
+              <Button variant="primary" disabled title={t('detail.addToOrderSoon')}>
                 <Ico name="plus" />
                 {t('detail.addToOrder')}
               </Button>
-              <Button onClick={() => toast.success(t('detail.sent'))}>
+              <Button
+                title={t('detail.sendHint')}
+                onClick={() => clip(clientText(item), t('detail.sent'))}
+              >
                 <Ico name="yuborish" />
                 {t('detail.sendToClient')}
               </Button>

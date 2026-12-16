@@ -1,5 +1,5 @@
-import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { renderRoutes } from '@/test/renderWithProviders';
 import CatalogItemPage from './CatalogItemPage';
 import CatalogPage from './CatalogPage';
@@ -45,6 +45,8 @@ describe("CatalogPage (namuna ma'lumot)", () => {
     expect(screen.getByRole('link', { name: 'Katalog' })).toHaveAttribute('aria-current', 'page');
     await user.click(screen.getByRole('link', { name: '← Natijalarga' }));
     expect(router.state.location.pathname).toBe('/catalog');
+    // Ro'yxatdan kelingan: tarixda orqaga (brauzer scroll joyini tiklaydi), yangi yozuv emas.
+    expect(router.state.historyAction).toBe('POP');
     expect(await screen.findByRole('textbox', { name: 'Raqam yoki mashina' })).toHaveValue(
       '58101-1MA00',
     );
@@ -106,6 +108,58 @@ describe("CatalogPage (namuna ma'lumot)", () => {
     expect(within(dialog).getByLabelText(/FMSI kodi/)).toHaveValue('D1660');
     await user.click(within(dialog).getByRole('button', { name: 'Bekor qilish' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it("qidiruv maydoni: o'rtadan tahrirda kursor sakramaydi, tez kiritishda harf yo'qolmaydi, URL keyin yoziladi", async () => {
+    const { user, router } = setup('/catalog?q=D1660');
+    const input = await screen.findByRole<HTMLInputElement>('textbox', {
+      name: 'Raqam yoki mashina',
+    });
+    // Kursor «D» dan keyin: «XY» o'sha joyga yoziladi.
+    await user.click(input);
+    input.setSelectionRange(1, 1);
+    await user.keyboard('XY');
+    expect(input).toHaveValue('DXY1660');
+    // Shtrix-kod skaneri: 20 belgi, harflar orasida 0 ms.
+    await user.clear(input);
+    await user.type(input, 'ABCDEFGHIJ0123456789');
+    expect(input).toHaveValue('ABCDEFGHIJ0123456789');
+    // URL jimlikdan keyin (replace) yoziladi.
+    await waitFor(() => expect(router.state.location.search).toBe('?q=ABCDEFGHIJ0123456789'));
+    expect(input).toHaveValue('ABCDEFGHIJ0123456789');
+  });
+
+  it("URL tashqaridan o'zgarsa (orqaga/havola) maydon yangilanadi", async () => {
+    const { router } = setup('/catalog?q=D1660');
+    const input = await screen.findByRole('textbox', { name: 'Raqam yoki mashina' });
+    await act(() => router.navigate('/catalog?q=D1210'));
+    expect(input).toHaveValue('D1210');
+    expect(resultRows()).toHaveLength(1);
+  });
+
+  it("«Barcha ma'lumotlar» qidiruvni tozalaydi; «OE raqamlar» ro'yxati ochiladi va qidiradi", async () => {
+    const { user } = setup('/catalog?q=D1210');
+    const input = await screen.findByRole('textbox', { name: 'Raqam yoki mashina' });
+    expect(resultRows()).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: "Barcha ma'lumotlar" }));
+    expect(input).toHaveValue('');
+    expect(resultRows().length).toBeGreaterThan(3);
+    await user.click(screen.getByRole('button', { name: 'OE raqamlar' }));
+    const dialog = screen.getByRole('dialog', { name: 'OE raqamlar' });
+    await user.click(within(dialog).getByRole('button', { name: /58101-1MA00 → D1660/ }));
+    expect(input).toHaveValue('58101-1MA00');
+    expect(resultRows()).toHaveLength(2);
+  });
+
+  it("tafsilot: «Mijozga yuborish» matnni haqiqatan nusxalaydi; «Buyurtmaga qo'shish» hozircha o'chiq", async () => {
+    const { user } = setup('/catalog/item/a?q=Cobalt');
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText');
+    await user.click(await screen.findByRole('button', { name: 'Mijozga yuborish' }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Narx:'));
+    expect(
+      await screen.findByText("Mijozga yuboriladigan matn nusxalandi — chatga qo'ying"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "Buyurtmaga qo'shish" })).toBeDisabled();
   });
 
   it("`?q=` bilan ochilsa shu so'rov qidiriladi", async () => {

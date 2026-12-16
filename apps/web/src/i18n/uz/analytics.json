@@ -30,7 +30,8 @@
     "day": "{{day}}-{{month}}",
     "span": "{{from}}–{{to}} {{month}}",
     "cross": "{{from}}-{{fromMonth}} – {{to}}-{{toMonth}}",
-    "months": "yanvar,fevral,mart,aprel,may,iyun,iyul,avgust,sentabr,oktabr,noyabr,dekabr"
+    "months": "yanvar,fevral,mart,aprel,may,iyun,iyul,avgust,sentabr,oktabr,noyabr,dekabr",
+    "monthsShort": "yan,fev,mar,apr,may,iyn,iyl,avg,sen,okt,noy,dek"
   },
   "kpi": {
     "leads": "Murojaatlar",
@@ -60,12 +61,15 @@
     "unit": "mln so‘m",
     "mln": "{{value}} mln",
     "chartLabel": "Kunlik savdo summasi chiziqli grafigi: tanlangan va o'tgan davr",
-    "point": "{{day}}-kun: {{value}} mln so'm (o'tgan davr: {{previous}})",
+    "point": "{{day}}: {{value}} mln so'm (o'tgan davr: {{previous}})",
     "total": "Davr jami:",
     "previousTotal": "O'tgan davr:",
     "best": "Eng yaxshi kun:",
-    "bestValue": "{{day}}-{{month}}, {{value}} mln",
-    "average": "Kunlik o'rtacha:"
+    "bestValue": "{{label}}, {{value}} mln",
+    "average": "Kunlik o'rtacha:",
+    "axisDays": "Kunlar · {{range}}",
+    "axisMonths": "Oylar · {{range}}",
+    "bestMonth": "Eng yaxshi oy:"
   },
   "funnel": {
     "title": "Voronka",

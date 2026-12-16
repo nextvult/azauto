@@ -1,6 +1,6 @@
 import { normalizePhone, type ClientCreateBody } from '@azauto/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -67,6 +67,7 @@ export function NewClientDialog({ open, onClose, onCreated }: NewClientDialogPro
 
   const form = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues: EMPTY });
   const { register, handleSubmit, formState, setError, reset, control } = form;
+  const closeRef = useRef<(() => void) | null>(null);
 
   const modelInput = useWatch({ control, name: 'vehicle.model' });
   const modelTerm = useDebouncedValue(modelInput.trim(), MODEL_SUGGEST_DEBOUNCE_MS);
@@ -115,10 +116,11 @@ export function NewClientDialog({ open, onClose, onCreated }: NewClientDialogPro
       title={t('create.title')}
       description={<span className="clients-dialog-desc-md">{t('create.phoneHint')}</span>}
       size="sm"
-      dismissOnOverlay={!formState.isDirty}
+      dirty={formState.isDirty}
+      closeRef={closeRef}
       footer={
         <>
-          <Button variant="secondary" onClick={close}>
+          <Button variant="secondary" onClick={() => closeRef.current?.()}>
             {t('common:cancel')}
           </Button>
           <Button type="submit" form="clients-new-form" loading={create.isPending}>

@@ -259,10 +259,40 @@
   text-align: center;
 }
 
-/* «Eskilar (N)» — ustun tagidagi to'liq kenglikdagi tugma (maket `.sv-eski`). */
+/* «Eskilar (N)» bo'limi: ustun tagida. Yopiq — faqat sarlavha tugmasi (maket `.sv-eski`).
+   Ochiq — sarlavha + o'z aylanadigan ro'yxati; bo'lim ustunning ~yarmidan oshmaydi, asosiy
+   ro'yxat qolgan joyda aylanadi (eski kartochkalar tagda siqilib qolmaydi). */
+.deal-column-oldsec {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: auto;
+}
+.deal-column-oldsec[data-open] {
+  /* Bo'lim siqilmaydi (aks holda uzun asosiy ro'yxat uni ~30 px ga siqib qo'yardi), lekin ustun
+     yarmidan oshmaydi: qolgan joyda asosiy ro'yxat o'zi aylanadi. */
+  flex: 0 0 auto;
+  max-height: 50%;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--color-surface-3);
+}
+.deal-column-oldsec[data-open] > .deal-list-scroll {
+  flex: 1 1 auto;
+}
+.deal-column-oldsec[data-open] .deal-column-old {
+  border-radius: 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+.deal-column-old__chevron {
+  transition: transform var(--duration) var(--ease);
+}
+.deal-column-old[aria-expanded='true'] .deal-column-old__chevron {
+  transform: rotate(90deg);
+}
 .deal-column .deal-column-old {
   flex: none;
-  margin-top: auto;
   justify-content: flex-start;
   width: 100%;
   min-height: 0;
@@ -618,7 +648,8 @@
 @media (prefers-reduced-motion: reduce) {
   .deal-chip,
   .deal-column,
-  .deal-card {
+  .deal-card,
+  .deal-column-old__chevron {
     transition: none;
   }
 }

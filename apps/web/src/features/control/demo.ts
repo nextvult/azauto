@@ -116,17 +116,20 @@ const L = (uz: string, ru: string): Localized => ({ uz, ru });
 const OPERATOR = L('Operator', 'Оператор');
 const WHOLESALE = L('Optom menejer', 'Менеджер опта');
 
+/** Bugungi (maketdagi) holat — generator «bugun» uchun shuni qaytaradi. */
+// Xodim id'lari oylik namunasi (`payroll/demo.ts`) bilan bir xil: qator → `/payroll?xodim=<id>`.
 export const DEMO_CONTROL: ControlReport = {
   today: '2026-12-15',
   asOf: '14:32',
-  workHours: '09:00–20:00',
+  // Davomat (`payroll`) namunasidagi ish vaqti bilan bir xil.
+  workHours: '09:00–19:00',
   staffOptions: [
-    { id: 'dy', name: 'Dilnoza Yusupova' },
-    { id: 'br', name: 'Bekzod Rahimov' },
-    { id: 'nq', name: 'Nodira Qodirova' },
-    { id: 'sa', name: 'Sardor Aliyev' },
-    { id: 'on', name: 'Otabek Nazarov' },
-    { id: 'me', name: 'Madina Ergasheva' },
+    { id: 'dilnoza', name: 'Dilnoza Yusupova' },
+    { id: 'bekzod', name: 'Bekzod Rahimov' },
+    { id: 'nodira', name: 'Nodira Qodirova' },
+    { id: 'sardor', name: 'Sardor Aliyev' },
+    { id: 'otabek', name: 'Otabek Nazarov' },
+    { id: 'madina', name: 'Madina Ergasheva' },
   ],
   stats: {
     online: 4,
@@ -134,14 +137,15 @@ export const DEMO_CONTROL: ControlReport = {
     absent: 1,
     dayOff: 1,
     replies: 70,
-    avgReplyMin: 6.1,
+    // Jadvaldan vaznli o'rtacha: (24×3,1 + 15×14,2 + 19×5,8 + 12×4,9) / 70.
+    avgReplyMin: 6.5,
     slowReplies: 8,
     calls: 29,
     callMin: 98,
   },
   staff: [
     {
-      id: 'dy',
+      id: 'dilnoza',
       name: 'Dilnoza Yusupova',
       role: OPERATOR,
       online: true,
@@ -158,7 +162,7 @@ export const DEMO_CONTROL: ControlReport = {
       salesMln: 1.67,
     },
     {
-      id: 'br',
+      id: 'bekzod',
       name: 'Bekzod Rahimov',
       role: OPERATOR,
       online: true,
@@ -176,7 +180,7 @@ export const DEMO_CONTROL: ControlReport = {
       salesMln: 0.46,
     },
     {
-      id: 'nq',
+      id: 'nodira',
       name: 'Nodira Qodirova',
       role: OPERATOR,
       online: true,
@@ -193,7 +197,7 @@ export const DEMO_CONTROL: ControlReport = {
       salesMln: 0.37,
     },
     {
-      id: 'sa',
+      id: 'sardor',
       name: 'Sardor Aliyev',
       role: WHOLESALE,
       online: true,
@@ -210,7 +214,7 @@ export const DEMO_CONTROL: ControlReport = {
       salesMln: null,
     },
     {
-      id: 'on',
+      id: 'otabek',
       name: 'Otabek Nazarov',
       role: WHOLESALE,
       online: false,
@@ -227,7 +231,7 @@ export const DEMO_CONTROL: ControlReport = {
       salesMln: null,
     },
     {
-      id: 'me',
+      id: 'madina',
       name: 'Madina Ergasheva',
       role: OPERATOR,
       online: false,
@@ -522,7 +526,198 @@ export const DEMO_CONTROL: ControlReport = {
 export type ControlPeriod = 'today' | 'yesterday' | 'week';
 export type ControlQuery = { period: ControlPeriod | null; date: string; staffId: string | null };
 
-/** Hozircha namuna (raqamlar filtrga qarab o'zgarmaydi — maketdagidek). */
-export function fetchControlReport(_query: ControlQuery): Promise<ControlReport> {
-  return Promise.resolve(DEMO_CONTROL);
+// ---------------------------------------------------------------------------------------------
+// Namuna generatori: hisobot filtrga (sana/davr, xodim) DETERMINISTIK javob beradi. Bugun — maket
+// holati; o'tgan kunlar — to'liq ish kuni (barqaror tasodif); kelajak — bo'sh. Yuqoridagi
+// ko'rsatkichlar xodimlar jadvalidan yig'iladi (jami = qatorlar yig'indisi, o'rtacha — vaznli).
+// ---------------------------------------------------------------------------------------------
+
+const DAY_MS = 86_400_000;
+const addDays = (v: string, n: number) =>
+  new Date(new Date(`${v}T00:00:00Z`).getTime() + n * DAY_MS).toISOString().slice(0, 10);
+const weekday = (v: string) => new Date(`${v}T00:00:00Z`).getUTCDay();
+
+/** Satrdan barqaror tasodifiy son [0, 1). */
+function rand(key: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) {
+    h ^= key.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  let t = h + 0x6d2b79f5;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
+}
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+const pad = (n: number) => String(n).padStart(2, '0');
+const clock = (min: number) => `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
+
+/** Bugungi qatordan to'liq o'tgan kun (bugun 14:32 da — kunning ~yarmi o'tgan). */
+function pastDay(base: StaffToday, day: string): StaffToday {
+  const r = (k: string) => rand(`${k}|${day}|${base.id}`);
+  const p = r('presence');
+  const presence: Presence =
+    weekday(day) === 0 ? 'dayOff' : p < 0.06 ? 'absent' : p < 0.24 ? 'late' : 'working';
+  const came = presence === 'working' || presence === 'late';
+  const lateMin = presence === 'late' ? 11 + Math.floor(r('late') * 30) : undefined;
+  const arrive = 9 * 60 + (lateMin ?? Math.floor(r('arrive') * 9) - 4);
+  // O'rtacha bugungi qatorga yaqin (sukutda 9 daqiqa): bugun javob yo'q xodim uchun ham.
+  const speed = (base.avgReplyMin ?? 9) * (0.7 + 0.6 * r('speed'));
+  const replies = came ? Math.round(Math.max(base.replies, 14) * 1.9 * (0.7 + 0.6 * r('rep'))) : 0;
+  const calls = came ? Math.round(Math.max(base.calls, 4) * 1.9 * (0.7 + 0.6 * r('calls'))) : 0;
+  const sales = came ? Math.round((base.sales + 1) * 1.8 * r('sales')) : 0;
+  const note: Localized =
+    presence === 'dayOff'
+      ? L('dam olish kuni', 'выходной')
+      : presence === 'absent'
+        ? L('kelmagan', 'не пришёл(а)')
+        : L(`keldi ${clock(arrive)}`, `пришёл(а) ${clock(arrive)}`);
+  return {
+    ...base,
+    online: false,
+    presence,
+    ...(lateMin ? { lateMin } : { lateMin: undefined }),
+    note,
+    replies,
+    avgReplyMin: replies ? round1(speed) : null,
+    slowReplies: replies
+      ? Math.min(replies, Math.round((replies * Math.max(0, speed - 4)) / 40))
+      : 0,
+    calls,
+    callMin: calls * (2 + Math.floor(r('callMin') * 3)),
+    overdue: Math.floor(r('overdue') * 3),
+    sales,
+    salesMln: sales ? round1(sales * (0.4 + r('mln') * 0.9)) : null,
+  };
+}
+
+/** Kelajak kun: ma'lumot yo'q (nollar). */
+function emptyDay(base: StaffToday): StaffToday {
+  return {
+    ...base,
+    online: false,
+    presence: 'dayOff',
+    lateMin: undefined,
+    note: L("ma'lumot yo'q", 'нет данных'),
+    replies: 0,
+    avgReplyMin: null,
+    slowReplies: 0,
+    calls: 0,
+    callMin: 0,
+    overdue: 0,
+    sales: 0,
+    salesMln: null,
+  };
+}
+
+function staffOn(day: string): StaffToday[] {
+  if (day === DEMO_CONTROL.today) return [...DEMO_CONTROL.staff];
+  if (day > DEMO_CONTROL.today) return DEMO_CONTROL.staff.map(emptyDay);
+  return DEMO_CONTROL.staff.map((b) => pastDay(b, day));
+}
+
+/** Bir necha kun jamlanmasi: sonlar yig'iladi, o'rtacha javob — javoblar soni bo'yicha vaznli. */
+function sumDays(days: readonly StaffToday[][]): StaffToday[] {
+  const last = days.at(-1) ?? [];
+  if (days.length === 1) return last;
+  return last.map((row, i) => {
+    const all = days.map((d) => d[i]!).filter(Boolean);
+    const replies = all.reduce((a, r) => a + r.replies, 0);
+    const weighted = all.reduce((a, r) => a + r.replies * (r.avgReplyMin ?? 0), 0);
+    const mln = all.reduce((a, r) => a + (r.salesMln ?? 0), 0);
+    const sales = all.reduce((a, r) => a + r.sales, 0);
+    return {
+      ...row,
+      replies,
+      avgReplyMin: replies ? round1(weighted / replies) : null,
+      slowReplies: all.reduce((a, r) => a + r.slowReplies, 0),
+      calls: all.reduce((a, r) => a + r.calls, 0),
+      callMin: all.reduce((a, r) => a + r.callMin, 0),
+      sales,
+      salesMln: sales ? round1(mln) : null,
+    };
+  });
+}
+
+/** Yuqoridagi ko'rsatkichlar — jadval qatorlaridan (xodim tanlansa — faqat u). */
+export function statsOf(rows: readonly StaffToday[]): ControlStats {
+  const replies = rows.reduce((a, r) => a + r.replies, 0);
+  const weighted = rows.reduce((a, r) => a + r.replies * (r.avgReplyMin ?? 0), 0);
+  return {
+    online: rows.filter((r) => r.online).length,
+    staffTotal: rows.length,
+    absent: rows.filter((r) => r.presence === 'absent').length,
+    dayOff: rows.filter((r) => r.presence === 'dayOff').length,
+    replies,
+    avgReplyMin: replies ? round1(weighted / replies) : 0,
+    slowReplies: rows.reduce((a, r) => a + r.slowReplies, 0),
+    calls: rows.reduce((a, r) => a + r.calls, 0),
+    callMin: rows.reduce((a, r) => a + r.callMin, 0),
+  };
+}
+
+/** Murabbiy: o'tgan kunlarda shu namunadagi suhbatlar (barqaror tanlov, ball biroz farqli). */
+function coachOn(day: string): CoachCall[] {
+  if (day > DEMO_CONTROL.today) return [];
+  if (day === DEMO_CONTROL.today) return [...DEMO_CONTROL.coach.calls];
+  return DEMO_CONTROL.coach.calls.flatMap((c, i) => {
+    if (weekday(day) === 0 || rand(`coach|${day}|${i}`) < 0.35) return [];
+    const score = Math.max(
+      20,
+      Math.min(99, c.score + Math.round((rand(`score|${day}|${i}`) - 0.5) * 24)),
+    );
+    const minute = 10 * 60 + Math.floor(rand(`time|${day}|${i}`) * 8 * 60);
+    return [
+      {
+        ...c,
+        id: `${c.id}-${day}`,
+        score,
+        time: `${day.slice(8)}.${day.slice(5, 7)} ${clock(minute)}`,
+      },
+    ];
+  });
+}
+
+export function coachSummary(calls: readonly CoachCall[]): CoachSummary {
+  const rated = calls.length;
+  return {
+    rated,
+    average: rated ? Math.round(calls.reduce((a, c) => a + c.score, 0) / rated) : 0,
+    good: calls.filter((c) => c.score >= 80).length,
+    weak: calls.filter((c) => c.score < 60).length,
+  };
+}
+
+/** Namuna hisobot (sof funksiya): bir xil so'rov → bir xil raqamlar. */
+export function buildControlReport(query: ControlQuery): ControlReport {
+  const end = query.date;
+  const days =
+    query.period === 'week' ? Array.from({ length: 7 }, (_, i) => addDays(end, i - 6)) : [end];
+  const isToday = days.length === 1 && end === DEMO_CONTROL.today;
+  const all = sumDays(days.map(staffOn));
+  const staffName = DEMO_CONTROL.staffOptions.find((s) => s.id === query.staffId)?.name;
+  const rows = query.staffId ? all.filter((r) => r.id === query.staffId) : all;
+  const calls = days
+    .flatMap(coachOn)
+    .filter((c) => !staffName || c.staff === staffName)
+    .reverse()
+    .slice(0, 6);
+  const stats = statsOf(rows);
+  if (!isToday)
+    stats.online = rows.filter((r) => r.presence === 'working' || r.presence === 'late').length;
+  return {
+    ...DEMO_CONTROL,
+    asOf: isToday ? DEMO_CONTROL.asOf : '19:00',
+    stats,
+    staff: all,
+    // Javobsiz qolganlar — «hozir» holati: faqat bugun.
+    alerts: isToday ? DEMO_CONTROL.alerts : [],
+    coach: { summary: coachSummary(calls), calls },
+  };
+}
+
+export function fetchControlReport(query: ControlQuery): Promise<ControlReport> {
+  return Promise.resolve(buildControlReport(query));
 }

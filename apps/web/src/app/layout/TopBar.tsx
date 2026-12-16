@@ -6,37 +6,25 @@ import {
   useId,
   useRef,
   useState,
-  useSyncExternalStore,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useMatches } from 'react-router';
+import { useLocation, useMatches, useNavigate } from 'react-router';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { NotificationsSlot } from '@/app/layout/featureSlots';
+import { SearchResults } from '@/app/layout/globalSearch';
 import { ShellIcon } from '@/app/layout/icons';
+import { type SearchOption, useGlobalSearch } from '@/app/layout/useGlobalSearch';
 import { AttendanceControl, OrderButton, SystemStatusButton } from '@/app/layout/TopBarActions';
 import { UserMenu } from '@/app/layout/UserMenu';
 import { pageCrumbsOf, type RouteHandle, topbarHeadingOf, useNavItems } from '@/app/router';
 import { useMenuCollapsed } from '@/app/preferences';
 import { useSegment } from '@/app/segmentStore';
-import { useDocumentMeta } from '@/app/useDocumentMeta';
+import { useDocumentMeta, useStatusTitle } from '@/app/useDocumentMeta';
 import { useHotkey } from '@/lib/hotkeys';
-import { useIsMobile } from '@/lib/useIsMobile';
+import { useIsMobile, useIsNarrow } from '@/lib/useIsMobile';
 import { Button, Input } from '@/ui';
 
-/** Maket ≤1100 px: qidiruv maydoni yashirinadi, o'rnida ikonka tugmasi (bosilsa panel ustida ochiladi). */
-const NARROW_QUERY = '(max-width: 1100px)';
-function subscribeNarrow(cb: () => void): () => void {
-  const mql = window.matchMedia(NARROW_QUERY);
-  mql.addEventListener('change', cb);
-  return () => mql.removeEventListener('change', cb);
-}
-function useIsNarrow(): boolean {
-  return useSyncExternalStore(
-    subscribeNarrow,
-    () => window.matchMedia(NARROW_QUERY).matches,
-    () => false,
-  );
-}
+// Maket ≤1100 px: qidiruv maydoni yashirinadi, o'rnida ikonka tugmasi (`useIsNarrow`, `@/lib/useIsMobile`).
 
 // Yuqori panel (manba 3.2, F.12.6; maket `.panel`): chapda sahifa nomi va ostida yo'l, keyin global
 // qidiruv (Ctrl+K), modul slotlari, bildirishnoma va xodim menyusi. Savdo turi, til va tema — xodim
@@ -91,9 +79,14 @@ function useCrumbs(): Crumbs {
   return { title, ...pageCrumbsOf(pathname, items, title) };
 }
 
-/** «guruh › bo'lim › sahifa» (maketdagidek: guruh va sahifa nomi bir xil bo'lsa ham ikkalasi). */
+/**
+ * «guruh › bo'lim › sahifa». Ketma-ket bir xil nom bitta chiqadi (A-12: «Savdo › Savdo» emas,
+ * «Savdo»): guruh nomi sahifa nomi bilan teng bo'lsa takror ma'lumot bermaydi.
+ */
 function joinCrumbs(parts: ReadonlyArray<string | null | undefined>): string[] {
-  return parts.filter((p): p is string => Boolean(p));
+  const out: string[] = [];
+  for (const p of parts) if (p && p !== out[out.length - 1]) out.push(p);
+  return out;
 }
 
 export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): ReactNode {
@@ -116,8 +109,15 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
   const companyName = publicSettings?.['company.name'];
   const segment = useSegment();
   const searchRef = useRef<HTMLInputElement>(null);
-  // Qidiruv mantiqi (natijalar, ↑/↓, Enter) F4/F10 da; hozir maydon, Ctrl+K va Esc (F.12.4).
+  // D-02: global qidiruv — sahifalar va mijozlar (`globalSearch.tsx`); Ctrl+K, ↑/↓, Enter, Esc (F.12.4).
   const [query, setQuery] = useState('');
+  const [focused, setFocused] = useState(false);
+  const [active, setActive] = useState(-1);
+  const navigate = useNavigate();
+  const listboxId = `${searchId}-results`;
+  const search = useGlobalSearch(query, focused);
+  const panelOpen = focused && query.trim().length > 0;
+  const activeOption = active >= 0 ? search.options[active] : undefined;
 
   const focusSearch = () => {
     searchRef.current?.focus();
@@ -133,12 +133,10 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
     }
   });
 
-  const onSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== 'Escape') return;
-    // F.12.4: Esc — tozalash va yopish.
-    e.preventDefault();
+  const closeSearch = (input: HTMLInputElement | null) => {
     setQuery('');
-    e.currentTarget.blur();
+    setActive(-1);
+    input?.blur();
     if (isNarrow) {
       // Maydon yashiriladi — fokus uni ochgan tugmaga qaytadi.
       setSearchOpen(false);
@@ -146,17 +144,53 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
     }
   };
 
-  const pageTitle = title ? t(title) : '';
+  const pick = (o: SearchOption) => {
+    closeSearch(searchRef.current);
+    void navigate(o.path);
+  };
+
+  const onSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    const n = search.options.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!n) return;
+      e.preventDefault();
+      setActive((i) => (e.key === 'ArrowDown' ? (i + 1) % n : i <= 0 ? n - 1 : i - 1));
+      return;
+    }
+    if (e.key === 'Enter') {
+      const q = query.trim();
+      if (!q) return;
+      e.preventDefault();
+      // Tanlangan band; bo'lmasa — mijozlar ro'yxati shu so'z bilan (ruxsat bo'lsa), aks holda birinchi natija.
+      const target =
+        activeOption ??
+        (search.canSearchClients
+          ? search.options.find((o) => o.kind === 'allClients')
+          : search.options[0]);
+      if (target) pick(target);
+      return;
+    }
+    if (e.key !== 'Escape') return;
+    // F.12.4: Esc — tozalash va yopish.
+    e.preventDefault();
+    closeSearch(e.currentTarget);
+  };
+
+  // D-08: 403 sahifasida yopiq sahifa nomi emas — «Ruxsat yo'q» (h1, yo'l, tab).
+  const statusTitle = useStatusTitle();
+  const pageTitle = statusTitle ?? (title ? t(title) : '');
   // Telefonda yo'l satri yo'q — h1 sahifaning o'z nomi (`topbarHeadingOf`).
   const h1Key = topbarHeadingOf({ heading }, title, isMobile);
-  const headingText = h1Key ? t(h1Key) : '';
+  const headingText = statusTitle ?? (h1Key ? t(h1Key) : '');
   // Manba 3.2: «guruh › sahifa · Dona/Optom savdo».
   const trade = t('shell:segment.trade', { segment: t(`shell:segment.${segment}`) });
-  const crumbs = joinCrumbs([
-    group ? t(`nav:groups.${group}`) : null,
-    section && t(section) !== pageTitle ? t(section) : null,
-    pageTitle,
-  ]);
+  const crumbs = statusTitle
+    ? [statusTitle]
+    : joinCrumbs([
+        group ? t(`nav:groups.${group}`) : null,
+        section && t(section) !== pageTitle ? t(section) : null,
+        pageTitle,
+      ]);
 
   // Brauzer tabi: «sahifa — kompaniya» (kompaniya nomi sozlamadan, A.1.2; o'zgarsa darhol) va
   // brauzer paneli rangi (tema). Mijoz kartasi kabi sahifalar o'z nomini `useDocumentTitleOverride` bilan beradi.
@@ -214,16 +248,39 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
         <Input
           ref={searchRef}
           type="search"
+          role="combobox"
           aria-label={t('shell:topbar.searchLabel')}
+          aria-autocomplete="list"
+          aria-expanded={panelOpen}
+          aria-controls={panelOpen && search.options.length ? listboxId : undefined}
+          aria-activedescendant={panelOpen && activeOption ? `${listboxId}-${active}` : undefined}
+          autoComplete="off"
           placeholder={t('shell:topbar.searchPlaceholder')}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActive(-1);
+          }}
           onKeyDown={onSearchKeyDown}
+          onFocus={() => setFocused(true)}
           // Tor ekranda panel ustidagi maydon: bo'sh holda fokus ketsa yopiladi (maketdagidek).
           onBlur={() => {
+            setFocused(false);
+            setActive(-1);
             if (isNarrow && !query) setSearchOpen(false);
           }}
         />
+        {panelOpen && (
+          <SearchResults
+            id={listboxId}
+            options={search.options}
+            activeIndex={active}
+            loading={search.loading}
+            query={query}
+            onPick={pick}
+            onHover={setActive}
+          />
+        )}
         {!isNarrow && (
           <kbd className="topbar__kbd" aria-hidden="true">
             {SEARCH_KBD}
@@ -240,7 +297,7 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
           ) : null;
         })}
         {/* Ism va rol yoyilgan menyu pastidagi kartochkada bor — bu yerda faqat yig'ilganda (maket). */}
-        <UserMenu onOpenAccount={onOpenAccount} showName={!isMobile && collapsed} />
+        <UserMenu onOpenAccount={onOpenAccount} showName={!isMobile && (collapsed || isNarrow)} />
       </div>
     </header>
   );

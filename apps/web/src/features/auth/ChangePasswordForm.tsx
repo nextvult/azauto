@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { changePasswordBody, PASSWORD_MIN, passwordField } from '@azauto/shared';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { type FieldError, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
@@ -37,20 +37,25 @@ export const CHANGE_PASSWORD_FORM_ID = 'account-password-form';
 
 export function ChangePasswordForm(props: {
   mutation: ReturnType<typeof useChangePasswordMutation>;
+  /** Saqlanmagan kiritish bormi (oyna yopilishida tasdiq so'rash uchun). */
+  onDirtyChange?: (dirty: boolean) => void;
 }): ReactNode {
   const { t } = useTranslation(['account', 'common', 'errors']);
-  const { mutation } = props;
+  const { mutation, onDirtyChange } = props;
   const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
     setError,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<ChangePasswordForm>({
     resolver: zodResolver(changePasswordForm),
     defaultValues: EMPTY,
   });
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
 
   const fieldError = (
     name: keyof ChangePasswordForm,

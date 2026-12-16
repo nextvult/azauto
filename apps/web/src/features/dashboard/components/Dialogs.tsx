@@ -1,8 +1,9 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { TASK_TYPES, type TaskType } from '@azauto/shared';
 import { errorMessage } from '@/api/errors';
+import { useLocale } from '@/app/preferences';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { Button, Dialog, Field, Input, Select, Textarea, toast } from '@/ui';
 import type { DashboardDemo, DemoCheck } from '../demo';
@@ -97,6 +98,7 @@ export function SystemStatusDialog({
   system: DashboardDemo['system'];
 }) {
   const { t } = useTranslation('dashboard');
+  const { locale } = useLocale();
   const all = system.groups.flatMap((g) => g.items);
   const warn = all.filter((i) => i.status === 'warning').length;
   return (
@@ -115,10 +117,16 @@ export function SystemStatusDialog({
           <Button variant="ghost" className="db-foot-left" onClick={onClose}>
             {t('system.close')}
           </Button>
-          <Button variant="primary" onClick={() => toast.success(t('system.rechecked'))}>
-            <DashIcon name="refresh" className="ui-icon" />
-            {t('system.recheck')}
-          </Button>
+          {/* Namuna holat: qayta tekshiruv server ulanganda — soxta «tekshirildi» xabari yo'q. */}
+          <span title={t('system.recheckSoon')}>
+            <Button variant="primary" disabled aria-describedby="db-recheck-soon">
+              <DashIcon name="refresh" className="ui-icon" />
+              {t('system.recheck')}
+            </Button>
+            <span id="db-recheck-soon" className="ui-visually-hidden">
+              {t('system.recheckSoon')}
+            </span>
+          </span>
         </>
       }
     >
@@ -126,15 +134,15 @@ export function SystemStatusDialog({
         {system.groups.map((g) => {
           const isWarn = g.items.some((i) => i.status === 'warning');
           return (
-            <div key={g.title} className="db-sys__group">
+            <div key={g.id} className="db-sys__group">
               <div className="db-sys__head" data-warn={isWarn || undefined}>
-                <b>{g.title}</b>
+                <b>{g.title[locale]}</b>
                 <span className="db-sys__count">{g.items.length}</span>
-                <span className="db-sys__note">{g.note}</span>
+                <span className="db-sys__note">{g.note[locale]}</span>
               </div>
               {g.items.map((i) => (
                 <div
-                  key={i.name}
+                  key={i.id}
                   className="db-sys__row"
                   data-warn={i.status === 'warning' || undefined}
                 >
@@ -142,8 +150,8 @@ export function SystemStatusDialog({
                     <DashIcon name={i.status === 'warning' ? 'warning' : 'check'} />
                   </span>
                   <div className="db-sys__main">
-                    <b>{i.name}</b>
-                    <span>{i.detail}</span>
+                    <b>{i.name[locale]}</b>
+                    <span>{i.detail[locale]}</span>
                   </div>
                   <span
                     className={i.status === 'warning' ? 'db-badge db-badge--warning' : 'db-badge'}
@@ -219,18 +227,28 @@ export function NewTaskDialog({ open, onClose }: { open: boolean; onClose: () =>
   };
 
   const results = search.data?.items ?? [];
+  // Biror maydon to'ldirilgan bo'lsa Esc/fon/«×»/«Bekor qilish» avval tasdiq so'raydi.
+  const dirty =
+    !!client ||
+    q.trim() !== '' ||
+    text.trim() !== '' ||
+    type !== 'FOLLOW_UP' ||
+    date !== def.date ||
+    time !== def.time;
+  const closeRef = useRef<(() => void) | null>(null);
 
   return (
     <Dialog
       open={open}
       onClose={close}
+      dirty={dirty}
+      closeRef={closeRef}
       width={520}
       title={t('newTask.title')}
       description={t('newTask.description')}
-      dismissOnOverlay={false}
       footer={
         <>
-          <Button variant="ghost" onClick={close}>
+          <Button variant="ghost" onClick={() => closeRef.current?.()}>
             {t('newTask.cancel')}
           </Button>
           <Button variant="primary" loading={create.isPending} onClick={submit}>

@@ -44,7 +44,16 @@ const ProductPicker = picker.Component;
 const PaymentPanel = payment.Component;
 
 // Chiqilganda (yoki sessiya majburan tugaganda) qoralama — mijoz ma'lumoti bilan — tozalanadi.
+// Bu yer faqat zaxira: modul lazy, shuning uchun asosiy tinglovchi app qatlamida bo'lishi kerak
+// (F-13, hisobotda). Qayta yuklanishda ikki marta ro'yxatga olinmaydi — `Set`.
 onSessionEnd(clearSavedDraft);
+
+/** Qoralamada saqlashga arziydigan narsa bormi (mijoz, tovar yoki to'lov). */
+function hasContent(drafts: Record<OrderMode, Draft> | undefined): boolean {
+  return Object.values(drafts ?? {}).some(
+    (d) => !!d.client || d.cart.length > 0 || Object.values(d.pay).some((v) => v.trim() !== ''),
+  );
+}
 
 export type NewOrderDialogProps = {
   onClose: () => void;
@@ -68,9 +77,35 @@ export function NewOrderDialog({ onClose: close, onSaved: saved }: NewOrderDialo
   const [mode, setMode] = useState<OrderMode>(
     restored?.mode ?? (segment === 'WHOLESALE' ? 'wholesale' : 'retail'),
   );
-  // Yopilsa yoki saqlansa — qoralama o'chadi (keyingi «Yangi buyurtma» toza boshlanadi).
+  // Dona ↔ Optom: har bo'lim o'z bosqichini eslab qoladi (F-21). Eslanmagan bo'lsa — joriy bosqich
+  // (forma uni shu bo'lim qoralamasida ochiq eng katta bosqichgacha kamaytiradi).
+  const [params, setParams] = useSearchParams();
+  const lastStep = useRef<Record<OrderMode, string | null>>({ retail: null, wholesale: null });
+  const switchMode = (m: OrderMode) => {
+    if (m === mode) return;
+    const current = params.get('step');
+    lastStep.current[mode] = current;
+    const s = lastStep.current[m] ?? current;
+    setParams(
+      (p) => {
+        const n = new URLSearchParams(p);
+        if (s && s !== '1') n.set('step', s);
+        else n.delete('step');
+        return n;
+      },
+      { replace: true },
+    );
+    setMode(m);
+  };
+  // «Bekor qilish» yoki saqlash — qoralama o'chadi (keyingi «Yangi buyurtma» toza boshlanadi).
   const onClose = () => {
     clearSavedDraft();
+    close();
+  };
+  // Esc va «×» — faqat yopadi: qoralama saqlanib qoladi, qayta ochilganda davom etiladi (F-04).
+  const onDismiss = () => {
+    if (hasContent(loadSavedDraft(userId)?.drafts)) toast.info(t('new.draftKept'));
+    else clearSavedDraft();
     close();
   };
   useEffect(() => {
@@ -84,7 +119,8 @@ export function NewOrderDialog({ onClose: close, onSaved: saved }: NewOrderDialo
   return (
     <Sheet
       open
-      onClose={onClose}
+      onClose={onDismiss}
+      onEscape={onDismiss}
       variant="modal"
       labelledBy={`${id}-title`}
       describedBy={`${id}-desc`}
@@ -103,7 +139,7 @@ export function NewOrderDialog({ onClose: close, onSaved: saved }: NewOrderDialo
           variant="segment"
           label={t('new.modeLabel')}
           value={mode}
-          onChange={setMode}
+          onChange={switchMode}
           items={[
             { value: 'retail', label: t('new.retail') },
             { value: 'wholesale', label: t('new.wholesale') },
@@ -122,7 +158,7 @@ export function NewOrderDialog({ onClose: close, onSaved: saved }: NewOrderDialo
           type="button"
           className="ui-icon-button or-sheet__close"
           aria-label={t('new.close')}
-          onClick={onClose}
+          onClick={onDismiss}
         >
           <IconClose />
         </button>
@@ -216,7 +252,11 @@ function OrderForm({
     cart: d.cart.length > 0,
     warehouse: !!d.warehouse,
     payment:
-      d.cart.length > 0 && totals.state !== 'over' && totals.state !== 'zero' && !firmMissing,
+      d.cart.length > 0 &&
+      totals.state !== 'over' &&
+      totals.state !== 'zero' &&
+      totals.invalid.length === 0 &&
+      !firmMissing,
   };
   const reachable = maxReachableStep(checks);
 
@@ -321,8 +361,11 @@ function OrderForm({
     if (missing.length) toast.error(t('new.paste.notFound', { codes: missing.join(', ') }));
   };
 
+  // Bir tick ichida ikki marta bosilsa ham buyurtma bitta yaratiladi (F-14).
+  const saving = useRef(false);
   const save = () => {
-    if (!validate(5)) return;
+    if (saving.current || !validate(5)) return;
+    saving.current = true;
     const orderId = nextOrderId(orders.data ?? []);
     add(
       buildOrder({
@@ -501,11 +544,10 @@ function OrderForm({
                     );
                   }}
                   onCashBlur={() => {
-                    if (wholesale) {
-                      const n = parseAmount(d.pay.cash);
-                      if (n) patch({ pay: { ...d.pay, cash: formatSum(n) } });
-                    } else if (d.pay.cash.trim() === '') patch({ cashManual: false });
-                    else patch({ pay: { ...d.pay, cash: formatSum(parseAmount(d.pay.cash)) } });
+                    const n = parseAmount(d.pay.cash);
+                    if (!wholesale && d.pay.cash.trim() === '') patch({ cashManual: false });
+                    // Noto'g'ri yozuv o'zgartirilmaydi — xato ko'rinib turadi, foydalanuvchi tuzatadi.
+                    else if (n) patch({ pay: { ...d.pay, cash: formatSum(n) } });
                   }}
                   onFirmName={(v) => {
                     patch({ firmName: v });

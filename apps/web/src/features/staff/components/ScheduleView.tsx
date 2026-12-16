@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { Button, Field, Input, Tabs, toast } from '@/ui';
 import type { ScheduleDemo, ScheduleMember } from '../demo';
 import { Ico } from '../icons';
@@ -148,7 +147,11 @@ export function ScheduleView({ demo }: { demo: ScheduleDemo }) {
                 {demo.members.map((x) => {
                   let total = 0;
                   let work = 0;
-                  const shiftMin = minutes(x.end) - minutes(x.start);
+                  // Kunlik me'yor (05-hujjat): berilgan bo'lsa shu, aks holda smena − 60 daq tushlik.
+                  const shiftMin =
+                    Number(x.norm) > 0
+                      ? Number(x.norm)
+                      : Math.max(0, minutes(x.end) - minutes(x.start) - 60);
                   const cells = days.map((d) => {
                     const off = isOff(x, d, demo.month);
                     if (!off) {
@@ -356,10 +359,10 @@ function MemberForm({ member, demo }: { member: ScheduleMember; demo: ScheduleDe
         </div>
       </form>
       <div className="st-sec__foot">
-        <Link className="st-link" to="/settings">
+        {/* Sozlamalarda oylik stavkalari bo'limi hali yo'q — noto'g'ri sahifaga olib bormaymiz. */}
+        <span className="st-link" aria-disabled="true" title={t('schedule.form.ratesSoon')}>
           {t('schedule.form.rates')}
-          <Ico name="tashqi" />
-        </Link>
+        </span>
         <Button variant="soft" className="st-ml-auto" type="submit" form="st-schedule-form">
           <Ico name="check" />
           {t('schedule.form.save')}

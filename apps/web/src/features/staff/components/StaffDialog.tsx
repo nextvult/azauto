@@ -1,4 +1,5 @@
 import type { Role } from '@azauto/shared';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Banner, Button, Dialog, Field, Input, Select } from '@/ui';
 import { useStaffDialogForm } from '../form';
@@ -28,18 +29,20 @@ export function StaffDialog({ user, onClose, onDone }: Props) {
   const { register, watch } = f.form;
   const role = watch('role');
   const formId = user ? `st-form-${user.id}` : 'st-form-new';
+  const closeRef = useRef<(() => void) | null>(null);
 
   return (
     <Dialog
       open
       onClose={onClose}
-      dismissOnOverlay={false}
+      dirty={f.form.formState.isDirty}
+      closeRef={closeRef}
       width={600}
       title={user ? t('dialog.editTitle', { login: user.login }) : t('dialog.createTitle')}
       description={t('dialog.description')}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={() => closeRef.current?.()}>
             {t('dialog.cancel')}
           </Button>
           <Button type="submit" form={formId} variant="primary" loading={f.submitting}>

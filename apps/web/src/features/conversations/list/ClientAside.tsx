@@ -14,6 +14,8 @@ export function ClientAside({ clientId }: { clientId: string }) {
   // Chat bilan bir xil kalit — so'rov qayta ketmaydi.
   const detail = useConversationDetail(clientId);
   const d = detail.data;
+  // Xato (masalan 404, C-07): bo'sh oq ustun qolmasin — chat kengayadi.
+  if (!d && detail.isError) return null;
   if (!d) return <aside className="conv-aside" aria-label={t('aside.title')} />;
   const { client, owner, activeDeal, compose } = d;
 

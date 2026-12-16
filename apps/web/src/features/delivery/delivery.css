@@ -736,7 +736,7 @@
   line-height: 1.2;
   text-decoration: none;
 }
-.dl-courier__name:hover {
+a.dl-courier__name:hover {
   color: var(--color-accent-text);
   text-decoration: underline;
 }

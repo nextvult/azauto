@@ -14,8 +14,8 @@ export const CATALOG_DEMO: CatalogData = {
   models: {
     Chevrolet: ['Cobalt', 'Gentra', 'Nexia 3', 'Malibu 2', 'Tracker', 'Spark', 'Damas', 'Onix'],
     Daewoo: ['Lacetti', 'Matiz'],
-    Kia: [],
-    Hyundai: [],
+    Kia: ['Rio', 'K5'],
+    Hyundai: ['Accent', 'Elantra'],
   },
   years: [2020, 2019, 2018, 2017, 2016, 2015],
   items: [

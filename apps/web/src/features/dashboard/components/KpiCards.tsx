@@ -44,7 +44,6 @@ export type KpiCardsProps = {
 export function KpiCards({ demo, unsorted, openDeals, tasks }: KpiCardsProps) {
   const { t } = useTranslation('dashboard');
   const k = demo.kpi;
-  const delta = k.openDeals.deltaVsYesterday;
   const totalToday = tasks ? tasks.today + tasks.doneToday : 0;
   const pct = totalToday ? Math.round(((tasks?.doneToday ?? 0) / totalToday) * 100) : 0;
   const dash = '—';
@@ -71,12 +70,13 @@ export function KpiCards({ demo, unsorted, openDeals, tasks }: KpiCardsProps) {
           {k.newRequests.today}
         </span>
         <span className="db-stat__foot">
+          {t('kpi.todayArrived')}
+          {/* Olinmaganlar — jami (haqiqiy), bugungi namuna son bilan solishtirilmaydi (F-18). */}
           {unsorted !== undefined && unsorted > 0 && (
             <span className="db-badge db-badge--accent">
               {t('kpi.unsortedBadge', { count: unsorted })}
             </span>
           )}
-          {t('kpi.todayArrived')}
         </span>
         <Sparkline values={k.newRequests.spark} />
       </Stat>
@@ -88,16 +88,7 @@ export function KpiCards({ demo, unsorted, openDeals, tasks }: KpiCardsProps) {
           <b className="db-stat__sum">
             {openDeals ? t('kpi.mln', { value: millions(openDeals.sum) }) : dash}
           </b>
-          {delta !== 0 && (
-            <span
-              className="db-delta"
-              data-dir={delta < 0 ? 'down' : 'up'}
-              title={t(delta < 0 ? 'kpi.deltaDown' : 'kpi.deltaUp', { count: Math.abs(delta) })}
-            >
-              <DashIcon name={delta < 0 ? 'trendDown' : 'trendUp'} />
-              {Math.abs(delta)}
-            </span>
-          )}
+          {/* «Kechagidan o'zgarish» namuna edi, son esa haqiqiy — aralashmasin (F-18). */}
         </span>
         <Sparkline values={k.openDeals.spark} />
       </Stat>

@@ -31,11 +31,14 @@ import {
   computeStats,
   filterReceipts,
   formatSum,
+  inDateRange,
+  isDateInvalid,
+  linkStatus,
   STATUSES,
   statusCounts,
   type PaymentFilters,
 } from '../logic';
-import { usePaymentsDemo } from '../queries';
+import { usePaymentsDemo, useReceiptUpdate } from '../queries';
 import type { PaymentReceipt, PaymentSource, PaymentsDemo, PaymentStatus } from '../types';
 import '../payments.css';
 
@@ -76,7 +79,9 @@ function PaymentsSkeleton({ label }: { label: string }) {
 
 function PaymentsView({ demo }: { demo: PaymentsDemo }) {
   const { t } = useTranslation('payments');
-  const [rows, setRows] = useState<PaymentReceipt[]>(demo.receipts);
+  // Cheklar — Query keshida: amallar sahifadan chiqib-qaytganda yo'qolmaydi (F-06).
+  const rows = demo.receipts;
+  const updateReceipt = useReceiptUpdate();
   const [filters, setFilters] = useState<PaymentFilters>({
     status: '',
     source: '',
@@ -87,7 +92,12 @@ function PaymentsView({ demo }: { demo: PaymentsDemo }) {
   const [selectedId, setSelectedId] = useState<string | null>(demo.initialSelectedId);
   const [findOpen, setFindOpen] = useState(false);
 
-  const visible = useMemo(() => filterReceipts(rows, filters), [rows, filters]);
+  const visible = useMemo(
+    () => filterReceipts(rows, filters, demo.month),
+    [rows, filters, demo.month],
+  );
+  const fromInvalid = isDateInvalid(filters.from);
+  const toInvalid = isDateInvalid(filters.to);
   const counts = statusCounts(rows);
   const stats = computeStats(rows, demo.today);
   // Tanlangan chek filtrdan chiqib ketsa — birinchi ko'rinadigani (maket xatti-harakati).
@@ -95,7 +105,7 @@ function PaymentsView({ demo }: { demo: PaymentsDemo }) {
 
   const set = (patch: Partial<PaymentFilters>) => setFilters((f) => ({ ...f, ...patch }));
   const update = (id: string, patch: Partial<PaymentReceipt>) =>
-    setRows((list) => list.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+    updateReceipt(id, (r) => ({ ...r, ...patch }));
   const confirm = (r: PaymentReceipt) => {
     update(r.id, { status: 'confirmed' });
     toast.success(t('toast.confirmed'));
@@ -105,7 +115,7 @@ function PaymentsView({ demo }: { demo: PaymentsDemo }) {
     toast.info(t('toast.unconfirmed'));
   };
   const link = (r: PaymentReceipt, order: string) => {
-    update(r.id, { order, status: order && r.status === 'noOrder' ? 'pending' : r.status });
+    update(r.id, { order, status: linkStatus(r, order) });
     toast.success(order ? t('toast.linked', { order }) : t('toast.unlinked'));
   };
   const showClient = (name: string) => set({ q: name, status: '' });
@@ -202,15 +212,26 @@ function PaymentsView({ demo }: { demo: PaymentsDemo }) {
           <div className="pay-dates">
             <Input
               value={filters.from}
+              placeholder={t('filter.datePlaceholder')}
               aria-label={t('filter.dateFrom')}
+              aria-invalid={fromInvalid || undefined}
+              aria-describedby={fromInvalid || toInvalid ? 'pay-date-error' : undefined}
               onChange={(e) => set({ from: e.target.value })}
             />
             <span aria-hidden="true">—</span>
             <Input
               value={filters.to}
+              placeholder={t('filter.datePlaceholder')}
               aria-label={t('filter.dateTo')}
+              aria-invalid={toInvalid || undefined}
+              aria-describedby={fromInvalid || toInvalid ? 'pay-date-error' : undefined}
               onChange={(e) => set({ to: e.target.value })}
             />
+            {(fromInvalid || toInvalid) && (
+              <span id="pay-date-error" className="ui-field-error pay-dates__error" role="alert">
+                {t('filter.dateInvalid')}
+              </span>
+            )}
           </div>
           <Select
             className="pay-source"
@@ -336,7 +357,11 @@ function PaymentsView({ demo }: { demo: PaymentsDemo }) {
                         <StatusBadge status={r.status} />
                         <div className="pay-small pay-order">
                           {r.order ? (
-                            <Link to="/orders" className="pay-order__link">
+                            <Link
+                              to="/orders"
+                              state={{ open: r.order }}
+                              className="pay-order__link"
+                            >
                               {r.order}
                             </Link>
                           ) : (
@@ -406,12 +431,20 @@ function PaymentsView({ demo }: { demo: PaymentsDemo }) {
         receipts={rows}
         initialAmount={demo.findAmount}
         onPick={(id) => {
-          setFilters((f) => ({ ...f, status: '', q: '' }));
+          // Tanlangan chek albatta ko'rinsin: uni yashiradigan filtrlar olib tashlanadi (F-07).
+          const r = rows.find((x) => x.id === id);
+          setFilters((f) => ({
+            ...f,
+            status: '',
+            q: '',
+            source: '',
+            ...(r && !inDateRange(r, f, demo.month) ? { from: '', to: '' } : {}),
+          }));
           setSelectedId(id);
           setFindOpen(false);
         }}
         onShowAll={(amount) => {
-          set({ q: amount.replace(/\D/g, ''), status: '' });
+          set({ q: amount.replace(/\D/g, ''), status: '', source: '' });
           setFindOpen(false);
         }}
       />

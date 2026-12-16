@@ -30,6 +30,8 @@ describe('CSP meta (T5 xavfsizlik, production)', () => {
     expect(directive(csp, 'script-src')).toBe("script-src 'self' 'sha256-abc='");
     expect(csp).not.toMatch(/unsafe-eval/);
     expect(directive(csp, 'script-src')).not.toMatch(/unsafe-inline/);
+    // X-5: uslublar ham faqat fayldan (React `style={{}}` CSSOM orqali — CSP to'smaydi).
+    expect(directive(csp, 'style-src')).toBe("style-src 'self'");
     expect(directive(csp, 'object-src')).toBe("object-src 'none'");
     expect(directive(csp, 'base-uri')).toBe("base-uri 'self'");
     expect(directive(csp, 'connect-src')).toBe("connect-src 'self'");

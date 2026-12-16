@@ -1,5 +1,5 @@
 import { moneyField, SPAM_REASONS } from '@azauto/shared';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
@@ -29,6 +29,7 @@ function ActionDialog({
   onSubmit,
   onClose,
   danger,
+  dirty = false,
   children,
 }: {
   title: string;
@@ -40,9 +41,12 @@ function ActionDialog({
   onSubmit: () => void;
   onClose: () => void;
   danger?: boolean;
+  /** Kiritilgan matn bor: Esc / fon / «×» / «Bekor qilish» avval tasdiq so'raydi (ui/Dialog). */
+  dirty?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation('common');
+  const closeRef = useRef<(() => void) | null>(null);
   return (
     <Dialog
       open
@@ -50,10 +54,11 @@ function ActionDialog({
       title={title}
       description={description}
       size="sm"
-      dismissOnOverlay={false}
+      dirty={dirty}
+      closeRef={closeRef}
       footer={
         <>
-          <Button onClick={onClose}>{t('cancel')}</Button>
+          <Button onClick={() => closeRef.current?.()}>{t('cancel')}</Button>
           <Button variant={danger ? 'danger' : 'primary'} loading={pending} onClick={onSubmit}>
             {submitLabel}
           </Button>
@@ -89,6 +94,7 @@ export function WinDialog({ version, pending, error, onSubmit, onClose }: Base<D
       error={error}
       onSubmit={submit}
       onClose={onClose}
+      dirty={amount.trim() !== ''}
     >
       <Field label={t('deal.wonAmount')} error={invalid ? t('validation.money') : undefined}>
         <Input
@@ -149,6 +155,7 @@ export function LoseDialog({ version, pending, error, onSubmit, onClose }: Base<
       onSubmit={submit}
       onClose={onClose}
       danger
+      dirty={reasonCode !== '' || comment.trim() !== '' || productText.trim() !== ''}
     >
       <Field label={t('deal.lostReason')} error={errors.reason} required>
         <Select
@@ -198,6 +205,7 @@ export function SpamDialog({ version, pending, error, onSubmit, onClose }: Base<
       onSubmit={submit}
       onClose={onClose}
       danger
+      dirty={reason !== '' || comment.trim() !== ''}
     >
       <Field
         label={t('deal.spamReason')}
@@ -240,6 +248,7 @@ export function ReopenDialog({ version, pending, error, onSubmit, onClose }: Bas
       error={error}
       onSubmit={submit}
       onClose={onClose}
+      dirty={reason.trim() !== ''}
     >
       <Field label={t('deal.reopenReason')} error={local} required>
         <Textarea

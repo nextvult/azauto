@@ -30,3 +30,7 @@ export function tabFromSlug(slug: string | undefined): CardTab | null {
 export function cardTabPath(clientId: string, tab: CardTab): string {
   return tab === 'main' ? `/clients/${clientId}` : `/clients/${clientId}/${SLUGS[tab]}`;
 }
+
+/** `?open=chat` — telefonda chat ustuni ochiladi (bildirishnomalar shu bilan havola yasaydi, B-11). */
+export const opensChat = (search: string): boolean =>
+  new URLSearchParams(search).get('open') === 'chat';

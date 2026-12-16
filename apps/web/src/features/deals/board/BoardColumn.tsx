@@ -141,20 +141,23 @@ export function BoardColumn(p: BoardColumnProps) {
       {block.items.length === 0 && block.oldCount === 0 && (
         <p className="deal-column-empty">{t('column.empty')}</p>
       )}
-      {block.oldCount > 0 &&
-        (showOld ? (
-          <OldList column={column} title={title} filters={p.filters} />
-        ) : (
+      {block.oldCount > 0 && (
+        // «Eskilar (N)»: ustun tagida o'z sarlavhasi bilan bo'lim. Ochilganda ichida alohida
+        // aylanadigan ro'yxat (ustun balandligidan oshmaydi), sarlavha tugmasi qayta yig'adi.
+        <div className="deal-column-oldsec" data-open={showOld || undefined}>
           <Button
             variant="ghost"
             className="deal-column-old"
-            disabled={p.stale}
-            onClick={() => setShowOld(true)}
+            aria-expanded={showOld}
+            disabled={p.stale && !showOld}
+            onClick={() => setShowOld((v) => !v)}
           >
-            <ChevronRightIcon />
+            <ChevronRightIcon className="deal-column-old__chevron" />
             {t('column.old', { count: block.oldCount })}
           </Button>
-        ))}
+          {showOld && <OldList column={column} title={title} filters={p.filters} />}
+        </div>
+      )}
     </section>
   );
 }

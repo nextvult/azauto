@@ -184,6 +184,23 @@ describe("ClientsPage — ro'yxat, tablar, qidiruv", () => {
     await waitFor(() => expect(router.state.location.search).toBe('?q=al'));
   });
 
+  it("B-01: telefon bo'lagi bo'shliq bilan — so'rovga raqamlar; URL'da yozilgani qoladi", async () => {
+    const { list, user, router } = setup({ items: [makeClientListItem({ name: 'Ali' })] });
+    await screen.findByRole('link', { name: 'Ali' });
+    await user.type(screen.getByRole('searchbox', { name: 'Qidiruv' }), '+998 90 12');
+    await waitFor(() => expect(list.at(-1)!.searchParams.get('q')).toBe('9989012'));
+    await waitFor(() => expect(router.state.location.search).toBe('?q=%2B998+90+12'));
+  });
+
+  it("B-13: faqat belgidan iborat qidiruv — filtr qo'llanmaydi, ishora chiqadi", async () => {
+    const { list, user, router } = setup({ items: [makeClientListItem({ name: 'Ali' })] });
+    await screen.findByRole('link', { name: 'Ali' });
+    await user.type(screen.getByRole('searchbox', { name: 'Qidiruv' }), '%%');
+    expect(await screen.findByText('Kamida 2 ta harf yoki raqam kiriting')).toBeInTheDocument();
+    expect(list.every((u) => u.searchParams.get('q') === null)).toBe(true);
+    expect(router.state.location.search).toBe('');
+  });
+
   it("keyingi sahifa `nextCursor` bilan olinadi (virtual ro'yxat oxiriga yetganda)", async () => {
     const items = Array.from({ length: 25 }, (_, i) =>
       makeClientListItem({ name: `Mijoz-${i + 1}` }),

@@ -23,7 +23,8 @@
   "search": {
     "label": "Qidiruv",
     "placeholder": "Ism, ID, telefon, @profil, mashina yoki davlat raqami",
-    "hint": "Kamida 2 belgi"
+    "hint": "Kamida 2 belgi",
+    "meaningless": "Kamida 2 ta harf yoki raqam kiriting"
   },
   "owner": {
     "label": "Mas'ul",
@@ -175,7 +176,10 @@
       "COMPLAINTS_RESOLVED": "{{n}} ta hal qilingan"
     },
     "shownLead": "{{count}} ta ko'rsatilmoqda, jami",
-    "shownTail": "ta mijoz"
+    "shownTail_one": "ta mijoz",
+    "shownTail_few": "ta mijoz",
+    "shownTail_many": "ta mijoz",
+    "shownTail_other": "ta mijoz"
   },
   "groups": {
     "ALL": "Hammasi",

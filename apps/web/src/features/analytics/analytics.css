@@ -599,6 +599,9 @@
   fill: var(--color-accent);
   fill-opacity: 0.08;
 }
+.an-chart__hit {
+  fill: transparent;
+}
 .an-chart__dot {
   fill: var(--color-surface);
   stroke: var(--color-accent);
@@ -910,6 +913,19 @@
 }
 .an-table-wrap:focus-visible {
   outline-offset: -2px;
+}
+.an-sort {
+  display: inline-flex;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.an-sort > span {
+  opacity: 0.55;
 }
 .an-table .an-num {
   text-align: right;

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import type { ComponentType } from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -21,7 +21,7 @@ describe('Analitika sahifalari', () => {
     expect(await screen.findByRole('heading', { name: 'Xulosa va maslahat' })).toBeInTheDocument();
     expect(screen.getByText("Namuna ma'lumot")).toBeInTheDocument();
     expect(screen.getByText('412', { selector: '.an-stat__value' })).toBeInTheDocument();
-    expect(screen.getByText(/o'tgan davrda 131\s480\s000/)).toBeInTheDocument();
+    expect(screen.getByText(/o'tgan davrda 172\s517\s000/)).toBeInTheDocument();
     // Bo'lingan bloklar bu sahifada yo'q.
     expect(screen.queryByRole('heading', { name: 'Voronka' })).not.toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
@@ -121,13 +121,44 @@ describe('Analitika sahifalari', () => {
     ).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it("xodimlar jadvali ustun bo'yicha saralanadi", async () => {
+    const { user } = setup(AnalyticsStaffPage, '/analytics/staff');
+    const table = await screen.findByRole('table');
+    const head = within(table).getByRole('columnheader', { name: /Birinchi javob/ });
+    await user.click(within(head).getByRole('button'));
+    expect(head).toHaveAttribute('aria-sort', 'descending');
+    const first = within(table).getAllByRole('row')[1]!;
+    expect(first).toHaveTextContent('Bekzod Rahimov');
+    await user.click(within(head).getByRole('button'));
+    expect(head).toHaveAttribute('aria-sort', 'ascending');
+    expect(within(table).getAllByRole('row')[1]).toHaveTextContent('Dilnoza Yusupova');
+  });
+
   it("noto'g'ri sana oralig'i qabul qilinmaydi", async () => {
     const { user } = setup();
     await screen.findByRole('heading', { name: 'Xulosa va maslahat' });
     const to = screen.getByLabelText('Tugash sanasi');
     await user.clear(to);
     await user.type(to, '2026-11-01');
-    expect(await screen.findByText("Sana oralig'ini tekshiring")).toBeInTheDocument();
+    // Yozish paytida xabar yo'q, maydon qizil; xabar maydondan chiqqanda — bir marta.
+    expect(screen.queryByText("Sana oralig'ini tekshiring")).not.toBeInTheDocument();
+    expect(to).toHaveAttribute('aria-invalid', 'true');
+    await user.tab();
+    expect(await screen.findAllByText("Sana oralig'ini tekshiring")).toHaveLength(1);
     expect(screen.getByText('1–15 dekabr, Dona')).toBeInTheDocument();
+  });
+
+  it("filtr raqamlarni o'zgartiradi: «Bugun», xodim va «Optom» boshqa natija beradi", async () => {
+    const { user } = setup();
+    const value = () => document.querySelector('.an-stat__value')?.textContent;
+    await screen.findByRole('heading', { name: 'Xulosa va maslahat' });
+    const month = value();
+    await user.click(
+      within(screen.getByRole('group', { name: 'Davr' })).getByRole('button', { name: 'Bugun' }),
+    );
+    await waitFor(() => expect(value()).not.toBe(month));
+    const today = value();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Xodim' }), 'Bekzod Rahimov');
+    await waitFor(() => expect(value()).not.toBe(today));
   });
 });

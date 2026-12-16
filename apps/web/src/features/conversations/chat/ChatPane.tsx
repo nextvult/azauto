@@ -1,13 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { errorMessage, isApiError, isTransientError, type ApiError } from '@/api/errors';
 import { useSegment } from '@/app/segmentStore';
 import { useAuth } from '@/auth/useAuth';
 import { useOnline } from '@/lib/useOnline';
 import { uuid } from '@/lib/uuid';
-import { ErrorState, toast } from '@/ui';
+import { EmptyState, ErrorState, toast } from '@/ui';
 import { ChatHeader } from './components/ChatHeader';
 import { ChatSkeleton } from './components/ChatSkeleton';
 import { Composer, type ComposeOutput, type ComposerHandle } from './components/Composer';
@@ -27,6 +27,7 @@ import {
   useResendMessage,
   useSendMessage,
 } from './queries';
+import { Icon } from '../icons';
 import { conversationKeys } from '../keys';
 import { PresenceBadge } from '../presence/PresenceBadge';
 import { usePresence } from '../presence/usePresence';
@@ -72,11 +73,36 @@ export type ChatViewProps = {
 export function ChatView({ clientId, dealActions, embedded = false }: ChatViewProps) {
   const { t } = useTranslation('chat');
   const detail = useConversationDetail(clientId);
+  const location = useLocation();
   // Tarix suhbat ma'lumoti bilan PARALLEL so'raladi (avval detal, keyin tarix — sharshara edi).
   // `useMessages` da `gcTime: 0`: kuzatuvchi shu yerda turadi, `MessageList` o'sha keshni oladi.
   useMessages(clientId);
 
   if (detail.isPending) return <ChatSkeleton embedded={embedded} label={t('loading')} />;
+  // C-07: 404 — boshqa bo'lim yoki o'chirilgan suhbat. «Qayta urinish» ma'nosiz: aniq holat va ro'yxatga qaytish.
+  if (detail.isError && detail.error.status === 404) {
+    return (
+      <div className="chat chat--missing">
+        <EmptyState
+          title={t('notFound.title')}
+          description={t('notFound.description')}
+          action={
+            embedded ? undefined : (
+              <Link
+                className="ui-button"
+                data-size="sm"
+                to={{ pathname: '..', search: location.search }}
+                relative="path"
+              >
+                <Icon name="back" />
+                {t('notFound.back')}
+              </Link>
+            )
+          }
+        />
+      </div>
+    );
+  }
   if (detail.isError) {
     return (
       <ErrorState

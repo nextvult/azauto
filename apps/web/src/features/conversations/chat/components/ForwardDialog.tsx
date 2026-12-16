@@ -13,7 +13,7 @@ import {
   Textarea,
   toast,
 } from '@/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useClientSearch, useForwardMessage, useForwardTarget } from '../queries';
 import type { ChatMessage, InterventionReason } from '../types';
@@ -44,6 +44,9 @@ export function ForwardDialog(p: Props) {
   const [error, setError] = useState<string | null>(null);
   const [cmid] = useState(uuid);
   const forward = useForwardMessage();
+  // Kiritilgan narsa bo'lsa yopishdan oldin tasdiq (ui/Dialog `dirty`).
+  const closeRef = useRef<(() => void) | null>(null);
+  const dirty = !!raw.trim() || !!toId || !!comment.trim() || !!reasonCode;
 
   const compose = dest.data?.compose;
   const target =
@@ -114,10 +117,12 @@ export function ForwardDialog(p: Props) {
     <Dialog
       open={!!p.message}
       onClose={close}
+      dirty={dirty}
+      closeRef={closeRef}
       title={t('chat:forward.title')}
       footer={
         <>
-          <Button onClick={close}>{t('common:cancel')}</Button>
+          <Button onClick={() => closeRef.current?.()}>{t('common:cancel')}</Button>
           <Button
             variant="primary"
             loading={forward.isPending}

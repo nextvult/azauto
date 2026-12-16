@@ -6,10 +6,10 @@
     "title": "Katalog",
     "description": "Raqam yoki mashina bo'yicha mos kolodkani toping; 1C dagi narx va qoldiq ham ko'rinadi.",
     "allData": "Barcha ma'lumotlar",
-    "allDataToast": "Barcha ma'lumotlar yuklanmoqda",
     "oeNumbers": "OE raqamlar",
-    "oeNumbersToast": "OE raqamlar ro'yxati ochildi",
-    "add": "Kolodka qo'shish"
+    "add": "Kolodka qo'shish",
+    "allDataHint": "Qidiruvsiz butun katalogni ko'rsatish",
+    "oeNumbersHint": "Xodimlar bog'lagan OE raqamlar ro'yxati"
   },
   "tabs": {
     "label": "Katalog bo'limlari",
@@ -92,9 +92,13 @@
     "onOrder": "Buyurtma bilan olib beramiz",
     "addToOrder": "Buyurtmaga qo'shish",
     "sendToClient": "Mijozga yuborish",
-    "sent": "Matn mijoz chatiga tayyorlandi",
+    "sent": "Mijozga yuboriladigan matn nusxalandi — chatga qo'ying",
     "edit": "O'zgartirish",
-    "editHint": "Kartochkani o'zgartirish"
+    "editHint": "Kartochkani o'zgartirish",
+    "sendHint": "Kod, nom, mos mashinalar va narxni matn qilib nusxalaydi",
+    "copyFailed": "Nusxalab bo'lmadi: brauzer ruxsat bermadi",
+    "addToOrderSoon": "Tez orada: buyurtma oynasi kolodkani qabul qilganda ishlaydi",
+    "clientText": "{{code}} — {{name}}\nMos mashinalar: {{cars}}\nNarx: {{price}} so'm"
   },
   "form": {
     "addTitle": "Kolodka qo'shish",
@@ -122,12 +126,18 @@
     "number": "Musbat son kiriting",
     "duplicate": "Bu kod katalogda bor",
     "added": "{{code}} katalogga qo'shildi",
-    "saved": "{{code}} kartochkasi saqlandi"
+    "saved": "{{code}} kartochkasi saqlandi",
+    "tooLarge": "Juda katta qiymat (ko'pi bilan {{max}})"
   },
   "detailPage": {
     "title": "Kolodka tafsiloti",
     "description": "Chizma, o'lchamlar, kross raqamlar, mos mashinalar va narx.",
     "back": "← Natijalarga",
     "notFound": "Kolodka topilmadi"
+  },
+  "oe": {
+    "title": "OE raqamlar",
+    "description": "Xodimlar bog'lagan original (OE) raqamlar. Bosilsa shu raqam qidiriladi.",
+    "empty": "Hali bog'langan OE raqam yo'q."
   }
 }

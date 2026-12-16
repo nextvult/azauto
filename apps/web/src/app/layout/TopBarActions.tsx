@@ -1,10 +1,12 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { create } from 'zustand';
 import { ShellIcon } from '@/app/layout/icons';
 import { onSessionEnd } from '@/auth/session';
+import { useAuthStore } from '@/auth/authStore';
 import { usePermission } from '@/auth/usePermission';
+import { storage } from '@/lib/storage';
 import { Button, Dialog, toast, VisuallyHidden } from '@/ui';
 
 // Yuqori paneldagi maket tugmalari (`.panel-ong`): «+ Buyurtma», davomat bloki, tizim holati
@@ -19,6 +21,7 @@ function hhmm(d: Date): string {
 export function OrderButton(): ReactNode {
   const { t } = useTranslation('shell');
   const navigate = useNavigate();
+  const location = useLocation();
   // Marshrut `/orders/new` bilan bir xil ruxsat (ruxsatsiz xodimga 403 tugmasi ko'rinmasin).
   const allowed = usePermission('orders.create');
   if (!allowed) return null;
@@ -27,7 +30,12 @@ export function OrderButton(): ReactNode {
       variant="primary"
       className="topbar__order"
       title={t('topbar.newOrder')}
-      onClick={() => void navigate('/orders/new')}
+      // `from`: «Yangi buyurtma» yopilganda kelgan sahifaga qaytiladi (NewOrderPage o'qiydi).
+      onClick={() =>
+        void navigate('/orders/new', {
+          state: { from: location.pathname + location.search },
+        })
+      }
     >
       <ShellIcon name="plus" />
       <span className="topbar__order-text">{t('topbar.order')}</span>
@@ -35,34 +43,59 @@ export function OrderButton(): ReactNode {
   );
 }
 
+/** Mahalliy sana `YYYY-MM-DD` (xodim brauzeri vaqti). */
+function localDay(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 /**
- * Davomat (maket `.davomat`, manba 5-modul). Backendda davomat API hali yo'q, shuning uchun holat
- * faqat shu tabning xotirasida (zustand, brauzer xotirasiga yozilmaydi — sahifa yangilansa
- * boshlang'ich holatga qaytadi): «Keldim» bosilsa kelgan vaqt yoziladi → «Ishdaman · 09:12 |
- * Ketdim»; «Ketdim» tasdiq oynasidan keyin → «Qaytib keldim». Davomat API kelganda shu store
- * so'rov/javobga almashtiriladi (komponent o'zgarmaydi).
+ * Davomat (maket `.davomat`, manba 5-modul). Backendda davomat API HALI YO'Q (BACKENDGA-SOROVLAR) —
+ * NAMUNA rejim (D-01): blokda «Namuna» belgisi, toast va tasdiq matni serverga yozilmasligini aytadi.
+ * Holat shu brauzerda (`storage` `attendance`) xodimga va kunga bog'lab saqlanadi — F5 dan keyin ham
+ * qoladi, ertasi kuni yoki boshqa xodim kirsa boshlang'ich holat. «Keldim» → «Ishdaman · 09:12 |
+ * Ketdim»; «Ketdim» tasdiq oynasidan keyin → «Qaytib keldim». API kelganda store so'rov/javobga
+ * almashtiriladi (komponent o'zgarmaydi).
  */
 type AttendanceState = { status: 'out' | 'in' | 'left'; since: string | null };
 const useAttendanceStore = create<AttendanceState>(() => ({ status: 'out', since: null }));
 // Xavfsizlik (audit X-4): chiqishda/sessiya tugaganda tozalanadi — shu tabda boshqa xodim kirsa
 // oldingi xodimning «Ishdaman · 09:12» holati ko'rinmasin.
-onSessionEnd(() => useAttendanceStore.setState({ status: 'out', since: null }));
+onSessionEnd(() => {
+  useAttendanceStore.setState({ status: 'out', since: null });
+  storage.remove('attendance');
+});
+
+function loadAttendance(userId: string): AttendanceState {
+  const rec = storage.get('attendance');
+  if (!rec || rec.userId !== userId || rec.day !== localDay(new Date()))
+    return { status: 'out', since: null };
+  return { status: rec.status, since: rec.since };
+}
+
+function saveAttendance(userId: string, status: 'in' | 'left', since: string): void {
+  useAttendanceStore.setState({ status, since });
+  storage.set('attendance', { userId, day: localDay(new Date()), status, since });
+}
 
 export function AttendanceControl(): ReactNode {
   const { t } = useTranslation('shell');
   const { status, since } = useAttendanceStore();
+  const userId = useAuthStore((s) => s.user?.id ?? null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   // Manba 01 § 2: admin davomat belgilamaydi — blok faqat `attendance.self` bilan (operator, optom).
   const allowed = usePermission('attendance.self');
-  if (!allowed) return null;
+  useEffect(() => {
+    if (userId) useAttendanceStore.setState(loadAttendance(userId));
+  }, [userId]);
+  if (!allowed || !userId) return null;
 
   const arrive = (message: string) => {
-    useAttendanceStore.setState({ status: 'in', since: hhmm(new Date()) });
+    saveAttendance(userId, 'in', hhmm(new Date()));
     toast.success(message);
   };
   const leave = () => {
     const time = hhmm(new Date());
-    useAttendanceStore.setState({ status: 'left', since: time });
+    saveAttendance(userId, 'left', time);
     setConfirmOpen(false);
     toast.success(t('attendance.leftToast', { time }));
   };
@@ -75,6 +108,16 @@ export function AttendanceControl(): ReactNode {
         role="group"
         aria-label={t('attendance.label')}
       >
+        {/* D-01: API yo'q — holat faqat shu brauzerda; xodim aldanmasin. */}
+        <span
+          className="ui-badge attendance__sample"
+          data-tone="warning"
+          data-variant="outline"
+          title={t('attendance.sampleHint')}
+        >
+          {t('attendance.sample')}
+          <VisuallyHidden>: {t('attendance.sampleHint')}</VisuallyHidden>
+        </span>
         {status === 'in' ? (
           <>
             <span className="attendance__status">

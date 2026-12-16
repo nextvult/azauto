@@ -29,7 +29,9 @@
     "source": "Manba",
     "statusLabel": "Holati:",
     "statusGroup": "Holat bo'yicha filtr",
-    "all": "Hammasi"
+    "all": "Hammasi",
+    "datePlaceholder": "kk.oo.yyyy",
+    "dateInvalid": "Sanani kk.oo.yyyy shaklida yozing (masalan 09.12.2026)"
   },
   "source": {
     "chat": "Chat cheki",

@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearSession } from '@/auth/authStore';
 import { uuid } from '@/lib/uuid';
@@ -123,6 +124,56 @@ describe('ChatPane — tarix (2.6.2, F.5.4)', () => {
     expect(screen.getAllByRole('article').length).toBeGreaterThan(0);
   });
 
+  it('C-01: tarix suhbatdan oldin kelsa ham (StrictMode) chat pastda ochiladi, eski sahifa o‘zi yuklanmaydi', async () => {
+    const history = Array.from({ length: 60 }, (_, i) =>
+      msg({ text: `m${i}`, occurredAt: isoAt(60 - i) }),
+    );
+    const { state } = setupChat({ history, pageSize: 50 });
+    // Suhbat ma'lumoti tarixdan keyin keladi: `MessageList` tayyor tarix bilan ulanadi va
+    // StrictMode effektlarni o'chirib-qayta yoqadi — virtualizer scroll elementini qayta ulaydi.
+    server.use(
+      http.get(`${API}/conversations/${CLIENT_ID}`, async () => {
+        await new Promise((r) => setTimeout(r, 60));
+        return HttpResponse.json(state.detail);
+      }),
+    );
+    const writes: number[] = [];
+    // jsdom'da o'lcham yo'q: qator 72 px (virtualizer o'lchaydi), shunda pastki joy 0 dan katta.
+    const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const h = this.classList.contains('chat-row') ? 72 : 0;
+      return { x: 0, y: 0, top: 0, left: 0, right: 0, bottom: h, width: 0, height: h } as DOMRect;
+    });
+    const sh = vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (
+      this: Element,
+    ) {
+      return this.classList.contains('chat-scroll') ? 5000 : 0;
+    });
+    const orig = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTo');
+    Element.prototype.scrollTo = function (this: Element, o?: ScrollToOptions | number) {
+      if (this.classList.contains('chat-scroll') && typeof o === 'object') writes.push(o.top ?? 0);
+    };
+    try {
+      renderWithProviders(
+        <StrictMode>
+          <ChatPane />
+        </StrictMode>,
+        { route: `/inbox/${CLIENT_ID}`, path: '/inbox/:id', user: ME },
+      );
+      expect(await screen.findByText('m59')).toBeInTheDocument();
+      await new Promise((r) => setTimeout(r, 50));
+      expect(writes.length).toBeGreaterThan(0);
+      expect(writes.at(-1)).toBeGreaterThan(0);
+      expect(state.messageRequests.some((s) => s.includes('before='))).toBe(false);
+    } finally {
+      if (orig) Object.defineProperty(Element.prototype, 'scrollTo', orig);
+      else delete (Element.prototype as { scrollTo?: unknown }).scrollTo;
+      rect.mockRestore();
+      sh.mockRestore();
+    }
+  });
+
   it("holatlar: ✓ yuborildi, ✓✓ yetkazildi/o'qildi, ✖ sabab bilan, ⚠ uzoq navbatda; izoh va tizim qatori", async () => {
     setupChat({
       history: [
@@ -224,10 +275,21 @@ describe('ChatPane — tarix (2.6.2, F.5.4)', () => {
     expect(resent).toHaveBeenCalledWith({});
   });
 
-  it('mijoz topilmasa (404) xato holati va «Qayta urinish»', async () => {
+  it('C-07: suhbat topilmasa (404) — «Suhbat topilmadi» va ro‘yxatga qaytish, «Qayta urinish» yo‘q', async () => {
     server.use(
       http.get(`${API}/conversations/${CLIENT_ID}`, () => apiError(404, 'CLIENT_NOT_FOUND')),
     );
+    renderChat();
+    expect(await screen.findByText('Suhbat topilmadi')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Suhbatlar ro‘yxatiga' })).toHaveAttribute(
+      'href',
+      '/inbox',
+    );
+    expect(screen.queryByRole('button', { name: /qayta/i })).not.toBeInTheDocument();
+  });
+
+  it('suhbat yuklanmasa (500) xato holati va «Qayta urinish»', async () => {
+    server.use(http.get(`${API}/conversations/${CLIENT_ID}`, () => apiError(500, 'INTERNAL')));
     renderChat();
     expect(await screen.findByRole('button', { name: /qayta/i })).toBeInTheDocument();
   });
@@ -748,6 +810,17 @@ describe("ChatPane — qoralama va o'qildi (2.13, 2.5.5)", () => {
     await user.type(input(), '!');
     await waitFor(() => expect(state.drafts).toHaveLength(1), { timeout: 2500 });
     expect(state.drafts[0]!.body).toMatchObject({ text: 'Telefondan!', mode: 'NOTE' });
+  });
+
+  it('C-02: sahifa yopilsa (F5, `pagehide`) qoralama 1 s kutmasdan darhol saqlanadi', async () => {
+    const { state } = setupChat({});
+    const { user } = renderChat();
+    await screen.findByText("Hali xabar yo'q");
+    await user.type(input(), 'Tez F5');
+    expect(state.drafts).toHaveLength(0);
+    window.dispatchEvent(new Event('pagehide'));
+    await waitFor(() => expect(state.drafts).toHaveLength(1), { timeout: 500 });
+    expect(state.drafts[0]!.body).toMatchObject({ text: 'Tez F5', mode: 'MESSAGE' });
   });
 
   it('chat ochilganda `POST …/read` chaqiriladi', async () => {

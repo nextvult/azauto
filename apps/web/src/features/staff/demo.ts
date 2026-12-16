@@ -32,9 +32,7 @@ export type ScheduleDemo = {
     total: number;
     late: number;
     absent: number;
-    absentName: string;
     off: number;
-    offName: string;
   };
 };
 
@@ -80,8 +78,6 @@ export const STAFF_SCHEDULE_DEMO: ScheduleDemo = {
     total: 11,
     late: 1,
     absent: 1,
-    absentName: 'Otabek Nazarov',
     off: 1,
-    offName: 'Madina Ergasheva',
   },
 };

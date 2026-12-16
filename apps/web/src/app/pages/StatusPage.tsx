@@ -46,10 +46,19 @@ export type StatusPageProps = {
   text?: ReactNode;
   /** Pastki qism: havola/tugma yoki `ErrorState`. */
   children?: ReactNode;
+  /** Sarlavha tegi (standart `h2`: sahifaning `h1` i yuqori panelda). */
+  titleAs?: 'h2' | 'p';
 };
 
 /** Bo'sh/xato holat sahifalari uchun umumiy maket (404, 403, xato, faqat-kompyuter): markazda belgi, sarlavha, matn, amal. */
-export function StatusPage({ icon, titleId, title, text, children }: StatusPageProps): ReactNode {
+export function StatusPage({
+  icon,
+  titleId,
+  title,
+  text,
+  children,
+  titleAs: TitleTag = 'h2',
+}: StatusPageProps): ReactNode {
   return (
     <section className="status-page" aria-labelledby={title ? titleId : undefined}>
       <span className="status-page__icon" aria-hidden="true">
@@ -67,7 +76,11 @@ export function StatusPage({ icon, titleId, title, text, children }: StatusPageP
           {PATHS[icon]}
         </svg>
       </span>
-      {title && <h2 id={titleId}>{title}</h2>}
+      {title && (
+        <TitleTag id={titleId} className="status-page__title">
+          {title}
+        </TitleTag>
+      )}
       {text && <p>{text}</p>}
       {children}
     </section>

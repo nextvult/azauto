@@ -27,7 +27,10 @@ export function useOrderMutations() {
   const qc = useQueryClient();
   const add = useCallback(
     (order: Order) =>
-      qc.setQueryData<Order[]>(orderKeys.list(), (prev) => [order, ...(prev ?? [])]),
+      // Shu raqam allaqachon bor bo'lsa (ikki marta bosish) — ikkinchi nusxa qo'shilmaydi.
+      qc.setQueryData<Order[]>(orderKeys.list(), (prev) =>
+        prev?.some((o) => o.id === order.id) ? prev : [order, ...(prev ?? [])],
+      ),
     [qc],
   );
   const update = useCallback(

@@ -1,5 +1,5 @@
 import { vehicleInput } from '@azauto/shared';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, isApiError } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
@@ -37,6 +37,8 @@ function AddVehicleDialog({ clientId, onClose }: { clientId: string; onClose: ()
   const [values, setValues] = useState<VehicleFormValues>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [suggest, setSuggest] = useState(false);
+  const closeRef = useRef<(() => void) | null>(null);
+  const dirty = FIELDS.some((f) => values[f].trim() !== EMPTY[f].trim());
   const add = useAddVehicleMutation(clientId);
   const search = useSearchTerm(values.model);
   const models = useVehicleModelsQuery(search.term, search.enabled && suggest);
@@ -91,10 +93,11 @@ function AddVehicleDialog({ clientId, onClose }: { clientId: string; onClose: ()
       open
       onClose={onClose}
       title={t('vehicle.addTitle')}
-      dismissOnOverlay={false}
+      dirty={dirty}
+      closeRef={closeRef}
       footer={
         <>
-          <Button onClick={onClose}>{t('common:cancel')}</Button>
+          <Button onClick={() => closeRef.current?.()}>{t('common:cancel')}</Button>
           <Button variant="primary" loading={add.isPending} onClick={submit}>
             {t('common:add')}
           </Button>

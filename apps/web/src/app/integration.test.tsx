@@ -95,7 +95,9 @@ describe('Sozlamalar (F.8.1) ilova ichida', () => {
 
   it("ruxsatsiz xodim menyuda «Sozlamalar» ni ko'rmaydi, havola orqali — «Ruxsat yo'q»", async () => {
     renderApp({ route: '/settings/users', user: makeUser({ permissions: [] }) });
-    expect(await screen.findByRole('heading', { name: "Ruxsat yo'q" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 2, name: "Ruxsat yo'q" }),
+    ).toBeInTheDocument();
     const nav = await menu();
     expect(within(nav).queryByRole('link', { name: 'Sozlamalar' })).not.toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Savdo' })).toBeInTheDocument();
@@ -246,10 +248,16 @@ describe("Feature'lararo ulanish (featureWiring)", () => {
     // Menyu faolligi navigatsiya kadridan keyin (o'tish `startTransition` da) — kutiladi.
     await waitFor(() => expect(clientsLink).toHaveAttribute('aria-current', 'page'));
     // Vazifa qatori (vazifa yo'q — «Vazifa qo'yish») va chat (kartada o'ziga havolasiz).
-    const tasks = await screen.findByRole('region', { name: 'Mijoz vazifalari' });
-    expect(
-      within(tasks).getByRole('button', { name: "Vazifa yo'q — Vazifa qo'yish" }),
-    ).toBeInTheDocument();
+    // Beqarorlik sababi: region `GET /clients/:id/tasks` javobidan OLDIN chiziladi va karta yuklanishi
+    // davomida (lazy slot moduli + karta so'rovi) bir marta QAYTA o'rnatiladi — topilgan element
+    // eski daraxtda qolib ketardi (yuklangan to'plamda tez-tez). Shuning uchun har urinishda qayta so'raladi.
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('region', { name: 'Mijoz vazifalari' })).getByRole('button', {
+          name: "Vazifa yo'q — Vazifa qo'yish",
+        }),
+      ).toBeInTheDocument(),
+    );
     await waitFor(() => expect(document.querySelector('[data-slot="chat"] .chat')).not.toBeNull());
     const chat = within(document.querySelector('[data-slot="chat"]') as HTMLElement);
     expect(chat.getByRole('region', { name: 'Ali Valiyev bilan suhbat' })).toBeInTheDocument();

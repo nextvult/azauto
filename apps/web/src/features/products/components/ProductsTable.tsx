@@ -1,7 +1,15 @@
 import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, toast } from '@/ui';
-import { money, stockLevel, usd } from '../filter';
+import { Badge } from '@/ui';
+import {
+  money,
+  PAGE_SIZE,
+  pageButtons,
+  stockLevel,
+  usd,
+  type ProductSort,
+  type SortKey,
+} from '../filter';
 import { Ico } from '../icons';
 import type { Product, ProductsData } from '../types';
 
@@ -15,23 +23,39 @@ export function StockMark({ stock }: { stock: number }) {
   );
 }
 
-/** Maketdagi sahifalash: 1 2 3 … oxirgi. */
-function pageButtons(count: number): (number | null)[] {
-  return count <= 5 ? Array.from({ length: count }, (_, i) => i + 1) : [1, 2, 3, null, count];
-}
-
 type Props = {
   data: ProductsData;
+  /** Filtrlangan va saralangan hamma qator (sahifa shu yerda kesiladi). */
   rows: Product[];
   selected: string | null;
   onOpen: (p: Product) => void;
   page: number;
   onPage: (n: number) => void;
+  sort: ProductSort;
+  onSort: (key: SortKey) => void;
 };
 
 /** «Tovarlar ro'yxati» bo'limi (maket `.table.table-zich` + oyoq: son, legenda, sahifalar). */
-export function ProductsTable({ data, rows, selected, onOpen, page, onPage }: Props) {
+export function ProductsTable({ data, rows, selected, onOpen, page, onPage, sort, onSort }: Props) {
   const { t } = useTranslation('products');
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const current = Math.min(page, pageCount);
+  const shown = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const head = (key: SortKey, label: string, num = false) => {
+    const active = sort.key === key;
+    return (
+      <th
+        scope="col"
+        className={num ? 'pd-num' : undefined}
+        aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
+      >
+        <button type="button" className="pd-sort" onClick={() => onSort(key)}>
+          {label}
+          <span aria-hidden="true">{active ? (sort.dir === 'asc' ? '↑' : '↓') : '↕'}</span>
+        </button>
+      </th>
+    );
+  };
   const onKey = (e: KeyboardEvent, p: Product) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
@@ -56,19 +80,13 @@ export function ProductsTable({ data, rows, selected, onOpen, page, onPage }: Pr
           <caption className="ui-visually-hidden">{t('list.caption')}</caption>
           <thead>
             <tr>
-              <th scope="col">{t('list.code')}</th>
-              <th scope="col">{t('list.name')}</th>
-              <th scope="col">{t('list.brand')}</th>
+              {head('code', t('list.code'))}
+              {head('name', t('list.name'))}
+              {head('brand', t('list.brand'))}
               <th scope="col">{t('list.fits')}</th>
-              <th scope="col" className="pd-num">
-                {t('list.stock')}
-              </th>
-              <th scope="col" className="pd-num">
-                {t('list.price')}
-              </th>
-              <th scope="col" className="pd-num">
-                {t('list.wholesale')}
-              </th>
+              {head('stock', t('list.stock'), true)}
+              {head('price', t('list.price'), true)}
+              {head('wholesaleUsd', t('list.wholesale'), true)}
               <th scope="col">{t('list.catalogNo')}</th>
               <th scope="col">{t('list.updated')}</th>
             </tr>
@@ -84,7 +102,7 @@ export function ProductsTable({ data, rows, selected, onOpen, page, onPage }: Pr
                 </td>
               </tr>
             ) : (
-              rows.map((p) => (
+              shown.map((p) => (
                 <tr
                   key={p.code}
                   className="pd-row"
@@ -123,14 +141,20 @@ export function ProductsTable({ data, rows, selected, onOpen, page, onPage }: Pr
       </div>
       <div className="pd-section__foot">
         <div className="pd-foot-left">
-          <span>{t('list.count', { shown: rows.length, total: money(data.total) })}</span>
+          <span>
+            {t('list.count', {
+              from: rows.length ? (current - 1) * PAGE_SIZE + 1 : 0,
+              to: (current - 1) * PAGE_SIZE + shown.length,
+              total: money(rows.length),
+            })}
+          </span>
           <span className="pd-legend">
             <span data-tone="danger">{t('list.legendOut')}</span>
             <span data-tone="warning">{t('list.legendLow')}</span>
           </span>
         </div>
         <nav className="pd-pages" aria-label={t('list.pages')}>
-          {pageButtons(data.pageCount).map((n, i) =>
+          {pageButtons(pageCount, current).map((n, i) =>
             n === null ? (
               <span key={`gap-${i}`} className="pd-gap" aria-hidden="true">
                 …
@@ -139,11 +163,9 @@ export function ProductsTable({ data, rows, selected, onOpen, page, onPage }: Pr
               <button
                 key={n}
                 type="button"
-                aria-current={n === page ? 'page' : undefined}
-                onClick={() => {
-                  onPage(n);
-                  toast.info(t('list.pageShown', { page: n }));
-                }}
+                aria-current={n === current ? 'page' : undefined}
+                aria-label={t('list.pageLabel', { page: n })}
+                onClick={() => onPage(n)}
               >
                 {n}
               </button>

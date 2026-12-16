@@ -29,9 +29,11 @@ export default function OrdersPage({ children }: OrdersPageProps) {
   const location = useLocation();
   const orders = useOrders();
   const [filter, setFilter] = useState<StatusFilter>('all');
-  const highlight = (location.state as { highlight?: string } | null)?.highlight;
-  const [selectedId, setSelectedId] = useState<string | null>(highlight ?? null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  // `highlight` — yangi saqlangan buyurtma (qator belgilanadi); `open` — boshqa sahifadagi buyurtma
+  // havolasi (To'lovlar, Ish stoli): tafsiloti darhol ochiladi.
+  const nav = location.state as { highlight?: string; open?: string } | null;
+  const [selectedId, setSelectedId] = useState<string | null>(nav?.highlight ?? nav?.open ?? null);
+  const [drawerOpen, setDrawerOpen] = useState(!!nav?.open);
   const [overlay, setOverlay] = useState<Overlay>({ kind: 'none' });
 
   const list = useMemo(() => orders.data ?? [], [orders.data]);

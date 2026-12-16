@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -36,6 +37,7 @@ export function AssignDialog({ open, clientIds, onClose, onDone }: AssignDialogP
     defaultValues: { ownerId: '', reason: '' },
   });
   const { register, handleSubmit, formState, setError, reset } = form;
+  const closeRef = useRef<(() => void) | null>(null);
 
   const close = () => {
     reset();
@@ -82,10 +84,11 @@ export function AssignDialog({ open, clientIds, onClose, onDone }: AssignDialogP
       open={open}
       onClose={close}
       title={t('assign.title', { count: clientIds.length })}
-      dismissOnOverlay={!formState.isDirty}
+      dirty={formState.isDirty}
+      closeRef={closeRef}
       footer={
         <>
-          <Button variant="secondary" onClick={close}>
+          <Button variant="secondary" onClick={() => closeRef.current?.()}>
             {t('common:cancel')}
           </Button>
           <Button type="submit" form="clients-assign-form" loading={assign.isPending}>

@@ -87,8 +87,12 @@ function Calculator({ data }: { data: PostCalcData }) {
       weight: formatWeight(weight),
       price: formatSum(tariff.price),
     });
-    void navigator.clipboard?.writeText(text).catch(() => undefined);
-    toast.success(t('price.copied'));
+    // «Nusxalandi» faqat haqiqatan nusxalanganda (soxta muvaffaqiyat yo'q).
+    const done = navigator.clipboard?.writeText(text) ?? Promise.reject(new Error('no clipboard'));
+    done.then(
+      () => toast.success(t('price.copied')),
+      () => toast.error(t('price.copyFailed', { text })),
+    );
   };
 
   return (

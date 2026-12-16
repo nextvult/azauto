@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Button, Dialog, Field, Input } from '@/ui';
 import { money, parseAmount } from '../format';
@@ -18,8 +18,18 @@ export function CashDialog({
   onSubmit: (courier: Courier, amount: number) => void;
 }) {
   const { t } = useTranslation('delivery');
+  // Saqlanmagan o'zgarish bo'lsa Esc/fon/«×»/«Bekor qilish» avval tasdiq so'raydi (ui/Dialog `dirty`).
+  const [dirty, setDirty] = useState(false);
+  const [wasOpen, setWasOpen] = useState(courier !== null);
+  if (wasOpen !== (courier !== null)) {
+    setWasOpen(courier !== null);
+    setDirty(false);
+  }
+  const closeRef = useRef<(() => void) | null>(null);
   return (
     <Dialog
+      dirty={dirty}
+      closeRef={closeRef}
       open={courier !== null}
       onClose={onClose}
       size="sm"
@@ -36,7 +46,7 @@ export function CashDialog({
       }
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={() => closeRef.current?.()}>
             {t('addDialog.cancel')}
           </Button>
           <Button variant="primary" type="submit" form={FORM_ID}>
@@ -46,7 +56,9 @@ export function CashDialog({
         </>
       }
     >
-      {courier && <CashForm key={courier.id} courier={courier} onSubmit={onSubmit} />}
+      <div style={{ display: 'contents' }} onChange={() => setDirty(true)}>
+        {courier && <CashForm key={courier.id} courier={courier} onSubmit={onSubmit} />}
+      </div>
     </Dialog>
   );
 }
@@ -65,7 +77,8 @@ function CashForm({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const amount = parseAmount(value);
-    if (amount === null || amount === 0) return setError(t('cashDialog.errAmount'));
+    if (amount === null) return setError(t('cashDialog.errAmount'));
+    if (amount === 0) return setError(t('cashDialog.errZero'));
     if (amount > courier.cash) return setError(t('cashDialog.errTooMuch'));
     onSubmit(courier, amount);
   };

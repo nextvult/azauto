@@ -61,10 +61,10 @@ export function TeamView({ users, demo, canManage, onEdit }: Props) {
           icon="ogohlantirish"
           label={t('team.absent')}
           value={s.absent}
-          foot={s.absentName}
+          foot={t('team.demoFoot')}
           danger
         />
-        <Stat icon="oy" label={t('team.off')} value={s.off} foot={s.offName} />
+        <Stat icon="oy" label={t('team.off')} value={s.off} foot={t('team.demoFoot')} />
       </div>
 
       <div className="st-filter">
@@ -191,7 +191,7 @@ function StaffCard({
       <div className="st-card__top">
         <Avatar name={user.name} size="lg" />
         <div className="st-card__who">
-          <Link to="/payroll" className="st-card__name">
+          <Link to={`/payroll?xodim=${encodeURIComponent(user.id)}`} className="st-card__name">
             {user.name}
           </Link>
           <div className="st-card__role">

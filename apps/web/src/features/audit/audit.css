@@ -108,6 +108,49 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* E-04: ro'yxat/obyekt o'zgarishlari — «qo'shildi / o'chirildi / maydon: eski → yangi» */
+.audit-detail__group + .audit-detail__group,
+.ui-table-scroll + .audit-detail__group {
+  margin-top: var(--space-3);
+}
+.audit-detail__group-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+.audit-changes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+.audit-changes__tag {
+  font-weight: var(--font-weight-bold);
+}
+.audit-changes [data-kind='added'] .audit-changes__tag {
+  color: var(--color-success);
+}
+.audit-changes [data-kind='removed'] .audit-changes__tag,
+.audit-changes del {
+  color: var(--color-danger);
+}
+.audit-changes ins {
+  color: var(--color-success);
+  text-decoration: none;
+}
+.audit-detail__raw {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-sm);
+}
+.audit-detail__raw summary {
+  cursor: pointer;
+  color: var(--color-text-secondary);
+}
+.audit-value {
+  overflow-wrap: anywhere;
+}
 .audit-detail__meta {
   margin: var(--space-2) 0 0;
   color: var(--color-text-muted);

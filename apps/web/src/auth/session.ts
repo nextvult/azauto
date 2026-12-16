@@ -10,6 +10,7 @@ import {
   useAuthStore,
   type AuthUser,
 } from './authStore';
+import { sessionStore } from '@/lib/storage';
 import { broadcastLogout, listenAuthBroadcast, startAuthBroadcast } from './broadcast';
 import { refreshAccessToken, setRefreshUserChangedHandler, USER_CHANGED_CODE } from './refresh';
 
@@ -57,6 +58,9 @@ function hasSession(): boolean {
 /** F.4.5.2: mahalliy tozalash. Bitta tinglovchi yiqilsa qolganlari baribir ishlaydi. */
 function endSession(kind: SessionEndKind): void {
   clearSession();
+  // F-13: yangi buyurtma qoralamasi (sessionStorage) har chiqishda o'chadi — tinglovchi faqat lazy
+  // `orders` modulida bo'lsa, u yuklanmagan tabda qoralama keyingi xodimga qolardi.
+  sessionStore.clearOrderDraft();
   for (const cb of [...sessionEndListeners]) {
     try {
       cb(kind);

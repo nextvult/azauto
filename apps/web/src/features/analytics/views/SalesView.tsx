@@ -4,13 +4,25 @@ import type { AnalyticsView } from '../components/AnalyticsLayout';
 import { Payments } from '../components/Blocks';
 import { Card } from '../components/Card';
 import { DailyChart } from '../components/Charts';
-import { dayMonth, dec1, pick } from '../helpers';
+import { dec1, rangeLabel } from '../helpers';
 
 /** `/analytics/sales` — Savdo: kunlik savdo summasi va to'lov usullari (namuna). */
 export function SalesView({ view }: { view: AnalyticsView }) {
   const { t } = useTranslation('analytics');
   const { locale } = useLocale();
   const { data, range } = view;
+  const { daily } = data;
+  const months = t('range.months').split(',');
+  const isMonth = daily.bucket === 'month';
+  const monthOf = (d: string) => months[Number(d.slice(5, 7)) - 1] ?? '';
+  const short = t('range.monthsShort').split(',');
+  const labels = daily.days.map((d) =>
+    isMonth ? (short[Number(d.slice(5, 7)) - 1] ?? '') : String(Number(d.slice(8))),
+  );
+  const titles = daily.days.map((d) =>
+    isMonth ? `${monthOf(d)} ${d.slice(0, 4)}` : rangeLabel(t, d, d),
+  );
+  const best = daily.current.length ? daily.current.indexOf(Math.max(...daily.current)) : -1;
   return (
     <div className="an-grid">
       <Card
@@ -27,7 +39,8 @@ export function SalesView({ view }: { view: AnalyticsView }) {
             </span>
             <span>
               <i className="an-legend-line an-legend-line--prev" />
-              {pick(data.daily.previousLabel, locale)} {t('daily.previous')}
+              {rangeLabel(t, daily.previousRange.from, daily.previousRange.to)}{' '}
+              {t('daily.previous')}
             </span>
           </div>
         }
@@ -35,10 +48,12 @@ export function SalesView({ view }: { view: AnalyticsView }) {
         <div className="an-card__body an-daily__body">
           <div className="an-daily__scroll">
             <DailyChart
-              current={data.daily.current}
-              previous={data.daily.previous}
-              firstDay={1}
-              axisLabel={pick(data.daily.axisLabel, locale)}
+              current={daily.current}
+              previous={daily.previous}
+              labels={labels}
+              titles={titles}
+              axisLabel={t(isMonth ? 'daily.axisMonths' : 'daily.axisDays', { range })}
+              lastIsToday={!isMonth && daily.days.at(-1) === data.today}
             />
           </div>
         </div>
@@ -51,17 +66,14 @@ export function SalesView({ view }: { view: AnalyticsView }) {
             <b>{t('daily.mln', { value: dec1(data.daily.previousTotal, locale) })}</b>
           </span>
           <span>
-            {t('daily.best')}{' '}
+            {t(isMonth ? 'daily.bestMonth' : 'daily.best')}{' '}
             <b>
-              {(() => {
-                const values = data.daily.current;
-                const i = values.indexOf(Math.max(...values));
-                return t('daily.bestValue', {
-                  day: i + 1,
-                  month: dayMonth(t, data.today),
-                  value: dec1(values[i] ?? 0, locale),
-                });
-              })()}
+              {best >= 0 && (daily.current[best] ?? 0) > 0
+                ? t('daily.bestValue', {
+                    label: titles[best],
+                    value: dec1(daily.current[best] ?? 0, locale),
+                  })
+                : '—'}
             </b>
           </span>
           <span>

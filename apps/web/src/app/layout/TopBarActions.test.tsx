@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSettingsHandlers, makeAdmin, makeCompanySettings, makeUser, server } from '@/test';
 import { navParentOf } from '@/app/router';
+import { storage } from '@/lib/storage';
 import { forceLogout } from '@/auth/session';
 import { i18n } from '@/i18n';
 import { renderApp } from '@/test/renderWithProviders';
@@ -17,6 +18,38 @@ describe('Yuqori panel: maket tugmalari', () => {
     const { user, router } = renderApp({ route: '/settings', user: makeAdmin() });
     await user.click(await screen.findByRole('button', { name: 'Buyurtma' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/orders/new'));
+    // Yopilganda qaytish uchun kelgan sahifa (`NewOrderPage` o'qiydi).
+    expect(router.state.location.state).toEqual({ from: '/settings' });
+  });
+
+  it('D-01 davomat: namuna belgisi, halol matn; F5 dan keyin (shu kun, shu xodim) saqlanadi', async () => {
+    const user = makeUser();
+    const first = renderApp({ route: '/tasks', user });
+    const group = await screen.findByRole('group', { name: 'Davomat' });
+    expect(group).toHaveTextContent('Namuna');
+    await first.user.click(within(group).getByRole('button', { name: 'Keldim' }));
+    expect(await screen.findByText(/Keldingiz: \d\d:\d\d\. Namuna rejim/)).toBeInTheDocument();
+    first.unmount();
+  });
+
+  it('D-01 davomat: F5 dan keyin storage dan tiklanadi — faqat shu xodim va shu kun', async () => {
+    const user = makeUser();
+    const d = new Date();
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    storage.set('attendance', { userId: user.id, day, status: 'in', since: '09:12' });
+    const a = renderApp({ route: '/tasks', user });
+    const g0 = await screen.findByRole('group', { name: 'Davomat' });
+    await waitFor(() => expect(g0).toHaveTextContent(/Ishdaman · 09:12/));
+    a.unmount();
+    // Kechagi yozuv — boshlang'ich holat
+    storage.set('attendance', { userId: user.id, day: '2000-01-01', status: 'in', since: '09:12' });
+    const b = renderApp({ route: '/tasks', user });
+    const g = await screen.findByRole('group', { name: 'Davomat' });
+    expect(await within(g).findByRole('button', { name: 'Keldim' })).toBeInTheDocument();
+    b.unmount();
+    // Chiqishda o'chadi (X-4)
+    storage.set('attendance', { userId: user.id, day, status: 'in', since: '09:12' });
+    act(() => forceLogout());
   });
 
   it('davomat: Keldim → «Ishdaman · HH:MM | Ketdim» → tasdiq → Qaytib keldim', async () => {
@@ -46,6 +79,18 @@ describe('Yuqori panel: maket tugmalari', () => {
     const again = await screen.findByRole('group', { name: 'Davomat' });
     expect(within(again).getByRole('button', { name: 'Keldim' })).toBeInTheDocument();
     expect(again).not.toHaveTextContent(/Ishdaman/);
+  });
+
+  it('D-08: 403 — yuqori panel h1 va tab «Ruxsat yo`q», «Bosh sahifaga» havolasi bor', async () => {
+    renderApp({ route: '/settings/users', user: makeUser() });
+    expect(
+      await screen.findByRole('heading', { level: 2, name: "Ruxsat yo'q" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("Ruxsat yo'q");
+    expect(screen.getByRole('navigation', { name: 'Joylashuv' })).toHaveTextContent(/^Ruxsat yo'q/);
+    await waitFor(() => expect(document.title).toMatch(/^Ruxsat yo'q — /));
+    const home = screen.getByRole('link', { name: 'Bosh sahifaga' });
+    expect(home.getAttribute('href')).not.toBe('/settings/users');
   });
 
   it('tizim holati belgisi (`analytics.read`) tizim holati sahifasini ochadi', async () => {

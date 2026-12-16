@@ -10,7 +10,7 @@ export type TaskPageState = {
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAX_Q = 100;
+export const MAX_Q = 100;
 
 /** Noto'g'ri qiymatlar (uuid emas, noma'lum `only`) tashlanadi: backend 400 qaytarmasin. */
 export function parseState(sp: URLSearchParams): TaskPageState {

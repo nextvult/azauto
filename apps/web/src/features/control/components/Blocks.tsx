@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/app/preferences';
 import { Badge } from '@/ui';
@@ -6,7 +5,6 @@ import type { CoachCall, ControlAlert, ControlReport } from '../demo';
 import { num, pick, secondsLabel } from '../helpers';
 import { CtIcon } from '../icons';
 import { Section } from './Section';
-import { Segment } from './Segment';
 
 /** «Ogohlantirishlar» (namuna): 15+ daqiqa javobsiz suhbatlar. */
 export function AlertsSection({ alerts }: { alerts: readonly ControlAlert[] }) {
@@ -43,8 +41,6 @@ export function AlertsSection({ alerts }: { alerts: readonly ControlAlert[] }) {
   );
 }
 
-type CoachPeriod = 'today' | 'yesterday' | 'month';
-const COACH_PERIODS: readonly CoachPeriod[] = ['today', 'yesterday', 'month'];
 const WEAK_SCORE = 60;
 
 function CoachRow({ call }: { call: CoachCall }) {
@@ -98,22 +94,12 @@ function CoachRow({ call }: { call: CoachCall }) {
 export function CoachSection({ coach }: { coach: ControlReport['coach'] }) {
   const { t } = useTranslation('control');
   const { locale } = useLocale();
-  const [period, setPeriod] = useState<CoachPeriod>('today');
   const { summary, calls } = coach;
   return (
     <Section
       icon="robot"
       title={t('coach.title')}
       description={t('coach.description')}
-      actions={
-        <Segment
-          small
-          label={t('coach.period')}
-          items={COACH_PERIODS.map((p) => ({ value: p, label: t(`coach.${p}`) }))}
-          value={period}
-          onChange={setPeriod}
-        />
-      }
       footer={
         <div className="cn-legend">
           <span>

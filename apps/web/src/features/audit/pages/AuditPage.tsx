@@ -40,7 +40,7 @@ const ENTITY_ID_DEBOUNCE_MS = 400;
 
 /** F.8.1 `/settings/audit` — texnik audit jurnali (TZ 0.8, `audit.read`). Aralashuvlar jurnali — `InterventionsPage`. */
 export default function AuditPage() {
-  const { t } = useTranslation('audit');
+  const { t } = useTranslation(['audit', 'shell']);
   const { locale } = useLocale();
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
@@ -101,6 +101,26 @@ export default function AuditPage() {
   const actionLabel = (e: AuditEntry) =>
     isKnownAction(e.action) ? t(`actions.${e.action}`) : e.action;
 
+  /**
+   * E-04: «Obyekt» ustunida UUID/xom kalit o'rniga nom — frontend biladiganlari: xodim (ro'yxatdan),
+   * savdo turi (voronka, taqsimlash), sozlama kaliti. Qolganlari (lid manbai, sessiya) uchun backend
+   * yorliq bermaydi — ID ko'rinadi.
+   */
+  const entityName = (e: AuditEntry): string | null => {
+    const id = e.entityId;
+    if (!id) return null;
+    if (e.entityType === 'User') return actorNames.get(id) ?? null;
+    if (id === 'RETAIL' || id === 'WHOLESALE') return t(`shell:segment.${id}`);
+    if (e.entityType === 'Setting') {
+      const [key = id, scope] = id.split(/[|:]/);
+      const label = t(`settingKeys.${key}`, { defaultValue: key });
+      return scope === 'RETAIL' || scope === 'WHOLESALE'
+        ? `${label} · ${t(`shell:segment.${scope}`)}`
+        : label;
+    }
+    return null;
+  };
+
   const columns: TableColumn<AuditEntry>[] = [
     {
       key: 'time',
@@ -132,14 +152,23 @@ export default function AuditPage() {
     {
       key: 'entity',
       header: t('columns.entity'),
-      cell: (e) => (
-        <>
-          <div>
-            {isKnownEntityType(e.entityType) ? t(`entities.${e.entityType}`) : e.entityType}
-          </div>
-          {e.entityId && <code className="audit-code audit-entity-id">{e.entityId}</code>}
-        </>
-      ),
+      cell: (e) => {
+        const name = entityName(e);
+        return (
+          <>
+            <div>
+              {isKnownEntityType(e.entityType) ? t(`entities.${e.entityType}`) : e.entityType}
+            </div>
+            {name ? (
+              <span className="audit-entity-name" title={e.entityId ?? undefined}>
+                {name}
+              </span>
+            ) : (
+              e.entityId && <code className="audit-code audit-entity-id">{e.entityId}</code>
+            )}
+          </>
+        );
+      },
     },
     {
       key: 'detail',

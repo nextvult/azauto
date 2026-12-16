@@ -22,6 +22,50 @@ export function filterProducts(list: readonly Product[], f: ProductFilters): Pro
   );
 }
 
+/** Jadvalning bir sahifasidagi qator soni. */
+export const PAGE_SIZE = 10;
+
+export type SortKey = 'code' | 'name' | 'brand' | 'stock' | 'price' | 'wholesaleUsd';
+export type ProductSort = { key: SortKey | null; dir: 'asc' | 'desc' };
+export const NO_SORT: ProductSort = { key: null, dir: 'asc' };
+
+/** Sahifalash: hammasi (≤ 7) yoki 1 … joriy atrofi … oxirgi. */
+export function pageButtons(count: number, page: number): (number | null)[] {
+  if (count <= 7) return Array.from({ length: count }, (_, i) => i + 1);
+  const out: (number | null)[] = [1];
+  const from = Math.max(2, Math.min(page - 1, count - 3));
+  const to = Math.min(count - 1, Math.max(page + 1, 4));
+  if (from > 2) out.push(null);
+  for (let n = from; n <= to; n++) out.push(n);
+  if (to < count - 1) out.push(null);
+  out.push(count);
+  return out;
+}
+
+/** Ustun bosilganda: yangi ustun — o'suvchi, o'sha ustun — teskari. */
+export function nextSort(s: ProductSort, key: SortKey): ProductSort {
+  return s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' };
+}
+
+const collator = new Intl.Collator(['uz', 'ru'], { numeric: true, sensitivity: 'base' });
+
+/** Barqaror saralash (teng qiymatlarda asl tartib qoladi). */
+export function sortProducts(list: readonly Product[], s: ProductSort): Product[] {
+  const { key } = s;
+  if (!key) return [...list];
+  const sign = s.dir === 'asc' ? 1 : -1;
+  return [...list].sort((a, b) => {
+    const x = a[key];
+    const y = b[key];
+    return (
+      sign *
+      (typeof x === 'number' && typeof y === 'number'
+        ? x - y
+        : collator.compare(String(x), String(y)))
+    );
+  });
+}
+
 /** Kam qoldiq chegarasi (maket: 1–3 sariq, 0 qizil). */
 export function stockLevel(stock: number): 'out' | 'low' | 'ok' {
   return stock <= 0 ? 'out' : stock <= 3 ? 'low' : 'ok';

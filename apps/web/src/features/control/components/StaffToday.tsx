@@ -85,7 +85,11 @@ export function StaffTodaySection({ rows }: { rows: readonly Row[] }) {
               </tr>
             ) : (
               rows.map((r) => (
-                <tr key={r.id} data-clickable="" onClick={() => void navigate('/payroll')}>
+                <tr
+                  key={r.id}
+                  data-clickable=""
+                  onClick={() => void navigate(`/payroll?xodim=${encodeURIComponent(r.id)}`)}
+                >
                   <td>
                     <div className="cn-person">
                       <span className="cn-avatar" data-online={r.online} aria-hidden="true">
@@ -93,7 +97,7 @@ export function StaffTodaySection({ rows }: { rows: readonly Row[] }) {
                       </span>
                       <div>
                         <Link
-                          to="/payroll"
+                          to={`/payroll?xodim=${encodeURIComponent(r.id)}`}
                           className="cn-person__name"
                           onClick={(e) => e.stopPropagation()}
                         >

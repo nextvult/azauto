@@ -34,11 +34,14 @@ export type AutosaveFormOptions<T extends object> = {
 
 export type AutosaveForm<T extends object> = {
   value: <K extends keyof T>(field: K) => T[K];
-  /** `local` — faqat ko'rinishda (masalan yangi bo'sh telefon qatori): navbatga qo'yilmaydi. */
+  /**
+   * `local` — faqat ko'rinishda (masalan yangi bo'sh telefon qatori): navbatga qo'yilmaydi.
+   * `send` — navbatga `normalize(value)` o'rniga aynan shu qiymat (ko'rinish ≠ yuboriladigan).
+   */
   set: <K extends keyof T>(
     field: K,
     value: T[K],
-    opts?: { immediate?: boolean; local?: boolean },
+    opts?: { immediate?: boolean; local?: boolean; send?: T[K] },
   ) => void;
   /** Ko'p maydonni birdan (F.11.4 «Qo'llash»): navbat orqali darhol yuboriladi. */
   apply: (fields: Partial<T>) => void;
@@ -125,10 +128,15 @@ export function useAutosaveForm<T extends object>(o: AutosaveFormOptions<T>): Au
   const { setField, resolveConflict: resolveRaw, flush } = autosave;
 
   const set = useCallback(
-    <K extends keyof T>(field: K, value: T[K], opts?: { immediate?: boolean; local?: boolean }) => {
+    <K extends keyof T>(
+      field: K,
+      value: T[K],
+      opts?: { immediate?: boolean; local?: boolean; send?: T[K] },
+    ) => {
       setDraft((d) => ({ ...d, [field]: value }));
       if (opts?.local) return;
-      setField(field, normalize(field, value) as T[K], { immediate: opts?.immediate ?? false });
+      const queued = opts && 'send' in opts ? opts.send : normalize(field, value);
+      setField(field, queued as T[K], { immediate: opts?.immediate ?? false });
     },
     [setField, normalize],
   );

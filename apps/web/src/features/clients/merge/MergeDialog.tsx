@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { Banner, Button, Dialog, Field, Select } from '@/ui';
 import type { ClientListItem } from '../types';
+import { formatPhone } from '../list/format';
 import { useMergeClients } from './queries';
 
 // F.8.7 / 1.15 / manba 5.5: ikki karta → asosiysi tanlanadi («ID saqlanadi») → qaytarib
@@ -70,7 +71,8 @@ export function MergeDialog({ open, clients, onClose, onDone }: MergeDialogProps
             <div key={c.id} className="clients-merge-card" data-primary={c.id === primary.id}>
               <strong>{c.name}</strong>
               <div className="clients-muted">
-                {t('merge.number', { number: c.number })} · {c.primaryPhone ?? t('row.noPhone')}
+                {t('merge.number', { number: c.number })} ·{' '}
+                {c.primaryPhone ? formatPhone(c.primaryPhone) : t('row.noPhone')}
               </div>
               <div className="clients-muted">
                 {t('columns.owner')}: {c.ownerName ?? '—'}

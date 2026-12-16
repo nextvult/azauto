@@ -1,5 +1,5 @@
 import type { Permission } from '@azauto/shared';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { uuid } from '@/lib/uuid';
 import { setSession } from '@/auth/authStore';
@@ -178,7 +178,8 @@ describe('TasksPage: doska', () => {
     const owner = uuid();
     const state = stateful(makeBoard());
     setup(`${ROUTE}?only=RECONTACT&owner=${owner}&q=a`, ['tasks.readAll']);
-    await screen.findByRole('region', { name: 'Bugun' });
+    // Filtr bo'yicha hammasi bo'sh — uchta bo'sh ustun o'rniga alohida holat (D-10).
+    await screen.findByText("Tanlangan filtr bo'yicha ochiq vazifa yo'q");
     const url = state.calls[0]!;
     expect(url.searchParams.get('only')).toBe('RECONTACT');
     expect(url.searchParams.get('ownerId')).toBe(owner);
@@ -207,6 +208,37 @@ describe('TasksPage: doska', () => {
     setup(ROUTE, []);
     await screen.findByRole('region', { name: 'Bugun' });
     expect(screen.queryByRole('combobox', { name: "Mas'ul" })).not.toBeInTheDocument();
+  });
+
+  it("T20b (D-10, D-11, D-12): bo'sh natijada tozalash; mas'ul ro'yxatida faqat vazifa ola oladiganlar; «Orqaga» oldingi filtr", async () => {
+    const ali = { id: uuid(), name: 'Alibek', role: 'OPERATOR', isActive: true };
+    const usta = { id: uuid(), name: 'Usta Umid', role: 'MASTER', isActive: true };
+    const kuryer = { id: uuid(), name: 'Kuryer Karim', role: 'COURIER', isActive: true };
+    server.use(
+      ...createTaskHandlers({ board: makeBoard() }),
+      http.get(`${API}/users`, () =>
+        HttpResponse.json({ items: [ali, usta, kuryer], nextCursor: null }),
+      ),
+    );
+    const { user, router } = setup(`${ROUTE}?q=yo%27q`, ['tasks.readAll', 'users.readBasic']);
+    const select = await screen.findByRole('combobox', { name: "Mas'ul" });
+    await screen.findByRole('option', { name: 'Alibek' });
+    expect(within(select).queryByRole('option', { name: 'Usta Umid' })).not.toBeInTheDocument();
+    expect(within(select).queryByRole('option', { name: 'Kuryer Karim' })).not.toBeInTheDocument();
+
+    await user.selectOptions(select, 'Alibek');
+    await waitFor(() => expect(router.state.location.search).toContain(`owner=${ali.id}`));
+    expect(await screen.findByText("«yo'q» bo'yicha hech narsa topilmadi")).toBeInTheDocument();
+
+    // Filtr tarixga yozilgan: «Orqaga» — mas'ulsiz holat (sahifadan chiqib ketmaydi).
+    await act(() => router.navigate(-1));
+    expect(router.state.location.pathname).toBe(ROUTE);
+    expect(router.state.location.search).not.toContain('owner=');
+    await act(() => router.navigate(1));
+
+    await user.click(await screen.findByRole('button', { name: 'Filtrni tozalash' }));
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    expect(screen.getByRole('searchbox', { name: 'Qidirish' })).toHaveValue('');
   });
 
   it("T21: «Yana ko'rsatish (N)» keyingi sahifani kursor bilan oladi (F.5.4)", async () => {
@@ -537,7 +569,7 @@ describe('TasksPage: ichki sahifalar (havola-tablar)', () => {
     await user.click(await within(tabs).findByRole('link', { name: /Bajarilganlar\s*4/ }));
     expect(router.state.location.pathname).toBe('/tasks/done');
     expect(router.state.location.search).toBe('?q=ali');
-    expect(await screen.findByText("Bajarilgan vazifa yo'q")).toBeInTheDocument();
+    expect(await screen.findByText("«ali» bo'yicha hech narsa topilmadi")).toBeInTheDocument();
     unmount();
 
     const r = setup(`${ROUTE}?view=done&owner=x`);

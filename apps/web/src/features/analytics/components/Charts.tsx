@@ -46,16 +46,33 @@ export function Sparkline({
   );
 }
 
+/** `raw` dan katta eng kichik 1·2·4·5 × 10ⁿ qadam. */
+function niceStep(raw: number): number {
+  const p = 10 ** Math.floor(Math.log10(raw));
+  return ([1, 2, 4, 5, 10].find((m) => m * p >= raw) ?? 10) * p;
+}
+
 type DailyChartProps = {
   current: readonly number[];
   previous: readonly number[];
-  /** Kun raqami (1 dan) — X o'qi belgilari. */
-  firstDay: number;
+  /** X o'qi belgilari (kun raqami yoki oy), har nuqtaga bittadan. */
+  labels: readonly string[];
+  /** Nuqta izohi (tooltip): «12-dekabr» kabi to'liq nom. */
+  titles: readonly string[];
   axisLabel: string;
+  /** Oxirgi nuqta — bugun (kun hali tugamagan): ajratib ko'rsatiladi. */
+  lastIsToday: boolean;
 };
 
 /** Kunlik savdo: 760×300, Y 0–16 mln (4 qadam), joriy davr maydoni + oldingi davr uzuk chizig'i. */
-export function DailyChart({ current, previous, firstDay, axisLabel }: DailyChartProps) {
+export function DailyChart({
+  current,
+  previous,
+  labels,
+  titles,
+  axisLabel,
+  lastIsToday,
+}: DailyChartProps) {
   const { t } = useTranslation('analytics');
   const W = 760;
   const H = 300;
@@ -64,12 +81,17 @@ export function DailyChart({ current, previous, firstDay, axisLabel }: DailyChar
   const T = 22;
   const B = 44;
   const peak = Math.max(...current, ...previous, 1);
-  const ymax = Math.max(16, Math.ceil(peak / 4) * 4);
+  // Y o'qi: 4 ta «yumaloq» qadam (4, 5, 10, 20, 50, 100 …) — katta davrda ham to'r siyrak.
+  const step = niceStep(Math.max(16, peak) / 4);
+  const ymax = Math.ceil(Math.max(16, peak) / step) * step;
   const n = Math.max(current.length - 1, 1);
-  const X = (i: number) => L + (i * (W - L - R)) / n;
+  // Bitta nuqta — o'rtada.
+  const X = (i: number) => (current.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / n);
+  // Ko'p nuqtada har belgi yozilmaydi (bir-biriga minmasin): ~16 tagacha.
+  const every = Math.max(1, Math.ceil(current.length / 16));
   const Y = (v: number) => T + (1 - v / ymax) * (H - T - B);
   const grid: number[] = [];
-  for (let g = 0; g <= ymax; g += 4) grid.push(g);
+  for (let g = 0; g <= ymax; g += step) grid.push(g);
   const toPts = (a: readonly number[]) => a.map<Point>((v, i) => [X(i), Y(v)]);
   const cur = toPts(current);
   const prev = toPts(previous);
@@ -102,17 +124,19 @@ export function DailyChart({ current, previous, firstDay, axisLabel }: DailyChar
       <text className="an-chart__axis" x={4} y={10} textAnchor="start">
         {t('daily.unit')}
       </text>
-      {current.map((_, i) => (
-        <text
-          key={i}
-          className={i === lastIdx ? 'an-chart__today' : undefined}
-          x={X(i)}
-          y={H - 26}
-          textAnchor="middle"
-        >
-          {firstDay + i}
-        </text>
-      ))}
+      {current.map((_, i) =>
+        i % every === 0 || i === lastIdx ? (
+          <text
+            key={i}
+            className={lastIsToday && i === lastIdx ? 'an-chart__today' : undefined}
+            x={X(i)}
+            y={H - 26}
+            textAnchor="middle"
+          >
+            {labels[i]}
+          </text>
+        ) : null,
+      )}
       <text className="an-chart__axis" x={(L + W - R) / 2} y={H - 4} textAnchor="middle">
         {axisLabel}
       </text>
@@ -129,10 +153,14 @@ export function DailyChart({ current, previous, firstDay, axisLabel }: DailyChar
           cx={X(i)}
           cy={Y(v)}
           r={i === best ? 5 : 3.4}
-        >
+        />
+      ))}
+      {/* Izoh (tooltip) uchun kattaroq, ko'rinmas nishon: 3,4 px nuqtaga sichqonchani tekkizish qiyin. */}
+      {current.map((v, i) => (
+        <circle key={`hit-${i}`} className="an-chart__hit" cx={X(i)} cy={Y(v)} r={12}>
           <title>
             {t('daily.point', {
-              day: firstDay + i,
+              day: titles[i] ?? '',
               value: fixed1(v),
               previous: fixed1(previous[i] ?? 0),
             })}

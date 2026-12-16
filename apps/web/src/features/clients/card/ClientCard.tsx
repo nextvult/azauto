@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { errorMessage, isApiError } from '@/api/errors';
+import { errorMessage, isApiError, type ApiError } from '@/api/errors';
 import { useCustomFieldsQuery, type CustomField } from '@/app/bootQueries';
 import { keepRouteOnNextSegmentSwitch } from '@/app/guards/keepRoute';
 import { useSegmentSwitch } from '@/app/segmentStore';
@@ -14,6 +14,7 @@ import { registerRealtimeHandlers } from '@/realtime/registry';
 import { Banner, Button, EmptyState, ErrorState, Tabs, toast, type TabItem } from '@/ui';
 import { ClientsIcon } from '../icons';
 import { channelIcon, initials } from '../iconUtils';
+import { formatPhone } from '../list/format';
 import type { ClientCard as ClientCardData } from '../types';
 import { ConflictDialog, PendingChangesBanner, SaveStatus } from './components/AutosaveUi';
 import { CardSkeleton } from './components/CardSkeleton';
@@ -27,9 +28,15 @@ import { ProductRequestDialog, RequestsTab } from './components/RequestsTab';
 import { ShopTab } from './components/ShopTab';
 import { VehiclesTab } from './components/VehiclesTab';
 import { useCardFormat } from './format';
-import { refetchClientCard, useClientCardQuery, useStarMutation } from './queries';
+import {
+  isClientId,
+  refetchClientCard,
+  useCardWhereabouts,
+  useClientCardQuery,
+  useStarMutation,
+} from './queries';
 import { serverFieldErrors } from './serverErrors';
-import { cardTabPath, type CardTab } from './tabs';
+import { cardTabPath, opensChat, type CardTab } from './tabs';
 import { useHasClientCardSlot } from './slotRegistry';
 import { ClientCardSlot } from './slots';
 import type { ClientFormValues } from './types';
@@ -132,28 +139,19 @@ export function ClientCard({ clientId, onClose, tab, onTabChange }: ClientCardPr
   if (gone?.reason === 'moved' && gone.to) {
     return <CardState title={t('state.moved', { segment: t(`segment.${gone.to}`) })} />;
   }
+  // Buzuq id (`/clients/abc`) — so'rovsiz darhol «topilmadi» (B-07: chat/vazifa slotlari ham so'ramaydi).
+  if (!isClientId(clientId)) {
+    return <CardState title={t('state.notFound')} description={t('state.notFoundHint')} />;
+  }
   if (query.isPending) return <CardSkeleton clientId={clientId} tab={tab} />;
   if (query.isError) {
     const e = query.error;
-    // Buzuq id (`/clients/abc`) — backend 400 VALIDATION_ERROR qaytaradi: foydalanuvchi uchun bu ham «topilmadi».
-    if (
-      isApiError(e) &&
-      (e.status === 404 || (e.status === 400 && e.code === 'VALIDATION_ERROR'))
-    ) {
-      const other: Segment = segment === 'RETAIL' ? 'WHOLESALE' : 'RETAIL';
-      return (
-        <CardState
-          title={t('state.notFound')}
-          description={t('state.notFoundHint')}
-          action={
-            canSwitch ? (
-              <Button onClick={() => switchHere(other)}>
-                {t('state.trySegment', { segment: t(`segment.${other}`) })}
-              </Button>
-            ) : undefined
-          }
-        />
-      );
+    if (isApiError(e) && e.status === 404) {
+      return <NotFoundState clientId={clientId} error={e} onSwitch={switchHere} />;
+    }
+    // Eski backend buzuq id'ga 400 VALIDATION_ERROR qaytaradi: foydalanuvchi uchun bu ham «topilmadi».
+    if (isApiError(e) && e.status === 400 && e.code === 'VALIDATION_ERROR') {
+      return <CardState title={t('state.notFound')} description={t('state.notFoundHint')} />;
     }
     if (isApiError(e) && e.status === 403) return <CardState title={t('state.forbidden')} />;
     return (
@@ -193,6 +191,61 @@ export function ClientCard({ clientId, onClose, tab, onTabChange }: ClientCardPr
   );
 }
 
+/**
+ * B-05: 404 karta — birlashtirilgan bo'lsa asosiy kartaga yo'naltiriladi, savatda bo'lsa shu aytiladi,
+ * boshqa bo'limda topilsa o'tish tugmasi; aniqlanmasa — tugmasiz «topilmadi».
+ */
+function NotFoundState({
+  clientId,
+  error,
+  onSwitch,
+}: {
+  clientId: string;
+  error: ApiError;
+  onSwitch: (to: Segment) => void;
+}) {
+  const { t } = useTranslation('clientCard');
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  const { segment, canSwitch } = useSegmentSwitch();
+  const canTrash = usePermission('clients.trash');
+  const other: Segment = segment === 'RETAIL' ? 'WHOLESALE' : 'RETAIL';
+  const where = useCardWhereabouts(clientId, error, {
+    canTrash,
+    otherSegment: canSwitch ? other : null,
+  });
+  const mergedTo = where.data?.kind === 'merged' ? where.data.to : null;
+  useEffect(() => {
+    if (!mergedTo) return;
+    toast.info(t('state.merged'));
+    void navigate({ pathname: `/clients/${mergedTo}`, search }, { replace: true });
+  }, [mergedTo, navigate, search, t]);
+
+  if (where.isPending || mergedTo) return <CardSkeleton clientId={clientId} tab={undefined} bare />;
+  const w = where.data ?? { kind: 'none' as const };
+  if (w.kind === 'trashed') {
+    return (
+      <CardState
+        title={t('state.inTrash')}
+        action={<Link to="/clients/trash">{t('state.openTrash')}</Link>}
+      />
+    );
+  }
+  if (w.kind === 'otherSegment') {
+    return (
+      <CardState
+        title={t('state.otherSegment', { segment: t(`segment.${w.segment}`) })}
+        action={
+          <Button onClick={() => onSwitch(w.segment)}>
+            {t('state.switchSegment', { segment: t(`segment.${w.segment}`) })}
+          </Button>
+        }
+      />
+    );
+  }
+  return <CardState title={t('state.notFound')} description={t('state.notFoundHint')} />;
+}
+
 type CardViewProps = {
   card: ClientCardData;
   defs: readonly CustomField[];
@@ -217,8 +270,9 @@ function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: 
   const [localTab, setLocalTab] = useState<TabValue>('main');
   const tab = routeTab ?? localTab;
   const setTab = onTabChange ?? setLocalTab;
-  // Telefonda ichki sahifa (masalan `/cars`) havola bilan ochilsa — chat emas, ma'lumot ustuni.
-  const [infoOpen, setInfoOpen] = useState(() => tab !== 'main');
+  // Telefonda ichki sahifa (masalan `/cars`) havola bilan ochilsa — chat emas, ma'lumot ustuni;
+  // `?open=chat` (bildirishnoma havolasi, B-11) esa har doim chatni ochadi.
+  const [infoOpen, setInfoOpen] = useState(() => tab !== 'main' && !opensChat(search));
   const [requesting, setRequesting] = useState(false);
   const [external, setExternal] = useState(false);
   const hasSide = useHasClientCardSlot('orders');
@@ -419,7 +473,9 @@ function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: 
           <ConflictDialog<ClientFormValues>
             conflicts={form.conflicts}
             label={fieldLabel}
-            format={(_f, v) => show(v, t)}
+            format={(f, v) =>
+              show(f === 'phones' && Array.isArray(v) ? v.map((p) => formatPhone(String(p))) : v, t)
+            }
             onResolve={form.resolveConflict}
           />
         </div>

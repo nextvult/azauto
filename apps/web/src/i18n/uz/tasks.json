@@ -5,7 +5,8 @@
     "hint": "Bugun kimga qo'ng'iroq qilish va nima qilish kerakligi shu yerda. Bajarilganini belgilang.",
     "helpBefore": "Katakchani belgilasangiz vazifa ",
     "helpStrong": "bajarilgan",
-    "helpAfter": " hisoblanadi. Soat tugmasi vazifani keyinga suradi."
+    "helpAfter": " hisoblanadi. Soat tugmasi vazifani keyinga suradi.",
+    "emptyFiltered": "Tanlangan filtr bo'yicha ochiq vazifa yo'q"
   },
   "filters": {
     "title": "Vazifalar filtri",
@@ -18,7 +19,8 @@
     "doneCount": "Bajarilganlar",
     "done": "Bajarilgan vazifalar",
     "label": "Filtr",
-    "searchPlaceholder": "Mijoz yoki vazifa"
+    "searchPlaceholder": "Mijoz yoki vazifa",
+    "clear": "Filtrni tozalash"
   },
   "columns": {
     "overdue": "Muddati o'tgan",
@@ -115,7 +117,10 @@
       "in3days": "3 kundan keyin",
       "nextWeek": "Keyingi hafta"
     },
-    "followUpHint": "Keyingi aloqa uchun mavjud vazifa yangilanadi, ortiqchalari «takror» deb yopiladi."
+    "followUpHint": "Keyingi aloqa uchun mavjud vazifa yangilanadi, ortiqchalari «takror» deb yopiladi.",
+    "replaceWarning": "Bu mijozda ochiq aloqa vazifasi bor: «{{text}}», muddati {{due}}. Yangi vazifa ochilmaydi — o'sha vazifa yangilanadi: muddat, matn va mas'ul shu oynadagi qiymatlarga almashadi.",
+    "replaceWarningOwner": "Bu mijozda ochiq aloqa vazifasi bor: «{{text}}», mas'ul {{owner}}, muddati {{due}}. Yangi vazifa ochilmaydi — o'sha vazifa yangilanadi: muddat, matn va mas'ul shu oynadagi qiymatlarga almashadi.",
+    "replaceNoText": "matnsiz"
   },
   "validation": {
     "dueRequired": "Sanani tanlang",
@@ -156,11 +161,15 @@
       "OTHER_SEGMENT": "boshqa bo'limdagi mijoz",
       "ERROR": "xatolik yuz berdi"
     },
-    "button": "Vazifa qo'yish"
+    "button": "Vazifa qo'yish",
+    "replaceNote": "Mijozda ochiq aloqa vazifasi bo'lsa, yangisi ochilmaydi: o'sha vazifaning muddati va matni shu yerdagiga almashadi, mas'uli — mijoz mas'uli bo'ladi."
   },
   "done": {
     "empty": "Bajarilgan vazifa yo'q",
-    "more": "Yana yuklash"
+    "more": "Yana yuklash",
+    "emptySearch": "«{{q}}» bo'yicha hech narsa topilmadi",
+    "emptyFiltered": "Tanlangan filtr bo'yicha bajarilgan vazifa yo'q",
+    "emptySearchHint": "Boshqa so'z bilan qidiring yoki filtrni tozalang."
   },
   "main": {
     "none": "Vazifa yo'q",

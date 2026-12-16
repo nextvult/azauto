@@ -24,6 +24,9 @@
         try {
           var raw = window.localStorage.getItem('azauto.theme');
           var theme = raw ? JSON.parse(raw) : null;
+          if (theme === 'system') {
+            theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
           if (theme === 'light' || theme === 'dark') {
             document.documentElement.setAttribute('data-theme', theme);
           }
@@ -39,7 +42,15 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Statik splash: JS va til fayllari yuklanguncha bo'sh oq ekran emas — `BootScreen` bilan AYNAN bir xil
+         belgi (boshlang'ich CSS'dagi `.boot-screen`/`.ui-spinner`, tema ranglarida, 300 ms dan keyin
+         chiqadi), shuning uchun React chizganda almashinuv sezilmaydi. Inline skript/uslub yo'q (CSP);
+         `createRoot().render()` bu belgini almashtiradi. -->
+    <div id="root">
+      <div class="boot-screen" aria-busy="true">
+        <span class="ui-spinner" aria-hidden="true"></span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

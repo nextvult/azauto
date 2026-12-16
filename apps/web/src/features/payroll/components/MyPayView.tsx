@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+import { usePermission } from '@/auth/usePermission';
 import { Badge } from '@/ui';
 import {
   manualSum,
@@ -20,6 +21,7 @@ import '../my.css';
 
 /** «Mening oyligim» (oddiy xodim ko'rinishi): daromad, kunlik savdo, ushlanmalar, davomat. */
 export function MyPayView({ data }: { data: PayrollData }) {
+  const canAll = usePermission('payroll.readAll');
   const { t } = useTranslation('payroll');
   const e = data.employees.find((x) => x.id === data.me.id);
   const att = data.attendance.find((x) => x.id === data.me.id);
@@ -137,7 +139,14 @@ export function MyPayView({ data }: { data: PayrollData }) {
   return (
     <>
       <Hint icon="koz">
-        {t('mine.preview')} · <b>{e.name}</b>. {t('mine.previewText')}
+        {canAll ? (
+          <>
+            {t('mine.preview')} · <b>{e.name}</b>. {t('mine.previewText')}
+          </>
+        ) : (
+          // Oddiy xodim: bu UNING oyligi emas — namuna xodimniki (backend kelguncha).
+          <>{t('mine.demoOther', { name: e.name })}</>
+        )}
       </Hint>
       <div className="pr-my">
         <div className="pr-my__col">

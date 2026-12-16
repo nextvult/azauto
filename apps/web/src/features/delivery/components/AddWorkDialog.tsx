@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Field, Input, Select } from '@/ui';
 import { money, parseAmount } from '../format';
@@ -35,15 +35,25 @@ export function AddWorkDialog({
   onSubmit: (v: NewWork) => void;
 }) {
   const { t } = useTranslation('delivery');
+  // Saqlanmagan o'zgarish bo'lsa Esc/fon/«×»/«Bekor qilish» avval tasdiq so'raydi (ui/Dialog `dirty`).
+  const [dirty, setDirty] = useState(false);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    setDirty(false);
+  }
+  const closeRef = useRef<(() => void) | null>(null);
   return (
     <Dialog
+      dirty={dirty}
+      closeRef={closeRef}
       open={open}
       onClose={onClose}
       title={t('workDialog.title')}
       description={t('workDialog.description')}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={() => closeRef.current?.()}>
             {t('addDialog.cancel')}
           </Button>
           <Button variant="primary" type="submit" form={FORM_ID}>
@@ -53,14 +63,16 @@ export function AddWorkDialog({
         </>
       }
     >
-      {open && (
-        <AddWorkForm
-          masters={masters}
-          services={services}
-          defaultDate={defaultDate}
-          onSubmit={onSubmit}
-        />
-      )}
+      <div style={{ display: 'contents' }} onChange={() => setDirty(true)}>
+        {open && (
+          <AddWorkForm
+            masters={masters}
+            services={services}
+            defaultDate={defaultDate}
+            onSubmit={onSubmit}
+          />
+        )}
+      </div>
     </Dialog>
   );
 }

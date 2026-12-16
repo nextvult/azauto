@@ -11,6 +11,7 @@ import {
   Select,
   toast,
 } from '@/ui';
+import { usePermission } from '@/auth/usePermission';
 import { ImportDialog } from '../components/ImportDialog';
 import { PageTabs } from '../components/PageTabs';
 import { ProductDrawer } from '../components/ProductDrawer';
@@ -18,7 +19,16 @@ import { ProductsSkeleton } from '../components/ProductsSkeleton';
 import { ProductsTable } from '../components/ProductsTable';
 import { StatCards } from '../components/StatCards';
 import { BRANDS } from '../demo';
-import { EMPTY_FILTERS, filterProducts, toCsv, type ProductFilters } from '../filter';
+import {
+  EMPTY_FILTERS,
+  filterProducts,
+  nextSort,
+  NO_SORT,
+  sortProducts,
+  toCsv,
+  type ProductFilters,
+  type ProductSort,
+} from '../filter';
 import { Ico } from '../icons';
 import { useProductsData } from '../queries';
 import type { Product, ProductGroup, ProductsData } from '../types';
@@ -40,8 +50,13 @@ export default function ProductsPage() {
   );
 }
 
+/**
+ * «Import» (tayyor prays faylini yuklash) — faqat admin (01-hujjat, rollar jadvali). Alohida kalit
+ * yo'q: `settings.manage` (BACKENDGA: `products.import` kaliti kerak).
+ */
 function ProductsHeader({ onExport, onImport }: { onExport?: () => void; onImport?: () => void }) {
   const { t } = useTranslation('products');
+  const canImport = usePermission('settings.manage');
   return (
     <PageHeader
       icon={<Ico name="quti" />}
@@ -60,10 +75,12 @@ function ProductsHeader({ onExport, onImport }: { onExport?: () => void; onImpor
             <Ico name="yuklab-olish" />
             {t('page.export')}
           </Button>
-          <Button variant="primary" onClick={onImport} disabled={!onImport}>
-            <Ico name="yuklash" />
-            {t('page.import')}
-          </Button>
+          {canImport && (
+            <Button variant="primary" onClick={onImport} disabled={!onImport}>
+              <Ico name="yuklash" />
+              {t('page.import')}
+            </Button>
+          )}
         </>
       }
     />
@@ -83,17 +100,21 @@ function Products({ data }: { data: ProductsData }) {
   const { t } = useTranslation('products');
   const [filters, setFilters] = useState<ProductFilters>(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<ProductSort>(NO_SORT);
+  const canImport = usePermission('settings.manage');
   const [open, setOpen] = useState<Product | null>(null);
   const [selected, setSelected] = useState<string | null>(data.products[0]?.code ?? null);
   const [importOpen, setImportOpen] = useState(false);
   // Qidiruv maydoni darhol yangilanadi, jadval past ustuvorlikda (yozish qotmasin).
   const deferredFilters = useDeferredValue(filters);
   const rows = useMemo(
-    () => filterProducts(data.products, deferredFilters),
-    [data.products, deferredFilters],
+    () => sortProducts(filterProducts(data.products, deferredFilters), sort),
+    [data.products, deferredFilters, sort],
   );
-  const set = <K extends keyof ProductFilters>(k: K, v: ProductFilters[K]) =>
+  const set = <K extends keyof ProductFilters>(k: K, v: ProductFilters[K]) => {
     setFilters((f) => ({ ...f, [k]: v }));
+    setPage(1);
+  };
 
   const exportCsv = () => {
     const header = (
@@ -115,7 +136,10 @@ function Products({ data }: { data: ProductsData }) {
 
   return (
     <div className="pd-page">
-      <ProductsHeader onExport={exportCsv} onImport={() => setImportOpen(true)} />
+      <ProductsHeader
+        onExport={exportCsv}
+        onImport={canImport ? () => setImportOpen(true) : undefined}
+      />
       <PageTabs />
       <Reveal>
         <StatCards data={data} />
@@ -172,11 +196,15 @@ function Products({ data }: { data: ProductsData }) {
             }}
             page={page}
             onPage={setPage}
+            sort={sort}
+            onSort={(key) => setSort((s) => nextSort(s, key))}
           />
         </Refreshing>
       </Reveal>
       <ProductDrawer data={data} product={open} onClose={() => setOpen(null)} />
-      <ImportDialog data={data} open={importOpen} onClose={() => setImportOpen(false)} />
+      {canImport && (
+        <ImportDialog data={data} open={importOpen} onClose={() => setImportOpen(false)} />
+      )}
     </div>
   );
 }

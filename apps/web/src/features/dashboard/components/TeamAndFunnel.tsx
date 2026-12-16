@@ -15,7 +15,14 @@ function num(v: number | null) {
 }
 
 /** «Jamoa holati» (maket: jadval, Bugun/Hafta segmenti). Namuna ma'lumot — backendda statistika yo'q. */
-export function TeamTable({ team }: { team: DashboardDemo['team'] }) {
+export function TeamTable({
+  team,
+  dates,
+}: {
+  team: DashboardDemo['team'];
+  /** Haqiqiy bugungi sana va oxirgi 7 kun oralig'i (matn). */
+  dates: { today: string; week: string };
+}) {
   const { t } = useTranslation('dashboard');
   const navigate = useNavigate();
   const [period, setPeriod] = useState<Period>('today');
@@ -31,8 +38,8 @@ export function TeamTable({ team }: { team: DashboardDemo['team'] }) {
           <h3 id="db-team-title">{t('team.title')}</h3>
           <div className="db-card__hint">
             {week
-              ? t('team.hintWeek', { range: team.weekRange })
-              : t('team.hintToday', { date: team.todayDate })}
+              ? t('team.hintWeek', { range: dates.week })
+              : t('team.hintToday', { date: dates.today })}
           </div>
         </div>
         <div className="db-card__actions db-segment-sm">

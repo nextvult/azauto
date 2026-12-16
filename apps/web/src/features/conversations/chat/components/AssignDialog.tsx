@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { Button, Dialog, Field, Select, Textarea, toast } from '@/ui';
@@ -23,6 +23,7 @@ export function AssignDialog(p: Props) {
   const assign = useAssignClient(p.clientId, p.segment);
   const [ownerId, setOwnerId] = useState('');
   const [reason, setReason] = useState('');
+  const closeRef = useRef<(() => void) | null>(null);
   const [errors, setErrors] = useState<{ owner?: string; reason?: string; form?: string }>({});
 
   const submit = () => {
@@ -49,10 +50,12 @@ export function AssignDialog(p: Props) {
     <Dialog
       open={p.open}
       onClose={p.onClose}
+      dirty={!!ownerId || !!reason.trim()}
+      closeRef={closeRef}
       title={t('chat:assign.title')}
       footer={
         <>
-          <Button onClick={p.onClose}>{t('common:cancel')}</Button>
+          <Button onClick={() => closeRef.current?.()}>{t('common:cancel')}</Button>
           <Button variant="primary" loading={assign.isPending} onClick={submit}>
             {t('chat:assign.submit')}
           </Button>

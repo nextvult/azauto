@@ -58,6 +58,59 @@ export function formatDate(
   return `${date} ${time}`;
 }
 
+/**
+ * Qisqa oy nomlari (G-05): Chrome ICU `uz` da oy nomi yo'q (`month: 'short'` → «M12»), shuning uchun
+ * `Intl`/`toLocaleString` bilan oy NOMI olinmaydi — shu jadval va `formatDayMonth` ishlatiladi.
+ */
+export const MONTHS_SHORT: Readonly<Record<'uz' | 'ru', readonly string[]>> = {
+  uz: ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'],
+  ru: ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+};
+
+/**
+ * «16-dek» / «16 дек» (ixtiyoriy vaqt: «16-dek, 14:05»; boshqa yil bo'lsa yil qo'shiladi:
+ * «16-dek 2025»). Kompaniya vaqt zonasida (`timeZone`), berilmasa brauzer zonasida.
+ */
+export function formatDayMonth(
+  value: string | Date,
+  opts: { locale: string; timeZone?: string; time?: boolean; now?: Date },
+): string {
+  const d = typeof value === 'string' ? new Date(value) : value;
+  if (Number.isNaN(d.getTime())) return '';
+  const tz = opts.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const f = cached(
+    `dm|${tz}`,
+    () =>
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      }),
+  );
+  const parts = (x: Date) => {
+    const p = f.formatToParts(x);
+    const get = (type: Intl.DateTimeFormatPartTypes) => p.find((q) => q.type === type)?.value ?? '';
+    return {
+      y: get('year'),
+      m: Number(get('month')),
+      d: get('day'),
+      hh: get('hour'),
+      mm: get('minute'),
+    };
+  };
+  const p = parts(d);
+  const lang = opts.locale === 'ru' ? 'ru' : 'uz';
+  const month = MONTHS_SHORT[lang][p.m - 1] ?? '';
+  let out = lang === 'ru' ? `${p.d} ${month}` : `${p.d}-${month}`;
+  if (p.y !== parts(opts.now ?? new Date()).y) out += ` ${p.y}`;
+  if (opts.time) out += `, ${p.hh}:${p.mm}`;
+  return out;
+}
+
 const DECIMAL_RE = /^-?\d+(\.\d+)?$/;
 
 /**

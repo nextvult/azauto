@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useId, useMemo } from 'react';
+import { useId, useMemo, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, isApiError, mapFieldErrors } from '@/api/errors';
@@ -28,7 +28,9 @@ export function AssignDialog({ clientIds, onClose, onDone }: AssignDialogProps) 
     resolver: zodResolver(assignForm),
     defaultValues: { ownerId: '', reason: '' },
   });
-  const { errors } = form.formState;
+  const { errors, isDirty } = form.formState;
+  // «Bekor qilish» Esc/«×» bilan bir yo'ldan: o'zgarish bo'lsa tasdiq (`ui/Dialog` `dirty`).
+  const closeRef = useRef<(() => void) | null>(null);
 
   const options = useMemo(
     () =>
@@ -63,10 +65,11 @@ export function AssignDialog({ clientIds, onClose, onDone }: AssignDialogProps) 
       open
       onClose={onClose}
       title={t('assign.title')}
-      dismissOnOverlay={false}
+      dirty={isDirty}
+      closeRef={closeRef}
       footer={
         <>
-          <Button onClick={onClose}>{t('common:cancel')}</Button>
+          <Button onClick={() => closeRef.current?.()}>{t('common:cancel')}</Button>
           <Button
             type="submit"
             form={formId}

@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
-import { screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/api/errors';
 import { attachRegistry, detachRegistry, flushCoalesced } from '@/realtime/registry';
 import { setQueryClient } from '@/api/queryClient';
@@ -21,7 +21,10 @@ import {
   validateVehiclePatch,
   vehicleFieldToServer,
 } from './validation';
-import { server } from '@/test';
+import { API, HttpResponse, http, makeAdmin, server, setViewportWidth } from '@/test';
+import { SaveStatus } from './components/AutosaveUi';
+import { showHistoryValue } from './historyFormat';
+import { TextCreateDialog } from './components/TextCreateDialog';
 
 const err = (status: number, code: string, details?: unknown) =>
   new ApiError({ status, code, message: code, details, requestId: 'r' });
@@ -253,5 +256,130 @@ describe('F.8.3 modal-route: ClientCardDialog', () => {
     await nameInput();
     await user.click(screen.getAllByRole('button', { name: 'Yopish' }).at(-1)!);
     expect(closed).toBe(true);
+  });
+});
+
+describe('B-04: tarix qiymatlari odamcha (showHistoryValue)', () => {
+  const f = {
+    yes: 'Ha',
+    no: "Yo'q",
+    date: (iso: string, withTime: boolean) => (withTime ? `D+T(${iso})` : `D(${iso})`),
+  };
+  it("telefonlar massivi — vergul bilan, formatlangan; bo'sh — «—»", () => {
+    expect(showHistoryValue(['+998995255908', '+998772550646'], { ...f, phone: true })).toBe(
+      '+998 99 525 59 08, +998 77 255 06 46',
+    );
+    expect(showHistoryValue([], { ...f, phone: true })).toBe('—');
+    expect(showHistoryValue(null, f)).toBe('—');
+    expect(showHistoryValue('', f)).toBe('—');
+  });
+  it("bool — Ha/Yo'q, sana — sana ko'rinishi, ro'yxat — vergul", () => {
+    expect(showHistoryValue(true, f)).toBe('Ha');
+    expect(showHistoryValue(false, f)).toBe("Yo'q");
+    expect(showHistoryValue('2026-12-16', f)).toBe('D(2026-12-16)');
+    expect(showHistoryValue('2026-12-16T10:00:00.000Z', f)).toBe('D+T(2026-12-16T10:00:00.000Z)');
+    expect(showHistoryValue(['A', 'B'], f)).toBe('A, B');
+    expect(showHistoryValue(42, f)).toBe('42');
+    expect(showHistoryValue('+998901112233', f)).toBe('+998 90 111 22 33');
+    expect(showHistoryValue('INSTAGRAM', { ...f, label: () => 'Instagram' })).toBe('Instagram');
+  });
+  it("«Tarix» tabida telefon o'zgarishi xom JSON emas", async () => {
+    const card = makeCard();
+    renderCard({
+      store: { card },
+      tab: 'history',
+      user: makeAdmin(),
+      handlers: [
+        http.get(`${API}/clients/:id/events`, () =>
+          HttpResponse.json({
+            items: [
+              {
+                id: 'e1',
+                type: 'client.updated',
+                actorType: 'SYSTEM',
+                actorId: null,
+                createdAt: '2026-12-16T10:00:00.000Z',
+                data: {
+                  changes: { phones: { before: ['+998995255908'], after: ['+998772550646'] } },
+                },
+              },
+            ],
+            nextCursor: null,
+          }),
+        ),
+      ],
+    });
+    expect(
+      await screen.findByText(/\+998 99 525 59 08 → \+998 77 255 06 46/, {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/\["/)).not.toBeInTheDocument();
+  });
+});
+
+describe("B-06: avtosaqlash holati — server xatosi ≠ aloqa yo'q", () => {
+  const noop = () => Promise.resolve();
+  it("500 — «Serverda xato», NETWORK — «Aloqa yo'q»", () => {
+    const { rerender } = renderWithProviders(
+      <SaveStatus status="error" serverError={err(500, 'INTERNAL')} onRetry={noop} />,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Serverda xato — qayta urinilmoqda');
+    rerender(
+      <SaveStatus
+        status="error"
+        serverError={new ApiError({ status: 0, code: 'NETWORK' })}
+        onRetry={noop}
+      />,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent("Aloqa yo'q — qayta urinilmoqda");
+  });
+});
+
+describe('B-11: `?open=chat` telefonda chat ustunini ochadi', () => {
+  afterEach(() => setViewportWidth(1280));
+  it("ichki tab havolasi + `?open=chat` — chat, ma'lumot emas", async () => {
+    setViewportWidth(390);
+    const card = makeCard();
+    renderCard({ store: { card }, route: `/clients/${card.id}/cars?open=chat` });
+    const toggle = await screen.findByRole('button', { name: "Ma'lumot" }, { timeout: 3000 });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  });
+  it("`?open=chat` siz ichki tab — ma'lumot ustuni", async () => {
+    setViewportWidth(390);
+    const card = makeCard();
+    renderCard({ store: { card }, route: `/clients/${card.id}/cars` });
+    expect(
+      await screen.findByRole('button', { name: 'Yozishma' }, { timeout: 3000 }),
+    ).toHaveAttribute('aria-expanded', 'true');
+  });
+});
+
+describe('B-02: formali oynalar «dirty» — Esc yozilganni tasdiqsiz tashlamaydi', () => {
+  it("«Shikoyat qo'shish»: matn yozilgach Esc — tasdiq so'raladi, oyna qoladi", async () => {
+    const onClose = vi.fn();
+    const { user } = renderWithProviders(
+      <TextCreateDialog
+        title="Sinov"
+        label="Matn"
+        max={100}
+        pending={false}
+        error={null}
+        onSubmit={() => undefined}
+        onClose={onClose}
+      >
+        {null}
+      </TextCreateDialog>,
+    );
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+    onClose.mockClear();
+    await user.type(screen.getByLabelText(/Matn/), 'matn');
+    await user.keyboard('{Escape}');
+    expect(onClose).not.toHaveBeenCalled();
+    const confirm = await screen.findByRole('dialog', { name: "O'zgarishlar saqlanmagan" });
+    const discard = within(confirm)
+      .getAllByRole('button', { name: 'Yopish' })
+      .find((b) => !b.hasAttribute('data-dialog-close'));
+    await user.click(discard!);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

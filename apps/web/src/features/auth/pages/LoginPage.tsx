@@ -7,6 +7,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { errorMessage, isApiError, mapFieldErrors } from '@/api/errors';
 import { useLocale, useTheme } from '@/app/preferences';
+import { i18n } from '@/i18n';
 import { Banner, Button, Field, Input } from '@/ui';
 import { useLoginMutation } from '../api';
 import { BrandMark } from '../BrandMark';
@@ -35,6 +36,17 @@ const loginForm = z.object({
   password: loginBody.shape.password,
 });
 type LoginForm = z.infer<typeof loginForm>;
+const LOGIN_MAX = loginBody.shape.login.maxLength ?? 200;
+const PASSWORD_MAX = loginBody.shape.password.maxLength ?? 1024;
+
+/**
+ * Server xatosi matni. `AUTH_NO_CRM_ACCESS` — CRMga kira olmaydigan rol (usta, kuryer): backend bu
+ * kodni hali qaytarmaydi (hozir `AUTH_INVALID_CREDENTIALS`), qo'shilganda matn tayyor (D-05).
+ */
+function loginErrorText(e: unknown): string {
+  if (isApiError(e) && e.code === 'AUTH_NO_CRM_ACCESS') return i18n.t('auth:login.noCrmAccess');
+  return errorMessage(e);
+}
 
 export default function LoginPage(): ReactNode {
   const { t } = useTranslation(['account', 'auth', 'common', 'errors', 'shell']);
@@ -46,7 +58,9 @@ export default function LoginPage(): ReactNode {
   const navigate = useNavigate();
   const mutation = useLoginMutation();
   const countdown = useCountdown();
-  const [formError, setFormError] = useState<string | null>(null);
+  // Xato OBYEKTI saqlanadi (matn emas): matn har chizishda koddan tarjima qilinadi — til
+  // almashtirilsa banner ham yangi tilga o'tadi (D-07).
+  const [formError, setFormError] = useState<unknown>(null);
 
   const {
     register,
@@ -61,9 +75,11 @@ export default function LoginPage(): ReactNode {
   const fieldError = (
     e: FieldError | undefined,
     requiredKey: 'loginRequired' | 'passwordRequired',
+    max: number,
   ): string | undefined => {
     if (!e) return undefined;
     if (e.type === 'server') return e.message;
+    if (e.type === 'too_big') return t('auth:login.tooLong', { max });
     // Bo'sh (min 1 / refine) — maketdagi «Loginni kiriting» / «Parolni kiriting»; qolgani (juda uzun) — umumiy matn.
     return e.type === 'too_small' || e.type === 'custom'
       ? t(`account:login.${requiredKey}`)
@@ -72,25 +88,30 @@ export default function LoginPage(): ReactNode {
 
   const blocked = countdown.remaining > 0;
 
-  const onSubmit = handleSubmit(async (values) => {
-    if (blocked) return;
-    setFormError(null);
-    try {
-      await mutation.mutateAsync(values);
-      // `/` — `HomeRedirect` rolga mos bosh sahifani tanlaydi (ruxsat/segment bo'yicha).
-      void navigate('/', { replace: true });
-    } catch (e) {
-      if (mapFieldErrors(e, setError)) return;
-      // F.4.8: `429` — daqiqa `Retry-After` dan (matnda), tugmada teskari sanoq.
-      if (isApiError(e) && e.code === 'AUTH_TOO_MANY_ATTEMPTS' && e.retryAfter) {
-        countdown.start(e.retryAfter);
+  const onSubmit = handleSubmit(
+    async (values) => {
+      if (blocked) return;
+      setFormError(null);
+      try {
+        await mutation.mutateAsync(values);
+        // `/` — `HomeRedirect` rolga mos bosh sahifani tanlaydi (ruxsat/segment bo'yicha).
+        void navigate('/', { replace: true });
+      } catch (e) {
+        if (mapFieldErrors(e, setError)) return;
+        // F.4.8: `429` — daqiqa `Retry-After` dan (matnda), tugmada teskari sanoq.
+        if (isApiError(e) && e.code === 'AUTH_TOO_MANY_ATTEMPTS' && e.retryAfter) {
+          countdown.start(e.retryAfter);
+        }
+        setFormError(e);
       }
-      setFormError(errorMessage(e));
-    }
-  });
+    },
+    // Mijoz validatsiyasi yiqilsa — oldingi server xatosi banneri olinadi (ikki xabar birga turmasin).
+    () => setFormError(null),
+  );
 
   // Sanoq tugagach blok xabari ham olinadi (tugma ochiladi).
-  const shownError = formError && (blocked || !isBlockMessage(mutation.error)) ? formError : null;
+  const shownError =
+    formError && (blocked || !isBlockMessage(formError)) ? loginErrorText(formError) : null;
 
   return (
     <div className="login-page">
@@ -199,7 +220,7 @@ export default function LoginPage(): ReactNode {
             )}
             <Field
               label={t('account:login.loginLabel')}
-              error={fieldError(errors.login, 'loginRequired')}
+              error={fieldError(errors.login, 'loginRequired', LOGIN_MAX)}
               required
             >
               <Input
@@ -214,7 +235,7 @@ export default function LoginPage(): ReactNode {
             </Field>
             <Field
               label={t('account:login.passwordLabel')}
-              error={fieldError(errors.password, 'passwordRequired')}
+              error={fieldError(errors.password, 'passwordRequired', PASSWORD_MAX)}
               required
             >
               {(control) => (

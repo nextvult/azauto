@@ -51,6 +51,21 @@ export function monthName(t: TFunction, ym: string, lower = false): string {
   return `${lower ? name.toLowerCase() : name} ${y}`;
 }
 
+/**
+ * `16-dek` (uz) / `16 дек` (ru). Brauzerning `Intl` i `uz` uchun oy nomini bermaydi («M12 16»),
+ * shuning uchun oy nomi tarjimadan olinadi. `time` — `16-dek 20:31`.
+ */
+export function dayMonth(t: TFunction, d: Date, o: { time?: boolean } = {}): string {
+  const date = t('payroll:fmt.dayMonth', {
+    d: d.getDate(),
+    mon: t(`payroll:monthsShort.${d.getMonth()}`),
+  });
+  if (!o.time) return date;
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${date} ${hh}:${mm}`;
+}
+
 export function initials(name: string): string {
   const [a = '', b = ''] = name.split(/\s+/);
   return (a.charAt(0) + b.charAt(0)).toUpperCase();

@@ -37,7 +37,7 @@ describe('DashboardPage', () => {
   it("ko'rsatkichlar, vazifalar va e'tibor bloki haqiqiy ma'lumotdan", async () => {
     setup();
     expect(await screen.findByText("Qayta qo'ng'iroq qiling")).toBeInTheDocument();
-    expect(screen.getByText('4 tasi olinmagan')).toBeInTheDocument();
+    expect(screen.getByText('jami 4 ta olinmagan')).toBeInTheDocument();
     expect(screen.getByText("19,2 mln so'm")).toBeInTheDocument();
     expect(await screen.findByText('@avto_dilshod')).toBeInTheDocument();
     expect(await screen.findByText('Otabek Jalilov')).toBeInTheDocument();

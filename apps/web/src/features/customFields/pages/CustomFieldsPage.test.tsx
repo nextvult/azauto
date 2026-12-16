@@ -104,6 +104,8 @@ describe('CustomFieldsPage', () => {
 
     await user.click(screen.getByRole('button', { name: "Maydon qo'shish" }));
     const row = group('Maydon 2');
+    // E-08: fokus yangi qatorning nomiga o'tadi
+    expect(within(row).getByLabelText('Nomi')).toHaveFocus();
     await user.type(within(row).getByLabelText('Nomi'), 'Mashina turi');
     await user.selectOptions(within(row).getByLabelText('Turi'), 'SELECT');
     await user.selectOptions(within(row).getByLabelText("Bo'lim"), 'RETAIL');

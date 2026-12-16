@@ -63,14 +63,16 @@ export function AnalyticsLayout({
   const report = useAnalyticsReport(query);
   const data = report.data;
 
+  // Yozish paytida (har raqamda) xabar chiqmaydi: to'g'ri oraliq darhol qo'llanadi, noto'g'risi
+  // maydon qizil bo'lib turadi va xabar faqat maydondan chiqqanda — bir marta.
+  const draftValid = isValidRange(draft.from, draft.to);
   const setDate = (key: 'from' | 'to', value: string) => {
     const next = { ...draft, [key]: value };
     setDraft(next);
-    if (!isValidRange(next.from, next.to)) {
-      toast.error(t('filters.badRange'));
-      return;
-    }
-    setRange(next.from, next.to);
+    if (isValidRange(next.from, next.to)) setRange(next.from, next.to);
+  };
+  const checkDates = () => {
+    if (!draftValid) toast.error(t('filters.badRange'));
   };
 
   const range = rangeLabel(t, filter.from, filter.to);
@@ -156,16 +158,24 @@ export function AnalyticsLayout({
             type="date"
             className="an-input-sm"
             value={draft.from}
+            min="2000-01-01"
+            max="2099-12-31"
             aria-label={t('filters.fromLabel')}
+            aria-invalid={draftValid ? undefined : true}
             onChange={(e) => setDate('from', e.target.value)}
+            onBlur={checkDates}
           />
           <span>{t('filters.to')}</span>
           <Input
             type="date"
             className="an-input-sm"
             value={draft.to}
+            min="2000-01-01"
+            max="2099-12-31"
             aria-label={t('filters.toLabel')}
+            aria-invalid={draftValid ? undefined : true}
             onChange={(e) => setDate('to', e.target.value)}
+            onBlur={checkDates}
           />
         </span>
         <span className="an-filters__sep" aria-hidden="true" />

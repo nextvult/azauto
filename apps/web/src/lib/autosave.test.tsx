@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sessionStore } from '@/lib/storage';
 import { toast } from '@/ui';
 import {
+  autosaveFailureKind,
   clearAutosaveQueue,
   discardPendingChanges,
   flushAllAutosaves,
@@ -552,5 +553,15 @@ describe('sessiya tugashi (F.11.4, F.4.5)', () => {
     await act(async () => release({ version: 9, values: { ...SERVER, name: 'B' } }));
     expect(ctl.hook.result.current.conflicts).toEqual([]);
     expect(ctl.hook.result.current.status).toBe('idle');
+  });
+});
+
+describe('autosaveFailureKind: «Aloqa yo`q» faqat tarmoq xatosida', () => {
+  it('tarmoq, server (5xx), rad (4xx)', () => {
+    expect(autosaveFailureKind({ code: 'NETWORK', status: 0 })).toBe('offline');
+    expect(autosaveFailureKind({ code: 'TIMEOUT' })).toBe('offline');
+    expect(autosaveFailureKind({ code: 'INTERNAL', status: 500 })).toBe('server');
+    expect(autosaveFailureKind({ code: 'VALIDATION_ERROR', status: 400 })).toBe('rejected');
+    expect(autosaveFailureKind(null)).toBeNull();
   });
 });

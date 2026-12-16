@@ -27,6 +27,7 @@ export function DeliveriesView({ data }: { data: DeliveryDemo }) {
       deliveries: [
         {
           id: `new-${n}`,
+          date: d.today,
           order: d.nextOrder.order,
           code,
           time: nowHm(),
@@ -65,6 +66,7 @@ export function DeliveriesView({ data }: { data: DeliveryDemo }) {
   return (
     <>
       <DeliveriesPanel
+        today={data.today}
         deliveries={data.deliveries}
         couriers={data.couriers}
         onAdd={() => setAddOpen(true)}

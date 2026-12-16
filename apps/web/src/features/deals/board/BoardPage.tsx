@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { hashKey } from '@tanstack/react-query';
+import { toSearchText } from '@azauto/shared';
 import {
   usePipelineStagesQuery,
   usePublicSettingsQuery,
@@ -29,7 +30,7 @@ import { BoardActionsProvider, type BoardActions, type DealActionKind } from './
 import { BoardColumn } from './BoardColumn';
 import { BoardSkeleton } from './BoardSkeleton';
 import { BoardToolbar } from './BoardToolbar';
-import { filtersFromSearch } from './filters';
+import { filtersFromSearch, URL_PARAMS } from './filters';
 import { useBoardQuery, useStageMove } from './queries';
 import { useBoardDnd } from './useBoardDnd';
 import { useBoardSlots } from './slots';
@@ -55,6 +56,10 @@ export default function BoardPage() {
   const [sp] = useSearchParams();
   const canFilterOwner = usePermissions(['clients.readAll', 'users.readBasic']);
   const filters = useMemo(() => filtersFromSearch(sp, canFilterOwner), [sp, canFilterOwner]);
+  // Faqat belgilardan iborat qidiruv (`<b>`, `%%`): backend normallashtirgach 2 harfdan qisqa
+  // bo'lib filtrsiz javob beradi — butun doska o'rniga «topilmadi» ko'rsatiladi.
+  const rawQ = useMemo(() => sp.get(URL_PARAMS.q)?.trim() ?? '', [sp]);
+  const searchNoMatch = useMemo(() => rawQ.length >= 2 && toSearchText(rawQ).length < 2, [rawQ]);
 
   const stagesQuery = usePipelineStagesQuery(segment);
   const settings = usePublicSettingsQuery();
@@ -127,6 +132,13 @@ export default function BoardPage() {
     );
   } else if (stages.length === 0) {
     body = <EmptyState title={t('noStages')} />;
+  } else if (searchNoMatch) {
+    body = (
+      <EmptyState
+        title={t('board.searchNoMatch', { q: rawQ.slice(0, 100) })}
+        description={t('board.searchNoMatchHint')}
+      />
+    );
   } else {
     const closed: Array<[string, BoardColumnBlock | undefined, string]> = filters.includeClosed
       ? [

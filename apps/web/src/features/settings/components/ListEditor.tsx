@@ -1,3 +1,4 @@
+import type { SettingKey } from '@azauto/shared';
 import { useId, type CSSProperties } from 'react';
 import { useFieldArray } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -5,6 +6,7 @@ import { Button, Checkbox, EmptyState, Field, Input } from '@/ui';
 import { errorAt } from '../form';
 import { SettingsIcon } from '../icons';
 import type { SettingsFormApi } from '../useSettingsForm';
+import { ResetToDefault } from './SettingsForm';
 
 export type ListColumn = {
   /** Qator ichidagi maydon nomi (`code`, `name`, `value`…). */
@@ -69,6 +71,10 @@ export function ListEditor({ api, path, title, description, columns, newRow, max
             {title}
           </h2>
           {description && <p className="settings-card__hint">{description}</p>}
+        </div>
+        {/* Boshqa bo'limlardagidek: o'zgartirilgan ro'yxatni standartga qaytarish (tasdiq bilan). */}
+        <div className="settings-list__reset">
+          <ResetToDefault api={api} settingKey={path as SettingKey} name={title} />
         </div>
       </header>
       {listError && (

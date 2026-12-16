@@ -20,5 +20,11 @@
     "title": "Nimadir xato ketdi",
     "requestId": "So'rov raqami: {{requestId}}"
   },
-  "notifications": "Bildirishnomalar"
+  "notifications": "Bildirishnomalar",
+  "discard": {
+    "title": "O'zgarishlar saqlanmagan",
+    "text": "Kiritilgan ma'lumotlar yo'qoladi. Oyna yopilsinmi?",
+    "keep": "Davom etish",
+    "close": "Yopish"
+  }
 }

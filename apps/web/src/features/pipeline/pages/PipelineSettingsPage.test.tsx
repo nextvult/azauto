@@ -102,13 +102,17 @@ describe('PipelineSettingsPage', () => {
     await user.click(screen.getByRole('button', { name: "Bosqich qo'shish" }));
     expect(nameInputs()).toHaveLength(4);
     expect(nameInputs()[3]!.value).toBe('Yangi bosqich');
+    // E-08: fokus yangi qator nomida, matn belgilangan (yozish uni almashtiradi)
+    await waitFor(() => expect(nameInputs()[3]).toHaveFocus());
+    await user.keyboard('Tayyor');
+    expect(nameInputs()[3]!.value).toBe('Tayyor');
     expect(screen.getByLabelText('Rang 4')).toHaveValue('#888888');
     await user.click(screen.getByRole('button', { name: 'Saqlash' }));
     await screen.findByText('Voronka saqlandi');
     const sent = s.calls[0]!.body.stages;
     expect(sent).toHaveLength(4);
     expect(sent[3]).toEqual({
-      nameUz: 'Yangi bosqich',
+      nameUz: 'Tayyor',
       nameRu: null,
       color: '#888888',
       role: null,

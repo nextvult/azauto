@@ -54,13 +54,13 @@
     "catalogNo": "Katalog raqami",
     "updated": "Yangilangan",
     "notLinked": "Bog'lanmagan",
-    "count": "{{shown}} / {{total}} tovar",
+    "count": "{{from}}–{{to}} / {{total}} tovar",
     "legendOut": "Qoldiq tugagan",
     "legendLow": "Kam qoldiq",
     "pages": "Sahifalar",
-    "pageShown": "{{page}}-sahifa ko'rsatildi",
     "emptyTitle": "Tovar topilmadi",
-    "emptyText": "Qidiruv yoki filtrni o'zgartiring."
+    "emptyText": "Qidiruv yoki filtrni o'zgartiring.",
+    "pageLabel": "{{page}}-sahifa"
   },
   "drawer": {
     "close": "Yopish",
@@ -92,7 +92,7 @@
     "title": "Tovarlarni import qilish",
     "description": "Fayldan tovar qo'shish: fayl tanlang, ustunlarni moslang, natijani tekshiring.",
     "step1": "Fayl",
-    "step1Hint": "Fayldan qo'lda yoki boshqa manbadan qo'shilgan tovarlar.",
+    "step1Hint": "Tovarlar ro'yxati CSV faylda. Namuna rejimi: o'zgarish faqat shu sahifada ko'rinadi.",
     "fileMeta": "{{rows}} qator · {{cols}} ustun · {{size}}",
     "otherFile": "Boshqa fayl",
     "chooseFile": "Faylni tanlash",
@@ -109,10 +109,17 @@
     "updated": "Yangilanadi",
     "skipped": "O'tkazib yuboriladi",
     "errors": "Xato qator",
-    "errorText": "Xato: {{rows}}-qatorda kod bo'sh. 1C dan kelgan tovarlar qayta yozilmaydi.",
+    "errorText": "Xato qatorlar: {{rows}} — kod bo'sh yoki son noto'g'ri. Ular import qilinmaydi.",
     "cancel": "Bekor qilish",
     "submit": "Import qilish",
-    "done": "{{count}} ta tovar import qilindi, {{errors}} ta xato"
+    "done": "{{count}} ta tovar import qilindi, {{errors}} ta xato",
+    "noFile": "Fayl tanlanmagan",
+    "formats": "CSV fayl (; yoki , bilan). Birinchi qator — ustun nomlari.",
+    "excelLater": "Excel fayl (.xlsx, .xls) server ulanganda o'qiladi. Hozircha faylni Excel'da «CSV» qilib saqlang va shuni tanlang.",
+    "badType": "Bu fayl turi o'qilmaydi. .csv yoki .xlsx fayl tanlang.",
+    "tooBig": "Fayl juda katta (5 MB dan oshmasin).",
+    "empty": "Faylda ma'lumot yo'q: sarlavha va kamida bitta qator bo'lishi kerak.",
+    "updatedNow": "hozir"
   },
   "field": {
     "code": "Kod",

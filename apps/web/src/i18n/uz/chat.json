@@ -1,6 +1,11 @@
 {
   "title": "{{name}} bilan suhbat",
   "loading": "Yuklanmoqda…",
+  "notFound": {
+    "title": "Suhbat topilmadi",
+    "description": "Suhbat o'chirilgan yoki uni ko'rishga ruxsatingiz yo'q.",
+    "back": "Suhbatlar ro‘yxatiga"
+  },
   "history": "Xabarlar tarixi",
   "empty": "Hali xabar yo'q",
   "older": "Eski xabarlar",
@@ -49,7 +54,9 @@
     "menu": "Xabar amallari",
     "reply": "Javob berish",
     "forward": "Boshqa mijozga yuborish",
-    "copy": "Nusxalash"
+    "copy": "Nusxalash",
+    "copied": "Matn nusxalandi",
+    "copyFailed": "Nusxalab bo'lmadi: brauzer ruxsat bermadi"
   },
   "reply": {
     "jump": "Asl xabarga o'tish",

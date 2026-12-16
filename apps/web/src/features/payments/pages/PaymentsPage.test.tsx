@@ -59,7 +59,7 @@ describe("PaymentsPage (namuna ma'lumot)", () => {
     expect(within(aziz).getByRole('button', { name: 'Bekor: Aziz Qodirov' })).toBeInTheDocument();
     fireEvent.click(within(aziz).getByRole('button', { name: 'Bekor: Aziz Qodirov' }));
     expect(
-      within(aziz).getByRole('button', { name: 'Tasdiqlash: Aziz Qodirov' }),
+      await within(aziz).findByRole('button', { name: 'Tasdiqlash: Aziz Qodirov' }),
     ).toBeInTheDocument();
   });
 
@@ -71,8 +71,51 @@ describe("PaymentsPage (namuna ma'lumot)", () => {
     fireEvent.change(within(detail()).getByLabelText('Chek qaysi buyurtma uchun'), {
       target: { value: 'Z1299' },
     });
-    expect(within(malika).getByRole('link', { name: 'Z1299' })).toBeInTheDocument();
+    expect(await within(malika).findByRole('link', { name: 'Z1299' })).toBeInTheDocument();
     expect(within(malika).getByText('Tasdiqlanmagan')).toBeInTheDocument();
+    // Bog'lanish uzilsa — yana «Buyurtma ochilmagan» (F-20).
+    fireEvent.change(within(detail()).getByLabelText('Chek qaysi buyurtma uchun'), {
+      target: { value: '' },
+    });
+    expect(await within(malika).findByText('Buyurtma ochilmagan')).toBeInTheDocument();
+  });
+
+  it('tasdiq sahifadan chiqib qaytganda saqlanadi (Query keshida)', async () => {
+    const { unmount, queryClient } = setup();
+    await ready();
+    const aziz = () => rows().find((r) => within(r).queryAllByText('Aziz Qodirov').length > 0)!;
+    fireEvent.click(within(aziz()).getByRole('button', { name: 'Tasdiqlash: Aziz Qodirov' }));
+    expect(await within(aziz()).findByRole('button', { name: 'Bekor: Aziz Qodirov' })).toBeTruthy();
+    unmount();
+    renderWithProviders(<PaymentsPage />, { route: ROUTE, path: ROUTE, queryClient });
+    await ready();
+    expect(within(aziz()).getByRole('button', { name: 'Bekor: Aziz Qodirov' })).toBeTruthy();
+  });
+
+  it("sana filtri to'liq sanani solishtiradi, noto'g'ri sana xato beradi", async () => {
+    setup();
+    await ready();
+    const from = screen.getByLabelText('Boshlanish sanasi');
+    fireEvent.change(from, { target: { value: '14.01.2027' } });
+    expect(await screen.findByText('Chek topilmadi')).toBeInTheDocument();
+    fireEvent.change(from, { target: { value: '15.12.2026' } });
+    expect(rows()).toHaveLength(6);
+    fireEvent.change(from, { target: { value: '99.99.9999' } });
+    expect(screen.getByRole('alert')).toHaveTextContent('kk.oo.yyyy');
+    expect(rows()).toHaveLength(8);
+  });
+
+  it('«Chekni topish»: manba filtri yashirgan chek ham tanlanadi', async () => {
+    setup();
+    await ready();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Manba' }), {
+      target: { value: 'click' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Chekni topish' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Chekni topish' });
+    fireEvent.click(within(dialog).getByRole('button', { name: /Rustam Ergashev/ }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(within(detail()).getByText('Rustam Ergashev', { selector: 'dd' })).toBeInTheDocument();
   });
 
   it("«Chekni topish» oynasi summa bo'yicha topadi", async () => {

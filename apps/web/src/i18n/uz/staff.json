@@ -87,7 +87,8 @@
     "hintManage": "Kartochkani bossangiz xodimning oylik sahifasi ochiladi, qalamcha — ma'lumotlarini tahrirlash",
     "emptyTitle": "Xodim topilmadi",
     "emptyText": "Qidiruv yoki rol filtrini o'zgartirib ko'ring.",
-    "reset": "Filtrni tozalash"
+    "reset": "Filtrni tozalash",
+    "demoFoot": "namuna — haqiqiy davomat hali ulanmagan"
   },
   "filter": {
     "label": "Filtr",
@@ -177,7 +178,8 @@
       "saved": "Jadval saqlandi (namuna, serverga yozilmadi)",
       "badTime": "Vaqt SS:DD ko'rinishida (masalan 09:00)",
       "endBeforeStart": "Tugash vaqti boshlanishdan keyin bo'lsin",
-      "badNumber": "Faqat raqam kiriting"
+      "badNumber": "Faqat raqam kiriting",
+      "ratesSoon": "Tez orada: Sozlamalarda oylik stavkalari bo‘limi qo‘shilganda ochiladi"
     }
   },
   "dialog": {

@@ -16,10 +16,13 @@ export function DoneList({
   filters,
   due,
   onEdit,
+  onClearFilters,
 }: {
   filters: TaskFilters;
   due: DueContext;
   onEdit: (task: TaskCardData) => void;
+  /** Filtrlangan bo'sh natijada «Filtrni tozalash» (D-10). */
+  onClearFilters?: () => void;
 }) {
   const { t } = useTranslation('tasks');
   const segment = useSegment();
@@ -46,7 +49,11 @@ export function DoneList({
       />
     );
   }
-  if (items.length === 0) return <EmptyState title={t('done.empty')} />;
+  if (items.length === 0) {
+    if (filters.q || filters.ownerId)
+      return <FilteredEmpty q={filters.q} onClear={onClearFilters} />;
+    return <EmptyState title={t('done.empty')} />;
+  }
   return (
     // Qidiruv/mas'ul almashganda eski ro'yxat qoladi (`keepPreviousData`), ustida yengil belgi.
     <Refreshing busy={query.isPlaceholderData}>
@@ -76,5 +83,35 @@ export function DoneList({
         )}
       </Reveal>
     </Refreshing>
+  );
+}
+
+/** Qidiruv/filtr bo'yicha hech narsa topilmadi (D-10): oddiy «bo'sh» dan farqli, tozalash tugmasi bilan. */
+export function FilteredEmpty({
+  q,
+  onClear,
+  scope = 'done',
+}: {
+  q?: string | undefined;
+  onClear?: (() => void) | undefined;
+  scope?: 'done' | 'board';
+}) {
+  const { t } = useTranslation('tasks');
+  return (
+    <EmptyState
+      title={
+        q
+          ? t('done.emptySearch', { q })
+          : t(scope === 'board' ? 'page.emptyFiltered' : 'done.emptyFiltered')
+      }
+      description={t('done.emptySearchHint')}
+      action={
+        onClear && (
+          <Button variant="ghost" onClick={onClear}>
+            {t('filters.clear')}
+          </Button>
+        )
+      }
+    />
   );
 }

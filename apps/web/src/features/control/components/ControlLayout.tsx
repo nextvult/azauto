@@ -233,9 +233,12 @@ export function ControlLayout({
               type="date"
               className="cn-input-sm cn-filters__date"
               value={date}
+              min="2000-01-01"
+              max={DEMO_CONTROL.today}
               aria-label={t('filters.date')}
               onChange={(e) => {
-                if (e.target.value) setDate(e.target.value);
+                // Yozilayotgan yarim sana (yil `0002`) URL'ga yozilmaydi.
+                if (/^20\d{2}-\d{2}-\d{2}$/.test(e.target.value)) setDate(e.target.value);
               }}
             />
           </span>

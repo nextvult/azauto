@@ -1,7 +1,7 @@
 import type { Segment } from '@azauto/shared';
 import { useSearchParams } from 'react-router';
 import { useSegment } from '@/app/segmentStore';
-import { DEMO_REPORT } from './demo';
+import { DEMO_TODAY } from './demo';
 import { isValidRange, periodRange, PERIODS, type Period } from './helpers';
 
 export const SEGMENTS: readonly Segment[] = ['RETAIL', 'WHOLESALE'];
@@ -33,7 +33,7 @@ export function useAnalyticsFilter() {
 
   const filter: AnalyticsFilter = {
     period: custom ? null : period,
-    ...(custom ?? periodRange(DEMO_REPORT.today, period)),
+    ...(custom ?? periodRange(DEMO_TODAY, period)),
     staffId: params.get('staff') ?? '',
     segment: SEGMENTS.find((s) => s === rawSegment) ?? globalSegment,
   };

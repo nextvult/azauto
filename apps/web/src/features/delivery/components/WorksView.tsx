@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from '@/ui';
+import { Button, Dialog, toast } from '@/ui';
 import { AddWorkDialog, type NewWork } from './AddWorkDialog';
 import { nextSeq, nowHm } from '../local';
 import { WorksPanel } from './WorksPanel';
-import { dayOf, monthOf } from '../format';
+import { dayOf, money, monthOf } from '../format';
 import { useDeliveryUpdate } from '../queries';
 import type { DeliveryDemo, MasterWork } from '../types';
 
@@ -20,9 +20,23 @@ export function WorksView({ data }: { data: DeliveryDemo }) {
     year: data.today.slice(0, 4),
   });
 
-  const credit = (d: DeliveryDemo, masterId: string, sum: number): DeliveryDemo['masters'] =>
+  const [toDelete, setToDelete] = useState<MasterWork | null>(null);
+
+  /** Ustaning oylik hisobiga ish qo'shadi (`sign` 1) yoki ayiradi (`sign` −1). */
+  const credit = (
+    d: DeliveryDemo,
+    masterId: string,
+    sum: number,
+    sign: 1 | -1 = 1,
+  ): DeliveryDemo['masters'] =>
     d.masters.map((m) =>
-      m.id === masterId ? { ...m, monthCount: m.monthCount + 1, monthSum: m.monthSum + sum } : m,
+      m.id === masterId
+        ? {
+            ...m,
+            monthCount: Math.max(0, m.monthCount + sign),
+            monthSum: Math.max(0, m.monthSum + sign * sum),
+          }
+        : m,
     );
 
   const confirmWork = (w: MasterWork) => {
@@ -34,8 +48,15 @@ export function WorksView({ data }: { data: DeliveryDemo }) {
     toast.success(t('works.confirmedToast'));
   };
 
+  // Tasdiqlangan ish oylikka qo'shilgan edi — o'chirilganda (shu oy ishi bo'lsa) ayiriladi (F-09).
   const deleteWork = (w: MasterWork) => {
-    update((d) => ({ ...d, works: d.works.filter((x) => x.id !== w.id) }));
+    const counted = w.status === 'confirmed' && w.date.slice(0, 7) === data.today.slice(0, 7);
+    update((d) => ({
+      ...d,
+      works: d.works.filter((x) => x.id !== w.id),
+      ...(counted ? { masters: credit(d, w.masterId, w.masterPay, -1) } : {}),
+    }));
+    setToDelete(null);
     toast.info(t('works.deletedToast'));
   };
 
@@ -73,8 +94,34 @@ export function WorksView({ data }: { data: DeliveryDemo }) {
         works={data.works}
         onAdd={() => setWorkOpen(true)}
         onConfirm={confirmWork}
-        onDelete={deleteWork}
+        onDelete={setToDelete}
       />
+      <Dialog
+        open={!!toDelete}
+        onClose={() => setToDelete(null)}
+        size="sm"
+        title={t('works.deleteTitle')}
+        description={
+          toDelete
+            ? t(
+                toDelete.status === 'confirmed' ? 'works.deleteTextConfirmed' : 'works.deleteText',
+                { title: toDelete.title, sum: money(toDelete.masterPay) },
+              )
+            : undefined
+        }
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setToDelete(null)}>
+              {t('works.deleteCancel')}
+            </Button>
+            <Button variant="danger" onClick={() => toDelete && deleteWork(toDelete)}>
+              {t('works.delete')}
+            </Button>
+          </>
+        }
+      >
+        {null}
+      </Dialog>
       <AddWorkDialog
         open={workOpen}
         onClose={() => setWorkOpen(false)}

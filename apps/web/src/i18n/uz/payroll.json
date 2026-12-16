@@ -1,6 +1,5 @@
 {
   "title": "Oylik va davomat",
-  "locale": "uz-UZ",
   "page": {
     "title": "Xodimlar",
     "description": "Oylik hisob-kitobi, kunlik davomat va xodimning o'z oyligi — har biri o'z tabida. Jamoa va ish jadvali ham shu yerda.",
@@ -100,7 +99,8 @@
   "fmt": {
     "min": "{{m}} daq",
     "hour": "{{h}} soat",
-    "hourMin": "{{h}} soat {{m}} daq"
+    "hourMin": "{{h}} soat {{m}} daq",
+    "dayMonth": "{{d}}-{{mon}}"
   },
   "state": {
     "open": "oy yopilmagan",
@@ -311,7 +311,8 @@
       "text": "Oy yopilgach hisob o'zgarmaydi: jarima, tuzatish va ish qo'shib bo'lmaydi. Namunada — faqat shu sahifada.",
       "submit": "Oyni yopish",
       "done": "Oy yopildi (namuna)"
-    }
+    },
+    "tooLarge": "Juda katta summa (ko'pi bilan {{max}})"
   },
   "att": {
     "dayLabel": "{{day}}-{{mon}}, {{wd}}",
@@ -412,7 +413,9 @@
     "noteRequired": "Izoh yozing",
     "badTime": "Vaqt SS:DD ko‘rinishida (masalan 09:00)",
     "outBeforeIn": "Ketish vaqti kelishdan keyin bo‘lsin",
-    "done": "{{name}} · {{day}} belgilandi (namuna)"
+    "done": "{{name}} · {{day}} belgilandi (namuna)",
+    "notLate": "Kechikish {{time}} dan keyin kelganda hisoblanadi — turi «Keldi» bo‘lsin yoki vaqtni tuzating",
+    "isLate": "Kelish vaqti {{m}} daqiqa kech — turi «Kechikdi» bo‘lsin"
   },
   "mine": {
     "preview": "Operator ko‘rinishi",
@@ -461,6 +464,8 @@
     "latenessValue_few": "{{m}} daq · {{count}} kun",
     "latenessValue_many": "{{m}} daq · {{count}} kun",
     "latenessValue_other": "{{m}} daq · {{count}} kun",
-    "underTime": "Kam ishlangan"
-  }
+    "underTime": "Kam ishlangan",
+    "demoOther": "Namuna: {{name}} oyligi ko‘rsatilmoqda. Sizning oyligingiz oylik moduli ulanganda shu yerda chiqadi."
+  },
+  "notInDemo": "Bu xodimning oyligi namuna ma'lumotda yo'q. Oylik moduli ulanganda shu havola uning hisobini ochadi; hozircha jadvaldan namuna xodimni tanlang."
 }

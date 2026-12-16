@@ -1,5 +1,5 @@
 import { TASK_RESULTS, taskCompleteBody, type TaskResult } from '@azauto/shared';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, isApiError, validationErrorFromZod } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
@@ -48,6 +48,7 @@ function CompleteBody({ open, onClose, task, onDone }: CompleteTaskDialogProps) 
   const [nextDue, setNextDue] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
+  const closeRef = useRef<(() => void) | null>(null);
 
   const submit = async () => {
     setServerError(null);
@@ -103,10 +104,11 @@ function CompleteBody({ open, onClose, task, onDone }: CompleteTaskDialogProps) 
       open={open}
       onClose={onClose}
       title={t('complete.title')}
-      dismissOnOverlay={false}
+      dirty={result !== '' || comment !== '' || nextDue !== ''}
+      closeRef={closeRef}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={() => closeRef.current?.()}>
             {t('common:cancel')}
           </Button>
           <Button type="submit" form={formId} variant="primary" loading={complete.isPending}>

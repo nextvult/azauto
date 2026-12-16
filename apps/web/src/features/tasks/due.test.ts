@@ -65,6 +65,11 @@ describe('F.8.2 due: muddat yozuvi va ustun', () => {
     expect(presetDueAt('today', { now: late, timeZone: TZ, defaultTime: '14:00' })).toBe(
       '2026-12-14T18:59:00.000Z',
     );
+    // D-09: soniyali «hozir» daqiqaga yaxlitlanadi (forma daqiqa aniqligida)
+    const odd = new Date('2026-12-14T10:12:34.567Z');
+    expect(presetDueAt('today', { now: odd, timeZone: TZ, defaultTime: '14:00' })).toBe(
+      '2026-12-14T11:12:00.000Z',
+    );
   });
 
   it("T8: yangi vazifa standart muddati: bugun, o'tgan bo'lsa ertaga", () => {

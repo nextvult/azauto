@@ -1,5 +1,5 @@
 import type { Segment, StageRole } from '@azauto/shared';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, isApiError } from '@/api/errors';
 import { usePipelineStagesQuery, type PipelineStage } from '@/app/bootQueries';
@@ -61,6 +61,16 @@ export default function PipelineSettingsPage() {
   const [showErrors, setShowErrors] = useState(false);
   const [failure, setFailure] = useState<SaveFailure | null>(null);
   const [pendingSegment, setPendingSegment] = useState<Segment | null>(null);
+  // E-08: «Bosqich qo'shish» dan keyin fokus yangi qatorning nomiga o'tadi (matn belgilangan —
+  // yozish standart «Yangi bosqich» ni almashtiradi).
+  const [focusKey, setFocusKey] = useState<string | null>(null);
+  const focusRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (focusKey === null) return;
+    const el = focusRef.current;
+    el?.focus();
+    el?.select();
+  }, [focusKey]);
 
   const stages = query.data;
   const rows = draft ?? (stages ? fromStages(stages) : []);
@@ -231,6 +241,7 @@ export default function PipelineSettingsPage() {
                       }
                     >
                       <Input
+                        ref={row.key === focusKey ? focusRef : undefined}
                         value={row.nameUz}
                         maxLength={STAGE_NAME_MAX}
                         onChange={(e) =>
@@ -343,7 +354,11 @@ export default function PipelineSettingsPage() {
                 variant="soft"
                 data-size="sm"
                 disabled={rows.length >= MAX_STAGES}
-                onClick={() => edit((r) => [...r, newRow(t('row.newName'))])}
+                onClick={() => {
+                  const added = newRow(t('row.newName'));
+                  edit((r) => [...r, added]);
+                  setFocusKey(added.key);
+                }}
               >
                 <PipelineIcon name="plus" />
                 {t('actions.add')}

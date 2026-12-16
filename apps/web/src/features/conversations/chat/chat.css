@@ -14,6 +14,11 @@
   max-height: 100dvh;
   background: var(--color-surface-2);
 }
+/* Suhbat topilmadi (C-07): xabar o'rtada. */
+.chat--missing {
+  justify-content: center;
+  padding: var(--space-6);
+}
 .chat .cv-ico {
   flex: none;
   width: 16px;
@@ -878,8 +883,49 @@ a.chat-name:hover {
     0 0 0 1px var(--color-border);
 }
 .chat-mode .cv-ico {
+  flex: none;
   width: 12px;
   height: 12px;
+}
+/* Keng joyda «Xabar» faqat yozuv bilan (maket). */
+.chat-mode[data-mode='MESSAGE'] .cv-ico {
+  display: none;
+}
+/* Sig'masa (C-03, `data-compact` — Composer o'lchaydi): faqat ikonka, yorliq ekran o'quvchi uchun
+   qoladi (nom va `title`). Hamma rejim ko'rinadi va bosiladi — avval «Admin izohi» kesilardi. */
+.chat-toolbar[data-compact] .chat-mode {
+  padding: 0 5px;
+}
+.chat-toolbar[data-compact] .chat-target-name {
+  display: none;
+}
+/* Juda tor telefon (360 px va kamroq): «/» tugmasi o'rniga maydonga «/» yoziladi (placeholder aytadi). */
+@media (max-width: 370px) {
+  .chat-toolbar[data-compact] .chat-slash {
+    display: none;
+  }
+}
+@media (min-width: 681px) {
+  .chat-toolbar[data-compact] .chat-send {
+    width: 34px;
+    min-width: 34px;
+    padding: 0;
+  }
+}
+.chat-toolbar[data-compact] .chat-mode .cv-ico {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.chat-toolbar[data-compact] .chat-send-label,
+.chat-toolbar[data-compact] .chat-mode-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .chat-send {
   flex: none;
@@ -1051,12 +1097,6 @@ a.chat-name:hover {
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
-  }
-  .chat-mode {
-    padding: 0 6px;
-  }
-  .chat-mode .cv-ico {
-    display: none;
   }
   .chat-send {
     width: var(--touch-target);

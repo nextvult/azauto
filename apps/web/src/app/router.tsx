@@ -657,6 +657,37 @@ export function getNavItems(): NavItem[] {
   return navCache;
 }
 
+/** Global qidiruvdagi sahifa: statik yo'l, sarlavha kaliti va ota-bola `handle` zanjiri (ruxsat uchun). */
+export type SearchablePage = {
+  path: string;
+  title: string;
+  handles: ReadonlyArray<RouteHandle | undefined>;
+};
+let searchableCache: SearchablePage[] | null = null;
+
+/**
+ * Sarlavhali, parametrsiz (`:id`, `*` yo'q) hamma sahifa — menyu punktlari va ichki/tab-sahifalar
+ * (D-02 global qidiruv). Filtrsiz; ruxsat `checkAccessAll(handles, ctx)` bilan tekshiriladi.
+ */
+export function getSearchablePages(): SearchablePage[] {
+  if (!searchableCache) {
+    const out = new Map<string, SearchablePage>();
+    const walk = (list: readonly RouteObject[], base: string, chain: RouteHandle[]) => {
+      for (const r of list) {
+        const full = trimSlash(joinPath(base, r.path));
+        const handle = r.handle as RouteHandle | undefined;
+        const handles = handle ? [...chain, handle] : chain;
+        if (handle?.title && !/[:*]/.test(full) && !out.has(full))
+          out.set(full, { path: full, title: handle.title, handles });
+        if (r.children) walk(r.children, full, handles);
+      }
+    };
+    walk(routes, '/', []);
+    searchableCache = [...out.values()];
+  }
+  return searchableCache;
+}
+
 let titleCache: Map<string, string> | null = null;
 
 /** Marshrut yo'li bo'yicha sarlavha kaliti (`/control` → `control:title`). Topilmasa `null`. */

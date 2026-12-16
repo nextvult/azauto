@@ -54,7 +54,16 @@ export default function DoneTasksPage() {
         setRawQ={setRawQ}
         owners={readsAll && owners.canPick ? (owners.query.data ?? []) : null}
       />
-      <DoneList key={filterKey} filters={filters} due={due} onEdit={onEdit} />
+      <DoneList
+        key={filterKey}
+        filters={filters}
+        due={due}
+        onEdit={onEdit}
+        onClearFilters={() => {
+          setRawQ('');
+          update({ q: '', owner: undefined });
+        }}
+      />
       <TaskDialog
         open={dialog.kind !== 'none'}
         onClose={() => setDialog({ kind: 'none' })}

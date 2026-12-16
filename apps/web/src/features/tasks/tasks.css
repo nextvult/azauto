@@ -379,6 +379,20 @@
 .tasks-column__list > li + li {
   border-top: 1px solid var(--color-border);
 }
+/* Bajarilgan/ko'chirilgan qator so'nib chiqadi (`useLeavingItems`): faqat opacity/transform. */
+.tasks-column__list > li[data-state='closed'] {
+  opacity: 0;
+  transform: translateX(12px);
+  pointer-events: none;
+  transition:
+    opacity var(--duration-slow) var(--ease-exit),
+    transform var(--duration-slow) var(--ease-exit);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tasks-column__list > li[data-state='closed'] {
+    transition: none;
+  }
+}
 .tasks-column__empty .ui-empty {
   padding: var(--space-5) var(--space-4);
 }

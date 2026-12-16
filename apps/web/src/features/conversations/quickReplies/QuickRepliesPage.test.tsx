@@ -116,6 +116,19 @@ describe("QuickRepliesPage — qo'shish", () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('o‘zgargan formani «Bekor qilish» darhol yopmaydi: tasdiq, «Davom etish» — matn joyida', async () => {
+    const { user } = setup([]);
+    const dialog = within(await openCreate(user));
+    await user.type(dialog.getByLabelText('Nomi'), 'Yarim');
+    await user.click(dialog.getByRole('button', { name: 'Bekor qilish' }));
+    expect(await screen.findByText("O'zgarishlar saqlanmagan")).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Davom etish' }));
+    await waitFor(() =>
+      expect(screen.queryByText("O'zgarishlar saqlanmagan")).not.toBeInTheDocument(),
+    );
+    expect(screen.getByLabelText('Nomi')).toHaveValue('Yarim');
+  });
+
   it("validatsiya: bo'sh forma so'rov yubormaydi; ikkala til bo'sh bo'lsa matn xatosi", async () => {
     const { user, api } = setup([]);
     const dialog = within(await openCreate(user));
@@ -258,6 +271,35 @@ describe("QuickRepliesPage — tahrirlash va o'chirish", () => {
           .map((r) => r.textContent)[0],
       ).toContain('/ikkinchi'),
     );
+  });
+
+  it('C-04: klaviatura bilan ko‘chirilgach fokus o‘sha shablon tugmasida qoladi (chetda — qarama-qarshisida)', async () => {
+    const [a, b] = [
+      makeQuickReply({ command: 'birinchi' }),
+      makeQuickReply({ command: 'ikkinchi' }),
+    ] as [QuickReply, QuickReply];
+    const { user } = setup([a, b]);
+    await screen.findByText('/birinchi', { selector: 'code' });
+    const down = screen.getByRole('button', { name: "Pastga ko'chirish: /birinchi" });
+    down.focus();
+    await user.keyboard('{Enter}');
+    // `/birinchi` endi oxirida: «Pastga» o'chiq — fokus uning «Yuqoriga» tugmasida.
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: "Yuqoriga ko'chirish: /birinchi" }),
+      ),
+    );
+    await user.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: "Pastga ko'chirish: /birinchi" }),
+      ),
+    );
+    expect(
+      within(screen.getByRole('list', { name: 'Tayyor javoblar' }))
+        .getAllByRole('listitem')
+        .map((r) => r.textContent)[0],
+    ).toContain('/birinchi');
   });
 });
 

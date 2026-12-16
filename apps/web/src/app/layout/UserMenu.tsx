@@ -7,16 +7,19 @@ import { useLocale, useSound, useTheme } from '@/app/preferences';
 import { useSegmentSwitch } from '@/app/segmentStore';
 import { useAuth } from '@/auth/useAuth';
 import { useEscStack } from '@/lib/hotkeys';
+import type { Theme } from '@/lib/storage';
 import { requestNotificationPermission, SystemMenuSection } from '@/pwa';
 import { Button, Checkbox, usePresence } from '@/ui';
 
 // Xodim menyusi (manba 3.2, F.12.6): ism va rol; Mening akkauntim; Ko'rinish (Savdo turi — faqat
-// `segment.switch`, Til, Qorong'i fon, Ovozli bildirishnoma); Chiqish.
+// `segment.switch`, Til, Tema (Yorug'/Qorong'i/Tizim), Ovozli bildirishnoma); Chiqish.
 // «Tizim» bo'limi (Yangilash, Ilova qilib o'rnatish) — `@/pwa` (F.13.3).
 // Ko'rinishi maket `#dd-xodim`: avatar va ism, ikonkali bandlar, «Savdo turi» va «Til» — tanlangani
 // ko'rinib turadigan ikki tugmali almashtirgich (`aria-pressed`).
 
 const SEGMENT_OPTIONS: readonly Segment[] = ['RETAIL', 'WHOLESALE'];
+/** Tema: standart yorug'; «Tizim» — OS sozlamasi bo'yicha (D: uch variant). */
+const THEME_OPTIONS: readonly Theme[] = ['light', 'dark', 'system'];
 
 export function UserMenu(props: {
   onOpenAccount?: () => void;
@@ -83,7 +86,8 @@ export function UserMenu(props: {
           role="group"
           aria-label={t('userMenu.open')}
           data-state={closing ? 'closed' : undefined}
-          inert={closing}
+          // G-03: yopilayotgan panel bosishni yutadi (shell.css ::after qalqon), inert emas.
+          aria-hidden={closing || undefined}
         >
           <div className="user-menu__who">
             <span className="shell-avatar shell-avatar--lg" aria-hidden="true">
@@ -150,14 +154,21 @@ export function UserMenu(props: {
                 ))}
               </span>
             </div>
-            <div className="user-menu__check">
+            <div role="group" aria-label={t('userMenu.theme')} className="user-menu__switch">
               <ShellIcon name="moon" />
-              <Checkbox
-                appearance="switch"
-                label={t('userMenu.dark')}
-                checked={theme.theme === 'dark'}
-                onChange={() => theme.toggle()}
-              />
+              <span aria-hidden="true">{t('userMenu.theme')}</span>
+              <span className="user-menu__segmented">
+                {THEME_OPTIONS.map((o) => (
+                  <Button
+                    key={o}
+                    variant="ghost"
+                    aria-pressed={theme.preference === o}
+                    onClick={() => theme.setTheme(o)}
+                  >
+                    {t(`userMenu.themes.${o}`)}
+                  </Button>
+                ))}
+              </span>
             </div>
             <div className="user-menu__check">
               <ShellIcon name="sound" />

@@ -56,6 +56,13 @@ describe('/staff — Xodimlar (maket 16)', () => {
     const log = mockUsers([[ali, dil], [usta]]);
     const { user } = renderPage();
     expect(await screen.findByText('Ulugbek Tursunov')).toBeInTheDocument();
+    // Kartadagi ism — shu xodimning oylik hisobi (umumiy `/payroll` emas).
+    expect(screen.getByRole('link', { name: 'Dilnoza Yusupova' })).toHaveAttribute(
+      'href',
+      `/payroll?xodim=${dil.id}`,
+    );
+    // Namuna davomat kartalarida ro'yxatda yo'q odamlarning ismi chiqmaydi.
+    expect(screen.queryByText('Otabek Nazarov')).not.toBeInTheDocument();
     expect(log).toHaveLength(2);
     expect(log[0]!.searchParams.get('limit')).toBe('100');
     expect(screen.getByText(ts('card.ext', { n: '101' }))).toBeInTheDocument();

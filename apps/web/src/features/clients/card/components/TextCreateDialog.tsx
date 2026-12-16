@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { Button, Dialog, Field, Textarea } from '@/ui';
@@ -32,6 +32,7 @@ export function TextCreateDialog({
   const { t } = useTranslation(['clientCard', 'common']);
   const [text, setText] = useState('');
   const [local, setLocal] = useState<string | undefined>();
+  const closeRef = useRef<(() => void) | null>(null);
 
   const submit = () => {
     const v = text.trim();
@@ -48,10 +49,11 @@ export function TextCreateDialog({
       title={title}
       description={description}
       size="sm"
-      dismissOnOverlay={false}
+      dirty={text.trim() !== ''}
+      closeRef={closeRef}
       footer={
         <>
-          <Button onClick={onClose}>{t('common:cancel')}</Button>
+          <Button onClick={() => closeRef.current?.()}>{t('common:cancel')}</Button>
           <Button variant="primary" loading={pending} onClick={submit}>
             {t('common:save')}
           </Button>

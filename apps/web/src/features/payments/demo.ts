@@ -5,6 +5,7 @@ import type { PaymentsDemo } from './types';
  * bilan ishlaydi, amallar faqat lokal holatda. API paydo bo'lsa `queries.ts` dagi `queryFn` almashtiriladi.
  */
 export const PAYMENTS_DEMO: PaymentsDemo = {
+  month: '2026-12',
   today: 15,
   dateFrom: '09.12.2026',
   dateTo: '15.12.2026',

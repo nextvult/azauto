@@ -151,11 +151,13 @@
   position: relative;
   display: inline-flex;
 }
+/* Ro'yxat body'ga portal orqali chiziladi va JS (`placeList`) tugmaga nisbatan `fixed` joylaydi.
+   Oyna ichidan ochilgan menyu ham oyna ustida turishi uchun z-index oynadan baland. */
 .ui-menu-list {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: var(--z-dropdown);
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: calc(var(--z-dialog) + 1);
   display: flex;
   flex-direction: column;
   width: max-content;
@@ -169,10 +171,6 @@
   border-radius: 10px;
   box-shadow: var(--shadow-pop);
   animation: ui-pop-in var(--duration) var(--ease);
-}
-/* Dialog ichidan ochilgan menyu ham ko'rinsin */
-.ui-dialog .ui-menu-list {
-  z-index: calc(var(--z-dialog) + 1);
 }
 .ui-menu-list > button {
   display: flex;
@@ -979,10 +977,15 @@
    HARAKAT (silliqlik): chiqish, mazmun paydo bo'lishi, «yangilanmoqda», o'tish chizig'i.
    Faqat opacity/transform. Shartnoma — SHARTNOMA.md «Harakat».
    ===================================================================== */
-/* Chiqish: `usePresence` yopilayotgan elementga data-state="closed" qo'yadi, EXIT_MS dan keyin oladi */
-:is(.ui-dialog-overlay, .ui-menu-list, .ui-toast)[data-state='closed'],
+/* Chiqish: `usePresence` yopilayotgan elementga data-state="closed" qo'yadi, EXIT_MS dan keyin oladi.
+   G-03: oyna foni va menyu ro'yxati yopilayotganda ham bosishni YUTADI (pointer-events qoladi), aks holda
+   tez ikkinchi bosish ostidagi elementga tushadi. Oyna mazmuni `inert`, menyu bandlari e'tiborsiz. */
+.ui-toast[data-state='closed'],
 [data-state='closed'] > .ui-dialog {
   pointer-events: none;
+}
+:is(.ui-dialog-overlay, .ui-menu-list, .ui-toast)[data-state='closed'],
+[data-state='closed'] > .ui-dialog {
   transition:
     opacity var(--duration-fast) var(--ease-exit),
     transform var(--duration-fast) var(--ease-exit);
@@ -1002,10 +1005,12 @@
 .ui-toast[data-state='closed'] {
   transform: translateX(16px);
 }
-/* Mazmun paydo bo'lishi (<Reveal>, `ui-reveal`); ro'yxatda `ui-stagger` — 10 qatorgacha ketma-ket */
+/* Mazmun paydo bo'lishi (<Reveal>, `ui-reveal`); ro'yxatda `ui-stagger` — 10 qatorgacha ketma-ket.
+   `backwards` (both EMAS): animatsiya tugagach transform/opacity qolmaydi. `both` da `transform` qolib,
+   element ichidagi `position: fixed` (menyu, popover) uchun containing block bo'lib qolardi (A-01). */
 .ui-reveal,
 .ui-stagger > * {
-  animation: ui-rise var(--duration-slow) var(--ease) both;
+  animation: ui-rise var(--duration-slow) var(--ease) backwards;
 }
 .ui-stagger > * {
   animation-delay: calc(min(sibling-index() - 1, 9) * var(--stagger-step));

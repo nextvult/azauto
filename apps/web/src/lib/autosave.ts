@@ -180,6 +180,20 @@ function clearRetry(e: Entry): void {
 
 type FailureKind = 'network' | 'conflict' | 'other';
 
+/**
+ * Ko'rsatish uchun xato turi (avtosaqlash holat matni): `offline` — tarmoq/vaqt tugashi (aloqa yo'q),
+ * `server` — 5xx (aloqa BOR, server xato berdi; navbat baribir 5 s da qayta uradi), `rejected` — 4xx
+ * (validatsiya/ruxsat; avtomatik qayta urinilmaydi), `null` — xato emas. «Aloqa yo'q» faqat `offline` da.
+ */
+export function autosaveFailureKind(err: unknown): 'offline' | 'server' | 'rejected' | null {
+  if (typeof err !== 'object' || err === null) return null;
+  const { status, code } = err as { status?: unknown; code?: unknown };
+  if (code === 'NETWORK' || code === 'TIMEOUT' || status === 0) return 'offline';
+  if (typeof status === 'number' && status >= 500) return 'server';
+  if (typeof status === 'number' && status >= 400) return 'rejected';
+  return null;
+}
+
 /** `ApiError` tuzilmasi bo'yicha (F.4.1): `NETWORK`/`TIMEOUT`/5xx — aloqa yo'q (F.11.4). */
 function classify(err: unknown): FailureKind {
   if (typeof err === 'object' && err !== null) {

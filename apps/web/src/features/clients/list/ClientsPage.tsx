@@ -42,7 +42,13 @@ import {
   type ClientsRowStatus,
 } from './ClientsTable';
 import { saveBlob } from './download';
-import { parseClientsUrl, serializeClientsUrl, type ClientsUrlState } from './filters';
+import {
+  isMeaningfulSearch,
+  parseClientsUrl,
+  serializeClientsUrl,
+  toApiSearch,
+  type ClientsUrlState,
+} from './filters';
 import { NewClientDialog } from './NewClientDialog';
 import {
   BULK_MAX,
@@ -132,10 +138,12 @@ export default function ClientsPage() {
   // F.5.3: qidiruv kamida 2 belgi va 250 ms debounce; qisqasi so'rovga qo'shilmaydi.
   const [searchInput, setSearchInput] = useState(url.q);
   const search = useSearchTerm(searchInput);
-  const q = search.enabled ? search.term : undefined;
+  // B-01/B-13: telefon bo'lagi raqamlarga keltiriladi; faqat belgidan iborat matn filtr bo'lmaydi.
+  const q = search.enabled ? toApiSearch(search.term) : undefined;
+  const searchInvalid = search.enabled && q === undefined;
   const urlQ = url.q;
   useEffect(() => {
-    const next = search.term.length >= 2 ? search.term : '';
+    const next = search.term.length >= 2 && isMeaningfulSearch(search.term) ? search.term : '';
     if (next !== urlQ) update({ q: next });
     // URL faqat debounced matn o'zgarganda yoziladi.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -303,7 +311,11 @@ export default function ClientsPage() {
           {t('filter.label')}
         </span>
         <div className="clients-filters__search">
-          <Field label={t('search.label')} hint={t('search.hint')}>
+          <Field
+            label={t('search.label')}
+            hint={t('search.hint')}
+            error={searchInvalid ? t('search.meaningless') : undefined}
+          >
             {(control) => (
               <span className="clients-search">
                 <ClientsIcon name="search" />
@@ -475,7 +487,7 @@ export default function ClientsPage() {
                 <span>
                   {t('section.shownLead', { count: items.length })}{' '}
                   <b>{formatNumber(total ?? items.length, locale)}</b>
-                  {t('section.shownTail') && ` ${t('section.shownTail')}`}
+                  {` ${t('section.shownTail', { count: total ?? items.length })}`}
                 </span>
                 {query.hasNextPage && (
                   <Button

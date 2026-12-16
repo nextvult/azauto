@@ -42,23 +42,12 @@ export type ProductsData = {
   lastSync: string;
   /** 1C almashinuvi yoqilganmi. */
   syncOn: boolean;
-  pageCount: number;
   /** Tafsilotdagi omborlar (qoldiq ulushlari namuna). */
   warehouses: string[];
   /** Tafsilotdagi namuna sotuv tarixi va kross raqamlar. */
   sales: ProductSale[];
   cross: { label: string; linked: boolean }[];
   carsHint: string;
-  /** Import oynasidagi namuna fayl. */
-  importFile: { name: string; rows: number; cols: number; size: string };
-  importColumns: { source: string; field: ImportField }[];
-  importResult: {
-    created: number;
-    updated: number;
-    skipped: number;
-    errors: number;
-    errorRows: number[];
-  };
 };
 
 export type ImportField =

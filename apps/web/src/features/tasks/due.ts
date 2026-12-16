@@ -128,7 +128,8 @@ export function presetDueAt(
   const at = zonedToUtc(today, o.defaultTime, o.timeZone);
   if (at && at.getTime() > o.now.getTime()) return at.toISOString();
   const nextDay = zonedToUtc(addDays(today, 1), '00:00', o.timeZone);
-  const soon = o.now.getTime() + 3_600_000;
+  // Daqiqaga yaxlitlanadi: forma daqiqa aniqligida, soniyali muddat keyin «o'zgargan» bo'lib qolardi (D-09).
+  const soon = Math.floor(o.now.getTime() / 60_000) * 60_000 + 3_600_000;
   const cap = nextDay ? nextDay.getTime() - 60_000 : soon;
   return new Date(Math.min(soon, cap)).toISOString();
 }

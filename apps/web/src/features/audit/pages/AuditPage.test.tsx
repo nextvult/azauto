@@ -261,8 +261,10 @@ describe('AuditPage', () => {
     expect(within(table).getByText('Yangi qiymat')).toBeInTheDocument();
     expect(within(table).getByText('Eski ism')).toBeInTheDocument();
     expect(within(table).getByText('Yangi ism')).toBeInTheDocument();
-    expect(within(table).getByText('true')).toBeInTheDocument();
-    expect(within(table).getByText('false')).toBeInTheDocument();
+    // E-04: maydon nomi va mantiqiy qiymat o'qiladigan ko'rinishda
+    expect(within(table).getByText('Faol')).toBeInTheDocument();
+    expect(within(table).getByText('Ha')).toBeInTheDocument();
+    expect(within(table).getByText("Yo'q")).toBeInTheDocument();
     expect(screen.getByText('IP: 10.0.0.5')).toBeInTheDocument();
     expect(screen.getByText("So'rov raqami: req-77")).toBeInTheDocument();
 
@@ -273,7 +275,7 @@ describe('AuditPage', () => {
     await waitFor(() => expect(screen.queryByText('Eski ism')).not.toBeInTheDocument());
   });
 
-  it("yaratish yozuvida faqat yangi qiymat; ichma-ich obyekt JSON bo'lib ko'rinadi", async () => {
+  it("yaratish yozuvida faqat yangi qiymat; ro'yxat elementlari nomi bilan", async () => {
     mockAudit(() => ({
       items: [
         makeAuditEntry({
@@ -290,8 +292,58 @@ describe('AuditPage', () => {
     const table = await screen.findByRole('table', { name: "O'zgargan qiymatlar" });
     expect(within(table).queryByText('Eski qiymat')).not.toBeInTheDocument();
     expect(within(table).getByText('Qiymat')).toBeInTheDocument();
-    expect(within(table).getByText(/"nameUz": "Yangi"/)).toBeInTheDocument();
+    expect(within(table).getByRole('listitem')).toHaveTextContent('Yangi');
     expect(within(table).getByText('1')).toBeInTheDocument();
+  });
+
+  it("E-04: ro'yxat o'zgarishi — qo'shildi / o'chirildi / maydon eski → yangi; obyekt nomi", async () => {
+    mockAudit(() => ({
+      items: [
+        makeAuditEntry({
+          action: 'pipeline.update',
+          entityType: 'PipelineStage',
+          entityId: 'RETAIL',
+          before: {
+            stages: [
+              { id: 's1', nameUz: 'Yangi', color: '#111111', position: 0 },
+              { id: 's2', nameUz: 'Eski', color: '#222222', position: 1 },
+            ],
+          },
+          after: {
+            stages: [
+              { id: 's1', nameUz: 'Yangi', color: '#333333', position: 0 },
+              { id: 's3', nameUz: 'Qo‘ng‘iroq', color: '#444444', position: 1 },
+            ],
+          },
+        }),
+      ],
+      nextCursor: null,
+    }));
+    const { user } = setup();
+    expect(await screen.findByText('Dona')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /Tafsilotni ko'rsatish/ }));
+    const group = await screen.findByRole('region', { name: 'Bosqichlar' });
+    const items = within(group)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent);
+    expect(items).toEqual([
+      "O'chirildi: Eski",
+      'Yangi · Rang: #111111 → #333333',
+      "Qo'shildi: Qo‘ng‘iroq",
+    ]);
+    expect(screen.queryByText(/"stages"/)).not.toBeVisible();
+  });
+
+  it('E-04: «Obyekt» ustunida sozlama kaliti nomi bilan', async () => {
+    mockAudit(() => ({
+      items: [makeAuditEntry({ entityType: 'Setting', entityId: 'clients.regions|GLOBAL' })],
+      nextCursor: null,
+    }));
+    setup();
+    expect(await screen.findByText('Viloyatlar')).toHaveAttribute(
+      'title',
+      'clients.regions|GLOBAL',
+    );
   });
 
   it("users.readBasic ham users.read ham yo'q: xodim filtri ko'rinmaydi va /users so'ralmaydi", async () => {

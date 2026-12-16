@@ -1,5 +1,7 @@
 import { LOCALES, PASSWORD_MIN } from '@azauto/shared';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/auth/useAuth';
 import { Banner, Button, Checkbox, Dialog, Field, Input, Select } from '@/ui';
 import type { StaffUser } from '../schemas';
 import { useStaffForm, type StaffFormResult } from '../useStaffForm';
@@ -19,16 +21,23 @@ export function UserFormDialog({ open = true, user, onClose, onDone }: UserFormD
   const f = useStaffForm({ user, onDone });
   const { register } = f.form;
   const formId = user ? `user-form-${user.id}` : 'user-form-new';
+  const { user: me } = useAuth();
+  // E-03: o'z hisobida rol va «Faol» o'zgartirilmaydi (server ham 409 bilan rad etadi). Maydonlar
+  // ro'yxatdan o'tkazilmaydi — forma qiymati `defaultValues` dagicha qoladi va PATCH ga kirmaydi.
+  const isSelf = user !== null && user.id === me?.id;
+  // E-01: kiritilgan narsa bo'lsa Esc / «Bekor qilish» / × darhol yopmaydi — Dialog avval so'raydi.
+  const closeRef = useRef<(() => void) | null>(null);
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      dismissOnOverlay={false}
+      dirty={f.form.formState.isDirty && !f.submitting}
+      closeRef={closeRef}
       title={user ? t('form.editTitle', { login: user.login }) : t('form.createTitle')}
       footer={
         <>
-          <Button onClick={onClose}>{t('common:cancel')}</Button>
+          <Button onClick={() => closeRef.current?.()}>{t('common:cancel')}</Button>
           <Button type="submit" form={formId} variant="primary" loading={f.submitting}>
             {t('common:save')}
           </Button>
@@ -52,12 +61,21 @@ export function UserFormDialog({ open = true, user, onClose, onDone }: UserFormD
         <Field label={t('form.name')} error={f.fieldError('name')} required>
           <Input autoComplete="off" {...register('name')} />
         </Field>
-        <Field label={t('form.role')} error={f.fieldError('role')} required>
-          <Select
-            options={f.roleOptions}
-            placeholder={t('form.rolePlaceholder')}
-            {...register('role')}
-          />
+        <Field
+          label={t('form.role')}
+          error={f.fieldError('role')}
+          hint={isSelf ? t('form.selfRoleLocked') : undefined}
+          required
+        >
+          {isSelf ? (
+            <Select options={f.roleOptions} defaultValue={user.role} disabled />
+          ) : (
+            <Select
+              options={f.roleOptions}
+              placeholder={t('form.rolePlaceholder')}
+              {...register('role')}
+            />
+          )}
         </Field>
         <Field label={t('form.phone')} error={f.fieldError('phone')}>
           <Input type="tel" placeholder={t('form.phonePlaceholder')} {...register('phone')} />
@@ -97,7 +115,15 @@ export function UserFormDialog({ open = true, user, onClose, onDone }: UserFormD
             </Button>
           </div>
         </div>
-        {user && <Checkbox label={t('form.isActive')} {...register('isActive')} />}
+        {user &&
+          (isSelf ? (
+            <div className="users-form__self">
+              <Checkbox label={t('form.isActive')} defaultChecked={user.isActive} disabled />
+              <p className="ui-field-hint">{t('form.selfActiveLocked')}</p>
+            </div>
+          ) : (
+            <Checkbox label={t('form.isActive')} {...register('isActive')} />
+          ))}
       </form>
     </Dialog>
   );

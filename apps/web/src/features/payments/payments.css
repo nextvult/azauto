@@ -160,6 +160,13 @@
 .pay-dates > .ui-input {
   width: 128px;
 }
+.pay-dates {
+  flex-wrap: wrap;
+}
+.pay-dates__error {
+  flex-basis: 100%;
+  margin: 0;
+}
 .pay-source {
   width: auto;
 }

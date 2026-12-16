@@ -112,6 +112,67 @@ describe('DeliveryPage', () => {
   });
 });
 
+describe('Kuryer va usta — tuzatishlar', () => {
+  it("«Bugun / 7 kun / Shu oy» ro'yxatni sana bo'yicha suzadi (F-08)", async () => {
+    const { user } = setup();
+    await screen.findByText('Z1296');
+    expect(screen.queryByText('Z1270')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '7 kun' }));
+    expect(screen.getByText('Z1270')).toBeInTheDocument(); // 13-dekabr
+    expect(screen.getByText('Z1266')).toBeInTheDocument(); // 11-dekabr
+    expect(screen.queryByText('Z1241')).not.toBeInTheDocument(); // 2-dekabr
+    await user.click(screen.getByRole('button', { name: 'Shu oy' }));
+    expect(screen.getByText('Z1241')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Bugun' }));
+    expect(bodyRows()).toHaveLength(12);
+  });
+
+  it('pul qabul qilishda 0 — alohida xabar (F-16)', async () => {
+    const { user } = setup();
+    await screen.findByText('Z1296');
+    await user.click(screen.getByRole('button', { name: 'Pul qabul qilish: Sardor Rahimov' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Pul qabul qilish' });
+    const amount = within(dialog).getByLabelText("Qabul qilingan summa (so'm)");
+    await user.clear(amount);
+    await user.type(amount, '0');
+    await user.click(within(dialog).getByRole('button', { name: 'Pulni qabul qilish' }));
+    expect(within(dialog).getByText("Summa 0 dan katta bo'lsin")).toBeInTheDocument();
+  });
+
+  it("o'zgartirilgan forma «Bekor qilish»da tasdiq so'raydi, o'zgarmagani darhol yopiladi", async () => {
+    const { user } = setup();
+    await screen.findByText('Z1296');
+    await user.click(screen.getByRole('button', { name: 'Pul qabul qilish: Sardor Rahimov' }));
+    let dialog = await screen.findByRole('dialog', { name: 'Pul qabul qilish' });
+    await user.click(within(dialog).getByRole('button', { name: 'Bekor qilish' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: 'Pul qabul qilish: Sardor Rahimov' }));
+    dialog = await screen.findByRole('dialog', { name: 'Pul qabul qilish' });
+    await user.type(within(dialog).getByLabelText("Qabul qilingan summa (so'm)"), '1');
+    await user.click(within(dialog).getByRole('button', { name: 'Bekor qilish' }));
+    const confirm = await screen.findByRole('dialog', { name: "O'zgarishlar saqlanmagan" });
+    await user.click(within(confirm).getByRole('button', { name: 'Davom etish' }));
+    expect(screen.getByRole('dialog', { name: 'Pul qabul qilish' })).toBeInTheDocument();
+  });
+
+  it("tasdiqlangan usta ishi tasdiq bilan o'chiriladi va oylikdan ayiriladi (F-09)", async () => {
+    const { user } = renderWithProviders(<DeliveryWorksPage />, {
+      route: '/delivery/works',
+      path: '/delivery/works',
+      user: makeAdmin(),
+    });
+    expect(await screen.findByText('26 ta · 1 380 000')).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: "O'chirish: Tormoz suyuqligi almashtirish" }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: "Ishni o'chirish" });
+    expect(dialog).toHaveTextContent("60 000 so'm ayiriladi");
+    await user.click(within(dialog).getByRole('button', { name: "O'chirish" }));
+    expect(await screen.findByText('25 ta · 1 320 000')).toBeInTheDocument();
+  });
+});
+
 describe("Kuryer va usta — rol bo'yicha (operator: orders.create, orders.deliver yo'q)", () => {
   it("«Usta ishlari» tabi va kuryer haqi (zona narxi) ko'rinmaydi", async () => {
     setup(false);

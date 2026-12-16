@@ -5,7 +5,8 @@
  */
 import { LOCALES, SEGMENTS, type Locale, type Segment } from '@azauto/shared';
 
-export const THEMES = ['dark', 'light'] as const;
+/** `system` — operatsion tizim sozlamasi (`prefers-color-scheme`) bo'yicha. */
+export const THEMES = ['dark', 'light', 'system'] as const;
 export type Theme = (typeof THEMES)[number];
 
 export interface LocalValues {
@@ -16,7 +17,20 @@ export interface LocalValues {
   segment: Segment;
   /** Web Push taklifiga «Keyin» bosilgan vaqt, ms (F.13.5). */
   pushAskedAt: number;
+  /**
+   * Davomat (namuna rejim, D-01): backend API yo'q — F5 dan keyin ham shu kun saqlansin. Xodimga
+   * bog'langan (`userId`), chiqishda o'chiriladi (audit X-4); boshqa kun yoki boshqa xodim — e'tiborsiz.
+   */
+  attendance: AttendanceRecord;
 }
+export type AttendanceRecord = {
+  userId: string;
+  /** Mahalliy sana `YYYY-MM-DD`. */
+  day: string;
+  status: 'in' | 'left';
+  /** «09:12». */
+  since: string;
+};
 export type LocalKey = keyof LocalValues;
 
 /**
@@ -39,6 +53,13 @@ const localGuards: { [K in LocalKey]: Guard<LocalValues[K]> } = {
   menuCollapsed: isBoolean,
   segment: oneOf(SEGMENTS),
   pushAskedAt: (v): v is number => Number.isInteger(v) && (v as number) >= 0,
+  attendance: (v): v is AttendanceRecord =>
+    isObject(v) &&
+    typeof v.userId === 'string' &&
+    typeof v.day === 'string' &&
+    (v.status === 'in' || v.status === 'left') &&
+    typeof v.since === 'string' &&
+    /^\d{2}:\d{2}$/.test(v.since),
 };
 
 /** F.11.4: sessiya majburan yopilganda saqlanmay qolgan o'zgarish (parolsiz, faqat maydonlar). */

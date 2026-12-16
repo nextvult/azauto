@@ -16,6 +16,8 @@ type Props = {
   onMove: (delta: -1 | 1) => void;
   onRemove: () => void;
   error: (key: 'name' | 'options') => string | undefined;
+  /** E-08: «Maydon qo'shish» bilan yaratilgan qator — paydo bo'lganda fokus nomiga o'tadi. */
+  autoFocus?: boolean;
 };
 
 const SEGMENT_VALUES: ReadonlyArray<Segment | ''> = ['', 'RETAIL', 'WHOLESALE'];
@@ -31,6 +33,7 @@ export function FieldRowEditor({
   onMove,
   onRemove,
   error,
+  autoFocus,
 }: Props) {
   const { t } = useTranslation('customFields');
   const n = index + 1;
@@ -42,6 +45,7 @@ export function FieldRowEditor({
       </span>
       <Field label={t('row.name')} error={error('name')}>
         <Input
+          autoFocus={autoFocus}
           value={row.name}
           maxLength={LIMITS.name}
           onChange={(e) => onChange({ name: e.target.value })}

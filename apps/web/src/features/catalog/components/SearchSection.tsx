@@ -11,12 +11,23 @@ type Props = {
   onMode: (m: SearchMode) => void;
   query: string;
   onQuery: (q: string) => void;
+  /** Namuna chipi: URL darhol yoziladi. */
+  onPick: (q: string) => void;
   vehicle: VehicleFilter;
   onVehicle: (v: VehicleFilter) => void;
 };
 
 /** «1. Qidiruv» bo'limi (maket `.kt-qidiruv-tana`). */
-export function SearchSection({ data, mode, onMode, query, onQuery, vehicle, onVehicle }: Props) {
+export function SearchSection({
+  data,
+  mode,
+  onMode,
+  query,
+  onQuery,
+  onPick,
+  vehicle,
+  onVehicle,
+}: Props) {
   const { t } = useTranslation('catalog');
   const models = data.models[vehicle.make] ?? [];
   return (
@@ -65,7 +76,7 @@ export function SearchSection({ data, mode, onMode, query, onQuery, vehicle, onV
         <div className="ct-samples">
           {t('search.samples')}
           {data.samples.map((s) => (
-            <button key={s} type="button" className="ct-chip" onClick={() => onQuery(s)}>
+            <button key={s} type="button" className="ct-chip" onClick={() => onPick(s)}>
               {s}
             </button>
           ))}

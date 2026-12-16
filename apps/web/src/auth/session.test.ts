@@ -14,6 +14,7 @@ import {
   server,
   setOnline,
 } from '@/test';
+import { sessionStore } from '@/lib/storage';
 import { getAccessToken, setSession, useAuthStore } from './authStore';
 import {
   boot,
@@ -350,6 +351,14 @@ describe('forceLogout (F.4.5)', () => {
     forceLogout();
     expect(ended).toEqual(['force']);
     expect(navigate).toHaveBeenCalledWith('/login', { replace: true });
+  });
+
+  it('F-13: chiqishda yangi buyurtma qoralamasi o`chadi (orders moduli yuklanmagan bo`lsa ham)', () => {
+    const user = makeUser();
+    setSession({ accessToken: makeAccessToken(), user });
+    sessionStore.setOrderDraft(user.id, { step: 2 });
+    forceLogout();
+    expect(sessionStore.getOrderDraft(user.id)).toBeNull();
   });
 
   it('takroriy chaqiruv jim (allaqachon chiqarilgan)', () => {

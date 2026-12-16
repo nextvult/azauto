@@ -17,9 +17,27 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 type Errors = Record<string, string>;
 
+/** Bitta raqam serverga E.164 ko'rinishida (forma «+998 90 123 45 67» ko'rsatadi, B-08). */
+function phoneToServer(row: string): string {
+  const v = row.trim();
+  return normalizePhone(v)?.e164 ?? v;
+}
+
 /** Bo'sh qatorlarsiz telefonlar ro'yxati (serverga shu ketadi). */
 export function cleanPhones(rows: readonly string[]): string[] {
-  return rows.map((r) => r.trim()).filter((r) => r !== '');
+  return rows
+    .map((r) => r.trim())
+    .filter((r) => r !== '')
+    .map(phoneToServer);
+}
+
+/**
+ * B-10: navbatga qo'yiladigan telefonlar. Yangi (hali saqlanmagan) bo'sh qator tashlanadi, lekin
+ * SAQLANGAN raqam tozalab qo'yilgan bo'lsa `''` qoladi — validatsiya uni to'xtatadi va raqam
+ * serverdan jimgina o'chmaydi (o'chirish faqat ✕ bilan).
+ */
+export function phonesToSend(rows: readonly string[], saved: readonly boolean[]): string[] {
+  return rows.flatMap((r, i) => (r.trim() ? [phoneToServer(r)] : saved[i] ? [''] : []));
 }
 
 /** Qo'shimcha maydon qiymati turi bo'yicha (1.10.3). `null` — tozalash. */
@@ -86,6 +104,7 @@ function validateClientField(
         : null;
     case 'phones': {
       const list = Array.isArray(value) ? (value as string[]) : [];
+      if (list.some((p) => p.trim() === '')) return 'validation.phoneEmpty';
       if (list.length === 0) return 'validation.phonesRequired';
       if (list.length > MAX_PHONES) return 'validation.phonesTooMany';
       return list.every((p) => normalizePhone(p)) ? null : 'validation.phone';

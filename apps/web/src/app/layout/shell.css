@@ -485,6 +485,70 @@
   pointer-events: none;
   transition: opacity var(--duration-fast) var(--ease);
 }
+/* D-02: global qidiruv natijalari (combobox listbox) — maydon ostida */
+.topbar__results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: var(--z-dropdown);
+  box-sizing: border-box;
+  width: max(100%, 360px);
+  max-width: calc(100vw - 2 * var(--space-3));
+  max-height: min(70dvh, 480px);
+  overflow-y: auto;
+  padding: var(--space-1);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
+  animation: ui-pop-in var(--duration) var(--ease);
+}
+.topbar__results-group {
+  padding: 8px 10px 4px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.topbar__result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch-target);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-control);
+  cursor: pointer;
+}
+.topbar__result[aria-selected='true'] {
+  background: var(--color-surface-3);
+}
+.topbar__result-icon {
+  flex: none;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  color: var(--color-text-muted);
+}
+.topbar__result-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar__result-hint {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+.topbar__results-empty {
+  margin: 0;
+  padding: 10px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
+}
 .topbar__search:focus-within .topbar__kbd {
   opacity: 0;
 }
@@ -520,6 +584,11 @@
   background: var(--color-surface);
   font-size: var(--font-size-control);
   white-space: nowrap;
+}
+.attendance__sample {
+  margin-inline: 8px 2px;
+  font-size: var(--font-size-xs);
+  cursor: help;
 }
 .attendance__status {
   display: inline-flex;
@@ -690,10 +759,17 @@
 .user-menu__panel[data-state='closed'] {
   opacity: 0;
   transform: translateY(-4px);
-  pointer-events: none;
   transition:
     opacity var(--duration-fast) var(--ease-exit),
     transform var(--duration-fast) var(--ease-exit);
+}
+/* G-03: so'nayotgan panel ustida qalqon — tez ikkinchi bosish na bandni, na ostidagi elementni bosadi.
+   `fixed` + panelning `transform` i → qalqon aylantirilgan panel qutisini to'liq qoplaydi. */
+.user-menu__panel[data-state='closed']::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
 }
 /* Bosh qism (maket .xm-bosh): avatar 40 (onlayn nuqta) + ism + «rol · telefon» */
 .user-menu__who {
@@ -959,6 +1035,9 @@
 }
 .topbar[data-narrow] .topbar__search .ui-input {
   padding-inline-end: 10px;
+}
+.topbar[data-narrow] .topbar__results {
+  width: 100%;
 }
 
 /*

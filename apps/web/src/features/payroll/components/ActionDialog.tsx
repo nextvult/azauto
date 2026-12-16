@@ -1,7 +1,8 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Field, Input, toast } from '@/ui';
 import { round2 } from '../calc';
+import { dayMonth, num } from '../format';
 import type { PayEmployee } from '../types';
 
 export type ActionKind = 'profit' | 'fine' | 'work' | 'close';
@@ -16,23 +17,40 @@ type Props = {
   onApply: (fn: (target: PayEmployee, rate: number) => void) => void;
 };
 
-const toNumber = (v: string) => Number(v.replace(/\s/g, '').replace(',', '.'));
+/** Oddiy o'nlik son (`1 250,5`); `1e3`, `0x10` kabi yozuvlar qabul qilinmaydi. */
+const toNumber = (v: string) => {
+  const s = v.replace(/\s/g, '').replace(',', '.');
+  return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+};
+/** Bir amaldagi eng katta summa: dollarda va so'mda (xato kiritishdan himoya). */
+const MAX_USD = 100_000;
+const MAX_SOM = 1_000_000_000;
 
 /** Hisob kartasidagi amallar oynasi: foyda tuzatish, jarima, ish qo'shish, oyni yopish. */
 export function ActionDialog({ kind, e, month, onClose, onCloseMonth, onApply }: Props) {
   const { t } = useTranslation('payroll');
   const formId = useId();
+  const closeRef = useRef<(() => void) | null>(null);
+  // Forma o'zgarganmi: yopishda tasdiq. Har ochilishda (tur/xodim) yangidan.
+  const formKey = kind ? `${kind}-${e.id}` : null;
+  const [dirty, setDirty] = useState<string | null>(null);
+  const close = () => {
+    setDirty(null);
+    onClose();
+  };
   // Har ochilishda forma yangidan (kalit — tur va xodim).
   return (
     <Dialog
       open={kind !== null}
-      onClose={onClose}
+      onClose={close}
+      dirty={dirty !== null && dirty === formKey}
+      closeRef={closeRef}
       title={kind ? t(`action.${kind}.title`, { name: e.name, month }) : ''}
       description={kind ? t(`action.${kind}.hint`) : undefined}
       width={460}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={() => closeRef.current?.()}>
             {t('cancel')}
           </Button>
           <Button type="submit" form={formId} variant="primary">
@@ -43,11 +61,12 @@ export function ActionDialog({ kind, e, month, onClose, onCloseMonth, onApply }:
     >
       {kind && (
         <ActionForm
-          key={`${kind}-${e.id}`}
+          key={formKey}
           formId={formId}
+          onDirty={() => setDirty(formKey)}
           kind={kind}
           e={e}
-          onClose={onClose}
+          onClose={close}
           onCloseMonth={onCloseMonth}
           onApply={onApply}
         />
@@ -63,7 +82,8 @@ function ActionForm({
   onClose,
   onCloseMonth,
   onApply,
-}: Omit<Props, 'kind' | 'month'> & { kind: ActionKind; formId: string }) {
+  onDirty,
+}: Omit<Props, 'kind' | 'month'> & { kind: ActionKind; formId: string; onDirty: () => void }) {
   const { t } = useTranslation('payroll');
   const c = e.calc;
   const [text, setText] = useState('');
@@ -72,7 +92,7 @@ function ActionForm({
     c.kind === 'salary' && kind === 'profit' ? String(c.profitUsd) : '',
   );
   const [errors, setErrors] = useState<{ text?: string; amount?: string }>({});
-  const today = new Date().toLocaleDateString(t('locale'), { day: 'numeric', month: 'short' });
+  const today = dayMonth(t, new Date());
 
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
@@ -85,7 +105,9 @@ function ActionForm({
     const next: typeof errors = {};
     const needsText = kind === 'fine' || kind === 'work';
     if (needsText && !text.trim()) next.text = t('action.required');
+    const max = kind === 'work' ? MAX_SOM : MAX_USD;
     if (!amount.trim() || !Number.isFinite(n) || n <= 0) next.amount = t('action.positive');
+    else if (n > max) next.amount = t('action.tooLarge', { max: num(max) });
     setErrors(next);
     if (next.text || next.amount) return;
 
@@ -128,12 +150,27 @@ function ActionForm({
               required
               error={errors.text}
             >
-              <Input value={text} onChange={(ev) => setText(ev.target.value)} autoFocus />
+              <Input
+                value={text}
+                maxLength={200}
+                onChange={(ev) => {
+                  setText(ev.target.value);
+                  onDirty();
+                }}
+                autoFocus
+              />
             </Field>
           )}
           {kind === 'work' && c.kind === 'master' && (
             <Field label={t('action.work.car')}>
-              <Input value={extra} onChange={(ev) => setExtra(ev.target.value)} />
+              <Input
+                value={extra}
+                maxLength={100}
+                onChange={(ev) => {
+                  setExtra(ev.target.value);
+                  onDirty();
+                }}
+              />
             </Field>
           )}
           <Field
@@ -151,7 +188,10 @@ function ActionForm({
               className="pr-num"
               inputMode="decimal"
               value={amount}
-              onChange={(ev) => setAmount(ev.target.value)}
+              onChange={(ev) => {
+                setAmount(ev.target.value);
+                onDirty();
+              }}
               autoFocus={kind === 'profit'}
             />
           </Field>

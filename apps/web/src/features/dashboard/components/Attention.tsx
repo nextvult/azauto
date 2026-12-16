@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useLocale } from '@/app/preferences';
 import { Button, SkeletonList } from '@/ui';
 import type { DashboardDemo } from '../demo';
 import { hhmm, zonedParts } from '../format';
@@ -73,6 +74,7 @@ export function Attention({
 }: AttentionProps) {
   const { t } = useTranslation('dashboard');
   const months = t('monthsShort', { returnObjects: true }) as string[];
+  const { locale } = useLocale();
   const warnings = system.groups.flatMap((g) => g.items).filter((i) => i.status === 'warning');
   const okCount = system.groups.flatMap((g) => g.items).length - warnings.length;
 
@@ -178,12 +180,12 @@ export function Attention({
         </GroupHead>
         <div className="db-list">
           {warnings.map((w) => (
-            <div key={w.name} className="db-row db-row--compact">
+            <div key={w.id} className="db-row db-row--compact">
               <span className="db-dot" data-tone="warning" aria-hidden="true" />
               <span className="db-row__main">
-                <span className="db-row__name" title={w.detail}>
-                  {w.name}
-                  <span className="db-faint">{w.detail}</span>
+                <span className="db-row__name" title={w.detail[locale]}>
+                  {w.name[locale]}
+                  <span className="db-faint">{w.detail[locale]}</span>
                 </span>
               </span>
             </div>

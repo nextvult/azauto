@@ -138,6 +138,16 @@ export function MessageList(p: Props) {
     }
     prev.current = { first: first?.id, last: last?.id, total, ready: true };
   }, [messages, rows, virtualizer, scrollToBottom, rowsTop, p]);
+  // Effektlar «yo'qolib-qaytsa» (StrictMode'ning ikki marta ulashi, `Activity`/`Suspense`) virtualizer
+  // scroll elementini qayta ulaydi va o'zi bilgan eski joyga (`scrollOffset`, ko'pincha 0) yozadi —
+  // chat tepada ochilib, 0 da darhol eski sahifa yuklanardi (C-01). Shu tozalash bilan qaytishda
+  // yuqoridagi effekt (u virtualizer'nikidan keyin ishlaydi) birinchi ochilishdagidek pastga tushiradi.
+  useLayoutEffect(
+    () => () => {
+      prev.current.ready = false;
+    },
+    [],
+  );
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = q;
   const loadOlder = useCallback(() => {

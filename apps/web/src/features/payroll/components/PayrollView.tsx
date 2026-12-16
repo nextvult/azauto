@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { Button, toast } from '@/ui';
+import { Banner, Button, toast } from '@/ui';
 import {
   baseUsd,
+  fundSom,
   manualSum,
   payTotals,
   profitShare,
@@ -83,9 +84,10 @@ export function PayrollView({ data }: { data: PayrollData }) {
           baseUsd(e, rate).toFixed(2),
           s ? c.salesUsd.toFixed(2) : '',
           s ? profitShare(c).toFixed(2) : '',
-          s ? (-c.underUsd).toFixed(2) : '',
-          s ? (-replySum(c)).toFixed(2) : '',
-          s ? (-taskSum(c)).toFixed(2) : '',
+          // Jadvaldagi «—» bilan bir xil: nol ushlanma — bo'sh katak.
+          s && c.underUsd ? (-c.underUsd).toFixed(2) : '',
+          s && replySum(c) ? (-replySum(c)).toFixed(2) : '',
+          s && taskSum(c) ? (-taskSum(c)).toFixed(2) : '',
           manualSum(e) ? (-manualSum(e)).toFixed(2) : '',
           totalUsd(e, rate).toFixed(2),
           String(toSom(totalUsd(e, rate), rate)),
@@ -106,6 +108,12 @@ export function PayrollView({ data }: { data: PayrollData }) {
 
   return (
     <>
+      {selectedId && !selected && (
+        // Xodimlar/Nazorat sahifalaridan kelgan haqiqiy xodim namunada yo'q (backend kelguncha).
+        <Banner tone="info" onClose={close}>
+          {t('notInDemo')}
+        </Banner>
+      )}
       <div className="pr-stats">
         <Stat
           className="pr-stat--fund"
@@ -113,7 +121,7 @@ export function PayrollView({ data }: { data: PayrollData }) {
           label={t('stats.fund', { month })}
           value={usd(tot.fund)}
           foot={t('stats.fundFoot', {
-            som: num(toSom(tot.fund, rate)),
+            som: num(fundSom(data.employees, rate)),
             rate: num(rate),
             state: closed ? t('state.closed') : t('state.open'),
           })}
@@ -212,7 +220,9 @@ export function PayrollView({ data }: { data: PayrollData }) {
                 <td className="pr-num pr-neg">{minusUsd(tot.manual)}</td>
                 <td className="pr-num">
                   <b>{usd(tot.fund)}</b>
-                  <div className="pr-sub">{t('som', { v: num(toSom(tot.fund, rate)) })}</div>
+                  <div className="pr-sub">
+                    {t('som', { v: num(fundSom(data.employees, rate)) })}
+                  </div>
                 </td>
               </tr>
             </tfoot>

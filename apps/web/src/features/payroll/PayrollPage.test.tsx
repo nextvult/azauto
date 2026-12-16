@@ -19,8 +19,8 @@ const renderPage = (o: RenderOptions = {}) =>
 describe('/payroll — Oylik va davomat (maket 17, namuna)', () => {
   it('hisob formulasi maketdagi raqamlarni beradi', () => {
     const tot = payTotals(PAYROLL_DEMO.employees, PAYROLL_DEMO.rate);
-    expect(tot.fund).toBe(3434.95);
-    expect(tot.deductions).toBe(52.33);
+    expect(tot.fund).toBe(3434.93);
+    expect(tot.deductions).toBe(52.35);
     const dil = PAYROLL_DEMO.employees.find((e) => e.id === 'dilnoza')!;
     expect(totalUsd(dil, PAYROLL_DEMO.rate)).toBe(509.39);
   });
@@ -49,7 +49,17 @@ describe('/payroll — Oylik va davomat (maket 17, namuna)', () => {
       within(dlg).getByLabelText(new RegExp(`^${tp('action.fine.reason')}`)),
       'Kechikish',
     );
-    await user.type(within(dlg).getByLabelText(new RegExp(`^${esc(tp('action.sumUsd'))}`)), '10');
+    const sum = within(dlg).getByLabelText(new RegExp(`^${esc(tp('action.sumUsd'))}`));
+    // `1e3` va juda katta summa qabul qilinmaydi (G-14).
+    await user.type(sum, '1e3');
+    await user.click(within(dlg).getByRole('button', { name: tp('action.fine.submit') }));
+    expect(within(dlg).getByText(tp('action.positive'))).toBeInTheDocument();
+    await user.clear(sum);
+    await user.type(sum, '99999999999');
+    await user.click(within(dlg).getByRole('button', { name: tp('action.fine.submit') }));
+    expect(within(dlg).getByText(tp('action.tooLarge', { max: '100 000' }))).toBeInTheDocument();
+    await user.clear(sum);
+    await user.type(sum, '10');
     await user.click(within(dlg).getByRole('button', { name: tp('action.fine.submit') }));
     expect(
       screen.queryByRole('dialog', { name: tp('action.fine.title', { name: 'Sardor Aliyev' }) }),
@@ -60,6 +70,15 @@ describe('/payroll — Oylik va davomat (maket 17, namuna)', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(router.state.location.search).toBe('');
+  });
+
+  it("?xodim= namunada yo'q xodim (Xodimlar sahifasidan) — tushuntirish banneri, panel yo'q", async () => {
+    renderRoutes([{ path: '/payroll', element: <PayrollPage /> }], {
+      route: '/payroll?xodim=haqiqiy-uuid',
+      user: makeAdmin(),
+    });
+    expect(await screen.findByText(tp('notInDemo'))).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('?xodim= bilan ochilgan havola panelni darhol ochadi; yopish URL ni almashtiradi', async () => {
@@ -85,6 +104,55 @@ describe('/payroll — Oylik va davomat (maket 17, namuna)', () => {
     await user.click(screen.getByRole('button', { name: `${tp('att.groups.operator')} 4` }));
     expect(within(grid).queryByText('Ulug‘bek Tursunov')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: tp('att.mark') }));
+    expect(screen.getByRole('dialog', { name: tp('mark.title') })).toBeInTheDocument();
+  });
+
+  it("qo'lda belgilash: «Kechikdi» kechikishsiz qabul qilinmaydi; jami ustunlar yangilanadi; manfiy vaqt yo'q", async () => {
+    const { user } = renderWithProviders(<PayrollAttendancePage />, {
+      route: '/payroll/attendance',
+      user: makeAdmin(),
+    });
+    const grid = await screen.findByRole('table', {
+      name: new RegExp(tp('att.title', { month: '' }).trim().replace('·', '').trim()),
+    });
+    const nodiraRow = () => within(grid).getByText('Nodira Qodirova').closest('tr')!;
+    const hoursBefore = nodiraRow().textContent;
+    await user.click(screen.getByRole('button', { name: tp('att.mark') }));
+    const dlg = screen.getByRole('dialog', { name: tp('mark.title') });
+    await user.selectOptions(
+      within(dlg).getByLabelText(new RegExp(`^${tp('mark.employee')}`)),
+      'nodira',
+    );
+    await user.selectOptions(within(dlg).getByLabelText(new RegExp(`^${tp('mark.day')}`)), '10');
+    await user.selectOptions(within(dlg).getByLabelText(new RegExp(`^${tp('mark.kind')}`)), 'kech');
+    const out = within(dlg).getByLabelText(new RegExp(`^${tp('mark.out')}`));
+    await user.clear(out);
+    await user.type(out, '09:30');
+    await user.type(within(dlg).getByLabelText(new RegExp(`^${tp('mark.note')}`)), 'sinov');
+    await user.click(within(dlg).getByRole('button', { name: tp('save') }));
+    expect(within(dlg).getByText(tp('mark.notLate', { time: '09:10' }))).toBeInTheDocument();
+    await user.selectOptions(within(dlg).getByLabelText(new RegExp(`^${tp('mark.kind')}`)), 'ok');
+    await user.click(within(dlg).getByRole('button', { name: tp('save') }));
+    expect(screen.queryByRole('dialog', { name: tp('mark.title') })).not.toBeInTheDocument();
+    expect(nodiraRow().textContent).not.toBe(hoursBefore);
+    expect(nodiraRow().textContent).not.toMatch(/-\d/);
+  });
+
+  it("oyna o'zgargan bo'lsa «Bekor qilish» tasdiq so'raydi", async () => {
+    const { user } = renderWithProviders(<PayrollAttendancePage />, {
+      route: '/payroll/attendance',
+      user: makeAdmin(),
+    });
+    await user.click(await screen.findByRole('button', { name: tp('att.mark') }));
+    const dlg = screen.getByRole('dialog', { name: tp('mark.title') });
+    await user.click(within(dlg).getByRole('button', { name: tp('cancel') }));
+    expect(screen.queryByRole('dialog', { name: tp('mark.title') })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: tp('att.mark') }));
+    const dlg2 = screen.getByRole('dialog', { name: tp('mark.title') });
+    await user.type(within(dlg2).getByLabelText(new RegExp(`^${tp('mark.note')}`)), 'x');
+    await user.click(within(dlg2).getByRole('button', { name: tp('cancel') }));
+    expect(screen.getByText(i18n.t('common:discard.title'))).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: i18n.t('common:discard.keep') }));
     expect(screen.getByRole('dialog', { name: tp('mark.title') })).toBeInTheDocument();
   });
 

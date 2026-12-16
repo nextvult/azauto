@@ -72,6 +72,41 @@
 .users-scroll .ui-table td {
   white-space: nowrap;
 }
+/*
+ * E-02: 1280–1440 px da sozlamalar layouti jadvalga ~710–870 px qoldiradi. Uzun ism/login
+ * kesiladi (to'liq matn `title` da), «Amallar» ustuni esa o'ngga yopishadi — jadval aylansa ham
+ * tahrirlash/seanslar/o'chirish tugmalari doim ko'rinadi.
+ */
+.users-person__name,
+.users-login {
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+.users-person__name {
+  max-width: 200px;
+}
+.users-login {
+  max-width: 150px;
+}
+/* Telefonda (≤ 680 px) yopishtirilmaydi: katta tugmali ustun tor o'ramning yarmini egallardi. */
+@media (min-width: 681px) {
+  .users-card .ui-table th:last-child,
+  .users-card .ui-table td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--color-surface);
+    box-shadow: inset 1px 0 0 var(--color-border);
+  }
+  .users-card .ui-table th:last-child {
+    background: var(--color-table-head);
+  }
+  .users-card .ui-table tbody tr:hover > td:last-child {
+    background: var(--color-surface-2);
+  }
+}
 .users-person {
   display: inline-flex;
   align-items: center;
@@ -163,8 +198,13 @@
 }
 .users-form > .ui-banner,
 .users-form__password,
-.users-form > .ui-checkbox-label {
+.users-form > .ui-checkbox-label,
+.users-form__self {
   grid-column: 1 / -1;
+}
+.users-form__self {
+  display: grid;
+  gap: var(--space-1);
 }
 .users-form__password {
   display: flex;

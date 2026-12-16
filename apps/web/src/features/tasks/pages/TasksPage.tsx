@@ -8,6 +8,7 @@ import { useLocale } from '@/app/preferences';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { Button, ErrorState, PageHeader, Refreshing, Reveal } from '@/ui';
 import { CompleteTaskDialog } from '../components/CompleteTaskDialog';
+import { FilteredEmpty } from '../components/DoneList';
 import { IconInfo, IconList, IconPlus, IconRepeat, IconRobot } from '../components/icons';
 import { TaskColumn } from '../components/TaskColumn';
 import { TaskDialog } from '../components/TaskDialog';
@@ -175,6 +176,25 @@ function TasksBoardPage() {
         requestId={isApiError(board.error) ? board.error.requestId : undefined}
         onRetry={() => void board.refetch()}
       />
+    );
+  } else if (
+    board.data &&
+    !board.isPlaceholderData &&
+    (filters.q || filters.ownerId || filters.only) &&
+    TASK_COLUMNS.every((col) => board.data.columns[col].count === 0)
+  ) {
+    // D-10: filtr/qidiruv bo'yicha hech narsa yo'q — uchta bo'sh ustun o'rniga aniq xabar va tozalash.
+    content = (
+      <Reveal>
+        <FilteredEmpty
+          scope="board"
+          q={filters.q}
+          onClear={() => {
+            setRawQ('');
+            update({ q: '', owner: undefined, only: undefined });
+          }}
+        />
+      </Reveal>
     );
   } else if (board.data) {
     const b = board.data;

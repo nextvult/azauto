@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import { NavLink } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Field, Input } from '@/ui';
@@ -48,9 +49,12 @@ export function SectionLinks({ sections }: { sections: readonly SettingsSection[
 export function SectionSearch({
   value,
   onChange,
+  onKeyDown,
 }: {
   value: string;
   onChange: (value: string) => void;
+  /** E-09: Enter — birinchi natijaga o'tish, ↓ — natijalar ro'yxatiga. */
+  onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
 }) {
   const { t } = useTranslation('settings');
   return (
@@ -64,6 +68,7 @@ export function SectionSearch({
               type="search"
               value={value}
               onChange={(e) => onChange(e.target.value)}
+              onKeyDown={onKeyDown}
               placeholder={t('search.placeholder')}
             />
           </span>

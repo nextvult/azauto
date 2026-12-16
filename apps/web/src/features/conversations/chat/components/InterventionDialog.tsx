@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Field, Select, Textarea } from '@/ui';
 import { Icon } from '../../icons';
@@ -22,6 +22,7 @@ export function InterventionDialog(p: Props) {
   const { t } = useTranslation(['chat', 'common']);
   const [code, setCode] = useState('');
   const [comment, setComment] = useState('');
+  const closeRef = useRef<(() => void) | null>(null);
   const [errors, setErrors] = useState<{ code?: string; comment?: string }>({});
   const reason = p.reasons.find((r) => r.code === code);
 
@@ -42,11 +43,12 @@ export function InterventionDialog(p: Props) {
     <Dialog
       open={p.open}
       onClose={p.onCancel}
-      dismissOnOverlay={false}
+      dirty={!!code || !!comment.trim()}
+      closeRef={closeRef}
       title={t('chat:reason.title', { name: p.ownerName ?? '' })}
       footer={
         <>
-          <Button onClick={p.onCancel}>{t('common:cancel')}</Button>
+          <Button onClick={() => closeRef.current?.()}>{t('common:cancel')}</Button>
           <Button variant="primary" onClick={confirm}>
             {t('chat:reason.submit')}
           </Button>

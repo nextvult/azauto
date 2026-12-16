@@ -43,11 +43,15 @@
     flex-basis: 100%;
   }
 }
-/* Kompyuterda (sichqoncha) yashirin gorizontal aylantirish o'rniga keyingi qatorga o'tadi: 1024px da
-   oxirgi tablar ko'rinmay qolardi (jonli sinov Y1). Telefonda — barmoq bilan suriladigan bitta qator. */
-@media (min-width: 681px) {
+/* Yashirin gorizontal aylantirish o'rniga keyingi qatorga o'tadi: 1024px da oxirgi tablar ko'rinmay
+   qolardi (jonli sinov Y1), telefonda esa 5 tadan 3 tasi ekrandan tashqarida edi (B-12) — endi hamma
+   tab (diqqat sanoqlari bilan) ko'rinadi, telefonda ixchamroq oraliq bilan. */
+.clients-tabs .ui-tabs [role='tablist'] {
+  flex-wrap: wrap;
+}
+@media (max-width: 680px) {
   .clients-tabs .ui-tabs [role='tablist'] {
-    flex-wrap: wrap;
+    gap: 6px;
   }
 }
 /* ---------- Filtr paneli (maket `.filtr-panel`) ---------- */
@@ -237,24 +241,24 @@
 .clients-table[data-columns='requests'],
 .clients-table[data-columns='complaints'] {
   /* Ustunlarning eng kichik kengliklari yig'indisi (quyidagi grid bilan mos) */
-  min-width: 880px;
+  min-width: 906px;
 }
 /* Maket `.table-zich` ustun kengliklari (1440px: 37 · 339 · 194 · 69 · 207 · 165 · 131). */
 .clients-row {
   display: grid;
   grid-template-columns:
     37px minmax(14rem, 339fr) minmax(8rem, 194fr) 69px minmax(9rem, 207fr)
-    minmax(8rem, 165fr) 131px;
+    minmax(8rem, 165fr) 9.75rem;
   align-items: center;
   border-bottom: 1px solid var(--color-border);
 }
 .clients-row[data-columns='requests'] {
   grid-template-columns:
-    37px minmax(12rem, 1.3fr) minmax(16rem, 2fr) minmax(9rem, 1fr) 131px
+    37px minmax(12rem, 1.3fr) minmax(16rem, 2fr) minmax(9rem, 1fr) 9.75rem
     8.5rem;
 }
 .clients-row[data-columns='complaints'] {
-  grid-template-columns: 37px minmax(12rem, 1.3fr) minmax(16rem, 3fr) 131px 8.5rem;
+  grid-template-columns: 37px minmax(12rem, 1.3fr) minmax(16rem, 3fr) 9.75rem 8.5rem;
 }
 .clients-row[data-columns='mobile'] {
   grid-template-columns: 40px minmax(0, 1fr) 5.5rem;

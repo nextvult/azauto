@@ -12,6 +12,7 @@ describe('Tovar bazasi yuklanayotganda', () => {
     const { container } = renderWithProviders(<ProductsPage />, {
       route: '/products',
       path: '/products',
+      permissions: ['settings.manage'],
     });
     expect(screen.getByRole('link', { name: 'Katalog' })).toBeInTheDocument();
     const group = screen.getAllByRole('status').find((el) => el.getAttribute('aria-busy'))!;

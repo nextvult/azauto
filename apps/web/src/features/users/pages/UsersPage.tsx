@@ -55,7 +55,9 @@ export default function UsersPage() {
           <span className="users-avatar" aria-hidden="true">
             {initials(u.name)}
           </span>
-          <span className="users-person__name">{u.name}</span>
+          <span className="users-person__name" title={u.name}>
+            {u.name}
+          </span>
           {u.id === me?.id && <Badge>{t('list.you')}</Badge>}
         </span>
       ),
@@ -63,7 +65,11 @@ export default function UsersPage() {
     {
       key: 'login',
       header: t('columns.login'),
-      cell: (u) => <span className="users-login">{u.login}</span>,
+      cell: (u) => (
+        <span className="users-login" title={u.login}>
+          {u.login}
+        </span>
+      ),
     },
     {
       key: 'role',

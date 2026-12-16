@@ -30,6 +30,8 @@ export type PaymentReceipt = {
 export type OrderOption = { number: string; amount: number };
 
 export type PaymentsDemo = {
+  /** Cheklar oyi (`YYYY-MM`): `day` shu oyning kuni — sana filtri to'liq sana bilan solishtiradi. */
+  month: string;
   /** «Bugun» — statistikadagi kun; kecha = today - 1. */
   today: number;
   /** Sana filtri boshlang'ich qiymatlari (dd.mm.yyyy). */

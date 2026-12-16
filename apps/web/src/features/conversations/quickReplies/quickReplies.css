@@ -13,8 +13,10 @@
 /* Bo'lim sarlavhasi (maket `soz-bosh`) */
 .quick-replies__head {
   display: flex;
+  /* Tor ekranda (C-08) tavsif tugma yonida tor ustunga siqilmaydi: tugma keyingi qatorga o'tadi. */
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 14px;
+  gap: 10px 14px;
   margin-bottom: 18px;
 }
 .quick-replies__icon {
@@ -32,7 +34,7 @@
   height: 20px;
 }
 .quick-replies__intro {
-  flex: 1;
+  flex: 1 1 220px;
   min-width: 0;
 }
 .quick-replies__intro h2 {

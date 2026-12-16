@@ -7,6 +7,10 @@
   flex-direction: column;
   min-width: 0;
 }
+/* Bo'shliqsiz uzun nom (kartochka sarlavhasi) sahifadan chiqib ketmasin. */
+.ct-page h1 {
+  overflow-wrap: anywhere;
+}
 .ct-ico {
   width: 16px;
   height: 16px;
@@ -567,4 +571,14 @@
   .ct-form {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* «OE raqamlar» oynasi. */
+.ct-oe-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }

@@ -1,7 +1,15 @@
 import { useId, type ComponentType } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Badge, Button } from '@/ui';
-import { formatSum, formatUsd, parseAmount, PAYMENT_FIELDS, type PaymentField } from '../calc';
+import {
+  formatSum,
+  formatUsd,
+  parseAmount,
+  parseUsdCents,
+  PAYMENT_FIELDS,
+  usdToSom,
+  type PaymentField,
+} from '../calc';
 import type { Draft, DraftTotals } from '../draft';
 import {
   IconBolt,
@@ -57,7 +65,7 @@ export function PaymentPanel({
   const { t } = useTranslation('orders');
   const id = useId();
   const wholesale = mode === 'wholesale';
-  const usdSom = parseAmount(draft.pay.usd) * rate;
+  const usdSom = usdToSom(parseUsdCents(draft.pay.usd), rate);
   const firmOn = parseAmount(draft.pay.firm) > 0;
   const { state, diff, paid, total } = totals;
 
@@ -116,7 +124,8 @@ export function PaymentPanel({
         {PAYMENT_FIELDS.map((f) => {
           const Icon = FIELD_ICON[f];
           const value = f === 'cash' ? totals.cashShown : draft.pay[f];
-          const filled = parseAmount(value) > 0;
+          const filled = (f === 'usd' ? parseUsdCents(value) : parseAmount(value)) > 0;
+          const invalid = totals.invalid.includes(f);
           const inputId = `${id}-${f}`;
           return (
             <div key={f} className="no-pay__row" data-filled={filled || undefined}>
@@ -132,6 +141,8 @@ export function PaymentPanel({
                   placeholder="0"
                   autoComplete="off"
                   value={value}
+                  aria-invalid={invalid || undefined}
+                  aria-describedby={invalid ? `${inputId}-err` : undefined}
                   onChange={(e) => onPay(f, e.target.value)}
                   // Avtomatik naqd ustiga yozish oson bo'lsin: fokusda butun qiymat belgilanadi.
                   onFocus={f === 'cash' ? (e) => e.currentTarget.select() : undefined}
@@ -143,7 +154,12 @@ export function PaymentPanel({
                 />
                 <span className="no-input-group__addon">{f === 'usd' ? '$' : t('new.som')}</span>
               </div>
-              {f === 'usd' && (
+              {invalid && (
+                <div id={`${inputId}-err`} className="ui-field-error no-pay__note" role="alert">
+                  {t(f === 'usd' ? 'new.invalidUsd' : 'new.invalidSom')}
+                </div>
+              )}
+              {f === 'usd' && !invalid && (
                 <div className="no-pay__note no-num-font">
                   {usdSom ? t('new.usdToSom', { sum: formatSum(usdSom) }) : t('new.usdHint')}
                 </div>

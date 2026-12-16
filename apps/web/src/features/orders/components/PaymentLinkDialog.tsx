@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Field, Input, toast } from '@/ui';
 import { formatSum, paymentLinkDefault } from '../calc';
@@ -34,12 +34,15 @@ export function PaymentLinkDialog({
   const [amount, setAmount] = useState('');
   const [error, setError] = useState<string>();
   const [created, setCreated] = useState(false);
+  const [initial, setInitial] = useState('');
+  const closeRef = useRef<(() => void) | null>(null);
 
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
     setWasOpen(open);
     if (open) {
       setAmount(String(paymentLinkDefault(order)));
+      setInitial(String(paymentLinkDefault(order)));
       setError(undefined);
       setCreated(false);
     }
@@ -77,11 +80,14 @@ export function PaymentLinkDialog({
       open={open}
       onClose={onClose}
       size="sm"
+      // Summa o'zgartirilib havola hali yaratilmagan bo'lsa — yopishdan oldin tasdiq.
+      dirty={!created && amount !== initial}
+      closeRef={closeRef}
       title={t('link.title', { id: order.id })}
       description={t('link.description')}
       footer={
         <>
-          <Button onClick={onClose}>{t('link.close')}</Button>
+          <Button onClick={() => closeRef.current?.()}>{t('link.close')}</Button>
           <Button variant="ghost" onClick={() => void sendChat()}>
             <IconChat />
             {t('link.sendChat')}

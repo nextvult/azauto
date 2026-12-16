@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge, Button, Drawer, toast } from '@/ui';
 import {
+  fundSom,
   manualSum,
   okladUsd,
   payTotals,
@@ -12,7 +13,7 @@ import {
   toSom,
   totalUsd,
 } from '../calc';
-import { duration, minusUsd, monthName, num, plain, usd } from '../format';
+import { dayMonth, duration, minusUsd, monthName, num, plain, usd } from '../format';
 import { Ico } from '../icons';
 import { usePayrollLocalUpdate } from '../queries';
 import type { CourierCalc, MasterCalc, PayEmployee, PayrollData, SalaryCalc } from '../types';
@@ -48,14 +49,9 @@ export function PayDetail({
       d.closed.unshift({
         month: d.month,
         usd: fund,
-        som: toSom(fund, rate),
+        som: fundSom(data.employees, rate),
         rate,
-        closedAt: new Date().toLocaleString(t('locale'), {
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
+        closedAt: dayMonth(t, new Date(), { time: true }),
       });
     });
     toast.success(t('detail.closedToast', { month: monthName(t, data.month) }));

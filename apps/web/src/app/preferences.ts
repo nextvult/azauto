@@ -21,6 +21,28 @@ function readPrefs(): PrefsState {
 
 const usePrefsStore = create<PrefsState>(() => readPrefs());
 
+/** Haqiqatda chiziladigan tema (`system` → OS sozlamasi). */
+export type ResolvedTheme = Exclude<Theme, 'system'>;
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+const darkMedia = (): MediaQueryList | null =>
+  typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(DARK_QUERY) : null;
+function resolveTheme(theme: Theme): ResolvedTheme {
+  if (theme !== 'system') return theme;
+  return darkMedia()?.matches ? 'dark' : 'light';
+}
+/** OS temasi o'zgarishi (faqat `system` tanlanganda qo'llanadi). */
+const useSystemDark = create<{ dark: boolean }>(() => ({ dark: !!darkMedia()?.matches }));
+let mediaBound = false;
+function bindSystemTheme(): void {
+  const mq = darkMedia();
+  if (mediaBound || !mq?.addEventListener) return;
+  mediaBound = true;
+  mq.addEventListener('change', (e) => {
+    useSystemDark.setState({ dark: e.matches });
+    if (usePrefsStore.getState().theme === 'system') applyTheme(e.matches ? 'dark' : 'light');
+  });
+}
+
 /**
  * `<html data-theme>`: CSS o'zgaruvchilari shunga qarab almashadi (F.12.2).
  *
@@ -28,7 +50,7 @@ const usePrefsStore = create<PrefsState>(() => readPrefs());
  * (`shell.css`). Aks holda rang `transition` li ~50 ta element yangi temaga ~120 ms kechikib
  * «oqib» o'tardi (jonli o'lchov) — butun ekran bir kadrda almashadi.
  */
-function applyTheme(theme: Theme): void {
+function applyTheme(theme: ResolvedTheme): void {
   const root = document.documentElement;
   if (root.dataset.theme === theme) return;
   root.dataset.themeSwitching = '';
@@ -45,22 +67,37 @@ function applyTheme(theme: Theme): void {
  * oldin qo'yadi (miltillashsiz); bu yerda store bilan moslashtiriladi.
  */
 export function initPreferences(): void {
-  applyTheme(usePrefsStore.getState().theme);
+  bindSystemTheme();
+  applyTheme(resolveTheme(usePrefsStore.getState().theme));
 }
 
+/**
+ * `theme` — haqiqatda chizilayotgan tema (`light`/`dark`; `system` OS bo'yicha hal qilingan),
+ * `preference` — xodim tanlovi (`light`/`dark`/`system`). `toggle` — ko'rinayotganining teskarisi
+ * (aniq tanlov sifatida yoziladi).
+ */
 export function useTheme(): {
-  theme: Theme;
+  theme: ResolvedTheme;
+  preference: Theme;
   setTheme: (t: Theme) => void;
   toggle: () => void;
 } {
-  const theme = usePrefsStore((s) => s.theme);
-  return { theme, setTheme, toggle: () => setTheme(theme === 'dark' ? 'light' : 'dark') };
+  const preference = usePrefsStore((s) => s.theme);
+  const systemDark = useSystemDark((s) => s.dark);
+  const theme: ResolvedTheme =
+    preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
+  return {
+    theme,
+    preference,
+    setTheme,
+    toggle: () => setTheme(theme === 'dark' ? 'light' : 'dark'),
+  };
 }
 
 function setTheme(theme: Theme): void {
   usePrefsStore.setState({ theme });
   storage.set('theme', theme);
-  applyTheme(theme);
+  applyTheme(resolveTheme(theme));
 }
 
 /**

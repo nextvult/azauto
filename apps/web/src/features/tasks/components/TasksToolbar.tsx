@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSegment } from '@/app/segmentStore';
 import { Field, Input, Select } from '@/ui';
 import type { TaskPageState } from '../filters';
 import type { TaskOwnerOption } from '../types';
 import { IconFilter, IconSearch } from './icons';
+import { canOwnTasks } from './ownerOptions';
 
 /** Filtr paneli (maket `.filtr`): qidiruv, mas'ul va (doskada) ko'rinish chiplari. */
 export function TasksToolbar({
@@ -23,6 +25,15 @@ export function TasksToolbar({
   children?: ReactNode;
 }) {
   const { t } = useTranslation('tasks');
+  const segment = useSegment();
+  // D-11: faqat shu bo'limda vazifa egasi bo'la oladigan xodimlar (usta, kuryer, boshqa bo'lim — yo'q);
+  // URL'dagi tanlangan xodim ro'yxatdan chiqib ketgan bo'lsa ham ko'rinib turadi.
+  const ownerOptions = useMemo(() => {
+    if (!owners) return null;
+    return owners
+      .filter((o) => o.id === state.owner || canOwnTasks(o, segment))
+      .map((o) => ({ value: o.id, label: o.name }));
+  }, [owners, segment, state.owner]);
   return (
     <form
       role="search"
@@ -48,11 +59,11 @@ export function TasksToolbar({
           />
         </Field>
       </div>
-      {owners && (
+      {ownerOptions && (
         <div className="tasks-toolbar__owner">
           <Field label={t('filters.owner')}>
             <Select
-              options={owners.map((o) => ({ value: o.id, label: o.name }))}
+              options={ownerOptions}
               placeholder={t('filters.allOwners')}
               value={state.owner ?? ''}
               onChange={(e) => update({ owner: e.target.value || undefined })}

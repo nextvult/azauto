@@ -269,10 +269,23 @@ function DrawerContent({
             <p className="or-muted">{t('drawer.onlineNone')}</p>
           )}
           <div className="or-dblock__action">
-            <Button size="sm" onClick={onPaymentLink}>
-              <IconLink />
-              {t('drawer.paymentLink', { sum: formatSum(paymentLinkDefault(o)) })}
-            </Button>
+            {/* Standart summa — to'lanmagan qism; to'liq to'langanda havola kerak emas (F-02). */}
+            {paymentLinkDefault(o) > 0 ? (
+              <Button size="sm" onClick={onPaymentLink}>
+                <IconLink />
+                {t('drawer.paymentLink', { sum: formatSum(paymentLinkDefault(o)) })}
+              </Button>
+            ) : (
+              <>
+                <Button size="sm" disabled aria-describedby={`${subId}-paid`}>
+                  <IconLink />
+                  {t('drawer.paymentLinkNone')}
+                </Button>
+                <small id={`${subId}-paid`} className="or-muted">
+                  {t('drawer.paymentLinkPaid')}
+                </small>
+              </>
+            )}
           </div>
         </Block>
 
@@ -281,12 +294,15 @@ function DrawerContent({
             d={o.delivery}
             collect={!delivered && rest === 0 && orderPaid(o) < total ? total - orderPaid(o) : 0}
           />
-          <div className="or-dblock__action">
-            <Button size="sm" onClick={onCourier}>
-              <IconTruck />
-              {t('drawer.toCourier')}
-            </Button>
-          </div>
+          {/* Berilgan buyurtmani yana kuryerga berib bo'lmaydi — holat qarama-qarshi bo'lardi (F-12). */}
+          {!delivered && (
+            <div className="or-dblock__action">
+              <Button size="sm" onClick={onCourier}>
+                <IconTruck />
+                {t('drawer.toCourier')}
+              </Button>
+            </div>
+          )}
         </Block>
       </div>
 

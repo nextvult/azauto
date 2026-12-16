@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef } from 'react';
 import type { CustomField } from '@/app/bootQueries';
 import { clientKeys } from '../keys';
+import { formatPhone } from '../list/format';
 import type { ClientCard } from '../types';
 import { cardApi } from './api';
 import { refetchClientCard } from './queries';
@@ -32,7 +33,7 @@ export function clientFormValues(card: ClientCard, defs: readonly CustomField[])
     sourceCode: card.sourceCode ?? '',
     locale: card.locale,
     isBlocked: card.isBlocked,
-    phones: card.phones.map((p) => p.e164),
+    phones: card.phones.map((p) => formatPhone(p.e164)),
   };
   for (const def of defs) out[`cf.${def.id}`] = card.customFields[def.id] ?? null;
   for (const f of WHOLESALE_FIELDS) out[`wp.${f}`] = card.wholesaleProfile?.[f] ?? '';

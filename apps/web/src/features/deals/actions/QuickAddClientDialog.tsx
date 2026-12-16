@@ -29,7 +29,7 @@ export function QuickAddClientDialog({ onClose }: { onClose: () => void }) {
     resolver: zodResolver(quickAddForm),
     defaultValues: { name: '', phone: '', vehicleModel: '', vehicleTypeCode: '' },
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, isDirty } = form.formState;
   const existing = existingClientId(create.error);
 
   const fieldError = (field: keyof QuickAddValues): string | undefined => {
@@ -63,6 +63,7 @@ export function QuickAddClientDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       onSubmit={onSubmit}
       submitting={isSubmitting}
+      dirty={isDirty}
       submitLabel={t('quickAdd.submit')}
       submitIcon
       requiredNote

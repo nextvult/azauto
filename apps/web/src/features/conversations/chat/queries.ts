@@ -303,5 +303,21 @@ export function useDraftSaver(clientId: string) {
   }, []);
 
   useEffect(() => () => flush(true), [flush]);
+  // F5, tab yopilishi yoki fonga o'tish (C-02): 1 s kutmasdan darhol `keepalive` bilan saqlanadi —
+  // aks holda oxirgi soniyada yozilgan matn yo'qolardi. Qoralama serverda xodimga bog'langan.
+  useEffect(() => {
+    const onHide = () => {
+      if (pending.current) flush(true);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') onHide();
+    };
+    window.addEventListener('pagehide', onHide);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', onHide);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [flush]);
   return { schedule, cancel };
 }

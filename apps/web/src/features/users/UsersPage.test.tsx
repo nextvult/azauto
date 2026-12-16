@@ -391,20 +391,68 @@ describe("F.8.1 /settings/users — tahrirlash, parol, o'chirish", () => {
     expect(await screen.findByText(tu('toast.updated'))).toBeInTheDocument();
   });
 
-  it('T-U14: tahrirda 409 (CONFLICT / USER_SELF_PROTECTION) — oyna ochiq, xato matni', async () => {
+  it('T-U14: tahrirda 409 (CONFLICT) — oyna ochiq, xato matni', async () => {
+    const target = makeStaff({ name: 'Vali' });
+    mockUsers([[target]]);
+    capture('patch', `/users/${target.id}`, () => apiErrorOf('CONFLICT'));
+    const { user } = renderPage();
+    await user.click(
+      await screen.findByRole('button', { name: tu('actions.editOf', { name: 'Vali' }) }),
+    );
+    const d = dialog();
+    await user.click(within(d).getByLabelText(tu('form.isActive')));
+    await user.click(within(d).getByRole('button', { name: i18n.t('common:save') }));
+    expect(await within(d).findByText(i18n.t('errors:CONFLICT'))).toBeInTheDocument();
+    expect(dialog()).toBeInTheDocument();
+  });
+
+  it("T-U14b (E-03): o'z hisobida rol va «Faol» o'chiq, izoh bilan; boshqa maydon saqlanadi", async () => {
     const me = makeAdmin();
     const target = makeStaff({ id: me.id, name: 'Men', role: 'ADMIN' });
     mockUsers([[target]]);
-    capture('patch', `/users/${target.id}`, () => apiErrorOf('USER_SELF_PROTECTION'));
+    const calls = capture('patch', `/users/${target.id}`, () => HttpResponse.json(target));
     const { user } = renderPage({ user: me });
     await user.click(
       await screen.findByRole('button', { name: tu('actions.editOf', { name: 'Men' }) }),
     );
     const d = dialog();
-    await user.click(within(d).getByLabelText(tu('form.isActive')));
+    expect(within(d).getByLabelText(tu('form.role'))).toBeDisabled();
+    expect(within(d).getByLabelText(tu('form.isActive'))).toBeDisabled();
+    expect(within(d).getByText(tu('form.selfRoleLocked'))).toBeInTheDocument();
+    expect(within(d).getByText(tu('form.selfActiveLocked'))).toBeInTheDocument();
+    const name = within(d).getByLabelText(new RegExp(tu('form.name')));
+    await user.clear(name);
+    await user.type(name, 'Yangi');
     await user.click(within(d).getByRole('button', { name: i18n.t('common:save') }));
-    expect(await within(d).findByText(i18n.t('errors:USER_SELF_PROTECTION'))).toBeInTheDocument();
-    expect(dialog()).toBeInTheDocument();
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]?.body).toEqual({ version: 0, name: 'Yangi' });
+  });
+
+  it("T-U14c (E-01): kiritilgan narsa bor bo'lsa Esc va «Bekor qilish» avval so'raydi", async () => {
+    mockUsers([[makeStaff()]]);
+    const { user } = renderPage();
+    await user.click(await screen.findByRole('button', { name: tu('add') }));
+    // Bo'sh oyna — tasdiqsiz yopiladi.
+    await user.click(within(dialog()).getByRole('button', { name: i18n.t('common:cancel') }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: tu('add') }));
+    await user.type(within(dialog()).getByLabelText(new RegExp(tu('form.login'))), 'ali');
+    await user.keyboard('{Escape}');
+    const confirm = await screen.findByRole('dialog', { name: i18n.t('common:discard.title') });
+    await user.click(within(confirm).getByRole('button', { name: i18n.t('common:discard.keep') }));
+    await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(1));
+    expect(within(dialog()).getByLabelText(new RegExp(tu('form.login')))).toHaveValue('ali');
+
+    await user.click(within(dialog()).getByRole('button', { name: i18n.t('common:cancel') }));
+    const again = await screen.findByRole('dialog', { name: i18n.t('common:discard.title') });
+    // «×» ham «Yopish» deb ataladi — footer'dagisi oxirgi.
+    await user.click(
+      within(again)
+        .getAllByRole('button', { name: i18n.t('common:discard.close') })
+        .at(-1)!,
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it("T-U15: o'chirish — tasdiq oynasi, DELETE, toast", async () => {
@@ -529,7 +577,7 @@ describe('F.8.1 /settings/users — sessiyalar va ruxsat (F.7)', () => {
     const log = mockUsers([[makeStaff()]]);
     renderRoute({ user: makeUser() });
     expect(
-      await screen.findByRole('heading', { name: i18n.t('shell:forbidden.title') }),
+      await screen.findByText(i18n.t('shell:forbidden.title'), { selector: 'h1, h2, p, div' }),
     ).toBeInTheDocument();
     expect(log).toHaveLength(0);
   });

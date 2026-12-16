@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Field, Textarea } from '@/ui';
 import { parsePastedList } from '../draft';
@@ -25,6 +25,8 @@ export function PasteListDialog({
       setError(undefined);
     }
   }
+  // Yozilgan ro'yxat bo'lsa Esc/fon/«×»/«Bekor qilish» avval tasdiq so'raydi (ui/Dialog `dirty`).
+  const closeRef = useRef<(() => void) | null>(null);
   const submit = () => {
     const lines = parsePastedList(text);
     if (!lines.length) {
@@ -37,12 +39,14 @@ export function PasteListDialog({
     <Dialog
       open={open}
       onClose={onClose}
+      dirty={text.trim() !== ''}
+      closeRef={closeRef}
       width={460}
       title={t('new.paste.title')}
       description={t('new.paste.description')}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={() => closeRef.current?.()}>
             {t('new.cancel')}
           </Button>
           <Button variant="primary" onClick={submit}>

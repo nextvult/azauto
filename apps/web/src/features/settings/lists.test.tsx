@@ -159,6 +159,23 @@ describe('F.8.1 /settings/lists', () => {
     expect(screen.queryByRole('button', { name: /o'chirish/ })).not.toBeInTheDocument();
   });
 
+  it("ro'yxatni standartga qaytarish: faqat o'zgartirilgan ro'yxatda, tasdiq bilan DELETE", async () => {
+    const { user, backend } = setup();
+    await screen.findByRole('list', { name: 'Viloyatlar' });
+    expect(
+      screen.queryByRole('button', { name: "«Yo'qotish sabablari» ni standartga qaytarish" }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '«Viloyatlar» ni standartga qaytarish' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Standart qiymatga qaytarilsinmi?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Qaytarish' }));
+    await waitFor(() =>
+      expect(backend.resets).toEqual([{ key: 'clients.regions', scope: 'GLOBAL' }]),
+    );
+    await waitFor(() =>
+      expect(within(list('Viloyatlar')).getAllByLabelText('Nomi').length).toBeGreaterThan(2),
+    );
+  });
+
   it('403: yuklashda xato', async () => {
     server.use(http.get(`${API}/settings`, () => apiErrorOf('FORBIDDEN')));
     renderWithProviders(<ListsSettingsPage />, { user: makeAdmin() });

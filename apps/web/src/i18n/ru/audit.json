@@ -41,7 +41,15 @@
     "value": "Значение",
     "noFields": "Нет изменённых полей",
     "ip": "IP: {{ip}}",
-    "requestId": "Номер запроса: {{id}}"
+    "requestId": "Номер запроса: {{id}}",
+    "added": "Добавлено",
+    "removed": "Удалено",
+    "reordered": "Новый порядок",
+    "noChanges": "Видимых изменений нет",
+    "raw": "Исходные данные (JSON)",
+    "items": "Элементов: {{count}}",
+    "yes": "Да",
+    "no": "Нет"
   },
   "actions": {
     "auth": {
@@ -98,5 +106,98 @@
     "Task": "Задача"
   },
   "journal": "Журнал",
-  "journalHint": "Только для просмотра · новые сверху"
+  "journalHint": "Только для просмотра · новые сверху",
+  "settingKeys": {
+    "company": {
+      "name": "Название компании",
+      "logoUrl": "Логотип",
+      "timezone": "Часовой пояс",
+      "workHours": "Рабочее время",
+      "segments": "Отделы продаж",
+      "defaultLocale": "Язык по умолчанию",
+      "currency": "Валюта",
+      "ownPhones": "Наши телефоны"
+    },
+    "security": {
+      "loginRateLimit": "Лимит попыток входа",
+      "sessionDays": "Срок сессии"
+    },
+    "audit": {
+      "retentionDays": "Срок хранения аудита"
+    },
+    "leads": {
+      "unsortedEnabled": "Неразобранные",
+      "duplicateControl": "Контроль дублей"
+    },
+    "sales": {
+      "wonOnlyFromOrder": "«Продано» только из заказа"
+    },
+    "deals": {
+      "lostReasons": "Причины отказа"
+    },
+    "clients": {
+      "regions": "Регионы",
+      "sources": "Источники клиентов"
+    },
+    "vehicles": {
+      "types": "Типы автомобилей"
+    },
+    "wholesale": {
+      "priceTypes": "Оптовые типы цен"
+    },
+    "messages": {
+      "interventionReasonRequired": "Причина вмешательства обязательна",
+      "interventionReasons": "Причины вмешательства",
+      "outboundRetries": "Повторная отправка сообщений",
+      "uncertainAfterSeconds": "Время до неопределённого статуса",
+      "savedLocations": "Сохранённые адреса"
+    },
+    "files": {
+      "maxUploadBytes": "Лимит размера файла"
+    },
+    "tasks": {
+      "defaultDueTime": "Срок задачи по умолчанию",
+      "autoInactiveDays": "Дни до автонеактивности"
+    },
+    "notifications": {
+      "retention": "Хранение уведомлений",
+      "adminCopy": "Копия администратору"
+    },
+    "push": {
+      "promptSnoozeDays": "Отложить предложение push"
+    }
+  },
+  "fieldNames": {
+    "value": "Значение",
+    "stages": "Этапы",
+    "fields": "Поля",
+    "members": "Участники",
+    "mode": "Режим",
+    "login": "Логин",
+    "name": "Название",
+    "nameUz": "Название (uz)",
+    "nameRu": "Название (ru)",
+    "role": "Роль",
+    "phone": "Телефон",
+    "extension": "Внутренний номер",
+    "locale": "Язык",
+    "isActive": "Активен",
+    "color": "Цвет",
+    "type": "Тип",
+    "options": "Варианты",
+    "code": "Код",
+    "kind": "Тип",
+    "targetStage": "Этап",
+    "defaultOwnerId": "Ответственный",
+    "form": "Форма",
+    "requiresComment": "Комментарий обязателен",
+    "requiresProduct": "Товар обязателен",
+    "receivesLeads": "Получает обращения",
+    "password": "Пароль",
+    "passwordHash": "Пароль",
+    "start": "Начало",
+    "end": "Конец",
+    "days": "Дни",
+    "currency": "Валюта"
+  }
 }

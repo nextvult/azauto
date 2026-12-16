@@ -65,6 +65,8 @@ export default function CustomFieldsPage() {
   const [serverErrors, setServerErrors] = useState<RowErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<FieldRow | null>(null);
+  /** Oxirgi «Maydon qo'shish» qatori (E-08: fokus shu qatorning nomiga). */
+  const [focusUid, setFocusUid] = useState<string | null>(null);
   // Tasdiq oynasi yopilayotganda (chiqish animatsiyasi) matn oxirgi maydon bilan qoladi.
   const { value: removeShown, open: removeOpen } = usePresenceValue(confirmRemove);
   useUnsavedChangesGuard(
@@ -159,7 +161,11 @@ export default function CustomFieldsPage() {
               <Button
                 variant="soft"
                 data-size="sm"
-                onClick={() => change([...rows, newRow()])}
+                onClick={() => {
+                  const added = newRow();
+                  setFocusUid(added.uid);
+                  change([...rows, added]);
+                }}
                 disabled={rows.length >= LIMITS.fields}
               >
                 <CfIcon name="plus" />
@@ -180,6 +186,7 @@ export default function CustomFieldsPage() {
               onMove={(delta) => change(moveRow(rows, i, delta))}
               onRemove={() => remove(row)}
               error={(key) => errorText(`${row.uid}.${key}`)}
+              autoFocus={row.uid === focusUid}
             />
           ))}
           {ideas.length > 0 && (

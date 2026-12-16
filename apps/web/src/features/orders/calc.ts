@@ -16,10 +16,41 @@ export function formatUsd(som: number, rate: number): string {
   return (Math.round((som / rate) * 100) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
-/** Kiritilgan matn → son (`'1 500 000'`, `'12,5'`); noto'g'ri yoki bo'sh — 0. */
+/**
+ * Pul hisobi BUTUN birliklarda olib boriladi: so'm — butun so'm, dollar — sent. Yaxlitlash faqat
+ * ikki joyda: dollar kiritilganda sentga (`parseUsdCents`) va dollar so'mga aylanganda
+ * (`usdToSom`). Qolgan hamma yig'indi butun sonlar ustida — kasr «0/1 so'm ortiqcha» chiqmaydi.
+ */
+const SOM_RE = /^\d+$/;
+const USD_RE = /^\d+(?:[.,]\d{1,2})?$/;
+
+function clean(s: string): string {
+  return s.replace(/\s/g, '');
+}
+
+/** Maydon noto'g'ri yozilganmi (bo'sh — to'g'ri): so'm — faqat butun son, dollar — 2 xonagacha. */
+export function isAmountInvalid(s: string, kind: 'som' | 'usd' = 'som'): boolean {
+  const c = clean(s);
+  return c !== '' && !(kind === 'usd' ? USD_RE : SOM_RE).test(c);
+}
+
+/** Kiritilgan so'm (`'1 500 000'`) → butun son; noto'g'ri yoki bo'sh — 0. */
 export function parseAmount(s: string): number {
-  const n = Number.parseFloat(s.replace(/\s/g, '').replace(',', '.'));
-  return Number.isFinite(n) && n > 0 ? n : 0;
+  const c = clean(s);
+  return SOM_RE.test(c) ? Number(c) : 0;
+}
+
+/** Kiritilgan dollar (`'12,5'`, `'0.33'`) → sent (butun); noto'g'ri yoki bo'sh — 0. */
+export function parseUsdCents(s: string): number {
+  const c = clean(s).replace(',', '.');
+  if (!USD_RE.test(c)) return 0;
+  const [whole = '0', frac = ''] = c.split('.');
+  return Number(whole) * 100 + Number(frac.padEnd(2, '0'));
+}
+
+/** Sent → so'm kurs bo'yicha (bitta yaxlitlash joyi). */
+export function usdToSom(cents: number, rate: number): number {
+  return Math.round((cents * rate) / 100);
 }
 
 export function orderTotal(o: Pick<Order, 'items'>): number {
@@ -36,13 +67,11 @@ export function orderRemainder(o: Pick<Order, 'items' | 'payments'>): number {
 }
 
 /**
- * To'lov havolasining standart summasi (maket `qoldiqSumma`): chegirma/nasiya bo'lsa yoki to'liq
- * to'langan bo'lsa — jami, aks holda to'lanmagan qism.
+ * To'lov havolasining standart summasi — buyurtmaning to'lanmagan qismi (oynadagi izoh ham shunday
+ * deydi). To'liq to'langan bo'lsa 0: havola taklif qilinmaydi.
  */
 export function paymentLinkDefault(o: Pick<Order, 'items' | 'payments'>): number {
-  const total = orderTotal(o);
-  const paid = orderPaid(o);
-  return orderRemainder(o) > 0 || total <= paid ? total : total - paid;
+  return orderRemainder(o);
 }
 
 /** Ombordagi jami qoldiq. */
@@ -68,10 +97,17 @@ export const PAYMENT_FIELDS: readonly PaymentField[] = [
   'firm',
 ];
 
-/** Naqddan boshqa to'lovlar yig'indisi (so'm; dollar kurs bo'yicha). */
+/** Noto'g'ri yozilgan to'lov maydonlari (naqd — ko'rsatilgan qiymat bilan alohida beriladi). */
+export function invalidPayFields(f: PaymentFields, cashShown: string): PaymentField[] {
+  return PAYMENT_FIELDS.filter((k) =>
+    isAmountInvalid(k === 'cash' ? cashShown : f[k], k === 'usd' ? 'usd' : 'som'),
+  );
+}
+
+/** Naqddan boshqa to'lovlar yig'indisi (butun so'm; dollar kurs bo'yicha). */
 export function paidWithoutCash(f: PaymentFields, rate: number): number {
   return (
-    parseAmount(f.usd) * rate +
+    usdToSom(parseUsdCents(f.usd), rate) +
     parseAmount(f.card) +
     parseAmount(f.click) +
     parseAmount(f.transfer) +

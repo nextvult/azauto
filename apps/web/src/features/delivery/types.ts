@@ -21,6 +21,8 @@ export type Courier = {
 
 export type Delivery = {
   id: string;
+  /** Kuryerga berilgan kun (ISO, «2026-12-15») — «Bugun / 7 kun / Shu oy» filtri shu bo'yicha. */
+  date: string;
   order: string;
   code: string;
   time: string;

@@ -1,4 +1,4 @@
-import { screen, waitFor, act } from '@testing-library/react';
+import { fireEvent, screen, waitFor, act } from '@testing-library/react';
 import { Navigate, Outlet, type RouteObject } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RequireAnonymous } from '@/app/guards/RequireAuth';
@@ -149,6 +149,37 @@ describe('T9: login formasi', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent("Login yoki parol noto'g'ri.");
     expect(router.state.location.pathname).toBe('/login');
     expect(useAuthStore.getState().status).toBe('anonymous');
+  });
+
+  it('D-07: eski server xatosi yangi mijoz xatosi bilan qolmaydi; banner til almashganda tarjima qilinadi', async () => {
+    server.use(http.post(`${API}/auth/login`, () => apiError(401, 'AUTH_INVALID_CREDENTIALS')));
+    const { user } = renderLogin();
+
+    await user.type(loginInput(), 'ali');
+    await user.type(passwordInput(), 'xato');
+    await user.click(submitButton());
+    expect(await screen.findByRole('alert')).toHaveTextContent("Login yoki parol noto'g'ri.");
+
+    // RU: banner matni koddan qayta tarjima qilinadi.
+    await user.click(screen.getByRole('button', { name: 'RU' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Неверный логин или пароль');
+    await user.click(screen.getByRole('button', { name: 'UZ' }));
+
+    // Juda uzun login — faqat maydon xatosi (maksimum bilan), eski banner yo'q.
+    await user.clear(loginInput());
+    fireEvent.input(loginInput(), { target: { value: 'a'.repeat(300) } });
+    await user.click(submitButton());
+    expect(await screen.findByText("Ko'pi bilan 200 belgi kiriting")).toBeInTheDocument();
+    expect(screen.queryByText("Login yoki parol noto'g'ri.")).not.toBeInTheDocument();
+  });
+
+  it('D-05: AUTH_NO_CRM_ACCESS (usta, kuryer) — tushunarli matn', async () => {
+    server.use(http.post(`${API}/auth/login`, () => apiError(403, 'AUTH_NO_CRM_ACCESS')));
+    const { user } = renderLogin();
+    await user.type(loginInput(), 'usta');
+    await user.type(passwordInput(), 'parol-123');
+    await user.click(submitButton());
+    expect(await screen.findByRole('alert')).toHaveTextContent('Bu rol CRMga kira olmaydi.');
   });
 
   it('validatsiya: ikkala maydon majburiy, so`rov ketmaydi (bo`shliqdan iborat login ham)', async () => {

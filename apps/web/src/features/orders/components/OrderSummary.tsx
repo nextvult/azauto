@@ -1,6 +1,13 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { Button } from '@/ui';
-import { formatSum, formatUsd, parseAmount, PAYMENT_FIELDS } from '../calc';
+import {
+  formatSum,
+  formatUsd,
+  parseAmount,
+  parseUsdCents,
+  PAYMENT_FIELDS,
+  usdToSom,
+} from '../calc';
 import type { Draft, DraftTotals, OrderStep } from '../draft';
 import { IconCheck, IconInfo, IconWarning } from '../icons';
 import type { OrderMode, Product } from '../types';
@@ -156,11 +163,11 @@ export function OrderReview({
   const { t } = useTranslation('orders');
   const pays = PAYMENT_FIELDS.flatMap((f) => {
     const v = f === 'cash' ? totals.cashShown : d.pay[f];
-    const n = parseAmount(v);
+    const n = f === 'usd' ? parseUsdCents(v) : parseAmount(v);
     if (!n) return [];
     const text =
       f === 'usd'
-        ? `${v} $ = ${formatSum(Math.round(n * rate))} ${t('new.som')}`
+        ? `${(n / 100).toFixed(2).replace(/\.00$/, '')} $ = ${formatSum(usdToSom(n, rate))} ${t('new.som')}`
         : `${formatSum(n)} ${t('new.som')}`;
     return [{ f, text: f === 'firm' && d.firmName ? `${text} · ${d.firmName}` : text }];
   });

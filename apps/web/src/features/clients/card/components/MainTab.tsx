@@ -1,5 +1,5 @@
 import type { Segment } from '@azauto/shared';
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
@@ -18,7 +18,7 @@ import { ClientsIcon } from '../../icons';
 import { channelIcon, initials } from '../../iconUtils';
 import type { ClientCard } from '../../types';
 import { useFieldError, type ClientFormProps } from '../fieldError';
-import { MAX_PHONES } from '../validation';
+import { MAX_PHONES, phonesToSend } from '../validation';
 import { DealAmountField } from './DealAmountField';
 import { MoveSegmentAction } from './MoveSegmentAction';
 
@@ -70,29 +70,49 @@ export function SelectField({
   );
 }
 
-/** Manba 6.3: birinchi raqam «Telefon», qolganlari «Qo'shimcha»; har biri ✕ bilan o'chiriladi. */
-function PhonesEditor({ form, serverErrors }: ClientFormProps) {
+/**
+ * Manba 6.3: birinchi raqam «Telefon», qolganlari «Qo'shimcha»; har biri ✕ bilan o'chiriladi.
+ * B-10: saqlangan raqamni tozalash uni serverdan O'CHIRMAYDI (faqat ✕); B-09: «+ Raqam qo'shish»
+ * fokusni yangi maydonga o'tkazadi.
+ */
+function PhonesEditor({
+  form,
+  serverErrors,
+  savedCount,
+}: ClientFormProps & { savedCount: number }) {
   const { t } = useTranslation('clientCard');
   const error = useFieldError({ form, serverErrors })('phones');
   const takenId = serverErrors.phones?.clientId;
   const rows = form.value('phones');
   const list = rows.length ? rows : [''];
-  const update = (i: number, v: string) =>
-    form.set(
-      'phones',
-      list.map((p, j) => (j === i ? v : p)),
-    );
-  const remove = (i: number) =>
-    form.set(
-      'phones',
-      list.filter((_, j) => j !== i),
-      { immediate: true },
-    );
+  const saved = list.map((_, j) => j < savedCount);
+  const listRef = useRef<HTMLDivElement>(null);
+  const focusLast = useRef(false);
+  useEffect(() => {
+    if (!focusLast.current) return;
+    focusLast.current = false;
+    const inputs = listRef.current?.querySelectorAll<HTMLInputElement>('input[type="tel"]');
+    inputs?.[inputs.length - 1]?.focus();
+  }, [list.length]);
+  const update = (i: number, v: string) => {
+    const next = list.map((p, j) => (j === i ? v : p));
+    form.set('phones', next, { send: phonesToSend(next, saved) });
+  };
+  const remove = (i: number) => {
+    const next = list.filter((_, j) => j !== i);
+    form.set('phones', next, {
+      immediate: true,
+      send: phonesToSend(
+        next,
+        saved.filter((_, j) => j !== i),
+      ),
+    });
+  };
   return (
     <fieldset className="client-card__phones">
       {/* Blok sarlavhasi («Kontakt») ko'rinadi; «Telefonlar» faqat ekran o'quvchiga (takror bo'lmasin). */}
       <legend className="ui-visually-hidden">{t('field.phones')}</legend>
-      <div className="client-card__phone-list">
+      <div className="client-card__phone-list" ref={listRef}>
         {list.map((phone, i) => (
           <div key={i} className="client-card__phone">
             <Field label={i === 0 ? t('field.phone') : t('field.extraPhone', { n: i })}>
@@ -105,7 +125,7 @@ function PhonesEditor({ form, serverErrors }: ClientFormProps) {
                   data-variant="soft"
                   data-size="sm"
                   data-icon-only=""
-                  href={`tel:${phone}`}
+                  href={`tel:${phone.replace(/[^\d+]/g, '')}`}
                   aria-label={t('phone.callTo', { phone })}
                   title={t('phone.call')}
                 >
@@ -132,7 +152,10 @@ function PhonesEditor({ form, serverErrors }: ClientFormProps) {
           variant="ghost"
           size="sm"
           className="client-card__add-phone"
-          onClick={() => form.set('phones', [...list, ''], { local: true })}
+          onClick={() => {
+            focusLast.current = true;
+            form.set('phones', [...list, ''], { local: true });
+          }}
         >
           {t('phone.add')}
         </Button>
@@ -190,7 +213,7 @@ export function MainTab({ card, form, serverErrors, onMoved }: MainTabProps) {
         <div className="client-card__rows">
           <TextField {...props} field="name" label={t('field.name')} required />
         </div>
-        <PhonesEditor {...props} />
+        <PhonesEditor {...props} savedCount={card.phones.length} />
         <div className="client-card__rows">
           <TextField {...props} field="telegramUsername" label={t('field.telegram')} />
         </div>

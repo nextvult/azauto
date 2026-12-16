@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/useAuth';
 import { InstallSection } from '@/pwa';
@@ -34,6 +34,9 @@ export function AccountDialog({ open, onClose }: AccountDialogProps): ReactNode 
   const [loggingOut, setLoggingOut] = useState(false);
   // Forma tanada, «Parolni almashtirish» tugmasi oyna oyog'ida (maket) — holat shu yerda.
   const changePassword = useChangePasswordMutation();
+  // Parol maydonlariga yozilgan bo'lsa yopishdan oldin tasdiq (Dialog `dirty`).
+  const [dirty, setDirty] = useState(false);
+  const closeRef = useRef<(() => void) | null>(null);
 
   if (!user) return null;
 
@@ -51,6 +54,8 @@ export function AccountDialog({ open, onClose }: AccountDialogProps): ReactNode 
     <Dialog
       open={open}
       onClose={onClose}
+      dirty={dirty}
+      closeRef={closeRef}
       size="sm"
       title={t('dialog.title')}
       description={t('password.title')}
@@ -65,7 +70,7 @@ export function AccountDialog({ open, onClose }: AccountDialogProps): ReactNode 
             <Icon name="logout" />
             {t('dialog.logout')}
           </Button>
-          <Button onClick={onClose}>{t('common:cancel')}</Button>
+          <Button onClick={() => closeRef.current?.()}>{t('common:cancel')}</Button>
           <Button
             type="submit"
             form={CHANGE_PASSWORD_FORM_ID}
@@ -100,7 +105,7 @@ export function AccountDialog({ open, onClose }: AccountDialogProps): ReactNode 
             </div>
           )}
         </section>
-        <ChangePasswordForm mutation={changePassword} />
+        <ChangePasswordForm mutation={changePassword} onDirtyChange={setDirty} />
         {/* F.13.3: «Ilova qilib o'rnatish» — faqat hali o'rnatilmagan bo'lsa (aks holda hech narsa). */}
         <InstallSection />
         {/* Maketda yo'q, lekin ishlaydigan funksiya (F.8.1) — forma ostida, maket uslubida. */}

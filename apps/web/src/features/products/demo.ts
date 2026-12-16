@@ -24,7 +24,6 @@ export const PRODUCTS_DEMO: ProductsData = {
   usdRate: 12650,
   lastSync: '12-dek 16:30',
   syncOn: false,
-  pageCount: 264,
   warehouses: ['Magazin', 'Indeks', 'Sklad', 'Yunusobod'],
   carsHint: 'Cobalt, Gentra, Nexia 3',
   cross: [
@@ -39,17 +38,6 @@ export const PRODUCTS_DEMO: ProductsData = {
     { order: 'Z1290', client: 'Nigora Abdullayeva', date: '13-dek', kind: 'retail', qty: 1 },
     { order: 'Z1283', client: 'Avto Servis Bekzod', date: '12-dek', kind: 'wholesale', qty: 10 },
   ],
-  importFile: { name: 'tovarlar-dekabr.xlsx', rows: 248, cols: 9, size: '86 KB' },
-  importColumns: [
-    { source: 'Artikul', field: 'code' },
-    { source: 'Наименование', field: 'name' },
-    { source: 'Brend', field: 'brand' },
-    { source: 'Kat. raqam', field: 'catalogNo' },
-    { source: 'Цена розн.', field: 'price' },
-    { source: 'Цена опт $', field: 'wholesaleUsd' },
-    { source: 'Остаток', field: 'stock' },
-  ],
-  importResult: { created: 212, updated: 29, skipped: 5, errors: 2, errorRows: [41, 187] },
   products: [
     P(
       'MN-2220',

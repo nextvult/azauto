@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, isApiError } from '@/api/errors';
 import { Button, Dialog, Field, Select, Textarea, type SelectOption } from '@/ui';
@@ -28,6 +28,7 @@ export function ResolveDialog<R extends string>({
   const [resolution, setResolution] = useState('');
   const [comment, setComment] = useState('');
   const [errors, setErrors] = useState<{ resolution?: string; comment?: string }>({});
+  const closeRef = useRef<(() => void) | null>(null);
 
   const submit = () => {
     const text = comment.trim();
@@ -48,10 +49,11 @@ export function ResolveDialog<R extends string>({
       onClose={onClose}
       title={title}
       size="sm"
-      dismissOnOverlay={false}
+      dirty={resolution !== '' || comment.trim() !== ''}
+      closeRef={closeRef}
       footer={
         <>
-          <Button onClick={onClose}>{t('common:cancel')}</Button>
+          <Button onClick={() => closeRef.current?.()}>{t('common:cancel')}</Button>
           <Button variant="primary" loading={pending} onClick={submit}>
             {t('resolve.submit')}
           </Button>

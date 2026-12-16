@@ -24,3 +24,12 @@ export function monthOf(iso: string): number {
 export function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 86_400_000);
 }
+
+/** Sana tanlangan davrga tushadimi: bugun, oxirgi 7 kun (bugun bilan) yoki shu oy. */
+export function inPeriod(date: string, period: 'today' | 'week' | 'month', today: string): boolean {
+  const diff = daysBetween(today, date);
+  if (diff < 0) return false;
+  if (period === 'today') return diff === 0;
+  if (period === 'week') return diff <= 6;
+  return monthOf(date) === monthOf(today) && date.slice(0, 4) === today.slice(0, 4);
+}

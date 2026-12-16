@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { Badge, EmptyState, ErrorState, PageHeader, Reveal, toast } from '@/ui';
 import { CatalogItemSkeleton } from '../components/CatalogSkeleton';
 import { DetailSection } from '../components/DetailSection';
@@ -10,6 +10,7 @@ import { PageTabs } from '../components/PageTabs';
 import { Ico } from '../icons';
 import { catalogKeys } from '../keys';
 import { useCatalogData } from '../queries';
+import { FROM_LIST } from '../searchState';
 import type { CatalogData, CatalogItem } from '../types';
 import '../catalog.css';
 
@@ -34,7 +35,11 @@ export default function CatalogItemPage() {
 
 function ItemHeader({ item }: { item: CatalogItem | undefined }) {
   const { t } = useTranslation('catalog');
-  const { search } = useLocation();
+  const location = useLocation();
+  const { search } = location;
+  const navigate = useNavigate();
+  const state = location.state as Record<string, unknown> | null;
+  const fromList = Boolean(state?.[FROM_LIST]);
   return (
     <PageHeader
       icon={<Ico name="katalog" />}
@@ -48,7 +53,17 @@ function ItemHeader({ item }: { item: CatalogItem | undefined }) {
       }
       description={t('detailPage.description')}
       actions={
-        <Link to={`/catalog${search}`} className="ui-button ct-back" data-variant="secondary">
+        <Link
+          to={`/catalog${search}`}
+          className="ui-button ct-back"
+          data-variant="secondary"
+          onClick={(e) => {
+            // Ro'yxatdan kelingan bo'lsa — tarixda orqaga: brauzer ro'yxatning scroll joyini tiklaydi.
+            if (!fromList || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+            e.preventDefault();
+            void navigate(-1);
+          }}
+        >
           {t('detailPage.back')}
         </Link>
       }

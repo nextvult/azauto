@@ -76,6 +76,7 @@
     "saved": "Saqlandi",
     "conflict": "Ziddiyat: tanlang",
     "offline": "Aloqa yo'q — qayta urinilmoqda",
+    "serverError": "Serverda xato — qayta urinilmoqda",
     "invalid": "Xatoni tuzating"
   },
   "conflict": {
@@ -302,9 +303,10 @@
     "forbidden": "Bu kartani ko'rishga ruxsatingiz yo'q",
     "otherSegment": "Bu mijoz {{segment}} bo'limida",
     "switchSegment": "{{segment}} bo'limiga o'tish",
-    "trySegment": "{{segment}} bo'limida qidirish",
     "moved": "Mijoz {{segment}} bo'limiga o'tkazildi",
     "trashed": "Mijoz savatga yuborildi",
+    "inTrash": "Mijoz savatda",
+    "openTrash": "Savatni ochish",
     "merged": "Karta boshqa karta bilan birlashtirildi",
     "backToList": "Mijozlar ro'yxatiga"
   },
@@ -315,6 +317,7 @@
     "date": "Sanani to'g'ri kiriting",
     "option": "Ro'yxatdan tanlang",
     "phone": "Telefon raqami noto'g'ri",
+    "phoneEmpty": "Raqamni kiriting yoki ✕ bilan o'chiring",
     "invalid": "Qiymat noto'g'ri",
     "telegram": "Telegram nomi noto'g'ri (5–32 belgi: harf, raqam, _)",
     "phonesRequired": "Kamida bitta telefon raqami kerak",

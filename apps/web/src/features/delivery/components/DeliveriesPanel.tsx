@@ -3,7 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePermission } from '@/auth/usePermission';
 import { Button, Select } from '@/ui';
-import { money } from '../format';
+import { inPeriod, money } from '../format';
 import { DlIcon } from '../icons';
 import type { Courier, Delivery, DeliveryStatus, Period } from '../types';
 import { Avatar, Chips, PeriodSwitch, Section, Stat } from './shared';
@@ -26,6 +26,8 @@ const STEPS: Record<DeliveryStatus, readonly string[]> = {
 };
 
 export type DeliveriesPanelProps = {
+  /** Namuna «bugun»i (ISO) — davr filtri shunga nisbatan. */
+  today: string;
   deliveries: readonly Delivery[];
   couriers: readonly Courier[];
   onAdd: () => void;
@@ -33,6 +35,7 @@ export type DeliveriesPanelProps = {
 };
 
 export function DeliveriesPanel({
+  today,
   deliveries,
   couriers,
   onAdd,
@@ -47,19 +50,26 @@ export function DeliveriesPanel({
   const [courierId, setCourierId] = useState('');
 
   const byId = useMemo(() => new Map(couriers.map((c) => [c.id, c])), [couriers]);
-  const scoped = courierId ? deliveries.filter((d) => d.courierId === courierId) : deliveries;
+  // Ro'yxat va holat sanoqlari — tanlangan davr bo'yicha; yuqoridagi plitkalar va kuryerlar —
+  // bugungi ish (kunlik nazorat).
+  const ofPeriod = deliveries.filter((d) => inPeriod(d.date, period, today));
+  const todays = deliveries.filter((d) => d.date === today);
+  const scoped = courierId ? ofPeriod.filter((d) => d.courierId === courierId) : ofPeriod;
   const count = (s: DeliveryStatus) => scoped.filter((d) => d.status === s).length;
   const visible = status === 'all' ? scoped : scoped.filter((d) => d.status === status);
   const onWay = visible.filter((d) => d.status === 'onWay');
   const done = visible.filter((d) => d.status !== 'onWay');
 
-  const all = (s: DeliveryStatus) => deliveries.filter((d) => d.status === s);
+  const all = (s: DeliveryStatus) => todays.filter((d) => d.status === s);
   const shortCash = all('delivered').filter(
     (d) => d.collect !== null && d.collected !== undefined && d.collected < d.collect,
   ).length;
   const returned = all('returned');
   const cashTotal = couriers.reduce((s, c) => s + c.cash, 0);
-  const working = couriers.filter((c) => deliveries.some((d) => d.courierId === c.id)).length;
+  const working = couriers.filter((c) => todays.some((d) => d.courierId === c.id)).length;
+
+  // Qaytish sababi — namunada kalit (`noAnswer`), tarjima qilinadi; erkin matn o'zicha ko'rinadi.
+  const reasonText = (r: string) => t(`reasons.${r}`, { defaultValue: r });
 
   const periodLabels = {
     today: t('filter.today'),
@@ -121,7 +131,7 @@ export function DeliveriesPanel({
                 <span key={i} data-kind={i % 2 === 0 ? 'dot' : 'line'} data-s={s} />
               ))}
             </span>
-            {d.reason && <span className="dl-reason">{d.reason}</span>}
+            {d.reason && <span className="dl-reason">{reasonText(d.reason)}</span>}
           </div>
         </td>
       </tr>
@@ -158,7 +168,7 @@ export function DeliveriesPanel({
           label={t('stats.returned')}
           value={returned.length}
           unit={t('pcs')}
-          sub={returned[0]?.reason ?? t('stats.noReturns')}
+          sub={returned[0]?.reason ? reasonText(returned[0].reason) : t('stats.noReturns')}
         />
         <Stat
           icon="money"
@@ -322,7 +332,7 @@ export function DeliveriesPanel({
           footer={<span className="dl-foot-note">{t('couriers.footer')}</span>}
           className="dl-couriers-section"
         >
-          <CourierList couriers={couriers} deliveries={deliveries} onAcceptCash={onAcceptCash} />
+          <CourierList couriers={couriers} deliveries={todays} onAcceptCash={onAcceptCash} />
         </Section>
       </div>
     </>
@@ -340,6 +350,9 @@ function CourierList({
 }) {
   const { t } = useTranslation('delivery');
   const canPrices = usePermission('settings.manage');
+  // Umumiy «Oylik va davomat» faqat hammaning oyligini ko'radiganga havola; boshqalarga u
+  // «Mening oyligim» bo'lib ochilardi — ism oddiy matn (F-17).
+  const canPayroll = usePermission('payroll.readAll');
   return (
     <div className="dl-couriers">
       {couriers.map((c) => {
@@ -354,9 +367,17 @@ function CourierList({
             <div className="dl-courier__head">
               <Avatar initials={c.initials} size="lg" presence={c.presence} />
               <div className="dl-grow">
-                <Link className="dl-courier__name" to="/payroll">
-                  {c.name}
-                </Link>
+                {canPayroll ? (
+                  <Link
+                    className="dl-courier__name"
+                    to="/payroll"
+                    title={t('couriers.payrollLink')}
+                  >
+                    {c.name}
+                  </Link>
+                ) : (
+                  <span className="dl-courier__name">{c.name}</span>
+                )}
                 <div className="dl-courier__sub">
                   {t('couriers.arrived', { time: c.arrivedAt })}
                 </div>

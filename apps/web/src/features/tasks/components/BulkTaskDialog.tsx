@@ -1,5 +1,5 @@
 import { settingDefault, taskBulkBody } from '@azauto/shared';
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { errorMessage, validationErrorFromZod } from '@/api/errors';
@@ -54,9 +54,11 @@ function BulkBody({ open, onClose, clientIds, onDone }: BulkTaskDialogProps) {
   const bulk = useBulkTask();
   const unique = useMemo(() => [...new Set(clientIds)], [clientIds]);
   const [text, setText] = useState('');
-  const [due, setDue] = useState(() =>
+  const [initialDue] = useState(() =>
     toInputValue(defaultDueAt({ now: new Date(), timeZone, defaultTime }), timeZone),
   );
+  const [due, setDue] = useState(initialDue);
+  const closeRef = useRef<(() => void) | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [result, setResult] = useState<TaskBulkResult | null>(null);
@@ -94,7 +96,8 @@ function BulkBody({ open, onClose, clientIds, onDone }: BulkTaskDialogProps) {
       open={open}
       onClose={onClose}
       title={t('bulk.title')}
-      dismissOnOverlay={false}
+      dirty={!result && (text.trim() !== '' || due !== initialDue)}
+      closeRef={closeRef}
       footer={
         result ? (
           <Button variant="primary" onClick={onClose}>
@@ -102,7 +105,7 @@ function BulkBody({ open, onClose, clientIds, onDone }: BulkTaskDialogProps) {
           </Button>
         ) : (
           <>
-            <Button variant="ghost" onClick={onClose}>
+            <Button variant="ghost" onClick={() => closeRef.current?.()}>
               {t('common:cancel')}
             </Button>
             <Button type="submit" form={formId} variant="primary" loading={bulk.isPending}>
@@ -149,6 +152,10 @@ function BulkBody({ open, onClose, clientIds, onDone }: BulkTaskDialogProps) {
             <IconInfo />
             <span>{t('bulk.info', { n: unique.length })}</span>
           </p>
+          {/* D-03: mavjud aloqa vazifasi yangilanadi (3.7.3) — mas'ul almashishi oldindan aytiladi. */}
+          <Banner tone="warning" role="status">
+            {t('bulk.replaceNote')}
+          </Banner>
           <Field label={t('bulk.text')} error={errors.text} required>
             <Textarea
               rows={3}

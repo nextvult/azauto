@@ -39,6 +39,7 @@ export const DELIVERY_DEMO: DeliveryDemo = {
   deliveries: [
     {
       id: 'd1',
+      date: '2026-12-15',
       order: 'Z1296',
       code: 'D4F2A',
       time: '10:42',
@@ -52,6 +53,7 @@ export const DELIVERY_DEMO: DeliveryDemo = {
     },
     {
       id: 'd2',
+      date: '2026-12-15',
       order: 'Z1291',
       code: 'D7B31',
       time: '10:15',
@@ -65,6 +67,7 @@ export const DELIVERY_DEMO: DeliveryDemo = {
     },
     {
       id: 'd3',
+      date: '2026-12-15',
       order: 'Z1284',
       code: 'D2C8E',
       time: '09:50',
@@ -78,6 +81,7 @@ export const DELIVERY_DEMO: DeliveryDemo = {
     },
     {
       id: 'd4',
+      date: '2026-12-15',
       order: 'Z1283',
       code: 'D91A0',
       time: '09:20',
@@ -91,6 +95,7 @@ export const DELIVERY_DEMO: DeliveryDemo = {
     },
     {
       id: 'd5',
+      date: '2026-12-15',
       order: 'Z1282',
       code: 'D5E70',
       time: '09:34',
@@ -105,6 +110,7 @@ export const DELIVERY_DEMO: DeliveryDemo = {
     },
     {
       id: 'd6',
+      date: '2026-12-15',
       order: 'Z1281',
       code: 'D3A19',
       time: '09:12',
@@ -119,6 +125,7 @@ export const DELIVERY_DEMO: DeliveryDemo = {
     },
     {
       id: 'd7',
+      date: '2026-12-15',
       order: 'Z1280',
       code: 'D6C05',
       time: '08:58',
@@ -133,6 +140,7 @@ export const DELIVERY_DEMO: DeliveryDemo = {
     },
     {
       id: 'd8',
+      date: '2026-12-15',
       order: 'Z1279',
       code: 'D1B77',
       time: '08:41',
@@ -146,6 +154,7 @@ export const DELIVERY_DEMO: DeliveryDemo = {
     },
     {
       id: 'd9',
+      date: '2026-12-15',
       order: 'Z1278',
       code: 'D8F42',
       time: '08:47',
@@ -156,10 +165,11 @@ export const DELIVERY_DEMO: DeliveryDemo = {
       collect: 290000,
       fee: 12500,
       status: 'returned',
-      reason: 'Mijoz javob bermadi',
+      reason: 'noAnswer',
     },
     {
       id: 'd10',
+      date: '2026-12-15',
       order: 'Z1277',
       code: 'D0A63',
       time: '08:20',
@@ -170,6 +180,51 @@ export const DELIVERY_DEMO: DeliveryDemo = {
       collect: 210000,
       fee: 0,
       status: 'cancelled',
+    },
+    // Oldingi kunlar — faqat «7 kun» / «Shu oy» da ko'rinadi.
+    {
+      id: 'd11',
+      date: '2026-12-13',
+      order: 'Z1270',
+      code: 'D4A12',
+      time: '16:05',
+      client: 'Javohir Karimov',
+      address: 'Yunusobod, 11-mavze, 5-uy',
+      courierId: 'c1',
+      zone: 'mid',
+      collect: 340000,
+      collected: 340000,
+      fee: 25000,
+      status: 'delivered',
+    },
+    {
+      id: 'd12',
+      date: '2026-12-11',
+      order: 'Z1266',
+      code: 'D3F88',
+      time: '11:30',
+      client: 'Zarina Abdullayeva',
+      address: "Mirobod, Afrosiyob ko'chasi, 8-uy",
+      courierId: 'c2',
+      zone: 'near',
+      collect: null,
+      fee: 15000,
+      status: 'delivered',
+    },
+    {
+      id: 'd13',
+      date: '2026-12-02',
+      order: 'Z1241',
+      code: 'D1C40',
+      time: '10:10',
+      client: 'Sanjar Olimov',
+      address: 'Sergeli, 6-mavze, 19-uy',
+      courierId: 'c3',
+      zone: 'far',
+      collect: 615000,
+      collected: 615000,
+      fee: 40000,
+      status: 'delivered',
     },
   ],
   zones: [

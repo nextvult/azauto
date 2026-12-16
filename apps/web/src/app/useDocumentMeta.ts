@@ -58,6 +58,38 @@ export function useDocumentTitleOverride(name: string | null | undefined): void 
   }, [value]);
 }
 
+// Holat sahifasi (403) marshrut nomi o'rniga o'z nomini yuqori panel h1 va tabiga qo'yadi (D-08).
+let statusTitle: string | null = null;
+const statusListeners = new Set<() => void>();
+function setStatusTitle(next: string | null): void {
+  if (statusTitle === next) return;
+  statusTitle = next;
+  for (const l of statusListeners) l();
+}
+function subscribeStatus(l: () => void): () => void {
+  statusListeners.add(l);
+  return () => statusListeners.delete(l);
+}
+
+/** `ForbiddenPage`: yopiq sahifa nomi o'rniga «Ruxsat yo'q» (h1, yo'l satri, brauzer tabi). */
+export function useStatusTitleOverride(title: string): void {
+  useEffect(() => {
+    setStatusTitle(title);
+    return () => {
+      if (statusTitle === title) setStatusTitle(null);
+    };
+  }, [title]);
+}
+
+/** TopBar uchun: holat sahifasi nomi (bo'lmasa `null`). */
+export function useStatusTitle(): string | null {
+  return useSyncExternalStore(
+    subscribeStatus,
+    () => statusTitle,
+    () => null,
+  );
+}
+
 /** Eng chuqur marshrut `handle.title` (i18n kaliti) tarjimasi; yo'q bo'lsa bo'sh satr. */
 export function useRouteTitle(): string {
   const { t } = useTranslation();

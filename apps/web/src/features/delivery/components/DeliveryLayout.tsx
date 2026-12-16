@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePermission } from '@/auth/usePermission';
-import { Badge, Button, ErrorState, PageHeader, PageTabs, toast } from '@/ui';
+import { Badge, Button, ErrorState, PageHeader, PageTabs } from '@/ui';
 import { DlIcon } from '../icons';
 import { DeliverySkeleton } from './DeliverySkeleton';
 import { useDeliveryDemo } from '../queries';
@@ -36,10 +36,16 @@ export function DeliveryLayout({
         actions={
           <>
             <Badge variant="outline">{t('demoBadge')}</Badge>
-            <Button onClick={() => toast.success(t('refreshed'))}>
-              <DlIcon name="refresh" />
-              {t('refresh')}
-            </Button>
+            {/* Namuna ma'lumot: yangilash backend ulanganda — soxta «yangilandi» xabari yo'q. */}
+            <span title={t('refreshSoon')}>
+              <Button disabled aria-describedby="dl-refresh-soon">
+                <DlIcon name="refresh" />
+                {t('refresh')}
+              </Button>
+              <span id="dl-refresh-soon" className="ui-visually-hidden">
+                {t('refreshSoon')}
+              </span>
+            </span>
           </>
         }
       />

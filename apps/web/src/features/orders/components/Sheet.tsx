@@ -33,6 +33,8 @@ function trapTab(e: KeyboardEvent<HTMLDivElement>): void {
 export type SheetProps = {
   open: boolean;
   onClose: () => void;
+  /** Esc bosilganda (berilmasa — `onClose`). Forma oynasi qoralamani saqlab yopish uchun. */
+  onEscape?: () => void;
   /** `drawer` — o'ngdan chiquvchi panel, `modal` — markazdagi katta oyna. */
   variant: 'drawer' | 'modal';
   labelledBy: string;
@@ -48,6 +50,7 @@ export type SheetProps = {
 export function Sheet({
   open,
   onClose,
+  onEscape,
   variant,
   labelledBy,
   describedBy,
@@ -57,7 +60,7 @@ export function Sheet({
   children,
 }: SheetProps) {
   const panelRef = useRef<HTMLDivElement>(null);
-  useEscStack(onClose, open);
+  useEscStack(onEscape ?? onClose, open);
 
   useEffect(() => {
     if (!open) return;

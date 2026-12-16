@@ -88,10 +88,6 @@
   "coach": {
     "title": "Suhbat murabbiyi",
     "description": "Sun'iy aql qo'ng'iroqni tinglab xodimga 100 ballik baho qo'yadi va nimani yaxshilashni yozadi.",
-    "period": "Murabbiy davri",
-    "today": "Bugun",
-    "yesterday": "Kecha",
-    "month": "Oylik jamlanma",
     "rated": "Baholangan suhbat",
     "average": "O'rtacha ball",
     "good": "Yaxshi (80+)",
@@ -103,10 +99,10 @@
     "mood": "Ohang: {{value}}",
     "accuracy": "Aniqlik: {{value}}%",
     "balance": "Muloqot balansi: xodim {{staff}}% / mijoz {{client}}%",
-    "legendGood": "60 va undan yuqori — yaxshi / o'rtacha",
+    "legendGood": "60 va undan yuqori — o'rtacha (60–79) va yaxshi (80+)",
     "legendWeak": "60 dan past — zaif",
     "legendShare": "Chiziq — suhbatda xodim gapirgan ulush",
-    "empty": "Bu xodim bo'yicha baholangan suhbat yo'q"
+    "empty": "Bu davr va xodim bo'yicha baholangan suhbat yo'q"
   },
   "log": {
     "title": "Aralashuvlar jurnali",

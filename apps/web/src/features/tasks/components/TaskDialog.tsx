@@ -31,8 +31,8 @@ import {
   usePresenceValue,
 } from '@/ui';
 import { defaultDueAt, presetDueAt } from '../due';
-import { useCreateTask, usePatchTask, useTask, useTaskOwners } from '../queries';
-import type { ClientOption, TaskDetail } from '../types';
+import { useClientTasks, useCreateTask, usePatchTask, useTask, useTaskOwners } from '../queries';
+import type { ClientOption, TaskCardData, TaskDetail } from '../types';
 import { fromInputValue, toInputValue } from '../zoned';
 import { ClientPicker } from './ClientPicker';
 import { CompleteTaskDialog } from './CompleteTaskDialog';
@@ -85,6 +85,21 @@ function TaskDialogOpen({ open, onClose, taskId, defaults, onSaved }: TaskDialog
 
 /** Tezkor muddat chiplari (maket `.vz-tez`): «1 soatdan keyin» + «Ko'chirish» tanlovlari. */
 const QUICK_DUE = ['inHour', 'today', 'tomorrow', 'in3days', 'nextWeek'] as const;
+
+/** «Bitta murojaatga bitta aloqa vazifasi» (3.7.3) qoidasi ishlaydigan turlar. */
+const CONTACT_TYPES: ReadonlySet<TaskType> = new Set<TaskType>(['FOLLOW_UP', 'REPLY']);
+
+/**
+ * Yangi aloqa vazifasi almashtiradigan mavjud ochiq aloqa vazifasi (3.7.3): avval berilgan
+ * murojaatniki, keyin asosiy vazifa murojaatiniki, bo'lmasa birinchisi.
+ */
+function findOpenContactTask(
+  open: readonly TaskCardData[],
+  dealId: string | null | undefined,
+): TaskCardData | null {
+  const contact = open.filter((t) => CONTACT_TYPES.has(t.type));
+  return (dealId ? contact.find((t) => t.dealId === dealId) : undefined) ?? contact[0] ?? null;
+}
 
 /** Forma maydonlari (matn qiymatlari). Xato matnlari i18n kaliti (`tasks:validation.*`). */
 const formSchema = z.object({
@@ -139,6 +154,7 @@ function TaskForm({
   const [clientError, setClientError] = useState<string | undefined>();
   const [notice, setNotice] = useState<{ tone: 'warning' | 'danger'; text: string } | null>(null);
   const [completing, setCompleting] = useState(false);
+  const closeRef = useRef<(() => void) | null>(null);
 
   const editing = taskId !== undefined;
   const readOnly = task !== null && task.status !== 'OPEN';
@@ -219,6 +235,54 @@ function TaskForm({
   const busy = create.isPending || patch.isPending;
   const clientId = presetClientId ?? client?.id;
 
+  // D-03: yangi aloqa vazifasi mavjud ochiq aloqa vazifasini YANGILAYDI (3.7.3) — oynada aytiladi
+  // va mavjud matn hamda mas'ul formaga oldindan qo'yiladi (aks holda jimgina o'chib/almashib ketardi).
+  const typeValue = useWatch({ control, name: 'type' });
+  const clientTasks = useClientTasks(clientId, !editing);
+  const existingContact = useMemo(
+    () =>
+      editing || !clientTasks.data
+        ? null
+        : findOpenContactTask(
+            clientTasks.data.open,
+            defaults?.dealId ?? clientTasks.data.primaryTask?.dealId,
+          ),
+    [editing, clientTasks.data, defaults?.dealId],
+  );
+  // Qoida faqat aloqa turlarida: boshqa tur tanlansa yangi vazifa yaratiladi (3.7.4).
+  const replaced = existingContact && CONTACT_TYPES.has(typeValue) ? existingContact : null;
+  const prefilled = useRef<{ text: string; ownerId: string }>({ text: '', ownerId: '' });
+  useEffect(() => {
+    if (editing) return;
+    const p = prefilled.current;
+    // Xodim o'zi o'zgartirgan maydonga tegilmaydi: faqat bo'sh yoki avval o'zimiz qo'ygan qiymat.
+    const untouched = (name: 'text' | 'ownerId', prev: string) => {
+      const cur = form.getValues(name);
+      return cur === '' || cur === prev;
+    };
+    if (untouched('text', p.text)) {
+      const next = replaced?.text ?? '';
+      setValue('text', next);
+      p.text = next;
+    }
+    const ownerId = replaced?.owner?.id ?? '';
+    const known = ownerId !== '' && ownerOptions.some((o) => o.value === ownerId);
+    if (owners.canPick && untouched('ownerId', p.ownerId)) {
+      const next = known ? ownerId : '';
+      setValue('ownerId', next);
+      p.ownerId = next;
+    }
+    // `form` va `setValue` barqaror; mavjud vazifa yoki egalar ro'yxati kelganda ishlaydi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editing, replaced?.id, ownerOptions, owners.canPick]);
+  const replaceWarning = replaced
+    ? t(replaced.owner ? 'dialog.replaceWarningOwner' : 'dialog.replaceWarning', {
+        text: replaced.text?.trim() || t('dialog.replaceNoText'),
+        due: formatDate(replaced.dueAt, { locale, timeZone }),
+        owner: replaced.owner?.name ?? '',
+      })
+    : null;
+
   const onApiError = (e: unknown) => {
     if (isApiError(e) && e.status === 409 && e.code === 'CONFLICT') {
       // F.11.5: forma yopilmaydi, kiritilgan qiymat saqlanadi; yangi versiya olinadi va qayta saqlanadi.
@@ -254,7 +318,9 @@ function TaskForm({
       if (!task || !from) return;
       const body: Record<string, unknown> = { version: from.version };
       if (v.type !== from.type) body.type = v.type;
-      if (dueAt !== new Date(from.dueAt).toISOString()) body.dueAt = dueAt;
+      // Forma daqiqa aniqligida: asl muddat ham shu ko'rinishda solishtiriladi, aks holda soniyali
+      // muddat (sudrash, API) faqat matn tahririda ham «o'zgargan» bo'lib yuborilardi (D-09).
+      if (v.dueAt !== toInputValue(from.dueAt, timeZone)) body.dueAt = dueAt;
       if (text !== (from.text ?? '')) body.text = text;
       if (v.ownerId && v.ownerId !== from.owner?.id) body.ownerId = v.ownerId;
       if (Object.keys(body).length === 1) {
@@ -307,13 +373,14 @@ function TaskForm({
         title={title}
         description={taskId ? undefined : t('dialog.description')}
         width={520}
-        dismissOnOverlay={false}
+        dirty={!readOnly && (formState.isDirty || (!editing && client !== null))}
+        closeRef={closeRef}
         footer={
           pending ? (
             <Button onClick={onClose}>{t('common:close')}</Button>
           ) : (
             <>
-              <Button variant="ghost" onClick={onClose}>
+              <Button variant="ghost" onClick={() => closeRef.current?.()}>
                 {readOnly ? t('common:close') : t('common:cancel')}
               </Button>
               {editing && !readOnly && (
@@ -347,6 +414,11 @@ function TaskForm({
             {notice && (
               <Banner tone={notice.tone} role={notice.tone === 'danger' ? 'alert' : 'status'}>
                 {notice.text}
+              </Banner>
+            )}
+            {replaceWarning && (
+              <Banner tone="warning" role="status">
+                {replaceWarning}
               </Banner>
             )}
             {readOnly && task && (

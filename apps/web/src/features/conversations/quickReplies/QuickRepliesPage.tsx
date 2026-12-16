@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { Can } from '@/auth/Can';
@@ -22,10 +22,30 @@ export default function QuickRepliesPage() {
   const items = list.data ?? [];
   const byId = (id: string | null) => items.find((r) => r.id === id) ?? null;
 
+  // C-04: ko'chirish paytida tugma `loading` (disabled) bo'lib fokus BODY ga tushardi. Ro'yxat
+  // yangilangach fokus o'sha shablonning o'sha yo'nalishdagi tugmasiga qaytadi (chetga yetgan
+  // bo'lsa — qarama-qarshisiga), shunda klaviatura bilan ketma-ket ko'chirish mumkin.
+  const listRef = useRef<HTMLUListElement>(null);
+  const refocus = useRef<{ id: string; dir: 'up' | 'down' } | null>(null);
+  const busy = reorder.isPending || list.isFetching;
+  useEffect(() => {
+    const want = refocus.current;
+    if (!want || busy) return;
+    refocus.current = null;
+    const li = [...(listRef.current?.children ?? [])].find(
+      (el) => el instanceof HTMLElement && el.dataset.replyId === want.id,
+    );
+    const btn =
+      li?.querySelector<HTMLButtonElement>(`[data-move="${want.dir}"]:not(:disabled)`) ??
+      li?.querySelector<HTMLButtonElement>('[data-move]:not(:disabled)');
+    btn?.focus();
+  }, [busy, list.data]);
+
   async function move(index: number, delta: -1 | 1) {
     const ids = items.map((r) => r.id);
     const target = index + delta;
     if (target < 0 || target >= ids.length) return;
+    refocus.current = { id: ids[index]!, dir: delta < 0 ? 'up' : 'down' };
     [ids[index], ids[target]] = [ids[target]!, ids[index]!];
     try {
       await reorder.mutateAsync(ids);
@@ -52,7 +72,7 @@ export default function QuickRepliesPage() {
   const row = (r: QuickReply, index: number) => {
     const text = r.textUz.trim() ? r.textUz : r.textRu;
     return (
-      <li key={r.id} className="quick-reply">
+      <li key={r.id} className="quick-reply" data-reply-id={r.id}>
         <code className="quick-reply-command">/{r.command}</code>
         <div className="quick-reply-main">
           <p className="quick-reply-name">
@@ -74,6 +94,7 @@ export default function QuickRepliesPage() {
               data-icon-only
               aria-label={t('quickReplies.actions.moveUpOf', { command: r.command })}
               title={t('quickReplies.actions.moveUp')}
+              data-move="up"
               disabled={index === 0}
               loading={reorder.isPending}
               onClick={() => void move(index, -1)}
@@ -86,6 +107,7 @@ export default function QuickRepliesPage() {
               data-icon-only
               aria-label={t('quickReplies.actions.moveDownOf', { command: r.command })}
               title={t('quickReplies.actions.moveDown')}
+              data-move="down"
               disabled={index === items.length - 1}
               loading={reorder.isPending}
               onClick={() => void move(index, 1)}
@@ -160,7 +182,7 @@ export default function QuickRepliesPage() {
           {items.length === 0 ? (
             <EmptyState title={t('quickReplies.empty')} description={t('quickReplies.emptyHint')} />
           ) : (
-            <ul className="quick-replies__list" aria-label={t('quickReplies.title')}>
+            <ul ref={listRef} className="quick-replies__list" aria-label={t('quickReplies.title')}>
               {items.map(row)}
             </ul>
           )}

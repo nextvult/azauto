@@ -1,4 +1,5 @@
 import { CHANNELS, SEGMENTS } from '@azauto/shared';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Banner, Button, Checkbox, Dialog, Field, Input, Select, Textarea } from '@/ui';
 import type { QuickReply } from '../types';
@@ -17,13 +18,16 @@ export function QuickReplyFormDialog({ reply, onClose, onDone }: QuickReplyFormD
   const { t } = useTranslation(['conversations', 'common']);
   const f = useQuickReplyForm({ reply, onDone });
   const { register } = f.form;
+  // Saqlanmagan o'zgarish bo'lsa Esc/fon/«×»/«Bekor qilish» avval tasdiq so'raydi (ui/Dialog `dirty`).
+  const closeRef = useRef<(() => void) | null>(null);
   const formId = reply ? `quick-reply-form-${reply.id}` : 'quick-reply-form-new';
 
   return (
     <Dialog
       open
       onClose={onClose}
-      dismissOnOverlay={false}
+      dirty={f.form.formState.isDirty}
+      closeRef={closeRef}
       title={
         reply
           ? t('quickReplies.form.editTitle', { command: reply.command })
@@ -31,7 +35,7 @@ export function QuickReplyFormDialog({ reply, onClose, onDone }: QuickReplyFormD
       }
       footer={
         <>
-          <Button onClick={onClose}>{t('common:cancel')}</Button>
+          <Button onClick={() => closeRef.current?.()}>{t('common:cancel')}</Button>
           <Button type="submit" form={formId} variant="primary" loading={f.submitting}>
             {t('common:save')}
           </Button>

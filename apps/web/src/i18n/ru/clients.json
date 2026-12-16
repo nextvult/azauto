@@ -23,7 +23,8 @@
   "search": {
     "label": "Поиск",
     "placeholder": "Имя, ID, телефон, @профиль, машина или госномер",
-    "hint": "Минимум 2 символа"
+    "hint": "Минимум 2 символа",
+    "meaningless": "Введите минимум 2 буквы или цифры"
   },
   "owner": {
     "label": "Ответственный",
@@ -174,8 +175,11 @@
       "COMPLAINTS_OPEN": "Открыто: {{n}}",
       "COMPLAINTS_RESOLVED": "Решено: {{n}}"
     },
-    "shownLead": "Показано: {{count}}, всего клиентов:",
-    "shownTail": ""
+    "shownLead": "Показано: {{count}} из",
+    "shownTail_one": "клиента",
+    "shownTail_few": "клиентов",
+    "shownTail_many": "клиентов",
+    "shownTail_other": "клиента"
   },
   "groups": {
     "ALL": "Все",

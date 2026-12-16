@@ -31,7 +31,8 @@
     "copy": "Natijani nusxalash",
     "copied": "Nusxalandi",
     "enterWeight": "Og'irlikni kiriting",
-    "copyText": "Pochta: {{weight}} kg — {{price}} so'm"
+    "copyText": "Pochta: {{weight}} kg — {{price}} so'm",
+    "copyFailed": "Nusxalab bo'lmadi — matnni qo'lda ko'chiring: {{text}}"
   },
   "table": {
     "title": "Tariflar jadvali",

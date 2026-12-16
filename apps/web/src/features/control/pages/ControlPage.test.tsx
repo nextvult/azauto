@@ -121,20 +121,17 @@ describe('Xodim nazorati sahifalari', () => {
     expect(screen.queryByText('30 daqiqadan ortiq javobsiz')).not.toBeInTheDocument();
   });
 
-  it('davr «Kecha» sanani bir kun oldinga suradi, murabbiy davri almashadi', async () => {
+  it('davr «Kecha» sanani bir kun oldinga suradi va raqamlarni o‘zgartiradi', async () => {
     const { user } = setup([], undefined, ControlCoachPage, '/control/coach');
     await screen.findByRole('heading', { name: 'Suhbat murabbiyi' });
     await user.click(
       within(screen.getByRole('group', { name: 'Davr' })).getByRole('button', { name: 'Kecha' }),
     );
     expect(screen.getByLabelText('Sana')).toHaveValue('2026-12-14');
-    expect(screen.getByText(/14-dekabr, 14:32 holatiga/)).toBeInTheDocument();
-    const coach = screen.getByRole('group', { name: 'Murabbiy davri' });
-    await user.click(within(coach).getByRole('button', { name: 'Oylik jamlanma' }));
-    expect(within(coach).getByRole('button', { name: 'Oylik jamlanma' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    // O'tgan kun — to'liq ish kuni (ish vaqti oxiri holatiga).
+    expect(await screen.findByText(/14-dekabr, 19:00 holatiga/)).toBeInTheDocument();
+    // Murabbiyning o'z (ishlamaydigan) davr tugmalari yo'q — sahifa filtri boshqaradi.
+    expect(screen.queryByRole('group', { name: 'Murabbiy davri' })).not.toBeInTheDocument();
   });
 
   it('tizim holati sahifasi: tekshiruvlar va qayta tekshirish', async () => {

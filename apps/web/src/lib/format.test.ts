@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatMoney, formatNumber } from './format';
+import { formatDate, formatDayMonth, formatMoney, formatNumber } from './format';
 
 describe('format (F.12.1)', () => {
   it('sana kompaniya vaqt zonasida, brauzer zonasida emas', () => {
@@ -57,5 +57,23 @@ describe('format (F.12.1)', () => {
     expect(formatNumber(1234567, 'uz').replace(/\s/g, ' ')).toBe('1 234 567');
     expect(formatNumber(1234567, 'ru').replace(/\s/g, ' ')).toBe('1 234 567');
     expect(formatNumber('42', 'uz')).toMatch(/42/);
+  });
+});
+
+describe('formatDayMonth (G-05: uz da «M12» emas)', () => {
+  const now = new Date('2026-12-16T10:00:00Z');
+  it('uz va ru, vaqt bilan, kompaniya zonasida', () => {
+    const iso = '2026-12-16T09:05:00Z';
+    expect(formatDayMonth(iso, { locale: 'uz', timeZone: 'Asia/Tashkent', now })).toBe('16-dek');
+    expect(formatDayMonth(iso, { locale: 'ru', timeZone: 'Asia/Tashkent', now })).toBe('16 дек');
+    expect(formatDayMonth(iso, { locale: 'uz', timeZone: 'Asia/Tashkent', time: true, now })).toBe(
+      '16-dek, 14:05',
+    );
+  });
+  it('boshqa yil — yil qo`shiladi; noto`g`ri sana — bo`sh', () => {
+    expect(formatDayMonth('2025-01-03T12:00:00Z', { locale: 'uz', timeZone: 'UTC', now })).toBe(
+      '3-yan 2025',
+    );
+    expect(formatDayMonth('x', { locale: 'uz' })).toBe('');
   });
 });

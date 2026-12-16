@@ -52,10 +52,16 @@ export function DashLayout({
               <DashIcon name="chart" className="ui-icon" />
               {t('actions.chatAnalysis')}
             </Button>
-            <Button variant="primary" onClick={() => toast.success(t('actions.aiTasksToast'))}>
-              <DashIcon name="robot" className="ui-icon" />
-              {t('actions.aiTasks')}
-            </Button>
+            {/* AI integratsiyasi oxirgi bosqichda: tugma o'chiq, soxta «bajarildi» xabari yo'q (F-11). */}
+            <span title={t('actions.aiTasksSoon')}>
+              <Button variant="primary" disabled aria-describedby="db-ai-soon">
+                <DashIcon name="robot" className="ui-icon" />
+                {t('actions.aiTasks')}
+              </Button>
+              <span id="db-ai-soon" className="ui-visually-hidden">
+                {t('actions.aiTasksSoon')}
+              </span>
+            </span>
           </>
         }
       />

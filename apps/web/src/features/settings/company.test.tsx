@@ -292,6 +292,17 @@ describe('F.8.1 /settings/company', () => {
     );
   });
 
+  it("E-10: saqlangan qiymat standartga teng bo'lsa «standartga qaytarish» chiqmaydi", async () => {
+    setup({
+      initial: { 'company.workHours': { start: '09:00', end: '20:00' }, 'company.name': 'X' },
+    });
+    await nameInput();
+    expect(
+      screen.getByRole('button', { name: '«Kompaniya nomi» ni standartga qaytarish' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Ish vaqti.*standartga/ })).not.toBeInTheDocument();
+  });
+
   it("DELETE xatosi formada ko'rinadi", async () => {
     const { user } = setup({ initial: { 'company.name': 'Avto Plus' } });
     server.use(http.delete(`${API}/settings/:key`, () => apiErrorOf('FORBIDDEN')));

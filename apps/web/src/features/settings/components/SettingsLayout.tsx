@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, Navigate, Outlet, useMatches } from 'react-router';
+import { useRef, useState, type KeyboardEvent } from 'react';
+import { Link, Navigate, Outlet, useMatches, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { SettingsIcon } from '../icons';
@@ -73,6 +73,8 @@ export default function SettingsLayout() {
   const [headActions, setHeadActions] = useState<HTMLElement | null>(null);
 
   const navOpen = navOpenAt === pathname;
+  const navigate = useNavigate();
+  const listRef = useRef<HTMLDivElement>(null);
 
   // Bo'lim nomlari namespace'lari yuklanguncha — layout shaklidagi skelet (markaziy spinner emas).
   if (!ready) return <SettingsLayoutSkeleton withNav={!isMobile || !isIndex} />;
@@ -82,6 +84,36 @@ export default function SettingsLayout() {
   const intro =
     section && section.introKey !== null ? t(section.introKey ?? section.descriptionKey) : null;
   const slots: SettingsSlots = { headerActions, headBadge, headActions };
+
+  const links = () => [...(listRef.current?.querySelectorAll<HTMLAnchorElement>('a[href]') ?? [])];
+  // E-09: qidiruvdan klaviatura bilan — Enter birinchi natijani ochadi, ↓ natijalarga o'tadi.
+  const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    const first = found[0];
+    if (e.key === 'Enter' && query.trim() !== '' && first) {
+      e.preventDefault();
+      void navigate(first.path);
+    } else if (e.key === 'ArrowDown') {
+      const link = links()[0];
+      if (link) {
+        e.preventDefault();
+        link.focus();
+      }
+    }
+  };
+  // Natijalar ichida ↑/↓ bilan yurish; birinchisidan ↑ — qidiruvga qaytish.
+  const onListKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const all = links();
+    const i = all.indexOf(document.activeElement as HTMLAnchorElement);
+    if (i < 0) return;
+    e.preventDefault();
+    if (e.key === 'ArrowDown') all[Math.min(i + 1, all.length - 1)]?.focus();
+    else if (i === 0)
+      listRef.current?.parentElement
+        ?.querySelector<HTMLInputElement>('input[type="search"]')
+        ?.focus();
+    else all[i - 1]?.focus();
+  };
 
   return (
     <div className="settings-layout" data-index={(isIndex && !redirectTo) || undefined}>
@@ -128,8 +160,9 @@ export default function SettingsLayout() {
               </span>
               <SettingsIcon name="chevronDown" className="settings-nav__chevron" />
             </button>
-            <SectionSearch value={query} onChange={setQuery} />
-            <div className="settings-nav__list">
+            <SectionSearch value={query} onChange={setQuery} onKeyDown={onSearchKey} />
+            {/* Klaviatura: ↑/↓ havolalar orasida (onKeyDown faqat havoladan ko'tarilgan hodisani oladi). */}
+            <div className="settings-nav__list" ref={listRef} onKeyDown={onListKey}>
               {found.length === 0 ? (
                 <p className="settings-nav__empty">{t('search.empty')}</p>
               ) : (

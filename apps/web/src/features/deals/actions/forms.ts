@@ -1,7 +1,44 @@
-import { clientCreateBody, normalizePhone, type ClientCreateBody } from '@azauto/shared';
+import {
+  clientCreateBody,
+  moneyField,
+  normalizePhone,
+  type ClientCreateBody,
+} from '@azauto/shared';
 import { z } from 'zod';
 
 // Oyna formalarining sxemalari (komponentsiz — test va Fast Refresh uchun alohida fayl).
+
+// --- Summa (Sotildi 1.7.2, Summa 1.7.6) ---
+
+/**
+ * Foydalanuvchi yozgan summani backend formatiga (`125000.50`) keltiradi: kartochkada summa
+ * «1 250 000,50» ko'rinishida chiqadi, shuning uchun aynan shu yozuv ham qabul qilinadi.
+ * Bo'shliqlar (oddiy, NBSP, tor NBSP — `Intl` ming ajratuvchilari) olib tashlanadi; nuqta yo'q va
+ * bitta vergul bo'lsa u o'nlik ajratuvchi. Boshqa holatlar o'zgarishsiz qaytadi — `moneyField`
+ * ularni rad etadi (masalan `1,250,000` noaniq: ming ajratuvchimi yoki o'nlikmi).
+ */
+export function normalizeMoneyInput(raw: string): string {
+  const s = raw.replace(/[\s\u00a0\u202f]/g, '');
+  if (!s.includes('.') && s.split(',').length === 2) return s.replace(',', '.');
+  return s;
+}
+
+/** Ixtiyoriy summa maydoni: bo'sh qator yoki `moneyField` (vergul/bo'shliq bilan ham). */
+export const optionalMoneyInput = z.string().transform((raw, ctx) => {
+  const v = normalizeMoneyInput(raw);
+  if (v === '') return '';
+  const r = moneyField.safeParse(v);
+  if (r.success) return r.data;
+  ctx.addIssue({ code: 'custom', message: 'MONEY_FORMAT' });
+  return z.NEVER;
+});
+
+export const amountFormSchema = z.object({ amount: optionalMoneyInput });
+export type AmountFormInput = z.input<typeof amountFormSchema>;
+export type AmountFormValues = z.output<typeof amountFormSchema>;
+
+/** Olmadi/Spam/Qayta ochish matn maydonlari chegarasi (backend `deal*Body` bilan bir xil). */
+export const TEXT_LIMITS = { comment: 1000, productText: 500, reopenReason: 500 } as const;
 
 // --- Olmadi (1.7.3) ---
 
@@ -18,8 +55,8 @@ export function loseFormSchema(reasons: readonly LostReason[]) {
   return z
     .object({
       reasonCode: z.string().min(1),
-      comment: z.string().trim().max(1000),
-      productText: z.string().trim().max(500),
+      comment: z.string().trim().max(TEXT_LIMITS.comment),
+      productText: z.string().trim().max(TEXT_LIMITS.productText),
     })
     .superRefine((v, ctx) => {
       const r = reasons.find((x) => x.code === v.reasonCode);

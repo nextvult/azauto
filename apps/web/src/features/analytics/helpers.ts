@@ -1,7 +1,7 @@
 import type { Locale } from '@azauto/shared';
 import type { TFunction } from 'i18next';
 import { formatNumber } from '@/lib/format';
-import type { Localized } from './demo';
+import { DEMO_TODAY, type Localized } from './demo';
 
 export function pick(text: Localized, locale: Locale): string {
   return locale === 'ru' ? text.ru : text.uz;
@@ -42,16 +42,34 @@ export function periodRange(today: string, period: Period): { from: string; to: 
   return { from: `${today.slice(0, 8)}01`, to: today };
 }
 
+/** Eng uzun oraliq (kun): bir yildan oshmaydi. */
+export const MAX_RANGE_DAYS = 366;
+
+/** To'liq sana (`YYYY-MM-DD`, yil 2000–2099, haqiqiy kun). Yozilayotgan yarim yil (`0202`) — yo'q. */
+function isDay(v: string): boolean {
+  if (!/^20\d{2}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = parseDay(v);
+  return !Number.isNaN(d.getTime()) && toDay(d) === v;
+}
+
 export function isValidRange(from: string, to: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from <= to;
+  if (!isDay(from) || !isDay(to) || from > to) return false;
+  return (parseDay(to).getTime() - parseDay(from).getTime()) / DAY_MS < MAX_RANGE_DAYS;
 }
 
 function monthName(t: TFunction, monthIdx: number): string {
   return t('range.months').split(',')[monthIdx] ?? '';
 }
 
-/** «1–15 dekabr», «15-dekabr», «28-noyabr – 3-dekabr». */
+/** «1–15 dekabr», «15-dekabr», «28-noyabr – 3-dekabr»; boshqa yil bo'lsa oxirida yil. */
 export function rangeLabel(t: TFunction, from: string, to: string): string {
+  const label = rangeText(t, from, to);
+  return from.slice(0, 4) === to.slice(0, 4) && to.slice(0, 4) === DEMO_TODAY.slice(0, 4)
+    ? label
+    : `${label}, ${from.slice(0, 4) === to.slice(0, 4) ? to.slice(0, 4) : `${from.slice(0, 4)}–${to.slice(0, 4)}`}`;
+}
+
+function rangeText(t: TFunction, from: string, to: string): string {
   const a = parseDay(from);
   const b = parseDay(to);
   if (from === to)
@@ -69,11 +87,6 @@ export function rangeLabel(t: TFunction, from: string, to: string): string {
     to: b.getUTCDate(),
     toMonth: monthName(t, b.getUTCMonth()),
   });
-}
-
-export function dayMonth(t: TFunction, day: string): string {
-  const d = parseDay(day);
-  return monthName(t, d.getUTCMonth());
 }
 
 /** Ism → bosh harflar (avatar). */

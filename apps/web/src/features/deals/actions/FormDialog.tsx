@@ -1,4 +1,4 @@
-import { useId, type FormEvent, type ReactNode } from 'react';
+import { useId, useRef, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, type ButtonVariant } from '@/ui';
 import { CheckIcon } from '../icons';
@@ -13,7 +13,8 @@ export type FormDialogProps = {
   /** Kenglik (px): maket `modal-sm` 420, «Olmadi» 460, «Yangi murojaat» 560. */
   width?: 420 | 460 | 560;
   onClose: () => void;
-  onSubmit: (e: FormEvent<HTMLFormElement>) => void;
+  /** `handleSubmit(...)` natijasi (Promise): tugaguncha qayta yuborish bloklanadi. */
+  onSubmit: (e: FormEvent<HTMLFormElement>) => unknown;
   submitting: boolean;
   /** Fe'l bilan boshlanadigan tugma matni (tarjima qilingan). */
   submitLabel: string;
@@ -22,6 +23,11 @@ export type FormDialogProps = {
   submitIcon?: boolean;
   /** Oyoqda chapda «* — to'ldirish shart» (maket `.ym-majb`). */
   requiredNote?: boolean;
+  /**
+   * Forma o'zgargan (`formState.isDirty`): Esc, fon, «×» va «Bekor qilish» avval tasdiq so'raydi
+   * (`ui/Dialog` `dirty`). Muvaffaqiyatli saqlashdan keyin `onClose` tasdiqsiz chaqiriladi.
+   */
+  dirty?: boolean;
   /** Server xatosi (maydonga tegishli bo'lmagan) — oyna ochiq qoladi (F.5.5 jadvali). */
   rootError?: ReactNode;
   children: ReactNode;
@@ -32,6 +38,21 @@ export function FormDialog(p: FormDialogProps) {
   const { t } = useTranslation('common');
   const { t: td } = useTranslation('deals');
   const formId = useId();
+  // Bir tick ichida ikki marta yuborishdan himoya: `isSubmitting` (tugma band) keyingi renderda
+  // keladi, shu oraliqda ikkinchi `submit` hodisasi ikkinchi so'rovni yuborardi.
+  const inFlight = useRef(false);
+  // «Bekor qilish» ham Esc/«×» kabi `Dialog` yo'lidan o'tadi (dirty bo'lsa tasdiq).
+  const closeRef = useRef<(() => void) | null>(null);
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    if (inFlight.current || p.submitting) {
+      e.preventDefault();
+      return;
+    }
+    inFlight.current = true;
+    void Promise.resolve(p.onSubmit(e)).finally(() => {
+      inFlight.current = false;
+    });
+  };
   return (
     <Dialog
       open
@@ -45,7 +66,8 @@ export function FormDialog(p: FormDialogProps) {
         )
       }
       {...(p.width ? { width: p.width } : {})}
-      dismissOnOverlay={false}
+      dirty={p.dirty ?? false}
+      closeRef={closeRef}
       footer={
         <>
           {p.requiredNote && (
@@ -53,7 +75,7 @@ export function FormDialog(p: FormDialogProps) {
               <span aria-hidden="true">*</span> {td('form.requiredNote')}
             </span>
           )}
-          <Button onClick={p.onClose}>{t('cancel')}</Button>
+          <Button onClick={() => closeRef.current?.()}>{t('cancel')}</Button>
           <Button
             type="submit"
             form={formId}
@@ -66,7 +88,7 @@ export function FormDialog(p: FormDialogProps) {
         </>
       }
     >
-      <form id={formId} noValidate onSubmit={p.onSubmit} className="deal-form">
+      <form id={formId} noValidate onSubmit={submit} className="deal-form">
         {p.rootError && (
           <div role="alert" className="deal-form-error">
             {p.rootError}

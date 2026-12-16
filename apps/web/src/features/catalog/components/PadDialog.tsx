@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Field, Input, Select } from '@/ui';
 import { compact } from '../search';
@@ -22,6 +22,19 @@ type Values = {
   price: string;
 };
 type Errors = Partial<Record<keyof Values, string>>;
+
+/** Matn uzunligi chegarasi (uzun so'z sarlavhani sahifadan chiqarib yubormasin). */
+const MAX_LEN: Partial<Record<keyof Values, number>> = {
+  fmsi: 12,
+  monaer: 40,
+  sp: 40,
+  xl: 40,
+  name: 120,
+  fits: 300,
+  oe: 300,
+};
+/** Son chegaralari: o'lcham (mm), qoldiq (dona), narx (so'm). */
+const MAX_NUM = { width: 1000, height: 1000, thickness: 100, stock: 100_000, price: 1e9 } as const;
 
 const codeOf = (item: CatalogItem, kind: string) =>
   item.codes.find((c) => c.kind === kind)?.code ?? '';
@@ -120,6 +133,11 @@ export function PadDialog({ open, item, existingCodes, onClose, onSave }: Props)
     setErrors({});
   }
 
+  const closeRef = useRef<(() => void) | null>(null);
+  // Saqlanmagan o'zgarish: boshlang'ich qiymatlardan farq qiladi (yopishda tasdiq).
+  const start = initial(item);
+  const dirty = (Object.keys(start) as (keyof Values)[]).some((k) => start[k] !== values[k]);
+
   const set = (k: keyof Values, v: string) => {
     setValues((s) => ({ ...s, [k]: v }));
     if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
@@ -139,9 +157,11 @@ export function PadDialog({ open, item, existingCodes, onClose, onSave }: Props)
     for (const k of ['width', 'height', 'thickness', 'price'] as const) {
       const n = Number(values[k]);
       if (!values[k].trim() || !Number.isFinite(n) || n <= 0) e[k] = t('form.number');
+      else if (n > MAX_NUM[k]) e[k] = t('form.tooLarge', { max: MAX_NUM[k] });
     }
     const s = Number(values.stock);
     if (!values.stock.trim() || !Number.isInteger(s) || s < 0) e.stock = t('form.number');
+    else if (s > MAX_NUM.stock) e.stock = t('form.tooLarge', { max: MAX_NUM.stock });
     return e;
   };
 
@@ -159,7 +179,7 @@ export function PadDialog({ open, item, existingCodes, onClose, onSave }: Props)
     opts: { required?: boolean; hint?: string } = {},
   ) => (
     <Field label={label} error={errors[k]} required={opts.required} hint={opts.hint}>
-      <Input value={values[k]} onChange={(e) => set(k, e.target.value)} />
+      <Input value={values[k]} maxLength={MAX_LEN[k]} onChange={(e) => set(k, e.target.value)} />
     </Field>
   );
   const num = (k: keyof Values, label: string) => (
@@ -176,12 +196,13 @@ export function PadDialog({ open, item, existingCodes, onClose, onSave }: Props)
     <Dialog
       open={open}
       onClose={onClose}
+      dirty={dirty}
+      closeRef={closeRef}
       title={item ? t('form.editTitle') : t('form.addTitle')}
       description={t('form.description')}
-      dismissOnOverlay={false}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={() => closeRef.current?.()}>
             {t('form.cancel')}
           </Button>
           <Button variant="primary" type="submit" form="ct-pad-form">

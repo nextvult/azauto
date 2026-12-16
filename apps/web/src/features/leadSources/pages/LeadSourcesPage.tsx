@@ -178,22 +178,28 @@ export default function LeadSourcesPage() {
   };
 
   /** Statistika qatori (maket .list-izoh): «N ariza · oxirgisi … · → qayerga». */
-  const stats = (s: LeadSource) => (
-    <span className="ls-row__meta">
-      <span>{t('list.submissions', { count: s.submissionsCount })}</span>
-      <span>
-        {s.lastSubmissionAt
-          ? t('list.last', {
-              date: formatDate(s.lastSubmissionAt, { locale: lang, timeZone, style: 'datetime' }),
-            })
-          : t('list.noSubmissions')}
+  const stats = (s: LeadSource) => {
+    const parts = [
+      t('list.submissions', { count: s.submissionsCount }),
+      s.lastSubmissionAt
+        ? t('list.last', {
+            date: formatDate(s.lastSubmissionAt, { locale: lang, timeZone, style: 'datetime' }),
+          })
+        : t('list.noSubmissions'),
+      targetText(s),
+    ];
+    // E-05: tor ekranda qator ellipsis bilan kesiladi — to'liq matn `title` da (sichqoncha ustida).
+    return (
+      <span className="ls-row__meta" title={`${parts[0]} · ${parts[1]} · → ${parts[2]}`}>
+        <span>{parts[0]}</span>
+        <span>{parts[1]}</span>
+        <span>
+          <span aria-hidden="true">→ </span>
+          {parts[2]}
+        </span>
       </span>
-      <span>
-        <span aria-hidden="true">→ </span>
-        {targetText(s)}
-      </span>
-    </span>
-  );
+    );
+  };
 
   let body;
   if (sources.isPending) {

@@ -44,7 +44,7 @@
     "chatAnalysis": "Suhbatlar tahlili",
     "chatAnalysisSoon": "Suhbatlar tahlili keyinroq qo'shiladi",
     "aiTasks": "AI vazifa qo'ysin",
-    "aiTasksToast": "AI 14 ta bitimga vazifa taklif qildi — tasdiqlash kutilmoqda"
+    "aiTasksSoon": "Tez orada: AI ulanganda ishlaydi"
   },
   "kpi": {
     "salesToday": "Bugungi sotuv",
@@ -53,14 +53,12 @@
     "salesTodaySub": "{{count}} ta buyurtma, kun hali tugamagan",
     "newRequests": "Yangi murojaatlar",
     "newRequestsHint": "Savdo doskasiga o'tadi (Yangi kelganlar)",
-    "unsortedBadge": "{{count}} tasi olinmagan",
+    "unsortedBadge": "jami {{count}} ta olinmagan",
     "todayArrived": "bugun kelgan",
     "openDeals": "Ochiq bitimlar",
     "openDealsHint": "Savdo doskasiga o'tadi",
     "total": "Jami",
     "mln": "{{value}} mln so'm",
-    "deltaDown": "Kechagidan {{count}} ta kam",
-    "deltaUp": "Kechagidan {{count}} ta ko'p",
     "overdueTasks": "Muddati o'tgan vazifalar",
     "overdueTasksHint": "Vazifalar sahifasiga o'tadi",
     "doneOfToday": "Bugungi {{total}} tadan {{done}} tasi bajarildi",
@@ -137,8 +135,8 @@
   "team": {
     "section": "Jamoa va statistika",
     "title": "Jamoa holati",
-    "hintToday": "Bugun, {{date}} · qator bosilsa xodimning oylik sahifasi ochiladi",
-    "hintWeek": "Shu hafta, {{range}} · qator bosilsa xodimning oylik sahifasi ochiladi",
+    "hintToday": "Bugun, {{date}} · qator bosilsa «Oylik va davomat» ochiladi",
+    "hintWeek": "Oxirgi 7 kun, {{range}} · qator bosilsa «Oylik va davomat» ochiladi",
     "periodLabel": "Davr",
     "today": "Bugun",
     "week": "Hafta",
@@ -204,7 +202,7 @@
     "ok": "Yaxshi",
     "close": "Yopish",
     "recheck": "Qayta tekshirish",
-    "rechecked": "Tekshiruv yangilandi"
+    "recheckSoon": "Namuna holat — qayta tekshiruv server ulanganda ishlaydi"
   },
   "newTask": {
     "title": "Yangi vazifa",
@@ -236,5 +234,7 @@
     "statsMore": "Statistika",
     "teamHint": "Xodimlar bugun qanday ishlayapti va bitimlar qaysi bosqichda turibdi.",
     "statsHint": "Haftalik savdo, mijozlar qayerdan yozgani va oxirgi buyurtmalar."
-  }
+  },
+  "dayMonth": "{{day}}-{{month}}",
+  "dateRange": "{{from}} – {{to}}"
 }

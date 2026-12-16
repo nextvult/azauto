@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { formatDate } from '@/lib/format';
 import { safeImageUrl } from '@/lib/safeUrl';
-import { Button, Menu, type MenuItem } from '@/ui';
+import { Button, Menu, toast, type MenuItem } from '@/ui';
 import { channelIcon } from '../../iconNames';
 import { Icon, type IconName } from '../../icons';
 import type { MessageFile } from '../../types';
@@ -275,7 +275,19 @@ function BubbleImpl(p: Props) {
       icon: <Icon name="copy" />,
       label: t('action.copy'),
       text: t('action.copy'),
-      onSelect: () => void navigator.clipboard?.writeText(m.text ?? ''),
+      // C-06: natija ko'rinsin — muvaffaqiyat yoki (ruxsat yo'q / HTTP) xato toast'i.
+      onSelect: () => {
+        // HTTP (secure context emas) sahifada `navigator.clipboard` yo'q — turlarda esa doim bor.
+        const clip = navigator.clipboard as Clipboard | undefined;
+        if (!clip) {
+          toast.error(t('action.copyFailed'));
+          return;
+        }
+        clip.writeText(m.text ?? '').then(
+          () => toast.success(t('action.copied')),
+          () => toast.error(t('action.copyFailed')),
+        );
+      },
     });
   }
   if (!m.local && m.direction !== 'INTERNAL' && kind !== 'system') {

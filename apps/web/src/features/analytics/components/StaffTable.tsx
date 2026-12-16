@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/app/preferences';
 import { Badge } from '@/ui';
@@ -13,6 +14,32 @@ function conversion(r: StaffRow): number {
   return r.leads ? Math.round((r.sold / r.leads) * 100) : 0;
 }
 
+type SortKey = 'name' | 'leads' | 'sold' | 'conv' | 'reply' | 'amount';
+type Sort = { key: SortKey; dir: 'asc' | 'desc' } | null;
+
+const VALUE: Record<SortKey, (r: StaffRow) => number | string> = {
+  name: (r) => r.name,
+  leads: (r) => r.leads,
+  sold: (r) => r.sold,
+  conv: conversion,
+  reply: (r) => r.firstReplyMin,
+  amount: (r) => r.amount,
+};
+
+function sortRows(rows: readonly StaffRow[], sort: Sort): readonly StaffRow[] {
+  if (!sort) return rows;
+  const get = VALUE[sort.key];
+  const sign = sort.dir === 'asc' ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const x = get(a);
+    const y = get(b);
+    return (
+      sign *
+      (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y)))
+    );
+  });
+}
+
 /** «Xodimlar»: murojaat, sotildi, konversiya, birinchi javob, summa; eng yaxshisi ajratilgan. */
 export function StaffTable({
   rows,
@@ -25,6 +52,36 @@ export function StaffTable({
 }) {
   const { t } = useTranslation('analytics');
   const { locale } = useLocale();
+  const [sort, setSort] = useState<Sort>(null);
+  const sorted = sortRows(rows, sort);
+  // Ustun bosilsa: sonlar — kattadan kichikka, ism — alifbo bo'yicha; yana bosilsa — teskari.
+  const head = (key: SortKey, label: string, tip?: string) => {
+    const active = sort?.key === key;
+    const dir = active ? sort.dir : undefined;
+    return (
+      <th
+        scope="col"
+        className={key === 'name' ? undefined : 'an-num'}
+        title={tip}
+        aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined}
+      >
+        <button
+          type="button"
+          className="an-sort"
+          onClick={() =>
+            setSort(
+              active
+                ? { key, dir: sort.dir === 'asc' ? 'desc' : 'asc' }
+                : { key, dir: key === 'name' ? 'asc' : 'desc' },
+            )
+          }
+        >
+          {label}
+          <span aria-hidden="true">{dir === 'asc' ? '↑' : dir === 'desc' ? '↓' : '↕'}</span>
+        </button>
+      </th>
+    );
+  };
   const best = rows.reduce<StaffRow | null>((a, r) => (!a || r.amount > a.amount ? r : a), null);
   const maxConv = Math.max(10, Math.ceil(Math.max(...rows.map(conversion), 0) / 10) * 10);
   const total = rows.reduce(
@@ -80,26 +137,16 @@ export function StaffTable({
         <table className="ui-table an-table">
           <thead>
             <tr>
-              <th scope="col">{t('staff.colStaff')}</th>
-              <th scope="col" className="an-num" title={t('staff.colLeadsTip')}>
-                {t('staff.colLeads')}
-              </th>
-              <th scope="col" className="an-num" title={t('staff.colSoldTip')}>
-                {t('staff.colSold')}
-              </th>
-              <th scope="col" className="an-num" title={t('staff.colConversionTip')}>
-                {t('staff.colConversion')}
-              </th>
-              <th scope="col" className="an-num" title={t('staff.colReplyTip')}>
-                {t('staff.colReply')}
-              </th>
-              <th scope="col" className="an-num">
-                {t('staff.colAmount')}
-              </th>
+              {head('name', t('staff.colStaff'))}
+              {head('leads', t('staff.colLeads'), t('staff.colLeadsTip'))}
+              {head('sold', t('staff.colSold'), t('staff.colSoldTip'))}
+              {head('conv', t('staff.colConversion'), t('staff.colConversionTip'))}
+              {head('reply', t('staff.colReply'), t('staff.colReplyTip'))}
+              {head('amount', t('staff.colAmount'))}
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => {
+            {sorted.map((r) => {
               const isBest = !filtered && r === best;
               const conv = conversion(r);
               return (

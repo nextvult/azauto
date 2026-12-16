@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { errorMessage, isTransientError } from '@/api/errors';
+import { errorMessage, isApiError, isTransientError } from '@/api/errors';
 import type { AutosaveConflict, AutosaveStatus } from '@/lib/autosave';
 import { Banner, Button, Dialog, Spinner } from '@/ui';
 import { ClientsIcon } from '../../icons';
@@ -25,7 +25,9 @@ export function SaveStatus({ status, serverError, onRetry, label }: SaveStatusPr
   else if (status === 'conflict') text = t('status.conflict');
   else if (status === 'error') {
     retry = serverError !== null;
-    if (isTransientError(serverError)) text = t('status.offline');
+    // B-06: javob kelmagan (aloqa yo'q) va server 5xx — boshqa-boshqa holat; ikkalasida ham navbat qayta uradi.
+    if (isApiError(serverError) && serverError.status >= 500) text = t('status.serverError');
+    else if (isTransientError(serverError)) text = t('status.offline');
     else if (serverError) text = errorMessage(serverError);
     else text = t('status.invalid');
   }

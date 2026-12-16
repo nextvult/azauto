@@ -99,7 +99,9 @@
     "toCourier": "Kuryerga berish",
     "close": "Yopish",
     "markDelivered": "Mijozga berildi",
-    "markedDelivered": "Buyurtma berildi deb belgilandi"
+    "markedDelivered": "Buyurtma berildi deb belgilandi",
+    "paymentLinkNone": "To'lov havolasi",
+    "paymentLinkPaid": "Buyurtma to'liq to'langan — havola kerak emas"
   },
   "deliveryState": {
     "onRoad": "Yo'lda",
@@ -145,7 +147,8 @@
     "notify": "Mijozga «Buyurtmangiz yo'lda» xabari yuborilsin",
     "cancel": "Bekor qilish",
     "submit": "Kuryerga berish",
-    "done": "Kuryerga berildi: {{id}} · {{courier}}"
+    "done": "Kuryerga berildi: {{id}} · {{courier}}",
+    "zoneOptionNoPrice": "{{name}} ({{hint}})"
   },
   "new": {
     "title": "Yangi buyurtma",
@@ -315,6 +318,9 @@
       "hint": "Hammasi to'g'ri bo'lsa — saqlang. O'zgartirish uchun bo'lim yonidagi tugmani bosing.",
       "client": "Mijoz",
       "edit": "O'zgartirish"
-    }
+    },
+    "invalidUsd": "Faqat raqam, ko'pi bilan 2 xona (masalan 12.50)",
+    "invalidSom": "Faqat butun son yozing (masalan 150 000)",
+    "draftKept": "Qoralama saqlandi — «Yangi buyurtma» ochilganda davom etasiz"
   }
 }

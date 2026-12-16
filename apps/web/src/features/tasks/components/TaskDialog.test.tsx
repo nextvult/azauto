@@ -4,11 +4,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { uuid } from '@/lib/uuid';
 import { API, apiErrorOf, http, HttpResponse, server } from '@/test';
 import { renderWithProviders } from '@/test/renderWithProviders';
-import { NOW, makeTaskDetail } from '../testing/factories';
+import { NOW, makeTaskCard, makeTaskDetail } from '../testing/factories';
 import { TaskDialog, type TaskDialogProps } from './TaskDialog';
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(NOW) });
+  // Yaratishda mijozning ochiq vazifalari so'raladi (D-03); standart — ochiq vazifa yo'q.
+  server.use(
+    http.get(`${API}/clients/:id/tasks`, () =>
+      HttpResponse.json({ primaryTask: null, open: [], recentDone: [] }),
+    ),
+  );
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -111,6 +117,56 @@ describe('TaskDialog: yaratish', () => {
     expect(await screen.findByText(/aloqa vazifasi bor edi/)).toBeInTheDocument();
   });
 
+  it("T39b (D-03): mijozda ochiq aloqa vazifasi bor — ogohlantirish, matn va mas'ul oldindan qo'yiladi va yuboriladi", async () => {
+    const op = { id: uuid(), name: 'Operator Oliy', role: 'OPERATOR', isActive: true };
+    const admin = { id: uuid(), name: 'Admin Adolat', role: 'ADMIN', isActive: true };
+    const existing = makeTaskCard({
+      type: 'FOLLOW_UP',
+      text: 'Operatorniki',
+      dealId,
+      owner: { id: op.id, name: op.name },
+    });
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.get(`${API}/users`, () => HttpResponse.json({ items: [op, admin], nextCursor: null })),
+      http.get(`${API}/clients/:id/tasks`, () =>
+        HttpResponse.json({ primaryTask: existing, open: [existing], recentDone: [] }),
+      ),
+      http.post(`${API}/tasks`, async ({ request }) => {
+        body = (await request.json()) as typeof body;
+        return HttpResponse.json({ task: makeTaskDetail(), action: 'UPDATED' });
+      }),
+    );
+    const { user, onClose } = setup({ defaults: { clientId, dealId } }, ['users.readBasic']);
+    const d = await dialog();
+    expect(
+      await within(d).findByText(/ochiq aloqa vazifasi bor: «Operatorniki», mas'ul Operator Oliy/),
+    ).toBeInTheDocument();
+    const text = within(d).getByLabelText('Nima qilish kerak');
+    expect(text).toHaveValue('Operatorniki');
+    await waitFor(() => expect(within(d).getByLabelText("Mas'ul")).toHaveValue(op.id));
+
+    // Boshqa tur — qoida ishlamaydi: ogohlantirish yo'qoladi, oldindan qo'yilgan matn olinadi.
+    await user.selectOptions(within(d).getByLabelText('Vazifa turi'), 'COMPLAINT');
+    expect(within(d).queryByText(/ochiq aloqa vazifasi bor/)).not.toBeInTheDocument();
+    expect(text).toHaveValue('');
+    await user.selectOptions(within(d).getByLabelText('Vazifa turi'), 'FOLLOW_UP');
+    expect(text).toHaveValue('Operatorniki');
+
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(body).toMatchObject({ type: 'FOLLOW_UP', text: 'Operatorniki', ownerId: op.id });
+  });
+
+  it("T39c (D-03): xodim yozgan matnga tegilmaydi; ochiq aloqa vazifasi bo'lmasa ogohlantirish yo'q", async () => {
+    const { user } = setup({ defaults: { clientId } });
+    const d = await dialog();
+    const text = within(d).getByLabelText('Nima qilish kerak');
+    await user.type(text, 'Meniki');
+    expect(within(d).queryByText(/ochiq aloqa vazifasi bor/)).not.toBeInTheDocument();
+    expect(text).toHaveValue('Meniki');
+  });
+
   it("T40: server xatolari: maydon xatosi, egasi noto'g'ri, mijoz taqiqlangan (oyna ochiq)", async () => {
     const { user, onClose } = setup({ defaults: { clientId } }, ['users.readBasic']);
     server.use(
@@ -208,6 +264,27 @@ describe('TaskDialog: tahrirlash', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(body).toEqual({ version: 3, text: 'Yangi' });
     expect(onSaved).toHaveBeenCalled();
+  });
+
+  it("T44b (D-09): soniyali muddatli vazifada faqat matn o'zgarsa dueAt yuborilmaydi", async () => {
+    const odd = { ...task, dueAt: '2026-12-14T10:00:42.997Z' };
+    let body: unknown;
+    server.use(
+      getTask(odd),
+      http.patch(`${API}/tasks/${task.id}`, async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ ...odd, text: 'Yangi', version: 4 });
+      }),
+    );
+    const { user, onClose } = setup({ taskId: task.id });
+    const d = await dialog();
+    const text = await within(d).findByLabelText('Nima qilish kerak');
+    await waitFor(() => expect(text).toHaveValue('Eski matn'));
+    await user.clear(text);
+    await user.type(text, 'Yangi');
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(body).toEqual({ version: 3, text: 'Yangi' });
   });
 
   it("T45: o'zgarish bo'lmasa so'rovsiz yopiladi", async () => {

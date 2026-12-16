@@ -19,7 +19,7 @@ describe('F.8.3 mijoz kartasi — asosiy maydonlar va avtosaqlash (F.11)', () =>
     expect(await nameInput()).toHaveValue('Alisher');
     expect(screen.getByRole('heading', { name: 'Alisher' })).toBeInTheDocument();
     expect(screen.getByText('ID 777')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('+998901234567')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('+998 90 123 45 67')).toBeInTheDocument();
     expect(screen.getByText('Dona')).toBeInTheDocument();
   });
 
@@ -138,13 +138,57 @@ describe('F.8.3 mijoz kartasi — asosiy maydonlar va avtosaqlash (F.11)', () =>
     await nameInput();
     await user.click(screen.getByRole('button', { name: "+ Raqam qo'shish" }));
     expect(screen.getByLabelText("Qo'shimcha raqam 2")).toHaveValue('');
+    // B-09: fokus yangi maydonga o'tadi.
+    expect(screen.getByLabelText("Qo'shimcha raqam 2")).toHaveFocus();
     expect(patchCalls(store, `/clients/${card.id}`)).toHaveLength(0);
-    await user.click(screen.getByRole('button', { name: "+998907654321 raqamini o'chirish" }));
+    await user.click(screen.getByRole('button', { name: "+998 90 765 43 21 raqamini o'chirish" }));
     await waitFor(() =>
       expect(patchCalls(store, `/clients/${card.id}`)[0]?.body).toEqual({
         phones: ['+998901234567'],
         version: 1,
       }),
+    );
+  });
+
+  it("B-10: saqlangan raqamni tozalash uni serverdan o'chirmaydi — ishora chiqadi, PATCH ketmaydi", async () => {
+    const card = makeCard({
+      phones: [
+        { id: 'p1', e164: '+998901234567', raw: '', isPrimary: true },
+        { id: 'p2', e164: '+998907654321', raw: '', isPrimary: false },
+      ],
+    });
+    const { store, user } = renderCard({ store: { card } });
+    await nameInput();
+    await user.clear(screen.getByLabelText("Qo'shimcha raqam 1"));
+    expect(
+      await screen.findByText("Raqamni kiriting yoki ✕ bilan o'chiring", {}, { timeout: 2000 }),
+    ).toBeInTheDocument();
+    expect(patchCalls(store, `/clients/${card.id}`)).toHaveLength(0);
+    // Yangi raqam yozilsa — almashtiriladi (eski o'rniga), E.164 ko'rinishida yuboriladi.
+    await user.type(screen.getByLabelText("Qo'shimcha raqam 1"), '+998 77 255 06 46');
+    await waitFor(
+      () =>
+        expect(patchCalls(store, `/clients/${card.id}`)[0]?.body).toEqual({
+          phones: ['+998901234567', '+998772550646'],
+          version: 1,
+        }),
+      { timeout: 3000 },
+    );
+  });
+
+  it("B-10: yangi (saqlanmagan) qatorni bo'sh qoldirish boshqa raqam tahririni to'smaydi", async () => {
+    const { store, user } = renderCard();
+    await nameInput();
+    await user.click(screen.getByRole('button', { name: "+ Raqam qo'shish" }));
+    const main = screen.getByLabelText('Telefon');
+    await user.clear(main);
+    await user.type(main, '+998901112233');
+    await waitFor(
+      () =>
+        expect(patchCalls(store, `/clients/${store.card.id}`)[0]?.body).toMatchObject({
+          phones: ['+998901112233'],
+        }),
+      { timeout: 3000 },
     );
   });
 

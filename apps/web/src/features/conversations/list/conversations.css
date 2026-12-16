@@ -323,14 +323,17 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  flex-wrap: nowrap;
-  overflow-x: auto;
+  /* Sig'masa (C-05: uz tilida sanoqlar bilan) keyingi qatorga o'tadi — kesilgan, ko'rinmaydigan tab
+     qolmaydi. Odatda bitta qator. */
+  flex-wrap: wrap;
+  row-gap: 4px;
+  overflow: visible;
 }
 .inbox-filters__tabs .ui-tabs[data-variant='pills'] [role='tab'] {
   min-height: 26px;
   height: 26px;
   gap: 4px;
-  padding: 0 7px;
+  padding: 0 6px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   background: var(--color-surface);
@@ -353,7 +356,7 @@
   color: var(--color-accent-text);
 }
 .inbox-filters__tabs [role='tab'][id$='-tab-STARRED'] {
-  padding: 0 6px;
+  padding: 0 5px;
 }
 .inbox-filters__tabs [role='tab'] .cv-ico {
   width: 14px;

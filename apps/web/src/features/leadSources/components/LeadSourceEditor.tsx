@@ -1,5 +1,5 @@
 import { LEAD_SOURCE_KINDS, type Segment } from '@azauto/shared';
-import { useId, useMemo, useState, type FormEvent } from 'react';
+import { useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, isApiError } from '@/api/errors';
 import { useCustomFieldsQuery, usePipelineStagesQuery } from '@/app/bootQueries';
@@ -51,9 +51,11 @@ function maxFor(path: string): number {
 export function LeadSourceEditor({ open = true, source, segment, onClose }: Props) {
   const { t, i18n } = useTranslation('leadSources');
   const formId = useId();
-  const [draft, setDraft] = useState<SourceDraft>(() =>
+  // Boshlang'ich qoralama alohida saqlanadi: o'zgarish bormi — shu bilan solishtiriladi (E-01).
+  const [initialDraft] = useState<SourceDraft>(() =>
     source ? draftFromSource(source) : newFormDraft(),
   );
+  const [draft, setDraft] = useState<SourceDraft>(initialDraft);
   const [submitted, setSubmitted] = useState(false);
   const [serverErrors, setServerErrors] = useState<DraftErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -61,6 +63,13 @@ export function LeadSourceEditor({ open = true, source, segment, onClose }: Prop
   const create = useCreateLeadSource();
   const update = useUpdateLeadSource();
   const saving = create.isPending || update.isPending;
+  const dirty = useMemo(
+    () => JSON.stringify(draft) !== JSON.stringify(initialDraft),
+    [draft, initialDraft],
+  );
+  // E-01: savollar, kalitlar va ko'rinish matnlari bitta xato Esc bilan yo'qolmasin — Dialog avval
+  // so'raydi; «Bekor qilish» ham shu yo'ldan (`closeRef`).
+  const closeRef = useRef<(() => void) | null>(null);
 
   const stages = usePipelineStagesQuery(segment);
   const customFields = useCustomFieldsQuery();
@@ -173,12 +182,13 @@ export function LeadSourceEditor({ open = true, source, segment, onClose }: Prop
     <Dialog
       open={open}
       onClose={onClose}
-      dismissOnOverlay={false}
+      dirty={dirty && !saving}
+      closeRef={closeRef}
       size={draft.form ? 'lg' : 'md'}
       title={source ? t('editor.editTitle', { name: source.name }) : t('editor.createTitle')}
       footer={
         <>
-          <Button onClick={onClose}>{t('common:cancel')}</Button>
+          <Button onClick={() => closeRef.current?.()}>{t('common:cancel')}</Button>
           <Button type="submit" form={formId} variant="primary" loading={saving}>
             {t('common:save')}
           </Button>

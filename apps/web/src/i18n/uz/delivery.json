@@ -3,7 +3,6 @@
   "demoBadge": "Namuna ma'lumot",
   "description": "Buyurtmani kuryerga bering va uning naqd pulini qabul qiling; ustalar bajargan ishlarni yuriting.",
   "refresh": "Yangilash",
-  "refreshed": "Ma'lumotlar yangilandi",
   "sum": "{{sum}} so'm",
   "pcs": "ta",
   "som": "so'm",
@@ -106,7 +105,8 @@
     "cash": "Qo'lidagi naqd",
     "cashYesterday": "Qo'lidagi naqd · kechagidan",
     "accept": "Pul qabul qilish",
-    "footer": "Kuryer ustiga bosilsa shu kuryerning oylik sahifasi ochiladi. Naqd = olingan naqd − topshirilgan pul."
+    "footer": "Naqd = olingan naqd − topshirilgan pul.",
+    "payrollLink": "«Oylik va davomat» sahifasi"
   },
   "addDialog": {
     "title": "Kuryerga berish",
@@ -141,7 +141,8 @@
     "submit": "Pulni qabul qilish",
     "accepted": "Pul qabul qilindi",
     "errAmount": "Summani raqam bilan yozing",
-    "errTooMuch": "Summa qo'ldagi naqddan oshmasin"
+    "errTooMuch": "Summa qo'ldagi naqddan oshmasin",
+    "errZero": "Summa 0 dan katta bo'lsin"
   },
   "masters": {
     "title": "Ustalar oyligi",
@@ -178,7 +179,11 @@
     "confirmedToast": "Ish tasdiqlandi, oylikka qo'shildi",
     "deletedToast": "Ish o'chirildi",
     "footer": "Ro'yxatdagi xizmat ustaning o'ziga 100 % yoziladi. Erkin ish admin tasdiqlamaguncha oylikka kirmaydi.",
-    "emptyTitle": "Ish topilmadi"
+    "emptyTitle": "Ish topilmadi",
+    "deleteTitle": "Ishni o'chirish",
+    "deleteText": "«{{title}}» o'chiriladi.",
+    "deleteTextConfirmed": "«{{title}}» o'chiriladi va ustaning oyligidan {{sum}} so'm ayiriladi.",
+    "deleteCancel": "Bekor qilish"
   },
   "workDialog": {
     "title": "Ish qo'shish",
@@ -198,5 +203,9 @@
     "added": "Ish qo'shildi",
     "errClient": "Mijozni yozing",
     "errAmount": "Summani raqam bilan yozing"
+  },
+  "refreshSoon": "Namuna ma'lumot — yangilash backend ulanganda ishlaydi",
+  "reasons": {
+    "noAnswer": "Mijoz javob bermadi"
   }
 }

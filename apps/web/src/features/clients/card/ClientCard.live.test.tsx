@@ -39,41 +39,110 @@ describe("F.8.3 holatlar: topilmadi / ruxsat yo'q / boshqa bo'lim (F.9.5.3)", ()
     expect(screen.queryByRole('button', { name: /bo'limiga o'tish/ })).not.toBeInTheDocument();
   });
 
-  it("404 holatida admin uchun «boshqa bo'limda qidirish»", async () => {
+  const MISSING = '00000000-0000-4000-8000-000000000000';
+  const trashWith = (rows: Array<{ id: string; mergedIntoId: string | null }>) =>
+    http.get(`${API}/clients/trash`, ({ request }) => {
+      const cursor = new URL(request.url).searchParams.get('cursor') ?? 'g';
+      const items = rows
+        .filter((r) => r.id < cursor)
+        .map((r) => ({
+          ...r,
+          number: 1,
+          name: 'X',
+          deletedAt: '2026-12-01T00:00:00Z',
+          deletedById: null,
+          deletedByName: null,
+          primaryPhone: null,
+        }));
+      return HttpResponse.json({ items: items.slice(0, 1), nextCursor: null });
+    });
+
+  it("B-05: 404, hech qayerda yo'q — admin uchun ham noo'rin «… qidirish» tugmasi chiqmaydi", async () => {
     renderCard({
-      route: '/clients/00000000-0000-4000-8000-000000000000',
+      route: `/clients/${MISSING}`,
       user: makeAdmin(),
       segment: 'RETAIL',
-    });
-    expect(
-      await screen.findByRole('button', { name: "Optom bo'limida qidirish" }),
-    ).toBeInTheDocument();
-  });
-
-  it('buzuq id (400 VALIDATION_ERROR) — «Mijoz topilmadi»', async () => {
-    renderCard({
-      route: '/clients/not-a-uuid',
-      handlers: [http.get(`${API}/clients/:id`, () => apiError(400, 'VALIDATION_ERROR'))],
+      handlers: [trashWith([])],
     });
     expect(await screen.findByText('Mijoz topilmadi')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /bo'lim/ })).not.toBeInTheDocument();
   });
 
-  it("404 → «Optom bo'limida qidirish» bosilsa karta o'sha bo'limdan qayta so'raladi va ochiladi", async () => {
+  it("B-07: buzuq id — so'rovsiz darhol «Mijoz topilmadi»", async () => {
+    const seen: string[] = [];
+    const { store } = renderCard({
+      route: '/clients/not-a-uuid',
+      handlers: [
+        http.get(`${API}/*`, ({ request }) => {
+          seen.push(new URL(request.url).pathname);
+          return undefined;
+        }),
+      ],
+    });
+    expect(await screen.findByText('Mijoz topilmadi')).toBeInTheDocument();
+    expect(seen.filter((p) => p.includes('not-a-uuid'))).toEqual([]);
+    expect(store.calls).toEqual([]);
+  });
+
+  it("B-05: 404, ikkinchi bo'limda bor — «Optom bo'limiga o'tish» bilan ochiladi", async () => {
     const card = makeCard({ segment: 'WHOLESALE', name: 'Optom Ali' });
     const { user } = renderCard({
       route: `/clients/${card.id}`,
       user: makeAdmin(),
       segment: 'RETAIL',
       handlers: [
+        trashWith([]),
         http.get(`${API}/clients/:id`, ({ request }) =>
           request.headers.get('X-Segment') === 'WHOLESALE'
             ? HttpResponse.json(card)
-            : apiError(404, 'NOT_FOUND'),
+            : apiError(404, 'CLIENT_NOT_FOUND'),
         ),
       ],
     });
-    await user.click(await screen.findByRole('button', { name: "Optom bo'limida qidirish" }));
+    expect(await screen.findByText("Bu mijoz Optom bo'limida")).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: "Optom bo'limiga o'tish" }));
     expect(await nameInput()).toHaveValue('Optom Ali');
+  });
+
+  it("B-05: birlashtirilgan kartaning eski havolasi asosiy kartaga yo'naltiradi", async () => {
+    const primary = makeCard({ name: 'Asosiy' });
+    const secondary = '01a27f70-4b4b-71c9-99bf-c67ec45a8829';
+    renderCard({
+      route: `/clients/${secondary}`,
+      store: { card: primary },
+      user: makeAdmin(),
+      segment: 'RETAIL',
+      handlers: [trashWith([{ id: secondary, mergedIntoId: primary.id }])],
+    });
+    expect(await nameInput()).toHaveValue('Asosiy');
+  });
+
+  it('B-05: backend 404 da `mergedIntoId` bersa — darhol shu kartaga', async () => {
+    const primary = makeCard({ name: 'Asosiy' });
+    renderCard({
+      route: `/clients/${MISSING}`,
+      store: { card: primary },
+      handlers: [
+        http.get(`${API}/clients/${MISSING}`, () =>
+          apiError(404, 'CLIENT_NOT_FOUND', { mergedIntoId: primary.id }),
+        ),
+      ],
+    });
+    expect(await nameInput()).toHaveValue('Asosiy');
+  });
+
+  it('B-05: savatdagi (birlashtirilmagan) karta — «Mijoz savatda» va savatga havola', async () => {
+    renderCard({
+      route: `/clients/${MISSING}`,
+      user: makeAdmin(),
+      segment: 'RETAIL',
+      handlers: [trashWith([{ id: MISSING, mergedIntoId: null }])],
+    });
+    expect(await screen.findByText('Mijoz savatda')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Savatni ochish' })).toHaveAttribute(
+      'href',
+      '/clients/trash',
+    );
   });
 
   it("403 — «ruxsatingiz yo'q»", async () => {

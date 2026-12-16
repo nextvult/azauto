@@ -7,6 +7,7 @@ import { usePermission } from '@/auth/usePermission';
 import { useInfiniteScroll } from '@/lib/infinite';
 import { Button, EmptyState, ErrorState, SkeletonList } from '@/ui';
 import type { ClientEvent } from '../../types';
+import { PHONE_FIELDS, showHistoryValue } from '../historyFormat';
 import { useCardFormat } from '../format';
 import { useCardStaffQuery, useClientEvents } from '../queries';
 
@@ -18,13 +19,6 @@ type Change = { before: unknown; after: unknown };
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
-
-function show(v: unknown): string {
-  if (v === null || v === undefined || v === '') return '—';
-  if (typeof v === 'string' || typeof v === 'number') return String(v);
-  if (typeof v === 'boolean') return v ? '✓' : '✗';
-  return JSON.stringify(v);
-}
 
 /** `data.changes = { field: { before, after } }` (backend `client.updated`). */
 function changesOf(e: ClientEvent): Array<[string, Change]> {
@@ -55,20 +49,29 @@ function linesOf(e: ClientEvent): Line[] {
 }
 
 function EventRow({ event, actor }: { event: ClientEvent; actor: string }) {
-  const { t } = useTranslation('clientCard');
+  const { t } = useTranslation(['clientCard', 'common']);
   const fmt = useCardFormat();
   const { data: defs } = useCustomFieldsQuery();
   const { data: settings } = usePublicSettingsQuery();
   const lines = linesOf(event);
   // Kodlar o'rniga ko'rinadigan nom (jonli sinov Y1: «Manba: — → INSTAGRAM», «Til: uz → ru»).
   const value = (l: Line, v: unknown): string => {
-    if (typeof v === 'string' && v !== '' && !l.key) {
-      if (l.field === 'sourceCode') {
-        return settings?.['clients.sources']?.find((s) => s.code === v)?.name ?? v;
-      }
-      if (l.field === 'locale') return t(`locale.${v}`, { defaultValue: v });
-    }
-    return show(v);
+    const def = l.field === 'customFields' && l.key ? defs?.find((d) => d.id === l.key) : undefined;
+    return showHistoryValue(v, {
+      yes: t('common:yes'),
+      no: t('common:no'),
+      date: (iso, withTime) =>
+        fmt.date(iso, withTime && def?.type !== 'DATE' ? 'datetime' : 'date'),
+      phone: PHONE_FIELDS.has(l.field) || def?.type === 'PHONE',
+      label: (code) => {
+        if (l.key) return undefined;
+        if (l.field === 'sourceCode') {
+          return settings?.['clients.sources']?.find((s) => s.code === code)?.name;
+        }
+        if (l.field === 'locale') return t(`locale.${code}`, { defaultValue: code });
+        return undefined;
+      },
+    });
   };
   const label = (l: Line): string => {
     if (l.field === 'customFields' && l.key) {

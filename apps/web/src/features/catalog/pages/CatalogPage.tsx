@@ -1,8 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
-import { Badge, Button, ErrorState, PageHeader, Refreshing, Reveal, toast } from '@/ui';
+import { useNavigate } from 'react-router';
+import { Badge, Button, Dialog, ErrorState, PageHeader, Refreshing, Reveal, toast } from '@/ui';
 import { CatalogSkeleton } from '../components/CatalogSkeleton';
 import { PadDialog } from '../components/PadDialog';
 import { PageTabs } from '../components/PageTabs';
@@ -12,8 +12,8 @@ import { Ico } from '../icons';
 import { catalogKeys } from '../keys';
 import { useCatalogData } from '../queries';
 import { filterCatalog, findOeLink } from '../search';
-import { useCatalogSearch } from '../searchState';
-import type { CatalogData, CatalogItem } from '../types';
+import { FROM_LIST, useCatalogSearch } from '../searchState';
+import type { CatalogData, CatalogItem, OeLink } from '../types';
 import '../catalog.css';
 
 /**
@@ -23,10 +23,17 @@ import '../catalog.css';
 export default function CatalogPage() {
   const { data, isPending, isError, refetch } = useCatalogData();
   const [adding, setAdding] = useState(false);
+  const [oeOpen, setOeOpen] = useState(false);
+  const navigate = useNavigate();
   // Sarlavha va tablar ma'lumotni kutmaydi: joyida turadi, faqat pastki qism skeletdan almashadi.
   return (
     <div className="ct-page">
-      <CatalogHeader onAdd={data ? () => setAdding(true) : undefined} />
+      <CatalogHeader
+        onAdd={data ? () => setAdding(true) : undefined}
+        // «Barcha ma'lumotlar» — qidiruvsiz butun katalog (URL o'zgarsa maydon ham bo'shaydi).
+        onAll={data ? () => void navigate('/catalog?q=') : undefined}
+        onOe={data ? () => setOeOpen(true) : undefined}
+      />
       <PageTabs />
       {isPending ? (
         <CatalogSkeleton />
@@ -35,11 +42,28 @@ export default function CatalogPage() {
       ) : (
         <Catalog data={data} adding={adding} onAdding={setAdding} />
       )}
+      {data && (
+        <OeDialog
+          open={oeOpen}
+          links={data.oeLinks}
+          onClose={() => setOeOpen(false)}
+          onPick={(oe) => {
+            setOeOpen(false);
+            void navigate(`/catalog?${new URLSearchParams({ q: oe }).toString()}`);
+          }}
+        />
+      )}
     </div>
   );
 }
 
-function CatalogHeader({ onAdd }: { onAdd: (() => void) | undefined }) {
+type HeaderProps = {
+  onAdd: (() => void) | undefined;
+  onAll: (() => void) | undefined;
+  onOe: (() => void) | undefined;
+};
+
+function CatalogHeader({ onAdd, onAll, onOe }: HeaderProps) {
   const { t } = useTranslation('catalog');
   return (
     <PageHeader
@@ -55,11 +79,11 @@ function CatalogHeader({ onAdd }: { onAdd: (() => void) | undefined }) {
       description={t('page.description')}
       actions={
         <>
-          <Button onClick={() => toast.info(t('page.allDataToast'))}>
+          <Button onClick={onAll} disabled={!onAll} title={t('page.allDataHint')}>
             <Ico name="baza" />
             {t('page.allData')}
           </Button>
-          <Button onClick={() => toast.info(t('page.oeNumbersToast'))}>
+          <Button onClick={onOe} disabled={!onOe} title={t('page.oeNumbersHint')}>
             <Ico name="havola" />
             {t('page.oeNumbers')}
           </Button>
@@ -70,6 +94,44 @@ function CatalogHeader({ onAdd }: { onAdd: (() => void) | undefined }) {
         </>
       }
     />
+  );
+}
+
+/** Xodimlar bog'lagan OE raqamlar ro'yxati (OE → katalog kodi); bosilsa shu OE qidiriladi. */
+function OeDialog({
+  open,
+  links,
+  onClose,
+  onPick,
+}: {
+  open: boolean;
+  links: readonly OeLink[];
+  onClose: () => void;
+  onPick: (oe: string) => void;
+}) {
+  const { t } = useTranslation('catalog');
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      size="sm"
+      title={t('oe.title')}
+      description={t('oe.description')}
+    >
+      {links.length === 0 ? (
+        <p className="ct-muted">{t('oe.empty')}</p>
+      ) : (
+        <ul className="ct-oe-list">
+          {links.map((l) => (
+            <li key={l.oe}>
+              <button type="button" className="ct-chip" onClick={() => onPick(l.oe)}>
+                {t('results.oeLink', { oe: l.oe, code: l.code, by: l.by })}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Dialog>
   );
 }
 
@@ -85,8 +147,8 @@ function Catalog({
   const { t } = useTranslation('catalog');
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { search } = useLocation();
-  const { mode, setMode, query, setQuery, vehicle, setVehicle } = useCatalogSearch(data);
+  const { mode, setMode, query, setQuery, pickQuery, vehicle, setVehicle, search, synced } =
+    useCatalogSearch(data);
   // Yozish qotmasin: maydon darhol yangilanadi, natijalar keyinroq (past ustuvorlikda) hisoblanadi.
   const deferredQuery = useDeferredValue(query);
 
@@ -96,7 +158,10 @@ function Catalog({
   );
   const oeLink = findOeLink(data.oeLinks, deferredQuery);
 
-  const open = (id: string, s = search) => void navigate(`/catalog/item/${id}${s}`);
+  // URL qidiruv bilan bir xil bo'lsa — «Natijalarga» tarixda orqaga qaytadi (scroll tiklanadi);
+  // yozish hali kutilayotgan bo'lsa, oddiy havola (tafsilot URL'ida yangi `q` bor).
+  const open = (id: string, s = search) =>
+    void navigate(`/catalog/item/${id}${s}`, synced ? { state: { [FROM_LIST]: true } } : {});
 
   const add = (item: CatalogItem) => {
     queryClient.setQueryData<CatalogData>(catalogKeys.data(), (old) =>
@@ -115,6 +180,7 @@ function Catalog({
         onMode={setMode}
         query={query}
         onQuery={setQuery}
+        onPick={pickQuery}
         vehicle={vehicle}
         onVehicle={setVehicle}
       />

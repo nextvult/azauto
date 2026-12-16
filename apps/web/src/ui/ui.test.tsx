@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -107,6 +107,51 @@ describe('ui o’ramlari (F.1.2)', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ochish' })).toHaveFocus();
+  });
+
+  it('Dialog dirty: Esc, fon va «×» bitta yo‘ldan — avval tasdiq, keyin yopiladi', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    wrap(
+      <Dialog open dirty onClose={onClose} title="Forma">
+        <Input aria-label="Ism" />
+      </Dialog>,
+    );
+    // Esc → tasdiq; «Davom etish» → forma ochiq qoladi
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog', { name: "O'zgarishlar saqlanmagan" })).toBeInTheDocument();
+    await user.keyboard('{Escape}'); // tasdiqning o'zini yopadi (stek), forma qoladi
+    expect(
+      screen.queryByRole('dialog', { name: "O'zgarishlar saqlanmagan" }),
+    ).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    // «×» → tasdiq → «Davom etish»
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Forma' })).getByRole('button', { name: 'Yopish' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Davom etish' }));
+    expect(onClose).not.toHaveBeenCalled();
+    // Fon → tasdiq → «Yopish»
+    await user.pointer({
+      keys: '[MouseLeft]',
+      target: document.querySelector('.ui-dialog-overlay')!,
+    });
+    const confirm = screen.getByRole('dialog', { name: "O'zgarishlar saqlanmagan" });
+    // Footer'dagi «Yopish» (sarlavhadagi «×» ham shu nomda, lekin matnsiz).
+    await user.click(within(confirm).getByText('Yopish', { selector: 'button' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('Dialog dirty=false: Esc darhol yopadi', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    wrap(
+      <Dialog open onClose={onClose} title="Forma">
+        <Input aria-label="Ism" />
+      </Dialog>,
+    );
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('Toast: xato — alert, muvaffaqiyat — status, vaqt o’tib yopiladi', () => {

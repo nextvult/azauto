@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router';
 import { useSegment } from '@/app/segmentStore';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { Skeleton, SkeletonGroup } from '@/ui';
 import { useHasClientCardSlot } from '../slotRegistry';
 import { ClientCardSlot } from '../slots';
-import type { CardTab } from '../tabs';
+import { opensChat, type CardTab } from '../tabs';
 
 const FIELD_ROWS = 6;
 
@@ -15,13 +16,23 @@ const FIELD_ROWS = 6;
  * «karta → chat → tarix» zanjiri edi: sekin tarmoqda ~3,7 s). Karta kelganda slotlar keshdan darhol
  * chiziladi.
  */
-export function CardSkeleton({ clientId, tab }: { clientId: string; tab: CardTab | undefined }) {
+export function CardSkeleton({
+  clientId,
+  tab,
+  bare = false,
+}: {
+  clientId: string;
+  tab: CardTab | undefined;
+  /** Karta mavjudligi hali noma'lum (404 tekshiruvi): slotlar so'rov yubormasin (B-07). */
+  bare?: boolean;
+}) {
   const { t } = useTranslation('clientCard');
   const isMobile = useIsMobile();
   const segment = useSegment();
   const hasSide = useHasClientCardSlot('orders');
   // CardView bilan bir xil: telefonda ichki tab havolasi — ma'lumot ustuni, aks holda chat.
-  const infoFirst = isMobile && tab !== undefined && tab !== 'main';
+  const { search } = useLocation();
+  const infoFirst = isMobile && tab !== undefined && tab !== 'main' && !opensChat(search);
   const slotProps = { clientId, segment, dealId: null };
 
   return (
@@ -69,8 +80,12 @@ export function CardSkeleton({ clientId, tab }: { clientId: string; tab: CardTab
         )}
         {(!isMobile || !infoFirst) && (
           <div className="client-card__center">
-            <ClientCardSlot name="tasks" {...slotProps} />
-            <ClientCardSlot name="chat" {...slotProps} />
+            {!bare && (
+              <>
+                <ClientCardSlot name="tasks" {...slotProps} />
+                <ClientCardSlot name="chat" {...slotProps} />
+              </>
+            )}
           </div>
         )}
         {!isMobile && hasSide && <aside className="client-card__side" />}

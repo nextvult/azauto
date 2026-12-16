@@ -114,11 +114,12 @@ export function BottomRow({ demo, todayWeekday }: { demo: DashboardDemo; todayWe
             <div
               key={o.id}
               className="db-row db-row--click"
-              onClick={() => void navigate('/orders')}
+              onClick={() => void navigate('/orders', { state: { open: o.number } })}
             >
               <div className="db-row__main">
                 <Link
                   to="/orders"
+                  state={{ open: o.number }}
                   className="db-row__name db-row__name--md"
                   onClick={(e) => e.stopPropagation()}
                 >

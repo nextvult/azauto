@@ -425,6 +425,9 @@ a.settings-layout__back:hover {
   flex: 1 1 220px;
   min-width: 0;
 }
+.settings-list__reset:empty {
+  display: none;
+}
 .settings-card__title {
   display: flex;
   align-items: center;

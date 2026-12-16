@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { dealReopenBody, moneyField, SPAM_REASONS } from '@azauto/shared';
+import { dealReopenBody, SPAM_REASONS } from '@azauto/shared';
 import { useId, useMemo } from 'react';
 import {
   useForm,
@@ -18,7 +18,15 @@ import type { SpamReason } from '../api';
 import type { DealCard } from '../types';
 import { InfoIcon } from '../icons';
 import { FormDialog } from './FormDialog';
-import { loseFormSchema, type LostReason, type LoseValues } from './forms';
+import {
+  amountFormSchema,
+  loseFormSchema,
+  TEXT_LIMITS,
+  type AmountFormInput,
+  type AmountFormValues,
+  type LostReason,
+  type LoseValues,
+} from './forms';
 import {
   useLoseDeal,
   usePatchDealAmount,
@@ -38,9 +46,13 @@ function applyServerError<T extends FieldValues>(e: unknown, setError: UseFormSe
   setError('root.server', { type: 'server', message: errorMessage(e) });
 }
 
-/** Mijoz tekshiruvi xatosi: `<ns>.validation.<maydon>`; server matni o'zi. */
+/**
+ * Mijoz tekshiruvi xatosi: `<ns>.validation.<maydon>`; server matni o'zi. Chegaradan uzun matn
+ * (`too_big`) uchun alohida `<maydon>TooLong` kaliti bo'lsa o'sha (aks holda «majburiy» deb
+ * noto'g'ri xabar chiqardi).
+ */
 function useFieldError() {
-  const { t } = useTranslation('deals');
+  const { t, i18n } = useTranslation('deals');
   return (
     form: string,
     field: string,
@@ -48,11 +60,11 @@ function useFieldError() {
   ): string | undefined => {
     if (!err) return undefined;
     if (err.type === 'server' && err.message) return err.message;
+    const tooLong = `${form}.validation.${field}TooLong`;
+    if (err.type === 'too_big' && i18n.exists(tooLong, { ns: 'deals' })) return t(tooLong);
     return t(`${form}.validation.${field}`);
   };
 }
-
-const empty = z.literal('');
 
 /**
  * Sabab tanlovi radio ro'yxat ko'rinishida (maket `#modal-olmadi .ol-sabab`; spam — `label.check`).
@@ -103,19 +115,15 @@ function ReasonRadios(p: {
 
 // --- Sotildi (1.7.2) ---
 
-const winForm = z.object({ amount: z.union([empty, moneyField]) });
-type WinInput = z.input<typeof winForm>;
-type WinValues = z.output<typeof winForm>;
-
 export function WinDialog({ card, onClose }: DealDialogProps) {
   const { t } = useTranslation('deals');
   const fieldError = useFieldError();
   const win = useWinDeal();
-  const form = useForm<WinInput, unknown, WinValues>({
-    resolver: zodResolver(winForm),
+  const form = useForm<AmountFormInput, unknown, AmountFormValues>({
+    resolver: zodResolver(amountFormSchema),
     defaultValues: { amount: card.amount ?? '' },
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, isDirty } = form.formState;
   const onSubmit = form.handleSubmit(async (v) => {
     try {
       await win.mutateAsync({
@@ -137,6 +145,7 @@ export function WinDialog({ card, onClose }: DealDialogProps) {
       onClose={onClose}
       onSubmit={onSubmit}
       submitting={isSubmitting}
+      dirty={isDirty}
       submitLabel={t('win.submit')}
       submitIcon
       rootError={errors.root?.server?.message}
@@ -166,7 +175,13 @@ export function LoseDialog({ card, onClose }: DealDialogProps) {
     defaultValues: { reasonCode: '', comment: '', productText: '' },
   });
   const { errors, isSubmitting } = form.formState;
-  const reasonCode = useWatch({ control: form.control, name: 'reasonCode' });
+  const [reasonCode, comment, productText] = useWatch({
+    control: form.control,
+    name: ['reasonCode', 'comment', 'productText'],
+  });
+  // `isDirty` emas: belgilanmagan radio guruhi brauzerda `null` qaytaradi va ochilishi bilan
+  // forma «o'zgargan» bo'lib qolardi. Haqiqiy kiritish bo'yicha hisoblanadi.
+  const dirty = Boolean(reasonCode) || comment.trim() !== '' || productText.trim() !== '';
   const reason = reasons.find((r) => r.code === reasonCode);
   const reasonName = (r: LostReason) => (locale === 'ru' && r.nameRu ? r.nameRu : r.nameUz);
 
@@ -195,6 +210,7 @@ export function LoseDialog({ card, onClose }: DealDialogProps) {
       onClose={onClose}
       onSubmit={onSubmit}
       submitting={isSubmitting}
+      dirty={dirty}
       submitLabel={t('lose.submit')}
       submitIcon
       requiredNote
@@ -220,7 +236,11 @@ export function LoseDialog({ card, onClose }: DealDialogProps) {
           required
           error={fieldError('lose', 'productText', errors.productText)}
         >
-          <Input autoComplete="off" {...form.register('productText')} />
+          <Input
+            autoComplete="off"
+            maxLength={TEXT_LIMITS.productText}
+            {...form.register('productText')}
+          />
         </Field>
       )}
       <Field
@@ -231,6 +251,7 @@ export function LoseDialog({ card, onClose }: DealDialogProps) {
         <Textarea
           rows={3}
           placeholder={t('lose.commentPlaceholder')}
+          maxLength={TEXT_LIMITS.comment}
           {...form.register('comment')}
         />
       </Field>
@@ -242,7 +263,7 @@ export function LoseDialog({ card, onClose }: DealDialogProps) {
 
 const spamForm = z.object({
   reason: z.enum(SPAM_REASONS),
-  comment: z.string().trim().max(1000),
+  comment: z.string().trim().max(TEXT_LIMITS.comment),
 });
 type SpamValues = { reason: SpamReason; comment: string };
 
@@ -254,7 +275,7 @@ export function SpamDialog({ card, onClose }: DealDialogProps) {
     resolver: zodResolver(spamForm),
     defaultValues: { reason: SPAM_REASONS[0], comment: '' },
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, isDirty } = form.formState;
   const onSubmit = form.handleSubmit(async (v) => {
     try {
       await spam.mutateAsync({
@@ -277,6 +298,7 @@ export function SpamDialog({ card, onClose }: DealDialogProps) {
       onClose={onClose}
       onSubmit={onSubmit}
       submitting={isSubmitting}
+      dirty={isDirty}
       submitLabel={t('spam.submit')}
       submitVariant="danger"
       rootError={errors.root?.server?.message}
@@ -292,6 +314,7 @@ export function SpamDialog({ card, onClose }: DealDialogProps) {
         <Textarea
           rows={2}
           placeholder={t('spam.commentPlaceholder')}
+          maxLength={TEXT_LIMITS.comment}
           {...form.register('comment')}
         />
       </Field>
@@ -312,7 +335,7 @@ export function ReopenDialog({ card, onClose }: DealDialogProps) {
     resolver: zodResolver(reopenForm),
     defaultValues: { reason: '' },
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, isDirty } = form.formState;
   const onSubmit = form.handleSubmit(async (v) => {
     try {
       await reopen.mutateAsync({ dealId: card.dealId, version: card.version, reason: v.reason });
@@ -330,6 +353,7 @@ export function ReopenDialog({ card, onClose }: DealDialogProps) {
       onClose={onClose}
       onSubmit={onSubmit}
       submitting={isSubmitting}
+      dirty={isDirty}
       submitLabel={t('reopen.submit')}
       rootError={errors.root?.server?.message}
     >
@@ -338,7 +362,7 @@ export function ReopenDialog({ card, onClose }: DealDialogProps) {
         required
         error={fieldError('reopen', 'reason', errors.reason)}
       >
-        <Textarea rows={3} {...form.register('reason')} />
+        <Textarea rows={3} maxLength={TEXT_LIMITS.reopenReason} {...form.register('reason')} />
       </Field>
     </FormDialog>
   );
@@ -346,19 +370,15 @@ export function ReopenDialog({ card, onClose }: DealDialogProps) {
 
 // --- Summa (1.7.6) ---
 
-const amountForm = z.object({ amount: z.union([empty, moneyField]) });
-type AmountInput = z.input<typeof amountForm>;
-type AmountValues = z.output<typeof amountForm>;
-
 export function AmountDialog({ card, onClose }: DealDialogProps) {
   const { t } = useTranslation('deals');
   const fieldError = useFieldError();
   const patch = usePatchDealAmount();
-  const form = useForm<AmountInput, unknown, AmountValues>({
-    resolver: zodResolver(amountForm),
+  const form = useForm<AmountFormInput, unknown, AmountFormValues>({
+    resolver: zodResolver(amountFormSchema),
     defaultValues: { amount: card.amount ?? '' },
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, isDirty } = form.formState;
   const onSubmit = form.handleSubmit(async (v) => {
     try {
       await patch.mutateAsync({
@@ -379,6 +399,7 @@ export function AmountDialog({ card, onClose }: DealDialogProps) {
       onClose={onClose}
       onSubmit={onSubmit}
       submitting={isSubmitting}
+      dirty={isDirty}
       submitLabel={t('amount.submit')}
       submitIcon
       rootError={errors.root?.server?.message}

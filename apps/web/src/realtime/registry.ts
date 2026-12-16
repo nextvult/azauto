@@ -40,8 +40,10 @@ function dispatch(event: string, payload: unknown): void {
     try {
       (fn as (p: unknown, c: RealtimeContext) => void)(payload, ctx);
     } catch (err) {
-      // Bitta feature xatosi qolganlarini to'xtatmasin.
-      console.error(`[realtime] "${event}" handleri xato berdi`, err);
+      // Bitta feature xatosi qolganlarini to'xtatmasin. Production'da faqat hodisa nomi (audit X-8:
+      // zod xatosi payload qiymatlarini — telefon, ism — konsolga chiqarmasin).
+      if (import.meta.env.PROD) console.error(`[realtime] "${event}" handleri xato berdi`);
+      else console.error(`[realtime] "${event}" handleri xato berdi`, err);
     }
   }
 }

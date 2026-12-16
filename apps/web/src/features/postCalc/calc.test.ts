@@ -27,4 +27,14 @@ describe('pochta hisoblash', () => {
     expect(formatWeight(2.3)).toBe('2,3');
     expect(formatSum(140000)).toBe('140 000');
   });
+  it("ko'rsatilgan og'irlik va tarif bitta qiymatdan (F-10)", () => {
+    expect(formatWeight(parseWeight('1,04'))).toBe('1,04');
+    expect(findTariff(T, parseWeight('1,04'))?.price).toBe(38000);
+    expect(formatWeight(parseWeight('30,01'))).toBe('30,01');
+    expect(findTariff(T, parseWeight('30,01'))).toBeNull();
+    expect(formatWeight(parseWeight('0,01'))).toBe('0,01');
+    expect(formatWeight(parseWeight('1,0004'))).toBe('1');
+    expect(findTariff(T, parseWeight('1,0004'))?.price).toBe(30000);
+    expect(stepWeight(1.04, 0.5)).toBe(1.54);
+  });
 });

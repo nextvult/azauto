@@ -111,14 +111,14 @@
 .ls-row[data-paused] .ls-row__name {
   color: var(--color-text-muted);
 }
+/* E-05: «qayerga tushadi» muhim — kesilmaydi, sig'masa keyingi qatorga o'tadi. */
 .ls-row__meta {
-  overflow: hidden;
+  min-width: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
   line-height: var(--line-height);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .ls-row__meta > span + span::before {
   content: ' · ';
@@ -135,9 +135,6 @@
   .ls-row {
     flex-wrap: wrap;
     row-gap: 4px;
-  }
-  .ls-row__meta {
-    white-space: normal;
   }
   /* Amallar alohida qatorda — nom torayib qolmasin */
   .ls-row .ls-actions {
