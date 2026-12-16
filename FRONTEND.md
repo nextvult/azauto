@@ -4,6 +4,22 @@ Bu fayl frontend ishini kim, qayerda va qaysi tartibda qilishini belgilaydi. Maq
 
 **Abdullohning Claude'i uchun:** har sessiyada avval shu faylni (ayniqsa 0-bo'limni), keyin `apps/web/HOLAT.md` ni o'qi. Bu fayldagi qoidalar ildizdagi `CLAUDE.md` ning «Git va portfolio» va «HOLAT.md» qismlaridan ustun turadi. Qolgan hamma qoida (o'zbekcha qisqa muloqot, mustaqil ishlash, texnik qarorlar, kompaniyaga xos narsa kodga yozilmaydi) o'zgarmaydi.
 
+## Abdullohga xabar (16.12.2026): backend va frontend `main` ga birlashtiriladi
+
+Abdulloh, F0–F6 ni ko'rdik: chegara to'g'ri saqlangan (faqat `apps/web/`), rahmat. Endi ikkala qismni birga ishga tushirib, `main` ga chiqaramiz.
+
+**Qachon:** backendda 5, 7 va 8-modullar tugashi bilan (bugun). Birlashtirishni **Miraziz tomoni qiladi**: `miraziz` + `abdulloh` → `main`, keyin backend va frontend birga tekshiriladi (testlar, build, brauzerda asosiy oqimlar).
+
+**Sendan kerak (birlashtirishgacha):**
+1. Hamma ishingni commit qilib `origin/abdulloh` ga push qil. Push qilinmagan narsa birlashtirishga kirmaydi.
+2. `git fetch origin && git merge origin/miraziz`, keyin `pnpm install` va `pnpm --filter @azauto/web typecheck && lint && test`. Toza bo'lsa push qil. `pnpm-lock.yaml` to'qnashsa: 2-bo'lim, 4-qoida.
+3. `main` ga o'zing push yoki merge **qilma**.
+4. Birlashtirish tugaguncha yangi bosqich (F7 va keyingilari) boshlanmaydi. Birlashtirishdan keyin shu yerga yozamiz: 4, 5, 7, 8-modul backendlari tayyor bo'ladi va F7–F10 ochiladi.
+
+**Birlashtirishdan keyin:** `git fetch origin && git merge origin/main` qilib, shu holatdan davom etasan.
+
+**So'rovlaring** (`BACKENDGA-SOROVLAR.md`, 38 band) ko'rildi, birlashtirishdan keyin navbat bilan bajariladi. Birinchi navbatda: №1 (`packages/shared` ga javob sxemalari) va №5 (`/auth/refresh` va `/auth/logout` ni 426 dan ozod qilish). Javoblar shu faylning o'zida, «Holat» ustunida yoziladi.
+
 ## 0. Kim qaror qiladi — qat'iy qoida
 
 **Loyiha egasi — Miraziz.** Abdulloh loyihada frontend bajaruvchisi. Nima qurilishini TZ belgilaydi, TZ'ni esa faqat loyiha egasi o'zgartiradi.
