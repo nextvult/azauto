@@ -2,7 +2,7 @@
 
 Modullararo nomlar va imzolar: [13-shartnomalar.md](13-shartnomalar.md). Zid kelsa, shartnoma ustun.
 
-Manba: `../03-xabarlar-kanallar.md` (3, 4, 5, 7, 8-bo'limlar), `../06-telefoniya-va-boshqalar.md` (1, 2-bo'limlar va 4-jadvaldagi integratsiya qatorlari), `../04-sotuv-katalog-yetkazish.md` (4, 5.4, 6.2, 8.1), `../01-umumiy-rollar-sozlamalar.md` (4.12–4.23, 5-bo'lim), `../05-xodimlar-oylik-vazifalar.md` (7.3).
+Manba: `../03-xabarlar-kanallar.md` (3, 4, 5, 7, 8-bo'limlar), `../06-telefoniya-va-boshqalar.md` (1, 2-bo'limlar va 4-jadvaldagi integratsiya qatorlari), `../04-sotuv-katalog-yetkazish.md` (4, 8.1), `../01-umumiy-rollar-sozlamalar.md` (4.12–4.23, 5-bo'lim), `../05-xodimlar-oylik-vazifalar.md` (7.3).
 Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozlamalar: [02-modul-0-asos.md](02-modul-0-asos.md). Mijoz, murojaat, `ingestLead`: [03-modul-1-mijozlar-lidlar.md](03-modul-1-mijozlar-lidlar.md).
 
 Bu modul **eng oxirida** quriladi. Yadro modullari (0–8) tashqi xizmatlarni faqat interfeys va registr orqali biladi: `ChannelAdapter` va `processInboundEvent` (2-modul), `registerExternalNotifier` (3-modul), `PaymentProviderAdapter` (4-modul), `lib/ai` va `lib/sms` registrlari (S.2.10), holat registri (7-modul). Bu modul shu interfeyslarni **amalga oshiradi** (S.3.10). Integratsiya o'chiq bo'lsa ham CRM to'liq ishlaydi, faqat tegishli kanal yoki tugma bo'lmaydi.
@@ -16,9 +16,9 @@ Bu modul **eng oxirida** quriladi. Yadro modullari (0–8) tashqi xizmatlarni fa
 - kanal adapterlari: Telegram Business (bot), Telegram akkauntlari (MTProto), Instagram (Direct va izohlar), Facebook Messenger, WhatsApp Cloud API, SMS (Eskiz);
 - telefoniya: ofis stansiyasi (PBX agent), Android SIM ilovasi, CRM'dan qo'ng'iroq, qo'ng'iroq → lid, qo'ng'iroqlar jurnali va yozuvlar;
 - ovoz → matn (Aisha);
-- AI provayder (Claude): javob taklifi, xulosa, ma'lumot ajratish, cheklarni o'qish, optom ro'yxatini ajratish, katalog kiritish, mashina nomlarini o'girish, murabbiy tahlillari; limitlar va xarajat hisobi;
+- AI provayder (Claude): javob taklifi, xulosa, ma'lumot ajratish, cheklarni o'qish, optom ro'yxatini ajratish, murabbiy tahlillari; limitlar va xarajat hisobi;
 - suhbat murabbiyi: qo'ng'iroq bahosi, kunlik hisobot, ertalabki reja, oylik jamlanma;
-- kompaniya Telegram boti (xodimlar uchun): bildirishnoma transporti, menyular, Keldim/Ketdim, dam olish kuni, kuryer va usta oqimlari;
+- kompaniya Telegram boti (xodimlar uchun): bildirishnoma transporti, menyular, dam olish kuni;
 - Meta Lead Ads (webhook + har daqiqalik sinxron), Conversions API (reja), Meta ruxsatlari tekshiruvi, reklama akkauntlari holati;
 - Payme va Click (to'lov havolasi, callback, imzo, bekor qilish va qaytarish);
 - 1C (o'chiq holatda yetkaziladi): tovar, narx, qoldiq, kurs, mashina daraxti;
@@ -32,10 +32,9 @@ Bu modul **eng oxirida** quriladi. Yadro modullari (0–8) tashqi xizmatlarni fa
 | Bildirishnoma kimga va qachon borishi, bildirishnomalar ro'yxati | 3-modul. Bu modul faqat Telegram va push **transporti** |
 | Vazifalar (javobsiz qo'ng'iroq vazifasi, forma signali vazifasi) | 3 va 6-modul. Bu modul hodisa beradi |
 | Avtojavob, avtoxabar, forma SMS'ini **qachon** yuborish qarori, 15 daqiqa qoidasi, AI bosqich o'tkazishi | 6-modul. Bu modul matnni yuboradi va SMS pul himoyasi limitlarini majburlaydi (`sms.limits`) |
-| Buyurtma, `Invoice` (hisob), to'lov yozuvlari, katalog va tovar jadvallari | 4 va 8-modul. Bu modul provayder protokolini yozadi va ularning servisini chaqiradi |
+| Buyurtma, `Invoice` (hisob), to'lov yozuvlari, tovar jadvallari | 4-modul. Bu modul provayder protokolini yozadi va ularning servisini chaqiradi |
 | Davomat, dam olish kuni, smena | 5-modul. Bot faqat servisini chaqiradi |
 | Kunlik ko'rsatkichlarni hisoblash (xabarlar, sotuv, vazifa), «Tizim holati» sahifasi va registri | 7-modul. Bu modul tekshiruvlarni registrga qo'shadi |
-| Yetkazish, usta ishi, kuryer naqdi mantiqi | 8-modul. Bot faqat servisini chaqiradi |
 | Server zaxirasi, disk tekshiruvi | Infratuzilma (7-modul registri) |
 | Mijozlar mobil do'koni | 8-modulda (o'chiq, `shop.enabled = false`). 9-modul faqat `SHOP_OTP` SMS'ini beradi |
 | Uzum integratsiyasi | Manbada yo'q yoki to'xtatilgan; qilinmaydi |
@@ -636,7 +635,7 @@ Aisha balansni API orqali bermaydi. Admin `PUT /api/v1/integrations/stt/balance 
 ## 9.12. AI provayder (Claude)
 
 ### 9.12.1. Interfeys (`lib/ai` registri, bu modul amalga oshiradi)
-`AiProvider` va `AiTask` `lib/ai.ts` da (S.2.10); 9-modul `registerAiProvider(p)` bilan amalga oshiradi, iste'molchilar (2, 4, 6, 8) `getAiProvider()` oladi (`null` — ulanmagan yoki `INTEGRATIONS_MODE = off`; shunda tugma yoki qoida jim o'chadi). Avvalgi «6-modul `AiProvider`» va 8-modul `registerCatalogAiExtractor` / `registerCatalogTranslator` hook'lari shu registrga almashtirilgan.
+`AiProvider` va `AiTask` `lib/ai.ts` da (S.2.10); 9-modul `registerAiProvider(p)` bilan amalga oshiradi, iste'molchilar (2, 4, 6) `getAiProvider()` oladi (`null` — ulanmagan yoki `INTEGRATIONS_MODE = off`; shunda tugma yoki qoida jim o'chadi). Avvalgi «6-modul `AiProvider`» shu registrga almashtirilgan.
 ```ts
 interface AiProvider {
   isEnabled(task: AiTask): Promise<boolean>;
@@ -648,7 +647,7 @@ interface AiProvider {
 }
 type AiTask =
   | 'REPLY_SUGGEST' | 'CHAT_SUMMARY' | 'EXTRACT_CLIENT_INFO' | 'RECEIPT_READ'
-  | 'WHOLESALE_LIST_PARSE' | 'CATALOG_IMPORT' | 'CAR_NAME_TRANSLATE' | 'STAGE_SIGNALS'
+  | 'WHOLESALE_LIST_PARSE' | 'STAGE_SIGNALS'
   | 'TASK_SUGGEST' | 'CALL_SUMMARY' | 'CALL_COACH' | 'COACH_DAILY_ADVICE'
   | 'COACH_MORNING_STRATEGY' | 'COACH_TIPS' | 'COACH_MONTHLY_MISTAKES';
 registerAiProvider(p: AiProvider): void;
@@ -663,8 +662,6 @@ Har vazifaning kirish va chiqish sxemasi Zod bilan `packages/shared/ai-tasks.ts`
 | `EXTRACT_CLIENT_INFO` | 🔎 tugma va avtomatik (6-modul) | `fast` | `{ name?, vehicle?: { make, model, year?, fuel? }, region?, phones[], partNeeded? }` — faqat aniq aytilgani |
 | `RECEIPT_READ` | Chek o'qish (9.12.7) | `fast` | `{ isReceipt, amount, currency, date, from, to, cardLast4, service, success }` |
 | `WHOLESALE_LIST_PARSE` | Optom ro'yxati (4-modul) | `fast` | ≤ 200 qator `{ raw, catalogNo, vehicle, position, quality, qty }` |
-| `CATALOG_IMPORT` | Katalog «✨ AI bilan to'ldirish» (8-modul) | `main` | `{ fmsi, otherFmsi[], oe[], makers[], brandCodes[] }` |
-| `CAR_NAME_TRANSLATE` | Katalog fon ishi (8-modul) | `fast`, Batch | Xitoycha nom → lotin |
 | `STAGE_SIGNALS` | AI bosqich o'tkazishi (6-modul) | `fast` | `{ vehicleIdentified, priceGiven }` |
 | `TASK_SUGGEST` | «AI hozir vazifa qo'ysin» (6-modul) | `fast` | `{ needed, text, dueAt? }` |
 | `CALL_SUMMARY` | 9.11.5 | `fast` | 3 qator + mashina/viloyat |
@@ -687,12 +684,12 @@ Avtojavob matni va 7 kunlik yakuniy xabar AI yozmaydi — ular tayyor matn (manb
 - So'rov qoidalari (joriy API bo'yicha):
   - javob formati `output_config.format` (JSON sxema) bilan; `tool_choice` majburlash va assistant prefill ishlatilmaydi (yangi modellarda `400`);
   - `temperature`/`top_p` yuborilmaydi;
-  - `output_config.effort`: `REPLY_SUGGEST`, `CHAT_SUMMARY` — `low`; `CATALOG_IMPORT`, `COACH_*` — `medium`; `fast` vazifalar — `low`. Opus 5.5 da fikrlash doim adaptiv, uni faqat `effort` boshqaradi;
+  - `output_config.effort`: `REPLY_SUGGEST`, `CHAT_SUMMARY` — `low`; `COACH_*` — `medium`; `fast` vazifalar — `low`. Opus 5.5 da fikrlash doim adaptiv, uni faqat `effort` boshqaradi;
   - `stop_reason = refusal` tekshiriladi → `AI_REFUSED`. `main` model uchun server tomonidagi zaxira (`fallbacks: "default"`, beta `server-side-fallback-2026-07-01`) yoqiq;
   - `stop_reason = max_tokens` → `AI_BAD_RESPONSE`;
-  - rasm (chek, optom ro'yxati skrinshoti, katalog skrinshoti) `image` bloki, PDF chek `document` bloki bilan.
+  - rasm (chek, optom ro'yxati skrinshoti) `image` bloki, PDF chek `document` bloki bilan.
 - **Kesh** (manba: «doimiy ko'rsatmalar keshlanadi»): `system` = (1) vazifa qoidalari, (2) kompaniya ma'lumoti bloki (`ai.companyInfo`). Ikkalasidan keyin `cache_control: ephemeral`. O'zgaruvchan qism (yozishma, karta) `messages`da. `system`ga vaqt yoki ID yozilmaydi. `usage.cache_read_input_tokens` `AiUsage`ga yoziladi.
-- **Batch:** `CAR_NAME_TRANSLATE` va `COACH_MONTHLY_MISTAKES` shoshilinch emas — Message Batches API orqali (50% arzon). Natija kelguncha 9.13.5 da eski kesh ko'rsatiladi.
+- **Batch:** `COACH_MONTHLY_MISTAKES` shoshilinch emas — Message Batches API orqali (50% arzon). Natija kelguncha 9.13.5 da eski kesh ko'rsatiladi.
 - Timeout: `INTERACTIVE` 30 s, `BACKGROUND` 120 s. SDK o'zi 2 marta qayta urinadi (`429`, `5xx`); bundan keyin `AI_UNAVAILABLE`.
 
 ### 9.12.3. Kontekst (manba 5.1, 5.2)
@@ -705,7 +702,7 @@ Qoidalar matni (`ai.prompts.*`, seed bilan to'ldiriladi, admin tahrirlay oladi):
 Kodda faqat tuzilish va JSON sxema bor; matnlar sozlamada.
 
 ### 9.12.4. Limitlar (soatlik)
-- Xodim bo'yicha: Redis oynasi `ai:u:{userId}:{task}:{soat}`. Standart `ai.limits.perUserHourly = { REPLY_SUGGEST: 60, CHAT_SUMMARY: 30, EXTRACT_CLIENT_INFO: 30, CATALOG_IMPORT: 20, WHOLESALE_LIST_PARSE: 20 }`. Oshsa → `429 AI_RATE_LIMITED` (`Retry-After` soat oxirigacha). Manba katalog AI uchun xodim limitini aytadi (7.5): `ai.limits.catalog { textPerHour: 60, imagePerHour: 150 }` (8-moduldagi `limits.catalogAi` o'rniga); qolganlari xarajatni boshqarish uchun, `0` = limitsiz. Hammasi bitta `ai.limits` kaliti ostida (`perUserHourly`, `systemHourly`, `catalog`).
+- Xodim bo'yicha: Redis oynasi `ai:u:{userId}:{task}:{soat}`. Standart `ai.limits.perUserHourly = { REPLY_SUGGEST: 60, CHAT_SUMMARY: 30, EXTRACT_CLIENT_INFO: 30, WHOLESALE_LIST_PARSE: 20 }`. Oshsa → `429 AI_RATE_LIMITED` (`Retry-After` soat oxirigacha). Limitlar xarajatni boshqarish uchun, `0` = limitsiz. Hammasi bitta `ai.limits` kaliti ostida (`perUserHourly`, `systemHourly`).
 - Tizim bo'yicha (fon vazifalari): `ai.limits.systemHourly = { EXTRACT_CLIENT_INFO: 300, RECEIPT_READ: 120, CALL_COACH: 60, STAGE_SIGNALS: 300, TASK_SUGGEST: 100 }`. Oshsa ish keyingi soatga qoldiriladi (xato emas).
 - Oylik byudjet `ai.monthlyBudgetUsd` (standart `null` = cheklanmagan). Belgilangan bo'lsa, 100% ga yetganda fon vazifalari to'xtaydi (`AI_BUDGET_EXCEEDED`), xodim tugmalari ishlayveradi; 80% da 🟡.
 
@@ -770,7 +767,7 @@ Bir xil `clientId` uchun bir vaqtda bitta tugma ishlaydi (Redis lock 60 s): ikki
 
 ### 9.14.1. Bog'lash
 - Bot = 9.4 dagi `TELEGRAM_BOT` (bitta token). Business ulanishi bo'lmasa ham xodimlar boti ishlaydi.
-- `POST /api/v1/telegram/link-tokens` `{ userId? }` → `{ url: "https://t.me/{bot}?start={token}", expiresAt }`. Token 32 bayt tasodifiy, **15 daqiqa**, bir martalik (Redis). O'zi uchun — har kirgan xodim; boshqa xodim uchun (`MASTER`, `COURIER` ham) — `telegram.linkOthers` (admin).
+- `POST /api/v1/telegram/link-tokens` `{ userId? }` → `{ url: "https://t.me/{bot}?start={token}", expiresAt }`. Token 32 bayt tasodifiy, **15 daqiqa**, bir martalik (Redis). O'zi uchun — har kirgan xodim; boshqa xodim uchun — `telegram.linkOthers` (admin).
 - Botda `/start {token}` → `TelegramStaffLink { userId (noyob), chatId (noyob), tgUserId, username?, linkedAt, isBlocked }`. Bir xodim — bitta Telegram; boshqa Telegram'dan qayta bog'lansa eskisi almashtiriladi. Bir Telegram boshqa xodimga bog'langan bo'lsa → «Bu Telegram boshqa xodimga ulangan».
 - `DELETE /api/v1/telegram/link` (o'zi) yoki `DELETE /api/v1/users/:id/telegram-link` (admin). Xodim o'chirilsa yoki faolsizlantirilsa, bot unga javob bermaydi va xabar yubormaydi (havola saqlanadi, qayta yoqilsa ishlaydi).
 - `GET /api/v1/telegram/links` (admin): ulangan / ulanmagan xodimlar (manba 4.22: «✅/⚪, N/M»).
@@ -786,13 +783,13 @@ type ExternalMessage = { code: string; params?: Record<string, unknown>; url?: s
   buttons?: Array<Array<{ labelCode: string; action: string; payload: Record<string, string> }>> };
 type ExternalResult = 'SENT' | 'QUEUED' | 'NOT_CONNECTED' | 'BLOCKED' | 'USER_INACTIVE' | 'DISABLED' | 'DUPLICATE';
 ```
-- Matnni Telegram adapteri xodim tilida (`User.locale`, `packages/shared/i18n`) `code` + `params` bo'yicha yasaydi; 3-modul matn yubormaydi. `code` misollari: `MISSED_CALL`, `WAITING_CLIENTS`, `COACH_DAILY`, `COACH_CALL`, `DELIVERY_CARD`. Tugma matni `labelCode` bo'yicha.
+- Matnni Telegram adapteri xodim tilida (`User.locale`, `packages/shared/i18n`) `code` + `params` bo'yicha yasaydi; 3-modul matn yubormaydi. `code` misollari: `MISSED_CALL`, `WAITING_CLIENTS`, `COACH_DAILY`, `COACH_CALL`. Tugma matni `labelCode` bo'yicha.
 - `dedupeKey` (Redis 24 soat): bir xabar ikki marta ketmasin; takror → `DUPLICATE`.
 - Natijalar: `NOT_CONNECTED` — xodim botga bog'lanmagan (avvalgi `NOT_LINKED`) yoki bot ulanmagan; `BLOCKED` — xodim botni bloklagan; `USER_INACTIVE` — xodim faolsiz; `DISABLED` — `INTEGRATIONS_MODE = off`; `QUEUED` — navbatga qo'yildi (`tx` berilganda commit'dan keyin yuboriladi).
 - Navbat `tg.staff.out`, rate limit: bot bo'yicha 30 xabar/s, chatga 1 xabar/s.
 - Xodim botni bloklasa (`403 Forbidden: bot was blocked`) → `isBlocked = true`, keyingi yuborishlar `BLOCKED` (3-modul CRM ichidagi bildirishnoma bilan qoladi). Xodim yana `/start` bossa `isBlocked = false`.
-- Tugmalar `callback_data` = `{action}:{qisqa id}` (64 bayt chegarasi). Haqiqiy `payload` Redis'da 7 kun (`tg:cb:{qisqa id}`). Tugma bosilganda servis **egalikni qayta tekshiradi** (masalan, yetkazish shu kuryerniki).
-- Manba 3.5: «bot xodimdan hech narsa so'ramaydi, o'zi aytadi» — bot faqat menyu tugmasiga yoki o'zi boshlagan muloqotga (kuryer summasi, usta ishi) javob beradi.
+- Tugmalar `callback_data` = `{action}:{qisqa id}` (64 bayt chegarasi). Haqiqiy `payload` Redis'da 7 kun (`tg:cb:{qisqa id}`). Tugma bosilganda servis **egalikni qayta tekshiradi**.
+- Manba 3.5: «bot xodimdan hech narsa so'ramaydi, o'zi aytadi» — bot faqat menyu tugmasiga yoki o'zi boshlagan muloqotga javob beradi.
 
 ### 9.14.3. Menyular va servis chaqiruvlari
 Menyu (`ReplyKeyboard`) rol bo'yicha, xodim tilida (`User.locale`). Har tugma boshqa modul servisini chaqiradi; bot o'zi biznes mantiq yozmaydi.
@@ -804,23 +801,14 @@ Menyu (`ReplyKeyboard`) rol bo'yicha, xodim tilida (`User.locale`). Har tugma bo
 | | 💡 Maslahat | 9.13: `COACH_TIPS` |
 | | 🌙 Dam olish kuni | 5: `listDayOffOptions(userId, actor)`, `setDayOff({ userId, date, source: 'BOT' }, actor)`, `cancelDayOff({ userId, date }, actor)` |
 | Admin | 👥 Jamoa bugun | 5: `attendanceReminders.teamDigest` |
-| | 🚚 Kuryerlar | 8: `getCouriersOverview` (yo'ldagilar, qo'ldagi pul) |
-| | 🔧 Usta | 8: `getMastersOverview` |
 | | 📊 Bugungi savdo | 7: `getSalesToday({ segment? })` |
 | | 📋 Vazifalar | 3: `listOpenTasksSummary({ segment? })` |
-| Usta | 🟢 Keldim / 🔴 Ketdim | 5: `attendanceService.checkIn` / `checkOut({ userId, via: 'BOT', location: { lat, lng, accuracy? } }, actor)` (joylashuv so'raladi; javob matni 5-modul natijasidan: «✅ Keldingiz: 09:03», «❌ Do'kondan uzoqdasiz (N m)», «Bugun allaqachon …») |
-| | 🔧 Ish qo'shish | 8: `listServices`, `addListedWork`; «✏️ Boshqa ish» → matn «nom summa» → `parseFreeWorkText` → `addFreeWork` (admin tasdig'ini kutadi); «Bugun» — `getMyWorkToday` |
-| Kuryer | 📦 Buyurtmalarim | 8: `listMyDeliveries(actor, …)` — har kartochka ostida ✅ / ❌ (`getCourierCard`) |
-| | ✅ Yetkazildi #kod | 8: `prepareClose`; olinadigan pul 0 bo'lsa darhol `completeDelivery(actor, code, { cashCollectedUzs: 0 })`; aks holda «Mijozdan qancha naqd oldingiz?» → «💵 … to'liq oldim» / «💳 Naqd olmadim (o'tkazma)» / «✏️ Boshqa summa» (faqat raqam) → `completeDelivery(actor, code, { cashCollectedUzs })` |
-| | ❌ Qaytdi #kod | Sabab tugmalari (`getReturnReasons`: «Mijoz javob bermadi», «Mijoz rad etdi», «Manzil topilmadi», «Tovar mos kelmadi») yoki matn → `returnDelivery(actor, code, { reasonCode, reasonText })` |
-| | 💵 Qo'limdagi pul | 8: `getMyCash(actor)` (`getMyToday`) |
 | Hammasi | ❓ Yordam | Rolga mos matn (`Setting telegram.helpText`) |
 
-- Muloqot holati Redis `tgbot:state:{chatId}` (TTL 30 daqiqa): masalan `AWAIT_CASH_AMOUNT { deliveryId }`. Yangi menyu tugmasi holatni tozalaydi.
-- `actor` = `resolveBotActor(chatId)` (ichki): `{ type: 'USER', userId, role, via: 'BOT', permissions = ROLE_PERMISSIONS[role] ∪ BOT_PERMISSIONS[role] }` (S.2.1, S.5.3: `courier.self`, `master.self`, `attendance.self`); audit va tarixda shunday ko'rinadi.
-- 8-modul servisi xato qaytarsa (masalan «allaqachon yopilgan»), bot xato kodining tarjimasini ko'rsatadi.
-- Kuryerga yetkazish kartochkasini 8-modul `notifyUserExternal(courierId, { code: 'DELIVERY_CARD', params, buttons })` orqali yuboradi. Kuryer bog'lanmagan bo'lsa natija `NOT_CONNECTED` → 8-modul «Saqlandi, lekin kuryer botga ulanmagan!» ogohlantirishini beradi.
-- Avtomatik xabarlar (09:00 reja, 19:30 hisobot, 10:30 jamoa, javobsiz qo'ng'iroq, kutayotgan mijozlar, kelmagan usta/kuryer) **qachon** ketishini 3, 5, 6, 9.13 hal qiladi; bu bot faqat yetkazadi.
+- Muloqot holati Redis `tgbot:state:{chatId}` (TTL 30 daqiqa). Yangi menyu tugmasi holatni tozalaydi.
+- `actor` = `resolveBotActor(chatId)` (ichki): `{ type: 'USER', userId, role, via: 'BOT', permissions = ROLE_PERMISSIONS[role] }` (S.2.1); audit va tarixda shunday ko'rinadi.
+- Servis xato qaytarsa, bot xato kodining tarjimasini ko'rsatadi.
+- Avtomatik xabarlar (09:00 reja, 19:30 hisobot, 10:30 jamoa, javobsiz qo'ng'iroq, kutayotgan mijozlar) **qachon** ketishini 3, 5, 6, 9.13 hal qiladi; bu bot faqat yetkazadi.
 
 ## 9.15. Meta Lead Ads (Facebook/Instagram reklama formalari)
 
@@ -985,7 +973,7 @@ Mezon: **qiymat** (lid va ish jarayoniga ta'siri), **murakkablik**, **pul** (ula
 | № | Bosqich | Qiymat | Murakkablik | Pul | Izoh |
 |---|---|---|---|---|---|
 | 0 | Karkas: `Integration`, shifrlash, `WebhookInbox`, chiquvchi navbat, rate limit, holat tekshiruvi, sandbox va simulyatsiya | — | O'rta | Bepul | Hamma keyingilar shunga tayanadi |
-| 1 | Kompaniya Telegram boti (9.14) (Web Push 3-modulda, 9.19) | Juda yuqori: kuryer va usta **faqat** bot orqali ishlaydi; hamma Telegram bildirishnomalari | Past–o'rta | Bepul | 3, 5, 8-modul oqimlari darhol jonlanadi |
+| 1 | Kompaniya Telegram boti (9.14) (Web Push 3-modulda, 9.19) | Juda yuqori: hamma Telegram bildirishnomalari | Past–o'rta | Bepul | 3, 5-modul oqimlari darhol jonlanadi |
 | 2 | Telegram Business (9.4) | Yuqori: asosiy mijoz kanali | Past | Bepul (kompaniya akkauntida Telegram Premium kerak) | Shu bot, qo'shimcha infratuzilma yo'q |
 | 3 | Telefoniya: Android SIM ilova (9.10.4) va qo'ng'iroq → lid (9.10.2), CRM'dan qo'ng'iroq | Juda yuqori: qo'ng'iroqlar — lid manbai | O'rta–yuqori (Android ilova yoziladi) | Bepul | |
 | 4 | Ofis stansiyasi agenti (9.10.3) | Yuqori (ofis ishlatsa) | O'rta | Bepul | Faqat stansiya bor mijozda |
@@ -1114,10 +1102,9 @@ Ichki (boshqa modul chaqirmaydi): `processCompletedCall` (PBX, SIM, simulyatsiya
 | 2 | `registerChannelAdapter`, `processInboundEvent(accountId, event, opts)` (9.3.2); `sendSystemMessage`; `saveSystemMessage`; `upsertCallMessage`; `markConversationReplied`; `checkIntervention`, `recordIntervention`; `getConversationContext(clientId, { limit })`; `findClientsByPhoneInMessages(phoneKey, since, channels)`; `listAwaitingReply`; `registerMessageAssistant`, `registerTranscriber`, `setMessageTranscript`; `files`: `createFileFromStream`, `openFileStream`, `setFileMeta`, `signFileUrl`; hodisalar `message.received`, `message.failed` |
 | 3 | `notify`, `registerNotificationType` (`COACH_DAILY_REPORT`), `sendPush`, `registerExternalNotifier`, `registerPushSender('FCM', …)`, `notifyUserExternal` (yetkazish natijasi `ExternalResult`); `listTasksForDigest`, `listOpenTasksSummary`, `createTask` |
 | 4 | `invoices.getForPayment`, `markPending`, `markPaid`, `markCancelled`; `registerPaymentProvider`; `registerOrderListParser`; `receipts.ingest`; `products.upsertFromExternal`, `products.removeMissingExternal`, `warehouses.ensure`; `fx.setRate`; `clientBalances.upsertExternal`; `orders.createExternal`, `orders.confirmExternal` |
-| 5 | `getWorkDay(userId, date)`; `attendanceService.checkIn`, `checkOut`; `listDayOffOptions`, `setDayOff`, `cancelDayOff`; `attendanceReminders.teamDigest`; hodisa `payroll.closed` |
+| 5 | `getWorkDay(userId, date)`; `listDayOffOptions`, `setDayOff`, `cancelDayOff`; `attendanceReminders.teamDigest`; hodisa `payroll.closed` |
 | 6 | `registerRule`, `registerReportSection`; `applyExtractedClientInfo`; `sms.sendAutomated` chaqiruvchisi (qachon yuborishni hal qiladi) |
 | 7 | `registerHealthCheck`, `registerCleanupJob`, `cleanupReport`; `getStaffDailyMetrics({ userIds, date })`; `getTeamDailyAverages({ segment, date })`; `getStaffPlan({ userIds, date })`; `getSalesToday({ segment? })` |
-| 8 | Kuryer boti: `getCourierCard`, `listMyDeliveries`, `prepareClose`, `completeDelivery`, `getReturnReasons`, `returnDelivery`, `getMyCash`, `getMyToday`; usta boti: `listServices`, `addListedWork`, `parseFreeWorkText`, `addFreeWork`, `getMyWorkToday`; admin boti: `getCouriersOverview`, `getMastersOverview` |
 
 ## 9.25. Yangi ruxsatlar (S.5.2 yagona jadvalida)
 | Kalit | ADMIN | OPERATOR | WHOLESALE_MANAGER | Izoh |
@@ -1129,9 +1116,9 @@ Ichki (boshqa modul chaqirmaydi): `processCompletedCall` (PBX, SIM, simulyatsiya
 | `stt.transcribe` | ✓ | ✓ | ✓ | «📝 Matnga o'girish» (qo'lda); 2-modul `POST /messages/:id/transcribe` yo'lida tekshiriladi |
 | `ai.use` | ✓ | ✓ | ✓ | ✨ 📝 🔎 tugmalari; 2-modul `…/ai/suggest\|summarize\|extract` yo'llarida tekshiriladi |
 | `coach.readAll` | ✓ | — | — | Hamma xodim baholari, oylik jamlanma, AI kamchiliklar |
-| `telegram.linkOthers` | ✓ | — | — | Boshqa xodim (usta, kuryer ham) uchun bot havolasi |
+| `telegram.linkOthers` | ✓ | — | — | Boshqa xodim uchun bot havolasi |
 
-`MASTER` va `COURIER` CRM ruxsatiga ega emas (0.3.2). Ular botda faqat o'z yozuvlari bilan ishlaydi: ruxsat `BOT_PERMISSIONS` dan (`courier.self`, `master.self`, `attendance.self`, S.5.3), `resolveBotActor` yasaydi; egalikni 8 va 5-modul servislari tekshiradi. Simulyatsiya ruxsati `channels.simulate` (2-modul kaliti, `integrations.manage` emas).
+Simulyatsiya ruxsati `channels.simulate` (2-modul kaliti, `integrations.manage` emas).
 
 ## 9.26. Sozlamalar registriga qo'shiladi
 Maxfiy qiymatlar bu yerda **yo'q** (9.2.2). Jadval S.6 bilan bir xil (egasi 9-modul).
@@ -1164,7 +1151,7 @@ Maxfiy qiymatlar bu yerda **yo'q** (9.2.2). Jadval S.6 bilan bir xil (egasi 9-mo
 | `ai.tasks` | GLOBAL | — | 9.12.1 jadvalidagi model va `effort` |
 | `ai.companyInfo` | GLOBAL | — | `""` (admin to'ldiradi) |
 | `ai.prompts` | GLOBAL | — | Qoidalar, optom ohangi, murabbiy mezonlari (seed) |
-| `ai.limits` | GLOBAL | — | `{ perUserHourly, systemHourly, catalog: { textPerHour: 60, imagePerHour: 150 } }` (9.12.4; 8-moduldagi `limits.catalogAi` → `ai.limits.catalog`) |
+| `ai.limits` | GLOBAL | — | `{ perUserHourly, systemHourly }` (9.12.4) |
 | `ai.monthlyBudgetUsd` | GLOBAL | — | `null` |
 | `ai.pricing` | GLOBAL | — | 9.12.5 |
 | `ai.receipts` | GLOBAL | — | `{ enabled: true }` (`ai.receipts.enabled` o'rniga) |
@@ -1627,8 +1614,6 @@ Izoh: `PushSubscription` 3-modul jadvali (S.8); `ChannelAccount` 2-modulniki (`i
 
 **Bot**
 - [ ] 15 daqiqalik havola bilan bog'lanish; ikkinchi marta ishlatilgan token rad etiladi
-- [ ] Kuryer boshqa kuryerning yetkazishi tugmasini bossa (eski xabar) → rad etiladi
-- [ ] «Boshqa summa»ga harf yozilsa → qayta so'raladi; raqam → `completeDelivery`
 - [ ] Botni bloklagan xodimga xabar `BLOCKED`, qayta yuborishga urinilmaydi
 - [ ] Bog'lanmagan odam botga yozsa mijoz yaratilmaydi
 
@@ -1666,9 +1651,9 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday qilinadi**. Manbadagi mo'rt joyla
 11. **Chiquvchi qo'ng'iroq murojaat ochmaydi** (manba 1.3.5). Buning uchun 1-modul `ingestLead`ga `noDeal` parametri qo'shilishi kerak (9.24.4).
 12. **«Mas'ul avval jiringlaydi»** har qo'ng'iroqda agentning `route` so'rovi bilan, butun «raqam → ichki raqam» ro'yxatini har daqiqada yuborish o'rniga: har doim yangi ma'lumot, katta ro'yxat yo'q. Javob kechiksa agent odatdagidek ishlaydi.
 13. **Instagram webm audio** server tomonida M4A'ga o'giriladi; manbadagi «ovozni qayta yozing» xatosi faqat o'girish imkonsiz bo'lsa chiqadi.
-14. **AI modellari:** `main = claude-opus-5-5`, `fast = claude-haiku-5-5` (14.12.2026 holatiga eng so'nggi). ID'lar `Setting ai.models`da, kodda emas; vazifa bo'yicha model va `effort` sozlanadi. Javob JSON sxema bilan, prefill va majburiy `tool_choice`siz. Doimiy qoidalar keshlanadi. Shoshilinch bo'lmagan vazifalar (mashina nomlari, oylik kamchiliklar) Batch API bilan.
+14. **AI modellari:** `main = claude-opus-5-5`, `fast = claude-haiku-5-5` (14.12.2026 holatiga eng so'nggi). ID'lar `Setting ai.models`da, kodda emas; vazifa bo'yicha model va `effort` sozlanadi. Javob JSON sxema bilan, prefill va majburiy `tool_choice`siz. Doimiy qoidalar keshlanadi. Shoshilinch bo'lmagan vazifalar (oylik kamchiliklar) Batch API bilan.
 15. **Avtojavob va 7 kunlik yakuniy xabar AI tomonidan yozilmaydi** — manbada ular tayyor matn (4.2, 3.9). AI faqat xodim tugmalari va fon tahlillari uchun.
-16. **AI soatlik limitlari:** manba faqat «xodim uchun cheklov bor» deydi (katalog AI). Boshqa vazifalar uchun ham standart qiymatlar qo'yildi (xarajat nazorati), hammasi sozlamada, `0` = limitsiz. Oylik byudjet standart o'chiq.
+16. **AI soatlik limitlari:** manba faqat «xodim uchun cheklov bor» deydi (katalog AI; katalog loyihaga kirmaydi, 28-qaror). Vazifalar uchun standart qiymatlar qo'yildi (xarajat nazorati), hammasi sozlamada, `0` = limitsiz. Oylik byudjet standart o'chiq.
 17. **STT limitlari** Redis'da oldindan atomar band qilinadi: bir nechta worker kunlik 12 daqiqa va xodimga 4 ta limitidan oshmaydi.
 18. **Kun bahosi** 05-7.3 dagi aniq qoidalar bo'yicha (Yaxshi / O'rtacha / Past). Manbadagi ziddiyat (baho 25 s, avtomatik o'girish 90 s) o'zgartirilmadi: qisqa qo'ng'iroq qo'lda o'girilsa baholanadi.
 19. **Lead Ads 30 daqiqa qoidasi** Meta'dagi `created_time` bo'yicha: sinxron orqali kech kelgan lidga SMS va signal ketmaydi (manba 2.1). Shu uchun `form.submitted` ga `kind` va `submittedAt` qo'shildi.
@@ -1680,3 +1665,6 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday qilinadi**. Manbadagi mo'rt joyla
 25. **Shartnomaga moslashtirish (13-shartnomalar.md).** Kanal adapteri 2.10.2 bo'yicha (`preflight`, `send(OutboundSendRequest)`, `SendResult`), kiruvchi oqim `processInboundEvent(accountId, InboundEvent)`, ulanish `Integration` (kalit, holat) va akkaunt `ChannelAccount` (segment, standart) bo'lib ajratildi (S.10, 3–5-qarorlar). Nomlar va imzolar ziddiyatida shartnoma ustun.
 26. **SMS va sinov rejimi.** Pul himoyasi limitlari faqat shu modulda (`sms.limits`, `lib/sms`), «qachon yuborish» shartlari 6-modulda; sinov rejimi bitta kalit `INTEGRATIONS_MODE`, sandbox xabari `SENT` + `payload.sandbox` (S.10, 7–10-qarorlar).
 27. **Boshqa modullarga tegishli narsalar olib tashlandi:** Web Push va `PushSubscription` (3-modul), `receipt.detected`, `call.manual_talked`, `instagram.comment_received`, `sms.dispatch_skipped` hodisalari, `/stt/transcribe` va `/ai/*` yo'llari (2-modul), reja formulasi va ertalabki reja (6 va 7-modul), `form.submitted` chiqarish (1-modul).
+
+### Loyiha egasi qarori (16.12.2026)
+28. **16.12.2026, loyiha egasi qarori:** kuryer va usta (rollar, botlar, davomat) hamda Katalog (FMSI) loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shu sababli 9-modulda: kuryer boti va usta boti menyulari, admin botidagi «🚚 Kuryerlar» va «🔧 Usta» tugmalari, botdagi «Keldim/Ketdim» (`attendanceService.checkIn/checkOut` chaqiruvi), `BOT_PERMISSIONS`, Telegram kodi `DELIVERY_CARD`, AI vazifalari `CATALOG_IMPORT` va `CAR_NAME_TRANSLATE`, `ai.limits.catalog` olib tashlandi. Operator/optom menyusidagi «🌙 Dam olish kuni» va admin menyusining qolgan tugmalari qoladi.

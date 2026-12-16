@@ -1,9 +1,8 @@
 import type { Segment } from '@azauto/shared';
-import { type Actor, type ServiceActor } from '../../lib/actor.js';
+import { type Actor } from '../../lib/actor.js';
 import { AppError } from '../../lib/errors.js';
 import { Prisma, prisma, withTx, type Tx } from '../../lib/prisma.js';
 import { addDays, localDate, zonedTimeToUtc } from '../../lib/time.js';
-import { getClientDefaultAddress } from '../clients/clients.service.js';
 import { getCompanyTimezone } from '../settings/settings.service.js';
 import { D, money, qtyOut } from './money.js';
 import { labelOf, orderPrefix } from './orders.core.js';
@@ -253,46 +252,5 @@ export async function salesDayStats(input: {
     GROUP BY "sellerId" ORDER BY "sellerId" NULLS LAST`;
   return {
     bySeller: rows.map((r) => ({ sellerId: r.sellerId, count: r.n, sumUzs: money(r.s) })),
-  };
-}
-
-/** `orders.getDeliveryContext(orderId, actor)` (4.17.5). */
-export async function getDeliveryContext(orderId: string, actor: ServiceActor) {
-  const o = await prisma.order.findUnique({
-    where: { id: orderId },
-    select: {
-      id: true,
-      number: true,
-      segment: true,
-      status: true,
-      clientId: true,
-      totalUzs: true,
-      paidUzs: true,
-      acceptedUzs: true,
-      client: {
-        select: {
-          name: true,
-          phones: { orderBy: { position: 'asc' }, take: 1, select: { e164: true } },
-        },
-      },
-      items: { orderBy: { position: 'asc' }, select: { name: true, quantity: true } },
-    },
-  });
-  if (!o || ('segment' in actor && o.segment !== actor.segment))
-    throw new AppError('ORDER_NOT_FOUND');
-  const [prefix, addr] = await Promise.all([orderPrefix(), getClientDefaultAddress(o.clientId)]);
-  return {
-    orderId: o.id,
-    number: o.number,
-    label: labelOf(prefix, o.number),
-    segment: o.segment,
-    deliverable: o.status !== 'CANCELLED',
-    clientId: o.clientId,
-    clientName: o.client.name,
-    phone: o.client.phones[0]?.e164 ?? null,
-    address: addr ? { lat: addr.lat, lng: addr.lng, label: addr.label } : null,
-    items: o.items.map((i) => ({ name: i.name, qty: qtyOut(i.quantity) })),
-    totalUzs: money(o.totalUzs),
-    cashToCollectUzs: money(D(o.paidUzs).minus(o.acceptedUzs)),
   };
 }

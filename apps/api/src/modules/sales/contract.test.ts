@@ -65,7 +65,6 @@ describe('S.3.5 nomlari', () => {
         'confirmExternal',
         'createExternal',
         'findByNumber',
-        'getDeliveryContext',
         'payrollLines',
         'salesDayStats',
       ].sort(),
@@ -213,40 +212,6 @@ describe('orders.payrollLines (4.17.4, S.3.5)', () => {
         to: new Date(Date.now() + 3_600_000),
       }),
     ).toEqual([]);
-  });
-});
-
-describe('orders.getDeliveryContext (4.17.5)', () => {
-  it('label, telefon, cashToCollectUzs = reja; bekor qilingan → deliverable: false; boshqa segment xodimi → 404', async () => {
-    const a = await createAndLogin('ADMIN');
-    const p = await product({ retailPrice: '100000', stock: '5' });
-    const clientId = await customer({ name: 'Yetkazish' });
-    const r = await postOrder(a.accessToken, {
-      clientId,
-      items: [{ productId: p.id, quantity: '2' }],
-      payments: [{ method: 'CASH', amount: '150000' }],
-    });
-    const actor = actorFor(a.user, 'RETAIL');
-    const ctx = await orders.getDeliveryContext(r.body.id, actor);
-    expect(ctx).toMatchObject({
-      orderId: r.body.id,
-      number: r.body.number,
-      label: `Z${r.body.number}`,
-      segment: 'RETAIL',
-      deliverable: true,
-      clientId,
-      clientName: 'Yetkazish',
-      items: [{ name: p.name, qty: '2' }],
-      totalUzs: '200000.00',
-      cashToCollectUzs: '150000.00',
-    });
-    expect(ctx.phone).toMatch(/^\+998/);
-    await expect(
-      orders.getDeliveryContext(r.body.id, actorFor(a.user, 'WHOLESALE')),
-    ).rejects.toMatchObject({ code: 'ORDER_NOT_FOUND' });
-    await orders.cancel(r.body.id, { reason: 'mijoz rad etdi' }, SYSTEM_ACTOR);
-    const after = await orders.getDeliveryContext(r.body.id, SYSTEM_ACTOR);
-    expect(after).toMatchObject({ deliverable: false, cashToCollectUzs: '0.00' });
   });
 });
 

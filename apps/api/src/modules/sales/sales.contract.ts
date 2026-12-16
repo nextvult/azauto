@@ -3,12 +3,7 @@ import { ensureWarehouse } from './catalog.service.js';
 import { cancelOrder, confirmExternal, createExternal } from './orders.lifecycle.js';
 import { findByNumber } from './orders.service.js';
 import { removeMissingExternal, upsertFromExternal } from './products.service.js';
-import {
-  getDeliveryContext,
-  payrollLines,
-  salesDayStats,
-  upsertExternalBalances,
-} from './purchases.service.js';
+import { payrollLines, salesDayStats, upsertExternalBalances } from './purchases.service.js';
 
 /**
  * 4-modulning boshqa modullar uchun kanonik nomlari (S.3.5). Faqat yupqa to'plamlar: amalga
@@ -19,7 +14,6 @@ import {
 export const orders = {
   payrollLines,
   salesDayStats,
-  getDeliveryContext,
   createExternal,
   confirmExternal,
   cancel: cancelOrder,

@@ -130,7 +130,7 @@ Mijozning Telegram, Instagram va boshqa kanallardagi profili. Hozir jadval va se
 - `Deal.vehicleId` — murojaat uchun tanlangan mashina.
 - Model kiritilganda `GET /api/v1/vehicles/models?q=` tayyor ro'yxatdan taklif beradi (`VehicleModel` ma'lumotnomasi, seed bilan to'ldiriladi).
 - `VehicleModel` maydonlari (S.8): `id`, `make`, `model`, `name`, `key`, `imageUrl?`, `externalId?`, `isActive`, `searchText`. Noyoblik `make` va `model`dan normallashtirilgan `key` ustuni bo'yicha (1.22).
-- Servislar (S.3.2): `resolveVehicleModel(text, { create }, opts) → { vehicleModelId } | null` (4 va 8-modul) va `upsertVehicleModels(items: { make, model, imageUrl?, externalId? }[], opts) → { created, updated }` (9-modul, 1C).
+- Servislar (S.3.2): `resolveVehicleModel(text, { create }, opts) → { vehicleModelId } | null` (4-modul) va `upsertVehicleModels(items: { make, model, imageUrl?, externalId? }[], opts) → { created, updated }` (9-modul, 1C).
 
 ### 1.4.5. Manzillar — `ClientAddress`
 `id`, `clientId`, `lat`, `lng`, `label?`, `createdAt`.
@@ -289,7 +289,7 @@ RETURNING id
 ```
 - 1 qator yangilansa: murojaat `UNSORTED` bo'lsa, `OPEN` va 1-bosqich bo'ladi; `needsReply = false`. Tarix: `deal.accepted`. Hodisa `deal.accepted` hammaga yuboriladi, shunda boshqalar ekranidan navbatdagi qator yo'qoladi. Mas'ul haqiqatan o'zgargan bo'lsa, `client.assigned { via: 'ACCEPT' }` ham chiqariladi.
 - 0 qator yangilansa → `409 DEAL_ALREADY_TAKEN`, `details: { ownerId, ownerName }`.
-- Admin, operator va optom menejer qabul qila oladi. Usta va kuryer CRM'ga umuman kira olmaydi (0.6.3), ruxsat to'plami bo'sh (S.5.1), shuning uchun `accept` uchun ularga alohida tekshiruv kerak emas (1.22).
+- Admin, operator va optom menejer qabul qila oladi.
 
 ### 1.9.3. Birinchi javob bergan xodimga avtomatik biriktirish
 `claimOnFirstReply(clientId, userId, opts) → { result: 'CLAIMED' | 'NOT_CLAIMED' | 'TAKEN', ownerId, ownerName }` servisi. 2-modul xodim xabar yuborganda, 9-modul telefoniya esa xodim gaplashganda chaqiradi.
@@ -792,12 +792,13 @@ model FormSubmission {
 3. **`ingestLead` qidirishdan oldin tranzaksiya qulfini oladi** (1.8, 1-qadam): telefon va identity kalitlariga `pg_advisory_xact_lock`. Sabab: PostgreSQL xatodan keyin tranzaksiyani bekor qiladi, shuning uchun «noyob indeks xatosini ushlab, qayta o'qish» bitta tranzaksiyada ishlamaydi. Noyob indekslar (1.4.2, 1.4.3) oxirgi to'siq bo'lib qoladi.
 4. **Doskada `count` va `sumUzs` faqat oxirgi 30 kunda faol murojaatlarni sanaydi** (1.6.1). Eskilari `oldCount`da. Yopilganlar (`WON`, `LOST`) javobda `won` va `lost` kalitlarida.
 5. **Taqsimlashda faqat `UNSORTED` murojaat 1-bosqichga o'tkaziladi** (1.9.5). Mas'ulsiz mijozning `OPEN` murojaati o'z bosqichida qoladi, faqat mas'ul tayinlanadi.
-6. **Usta va kuryer `accept` uchun alohida tekshirilmaydi** (1.9.2): ular CRM'ga umuman kira olmaydi (0.6.3), ruxsat to'plami bo'sh.
+6. (Olib tashlandi: usta va kuryer rollari loyihada yo'q, 12-qaror.)
 7. **`Client.ownerId` bazada `User`ga FK emas** (0-modul jadvali o'zgarmasligi uchun). Yaxlitlikni servis tekshiradi (`CLIENT_OWNER_INVALID`, 1.9.7).
 8. **`VehicleModel` noyobligi** `make` va `model`dan normallashtirilgan `key` ustuni bo'yicha (1.4.4, 1.19).
 9. **Taqsimlash a'zolari o'qishda segment xodimlaridan hisoblanadi** (1.9.4). `user.*` tinglovchilari saqlangan ro'yxatni tozalaydi.
 10. **Eksport ustunlari** 7-modulning 7.9.3 to'plami bo'yicha (1.13.4).
 11. **Formaning standart matnlari** (sarlavha, tugma) hozircha kodda turadi: shartnoma S.6 da bunga kalit yo'q (1.11.1).
+12. **16.12.2026, loyiha egasi qarori:** kuryer va usta (rollar, yetkazish) hamda Katalog (FMSI) loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shu sababli faqat ular uchun bo'lgan `findClientsByVin` (katalog VIN qidiruvi) va `getClientDefaultAddress` (kuryer yetkazish manzili) servislari olib tashlandi.
 
 ## 1.23. Boshqa modullarga beriladigan servislar
 Jadval shartnomaning S.3.2 bandiga mos (imzo va nomlarda S.3.2 ustun). Yozuvchi servislar oxirgi argument sifatida `opts?: { tx? }` oladi (S.1.4), jadvalda takrorlanmaydi.
@@ -817,8 +818,6 @@ Jadval shartnomaning S.3.2 bandiga mos (imzo va nomlarda S.3.2 ustun). Yozuvchi 
 | `attachIdentity` | `(clientId, identity, opts)` | 9 |
 | `getClientBrief` | `(clientId, opts) → { id, number, name, segment, ownerId, ownerName, locale, isBlocked, isHiddenNumberBucket, deletedAt, pausedUntil, phones: { e164, isPrimary }[], vehicles: { id, model, year, vehicleTypeCode }[] }` | 2–9 |
 | `findClientByPhone` | `(segment, phone) → Client \| null` | 8, 9 |
-| `findClientsByVin` | `(vin, segment) → ClientBrief[]` | 8 |
-| `getClientDefaultAddress` | `(clientId) → { lat, lng, label } \| null` | 4, 8 |
 | `getHiddenNumberBucket` | `(segment, opts) → Client` | 9 |
 | `createLeadSource` | `(input, actor, opts) → LeadSource` | 8, 9 |
 | `setClientPause` | `(clientId, until: Date \| null, reason, opts)` | 3 |
@@ -837,7 +836,7 @@ Jadval shartnomaning S.3.2 bandiga mos (imzo va nomlarda S.3.2 ustun). Yozuvchi 
 | `getStageByRole`, `getFirstStage` | `(segment, role?) → PipelineStage \| null` | 4, 6 |
 | `setDealPrimaryTask` | `(dealId, { taskId, dueAt } \| null, opts)` | 3 |
 | `getDistributionMembers` | `(segment) → { userId, receivesLeads }[]` (`userId` tartibida, faqat faol) | 3, 6 |
-| `resolveVehicleModel` | `(text, { create }, opts) → { vehicleModelId } \| null` | 4, 8 |
+| `resolveVehicleModel` | `(text, { create }, opts) → { vehicleModelId } \| null` | 4 |
 | `upsertVehicleModels` | `(items: { make, model, imageUrl?, externalId? }[], opts) → { created, updated }` | 9 (1C) |
 | `getLeadsDayStats` | `({ segment, date }) → { newDeals, wonToday, unsortedNow }` | 6 |
 | `toSearchText`, `normalizePhone` | `packages/shared` | 2, 4, 7, 8, 9 |

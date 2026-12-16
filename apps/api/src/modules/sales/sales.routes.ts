@@ -19,7 +19,6 @@ import {
   orderPatchBody,
   parseListBody,
   paymentVoidBody,
-  postalCalculateBody,
   priceListParams,
   productChatTextQuery,
   productCreateBody,
@@ -52,7 +51,6 @@ import * as fx from './fx.service.js';
 import * as invoices from './invoices.service.js';
 import * as lifecycle from './orders.lifecycle.js';
 import * as orders from './orders.service.js';
-import { postalCalculate } from './postal.service.js';
 import * as priceLists from './pricelists.service.js';
 import * as products from './products.service.js';
 import { clientPurchases } from './purchases.service.js';
@@ -629,7 +627,7 @@ priceListsRouter.get(
   }),
 );
 
-// --- Qo'shib sotish, pochta (4.14, 4.15) ---
+// --- Qo'shib sotish (4.14) ---
 export const crossSellRulesRouter = Router();
 crossSellRulesRouter.use(authenticate);
 crossSellRulesRouter.get(
@@ -647,17 +645,6 @@ crossSellRulesRouter.put(
     res.json(
       await crossSell.putRules(actorOf(req), validated(req, { body: crossSellRulesPutBody }).body),
     );
-  }),
-);
-
-export const postalRouter = Router();
-postalRouter.use(authenticate);
-postalRouter.post(
-  '/calculate',
-  P('postal.calculate'),
-  validate({ body: postalCalculateBody }),
-  h(async (req, res) => {
-    res.json(await postalCalculate(validated(req, { body: postalCalculateBody }).body.weightGrams));
   }),
 );
 

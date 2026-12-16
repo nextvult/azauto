@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { prisma } from '../src/lib/prisma.js';
 import { purgeOldSessions } from '../src/modules/auth/session.service.js';
-import { api, bearer, createAndLogin, createUser } from './helpers.js';
+import { api, createAndLogin } from './helpers.js';
 
 describe('GET /api/v1/health', () => {
   it('200 { status, db, redis } — tokensiz', async () => {
@@ -68,26 +68,6 @@ describe('Frontend versiyasi: X-App-Version / 426 (F.16.7)', () => {
     const res = await supertest(app).get('/api/v1/health').set('X-Client-Version', '0.0.1');
     expect(res.status).toBe(200);
     expect(res.headers['x-app-version']).toBe('2.3.0');
-  });
-});
-
-describe('Ruxsatsiz rollar', () => {
-  it("MASTER tokeni bo'lsa ham (masalan, kelajakdagi bot) CRM yo'llari 403", async () => {
-    // MASTER CRM'ga kira olmaydi; tokenni to'g'ridan-to'g'ri sessiya bilan yasaymiz.
-    const { signAccessToken } = await import('../src/lib/jwt.js');
-    const m = await createUser({ role: 'MASTER' });
-    const s = await prisma.session.create({
-      data: {
-        userId: m.id,
-        deviceType: 'MOBILE',
-        refreshTokenHash: 'x',
-        expiresAt: new Date(Date.now() + 86_400_000),
-      },
-    });
-    const token = await signAccessToken({ sub: m.id, sid: s.id, role: 'MASTER', tv: 0 });
-    for (const path of ['/api/v1/users', '/api/v1/settings/public', '/api/v1/audit']) {
-      expect((await api().get(path).set(bearer(token))).status).toBe(403);
-    }
   });
 });
 

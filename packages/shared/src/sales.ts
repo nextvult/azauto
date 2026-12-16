@@ -347,11 +347,6 @@ export const crossSellRulesPutBody = z
   .strict();
 export const crossSellOfferBody = z.object({ ruleId: uuid, productId: uuid }).strict();
 
-// --- Pochta (4.15) ---
-export const postalCalculateBody = z
-  .object({ weightGrams: z.number().int().min(1).max(1_000_000) })
-  .strict();
-
 // --- Xaridlar (4.16) ---
 export const purchasesQuery = z.object({
   cursor: z.string().max(200).optional(),

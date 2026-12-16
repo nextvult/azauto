@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * Kod normallashtirish (8.9.3, S.3.9). 4-modul `Product.catalogNormalized` va 8-modul kross-katalog
+ * Kod normallashtirish (8.9.3, S.3.9). 4-modul `codeKey` va buyurtma ro'yxatini moslashtirish
  * **bir xil** funksiyani ishlatadi: aks holda qidiruv mos kelmaydi.
  *
  * Qadamlar: `NFKC` → katta harf → kirill o'xshash harflar lotinga → `[A-Z0-9]` dan boshqa hamma

@@ -1,5 +1,4 @@
 import {
-  canAccessCrm,
   isContactTaskType,
   PRIMARY_TASK_TYPES,
   ROLE_PERMISSIONS,
@@ -95,7 +94,7 @@ export async function isValidTaskOwner(db: Db, userId: string, segment: Segment)
     where: { id: userId, isActive: true, deletedAt: null },
     select: { role: true },
   });
-  if (!u || !canAccessCrm(u.role)) return false;
+  if (!u) return false;
   return ROLE_SEGMENT[u.role] === segment || ROLE_PERMISSIONS[u.role].has('tasks.readAll');
 }
 
