@@ -337,9 +337,7 @@ describe('import: ruxsat va chegaralar', () => {
       'name,phone,region,source,owner,telegram,vehicle_model,vehicle_year',
     );
     // Bitta namuna qator (7.9.8): telefon `+998…` formulaga aylanmaydi.
-    expect(t.text.replace(BOM, '').split('\r\n')[1]).toBe(
-      'Ali Valiyev,+998901234567,,,,@username,,',
-    );
+    expect(t.text.replace(BOM, '').split('\r\n')[1]).toBe('Ali Valiyev,+998901234567,,,,,,');
     const id = await importAll(a.accessToken, 'name,phone\r\nZ,+998901180001\r\n');
     const wm = await createAndLogin('WHOLESALE_MANAGER');
     expect((await api().get(`/api/v1/data/jobs/${id}`).set(bearer(wm.accessToken))).status).toBe(
@@ -379,7 +377,13 @@ describe('eksport', () => {
     // Faol ish fayli tegilmaydi: tasdiq kutayotgan import.
     const imp = await importAll(a.accessToken, 'name,phone\r\nW,+998901190003\r\n');
     const src = dataAbsPath((await job(imp)).sourceFile!);
-    const n = await cleanupDataFiles(new Date(Date.now() + 8 * 86_400_000));
+    const later = new Date(Date.now() + 8 * 86_400_000);
+    // Tasdiq kutayotgan import «hozir» (soxta vaqtda) yaratilgan: muddati o'tmagan, faol.
+    await prisma.dataJob.update({
+      where: { id: imp },
+      data: { createdAt: new Date(later.getTime() - 3600_000) },
+    });
+    const n = await cleanupDataFiles(later);
     expect(n).toBe(1);
     expect(existsSync(dataAbsPath(j.resultFile!))).toBe(false);
     expect(existsSync(src)).toBe(true);
@@ -412,5 +416,21 @@ describe('eksport', () => {
       .buffer(true);
     expect(f.text).toContain('Optom mijoz');
     expect(f.text).not.toContain('Dona mijoz');
+  });
+
+  it('so‘rovdan keyin bloklangan xodim nomidan eksport bajarilmaydi (FAILED / FORBIDDEN)', async () => {
+    const a = await createAndLogin('ADMIN');
+    await lead({ name: 'Maxfiy mijoz', phones: ['+998901191003'] });
+    const r = await api()
+      .post('/api/v1/data/exports')
+      .set(bearer(a.accessToken))
+      .send({ entity: 'CLIENTS' });
+    await prisma.user.update({ where: { id: a.user.id }, data: { isActive: false } });
+    await runExportJob(r.body.jobId);
+    expect(await prisma.dataJob.findUniqueOrThrow({ where: { id: r.body.jobId } })).toMatchObject({
+      status: 'FAILED',
+      error: 'FORBIDDEN',
+      resultFile: null,
+    });
   });
 });

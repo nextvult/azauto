@@ -319,14 +319,16 @@ export async function jobActor(j: {
 }): Promise<Actor> {
   const u = await prisma.user.findUnique({
     where: { id: j.requestedById },
-    select: { role: true },
+    select: { role: true, isActive: true, deletedAt: true },
   });
   const role = u?.role ?? 'OPERATOR';
+  // Bloklangan yoki o'chirilgan xodim nomidan ish davom etmaydi (ruxsatlar bo'sh).
+  const active = !!u && u.isActive && !u.deletedAt;
   return {
     userId: j.requestedById,
     sessionId: `data-job:${j.id}`,
     role,
-    permissions: u ? permissionsOf(role) : new Set<Permission>(),
+    permissions: active ? permissionsOf(role) : new Set<Permission>(),
     segment: j.segment,
     deviceType: 'WEB',
     ip: '',

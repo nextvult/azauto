@@ -85,7 +85,9 @@ describe('S3: multipart va vaqt chegarasi (soxta server)', () => {
         const id = u.searchParams.get('uploadId');
         if (req.method === 'POST' && u.searchParams.has('uploads')) {
           uploads.set('u-1', new Map());
-          res.end('<InitiateMultipartUploadResult><UploadId>u-1</UploadId></InitiateMultipartUploadResult>');
+          res.end(
+            '<InitiateMultipartUploadResult><UploadId>u-1</UploadId></InitiateMultipartUploadResult>',
+          );
         } else if (req.method === 'PUT' && id) {
           const n = Number(u.searchParams.get('partNumber'));
           if (n === failPart) {
@@ -97,8 +99,8 @@ describe('S3: multipart va vaqt chegarasi (soxta server)', () => {
           res.setHeader('ETag', `"etag-${n}"`);
           res.end();
         } else if (req.method === 'POST' && id) {
-          const parts = [...body.toString().matchAll(/<PartNumber>(\d+)<\/PartNumber>/g)].map(
-            (m) => Number(m[1]),
+          const parts = [...body.toString().matchAll(/<PartNumber>(\d+)<\/PartNumber>/g)].map((m) =>
+            Number(m[1]),
           );
           objects.set(key, Buffer.concat(parts.map((n) => uploads.get(id)!.get(n)!)));
           res.end('<CompleteMultipartUploadResult></CompleteMultipartUploadResult>');
@@ -146,7 +148,9 @@ describe('S3: multipart va vaqt chegarasi (soxta server)', () => {
     // Metama'lumot (SHA-256) boshlash so'rovida, hamma so'rov imzolangan.
     expect(reqs[0]!.headers['x-amz-meta-sha256']).toBe('abc');
     for (const r of reqs) {
-      expect(r.headers.authorization).toMatch(/^AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE\//);
+      expect(r.headers.authorization).toMatch(
+        /^AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE\//,
+      );
     }
 
     reqs.length = 0;

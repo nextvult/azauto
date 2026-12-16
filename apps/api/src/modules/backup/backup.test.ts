@@ -213,9 +213,7 @@ describe('zaxira: asosiy oqim', () => {
         error: 'BACKUP_INTERRUPTED',
       });
       // Navbatda kutayotgan qo'lda zaxira bor — band.
-      expect((await api().post('/api/v1/backups/run').set(bearer(a.accessToken))).status).toBe(
-        409,
-      );
+      expect((await api().post('/api/v1/backups/run').set(bearer(a.accessToken))).status).toBe(409);
       await getQueue(QUEUES.backup).obliterate({ force: true });
     } finally {
       await getQueue(QUEUES.backup).resume();

@@ -188,7 +188,6 @@ export function registerClientsDataEntity(): void {
         aliases: ['telegram'],
         required: false,
         description: '@username',
-        sample: '@username',
       },
       {
         key: 'vehicle_model',
