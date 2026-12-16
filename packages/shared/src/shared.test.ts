@@ -24,15 +24,22 @@ describe('ruxsatlar (0.3)', () => {
         'clients.merge',
         'clients.moveToWholesale',
         'orders.create',
+        // 4-modul (4.20)
+        'products.read',
+        'invoices.create',
+        'receipts.manage',
+        'priceLists.create',
+        'postal.calculate',
         'settings.readPublic',
         'users.readBasic',
       ].sort(),
     );
-    // S.5.2 (1-modul): segment almashtirish yo'nalishi rolga qarab farq qiladi.
+    // S.5.2 (1-modul): segment almashtirish yo'nalishi rolga qarab farq qiladi; 4.20: optom
+    // menejer pochta hisobini ko'rmaydi, lekin hamma optom buyurtmani va nasiyaga to'lovni boshqaradi.
     expect([...ROLE_PERMISSIONS.WHOLESALE_MANAGER].sort()).toEqual(
       [...ROLE_PERMISSIONS.OPERATOR]
-        .filter((p) => p !== 'clients.moveToWholesale')
-        .concat('clients.moveToRetail')
+        .filter((p) => p !== 'clients.moveToWholesale' && p !== 'postal.calculate')
+        .concat('clients.moveToRetail', 'orders.readAll', 'orders.wholesalePayments')
         .sort(),
     );
   });

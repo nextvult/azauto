@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { DEFAULT_INTERVENTION_REASONS } from './messages.js';
 import { LOCALES, SEGMENTS, type Segment } from './roles.js';
+import { RESERVED_PAYMENT_CODES } from './sales.js';
 
 /**
  * Sozlamalar registri (0.7.1). Har kalit: Zod sxema, standart qiymat, scope turi,
@@ -300,13 +301,14 @@ export const crmSettings = {
           .object({
             code: z.string().regex(/^[A-Z][A-Z0-9_]{1,49}$/),
             name: z.string().trim().min(1).max(100),
-            currency: currencyCode,
+            // 4.5.2.1: element sxemasini 4-modul aniqlaydi — narx turi valyutasi UZS yoki USD.
+            currency: z.enum(['UZS', 'USD']),
           })
           .strict(),
       )
       .max(50)
       .refine(uniqueCodes, { error: 'DUPLICATE' }),
-    default: [] as Array<{ code: string; name: string; currency: string }>,
+    default: [] as Array<{ code: string; name: string; currency: 'UZS' | 'USD' }>,
   }),
   'company.ownPhones': define({
     scope: 'GLOBAL',
@@ -428,12 +430,207 @@ export const tasksSettings = {
   }),
 };
 
+const localized = (max: number) =>
+  z
+    .object({ uz: z.string().trim().min(1).max(max), ru: z.string().trim().min(1).max(max) })
+    .strict();
+const moneyString = z.string().regex(/^\d{1,12}(\.\d{1,2})?$/);
+const paymentMethod = z
+  .object({
+    code: z.string().regex(/^[A-Z_]{2,20}$/),
+    name: z.string().trim().min(1).max(100),
+    currency: z.enum(['UZS', 'USD']),
+    requiresFirm: z.boolean().optional(),
+    isActive: z.boolean().optional(),
+  })
+  .strict()
+  .refine((m) => !(RESERVED_PAYMENT_CODES as readonly string[]).includes(m.code), {
+    error: 'RESERVED_CODE',
+    path: ['code'],
+  });
+const postalTariffs = z
+  .object({
+    brackets: z
+      .array(
+        z
+          .object({ upToGrams: z.number().int().min(1).max(1_000_000), priceUzs: moneyString })
+          .strict(),
+      )
+      .max(50)
+      .refine((b) => b.every((x, i) => i === 0 || x.upToGrams > b[i - 1]!.upToGrams), {
+        error: 'BRACKETS_ORDER',
+      }),
+    extraPerKgUzs: moneyString.nullable(),
+  })
+  .strict();
+
+/** 4-modul sozlamalari (4.21, S.6). */
+export const salesSettings = {
+  'orders.numberPrefix': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'orders',
+    schema: z.string().regex(/^[A-Z]{0,3}$/),
+    default: 'Z',
+  }),
+  'orders.paymentMethods': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'orders',
+    schema: z
+      .array(paymentMethod)
+      .min(1)
+      .max(20)
+      .refine(uniqueCodes, { error: 'DUPLICATE' })
+      .refine((l) => l.some((m) => m.code === 'CASH' && m.currency === 'UZS'), {
+        error: 'CASH_REQUIRED',
+      }),
+    default: [
+      { code: 'USD', name: 'Dollar', currency: 'USD' },
+      { code: 'CASH', name: 'Naqd', currency: 'UZS' },
+      { code: 'CARD', name: 'Plastik', currency: 'UZS' },
+      { code: 'CLICK', name: 'Click', currency: 'UZS' },
+      { code: 'TRANSFER', name: "O'tkazma", currency: 'UZS' },
+      { code: 'FIRM', name: 'Firma orqali', currency: 'UZS', requiresFirm: true },
+    ] as Array<{
+      code: string;
+      name: string;
+      currency: 'UZS' | 'USD';
+      requiresFirm?: boolean;
+      isActive?: boolean;
+    }>,
+  }),
+  'orders.paymentFirms': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'orders',
+    schema: z
+      .array(
+        z
+          .object({
+            code: z.string().trim().min(1).max(50),
+            name: z.string().trim().min(1).max(100),
+          })
+          .strict(),
+      )
+      .max(50)
+      .refine(uniqueCodes, { error: 'DUPLICATE' }),
+    default: [] as Array<{ code: string; name: string }>,
+  }),
+  'orders.postSaleReminder': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'orders',
+    schema: z
+      .object({
+        enabled: z.boolean(),
+        time: hhmm,
+        text: localized(500),
+        categoryDays: z
+          .array(
+            z
+              .object({
+                vehicleTypeCode: z.string().regex(/^[A-Z][A-Z0-9_]{1,49}$/),
+                categoryId: z.uuid(),
+                days: z.number().int().min(1).max(3650),
+              })
+              .strict(),
+          )
+          .max(500),
+      })
+      .strict(),
+    default: {
+      enabled: true,
+      time: '10:00',
+      text: { uz: "Mahsulot holatini so'rash", ru: 'Узнать состояние товара' },
+      categoryDays: [] as Array<{ vehicleTypeCode: string; categoryId: string; days: number }>,
+    },
+  }),
+  'orders.wholesaleDealStageId': define({
+    scope: 'SEGMENT',
+    public: false,
+    section: 'orders',
+    schema: z.uuid().nullable(),
+    default: null as string | null,
+  }),
+  'orders.wholesaleReadyText': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'orders',
+    schema: localized(1000),
+    default: {
+      uz: "{number} raqamli buyurtmangiz tayyor ✅ Jami: {total}. Olib ketishingiz yoki jo'natib berishimiz mumkin.",
+      ru: 'Ваш заказ {number} готов ✅ Итого: {total}. Можете забрать или мы отправим.',
+    },
+  }),
+  'products.chatText': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'products',
+    schema: localized(1000),
+    default: { uz: "{brand} {name} — {price} so'm", ru: '{brand} {name} — {price} сум' },
+  }),
+  'payments.invoiceMinAmountUzs': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'payments',
+    schema: moneyString.refine((v) => Number(v) >= 1, { error: 'MIN_1' }),
+    default: '1000',
+  }),
+  'payments.invoiceShareText': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'payments',
+    schema: localized(1000),
+    default: {
+      uz: "Buyurtma {number}: {amount} so'm. To'lov havolasi:\n{links}",
+      ru: 'Заказ {number}: {amount} сум. Ссылка на оплату:\n{links}',
+    },
+  }),
+  'payments.receiptConfirmedText': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'payments',
+    schema: localized(1000),
+    default: {
+      uz: "To'lovingiz qabul qilindi. Buyurtmangizni jo'natishga tayyorlayapmiz.",
+      ru: 'Ваш платёж принят. Готовим заказ к отправке.',
+    },
+  }),
+  'payments.receiptMatchTolerance': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'payments',
+    schema: z
+      .object({
+        percent: z
+          .string()
+          .regex(/^\d{1,2}(\.\d{1,2})?$/)
+          .refine((v) => Number(v) <= 10, { error: 'MAX_10' }),
+        minUzs: moneyString,
+      })
+      .strict(),
+    default: { percent: '1', minUzs: '1000' },
+  }),
+  'postal.tariffs': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'postal',
+    schema: postalTariffs,
+    default: {
+      brackets: [] as Array<{ upToGrams: number; priceUzs: string }>,
+      extraPerKgUzs: null as string | null,
+    },
+  }),
+};
+
 /** Hamma modullar registri. Yangi modul: `...moduleSettings` qo'shiladi. */
 export const SETTINGS_REGISTRY = {
   ...coreSettings,
   ...crmSettings,
   ...messagesSettings,
   ...tasksSettings,
+  ...salesSettings,
 };
 
 /** Kalitning standart qiymati (segment bo'yicha farqli standart hisobga olinadi). */
