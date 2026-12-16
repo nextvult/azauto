@@ -29,7 +29,11 @@ Foydalanuvchi topshirig'i: (1) silliqlik ✔; (2) qolgan ishlar ✔; (3) agentla
 - Beqaror testlar ildizdan tuzatildi: sabab — `RouterProvider` DOMni transition bilan yangilaydi, testlar eski elementni ushlab qolardi (OrdersPage F-04, settings sections). 403 sarlavhasi `useLayoutEffect` ga o'tdi (bir kadr eski nom chiqardi — kichik ilova xatosi).
 - «Eskilar» o'zi yopilishi: 26 urinishda takrorlanmadi, kodda sabab yo'q — dev HMR deb baholandi.
 
+**Mustaqil qayta sinov (2026-12-17 tun, Qayta-sinov):** A–J hammasi O'TDI — 90 sahifa × 2 o'lcham (1440, 390) + 12 sozlama bo'limi: sahifa xatosi 0, konsol xatosi 0, xom tarjima kaliti 0, yonga surilish 0, tarmoq 4xx/5xx 0; o'chirilgan uch sahifaga havola qolmagan; menyu joyi, Dialog himoyasi, global qidiruv, mijoz kartasi (`read` 1 ta), suhbatlar (390 va 320), qorong'i + ru, planshet 900px, operator roli. Jiddiy xato yo'q; 2 ta past topilma pastda. Cheklov: 390 da `/control` va `/payroll` tablari bosilmadi.
+
 **Ochiq qolganlar (kichik):**
+- Global qidiruv: matn yozib darhol Enter bosilsa birinchi sahifa natijasi emas, «Barcha mijozlar: …» tanlanadi (sahifaga o'tish uchun avval ↓ kerak) — birinchi natijani standart tanlov qilish kerak (`app/layout/useGlobalSearch.ts`).
+- Global qidiruv: bo'shliqli telefon bo'lagi («+998 90 565») mijoz topmaydi; `/clients` ning o'z qidiruvi topadi — o'sha raqamga keltirishni (`clients/list/filters.ts`) global qidiruvda ham qo'llash kerak.
 - Telefon: `+998…` uchun aniq 12 raqam qoidasi — manbada yo'q, foydalanuvchi qarori kutilmoqda.
 - Sinov F-11, F-18, F-19 (ish stoli namunasi) qayta tekshirilmagan.
 - `clients/card/ClientCardDialog.tsx` ishlatilmaydi — o'chirsa bo'ladi.
