@@ -18,8 +18,8 @@ export const FEATURE_REALTIME: readonly FeatureRealtimeLoader[] = [
   () => import('@/features/settings/realtime').then((m) => m.registerSettingsRealtimeHandlers()),
   () => import('@/features/deals/unsorted/realtime').then((m) => m.registerUnsortedRealtime()),
   () => import('@/features/deals/realtime').then((m) => m.registerDealsRealtime()),
-  // `client.assigned` toast'i («sizga biriktirildi») faqat shu yerda (clients ro'yxati); karta va
-  // doska handlerlari faqat keshni bekor qiladi.
+  // `client.assigned`: hamma handler faqat keshni bekor qiladi; yangi mas'ulga xabar — bildirishnoma
+  // (`DEAL_ASSIGNED`) toasti, notifications/realtime.ts.
   () => import('@/features/clients/realtime').then((m) => m.registerClientsRealtime()),
   () => import('@/features/clients/card/realtime').then((m) => m.registerClientCardRealtime()),
   () => import('@/features/conversations/realtime').then((m) => m.registerConversationsRealtime()),

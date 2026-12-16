@@ -1,11 +1,24 @@
 /*
- * Shell joylashuvi (F.12.6). Faqat tokenlar (`ui/tokens.css`) — qiymat yozilmaydi (F.1.2).
- * Bu minimal karkas: dizayn kelganda almashadi.
+ * Qobiq (F.12.6; maket `_bosh.html` «ILOVA QOBIG'I»): chapda suzuvchi qorong'i menyu, o'ngda yuqori
+ * panel, banner'lar va sahifa. Ranglar faqat tokenlardan (`ui/tokens.css`, F.1.2). Tokenlarda yo'q
+ * qobiq qiymatlari shu yerda mahalliy o'zgaruvchi — mavjud tokenlardan hosil qilingan.
+ * DIQQAT: `.shell`, `.shell__main`, `.shell__content`, `.sidebar` sinflariga feature CSS'lari tayanadi
+ * (masalan `features/conversations`: `.shell:has(.conversations)` — ekran balandligiga sig'ish).
  */
 .shell {
+  /* Panel kengligi: --sidebar-w (240 + 8 tashqi chet) dan chet ayriladi */
+  --shell-gap: var(--space-2);
+  --shell-item-h: 36px;
+  --shell-radius: var(--radius-xl);
+  /* Pastki chapdagi yuklanish belgisi menyudan o'ngda turadi */
+  --shell-side-now: var(--sidebar-w);
+
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   min-height: 100dvh;
+}
+.shell:has(> .sidebar[data-compact]) {
+  --shell-side-now: var(--sidebar-w-collapsed);
 }
 .shell__main {
   display: flex;
@@ -14,23 +27,152 @@
 }
 .shell__content {
   flex: 1;
-  padding: var(--space-4);
+  padding: var(--page-pad-y) var(--page-pad-x);
   min-width: 0;
 }
 
+.shell-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Avatar (maket .avatar): hamma xodimda bir xil neytral rang, bosh harflar */
+.shell-avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-heading);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  user-select: none;
+}
+.shell-avatar--lg {
+  width: 40px;
+  height: 40px;
+  font-size: var(--font-size-md);
+}
+
+/* ===================== CHAP MENYU (maket .menyu) ===================== */
 .sidebar {
+  position: sticky;
+  top: var(--shell-gap);
+  align-self: start;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  background: var(--color-surface);
-  border-right: 1px solid var(--color-border);
+  box-sizing: border-box;
+  width: calc(var(--sidebar-w) - var(--shell-gap));
+  height: calc(100dvh - 2 * var(--shell-gap));
+  margin: var(--shell-gap) 0 var(--shell-gap) var(--shell-gap);
+  overflow: hidden;
+  background: var(--color-side-bg);
+  color: var(--color-side-text);
+  border: 1px solid var(--color-side-border);
+  border-radius: var(--shell-radius);
+  transition: width var(--duration-slow) var(--ease);
 }
-.sidebar__heading {
-  margin: 0 0 var(--space-1);
+.sidebar[data-compact] {
+  width: calc(var(--sidebar-w-collapsed) - var(--shell-gap));
+}
+/* Qorong'i fonda ko'rinadigan fokus halqasi (tokenning yorug' temadagi qiymati to'q ko'k). */
+.sidebar :focus-visible {
+  outline-color: var(--color-side-active-line);
+}
+
+.sidebar__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 10px 10px var(--space-1);
+}
+.sidebar__brand {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--color-side-bg-2);
+}
+.sidebar__logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--color-logo-bg);
+}
+.sidebar__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sidebar__logo-initial {
+  color: var(--color-accent);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heading);
+  line-height: 1;
+}
+.sidebar__brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+}
+.sidebar__company {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-heading);
+  letter-spacing: 0.03em;
+  color: var(--color-side-text);
+}
+.sidebar__brand-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
-  color: var(--color-text-muted);
+  color: var(--color-side-text-3);
+}
+
+.sidebar__nav {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-1) 10px var(--space-3);
+  scrollbar-color: var(--color-side-border) transparent;
+}
+.sidebar__group + .sidebar__group {
+  margin-top: 6px;
+}
+.sidebar__heading {
+  margin: 0;
+  padding: 14px 10px 6px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-heading);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-side-text-3);
 }
 .sidebar__list {
   list-style: none;
@@ -38,92 +180,629 @@
   padding: 0;
 }
 .sidebar__link {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-md);
-  color: inherit;
+  gap: 11px;
+  min-height: max(var(--shell-item-h), var(--touch-target));
+  margin: 2px 0;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: var(--color-side-text-2);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+.sidebar__link:hover {
+  background: var(--color-side-hover);
+  color: var(--color-side-text);
   text-decoration: none;
 }
+.sidebar__icon {
+  width: calc(var(--icon-size) - 1px);
+  height: calc(var(--icon-size) - 1px);
+  color: var(--color-side-text-3);
+  transition: color var(--duration-fast) var(--ease);
+}
+.sidebar__link:hover .sidebar__icon {
+  color: var(--color-side-text-2);
+}
+.sidebar__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .sidebar__link[aria-current='page'] {
-  background: var(--color-surface-raised);
-  color: var(--color-primary);
+  background: var(--color-side-active);
+  color: var(--color-side-text);
+  font-weight: var(--font-weight-bold);
 }
-.sidebar__footer {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+.sidebar__link[aria-current='page'] .sidebar__icon {
+  color: var(--color-side-text);
 }
-.sidebar__company {
-  font-weight: var(--font-weight-medium);
+/* Faol punkt: chap chetdagi ingichka chiziq (maket .menyu-band.faol::before) */
+.sidebar__link[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--space-2);
+  left: -10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--color-side-active-line);
+}
+/* Sanoq (maket .sanoq): shoshilinch — urg'u fonida oq raqam */
+.sidebar__link .ui-badge {
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  margin-left: auto;
+  padding: 0 6px;
+  box-sizing: border-box;
+  background: var(--color-attention);
+  color: var(--color-on-accent);
 }
 
+.sidebar__foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-2) 10px 10px;
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  background: var(--color-side-bg-2);
+}
+.sidebar__user {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: var(--space-1);
+}
+.sidebar__user .shell-avatar {
+  background: var(--color-side-text-2);
+  color: var(--color-side-bg);
+}
+.sidebar__user-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+}
+.sidebar__user-text b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+}
+.sidebar__user-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-xs);
+  color: var(--color-side-text-3);
+}
+.sidebar .sidebar__toggle,
+.sidebar .sidebar__close {
+  flex: none;
+  color: var(--color-side-text-3);
+}
+.sidebar .sidebar__toggle {
+  width: 30px;
+  min-width: 30px;
+  min-height: 30px;
+}
+.sidebar .sidebar__toggle:hover,
+.sidebar .sidebar__close:hover {
+  background: var(--color-side-hover-2);
+  color: var(--color-side-text);
+}
+.sidebar__toggle .shell-icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  transition: transform var(--duration-slow) var(--ease);
+}
+
+/* Yig'ilgan menyu: tor ikonka ustuni (maket .ilova.yigiq) */
+.sidebar[data-compact] .sidebar__head {
+  padding: 10px var(--space-2) var(--space-1);
+}
+.sidebar[data-compact] .sidebar__brand {
+  justify-content: center;
+  padding: 6px;
+}
+.sidebar[data-compact] .sidebar__logo {
+  width: 34px;
+  height: 34px;
+}
+.sidebar[data-compact] .sidebar__heading {
+  padding: 10px 0 6px;
+}
+.sidebar[data-compact] .sidebar__heading::after {
+  content: '';
+  display: block;
+  height: 1px;
+  margin: 0 6px;
+  background: var(--color-side-border);
+}
+.sidebar[data-compact] .sidebar__group:first-child .sidebar__heading {
+  padding-top: 6px;
+}
+.sidebar[data-compact] .sidebar__group:first-child .sidebar__heading::after {
+  display: none;
+}
+.sidebar[data-compact] .sidebar__link {
+  justify-content: center;
+  padding: 0;
+}
+.sidebar[data-compact] .sidebar__link .ui-badge {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0 4px;
+  box-shadow: 0 0 0 2px var(--color-side-bg);
+}
+.sidebar[data-compact] .sidebar__foot {
+  flex-direction: column;
+  gap: 6px;
+  margin-inline: var(--space-2);
+  padding: 6px var(--space-1);
+}
+.sidebar[data-compact] .sidebar__user {
+  flex: none;
+  justify-content: center;
+  padding: 0;
+}
+.sidebar[data-compact] .sidebar__toggle .shell-icon {
+  transform: scaleX(-1);
+}
+
+/* ===================== YUQORI PANEL (maket .panel) ===================== */
 .topbar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-}
-.topbar__title {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  box-sizing: border-box;
+  min-height: var(--topbar-h);
+  padding: 0 var(--space-5);
+}
+.topbar__title {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  margin-right: var(--space-2);
+}
+.topbar__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
 }
 .topbar__title h1 {
   margin: 0;
-  font-size: var(--font-size-xl);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-tight);
 }
 .topbar__crumbs {
-  flex-basis: 100%;
-  font-size: var(--font-size-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 1px;
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
+/* Global qidiruv (maket .global-qidiruv): ikonka, maydon, «Ctrl K» belgisi. Joy yetmasa birinchi toraladi. */
 .topbar__search {
-  flex: 1;
-  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1000 auto;
+  width: 340px;
+  min-width: 140px;
+}
+.topbar__search[hidden] {
+  display: none;
+}
+.topbar__search .ui-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-inline: 34px 60px;
+}
+.topbar__search-icon {
+  position: absolute;
+  left: 10px;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.topbar__kbd {
+  position: absolute;
+  right: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--color-border);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: var(--font-weight-medium) var(--font-size-xs) / 1 var(--font-family-mono);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+.topbar__search:focus-within .topbar__kbd {
+  opacity: 0;
 }
 .topbar__actions {
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
+.topbar__icon-button .shell-icon {
+  color: var(--color-text-secondary);
+}
 
+/* Xodim tugmasi (maket .xodim-tugma): avatar, (menyu yig'ilganda) ism va rol, pastga strelka */
 .user-menu {
   position: relative;
 }
+.user-menu .user-menu__trigger {
+  gap: 9px;
+  min-height: max(40px, var(--touch-target));
+  padding: 0 var(--space-2) 0 var(--space-1);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+}
+.user-menu .user-menu__trigger:hover,
+.user-menu .user-menu__trigger[aria-expanded='true'] {
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+.user-menu__trigger-text {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--line-height-tight);
+  text-align: left;
+  white-space: nowrap;
+}
+.user-menu__trigger-text b {
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+}
+.user-menu__trigger-text small {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-muted);
+}
+.user-menu__chevron {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  color: var(--color-text-muted);
+}
+
+/* Xodim menyusi oynasi (maket #dd-xodim) */
 .user-menu__panel {
   position: absolute;
+  top: calc(100% + var(--space-1));
   right: 0;
   z-index: var(--z-dropdown);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  min-width: max-content;
-  padding: var(--space-3);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 272px;
+  max-width: calc(100vw - 2 * var(--space-3));
+  max-height: calc(100dvh - var(--topbar-h) - var(--space-4));
+  overflow-y: auto;
+  padding: var(--space-1);
   background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
+  font-size: var(--font-size-control);
 }
 .user-menu__who {
   display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) var(--space-1);
+  padding: var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.user-menu__who-text {
+  display: flex;
   flex-direction: column;
+  min-width: 0;
+  line-height: var(--line-height-tight);
+}
+.user-menu__who-text strong {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+.user-menu__who-text span {
+  margin-top: 2px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+/* Bo'limlar orasida to'liq enli chiziq (maket .dd-ajratgich) */
+.user-menu__section,
+.user-menu__end {
+  display: flex;
+  flex-direction: column;
+  margin: var(--space-1) calc(-1 * var(--space-1)) 0;
+  padding: var(--space-1) var(--space-1) 0;
+  border-top: 1px solid var(--color-border);
 }
 .user-menu__section h3 {
   margin: 0;
+  padding: var(--space-2) 10px var(--space-1);
   font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--color-text-muted);
 }
-.user-menu__switch {
+/* Bandlar (maket .dd-band): ikonka + matn, chapga tekislangan */
+.user-menu__panel .user-menu__item,
+.user-menu__section > .ui-button {
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-normal);
+  text-align: left;
+}
+.user-menu__item .shell-icon,
+.user-menu__switch > .shell-icon,
+.user-menu__check > .shell-icon {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  color: var(--color-text-muted);
+}
+.user-menu__panel .user-menu__logout,
+.user-menu__panel .user-menu__logout .shell-icon {
+  color: var(--color-danger);
+}
+.user-menu__panel .user-menu__logout:hover {
+  background: var(--color-danger-soft);
+}
+/* Qator: ikonka, nom va o'ngda almashtirgich (maket .dd-qator) */
+.user-menu__switch,
+.user-menu__check {
   display: flex;
   align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 2px 10px;
+}
+.user-menu__check .ui-checkbox-label {
+  flex: 1;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 32px;
+}
+/* Ikki tugmali almashtirgich (maket .segment.segment-sm): tanlangani oq «tabletka» */
+.user-menu__segmented {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px;
+  background: var(--color-surface-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.user-menu__segmented > .ui-button {
+  min-width: 0;
+  min-height: calc(var(--touch-target) - 12px);
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+.user-menu__segmented > .ui-button:hover {
+  background: transparent;
+  color: var(--color-text);
+}
+.user-menu__segmented > .ui-button[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  box-shadow:
+    var(--shadow-sm),
+    0 0 0 1px var(--color-border);
+}
+[data-theme='dark'] .user-menu__segmented > .ui-button[aria-pressed='true'],
+:root:not([data-theme]) .user-menu__segmented > .ui-button[aria-pressed='true'] {
+  background: var(--color-surface-2);
+}
+
+/* ===================== BANNER'LAR va YUKLANISH (F.10, F.5.6) ===================== */
+/* Panel ostidagi to'liq enli chiziq (maket .banner-chiziq) */
+[data-banner-region='top'] .ui-banner {
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  padding: var(--space-2) var(--space-5);
+}
+/* Sekin aloqa (1): panel ostida ingichka urg'u chizig'i (maket .ingichka-chiziq) */
+[data-banner='slow-progress'] {
+  height: 2px;
+  background: var(--color-accent-text);
+}
+/* Sekin aloqa (2): pastda suzuvchi xabar */
+[data-banner-region='bottom'] {
+  position: fixed;
+  bottom: calc(var(--space-4) + var(--safe-bottom));
+  left: calc(var(--shell-side-now) + (100vw - var(--shell-side-now)) / 2);
+  z-index: var(--z-banner);
+  width: max-content;
+  max-width: calc(100vw - var(--shell-side-now) - 2 * var(--space-4));
+  transform: translateX(-50%);
+}
+[data-banner-region='bottom'] .ui-banner {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-pop);
+}
+/* «Ma'lumot yuklanmoqda…» — pastki chapda, menyudan o'ngda */
+[data-fetch-indicator] {
+  position: fixed;
+  bottom: calc(var(--space-4) + var(--safe-bottom));
+  left: calc(var(--shell-side-now) + var(--space-4));
+  z-index: var(--z-banner);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-pop);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  pointer-events: none;
+}
+[data-fetch-indicator]::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-text);
+  animation: shell-pulse 1.2s var(--ease) infinite alternate;
+}
+@keyframes shell-pulse {
+  from {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-fetch-indicator]::before {
+    animation: none;
+  }
+  .sidebar,
+  .sidebar__toggle .shell-icon {
+    transition: none;
+  }
+}
+
+/* ===================== MOSLASHUV (maket 1480 / 1280 / 1100) ===================== */
+@media (max-width: 1480px) {
+  .topbar__search {
+    width: 296px;
+  }
+}
+@media (max-width: 1280px) {
+  .topbar__search {
+    width: 240px;
+  }
+  .user-menu__trigger-text {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .topbar {
+    padding-inline: var(--space-4);
+  }
+  .shell__content {
+    padding-inline: var(--space-4);
+  }
+}
+
+/*
+ * Telefon (F.14.4, `useIsMobile` → `data-mobile`): menyu ustun emas, ustki panel (drawer) —
+ * kontent to'liq kenglikda; yuqori panel bitta qator. Kompyuter ko'rinishiga tegmaydi.
+ */
+.shell[data-mobile] {
+  --shell-side-now: 0px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.shell[data-mobile] .shell__content {
+  padding: var(--page-pad-y) var(--page-pad-x);
+}
+.shell__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  background: var(--color-overlay);
+}
+.sidebar[data-drawer] {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: var(--z-dialog);
+  /* `align-self: start` (kompyuter, sticky) abspos'ni ham qisqartiradi — panel butun balandlikda. */
+  align-self: stretch;
+  width: min(18rem, 85vw);
+  height: auto;
+  margin: 0;
+  border-width: 0 1px 0 0;
+  border-radius: 0 var(--shell-radius) var(--shell-radius) 0;
+  box-shadow: var(--shadow-modal);
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  padding-inline-start: var(--safe-left);
+}
+.sidebar[data-drawer][hidden] {
+  display: none;
+}
+.sidebar[data-drawer] .sidebar__head {
+  padding-inline-end: var(--space-2);
+}
+.topbar[data-mobile] {
+  flex-wrap: wrap;
   gap: var(--space-1);
+  min-height: 0;
+  padding: calc(var(--space-1) + var(--safe-top)) var(--space-2) var(--space-1);
+}
+.topbar[data-mobile] .topbar__title {
+  flex: 1 1 0;
+  margin-right: 0;
+}
+.topbar[data-mobile] .topbar__search {
+  /* Ochilganda o'z qatorida (eng pastda). */
+  order: 1;
+  flex: 1 1 100%;
+  width: auto;
+  min-width: 0;
+}
+.topbar[data-mobile] .topbar__search .ui-input {
+  padding-inline-end: 10px;
+}
+.topbar[data-mobile] .topbar__actions {
+  gap: var(--space-1);
+}
+.topbar[data-mobile] .user-menu .user-menu__trigger {
+  justify-content: center;
+  min-width: var(--touch-target);
+  padding-inline: var(--space-1);
+}
+.topbar[data-mobile] .user-menu__chevron {
+  display: none;
 }
 
 .auth-layout {
@@ -133,9 +812,8 @@
 }
 .auth-layout__content {
   flex: 1;
-  display: grid;
-  place-items: center;
-  padding: var(--space-4);
+  display: flex;
+  min-width: 0;
 }
 
 .page-message {
@@ -149,4 +827,16 @@
   min-height: 100dvh;
   display: grid;
   place-items: center;
+}
+
+/* Feature sloti yuklanguncha (sekin tarmoq) joyni egallaydigan skelet (`app/featureWiring.tsx` `lazySlot`). */
+.slot-skeleton--row {
+  width: 160px;
+  max-width: 100%;
+  height: var(--control-height-sm);
+}
+.slot-skeleton--fill {
+  flex: 1 1 auto;
+  min-height: 240px;
+  border-radius: var(--radius-lg);
 }

@@ -55,6 +55,7 @@ export const SETTINGS_ANY_OF: Permission[] = [
   'settings.manage',
   'users.manage',
   'audit.read',
+  'interventions.read',
   'templates.manage',
 ];
 
@@ -105,6 +106,13 @@ const settingsChildren: RouteObject[] = [
     ...page(() => import('@/features/audit/pages/AuditPage'), {
       title: 'audit:title',
       permission: 'audit.read',
+    }),
+  },
+  {
+    path: 'interventions',
+    ...page(() => import('@/features/audit/pages/InterventionsPage'), {
+      title: 'interventions:title',
+      permission: 'interventions.read',
     }),
   },
   // features/pipeline
@@ -177,6 +185,7 @@ const featureRoutes: RouteObject[] = [
     path: 'deals',
     ...page(() => import('@/features/deals/board/BoardPage'), {
       title: 'nav:deals',
+      namespaces: ['deals', 'dealsUnsorted'],
       nav: { group: 'sales', order: 30, icon: 'deals' },
     }),
   },
@@ -185,7 +194,8 @@ const featureRoutes: RouteObject[] = [
     path: 'deals/unsorted',
     ...page(() => import('@/features/deals/unsorted/pages/UnsortedPage'), {
       title: 'nav:unsorted',
-      nav: { group: 'sales', order: 35, icon: 'unsorted' },
+      namespaces: ['dealsUnsorted'],
+      nav: { group: 'sales', order: 35, icon: 'unsorted', badgeKey: 'dealsUnsorted' },
     }),
   },
   // features/tasks
@@ -252,6 +262,7 @@ export const routes: RouteObject[] = [
             path: 'login',
             ...page(() => import('@/features/auth/pages/LoginPage'), {
               title: 'auth:login.title',
+              namespaces: ['account'],
             }),
           },
         ],

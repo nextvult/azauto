@@ -4,6 +4,7 @@
   "loadingMore": "Yana yuklanmoqda…",
   "loadMore": "Yana yuklash",
   "tabsLabel": "Mijozlar tablari",
+  "tabsTitle": "Ro'yxat turi",
   "tabs": {
     "ALL": "Hammasi",
     "BOUGHT": "Xarid qilganlar",
@@ -14,8 +15,8 @@
     "COMPLAINTS_RESOLVED": "Shikoyatlar: hal qilingan"
   },
   "toolbar": {
-    "new": "+ Yangi mijoz",
-    "export": "↓ Excel",
+    "new": "Yangi mijoz",
+    "export": "Excel",
     "trash": "Savat"
   },
   "search": {
@@ -139,5 +140,15 @@
     "required": "Majburiy maydon",
     "tooLong": "Juda uzun",
     "phone": "Telefon raqami noto'g'ri (kamida 9 raqam)"
+  },
+  "header": {
+    "description": "Hamma mijoz bitta bazada. Qatorni bossangiz mijoz kartasi ochiladi."
+  },
+  "filter": {
+    "label": "Filtr"
+  },
+  "section": {
+    "sorted": "Oxirgi aloqa bo'yicha",
+    "shown": "{{count}} ta ko'rsatilmoqda, jami {{total}} ta mijoz"
   }
 }

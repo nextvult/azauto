@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Navigate } from 'react-router';
 import { HOME_PATH } from '@/app/router';
 import { useAuthStore } from '@/auth/authStore';
+import { getLoginRedirect } from '@/auth/session';
 
 // F.4.2: `booting` paytida marshrutlar umuman chizilmaydi (providers.tsx), shuning uchun bu yerda
 // faqat ikki holat qoladi.
@@ -9,7 +10,8 @@ import { useAuthStore } from '@/auth/authStore';
 /** Kirmagan xodim `/login` ga (F.4.4.2). Qaytish manzili saqlanmaydi: kirgach doim bosh sahifa (F.4.8). */
 export function RequireAuth({ children }: { children: ReactNode }): ReactNode {
   const status = useAuthStore((s) => s.status);
-  if (status !== 'authenticated') return <Navigate to="/login" replace />;
+  // Sessiya server tomonidan yopilgan bo'lsa — sabab bilan (`?reason=revoked`), aks holda `/login`.
+  if (status !== 'authenticated') return <Navigate to={getLoginRedirect()} replace />;
   return children;
 }
 

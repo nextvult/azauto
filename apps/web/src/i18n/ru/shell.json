@@ -3,7 +3,9 @@
     "label": "Главное меню",
     "collapse": "Свернуть меню",
     "expand": "Развернуть меню",
-    "currentSegment": "Текущий раздел"
+    "currentSegment": "Текущий раздел",
+    "drawerOpen": "Открыть меню",
+    "drawerClose": "Закрыть меню"
   },
   "segment": {
     "RETAIL": "Розница",
@@ -56,5 +58,6 @@
   },
   "placeholder": {
     "text": "Этот раздел готовится."
-  }
+  },
+  "skipToContent": "Перейти к основному содержимому"
 }

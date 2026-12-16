@@ -1,0 +1,63 @@
+/* Holat sahifalari (404, 403, xato, faqat-kompyuter): maket uslubida, qiymatlar tokenlardan. */
+.status-page {
+  width: 100%;
+  max-width: 28rem;
+  margin: var(--space-8) auto;
+  padding: var(--space-6) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.status-page__icon {
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-8) + var(--space-3));
+  height: calc(var(--space-8) + var(--space-3));
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  color: var(--color-primary);
+}
+.status-page h2 {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.status-page p {
+  margin: 0;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+.status-page > .ui-button,
+.status-page > a.ui-button {
+  margin-top: var(--space-2);
+}
+.status-page .ui-error {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+.status-page .ui-error p {
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+.status-page .ui-error .ui-error-request {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-normal);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-family-mono);
+}
+@media (max-width: 680px) {
+  .status-page {
+    margin: var(--space-5) auto;
+    padding: var(--space-5) var(--space-4);
+  }
+}

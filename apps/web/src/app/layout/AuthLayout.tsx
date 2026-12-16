@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Outlet } from 'react-router';
 import { Banners } from '@/app/layout/Banners';
+import { useDocumentMeta, useRouteTitle } from '@/app/useDocumentMeta';
 import './shell.css';
 
 /**
@@ -8,6 +9,8 @@ import './shell.css';
  * Banner'lar shu yerda ham: internet yo'qligi kirishda ham ko'rinsin (F.10).
  */
 export function AuthLayout(): ReactNode {
+  // Tab sarlavhasi: «Kirish — <VITE_APP_NAME>» (kompaniya nomi sozlamasi kirishdan oldin o'qilmaydi).
+  useDocumentMeta({ title: useRouteTitle() });
   return (
     <div className="auth-layout">
       <Banners />

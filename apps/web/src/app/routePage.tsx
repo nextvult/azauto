@@ -42,6 +42,11 @@ export type RouteHandle = {
    * (masalan `/clients/:id` → `/clients`).
    */
   listPath?: string;
+  /**
+   * Sahifa chizilishidan oldin yuklanadigan qo'shimcha namespace'lar (sarlavhanikidan tashqari):
+   * chunk bilan parallel, shunda birinchi kadrda xom kalit ko'rinmaydi (namespace'lar lazy, F.12.1).
+   */
+  namespaces?: string[];
   /** Sahifa chunk'ini oldindan yuklash (menyu hover/focus, F.14.1). `page()` o'zi qo'yadi. */
   preload?: () => Promise<unknown>;
 };
@@ -58,14 +63,15 @@ function titleNamespace(title: string | undefined): string | null {
  * Lazy sahifa (F.14.1): chunk faqat kirilganda yuklanadi. `handle` statik qoladi (menyu va
  * guard'lar sahifa kodi yuklanmasdan ishlaydi). Har sahifada o'z `errorElement` i bor: xato
  * bo'lsa Shell (menyu, yuqori panel) joyida qoladi, faqat sahifa o'rnida xato ko'rinadi.
- * Sarlavha kalitining namespace'i chunk bilan birga yuklanadi: TopBar sarlavhasi (`users:title`)
+ * Sarlavha kalitining namespace'i (va `handle.namespaces`) chunk bilan birga yuklanadi: TopBar sarlavhasi (`users:title`)
  * xom kalit bo'lib ko'rinmaydi (namespace'lar lazy, F.12.1).
  */
 export function page(
   load: () => Promise<PageModule>,
   handle: RouteHandle = {},
 ): Pick<RouteObject, 'lazy' | 'handle' | 'errorElement'> {
-  const ns = titleNamespace(handle.title);
+  const title = titleNamespace(handle.title);
+  const ns = [...new Set([...(title ? [title] : []), ...(handle.namespaces ?? [])])];
   return {
     // Funksiya shakli: obyekt shaklidagi `lazy` ni router yuklagach o'zgartiradi (`lazy.Component =
     // undefined`), statik jadval bir nechta router (testlar) orasida buzilmasin.
@@ -73,7 +79,7 @@ export function page(
       const [mod] = await Promise.all([
         load(),
         // Til fayli yuklanmasa ham sahifa ochilaversin (kalit o'rnida zaxira matn).
-        ns ? loadNamespaces(ns).catch(() => undefined) : undefined,
+        ns.length ? loadNamespaces(ns).catch(() => undefined) : undefined,
       ]);
       return { Component: mod.default };
     },

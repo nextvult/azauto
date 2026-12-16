@@ -6,6 +6,7 @@
   "add": "+ Maydon qo'shish",
   "saved": "Mijoz maydonlari saqlandi",
   "unsaved": "Saqlanmagan o'zgarishlar bor",
+  "unsavedLeave": "Saqlanmagan o'zgarishlar bor. Sahifadan chiqsangiz, ular yo'qoladi. Chiqilsinmi?",
   "invalid": "Belgilangan maydonlarni tekshiring.",
   "row": {
     "legend": "Maydon {{n}}",
@@ -36,7 +37,7 @@
     "label": "Variantlar",
     "hint": "Vergul bilan yoki Enter bosib qo'shing.",
     "listLabel": "Qo'shilgan variantlar",
-    "remove": "«{{option}}» variantini o'chirish"
+    "remove": "«{{field}}» maydonidagi «{{option}}» variantini o'chirish"
   },
   "ideas": {
     "title": "Tez qo'shish:",
@@ -71,5 +72,6 @@
     "OPTIONS_REQUIRED": "Kamida bitta variant qo'shing",
     "TOO_MANY": "Ko'pi bilan {{fields}} ta maydon",
     "SERVER": "Server bu qiymatni qabul qilmadi"
-  }
+  },
+  "listTitle": "Qo'shimcha maydonlar"
 }

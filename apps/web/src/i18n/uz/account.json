@@ -5,10 +5,13 @@
     "submit": "Kirish",
     "showPassword": "Parolni ko'rsatish",
     "hidePassword": "Parolni yashirish",
-    "retryIn": "Qayta urinish: {{time}}"
+    "retryIn": "Qayta urinish: {{time}}",
+    "subtitle": "Login va parolingizni kiriting.",
+    "help": "Hisobingiz yo'q yoki parolni unutdingizmi? Administratorga murojaat qiling."
   },
   "brand": {
-    "slogan": "Savdo, suhbat va ombor — bitta oynada",
+    "slogan": "Savdo, suhbat va mijozlar — bitta oynada",
+    "description": "Mijoz murojaatidan buyurtma yetkazilgunicha — hammasi bir joyda, jamoa bilan birga.",
     "featuresLabel": "Imkoniyatlar",
     "chats": "Suhbatlar",
     "pipeline": "Savdo voronkasi",
@@ -30,7 +33,9 @@
     "confirm": "Yangi parol (yana bir marta)",
     "submit": "Parolni almashtirish",
     "tooShort": "Yangi parol kamida {{min}} belgi bo'lsin",
-    "changed": "Parol almashtirildi. Boshqa qurilmalardagi sessiyalar yopildi."
+    "changed": "Parol almashtirildi. Boshqa qurilmalardagi sessiyalar yopildi.",
+    "hint": "Kamida {{min}} belgi.",
+    "note": "Parol almashgach, boshqa qurilmalardagi sessiyalaringiz yopiladi. Shu qurilmada ishlashda davom etasiz."
   },
   "sessions": {
     "title": "Mening sessiyalarim",

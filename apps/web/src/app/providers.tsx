@@ -18,7 +18,7 @@ import { useAuthStore } from '@/auth/authStore';
 import { onSessionEnd } from '@/auth/session';
 import { usePermission } from '@/auth/usePermission';
 import { i18n, resolveInitialLocale } from '@/i18n';
-import { handleAutosaveSessionEnd } from '@/lib/autosave';
+import { handleAutosaveSessionEnd, setAutosaveUser } from '@/lib/autosave';
 import { storage } from '@/lib/storage';
 import { connectSocket, disconnectSocket, emitSegment } from '@/realtime/socket';
 import { Spinner, Toaster } from '@/ui';
@@ -136,6 +136,12 @@ export function AppProviders(props: { children?: ReactNode }): ReactNode {
   // F.11.4: sessiya tugaganda avtosaqlash navbati — logout'da tozalanadi, majburiy chiqishda
   // saqlanmagan o'zgarishlar sessionStorage'ga (parolsiz) yoziladi.
   useEffect(() => onSessionEnd(handleAutosaveSessionEnd), []);
+  // T5: kiritilmay qolgan o'zgarishlar faqat o'z egasiga (shu tabda boshqa xodim kirsa — o'chadi).
+  // Zustand obunasi sinxron: karta chizilishidan oldin ishlaydi.
+  useEffect(() => {
+    setAutosaveUser(useAuthStore.getState().user?.id ?? null);
+    return useAuthStore.subscribe((s) => setAutosaveUser(s.user?.id ?? null));
+  }, []);
   return (
     <QueryClientProvider client={getQueryClient()}>
       <SessionEffects />

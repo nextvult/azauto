@@ -1,0 +1,56 @@
+{
+  "title": "Aralashuvlar jurnali",
+  "sectionDescription": "Boshqa xodimning mijoziga kim, qachon va qaysi sabab bilan yozgani",
+  "description": "Mas'ul bo'lmagan xodim boshqa xodimning mijoziga yozgan yoki qo'ng'irog'ini ko'targan holatlar va sabablari. Mas'ul o'zgarmaydi. Mijoz nomini bosing — kartasi ochiladi.",
+  "loading": "Jurnal yuklanmoqda…",
+  "loadMore": "Yana yuklash",
+  "columns": {
+    "time": "Vaqt",
+    "user": "Xodim",
+    "kind": "Harakat",
+    "client": "Mijoz",
+    "owner": "Mas'ul",
+    "reason": "Sabab",
+    "content": "Nima yozdi / gaplashdi"
+  },
+  "kind": {
+    "MESSAGE": "Yozdi",
+    "CALL": "Qo'ng'iroq"
+  },
+  "reason": {
+    "none": "Sabab hali berilmagan"
+  },
+  "client": {
+    "number": "№ {{number}}",
+    "unavailable": "Boshqa bo'lim yoki o'chirilgan mijoz",
+    "open": "«{{name}}» mijoz kartasini ochish"
+  },
+  "user": {
+    "unknown": "Noma'lum xodim"
+  },
+  "content": {
+    "noText": "Matnsiz xabar (fayl yoki ovoz)",
+    "messages_one": "Shu kuni {{count}} ta xabar",
+    "messages_few": "Shu kuni {{count}} ta xabar",
+    "messages_many": "Shu kuni {{count}} ta xabar",
+    "messages_other": "Shu kuni {{count}} ta xabar",
+    "call": "Qo'ng'iroq: {{duration}}",
+    "callNoDuration": "Qo'ng'iroq (davomiyligi noma'lum)"
+  },
+  "filters": {
+    "title": "Jurnal filtrlari",
+    "user": "Xodim",
+    "owner": "Mas'ul",
+    "kind": "Harakat",
+    "from": "Sanadan",
+    "to": "Sanagacha",
+    "all": "Hammasi",
+    "reset": "Filtrlarni tozalash"
+  },
+  "empty": {
+    "title": "Hozircha aralashuv yo'q",
+    "hint": "Xodim boshqa xodimning mijoziga sabab bilan yozsa, shu yerda ko'rinadi.",
+    "filtered": "Bu filtrlar bo'yicha yozuv topilmadi",
+    "filteredHint": "Filtrlarni o'zgartiring yoki tozalang."
+  }
+}

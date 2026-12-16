@@ -14,8 +14,18 @@ import {
   conversationsListHandler,
 } from '@/features/conversations/testing/handlers';
 import { makeBoard, makeDealCard, makeStageColumn } from '@/features/deals/testing/factories';
+import { registerDealsRealtime } from '@/features/deals/realtime';
 import { mockBoard, setupStages } from '@/features/deals/testing/handlers';
-import { API, createBadgesHandlers, http, HttpResponse, makeAdmin, makeUser, server } from '@/test';
+import {
+  API,
+  createBadgesHandlers,
+  createUnsortedCountHandlers,
+  http,
+  HttpResponse,
+  makeAdmin,
+  makeUser,
+  server,
+} from '@/test';
 import { renderApp } from '@/test/renderWithProviders';
 
 let offs: Array<() => void> = [];
@@ -139,6 +149,24 @@ describe('Menyu (manba 3.1) va yuqori panel', () => {
     expect(nav.getByRole('link', { name: /Mijozlar/ })).not.toHaveTextContent(/\d/);
   });
 
+  it("«Yangi kelganlar» sanog'i doska javobidan (`unsortedCount`), `deal.accepted` da −1", async () => {
+    server.use(...createUnsortedCountHandlers(7));
+    offs.push(registerDealsRealtime());
+    const { socket } = renderApp({ route: '/settings', user: makeAdmin() });
+    const nav = within(await menu());
+    const link = () => nav.getByRole('link', { name: /Yangi kelganlar/ });
+    await waitFor(() => expect(link()).toHaveTextContent('7'));
+    // Qayta so'ralganda server endi 6 qaytaradi; hodisa darhol −1 qiladi.
+    server.use(...createUnsortedCountHandlers(6));
+    socket.serverEmit('deal.accepted', {
+      dealId: 'd',
+      clientId: 'c',
+      userId: 'u',
+      segment: 'RETAIL',
+    });
+    await waitFor(() => expect(link()).toHaveTextContent('6'));
+  });
+
   it("bildirishnoma qo'ng'irog'i TopBar'da (o'qilmaganlar soni bilan)", async () => {
     server.use(...createBadgesHandlers({ notificationsUnread: 2 }));
     renderApp({ route: '/settings', user: makeAdmin() });
@@ -198,7 +226,9 @@ describe("Feature'lararo ulanish (featureWiring)", () => {
     );
     // Vazifa qatori (vazifa yo'q — «Vazifa qo'yish») va chat (kartada «Karta» havolasisiz).
     const tasks = await screen.findByRole('region', { name: 'Mijoz vazifalari' });
-    expect(within(tasks).getByRole('button', { name: "Vazifa qo'yish" })).toBeInTheDocument();
+    expect(
+      within(tasks).getByRole('button', { name: "Vazifa yo'q — Vazifa qo'yish" }),
+    ).toBeInTheDocument();
     await waitFor(() => expect(document.querySelector('[data-slot="chat"] .chat')).not.toBeNull());
     const chat = within(document.querySelector('[data-slot="chat"]') as HTMLElement);
     expect(chat.getByRole('heading', { level: 2, name: 'Ali Valiyev' })).toBeInTheDocument();

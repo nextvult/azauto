@@ -46,6 +46,7 @@
     "lost": "Не купил"
   },
   "filters": {
+    "title": "Фильтр",
     "search": "Поиск",
     "searchPlaceholder": "Имя, телефон, машина…",
     "owner": "Ответственный",

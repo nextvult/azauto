@@ -12,7 +12,8 @@
   },
   "section": {
     "contact": "Kontakt",
-    "customFields": "Qo'shimcha maydonlar"
+    "customFields": "Qo'shimcha maydonlar",
+    "details": "Asosiy ma'lumotlar"
   },
   "field": {
     "name": "Ism",
@@ -151,7 +152,8 @@
     "reopenTitle": "Murojaatni qayta ochish",
     "reopenReason": "Sabab",
     "reopened": "Murojaat qayta ochildi",
-    "closed": "Yopilgan murojaatlar ({{count}})"
+    "closed": "Yopilgan murojaatlar ({{count}})",
+    "openedAt": "Ochilgan"
   },
   "vehicle": {
     "add": "+ Avtomobil qo'shish",
@@ -319,5 +321,10 @@
       "plateNumber": "Davlat raqami noto'g'ri",
       "vehicleTypeCode": "Turini ro'yxatdan tanlang"
     }
+  },
+  "column": {
+    "info": "Murojaat va mijoz",
+    "infoHint": "Savdo bosqichi, kontakt, avtomobil, xaridlar",
+    "infoHintShop": "Savdo bosqichi, kontakt, do'kon, xaridlar"
   }
 }

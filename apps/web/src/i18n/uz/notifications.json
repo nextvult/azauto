@@ -2,6 +2,7 @@
   "title": "Bildirishnomalar",
   "bell": "Bildirishnomalar",
   "bellUnread": "Bildirishnomalar: {{count}} ta o'qilmagan",
+  "viewAll": "Hammasi",
   "markAllRead": "Hammasini o'qildi",
   "open": "Ochish",
   "openFor": "Ochish: {{name}}",
@@ -36,5 +37,6 @@
     "SHOP_ORDER_CANCELLED": "Do'kon buyurtmasi bekor qilindi",
     "COACH_DAILY_REPORT": "Kunlik hisobot",
     "unknown": "Bildirishnoma"
-  }
+  },
+  "newCount": "{{count}} ta yangi"
 }

@@ -7,6 +7,7 @@
   },
   "saved": "Voronka saqlandi",
   "list": {
+    "title": "Bosqichlar ro'yxati",
     "label": "Voronka bosqichlari",
     "minOne": "Kamida bitta bosqich qolishi shart."
   },
@@ -54,7 +55,8 @@
     "title": "Saqlanmagan o'zgarishlar bor",
     "body": "Savdo turini almashtirsangiz, voronkadagi saqlanmagan o'zgarishlar yo'qoladi.",
     "stay": "Qolish",
-    "discard": "O'zgarishlarni tashlash"
+    "discard": "O'zgarishlarni tashlash",
+    "leave": "Saqlanmagan o'zgarishlar bor. Sahifadan chiqsangiz, ular yo'qoladi. Chiqilsinmi?"
   },
   "distribution": {
     "title": "Murojaatlarni taqsimlash",

@@ -1,6 +1,6 @@
 {
-  "title": "Aralashuvlar jurnali",
-  "description": "Tizimdagi muhim o'zgarishlar: kim, qachon va nimani o'zgartirgani.",
+  "title": "Audit jurnali",
+  "description": "Tizimdagi texnik o'zgarishlar: kirish va chiqishlar, sessiyalar, xodim va sozlamalar o'zgarishi — kim, qachon, nimani.",
   "loading": "Jurnal yuklanmoqda…",
   "loadMore": "Yana yuklash",
   "columns": {

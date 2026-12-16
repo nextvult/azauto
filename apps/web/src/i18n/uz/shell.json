@@ -3,7 +3,9 @@
     "label": "Asosiy menyu",
     "collapse": "Menyuni yig'ish",
     "expand": "Menyuni yoyish",
-    "currentSegment": "Joriy bo'lim"
+    "currentSegment": "Joriy bo'lim",
+    "drawerOpen": "Menyuni ochish",
+    "drawerClose": "Menyuni yopish"
   },
   "segment": {
     "RETAIL": "Dona",
@@ -56,5 +58,6 @@
   },
   "placeholder": {
     "text": "Bu bo'lim tayyorlanmoqda."
-  }
+  },
+  "skipToContent": "Asosiy mazmunga o'tish"
 }

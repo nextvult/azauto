@@ -31,11 +31,11 @@ vi.mock('@/lib/autosave', async (importOriginal) => ({
 
 const TEXT = {
   required: "Yangilash kerak — CRM yangi versiyasi qo'yilgan, o'zgarishlar saqlanmayapti",
-  offline: "⚠ Internet aloqasi yo'q. Xabarlar aloqa tiklangach yuboriladi.",
+  offline: "Internet aloqasi yo'q. Xabarlar aloqa tiklangach yuboriladi.",
   server: "Server bilan aloqa yo'q. O'zgarishlar aloqa tiklanganda saqlanadi.",
   timeout: 'Server javob bermadi. Internetni tekshiring.',
   slow: 'Aloqa sekin — kutilmoqda…',
-  available: '✨ Yangi versiya bor',
+  available: 'Yangi versiya bor',
 };
 
 function renderBanners(qc: QueryClient = createTestQueryClient()) {

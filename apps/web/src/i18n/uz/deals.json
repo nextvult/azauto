@@ -46,6 +46,7 @@
     "lost": "Olmadi"
   },
   "filters": {
+    "title": "Filtr",
     "search": "Qidirish",
     "searchPlaceholder": "Ism, telefon, mashina…",
     "owner": "Mas'ul",

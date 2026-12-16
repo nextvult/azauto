@@ -7,12 +7,19 @@ import { useSyncExternalStore } from 'react';
 type Counts = Readonly<Record<string, number>>;
 
 let counts: Counts = {};
+/** Bir nechta manba (`GET /badges`, «Yangi kelganlar» soni): har biri o'z kalitlarini yozadi. */
+const sources = new Map<string, Counts>();
 const listeners = new Set<() => void>();
 
-/** Manba yangi qiymatlarni beradi (o'zgarmagan bo'lsa ham chaqirilishi mumkin). */
-export function setNavBadges(next: Counts): void {
-  if (next === counts) return;
-  counts = next;
+/**
+ * Manba yangi qiymatlarni beradi (o'zgarmagan bo'lsa ham chaqirilishi mumkin). `source` — manba
+ * nomi: boshqa manbaning kalitlari o'chib ketmaydi. Bo'sh obyekt — manba o'z kalitlarini olib tashlaydi.
+ */
+export function setNavBadges(next: Counts, source = 'badges'): void {
+  if (sources.get(source) === next) return;
+  if (Object.keys(next).length === 0) sources.delete(source);
+  else sources.set(source, next);
+  counts = Object.assign({}, ...sources.values()) as Counts;
   for (const l of [...listeners]) l();
 }
 
@@ -30,5 +37,7 @@ export function useNavBadge(key: string | undefined): number | null {
 }
 
 export function resetForTests(): void {
-  setNavBadges({});
+  sources.clear();
+  counts = {};
+  for (const l of [...listeners]) l();
 }

@@ -36,8 +36,8 @@
       "description": "Xodim qo'shish, rol, parol va sessiyalar"
     },
     "audit": {
-      "title": "Aralashuvlar jurnali",
-      "description": "Kim, qachon, nimani o'zgartirgani"
+      "title": "Audit jurnali",
+      "description": "Texnik jurnal: kirishlar, sessiyalar va sozlamalar o'zgarishi"
     }
   },
   "reset": {
@@ -105,8 +105,6 @@
     "moveDown": "{{n}}-qatorni pastga",
     "remove": "{{n}}-qatorni o'chirish",
     "addTo": "«{{list}}» ga qo'shish",
-    "upSymbol": "↑",
-    "downSymbol": "↓",
     "lostReasons": {
       "title": "Yo'qotish sabablari",
       "description": "Murojaat «Sotilmadi» bo'lganda tanlanadigan sabablar."
@@ -144,6 +142,7 @@
     "decimal": "Musbat son (masalan 12100 yoki 12100.5)",
     "format": "Format noto'g'ri",
     "number": "Son kiriting",
+    "integer": "Butun son kiriting",
     "choice": "Ro'yxatdan tanlang",
     "invalid": "Qiymat noto'g'ri",
     "DUPLICATE": "Takrorlanmasin",
@@ -151,5 +150,7 @@
     "INVALID_TIMEZONE": "Vaqt zonasi noto'g'ri",
     "MUST_BE_POSITIVE": "Musbat son bo'lsin",
     "RESERVED_CODE": "Bu kod tizimga band (MERGED)"
-  }
+  },
+  "unsavedLeave": "Saqlanmagan o'zgarishlar bor. Sahifadan chiqsangiz, ular yo'qoladi. Chiqilsinmi?",
+  "unsaved": "Saqlanmagan o'zgarishlar bor"
 }

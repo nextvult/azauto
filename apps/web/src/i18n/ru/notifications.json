@@ -2,6 +2,7 @@
   "title": "Уведомления",
   "bell": "Уведомления",
   "bellUnread": "Уведомления, непрочитанных: {{count}}",
+  "viewAll": "Все",
   "markAllRead": "Прочитать все",
   "open": "Открыть",
   "openFor": "Открыть: {{name}}",
@@ -36,5 +37,6 @@
     "SHOP_ORDER_CANCELLED": "Заказ из магазина отменён",
     "COACH_DAILY_REPORT": "Ежедневный отчёт",
     "unknown": "Уведомление"
-  }
+  },
+  "newCount": "Новых: {{count}}"
 }

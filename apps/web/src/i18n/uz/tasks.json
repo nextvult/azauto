@@ -1,7 +1,7 @@
 {
   "title": "Vazifalar",
   "page": {
-    "new": "+ Vazifa"
+    "new": "Yangi vazifa"
   },
   "filters": {
     "title": "Vazifalar filtri",
@@ -10,9 +10,9 @@
     "allOwners": "Hamma xodimlar",
     "view": "Ko'rinish",
     "all": "Hammasi",
-    "auto": "✨ Avtomatik ({{n}})",
-    "recontact": "🔁 Qayta aloqa ({{n}})",
-    "doneCount": "✓ Bajarilganlar ({{n}})",
+    "auto": "Avtomatik",
+    "recontact": "Qayta aloqa",
+    "doneCount": "Bajarilganlar",
     "done": "Bajarilgan vazifalar"
   },
   "columns": {
@@ -51,8 +51,8 @@
     "recontact": "Qayta aloqa",
     "callOnly": "Faqat qo'ng'iroq",
     "prepared": "Tayyor xabar bor",
-    "complete": "✓ Bajarildi",
-    "move": "⏰ Ko'chirish",
+    "complete": "Bajarildi",
+    "move": "Ko'chirish",
     "moveLabel": "Muddatni ko'chirish: {{name}}",
     "edit": "Tahrirlash",
     "open": "Ochish",
@@ -73,11 +73,11 @@
     "clientHint": "Ismi, raqami yoki telefoni (kamida 2 belgi)",
     "clientNone": "Mijoz topilmadi",
     "clientResults": "Topilgan mijozlar",
-    "complete": "✓ Bajarildi",
+    "complete": "Bajarildi",
     "readonlyDone": "Vazifa bajarilgan, o'zgartirib bo'lmaydi.",
     "readonlyCancelled": "Vazifa bekor qilingan, o'zgartirib bo'lmaydi.",
     "openClient": "Mijozni ochish",
-    "preparedMessage": "📝 Tayyor xabar:",
+    "preparedMessage": "Tayyor xabar:",
     "type": "Turi",
     "dueAt": "Muddati",
     "owner": "Mas'ul xodim",
@@ -120,6 +120,7 @@
     "submit": "Vazifa qo'yish",
     "done": "Yangi: {{created}}, yangilandi: {{updated}}",
     "skippedTitle": "O'tkazib yuborilgan mijozlar: {{n}}",
+    "clientFallback": "Mijoz …{{id}}",
     "clientsInvalid": "Mijozlar ro'yxati noto'g'ri (1–500, takrorsiz)",
     "reason": {
       "NO_OPEN_DEAL": "ochiq murojaati yo'q",
@@ -134,9 +135,10 @@
     "more": "Yana yuklash"
   },
   "main": {
-    "none": "⚠ Vazifa yo'q",
+    "none": "Vazifa yo'q",
     "open": "Asosiy vazifa: {{due}}",
-    "create": "Vazifa qo'yish"
+    "create": "Vazifa qo'yish",
+    "legendNext": "Keyingi vazifa"
   },
   "autoLine": {
     "awaitingReply": "Mijoz javob bermadi — tekshiring",

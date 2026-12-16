@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { api } from '@/api/client';
 import { pipelineKeys } from '@/api/keys';
+import { keepRouteOnNextSegmentSwitch } from '@/app/guards/keepRoute';
 import { Shell } from '@/app/layout/Shell';
 import { getCurrentSegment, useSegment } from '@/app/segmentStore';
 import { storage } from '@/lib/storage';
@@ -140,5 +141,69 @@ describe('T12: segment', () => {
     await user.click(screen.getByRole('button', { name: 'Optom' }));
     expect(await screen.findByText("ro'yxat")).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/items');
+  });
+
+  it("F.9.5.3 poygasi: ro'yxatga qaytguncha `:id` sahifa YANGI segment bilan chizilmaydi (so'rov ketmaydi)", async () => {
+    const seen: string[] = [];
+    function Card(): ReactNode {
+      const segment = useSegment();
+      seen.push(segment);
+      return <p>karta {segment}</p>;
+    }
+    let releaseList!: () => void;
+    const listReady = new Promise<void>((r) => (releaseList = r));
+    const admin = makeAdmin({ name: 'Admin Poyga' });
+    const { user, router } = renderRoutes(
+      [
+        {
+          element: <Shell />,
+          children: [
+            {
+              path: 'items',
+              // Sekin chunk: yo'naltirish shu yuklanguncha tugamaydi.
+              lazy: async () => {
+                await listReady;
+                return { Component: () => <p>ro'yxat</p> };
+              },
+            },
+            { path: 'items/:id', element: <Card />, handle: { listPath: '/items' } },
+          ],
+        },
+      ],
+      { route: '/items/42', user: admin },
+    );
+    expect(await screen.findByText('karta RETAIL')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Admin Poyga' }));
+    await user.click(screen.getByRole('button', { name: 'Optom' }));
+    await waitFor(() => expect(screen.queryByText(/^karta/)).not.toBeInTheDocument());
+    releaseList();
+    expect(await screen.findByText("ro'yxat")).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/items');
+    expect(seen).not.toContain('WHOLESALE');
+  });
+
+  it('«shu sahifada qolish» istisnosi (keepRoute): karta yangi segmentda qoladi', async () => {
+    function Card(): ReactNode {
+      return <p>karta {useSegment()}</p>;
+    }
+    const admin = makeAdmin({ name: 'Admin Qol' });
+    const { user, router } = renderRoutes(
+      [
+        {
+          element: <Shell />,
+          children: [
+            { path: 'items', element: <p>ro'yxat</p> },
+            { path: 'items/:id', element: <Card />, handle: { listPath: '/items' } },
+          ],
+        },
+      ],
+      { route: '/items/42', user: admin },
+    );
+    expect(await screen.findByText('karta RETAIL')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Admin Qol' }));
+    keepRouteOnNextSegmentSwitch();
+    await user.click(screen.getByRole('button', { name: 'Optom' }));
+    expect(await screen.findByText('karta WHOLESALE')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/items/42');
   });
 });

@@ -54,19 +54,19 @@
     "summary": "{{stage}} · {{owner}}"
   },
   "actions": {
-    "copy": "🔗 Nusxalash",
+    "copy": "Havolani nusxalash",
     "copyLabel": "«{{name}}» havolasini nusxalash",
     "copied": "Havola nusxalandi",
     "copyFailed": "Nusxalab bo'lmadi. Havola: {{url}}",
-    "open": "Ochish ↗",
+    "open": "Ochish",
     "openLabel": "«{{name}}» formasini yangi oynada ochish",
-    "pause": "❚❚",
+    "pause": "To'xtatish",
     "pauseLabel": "«{{name}}» ni to'xtatish",
-    "resume": "▶",
+    "resume": "Yoqish",
     "resumeLabel": "«{{name}}» ni yoqish",
     "paused": "«{{name}}» to'xtatildi",
     "resumed": "«{{name}}» yoqildi",
-    "edit": "✎",
+    "edit": "Tahrirlash",
     "editLabel": "«{{name}}» ni tahrirlash",
     "delete": "O'chirish",
     "deleteLabel": "«{{name}}» ni o'chirish"
@@ -76,6 +76,11 @@
     "confirm": "«{{name}}» o'chirilsinmi? Kelgan arizalar o'chmaydi.",
     "submit": "O'chirish",
     "done": "«{{name}}» o'chirildi"
+  },
+  "pause": {
+    "title": "Manbani to'xtatish",
+    "confirm": "«{{name}}» to'xtatilsinmi? To'xtatilgan manbadan yangi arizalar va murojaatlar qabul qilinmaydi. Keyin qayta yoqish mumkin.",
+    "submit": "To'xtatish"
   },
   "editor": {
     "createTitle": "Yangi forma",

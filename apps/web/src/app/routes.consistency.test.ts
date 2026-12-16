@@ -52,6 +52,7 @@ function contract(h: RouteHandle | undefined) {
     nav: h?.nav,
     desktopOnly: h?.desktopOnly,
     listPath: h?.listPath,
+    namespaces: h?.namespaces,
   };
 }
 
@@ -111,10 +112,11 @@ describe('router.tsx ↔ features/*/routes.tsx', () => {
       ...customFieldsSettingsSections,
       ...conversationsSettingsSections,
     ]) {
+      // `introKey` (ichki sahifa sarlavhasi izohi) — faqat layout uchun, registrda qo'shimcha bo'lishi mumkin.
       expect(
         SETTINGS_SECTIONS.find((s) => s.path === row.path),
         row.path,
-      ).toEqual(row);
+      ).toMatchObject(row);
     }
   });
 
