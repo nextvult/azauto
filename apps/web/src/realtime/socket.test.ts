@@ -43,6 +43,9 @@ vi.mock(import('@/auth/session'), async (importOriginal) => {
   };
 });
 
+// Standart (lazy) yo'l uchun: `setSocketFactory(null)` bo'lganda shu `io` chaqiriladi.
+vi.mock('socket.io-client', () => ({ io: vi.fn() }));
+
 /** Sessiya tugashini simulyatsiya: socket modulining `onSessionEnd` tinglovchisini chaqiradi. */
 function endSession(kind: 'logout' | 'force'): void {
   const cb = vi.mocked(onSessionEnd).mock.calls.at(-1)![0];
@@ -82,6 +85,39 @@ afterEach(() => {
   clearSession();
   vi.useRealTimers();
   vi.clearAllMocks();
+});
+
+describe('socket.io-client lazy yuklanadi (F.16.9)', () => {
+  async function ioMock() {
+    const { io } = await import('socket.io-client');
+    vi.mocked(io).mockImplementation(() => createMockSocket() as unknown as ReturnType<typeof io>);
+    return vi.mocked(io);
+  }
+
+  it('StrictMode: connect → disconnect → connect — bitta ulanish (brauzerda ham tekshirildi)', async () => {
+    const io = await ioMock();
+    setSocketFactory(null);
+    login();
+    connectSocket();
+    expect(getSocket()).toBeNull(); // kutubxona hali yuklanmoqda
+    disconnectSocket();
+    connectSocket();
+    await vi.waitFor(() => expect(getSocket()).not.toBeNull());
+    expect(io).toHaveBeenCalledTimes(1);
+  });
+
+  it('yuklanayotganda sessiya tugadi — kech kelgan ulanish yaratilmaydi', async () => {
+    const io = await ioMock();
+    setSocketFactory(null);
+    login();
+    connectSocket();
+    disconnectSocket();
+    clearSession();
+    await new Promise((r) => setTimeout(r, 0));
+    await import('socket.io-client');
+    expect(io).not.toHaveBeenCalled();
+    expect(getSocket()).toBeNull();
+  });
 });
 
 describe('connectSocket (F.6.1)', () => {

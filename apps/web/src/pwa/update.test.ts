@@ -11,6 +11,7 @@ import {
 import {
   applyUpdate,
   CONTROLLER_WAIT_MS,
+  INSTALL_WAIT_MS,
   listenSwMessages,
   registerServiceWorker,
   resetForTests,
@@ -76,6 +77,49 @@ describe('Yangi versiya (F.13.4, 1-manba: SW)', () => {
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
+  it('«Yangilash» yangi SW hali yo‘q paytda (panel X-App-Version dan): update() → o‘rnatilishini kutadi → SKIP_WAITING', async () => {
+    // Brauzerda topilgan: avval darhol qayta yuklardi → yangi SW keyin `waiting` ga tushib, panel
+    // qayta yuklangandan keyin yana chiqardi.
+    const sw = installFakeServiceWorker();
+    const postMessage = vi.fn(() => {
+      sw.container.dispatchEvent(new Event('controllerchange'));
+    });
+    const installing = Object.assign(new EventTarget(), { state: 'installing', postMessage });
+    sw.registration.update.mockImplementation(() => {
+      sw.registration.installing = installing;
+      return Promise.resolve();
+    });
+    watchRegistration(sw.registration as unknown as ServiceWorkerRegistration);
+    const p = applyUpdate();
+    await vi.waitFor(() => expect(sw.registration.update).toHaveBeenCalled());
+    expect(reload).not.toHaveBeenCalled();
+    installing.state = 'installed';
+    sw.registration.installing = null;
+    sw.registration.waiting = installing;
+    installing.dispatchEvent(new Event('statechange'));
+    await p;
+    expect(postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('yangi SW topilmasa yoki o‘rnatilish cho‘zilsa — baribir qayta yuklaydi', async () => {
+    vi.useFakeTimers();
+    const sw = installFakeServiceWorker();
+    watchRegistration(sw.registration as unknown as ServiceWorkerRegistration);
+    await applyUpdate(); // update() hech narsa topmadi
+    expect(reload).toHaveBeenCalledTimes(1);
+
+    const installing = Object.assign(new EventTarget(), { state: 'installing' });
+    sw.registration.update.mockImplementation(() => {
+      sw.registration.installing = installing;
+      return Promise.resolve();
+    });
+    const p = applyUpdate();
+    await vi.advanceTimersByTimeAsync(INSTALL_WAIT_MS);
+    await p;
+    expect(reload).toHaveBeenCalledTimes(2);
+  });
+
   it("controllerchange kelmasa ham kutib qayta yuklaydi; SW yo'q — darhol", async () => {
     vi.useFakeTimers();
     const sw = installFakeServiceWorker();
@@ -120,9 +164,14 @@ describe('Yangi versiya (F.13.4, 1-manba: SW)', () => {
     sw.container.dispatchEvent(
       new MessageEvent('message', { data: { type: 'NAVIGATE', url: '/clients/1' } }),
     );
-    sw.container.dispatchEvent(
-      new MessageEvent('message', { data: { type: 'NAVIGATE', url: '//evil.example' } }),
-    );
+    for (const url of [
+      '//evil.example',
+      '/\\evil.example',
+      '/\t/evil.example',
+      'https://evil.example',
+    ]) {
+      sw.container.dispatchEvent(new MessageEvent('message', { data: { type: 'NAVIGATE', url } }));
+    }
     off();
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith('/clients/1');

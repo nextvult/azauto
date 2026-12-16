@@ -17,4 +17,4 @@ export { createAuthHandlers, refreshUnauthorized } from './auth';
 export { createSettingsHandlers } from './settings';
 export { createPipelineHandlers, defaultStages } from './pipeline';
 export { createCustomFieldsHandlers } from './customFields';
-export { createBadgesHandlers } from './badges';
+export { createBadgesHandlers, createUnsortedCountHandlers } from './badges';

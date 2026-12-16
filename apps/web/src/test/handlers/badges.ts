@@ -18,4 +18,17 @@ export function createBadgesHandlers(counts: Record<string, number> = {}) {
   ];
 }
 
-export const badgesHandlers = createBadgesHandlers();
+/**
+ * Menyudagi «Yangi kelganlar» sanog'i doska javobidan (`unsortedCount`, `app/layout/featureSlots.tsx`):
+ * Shell har doim `GET /deals/board` ni so'raydi — standart bo'sh doska. Doska testlari o'z
+ * `mockBoard` handlerini ustidan qo'yadi.
+ */
+export function createUnsortedCountHandlers(unsortedCount = 0) {
+  return [
+    http.get(`${API}/deals/board`, () =>
+      HttpResponse.json({ stages: [], unsortedCount, noTaskCount: 0 }),
+    ),
+  ];
+}
+
+export const badgesHandlers = [...createBadgesHandlers(), ...createUnsortedCountHandlers()];

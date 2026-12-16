@@ -70,8 +70,15 @@ export function useFlatItems<T extends { id: string }>(
 type ScrollOptions = {
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
-  fetchNextPage: () => unknown;
+  fetchNextPage: (opts?: { cancelRefetch?: boolean }) => unknown;
 };
+
+/**
+ * Keyingi sahifani so'rash: yuklanayotgan bo'lsa yangisi boshlanmaydi. TanStack'ning standarti
+ * (`cancelRefetch: true`) ketayotgan so'rovni bekor qilib qaytadan yuboradi — avto-yuklash va
+ * «Yana yuklash» tugmasi bir vaqtda chaqirsa `ERR_ABORTED` va ortiqcha so'rov bo'lardi.
+ */
+export const NEXT_PAGE_ONCE = { cancelRefetch: false } as const;
 
 /** `fetchNextPage` natijasi xato bilan tugaganmi (TanStack rad etmaydi, `isError` beradi). */
 function isFailedResult(r: unknown): boolean {
@@ -112,7 +119,7 @@ export function useInfiniteScroll(o: ScrollOptions): RefCallback<Element> {
       return;
     }
     lockedRef.current = true;
-    void Promise.resolve(cur.fetchNextPage()).then((r) => {
+    void Promise.resolve(cur.fetchNextPage(NEXT_PAGE_ONCE)).then((r) => {
       lockedRef.current = false;
       recheckRef.current = !isFailedResult(r);
       maybeRecheck();

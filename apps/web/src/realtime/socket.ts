@@ -1,7 +1,7 @@
 // Socket.IO ulanishi (F.6.1). Bitta ulanish, faqat `authenticated` bo'lganda.
 import type { Segment } from '@azauto/shared';
 import { useSyncExternalStore } from 'react';
-import { io, type Socket } from 'socket.io-client';
+import type { Socket } from 'socket.io-client';
 import { getQueryClient } from '@/api/queryClient';
 import { isApiError } from '@/api/errors';
 import { getAccessToken, useAuthStore } from '@/auth/authStore';
@@ -39,12 +39,28 @@ const RECONNECT_MAX_MS = 10_000;
 
 const TOKEN_ERRORS = new Set(['AUTH_TOKEN_EXPIRED', 'AUTH_TOKEN_INVALID']);
 
-function defaultFactory(opts: SocketFactoryOptions): AppSocket {
+type SocketFactory = (opts: SocketFactoryOptions) => AppSocket;
+
+/**
+ * F.16.9: `socket.io-client` (~12 KB gzip) boshlang'ich yuklanishga kirmaydi — kirgandan keyin
+ * (birinchi `connectSocket`) yuklanadi. Login sahifasiga socket kerak emas.
+ */
+let ioLoad: Promise<SocketFactory> | null = null;
+function loadDefaultFactory(): Promise<SocketFactory> {
   // URL yo'q: bir domen (dev'da Vite proxy `/socket.io`, F.4.9).
-  return io(opts);
+  ioLoad ??= import('socket.io-client').then(
+    ({ io }) =>
+      (opts: SocketFactoryOptions) =>
+        io(opts),
+  );
+  // Yuklanmasa keyingi urinishda qayta so'raladi.
+  ioLoad.catch(() => (ioLoad = null));
+  return ioLoad;
 }
 
-let factory: ((opts: SocketFactoryOptions) => AppSocket) | null = null;
+let factory: SocketFactory | null = null;
+/** Lazy yuklash davomida `disconnectSocket` chaqirilsa (StrictMode, chiqish) — kech kelgan ulanish bekor. */
+let connectGen = 0;
 
 let socket: AppSocket | null = null;
 let status: SocketStatus = 'disconnected';
@@ -194,7 +210,27 @@ function readAuth(cb: (data: SocketAuthPayload) => void): void {
 /** Faqat `authenticated` bo'lganda ulanadi; allaqachon ulangan bo'lsa hech narsa qilmaydi. */
 export function connectSocket(): void {
   if (socket || useAuthStore.getState().status !== 'authenticated') return;
+  if (factory) {
+    start(factory);
+    return;
+  }
+  const gen = ++connectGen;
+  setStatus('connecting');
+  loadDefaultFactory().then(
+    (f) => {
+      if (gen !== connectGen || socket || useAuthStore.getState().status !== 'authenticated')
+        return;
+      start(f);
+    },
+    (err: unknown) => {
+      if (gen !== connectGen) return;
+      console.error('[realtime] socket.io-client yuklanmadi', err);
+      setStatus('disconnected');
+    },
+  );
+}
 
+function start(create: SocketFactory): void {
   // Sessiya tugaganda (logout/force) socket, navbat va segment tozalanadi.
   offSession?.();
   offSession = onSessionEnd(() => {
@@ -205,7 +241,7 @@ export function connectSocket(): void {
   offCore?.();
   offCore = registerCoreHandlers();
 
-  const s = (factory ?? defaultFactory)({
+  const s = create({
     auth: readAuth,
     transports: ['websocket', 'polling'],
     reconnectionDelay: RECONNECT_MIN_MS,
@@ -222,6 +258,7 @@ export function connectSocket(): void {
 }
 
 export function disconnectSocket(): void {
+  connectGen += 1;
   clearRetry();
   clearLongTimer();
   detachRegistry();
@@ -265,7 +302,7 @@ export function emitSegment(segment: Segment): void {
 }
 
 /** Test: `createMockSocket` ni berish uchun. `null` — standart `socket.io-client`. */
-export function setSocketFactory(f: ((opts: SocketFactoryOptions) => AppSocket) | null): void {
+export function setSocketFactory(f: SocketFactory | null): void {
   factory = f;
 }
 

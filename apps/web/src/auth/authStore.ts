@@ -33,6 +33,8 @@ const EMPTY: ReadonlySet<Permission> = new Set<Permission>();
  * shunda devtools/persist orqali tasodifan chiqib ketmaydi.
  */
 let accessToken: string | null = null;
+/** Token qabul qilingan mahalliy vaqt (`Date.now()`): muddatni soat farqisiz baholash uchun (refresh.ts). */
+let accessTokenReceivedAt = 0;
 
 export const useAuthStore = create<AuthState>()(() => ({
   status: 'booting',
@@ -44,9 +46,15 @@ export function getAccessToken(): string | null {
   return accessToken;
 }
 
+/** `getAccessToken()` qachon (mahalliy `Date.now()`) qabul qilingan. */
+export function getAccessTokenReceivedAt(): number {
+  return accessTokenReceivedAt;
+}
+
 /** Yangi token (login, refresh, parol almashtirish). `user` berilsa holat `authenticated`. */
 export function setSession(s: { accessToken: string; user?: AuthUser }): void {
   accessToken = s.accessToken;
+  accessTokenReceivedAt = Date.now();
   if (s.user) setUser(s.user);
 }
 

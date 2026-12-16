@@ -34,6 +34,10 @@ function cached<T extends Intl.DateTimeFormat | Intl.NumberFormat>(key: string, 
   return f as T;
 }
 
+/**
+ * Sana qismlari ru-RU qoidasi bilan olinadi: Chrome'ning ICU to'plamida `uz` sana ma'lumoti yo'q
+ * («2026-12-16 06:52» chiqadi). Ikkala tilda ham bir xil: «16.12.2026» va «16.12.2026 06:52».
+ */
 export function formatDate(
   iso: string,
   opts: { locale: string; timeZone: string; style?: 'date' | 'time' | 'datetime' },
@@ -42,37 +46,74 @@ export function formatDate(
   if (Number.isNaN(d.getTime())) return '';
   const style = opts.style ?? 'datetime';
   const f = cached(
-    `d|${opts.locale}|${opts.timeZone}|${style}`,
-    () =>
-      new Intl.DateTimeFormat(intlLocale(opts.locale), {
-        ...DATE_STYLES[style],
-        timeZone: opts.timeZone,
-      }),
+    `d|${opts.timeZone}|${style}`,
+    () => new Intl.DateTimeFormat('ru-RU', { ...DATE_STYLES[style], timeZone: opts.timeZone }),
   );
-  return f.format(d);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    f.formatToParts(d).find((p) => p.type === type)?.value ?? '';
+  const date = `${part('day')}.${part('month')}.${part('year')}`;
+  const time = `${part('hour')}:${part('minute')}`;
+  if (style === 'date') return date;
+  if (style === 'time') return time;
+  return `${date} ${time}`;
 }
 
 const DECIMAL_RE = /^-?\d+(\.\d+)?$/;
 
-/** Pul: satr `Decimal` aniqligini yo'qotmasdan (masalan `"12345678901234567.89"`). */
+/**
+ * Son formati uchun til. Chrome'ning ICU to'plamida `uz` son belgilari yo'q (natija «1,250,000.5»,
+ * ingliz uslubi), shuning uchun `uz` da `ru-RU` qoidasi olinadi: o'zbek yozuvidagi bilan bir xil
+ * (guruh — bo'sh joy, kasr — vergul) va hamma brauzerda barqaror.
+ */
+function numberLocale(locale: string): string {
+  return locale === 'uz' ? 'ru-RU' : intlLocale(locale);
+}
+
+/** Valyuta nomi foydalanuvchi tilida (Intl `UZS` kodini ko'rsatadi). Ro'yxatda yo'q — Intl belgisi. */
+const CURRENCY_LABELS: Record<string, Record<string, string>> = {
+  UZS: { uz: "so'm", ru: 'сум' },
+};
+
+/** Son va valyuta nomi orasida bo'linmaydigan bo'sh joy (satr oxirida ajralib qolmasin). */
+const NBSP = '\u00a0';
+
+/** Butun summa kasrsiz («31 000 000»), kasri bor — ikki xona («1 250 000,50»). */
+const MONEY_DIGITS = {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  trailingZeroDisplay: 'stripIfInteger',
+} as const satisfies Intl.NumberFormatOptions;
+
+/**
+ * Pul: satr `Decimal` aniqligini yo'qotmasdan (masalan `"12345678901234567.89"`).
+ * `UZS` → «31 000 000 so'm» / «31 000 000 сум»; boshqa valyuta — Intl belgisi («1 200 $»).
+ */
 export function formatMoney(decimal: string, opts: { locale: string; currency?: string }): string {
   const value = decimal.trim();
   if (!DECIMAL_RE.test(value)) return decimal;
+  const label = opts.currency ? CURRENCY_LABELS[opts.currency]?.[opts.locale] : undefined;
+  const intlCurrency = opts.currency && !label ? opts.currency : '';
   const f = cached(
-    `m|${opts.locale}|${opts.currency ?? ''}`,
+    `m|${opts.locale}|${intlCurrency}`,
     () =>
       new Intl.NumberFormat(
-        intlLocale(opts.locale),
-        opts.currency
-          ? { style: 'currency', currency: opts.currency, maximumFractionDigits: 2 }
-          : { maximumFractionDigits: 2 },
+        numberLocale(opts.locale),
+        intlCurrency
+          ? {
+              style: 'currency',
+              currency: intlCurrency,
+              currencyDisplay: 'narrowSymbol',
+              ...MONEY_DIGITS,
+            }
+          : MONEY_DIGITS,
       ),
   );
-  return f.format(value as Intl.StringNumericLiteral);
+  const out = f.format(value as Intl.StringNumericLiteral);
+  return label ? `${out}${NBSP}${label}` : out;
 }
 
 export function formatNumber(n: number | string, locale: string): string {
-  const f = cached(`n|${locale}`, () => new Intl.NumberFormat(intlLocale(locale)));
+  const f = cached(`n|${locale}`, () => new Intl.NumberFormat(numberLocale(locale)));
   if (typeof n === 'string') {
     const v = n.trim();
     return DECIMAL_RE.test(v) ? f.format(v as Intl.StringNumericLiteral) : n;

@@ -1,4 +1,4 @@
-import { changePasswordBody, loginBody, normalizeLogin, type DeviceType } from '@azauto/shared';
+import type { DeviceType } from '@azauto/shared';
 import type { ZodType } from 'zod';
 import { api } from '@/api/client';
 import { isApiError, isTransientError, validationErrorFromZod } from '@/api/errors';
@@ -27,7 +27,19 @@ export function setNavigate(fn: NavigateFn): void {
   navigateFn = fn;
 }
 
+/**
+ * Sessiya tugagandagi `/login` manzili (sabab bilan: `?reason=revoked`). `RequireAuth` ham shuni
+ * ishlatadi: `clearSession` dan keyin u o'zining `<Navigate to="/login">` ini chizadi va lazy
+ * login sahifasi yuklanib bo'lgunicha kutilayotgan `?reason=…` navigatsiyasini bosib ketardi.
+ */
+let loginRedirect = '/login';
+
+export function getLoginRedirect(): string {
+  return loginRedirect;
+}
+
 function navigate(to: string): void {
+  if (to.startsWith('/login')) loginRedirect = to;
   if (navigateFn) navigateFn(to, { replace: true });
   else if (typeof window !== 'undefined') window.location.assign(to);
 }
@@ -59,11 +71,19 @@ function endSession(kind: SessionEndKind): void {
 // Boshqa tab chiqdi: mahalliy tozalash va `/login`. Qayta broadcast qilinmaydi (aks-sado sikli bo'lmasin).
 listenAuthBroadcast(() => {
   if (!hasSession()) return;
+  loginRedirect = '/login';
   endSession('logout');
   navigate('/login');
 });
 
 // --- Yordamchilar ---
+
+/**
+ * Sxemalar (zod + shared) faqat login/parol almashtirishda kerak — boshlang'ich yuklanishga
+ * kirmaydi (F.16.9). Login sahifasi va parol formasi ularni o'zi yuklaydi, shuning uchun bu
+ * `import()` amalda keshdan keladi.
+ */
+const loadSchemas = () => import('@azauto/shared');
 
 function parseBody<T>(schema: ZodType<T>, input: unknown): T {
   const result = schema.safeParse(input);
@@ -168,12 +188,14 @@ type LoginResponse = {
 
 export async function login(input: { login: string; password: string }): Promise<void> {
   startAuthBroadcast();
+  const { loginBody, normalizeLogin } = await loadSchemas();
   const body = parseBody(loginBody, {
     login: normalizeLogin(input.login),
     password: input.password,
     deviceType: detectDeviceType(),
   });
   const res = await api.post<LoginResponse>('/auth/login', { body });
+  loginRedirect = '/login';
   setSession({ accessToken: res.accessToken });
   // F.4.2: holat `/auth/me` shaklida. Login javobida `login`, `extension`, `phone` yo'q,
   // shuning uchun to'liq `me` olinadi; u aloqa sabab olinmasa — login javobi shu shaklga keltiriladi.
@@ -194,6 +216,7 @@ export async function logout(): Promise<void> {
   } catch {
     // F.4.5.1: xato bo'lsa ham mahalliy tozalash davom etadi.
   }
+  loginRedirect = '/login';
   endSession('logout');
   broadcastLogout();
   navigate('/login');
@@ -202,10 +225,16 @@ export async function logout(): Promise<void> {
 /** F.4.5: server sessiyani yopgan — serverga so'rov yuborilmaydi. Takroriy chaqiruv (parallel 401) jim. */
 export function forceLogout(code?: string): void {
   if (!hasSession()) return;
+  const to =
+    code === 'AUTH_SESSION_REPLACED'
+      ? '/login?reason=replaced'
+      : code === 'AUTH_SESSION_REVOKED'
+        ? '/login?reason=revoked'
+        : '/login';
+  // `endSession` dan OLDIN: holat `anonymous` bo'lgach chiziladigan `RequireAuth` ham shu manzilga.
+  loginRedirect = to;
   endSession('force');
-  if (code === 'AUTH_SESSION_REPLACED') navigate('/login?reason=replaced');
-  else if (code === 'AUTH_SESSION_REVOKED') navigate('/login?reason=revoked');
-  else navigate('/login');
+  navigate(to);
 }
 
 // --- Parol almashtirish (F.4.10) ---
@@ -215,6 +244,7 @@ export async function changePassword(input: {
   newPassword: string;
   newPasswordConfirm: string;
 }): Promise<void> {
+  const { changePasswordBody } = await loadSchemas();
   const body = parseBody(changePasswordBody, input);
   const res = await api.post<{ accessToken: string; expiresIn: number }>('/auth/change-password', {
     body,
@@ -226,4 +256,5 @@ export async function changePassword(input: {
 /** Test muhiti (resetAppState chaqiradi). */
 export function resetForTests(): void {
   bootPromise = null;
+  loginRedirect = '/login';
 }

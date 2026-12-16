@@ -13,7 +13,7 @@ import {
   server,
 } from '@/test';
 import { getAccessToken, setSession, useAuthStore } from './authStore';
-import { ensureFreshToken, refreshAccessToken } from './refresh';
+import { ensureFreshToken, refreshAccessToken, tokenRemainingMs } from './refresh';
 import { onSessionEnd, setNavigate, type SessionEndKind } from './session';
 
 const navigate = vi.fn<(to: string, opts?: { replace?: boolean }) => void>();
@@ -323,6 +323,61 @@ describe('F.4.3.9 ensureFreshToken', () => {
     );
     await expect(api.get('/items')).resolves.toEqual({ ok: true });
     expect(seen).toEqual([`Bearer ${token}`]);
+  });
+
+  describe('soat farqi (kompyuter soati server soatidan farq qiladi)', () => {
+    const MIN = 60_000;
+    /** `Date.now()` ni real vaqtdan `offset` ms ga suradi (server tokenni real vaqtda beradi). */
+    function shiftClock(offset: number) {
+      const real = Date.now.bind(Date);
+      let extra = offset;
+      vi.spyOn(Date, 'now').mockImplementation(() => real() + extra);
+      return { advance: (ms: number) => (extra += ms) };
+    }
+    afterEach(() => vi.restoreAllMocks());
+
+    it("soat 16 daqiqa OLDINDA — yangi token bilan refresh bo'roni yo'q", async () => {
+      const refresh = refreshOk();
+      const token = makeAccessToken(); // server: iat=hozir, exp=hozir+900
+      shiftClock(16 * MIN);
+      loginAs(token);
+      for (let i = 0; i < 5; i++) await ensureFreshToken();
+      expect(refresh.calls).toBe(0);
+    });
+
+    it('soat 16 daqiqa ORQADA — umr tugashiga 60 s qolganda baribir oldindan refresh', async () => {
+      const refresh = refreshOk();
+      const token = makeAccessToken();
+      const clock = shiftClock(-16 * MIN);
+      loginAs(token);
+      clock.advance(10 * MIN);
+      await ensureFreshToken();
+      expect(refresh.calls).toBe(0);
+      clock.advance(4.5 * MIN); // 14,5 daqiqa o'tdi
+      await ensureFreshToken();
+      expect(refresh.calls).toBe(1);
+    });
+
+    it("uyqudan keyin (mahalliy vaqt umrdan ko'p o'tdi) — BITTA refresh, keyin yangi token bilan tinch", async () => {
+      const refresh = refreshOk();
+      const clock = shiftClock(0);
+      loginAs(makeAccessToken());
+      clock.advance(16 * MIN);
+      await ensureFreshToken();
+      await ensureFreshToken();
+      await ensureFreshToken();
+      expect(refresh.calls).toBe(1);
+    });
+
+    it("tokenRemainingMs: iat bo'lmasa eski usul, soat orqaga ketsa manfiy o'tgan vaqt hisoblanmaydi", () => {
+      const now = 1_000_000_000_000;
+      const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '');
+      const noIat = `x.${b64({ exp: now / 1000 + 120 })}.s`;
+      expect(tokenRemainingMs(noIat, now, now)).toBe(120_000);
+      const withIat = `x.${b64({ iat: 0, exp: 900 })}.s`;
+      expect(tokenRemainingMs(withIat, now, now - 5 * MIN)).toBe(900_000);
+      expect(tokenRemainingMs(withIat, now, now + 5 * MIN)).toBe(600_000);
+    });
   });
 
   it("oldindan yangilash 401 → forceLogout, so'rov yuborilmaydi", async () => {

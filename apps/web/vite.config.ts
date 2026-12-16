@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
@@ -11,6 +12,7 @@ import {
   type UserConfig,
 } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { applyCsp } from './src/pwa/csp.ts';
 import { buildManifest, readTokenColor } from './src/pwa/manifest.ts';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
@@ -19,6 +21,12 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 
 /** Og'ir kutubxonalar alohida bo'lakka (F.14.1): kesh uzoq yashaydi, ilova kodi alohida yangilanadi. */
 function manualChunks(id: string): string | undefined {
+  // F.16.9: `@azauto/shared` ning zod'siz qismi (rollar, segmentlar, tillar, ruxsatlar) boshlang'ich
+  // yuklanishda kerak; zod sxemalari esa faqat formalar bilan (lazy). Alohida bo'lak bo'lmasa, rolldown
+  // ularni sxemalar bilan bir bo'lakka qo'yadi va `SEGMENTS` uchun zod (~25 KB gzip) boshlang'ich
+  // yuklanishga tushadi. Bu fayllar zod'ni import qilmaydi (bog'liqliklari bo'lakka tortilmaydi).
+  if (/[\\/]packages[\\/]shared[\\/]src[\\/](roles|permissions)\.ts$/.test(id))
+    return 'shared-core';
   if (!id.includes('node_modules')) return undefined;
   // `react-router` alohida: ochiq forma (F.14.1) react'ni oladi, router'ni emas.
   if (/[\\/]node_modules[\\/]react-router[\\/]/.test(id)) return 'router';
@@ -55,6 +63,23 @@ function publicFormEntry(): Plugin {
   };
 }
 
+/**
+ * Xavfsizlik: production HTML ga CSP `<meta>` (`src/pwa/csp.ts`). Inline tema skripti xesh bilan
+ * ruxsat etiladi. Faqat build'da — dev'da Vite HMR inline skript ishlatadi.
+ */
+function cspMeta(): Plugin {
+  const sha256 = (s: string) => createHash('sha256').update(s, 'utf8').digest('base64');
+  return {
+    name: 'azauto-csp-meta',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html, ctx) =>
+        applyCsp(html, ctx.filename.endsWith('form.html') ? 'form' : 'app', sha256),
+    },
+  };
+}
+
 /** F.13.1–F.13.2: manifest (nom va ikonkalar `.env` dan, ranglar tokenlardan) va service worker. */
 function pwa(mode: string): PluginOption {
   const env = loadEnv(mode, import.meta.dirname, 'VITE_');
@@ -84,6 +109,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => ({
     react(),
     publicFormEntry(),
     appName(loadEnv(mode, import.meta.dirname, 'VITE_').VITE_APP_NAME || 'CRM'),
+    cspMeta(),
     // PWA (F.13): service worker `src/pwa/sw.ts` (`injectManifest`), manifest `.env` dan (F.16.6).
     // Ro'yxatdan o'tkazishni ilova o'zi qiladi (`src/pwa/update.ts`), shuning uchun `injectRegister: false`.
     // Testda (vitest) ulanmaydi.
@@ -106,7 +132,9 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => ({
   },
   build: {
     target: 'es2022',
-    sourcemap: true,
+    // `hidden`: map fayllar yig'iladi (xato tahlili uchun), lekin JS da `sourceMappingURL` yo'q —
+    // brauzer ularni so'ramaydi. Serverga chiqarilmaydi (README «Xavfsizlik sarlavhalari»: `*.map` → 404).
+    sourcemap: 'hidden',
     rolldownOptions: {
       // Ikki kirish (F.14.1): asosiy ilova va ochiq forma (`/f/:slug`) alohida yengil bundle.
       input: {
@@ -114,6 +142,12 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => ({
         form: fileURLToPath(new URL('./form.html', import.meta.url)),
       },
       output: { manualChunks },
+      // F.16.9: `@azauto/shared` (barrel, `package.json` da `sideEffects` yo'q) yon ta'sirsiz —
+      // `SEGMENTS`/`LOCALES` kabi import butun barrelni (zod sxemalari, ~30 KB gzip) boshlang'ich
+      // yuklanishga tortmasin: faqat kerakli modul olinadi.
+      treeshake: {
+        moduleSideEffects: [{ test: /[\\/]packages[\\/]shared[\\/]src[\\/]/, sideEffects: false }],
+      },
     },
   },
 }));

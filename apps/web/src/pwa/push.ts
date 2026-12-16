@@ -1,7 +1,7 @@
 // Web Push (F.13.5, manba 5.4; backend 3.17.3). Mexanizm hozir tayyor, taklif `VITE_PUSH_ENABLED`
 // bilan yoqiladi (F.16.8). Obuna `POST /push/subscriptions` (endpoint bo'yicha upsert), bekor qilish
 // `DELETE /push/subscriptions { endpoint }`. VAPID ochiq kalit `GET /push/vapid-public-key`.
-import { pushSubscribeBody, type PushSubscribeBody } from '@azauto/shared';
+import type { PushSubscribeBody } from '@azauto/shared';
 import { api } from '@/api/client';
 import { storage } from '@/lib/storage';
 import {
@@ -78,7 +78,9 @@ async function readyRegistration(): Promise<ServiceWorkerRegistration> {
   }
 }
 
-function toBody(sub: PushSubscription): PushSubscribeBody {
+async function toBody(sub: PushSubscription): Promise<PushSubscribeBody> {
+  // Sxema (zod) faqat obunada kerak — boshlang'ich yuklanishga kirmaydi (F.16.9).
+  const { pushSubscribeBody } = await import('@azauto/shared');
   const json = sub.toJSON();
   // Zod tekshiruvi: server sxemasi bilan bir xil (shared), buzuq obuna yuborilmaydi.
   return pushSubscribeBody.parse({
@@ -99,7 +101,7 @@ export async function subscribePush(): Promise<void> {
       applicationServerKey: urlBase64ToUint8Array(publicKey),
     });
   }
-  await api.post('/push/subscriptions', { body: toBody(sub) });
+  await api.post('/push/subscriptions', { body: await toBody(sub) });
   pushActive = true;
 }
 

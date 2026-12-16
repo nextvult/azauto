@@ -556,6 +556,10 @@ function collectPendingChanges(): PendingChange[] {
  * `sessionStorage` ga faqat `{ entity, id, fields }` ko'rinishida yoziladi — token/parol yo'q;
  * qayta kirgach «Qo'llash | Bekor qilish» taklif qilinadi. `logout` (xodim o'zi chiqdi): yozilmaydi.
  * Ulanishi: app qatlamida `onSessionEnd(handleAutosaveSessionEnd)`.
+ *
+ * Xavfsizlik (T5): yozuvlar egasi (`pendingOwner`) bilan saqlanadi — shu tabda BOSHQA xodim kirsa,
+ * avvalgisining maydon qiymatlari unga ko'rsatilmaydi va uning nomidan qo'llanmaydi
+ * (`setAutosaveUser`). Xodim o'zi chiqsa (`logout`) qolgan yozuvlar ham o'chadi.
  */
 export function handleAutosaveSessionEnd(kind: 'logout' | 'force'): void {
   if (kind === 'force') {
@@ -566,9 +570,31 @@ export function handleAutosaveSessionEnd(kind: 'logout' | 'force'): void {
         .getPendingChanges()
         .filter((c) => !fresh.has(keyOf(c.entity, c.id)));
       sessionStore.setPendingChanges([...kept, ...changes]);
+      if (lastUserId) sessionStore.setPendingOwner(lastUserId);
     }
+  } else {
+    sessionStore.clearPendingChanges();
   }
   clearAutosaveQueue();
+}
+
+/** Oxirgi kirgan xodim (sessiya tugagach ham eslab qolinadi — `force` yozuvi shu xodimniki). */
+let lastUserId: string | null = null;
+
+/**
+ * App qatlami auth holati o'zgarganda chaqiradi (lib `auth` ni bilmaydi). Kirgan xodim yozuvlar
+ * egasidan farq qilsa — yozuvlar o'chiriladi. `null` (sessiya tugadi) — oxirgi xodim eslab qolinadi.
+ */
+export function setAutosaveUser(userId: string | null): void {
+  if (!userId) return;
+  lastUserId = userId;
+  const owner = sessionStore.getPendingOwner();
+  if (owner && owner !== userId) sessionStore.clearPendingChanges();
+}
+
+/** Test muhiti (`resetAppState` har modulda chaqiradi). */
+export function resetForTests(): void {
+  lastUserId = null;
 }
 
 /** Qayta kirgandan keyin shu yozuv uchun kiritilmay qolgan o'zgarishlar (F.11.4), bo'lmasa `null`. */

@@ -99,6 +99,23 @@ export function resolveInitialLocale(opts?: {
   return DEFAULT_LOCALE;
 }
 
+/**
+ * Yetishmagan kalit haqida ogohlantirish — faqat namespace allaqachon yuklangan bo'lsa. Lazy
+ * namespace hali kelmagan paytdagi birinchi chizishlar (kalit JSON'da bor) shovqin bermasin:
+ * bunday holatda xom kalit ko'rinmasligi uchun sahifa namespace'ini oldindan yuklaydi
+ * (`page(…, { namespaces })`, `loadNamespaces`).
+ */
+export function reportMissingKey(
+  lngs: readonly string[],
+  ns: string,
+  key: string,
+  instance: Pick<typeof i18next, 'hasLoadedNamespace'> = i18n,
+): boolean {
+  if (!instance.hasLoadedNamespace(ns)) return false;
+  console.warn(`[i18n] kalit yo'q: ${ns}:${key} (${lngs.join(',')})`);
+  return true;
+}
+
 function baseOptions(lng: Locale) {
   return {
     lng,
@@ -112,9 +129,7 @@ function baseOptions(lng: Locale) {
     // Development'da yetishmagan kalit konsolda ko'rinadi (F.12.1).
     saveMissing: import.meta.env.DEV,
     missingKeyHandler: (lngs: readonly string[], ns: string, key: string) => {
-      if (import.meta.env.DEV && import.meta.env.MODE !== 'test') {
-        console.warn(`[i18n] kalit yo'q: ${ns}:${key} (${lngs.join(',')})`);
-      }
+      if (import.meta.env.DEV && import.meta.env.MODE !== 'test') reportMissingKey(lngs, ns, key);
     },
     react: { useSuspense: false },
   };

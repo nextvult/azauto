@@ -22,6 +22,23 @@ describe('storage (F.2.2)', () => {
     expect(storage.get('sound')).toBeNull();
   });
 
+  it('noto‘g‘ri tur — null (zod’siz tekshiruv, F.16.9)', () => {
+    localStorage.setItem('azauto.sound', '"true"');
+    localStorage.setItem('azauto.segment', '"retail"');
+    localStorage.setItem('azauto.pushAskedAt', '-5');
+    localStorage.setItem('azauto.menuCollapsed', '1');
+    expect(storage.get('sound')).toBeNull();
+    expect(storage.get('segment')).toBeNull();
+    expect(storage.get('pushAskedAt')).toBeNull();
+    expect(storage.get('menuCollapsed')).toBeNull();
+    localStorage.setItem('azauto.pushAskedAt', '1700000000000');
+    expect(storage.get('pushAskedAt')).toBe(1700000000000);
+    sessionStorage.setItem('azauto.pendingChanges', '[{"entity":"client","id":1,"fields":{}}]');
+    expect(sessionStore.getPendingChanges()).toEqual([]);
+    sessionStorage.setItem('azauto.pendingChanges', '{"entity":"client"}');
+    expect(sessionStore.getPendingChanges()).toEqual([]);
+  });
+
   it('xotira taqiqlangan brauzerda xatosiz ishlaydi', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('denied', 'SecurityError');

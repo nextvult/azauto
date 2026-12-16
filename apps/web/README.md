@@ -22,6 +22,7 @@ pnpm --filter @azauto/web dev     # Web: http://localhost:5173 (/api va /socket.
 | `lint`                      | ESLint: F.2.2 taqiqlari (`fetch`, xotira, rol, `any`), F.5.2 (qo'lda queryKey), F.3.1 (qatlamlar) |
 | `test`                      | Vitest + Testing Library + MSW (`exec vitest run src/<papka>` — faqat bir qism)                   |
 | `i18n:check`                | uz va ru kalitlari tengligi                                                                       |
+| `size`                      | `build` dan keyin: boshlang'ich JS byudjeti (gzip): ilova ≤ 200 KB, ochiq forma ≤ 100 KB (F.16.9) |
 
 ## Papkalar
 
@@ -55,3 +56,89 @@ TanStack Query va `zod` yo'q). `pnpm build` ikkala kirishni (`index.html`, `form
 
 - **Service worker:** navigatsiya precache'dan emas, tarmoqdan olinadi (`src/pwa/swLogic.ts`), shuning
   uchun yuqoridagi qoida PWA o'rnatilgan brauzerda ham ishlaydi.
+
+## Xavfsizlik sarlavhalari (deploy)
+
+**Build o'zi qo'yadi:** `index.html` va `form.html` ga CSP `<meta>` (`src/pwa/csp.ts`, faqat production
+yig'ilmada; dev'da Vite HMR inline skript ishlatadi). Inline tema skripti SHA-256 xesh bilan ruxsat
+etilgan — `index.html` dagi skriptni o'zgartirsangiz xesh build'da o'zi qayta hisoblanadi. Source map
+`hidden`: `dist/assets/*.map` yig'iladi, lekin JS ularga havola bermaydi.
+
+**Veb-server qo'yishi shart** (meta'da `frame-ancestors` ishlamaydi; `X-Frame-Options`, HSTS faqat
+sarlavhada). nginx'da `add_header` ichki `location` da qayta yozilsa yuqoridagilari meros qolmaydi,
+shuning uchun umumiy qism alohida faylda va har `location` da `include` qilinadi:
+
+```nginx
+# /etc/nginx/snippets/azauto-security.conf
+add_header X-Content-Type-Options "nosniff" always;
+add_header Referrer-Policy "no-referrer" always;
+add_header Permissions-Policy "camera=(), microphone=(self), geolocation=(), payment=(), usb=()" always;
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+add_header Cross-Origin-Opener-Policy "same-origin" always;
+```
+
+```nginx
+server {
+  include snippets/azauto-security.conf;
+  # Asosiy ilova boshqa saytga iframe qilinmaydi (clickjacking).
+  add_header X-Frame-Options "DENY" always;
+  add_header Content-Security-Policy "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" always;
+
+  # Ochiq forma (F.8.4, 1.11.3): mijoz saytiga iframe bilan qo'yilishi mumkin — har qanday sayt.
+  # Forma tokensiz va holatsiz, shuning uchun clickjacking xavfi yo'q.
+  location ^~ /f/ {
+    include snippets/azauto-security.conf;
+    add_header Content-Security-Policy "frame-ancestors *; object-src 'none'; base-uri 'self'" always;
+    try_files /form.html =404;
+  }
+
+  # Source map'lar ochiq tarqatilmaydi (kod tuzilmasi sizmasin). Kerak bo'lsa xato kuzatish xizmatiga yuklanadi.
+  location ~* \.map$ { return 404; }
+
+  # Service worker va HTML har doim yangisi (yangi versiya F.13.4); xeshli fayllar uzoq keshlanadi.
+  location = /sw.js { include snippets/azauto-security.conf; add_header Cache-Control "no-cache" always; }
+  location /assets/ { include snippets/azauto-security.conf; add_header Cache-Control "public, max-age=31536000, immutable" always; }
+  location / { try_files $uri /index.html; }
+}
+```
+
+- CSP sarlavhasi meta bilan birga ishlaydi (ikkalasi ham bajariladi — eng qattig'i amal qiladi),
+  shuning uchun sarlavhada faqat meta'da yo'q direktivalar.
+- `/api` va `/socket.io` proksisi backend sarlavhalarini (helmet) o'zgartirmasin. Fayllar
+  (`/api/v1/files/:id/content`) backend tomonidan `nosniff`, `CSP: sandbox` va HTML/SVG uchun
+  `attachment` bilan beriladi.
+- Brauzer konsolida `script-src: eval` CSP ogohlantirishi bo'lishi mumkin: bu `zod` ning `Function('')`
+  sinovi (ushlanadi, zod tezkor rejimsiz ishlaydi) — xato emas.
+
+## Qidiruv tizimlari va kesh (deploy)
+
+CRM login ortida — qidiruv tizimlarida chiqmasligi kerak (ochiq forma ham: havola faqat mijozga
+beriladi). Build o'zi beradi: `robots.txt` (`Disallow: /`), `index.html`/`form.html` da
+`<meta name="robots" content="noindex, nofollow">`. Veb-server qo'shimcha qiladi:
+
+```nginx
+# snippets/azauto-security.conf ga qo'shiladi — HTML bo'lmagan javoblar (PDF, rasm) ham indekslanmasin.
+add_header X-Robots-Tag "noindex, nofollow" always;
+```
+
+Kesh: xeshli fayllar (`/assets/*`) — `public, max-age=31536000, immutable`; HTML va service worker
+har doim tekshiriladi (yangi versiya darhol, F.13.4):
+
+```nginx
+location = /index.html { include snippets/azauto-security.conf; add_header Cache-Control "no-cache" always; }
+location ^~ /f/ {
+  # ... yuqoridagi frame-ancestors qoidasi bilan birga:
+  add_header Cache-Control "no-cache" always;
+  try_files /form.html =404;
+}
+location / {
+  include snippets/azauto-security.conf;  # ichki add_header yuqoridagilarni meros olmaydi
+  add_header Cache-Control "no-cache" always;
+  try_files $uri /index.html;
+}
+```
+
+`no-cache` — «saqlash mumkin, lekin har safar serverdan tekshir» (ETag/304), `no-store` emas.
+`favicon.ico`, `apple-touch-icon.png`, `robots.txt`, `manifest.webmanifest` xeshsiz — qisqa kesh yoki
+`no-cache`. Ikonkalar neytral (A.1.2: kompaniya belgisi kodda yo'q; mijozga o'z ikonkasi `public/` ga
+almashtiriladi).

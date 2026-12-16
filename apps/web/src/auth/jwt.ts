@@ -23,3 +23,9 @@ export function getJwtExp(token: string): number | null {
   const exp = decodeJwtPayload(token)?.exp;
   return typeof exp === 'number' && Number.isFinite(exp) ? exp : null;
 }
+
+/** `iat` (Unix soniya) yoki `null`. */
+export function getJwtIat(token: string): number | null {
+  const iat = decodeJwtPayload(token)?.iat;
+  return typeof iat === 'number' && Number.isFinite(iat) ? iat : null;
+}

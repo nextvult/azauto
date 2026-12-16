@@ -37,12 +37,13 @@ const container = document.getElementById('root');
 if (!container) throw new Error('#root topilmadi');
 const root = createRoot(container);
 
-// Til fayllari (`common`, `errors` + Shell/login namespace'lari, xodim menyusidagi «Tizim» — `pwa`)
+// Til fayllari (`common`, `errors` + Shell/login namespace'lari, xodim menyusidagi «Tizim» — `pwa`,
+// aloqa banner'lari va «Ma'lumot yuklanmoqda…» — `banners`)
 // yuklangach chiziladi: kalitlar ekranda miltillamasin. Feature namespace'lari o'z sahifasi bilan
 // lazy (F.12.1).
 // StrictMode faqat development'da ishlaydi (production'da React uni e'tiborsiz qoldiradi, F.14.3).
 void initI18n()
-  .then(() => loadNamespaces(['nav', 'shell', 'auth', 'pwa']))
+  .then(() => loadNamespaces(['nav', 'shell', 'auth', 'pwa', 'banners']))
   .finally(() => {
     root.render(
       <StrictMode>

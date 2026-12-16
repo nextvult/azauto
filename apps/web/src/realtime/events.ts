@@ -25,6 +25,8 @@ export type ServerEvents = {
     to: string | null;
     via?: 'MANUAL' | 'ROUND_ROBIN' | 'ACCEPT' | 'FIRST_REPLY';
     reason?: string;
+    /** Amalni bajargan xodim (backend `crm.events.ts`); tizim taqsimlasa `null`. */
+    actorId?: string | null;
   } & WithSegment;
   'client.segment_moved': {
     clientId: string;

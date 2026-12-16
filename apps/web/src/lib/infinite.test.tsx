@@ -162,6 +162,8 @@ describe('useInfiniteScroll', () => {
     expect(screen.getByTestId('sentinel')).toBeInTheDocument();
     intersect(true);
     expect(fetchNextPage).toHaveBeenCalledTimes(1);
+    // Ketayotgan so'rov bekor qilinmaydi (tugma bilan bir vaqtda bo'lsa ERR_ABORTED bo'lmasin).
+    expect(fetchNextPage).toHaveBeenCalledWith({ cancelRefetch: false });
   });
 
   it('T14: ikki marta bir vaqtda chaqirmaydi (state hali yangilanmagan oraliqda ham)', () => {

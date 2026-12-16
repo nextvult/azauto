@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PUBLIC_API, apiError, http, HttpResponse, server } from '@/test';
 import { ApiError } from './errors';
-import { publicGet, publicPost, setPublicLocaleSource } from './publicClient';
+import { buildUrl, publicGet, publicPost, setPublicLocaleSource } from './publicClient';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -91,5 +91,44 @@ describe('publicClient (F.8.4, F.14.1)', () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+});
+
+describe("buildUrl: yo'l bo'ylab chiqib ketish yo'q (T5 xavfsizlik)", () => {
+  it.each([
+    '/clients/../users',
+    '/clients/./x',
+    '/clients/%2e%2e/users',
+    '/clients/.%2E/users',
+    '/clients/..\\users',
+    '/conversations/../clients/merge?x=1',
+  ])("%s — 404 NOT_FOUND, so'rov ketmaydi", (path) => {
+    expect(() => buildUrl('/api/v1', path, undefined)).toThrow(ApiError);
+    try {
+      buildUrl('/api/v1', path, undefined);
+    } catch (e) {
+      expect(e).toMatchObject({ status: 404, code: 'NOT_FOUND' });
+    }
+  });
+
+  it("oddiy yo'llar va query ichidagi nuqtalar o'tadi", () => {
+    expect(buildUrl('/api/v1', '/clients/export.csv', { q: '../x' })).toBe(
+      '/api/v1/clients/export.csv?q=..%2Fx',
+    );
+    expect(buildUrl('/api/v1', '/clients/abc?x=..', undefined)).toBe('/api/v1/clients/abc?x=..');
+  });
+
+  it("publicGet: xavfli yo'l tarmoqqa chiqmaydi", async () => {
+    const seen: string[] = [];
+    server.use(
+      http.get(`${PUBLIC_API}/*`, ({ request }) => {
+        seen.push(request.url);
+        return HttpResponse.json({});
+      }),
+    );
+    await expect(publicGet('/forms/../../v1/users')).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+    expect(seen).toEqual([]);
   });
 });

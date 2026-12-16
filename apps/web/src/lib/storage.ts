@@ -4,7 +4,6 @@
  * Xotira yo'q yoki taqiqlangan brauzerda (Safari private, iframe) xatosiz ishlaydi: o'qish `null`, yozish jim.
  */
 import { LOCALES, SEGMENTS, type Locale, type Segment } from '@azauto/shared';
-import { z } from 'zod';
 
 export const THEMES = ['dark', 'light'] as const;
 export type Theme = (typeof THEMES)[number];
@@ -20,21 +19,36 @@ export interface LocalValues {
 }
 export type LocalKey = keyof LocalValues;
 
-/** Saqlangan qiymat buzilgan bo'lsa (qo'lda o'zgartirilgan, eski versiya) — `null`. */
-const localSchemas: { [K in LocalKey]: z.ZodType<LocalValues[K]> } = {
-  locale: z.enum(LOCALES),
-  theme: z.enum(THEMES),
-  sound: z.boolean(),
-  menuCollapsed: z.boolean(),
-  segment: z.enum(SEGMENTS),
-  pushAskedAt: z.number().int().nonnegative(),
+/**
+ * Saqlangan qiymat buzilgan bo'lsa (qo'lda o'zgartirilgan, eski versiya) — `null`.
+ * Tekshiruv qo'lda (zod'siz): bu modul boshlang'ich yuklanishda, zod esa ~25 KB gzip (F.16.9).
+ */
+type Guard<T> = (v: unknown) => v is T;
+const oneOf =
+  <T extends string>(list: readonly T[]): Guard<T> =>
+  (v): v is T =>
+    typeof v === 'string' && (list as readonly string[]).includes(v);
+const isBoolean: Guard<boolean> = (v): v is boolean => typeof v === 'boolean';
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+const localGuards: { [K in LocalKey]: Guard<LocalValues[K]> } = {
+  locale: oneOf(LOCALES),
+  theme: oneOf(THEMES),
+  sound: isBoolean,
+  menuCollapsed: isBoolean,
+  segment: oneOf(SEGMENTS),
+  pushAskedAt: (v): v is number => Number.isInteger(v) && (v as number) >= 0,
 };
 
 /** F.11.4: sessiya majburan yopilganda saqlanmay qolgan o'zgarish (parolsiz, faqat maydonlar). */
 export type PendingChange = { entity: string; id: string; fields: Record<string, unknown> };
-const pendingChangesSchema = z.array(
-  z.object({ entity: z.string(), id: z.string(), fields: z.record(z.string(), z.unknown()) }),
-);
+const isPendingChanges: Guard<PendingChange[]> = (v): v is PendingChange[] =>
+  Array.isArray(v) &&
+  v.every(
+    (c) =>
+      isObject(c) && typeof c.entity === 'string' && typeof c.id === 'string' && isObject(c.fields),
+  );
 
 const PREFIX = 'azauto.';
 
@@ -51,14 +65,14 @@ function area(kind: 'local' | 'session'): Storage | null {
   }
 }
 
-function read<T>(kind: 'local' | 'session', key: string, schema: z.ZodType<T>): T | null {
+function read<T>(kind: 'local' | 'session', key: string, guard: Guard<T>): T | null {
   const s = area(kind);
   if (!s) return null;
   try {
     const raw = s.getItem(PREFIX + key);
     if (raw === null) return null;
-    const parsed = schema.safeParse(JSON.parse(raw));
-    return parsed.success ? parsed.data : null;
+    const value: unknown = JSON.parse(raw);
+    return guard(value) ? value : null;
   } catch {
     return null;
   }
@@ -86,7 +100,7 @@ function remove(kind: 'local' | 'session', key: string): void {
 
 export const storage = {
   get<K extends LocalKey>(key: K): LocalValues[K] | null {
-    return read('local', key, localSchemas[key]);
+    return read('local', key, localGuards[key]);
   },
   set<K extends LocalKey>(key: K, value: LocalValues[K]): void {
     write('local', key, value);
@@ -99,13 +113,21 @@ export const storage = {
 /** sessionStorage — faqat F.11.4 (kiritilmay qolgan o'zgarishlar) uchun. */
 export const sessionStore = {
   getPendingChanges(): PendingChange[] {
-    return read('session', 'pendingChanges', pendingChangesSchema) ?? [];
+    return read('session', 'pendingChanges', isPendingChanges) ?? [];
   },
   setPendingChanges(v: PendingChange[]): void {
     write('session', 'pendingChanges', v);
   },
   clearPendingChanges(): void {
     remove('session', 'pendingChanges');
+    remove('session', 'pendingOwner');
+  },
+  /** Yozuvlar kimniki (xodim id): shu tabda boshqa xodim kirsa ular unga ko'rsatilmaydi. */
+  getPendingOwner(): string | null {
+    return read('session', 'pendingOwner', (v): v is string => typeof v === 'string' && v !== '');
+  },
+  setPendingOwner(userId: string): void {
+    write('session', 'pendingOwner', userId);
   },
 };
 

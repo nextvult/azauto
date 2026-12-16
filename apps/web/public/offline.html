@@ -12,8 +12,29 @@
     -->
     <style>
       :root {
-        color-scheme: dark light;
-        font-family: system-ui, sans-serif;
+        color-scheme: light dark;
+        --bg: #f5f6f8;
+        --surface: #ffffff;
+        --border: #d6dae0;
+        --text: #1b1e23;
+        --muted: #5f6873;
+        --accent: #2463d6;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121417;
+          --surface: #1b1e23;
+          --border: #343a42;
+          --text: #e6e8eb;
+          --muted: #9aa1ab;
+          --accent: #7aaaff;
+        }
       }
       body {
         margin: 0;
@@ -22,22 +43,90 @@
         place-items: center;
         padding: 1.5rem;
         box-sizing: border-box;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.45;
+      }
+      main {
+        width: 100%;
+        max-width: 26rem;
+        padding: 2rem 1.5rem;
+        box-sizing: border-box;
         text-align: center;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+      .icon {
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 1rem;
+        border-radius: 50%;
+        color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 14%, var(--surface));
       }
       p {
-        margin: 0.5rem 0;
+        margin: 0.5rem 0 0;
+        overflow-wrap: anywhere;
+      }
+      p strong {
+        display: block;
+        font-size: 1.125rem;
+      }
+      p + p {
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border);
+        margin-top: 0.75rem;
+      }
+      p span {
+        color: var(--muted);
       }
     </style>
   </head>
   <body>
     <main>
-      <p lang="uz"><strong>Internet aloqasi yo'q</strong> — aloqa tiklangach o'zi ochiladi.</p>
-      <p lang="ru"><strong>Нет подключения к интернету</strong> — страница откроется сама.</p>
+      <div class="icon" aria-hidden="true">
+        <svg
+          width="28"
+          height="28"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01M3 3l18 18"
+          />
+        </svg>
+      </div>
+      <p lang="uz">
+        <strong>Internet aloqasi yo'q</strong> <span>aloqa tiklangach o'zi ochiladi.</span>
+      </p>
+      <p lang="ru">
+        <strong>Нет подключения к интернету</strong> <span>страница откроется сама.</span>
+      </p>
     </main>
     <script>
       window.addEventListener('online', function () {
         window.location.reload();
       });
+      // `online` hodisasi kelib, lekin tarmoq hali tayyor bo'lmasa (qayta yuklash yana shu sahifani
+      // bergan) — hodisa qayta kelmaydi. Shuning uchun har 10 s da server tekshiriladi (brauzerda
+      // topilgan: sahifa oflayn holatda osilib qolardi). `/api/` — SW keshidan o'tmaydi (precache'dagi
+      // fayl oflaynda ham «bor» deb javob berardi). Har qanday javob — tarmoq bor.
+      setInterval(function () {
+        if (!navigator.onLine) return;
+        fetch('/api/v1/health', { cache: 'no-store' }).then(
+          function () {
+            window.location.reload();
+          },
+          function () {},
+        );
+      }, 10000);
     </script>
   </body>
 </html>

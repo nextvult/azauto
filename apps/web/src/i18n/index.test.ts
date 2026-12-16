@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { storage } from '@/lib/storage';
-import { resolveInitialLocale, setLocale } from './index';
+import { reportMissingKey, resolveInitialLocale, setLocale } from './index';
 
 /**
  * `@/i18n` brauzer xotirasidan tilni `@/lib/storage` siz o'qiydi (ochiq forma bundle'i uchun, F.14.1).
@@ -30,5 +30,23 @@ describe('i18n: tanlangan til xotirasi `storage` bilan bir xil', () => {
     // eslint-disable-next-line no-restricted-properties -- buzilgan xom qiymatni qo'lda yozish
     window.localStorage.setItem('azauto.locale', 'not json');
     expect(resolveInitialLocale()).toBe('uz');
+  });
+});
+
+describe("reportMissingKey: namespace hali yuklanmagan bo'lsa ogohlantirish yo'q", () => {
+  it("yuklanmagan namespace — jim; yuklangan va kalit yo'q — ogohlantirish", () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const loaded = new Set(['clients']);
+      const inst = {
+        hasLoadedNamespace: (ns: string | readonly string[]) => loaded.has(String(ns)),
+      };
+      expect(reportMissingKey(['ru'], 'account', 'login.submit', inst)).toBe(false);
+      expect(warn).not.toHaveBeenCalled();
+      expect(reportMissingKey(['ru'], 'clients', 'yoq.kalit', inst)).toBe(true);
+      expect(warn).toHaveBeenCalledWith("[i18n] kalit yo'q: clients:yoq.kalit (ru)");
+    } finally {
+      warn.mockRestore();
+    }
   });
 });

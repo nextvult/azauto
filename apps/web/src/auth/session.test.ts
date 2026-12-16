@@ -20,6 +20,7 @@ import {
   changePassword,
   detectDeviceType,
   forceLogout,
+  getLoginRedirect,
   login,
   logout,
   onSessionEnd,
@@ -372,6 +373,22 @@ describe('forceLogout (F.4.5)', () => {
     expect(log).toHaveBeenCalled();
     off();
     off2();
+  });
+
+  it('sabab RequireAuth uchun ham saqlanadi (getLoginRedirect); login/logout uni tozalaydi', async () => {
+    setSession({ accessToken: makeAccessToken(), user: makeUser() });
+    // Tinglovchi (`clearSession` dan keyingi render) chaqirilganda manzil allaqachon sababli bo'lsin.
+    let seen: string | null = null;
+    const off = onSessionEnd(() => {
+      seen = getLoginRedirect();
+    });
+    forceLogout('AUTH_SESSION_REVOKED');
+    off();
+    expect(seen).toBe('/login?reason=revoked');
+    expect(getLoginRedirect()).toBe('/login?reason=revoked');
+    setSession({ accessToken: makeAccessToken(), user: makeUser() });
+    await logout();
+    expect(getLoginRedirect()).toBe('/login');
   });
 
   it("navigate berilmagan bo'lsa window.location ishlatiladi", () => {

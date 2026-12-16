@@ -14,6 +14,16 @@ describe('format (F.12.1)', () => {
     expect(formatDate(iso, { locale: 'ru', timeZone: 'UTC', style: 'time' })).toBe('20:30');
   });
 
+  it('uz va ru sanalari bir xil uslubda: «16.12.2026» va «16.12.2026 06:52»', () => {
+    const iso = '2026-12-16T01:52:00.000Z';
+    for (const locale of ['uz', 'ru']) {
+      const o = { locale, timeZone: 'Asia/Tashkent' };
+      expect(formatDate(iso, { ...o, style: 'date' })).toBe('16.12.2026');
+      expect(formatDate(iso, { ...o, style: 'datetime' })).toBe('16.12.2026 06:52');
+      expect(formatDate(iso, o)).toBe('16.12.2026 06:52');
+    }
+  });
+
   it('noto’g’ri sana — bo’sh satr', () => {
     expect(formatDate('yo’q', { locale: 'uz', timeZone: 'UTC' })).toBe('');
   });
@@ -30,7 +40,21 @@ describe('format (F.12.1)', () => {
     expect(formatMoney('abc', { locale: 'uz' })).toBe('abc');
   });
 
+  it('UZS foydalanuvchi tilida, butun summa kasrsiz (Chrome «UZS 0.00» bermasin)', () => {
+    const ws = (s: string) => s.replace(/\s/g, ' ');
+    expect(ws(formatMoney('31000000.00', { locale: 'uz', currency: 'UZS' }))).toBe(
+      "31 000 000 so'm",
+    );
+    expect(ws(formatMoney('0.00', { locale: 'ru', currency: 'UZS' }))).toBe('0 сум');
+    expect(ws(formatMoney('1250000.5', { locale: 'uz', currency: 'UZS' }))).toBe(
+      "1 250 000,50 so'm",
+    );
+    expect(ws(formatMoney('1200.00', { locale: 'uz', currency: 'USD' }))).toBe('1 200 $');
+    expect(ws(formatMoney('1250000', { locale: 'uz' }))).toBe('1 250 000');
+  });
+
   it('son: guruhlash joriy tilda', () => {
+    expect(formatNumber(1234567, 'uz').replace(/\s/g, ' ')).toBe('1 234 567');
     expect(formatNumber(1234567, 'ru').replace(/\s/g, ' ')).toBe('1 234 567');
     expect(formatNumber('42', 'uz')).toMatch(/42/);
   });

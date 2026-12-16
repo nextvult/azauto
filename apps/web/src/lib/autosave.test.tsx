@@ -9,6 +9,7 @@ import {
   getPendingChangesFor,
   handleAutosaveSessionEnd,
   hasUnsavedChanges,
+  setAutosaveUser,
   useAutosave,
   type AutosaveOptions,
 } from './autosave';
@@ -504,6 +505,39 @@ describe('sessiya tugashi (F.11.4, F.4.5)', () => {
     expect(sessionStore.getPendingChanges()).toEqual([
       { entity: 'client', id: 'x', fields: { a: 1 } },
     ]);
+  });
+
+  it("T5: force yozuvlari egasi bilan; shu tabda BOSHQA xodim kirsa — ko'rinmaydi va o'chadi", () => {
+    setAutosaveUser('user-a');
+    const ctl = setup();
+    act(() => ctl.hook.result.current.setField('note', 'A ning maxfiy izohi'));
+    act(() => setAutosaveUser(null)); // sessiya tugadi: oxirgi xodim eslab qolinadi
+    act(() => handleAutosaveSessionEnd('force'));
+    expect(sessionStore.getPendingOwner()).toBe('user-a');
+    expect(getPendingChangesFor('client', ctl.id)).toEqual({ note: 'A ning maxfiy izohi' });
+
+    setAutosaveUser('user-b');
+    expect(getPendingChangesFor('client', ctl.id)).toBeNull();
+    expect(sessionStore.getPendingChanges()).toEqual([]);
+    expect(sessionStore.getPendingOwner()).toBeNull();
+  });
+
+  it("T5: o'sha xodim qayta kirsa — yozuvlar saqlanadi", () => {
+    setAutosaveUser('user-a');
+    const ctl = setup();
+    act(() => ctl.hook.result.current.setField('note', 'qaytadi'));
+    act(() => handleAutosaveSessionEnd('force'));
+    setAutosaveUser('user-a');
+    expect(getPendingChangesFor('client', ctl.id)).toEqual({ note: 'qaytadi' });
+  });
+
+  it("T5: xodim o'zi chiqsa (logout) — avvalgi kiritilmagan yozuvlar ham o'chadi", () => {
+    setup();
+    sessionStore.setPendingChanges([{ entity: 'client', id: 'x', fields: { a: 1 } }]);
+    sessionStore.setPendingOwner('user-a');
+    handleAutosaveSessionEnd('logout');
+    expect(sessionStore.getPendingChanges()).toEqual([]);
+    expect(sessionStore.getPendingOwner()).toBeNull();
   });
 
   it("409 ziddiyat va 5 s taymer paytida tozalansa — kechikkan javob e'tiborsiz", async () => {

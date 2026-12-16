@@ -71,11 +71,28 @@ function appendQuery(params: URLSearchParams, key: string, value: unknown): void
   } else params.append(key, JSON.stringify(value) ?? '');
 }
 
+/**
+ * Yo'lda nuqta-segment (`..`, `.`, `%2e%2e`) yoki `\` bo'lsa — rad (client-side path traversal).
+ * Yo'lga URL'dan olingan id qo'yiladi (`/clients/${id}`): `useParams` `%2F` ni `/` ga ochadi, shunda
+ * `/clients/..%2Fusers%2F…` havolasi so'rovni boshqa endpoint'ga burib yuborardi. Server 404 kabi.
+ */
+function assertSafePath(path: string): void {
+  const bare = path.split(/[?#]/, 1)[0] ?? '';
+  const bad =
+    bare.includes('\\') ||
+    bare.split('/').some((seg) => {
+      const s = seg.replace(/%2e/gi, '.');
+      return s === '.' || s === '..';
+    });
+  if (bad) throw new ApiError({ status: 404, code: 'NOT_FOUND' });
+}
+
 export function buildUrl(
   base: string,
   path: string,
   query: Record<string, unknown> | undefined,
 ): string {
+  assertSafePath(path);
   const params = new URLSearchParams();
   if (query) for (const [k, v] of Object.entries(query)) appendQuery(params, k, v);
   const qs = params.toString();
