@@ -94,3 +94,38 @@ Frontendga backenddan nima kerakligi shu yerda yoziladi (FRONTEND.md 2.3). Javob
 - Socket: handshake `auth: { token, segment }` qabul qilinadi; `segment.set { segment }` → ack `{ ok: true, segment }` yoki `{ ok: false, error: { code: 'FORBIDDEN' } }` (`lib/socket.ts`).
 - `session.revoked` payload `{ reason }` (`RevokeReason`), `settings.updated { keys }` — S.4.2 bilan mos.
 - `GET /pipeline/stages` → `{ items }` (joriy segment, `X-Segment` bo'yicha); `GET /custom-fields` → `{ items }`; `GET /settings/public` → `{ [kalit]: qiymat }` (faqat `public` kalitlar).
+
+## Jonli sinovda topilganlar (2026-12-16)
+Haqiqiy brauzer sinovida topildi; «tekshirildi» = backend kodida ko'rildi.
+
+**№39.** `DELETE /auth/sessions/:id` (o'z sessiyasini boshqa qurilmadan yopish) `revokeSession(s.id, 'LOGOUT', …)` yozadi (`apps/api/src/modules/auth/auth.service.ts:316-322`, tekshirildi), socket `session.revoked { reason: 'LOGOUT' }` ham oddiy chiqishdan (`auth.service.ts:234`) farqsiz. Yopilgan qurilmada sabab ko'rsatib bo'lmaydi. So'rov: alohida `RevokeReason` (masalan `CLOSED_REMOTELY`) va `shared`'ga qo'shish.
+
+**№40.** Suhbat o'qilganda va yangi kirish xabarida `badges.changed` yuborilmaydi: butun `apps/api/src` da faqat `notifications.service.ts:171,195,303`, `jobs/tasks.ts:74`, `tasks.events.ts:121` yuboradi (tekshirildi). TZ 3.19.2: «sanoq o'zgaradigan joyda». Provayder `conversationsUnread` bor (`tasks.listeners.ts:67`), lekin hodisasi yo'q. Frontend vaqtincha `conversation.updated/removed` dan 2 s keyin `/badges` ni qayta so'raydi. Qo'shimcha: hodisa kalitlari (`tasks`, `notifications`) provayder kalitlaridan (`tasksOverdue`, `notificationsUnread`) farq qiladi, moslik tasdiqlansin.
+
+**№41.** `POST /clients/assign` dan keyin shu chatni ochib turgan operatorga `conversation.updated` bormaydi (sarlavha «Mas'ul yo'q» bo'lib qoladi). Kodda: `client.assigned` → `publishConversation(id, p.from)` (`conversations.listeners.ts:198-205`), xonalar `conversationRooms` (`conv.events.ts:115-124`): faqat yangi mas'ul, `admins` va oldingi mas'ul `user:` xonasi; `conv:{clientId}` xonasi yo'q. Chatni ochib turgan, lekin shu xonalarga kirmagan kuzatuvchi hodisa olmaydi. Aniq sabab brauzerda qayta tekshirilmadi (tasdiqlanmadi). Taklif: hodisani `rooms.conv(clientId)` ga ham yuborish.
+
+**№42.** Forma arizasining suhbat ro'yxatidagi matni serverdan tayyor o'zbekcha: `📝 Yangi ariza: ${leadSourceName}` + qatorlar (`conversations.listeners.ts:37`, tekshirildi). Ruscha interfeysda ham o'zbekcha chiqadi. So'rov: matn o'rniga kalit va struktura (`kind: 'FORM_SUBMITTED'`, `leadSourceName`, `fields: [{ label, value }]`), matnni frontend tilga qarab yasaydi.
+
+**№43.** TEST kanali `from.avatarUrl` ga istalgan satrni qabul qiladi, `javascript:` ham (`packages/shared/src/messages.ts:438` faqat `z.string().max(2000)`; keyin `inbound.ts:159` va `ingest.service.ts:165` da mijozga yoziladi). Haqiqiy adapterlarda faqat `http(s)` (tasdiqlanmadi, adapterlar o'qilmadi). Past ustuvorlik. Taklif: `z.string().url()` + `http(s)` tekshiruvi; frontend `<img src>` da baribir faqat `http(s)` ni o'tkazadi.
+
+**№44.** `GET /badges` da «Yangi kelganlar» (unsorted) sanog'i yo'q: provayderlar faqat `conversationsUnread`, `tasksOverdue`, `notificationsUnread` (`tasks.listeners.ts:67-69`, tekshirildi). Yuqoridagi №15 faqat menyuni yashirish haqida, sanoq alohida. Taklif: `unsortedCount` provayderi (+ o'zgarganda `badges.changed`).
+
+**№45.** `POST /tasks/bulk`: mavjud ochiq aloqa vazifasi bor mijozda vazifa yangilanadi va mas'ul qayta yoziladi. `bulkOne` `ownerId: c.ownerId ?? actor.userId` beradi (`apps/api/src/modules/tasks/tasks.service.ts:361`), `setContactTask` yangilash tarmog'i `ownerId: input.ownerId` ni yozadi (`tasks/core.ts:459`). Natija: mijozning mas'uli yo'q bo'lsa, eski vazifa egasi o'rniga ommaviy amalni bajargan xodim mas'ul bo'ladi (mijozda mas'ul bor bo'lsa shu mas'ul). Brauzerda qayta tekshirilmadi, kod bo'yicha. So'rov: yangilashda mavjud `ownerId` saqlansin yoki xatti-harakat TZ'da yozilsin.
+
+**№46.** `GET /interventions` segment bo'yicha filtrlamaydi: `listInterventions` `where` da segment yo'q (`conversations/interventions.service.ts:201-215`); mijozlar esa `segment: actor.segment` bilan olinadi (`:223`), shuning uchun boshqa bo'lim yozuvlari ro'yxatda qoladi va `client: { name: null, number: null }` bilan keladi (`:235`). So'rov: yozuvlarni ham segment bo'yicha filtrlash (yoki mijoz segmenti orqali).
+
+**№47.** `company.logoUrl` sxemasi `z.url().max(2000).nullable()` (`packages/shared/src/settings.ts:52-57`): `javascript:` kabi sxemalarni ham qabul qiladi (`z.url()` har qanday sxemani o'tkazadi, shu kodda `http(s)` cheklovi yo'q). So'rov: faqat `http(s)` bilan cheklash. Frontend `<img src>` da baribir `safeImageUrl` dan o'tkazadi.
+
+**№48.** Kirishdan oldin brend (nom, logotip) beradigan ochiq endpoint yo'q: `GET /settings/public` token talab qiladi (`apps/api/src/modules/settings/settings.routes.ts:12`, `requirePermission('settings.readPublic')`). Login sahifasi logotip va kompaniya nomini ko'rsata olmaydi, hozir `VITE_APP_NAME` ishlatiladi. So'rov: tokensiz `GET /public/brand` (nom, logotip) yoki shunga o'xshash.
+
+**№49.** Tizim matnlarida emoji va tayyor matn. (1) Suhbatdagi forma arizasi xabari tayyor o'zbekcha va emoji bilan (`conversations/conversations.listeners.ts:37`, bu №42 ning davomi: ruscha interfeysda ham o'zbekcha). (2) Push matnlari `uz` va `ru` lug'atida bor, lekin sarlavhalarda emoji (`packages/shared/src/i18n/push.ts:11,13,17,20` va `:24,26,30,33`); ruscha lug'at borligi tasdiqlandi, qaysi til tanlanishi (foydalanuvchi `locale` mi) tekshirilmadi. Frontend qoidasi: interfeys matnida emoji yo'q. So'rov: emoji'ni olib tashlash yoki kalit + struktura.
+
+**№50.** Faolsizlantirilgan xodim kirishi `401 AUTH_INVALID_CREDENTIALS` qaytaradi, alohida kod yo'q (`apps/api/src/modules/auth/auth.service.ts:60-69`, `!user.isActive` shu shartda). Ma'lumot uchun (hisob mavjudligini sezdirmaslik uchun to'g'ri bo'lishi mumkin): frontend «login yoki parol noto'g'ri» ko'rsatadi.
+
+**№51.** Bitta kirish xabariga xodim ikki bildirishnoma oladi: `deal.created` (UNSORTED) uchun `NEW_DEAL` (`tasks/tasks.listeners.ts:136`) va `message.received` uchun `NEW_MESSAGE` (`:189`; faqat `kind === 'FORM'` o'tkazib yuboriladi, `:187`). Ma'lumot uchun: sinovda ikki bildirishnoma ko'rindi; niyat shumi, tasdiqlanmadi.
+
+**№52.** TZ yangilash so'rovi (TZ egasi backend sessiyasi): (1) `tz/12-frontend.md:451` «Aralashuvlar / audit jurnali» bitta sahifa deydi, kodda ikkita: `/settings/interventions` (`GET /interventions`) va `/settings/audit` (`GET /audit`); (2) F.12.6 (`tz/12-frontend.md:627`): telefonda menyu ikonka ustuni emas, ochiladigan panel (drawer), sabab: chatga joy. Qarorlar `apps/web/HOLAT.md` da.
+
+**Sinovda tasdiqlangan ijobiy narsalar (Miraziz uchun).** Operator tokeni bilan admin endpoint'lari 403 qaytaradi; boshqa segment ma'lumotlari 404; refresh cookie `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`; skriptli fayllar `attachment` + `Content-Security-Policy: sandbox` + `nosniff` bilan beriladi; CORS begona `Origin` ga ruxsat bermaydi. Hammasi to'g'ri ishlaydi, o'zgartirish kerak emas.
+
+**№49 ga qo'shimcha (yakuniy sinov, 2026-12-16):** `conversations.listeners.ts:56`, `:85`, `:~105` — bo'lim almashishi («🏬 Optom bo'limiga o'tkazildi») va vazifa bajarilishi («✓ Vazifa: TALKED — …») `type: 'NOTE'` sifatida emoji bilan, faqat o'zbekcha matnda saqlanadi; ruscha interfeysda ham o'zbekcha chiqadi. Taklif: shared'dagi `SEGMENT_MOVED` / `TASK_COMPLETED` kodlari bilan `type: 'EVENT'` — frontend ularni tarjima va ikonka bilan ko'rsatishga tayyor. Ro'yxatdagi `lastMessage.preview` ham tayyor matn («📝 Yangi ariza: …»), `code` yo'q.

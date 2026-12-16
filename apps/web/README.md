@@ -22,7 +22,7 @@ pnpm --filter @azauto/web dev     # Web: http://localhost:5173 (/api va /socket.
 | `lint`                      | ESLint: F.2.2 taqiqlari (`fetch`, xotira, rol, `any`), F.5.2 (qo'lda queryKey), F.3.1 (qatlamlar) |
 | `test`                      | Vitest + Testing Library + MSW (`exec vitest run src/<papka>` — faqat bir qism)                   |
 | `i18n:check`                | uz va ru kalitlari tengligi                                                                       |
-| `size`                      | `build` dan keyin: boshlang'ich JS byudjeti (gzip): ilova ≤ 200 KB, ochiq forma ≤ 100 KB (F.16.9) |
+| `size`                      | `build` dan keyin: boshlang'ich JS (gzip): ilova ≤ 200 KB, ochiq forma ≤ 100 KB (F.16.9); CSS byudjetlari ham shu yerda |
 
 ## Papkalar
 
