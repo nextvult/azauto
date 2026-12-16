@@ -2,13 +2,13 @@
 CREATE TYPE "AttendanceKind" AS ENUM ('IN', 'OUT');
 
 -- CreateEnum
-CREATE TYPE "AttendanceMethod" AS ENUM ('AUTO_NETWORK', 'AUTO_LEARNED', 'AUTO_GPS', 'AUTO_ANY', 'AUTO_CLOSE', 'MANUAL_NETWORK', 'MANUAL_GPS', 'BOT_GPS', 'ADMIN');
+CREATE TYPE "AttendanceMethod" AS ENUM ('AUTO_NETWORK', 'AUTO_LEARNED', 'AUTO_GPS', 'AUTO_ANY', 'AUTO_CLOSE', 'MANUAL_NETWORK', 'MANUAL_GPS', 'ADMIN');
 
 -- CreateEnum
-CREATE TYPE "ActivityKind" AS ENUM ('REQUEST', 'GPS', 'MESSAGE', 'CALL', 'EXTERNAL');
+CREATE TYPE "ActivityKind" AS ENUM ('REQUEST', 'GPS', 'MESSAGE', 'CALL');
 
 -- CreateEnum
-CREATE TYPE "ZoneReason" AS ENUM ('CONFIGURED_NETWORK', 'LEARNED_NETWORK', 'GPS', 'NO_ZONE', 'EXTERNAL');
+CREATE TYPE "ZoneReason" AS ENUM ('CONFIGURED_NETWORK', 'LEARNED_NETWORK', 'GPS', 'NO_ZONE');
 
 -- CreateEnum
 CREATE TYPE "DayOffSource" AS ENUM ('SELF', 'BOT', 'ADMIN');
@@ -187,7 +187,7 @@ SELECT gen_random_uuid(), u.id, (u."createdAt" AT TIME ZONE tz.name)::date, true
 FROM "User" u,
   (SELECT COALESCE((SELECT s.value #>> '{}' FROM "Setting" s
                     WHERE s.key = 'company.timezone' AND s.scope = 'GLOBAL'), 'Asia/Tashkent') AS name) tz
-WHERE u.role IN ('OPERATOR', 'WHOLESALE_MANAGER', 'MASTER', 'COURIER');
+WHERE u.role IN ('OPERATOR', 'WHOLESALE_MANAGER');
 
 -- Faolsizlantirilgan yoki o'chirilgan xodimlar: bugundan «ishda emas».
 INSERT INTO "WorkScheduleVersion" ("id", "userId", "validFrom", "active", "startTime", "endTime")
@@ -195,6 +195,6 @@ SELECT gen_random_uuid(), u.id, (now() AT TIME ZONE tz.name)::date, false, '09:0
 FROM "User" u,
   (SELECT COALESCE((SELECT s.value #>> '{}' FROM "Setting" s
                     WHERE s.key = 'company.timezone' AND s.scope = 'GLOBAL'), 'Asia/Tashkent') AS name) tz
-WHERE u.role IN ('OPERATOR', 'WHOLESALE_MANAGER', 'MASTER', 'COURIER')
+WHERE u.role IN ('OPERATOR', 'WHOLESALE_MANAGER')
   AND (NOT u."isActive" OR u."deletedAt" IS NOT NULL)
 ON CONFLICT ("userId", "validFrom") DO UPDATE SET "active" = false;
