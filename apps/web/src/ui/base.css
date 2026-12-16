@@ -1,4 +1,12 @@
-/* Minimal reset (F.1.2). Ko'rinish dizayn bilan keladi. */
+/*
+ * Asos va ui/ o'ramlari ko'rinishi (F.1.2). Qiymatlar faqat tokens.css'dan; uslub — tasdiqlangan
+ * maketdan (maket/qismlar/_bosh.html: .btn, .input, .modal, .table, .tabs, .badge, .toast …).
+ * Sinf nomlari va DOM rollari testlar tayanadigan shartnoma — o'zgartirilmaydi.
+ */
+
+/* =====================================================================
+   ASOS
+   ===================================================================== */
 *,
 *::before,
 *::after {
@@ -16,6 +24,9 @@ body {
   font-size: var(--font-size-md);
   line-height: var(--line-height);
   padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 button,
 input,
@@ -24,10 +35,72 @@ textarea {
   font: inherit;
   color: inherit;
 }
+h1,
+h2,
+h3,
+h4 {
+  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-heading);
+}
+h1 {
+  font-size: var(--font-size-xl);
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: var(--font-size-lg);
+  letter-spacing: -0.005em;
+}
+h3 {
+  font-size: 15px;
+  font-weight: var(--font-weight-bold);
+}
+h4 {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+a {
+  color: var(--color-accent-text);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+a:hover {
+  text-decoration: underline;
+}
+/* Matn ichidagi havola faqat rangi bilan ajralmasin (WCAG 1.4.1) */
+p a:not([class]),
+li a:not([class]) {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--color-accent);
+}
+[data-theme='dark'] input[type='checkbox'],
+[data-theme='dark'] input[type='radio'],
+:root:not([data-theme]) input[type='checkbox'] {
+  accent-color: var(--color-accent-text);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+/* Fokus: aniq ko'rinadigan 2 px halqa (≥ 3:1), faqat klaviatura bilan */
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
+/* Dasturiy fokus nishoni (skip-link, tabIndex=-1) — butun hudud atrofida halqa chizilmaydi. */
+[tabindex='-1']:focus:not(:focus-visible),
+main[tabindex='-1']:focus {
+  outline: none;
+}
+
 .ui-visually-hidden {
   position: absolute !important;
   width: 1px;
@@ -39,91 +112,976 @@ textarea {
   white-space: nowrap;
   border: 0;
 }
-.ui-dialog-overlay {
-  position: fixed;
-  inset: 0;
-  background: var(--color-overlay);
-  display: grid;
-  place-items: center;
-  z-index: var(--z-dialog);
-}
-.ui-dialog {
-  background: var(--color-surface-raised);
-  border-radius: var(--radius-lg);
-  padding: var(--space-5);
-  max-width: min(560px, 100vw - var(--space-4));
-  max-height: 90dvh;
-  overflow: auto;
-}
-.ui-toaster {
-  position: fixed;
-  bottom: calc(var(--space-4) + var(--safe-bottom));
-  right: var(--space-4);
-  display: grid;
-  gap: var(--space-2);
+
+/* A11y: «asosiy mazmunga o'tish» havolasi — faqat klaviatura fokusida ko'rinadi (Shell). */
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
   z-index: var(--z-toast);
-}
-.ui-toast,
-.ui-banner {
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   padding: var(--space-2) var(--space-3);
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-}
-.ui-banner[data-tone='danger'],
-.ui-toast[data-tone='error'] {
-  border-color: var(--color-danger);
-}
-.ui-banner[data-tone='warning'] {
-  border-color: var(--color-warning);
-}
-.ui-toast[data-tone='success'] {
-  border-color: var(--color-success);
-}
-.ui-button {
-  min-height: var(--touch-target);
-  padding: 0 var(--space-4);
   border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: var(--shadow-pop);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+.ui-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* =====================================================================
+   TUGMALAR — .ui-button[data-variant=primary|secondary|danger|ghost]
+   O'lcham: data-size="sm|lg" (ixtiyoriy). Faqat ikonka: data-icon-only.
+   ===================================================================== */
+.ui-button,
+.ui-icon-button,
+:where(button:not([class])),
+.ui-menu > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--touch-target);
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease),
+    filter var(--duration-fast) var(--ease);
+}
+/* Klassiz tugmalar: nol aniqlik — har qanday feature uslubi ustun. */
+:where(button:not([class])) {
+  padding: 0 var(--space-3);
+}
+a.ui-button {
+  color: var(--color-text);
+}
+.ui-button:hover,
+:where(button:not([class])):hover,
+.ui-menu > button:hover {
+  background: var(--color-surface-3);
+  text-decoration: none;
+}
+.ui-button:active:not(:disabled),
+.ui-menu > button:active {
+  transform: translateY(0.5px);
 }
 .ui-button[data-variant='primary'] {
-  background: var(--color-primary);
-  color: var(--color-primary-text);
-  border-color: var(--color-primary);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.ui-button[data-variant='primary']:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
 }
 .ui-button[data-variant='danger'] {
-  background: var(--color-danger);
-  color: var(--color-primary-text);
-  border-color: var(--color-danger);
+  background: var(--color-danger-solid);
+  border-color: var(--color-danger-solid);
+  color: var(--color-on-accent);
 }
-.ui-button:disabled {
-  opacity: 0.6;
+.ui-button[data-variant='danger']:hover {
+  background: var(--color-danger-solid);
+  filter: brightness(0.92);
+}
+.ui-button[data-variant='ghost'] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text-secondary);
+}
+.ui-button[data-variant='ghost']:hover {
+  background: var(--color-surface-3);
+  color: var(--color-text);
+}
+.ui-button[data-size='sm'] {
+  min-height: var(--control-height-sm);
+  padding: 0 10px;
+  gap: 5px;
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
+}
+.ui-button[data-size='lg'] {
+  min-height: var(--control-height-lg);
+  padding: 0 18px;
+  font-size: var(--font-size-md);
+}
+.ui-button[data-icon-only],
+.ui-icon-button {
+  width: var(--touch-target);
+  min-width: var(--touch-target);
+  padding: 0;
+}
+.ui-button:disabled,
+.ui-menu > button:disabled,
+:where(button:not([class])):disabled {
+  opacity: 0.5;
   cursor: not-allowed;
 }
+.ui-button[aria-busy='true'] {
+  cursor: progress;
+}
+/* Ikonka tugmasi (oyna/toast/banner yopish): shaffof, hoverda kulrang */
+.ui-icon-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+.ui-icon-button:hover {
+  background: var(--color-surface-3);
+  color: var(--color-text);
+}
+@media (max-width: 680px) {
+  .ui-button[data-size] {
+    min-height: var(--touch-target);
+  }
+}
+
+/* =====================================================================
+   SPINNER
+   ===================================================================== */
+.ui-spinner {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  color: var(--color-accent-text);
+  vertical-align: middle;
+  animation: ui-spin 0.7s linear infinite;
+}
+.ui-spinner[data-size='sm'] {
+  width: 14px;
+  height: 14px;
+}
+.ui-spinner[data-size='lg'] {
+  width: 28px;
+  height: 28px;
+  border-width: 3px;
+}
+.ui-button .ui-spinner {
+  color: currentColor;
+}
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =====================================================================
+   KIRITISH MAYDONLARI — Input / Textarea / Select (hammasi .ui-input)
+   ===================================================================== */
+.ui-input {
+  min-height: var(--touch-target);
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-control);
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease);
+}
+.ui-input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+.ui-input:hover:not(:disabled) {
+  border-color: var(--color-text-muted);
+}
+.ui-input:focus,
+.ui-input:focus-visible {
+  outline: none;
+  border-color: var(--color-focus);
+  box-shadow: var(--focus-ring);
+}
+.ui-input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+.ui-input[aria-invalid='true']:focus {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 28%, transparent);
+}
+.ui-input:disabled,
+.ui-input[readonly] {
+  background: var(--color-surface-2);
+}
+.ui-input:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+textarea.ui-input {
+  min-height: 80px;
+  padding: 8px 10px;
+  line-height: 1.5;
+  resize: vertical;
+}
+select.ui-input:not([multiple]) {
+  appearance: none;
+  padding-right: 30px;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%),
+    linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 15px) 52%,
+    calc(100% - 10px) 52%;
+  background-size:
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+}
+select.ui-input option {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+/* Telefonda 16 px: iOS fokusda sahifani kattalashtirmasin */
+@media (max-width: 680px) {
+  .ui-input {
+    font-size: var(--font-size-lg);
+  }
+}
+
+/* Checkbox */
+.ui-checkbox {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+  cursor: pointer;
+}
+.ui-checkbox:disabled {
+  cursor: not-allowed;
+}
+.ui-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  font-size: var(--font-size-control);
+  color: var(--color-text);
+  cursor: pointer;
+  user-select: none;
+}
+.ui-checkbox-label + .ui-checkbox-label {
+  margin-inline-start: var(--space-4);
+}
+.ui-checkbox-label:has(.ui-checkbox:disabled) {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+/* =====================================================================
+   FIELD — label + boshqaruv + izoh/xato
+   ===================================================================== */
 .ui-field {
   display: grid;
-  gap: var(--space-1);
+  gap: 6px;
+  min-width: 0;
 }
-.ui-field-error {
-  color: var(--color-danger);
+.ui-field > * {
+  min-width: 0;
+}
+.ui-field > label {
   font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+/* Majburiy maydon belgisi (ma'nosi aria-required'da; yulduzcha ekran o'quvchiga o'qilmaydi) */
+.ui-field:has(> [aria-required='true']) > label::after,
+.ui-field:has(> * [aria-required='true']) > label::after {
+  content: '*';
+  content: '*' / '';
+  margin-left: 3px;
+  color: var(--color-danger);
 }
 .ui-field-hint {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
-.ui-input {
-  min-height: var(--touch-target);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-md);
+.ui-field-error {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+/* =====================================================================
+   OYNA (Dialog)
+   ===================================================================== */
+.ui-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: var(--color-overlay);
+  animation: ui-fade-in var(--duration-slow) var(--ease);
+}
+.ui-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100dvh - 2 * var(--space-5));
+  overflow: hidden;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  animation: ui-dialog-in var(--duration-slow) var(--ease);
+}
+.ui-dialog[data-size='sm'] {
+  max-width: 420px;
+}
+.ui-dialog[data-size='lg'] {
+  max-width: 880px;
+}
+.ui-dialog-header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 14px 12px 14px 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+.ui-dialog-header h2 {
+  min-width: 0;
+  margin: 0;
+  align-self: center;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heading);
+}
+.ui-dialog-header .ui-icon-button {
+  flex: none;
+  margin-inline-start: auto;
+}
+.ui-dialog-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+}
+.ui-dialog-footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) 20px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+@media (max-width: 680px) {
+  .ui-dialog-overlay {
+    padding: var(--space-3);
+  }
+  .ui-dialog {
+    max-height: calc(100dvh - 2 * var(--space-3));
+  }
+  .ui-dialog-body {
+    padding: var(--space-4);
+  }
+  .ui-dialog-footer {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+/* =====================================================================
+   MENYU (Menu / Dropdown)
+   ===================================================================== */
+.ui-menu {
+  position: relative;
+  display: inline-flex;
+}
+.ui-menu-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 200px;
+  max-width: min(360px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  padding: var(--space-1);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
+  animation: ui-pop-in var(--duration) var(--ease);
+}
+/* Dialog ichidan ochilgan menyu ham ko'rinsin */
+.ui-dialog .ui-menu-list {
+  z-index: calc(var(--z-dialog) + 1);
+}
+.ui-menu-list > button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-control);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+/* Band ichidagi ikonka va guruh sarlavhasi (label ReactNode — feature beradi) */
+.ui-menu-item__icon {
+  flex: none;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  color: var(--color-text-muted);
+}
+.ui-menu-group-title {
+  padding: 8px 10px 4px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ui-menu-list > button:hover,
+.ui-menu-list > button:focus-visible {
+  background: var(--color-surface-3);
+}
+.ui-menu-list > button:focus-visible {
+  outline-offset: -2px;
+}
+.ui-menu-list > button:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+.ui-menu-list > button:disabled:hover {
+  background: transparent;
+}
+.ui-menu-list > [aria-checked='true'] {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent-text);
+}
+.ui-menu-list > [aria-checked='true']::after {
+  content: '✓';
+  content: '✓' / '';
+  margin-inline-start: auto;
+}
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* =====================================================================
+   TABLAR — data-variant="line" (standart) | "pills"
+   ===================================================================== */
+.ui-tabs [role='tablist'] {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ui-tabs [role='tab'] {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: max(40px, var(--touch-target));
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease);
+}
+.ui-tabs [role='tab']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--color-accent-text);
+  transform: scaleX(0);
+  transition: transform var(--duration) var(--ease);
+}
+.ui-tabs [role='tab']:hover {
+  color: var(--color-text);
+}
+.ui-tabs [role='tab']:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+.ui-tabs [role='tab'][aria-selected='true'] {
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-bold);
+}
+.ui-tabs [role='tab'][aria-selected='true']::after {
+  transform: scaleX(1);
+}
+.ui-tabs [role='tab']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ui-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-heading);
+  font-variant-numeric: tabular-nums;
+}
+[aria-selected='true'] > .ui-tab-badge {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.ui-tabs [role='tabpanel'] {
+  padding-top: var(--space-4);
+}
+/* Ixcham (pill) tablar — maketdagi 2-daraja / segment filtrlari */
+.ui-tabs[data-variant='pills'] [role='tablist'] {
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
   background: var(--color-surface);
 }
-.ui-input[aria-invalid='true'] {
-  border-color: var(--color-danger);
+.ui-tabs[data-variant='pills'] [role='tab'] {
+  min-height: max(30px, var(--touch-target) - 8px);
+  padding: 0 11px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-control);
+}
+.ui-tabs[data-variant='pills'] [role='tab']::after {
+  display: none;
+}
+.ui-tabs[data-variant='pills'] [role='tab']:hover {
+  background: var(--color-surface-3);
+}
+.ui-tabs[data-variant='pills'] [role='tab'][aria-selected='true'] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+/* =====================================================================
+   JADVAL
+   ===================================================================== */
+.ui-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.ui-table-scroll:focus-visible {
+  outline-offset: 0;
+}
+.ui-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-size-control);
+}
+.ui-table caption {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  text-align: start;
+  font-size: 15px;
+  font-weight: var(--font-weight-bold);
+}
+.ui-table th {
+  padding: 10px 12px;
+  background: var(--color-table-head);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  text-align: start;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+.ui-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+.ui-table th:first-child,
+.ui-table td:first-child {
+  padding-inline-start: var(--space-4);
+}
+.ui-table th:last-child,
+.ui-table td:last-child {
+  padding-inline-end: var(--space-4);
+}
+.ui-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.ui-table tbody tr {
+  transition: background-color var(--duration-fast) var(--ease);
+}
+.ui-table tbody tr:hover > td {
+  background: var(--color-surface-2);
+}
+.ui-table tbody tr[data-clickable] {
+  cursor: pointer;
+}
+.ui-table tbody tr[data-clickable]:hover > td {
+  background: var(--color-accent-soft);
+}
+.ui-table td .ui-empty {
+  padding-block: var(--space-6);
+}
+
+/* =====================================================================
+   BADGE
+   ===================================================================== */
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+.ui-badge[data-tone='info'] {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+}
+.ui-badge[data-tone='success'] {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+.ui-badge[data-tone='warning'] {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+.ui-badge[data-tone='danger'] {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+/* =====================================================================
+   BO'SH HOLAT va XATO HOLATI
+   ===================================================================== */
+.ui-empty,
+.ui-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: var(--space-8) var(--space-5);
+  text-align: center;
+}
+.ui-empty > p,
+.ui-error > p {
+  margin: 0;
+  max-width: 440px;
+}
+.ui-empty-icon,
+.ui-error-icon {
+  box-sizing: content-box;
+  width: 24px;
+  height: 24px;
+  padding: 14px;
+  margin-bottom: var(--space-2);
+  border-radius: 14px;
+  background: var(--color-surface-3);
+  color: var(--color-text-secondary);
+}
+.ui-error-icon {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+.ui-empty-title,
+.ui-error-message {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+.ui-empty-description {
+  color: var(--color-text-secondary);
+}
+.ui-error-request {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-family-mono);
+}
+.ui-empty > :is(button, a, div):last-child,
+.ui-error > button {
+  margin-top: var(--space-3);
+}
+
+/* =====================================================================
+   BANNER va TOAST
+   ===================================================================== */
+.ui-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-info-soft);
+  color: var(--color-text);
+  font-size: var(--font-size-control);
+}
+.ui-banner-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  color: var(--color-info);
+}
+.ui-banner-text {
+  flex: 1;
+  min-width: 0;
+}
+.ui-banner > .ui-button,
+.ui-banner > .ui-icon-button {
+  flex: none;
+}
+.ui-banner > .ui-icon-button {
+  margin: -6px -8px -6px 0;
+}
+.ui-banner[data-tone='warning'] {
+  background: var(--color-warning-soft);
+}
+.ui-banner[data-tone='warning'] .ui-banner-icon {
+  color: var(--color-warning);
+}
+.ui-banner[data-tone='danger'] {
+  background: var(--color-danger-soft);
+}
+.ui-banner[data-tone='danger'] .ui-banner-icon {
+  color: var(--color-danger);
+}
+
+.ui-toaster {
+  position: fixed;
+  right: var(--space-5);
+  bottom: calc(var(--space-5) + var(--safe-bottom));
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+.ui-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 280px;
+  max-width: 420px;
+  padding: 11px 8px 11px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--font-size-control);
+  pointer-events: auto;
+  animation: ui-toast-in var(--duration-slow) var(--ease);
+}
+.ui-toast-icon {
+  margin-top: 1px;
+  color: var(--color-info);
+}
+.ui-toast[data-tone='success'] .ui-toast-icon {
+  color: var(--color-success);
+}
+.ui-toast[data-tone='error'] .ui-toast-icon {
+  color: var(--color-danger);
+}
+.ui-toast-text {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+  overflow-wrap: anywhere;
+}
+.ui-toast > .ui-icon-button {
+  margin: -7px 0;
+}
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (max-width: 680px) {
+  .ui-toaster {
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: calc(var(--space-3) + var(--safe-bottom));
+    align-items: stretch;
+  }
+  .ui-toast {
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+/* =====================================================================
+   YORDAMCHI SINFLAR (2-bosqich: qobiq va sahifalar uchun)
+   ===================================================================== */
+/* Kartochka / bo'lim: oq sirt, chegara, katta radius */
+.ui-card {
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+/* Yuklanish skeleti */
+.ui-skeleton {
+  position: relative;
+  display: block;
+  min-height: 12px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-3);
+}
+.ui-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent);
+  transform: translateX(-100%);
+  animation: ui-shimmer 1.4s infinite;
+}
+@keyframes ui-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+/* Klaviatura tugmasi belgisi (Ctrl K) */
+.ui-kbd {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--color-border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: 500 var(--font-size-xs) / 1 var(--font-family-mono);
+  white-space: nowrap;
+}
+/* Sanoq (menyu, qo'ng'iroq): shoshilinch — qizil, oddiy — urg'u */
+.ui-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ui-count[data-tone='attention'] {
+  background: var(--color-attention);
+  color: var(--color-on-accent);
+}
+.ui-num {
+  font-variant-numeric: tabular-nums;
+}
+.ui-muted {
+  color: var(--color-text-muted);
+}
+
+/* A11y: harakatni kamaytirish tanlangan bo'lsa animatsiya va o'tishlar deyarli o'chadi. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Spinner to'xtab qolmasin: sekin aylanadi (harakat ma'noli — yuklanish) */
+  .ui-spinner {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
+  }
 }

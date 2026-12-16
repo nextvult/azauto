@@ -2,7 +2,16 @@
  * Ochiladigan menyu (WAI-ARIA menu button): tugma `aria-haspopup`/`aria-expanded`, ro'yxat `role="menu"`,
  * bandlar `role="menuitem"`. ↑/↓ bilan yurish, Esc (oyna steki) va tashqariga bosish bilan yopiladi.
  */
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { useEscStack } from '@/lib/hotkeys';
 
 export type MenuItem = {
@@ -22,8 +31,25 @@ export type MenuProps = {
   items: readonly MenuItem[];
 };
 
+/** Ro'yxat tugmaga nisbatan `fixed` joylashadi: aylanuvchi ustun/karta ichida qirqilmaydi. */
+function placeList(button: HTMLElement, list: HTMLElement): CSSProperties {
+  const r = button.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const h = list.offsetHeight;
+  const w = list.offsetWidth;
+  const gap = 4;
+  const below = vh - r.bottom;
+  const top = below < h + gap && r.top > below ? Math.max(8, r.top - gap - h) : r.bottom + gap;
+  // O'ng chetga tekislanadi (tugmalar odatda o'ngda); sig'masa chapga suriladi.
+  const left = Math.min(Math.max(8, r.right - w), Math.max(8, vw - w - 8));
+  return { position: 'fixed', top, left, right: 'auto' };
+}
+
 export function Menu({ trigger, label, items }: MenuProps) {
   const [open, setOpen] = useState(false);
+  const [listStyle, setListStyle] = useState<CSSProperties | undefined>(undefined);
+  const listRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -43,6 +69,21 @@ export function Menu({ trigger, label, items }: MenuProps) {
     };
     document.addEventListener('mousedown', onDown);
     return () => document.removeEventListener('mousedown', onDown);
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      if (buttonRef.current && listRef.current)
+        setListStyle(placeList(buttonRef.current, listRef.current));
+    };
+    place();
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
   }, [open]);
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -69,7 +110,16 @@ export function Menu({ trigger, label, items }: MenuProps) {
         {trigger}
       </button>
       {open && (
-        <div id={id} role="menu" aria-label={label} className="ui-menu-list" onKeyDown={onKeyDown}>
+        <div
+          ref={listRef}
+          id={id}
+          role="menu"
+          aria-label={label}
+          className="ui-menu-list"
+          style={listStyle}
+          data-placed={listStyle ? true : undefined}
+          onKeyDown={onKeyDown}
+        >
           {items.map((item, i) => (
             <button
               key={item.key}

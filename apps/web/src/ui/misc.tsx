@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Icon } from './icons';
 
 export function VisuallyHidden({ children }: { children: ReactNode }) {
   return <span className="ui-visually-hidden">{children}</span>;
@@ -29,6 +30,7 @@ export function EmptyState({ title, description, action }: EmptyStateProps) {
   const { t } = useTranslation('common');
   return (
     <div className="ui-empty" role="status">
+      <Icon name="inbox" className="ui-empty-icon" />
       <p className="ui-empty-title">{title ?? t('empty')}</p>
       {description && <p className="ui-empty-description">{description}</p>}
       {action}
@@ -47,7 +49,8 @@ export function ErrorState({ message, requestId, onRetry }: ErrorStateProps) {
   const { t } = useTranslation('common');
   return (
     <div className="ui-error" role="alert">
-      <p>{message ?? t('error.title')}</p>
+      <Icon name="danger" className="ui-error-icon" />
+      <p className="ui-error-message">{message ?? t('error.title')}</p>
       {requestId && <p className="ui-error-request">{t('error.requestId', { requestId })}</p>}
       {onRetry && (
         <button type="button" className="ui-button" onClick={onRetry}>

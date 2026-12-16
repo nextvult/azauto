@@ -1,7 +1,12 @@
 /*
- * Dizayn tokenlari (F.1.2): rang, o'lcham, shrift FAQAT shu yerda. Dizayn kelganda faqat shu fayl
- * va src/ui/ ichi almashadi. Hozirgi qiymatlar neytral va minimal.
+ * Dizayn tokenlari (F.1.2): rang, o'lcham, shrift FAQAT shu yerda. Qiymatlar tasdiqlangan HTML
+ * maketdan (maket/qismlar/_bosh.html): neytral kulrang-ko'k + BITTA urg'u rangi.
  * Tema: <html data-theme="dark|light">, standart qorong'i (F.12.2).
+ *
+ * Brend rangi — FAQAT `--color-accent` (har temada bitta qiymat). Hover/och fon/matn tuslari undan
+ * `color-mix()` bilan hosil bo'ladi. Boshqa mijoz uchun shu ikki qatorni almashtirish kifoya
+ * (almashtirgach kontrastni tekshiring: oq matn urg'u ustida ≥ 4.5:1).
+ * Mavjud token NOMLARI o'zgarmaydi (feature CSS'lari ularga tayanadi); yangilari qo'shilishi mumkin.
  */
 :root {
   /* Breakpoint (F.14.4) — useIsMobile() dagi MOBILE_QUERY bilan bir xil */
@@ -16,70 +21,218 @@
   --space-6: 32px;
   --space-8: 48px;
 
-  --radius-sm: 4px;
+  --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-full: 9999px;
 
-  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-family-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --font-size-xs: 12px;
-  --font-size-sm: 13px;
-  --font-size-md: 14px;
+  /* Maket shrifti: Inter (kompyuterda o'rnatilgan bo'lsa), aks holda tizim shrifti (Windows: Segoe UI).
+     Inter woff2 hozir ilovaga qo'shilmagan (qaror asosiy sessiyada; CSP font-src 'self' ruxsat beradi). */
+  --font-family:
+    Inter, 'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans', 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-family-mono:
+    ui-monospace, 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --font-size-xs: 11.5px;
+  --font-size-sm: 12.5px;
+  --font-size-control: 13px; /* tugma, maydon, jadval */
+  --font-size-md: 14px; /* asosiy matn */
   --font-size-lg: 16px;
-  --font-size-xl: 20px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 22px;
+  --font-size-3xl: 28px;
   --font-weight-normal: 400;
-  --font-weight-medium: 500;
+  --font-weight-medium: 550;
   --font-weight-bold: 600;
+  --font-weight-heading: 650;
   --line-height: 1.45;
+  --line-height-tight: 1.25;
 
-  --touch-target: 44px; /* F.14.4 */
+  /* Boshqaruv balandligi: kompyuterda maketdek ixcham, telefonda/sensorli ekranda ≥ 44 px (F.14.4). */
+  --control-height: 34px;
+  --control-height-sm: 28px;
+  --control-height-lg: 40px;
+  --touch-target: var(--control-height);
+
   --z-dropdown: 100;
   --z-banner: 200;
   --z-dialog: 300;
   --z-toast: 400;
+
+  /* Harakat (≤ 200 ms; prefers-reduced-motion base.css'da o'chiriladi) */
   --duration-fast: 120ms;
+  --duration: 160ms;
+  --duration-slow: 200ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* Xavfsiz hududlar (F.14.4, viewport-fit=cover) */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
+
+  --font-weight-strong: 700;
+  --font-size-page: 20px; /* PageHeader h2 (maket .sahifa-bosh h2) */
+  --font-size-h3: 15px; /* bo'lim/karta sarlavhasi */
+  --radius-xl: 16px; /* chap menyu paneli */
+  --icon-size: 18px;
+  --icon-size-sm: 14px;
+  --icon-size-md: 16px;
+  --sidebar-w: 248px; /* panel 240 + 8 tashqi chet */
+  --sidebar-w-collapsed: 76px;
+  --topbar-h: 60px;
+  --content-max: 1480px;
+  --page-pad-y: 20px;
+  --page-pad-x: 24px;
+  --color-logo-bg: #ffffff; /* logo plitkasi ikkala temada oq */
 }
 
+@media (max-width: 680px), (pointer: coarse) {
+  :root {
+    --touch-target: 44px;
+  }
+}
+@media (max-width: 680px) {
+  :root {
+    --sidebar-w-collapsed: 66px;
+    --topbar-h: 56px;
+    --page-pad-y: 14px;
+    --page-pad-x: 12px;
+  }
+}
+
+/* ---------- QORONG'I TEMA (standart) ---------- */
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
-  --color-bg: #121417;
-  --color-surface: #1b1e23;
-  --color-surface-raised: #23272e;
-  --color-border: #343a42;
-  --color-text: #e6e8eb;
-  --color-text-muted: #9aa1ab;
-  --color-primary: #4c8dff;
-  --color-primary-text: #ffffff;
-  --color-danger: #f0525a;
-  --color-warning: #e0a526;
-  --color-success: #3fbf74;
-  --color-info: #4c8dff;
-  --color-focus: #7aaaff;
-  --color-overlay: rgb(0 0 0 / 55%);
+  --color-accent: #2f5fb8;
+  --color-accent-hover: color-mix(in oklab, var(--color-accent), white 10%);
+  --color-accent-soft: color-mix(in oklab, var(--color-accent) 24%, var(--color-surface));
+  --color-accent-text: color-mix(in oklab, var(--color-accent) 50%, white);
+  --color-on-accent: #ffffff;
+
+  --color-bg: #080c14;
+  --color-surface: #111824;
+  --color-surface-raised: #161f2e;
+  --color-surface-2: #161f2e;
+  --color-surface-3: #1c2738;
+  --color-table-head: #172131;
+  --color-border: #263349;
+  --color-border-strong: #36475f;
+  --color-text: #e8ecf3;
+  --color-text-secondary: #b3becd;
+  --color-text-muted: #8d9aad;
+
+  --color-primary: var(--color-accent);
+  --color-primary-text: var(--color-on-accent);
+  /* Shoshilinch sanoq (menyu, qo'ng'iroq): oq matn ustida */
+  --color-attention: #c8333b;
+
+  /* Holat ranglari: asosiy qiymat — MATN uchun (sirt ustida ≥ 4.5:1); -solid — oq matnli fon; -soft — och fon */
+  --color-danger: #f27980;
+  --color-danger-solid: #c8333b;
+  --color-danger-soft: #3a1b20;
+  --color-warning: #d9b866;
+  --color-warning-soft: #2a2416;
+  --color-success: #7bbe9a;
+  --color-success-soft: #14241c;
+  --color-info: var(--color-accent-text);
+  --color-info-soft: var(--color-accent-soft);
+
+  --color-focus: var(--color-accent-text);
+  --color-overlay: rgb(0 0 0 / 58%);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%);
+  --shadow-pop: 0 14px 36px -10px rgb(0 0 0 / 60%), 0 2px 6px -2px rgb(0 0 0 / 40%);
+  --shadow-modal: 0 28px 70px -16px rgb(0 0 0 / 75%);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-focus) 40%, transparent);
+  --skeleton-shine: rgb(255 255 255 / 5%);
+
+  --color-success-solid: #2f7354;
+  --color-msg-out: #1a2c4c;
+  --color-avatar-bg: #222c3a;
+  --color-avatar-fg: #b3becd;
+  --color-chart-1: #8cb2f2;
+  --color-chart-2: #5a86d6;
+  --color-chart-3: #36599a;
+  --color-chart-4: #253e68;
+  --color-chart-n: #5b6b82;
+  /* Chap menyu (ikkala temada qorong'i panel; brend oilasidan) */
+  --color-side-bg: #0e1a35;
+  --color-side-bg-2: #15244a;
+  --color-side-hover: #16264b;
+  --color-side-hover-2: #1c2e57;
+  --color-side-border: #22345c;
+  --color-side-text: #ffffff;
+  --color-side-text-2: #b4c0d4;
+  --color-side-text-3: #7d8ca8;
+  --color-side-active: rgb(140 178 242 / 16%);
+  --color-side-active-line: #8cb2f2;
 }
 
+/* ---------- YORUG' TEMA ---------- */
 [data-theme='light'] {
   color-scheme: light;
-  --color-bg: #f5f6f8;
+  --color-accent: #173d7a;
+  --color-accent-hover: color-mix(in oklab, var(--color-accent), black 20%);
+  --color-accent-soft: color-mix(in oklab, var(--color-accent) 11%, var(--color-surface));
+  --color-accent-text: var(--color-accent);
+  --color-on-accent: #ffffff;
+
+  --color-bg: #edf0f5;
   --color-surface: #ffffff;
   --color-surface-raised: #ffffff;
-  --color-border: #d6dae0;
-  --color-text: #1b1e23;
-  --color-text-muted: #5f6873;
-  --color-primary: #2463d6;
-  --color-primary-text: #ffffff;
-  --color-danger: #c9343c;
-  --color-warning: #a9750b;
-  --color-success: #23864c;
-  --color-info: #2463d6;
-  --color-focus: #2463d6;
-  --color-overlay: rgb(0 0 0 / 35%);
+  --color-surface-2: #f6f8fb;
+  --color-surface-3: #ebeff5;
+  --color-table-head: #f2f5f9;
+  --color-border: #dce2eb;
+  --color-border-strong: #c3ccd9;
+  --color-text: #0e1a2b;
+  --color-text-secondary: #3b4a60;
+  --color-text-muted: #56657c;
+
+  --color-primary: var(--color-accent);
+  --color-primary-text: var(--color-on-accent);
+  --color-attention: #c8131b;
+
+  --color-danger: #b42318;
+  --color-danger-solid: #b42318;
+  --color-danger-soft: #fcebe9;
+  --color-warning: #84610f;
+  --color-warning-soft: #faf5e8;
+  --color-success: #2d6a4f;
+  --color-success-soft: #eef5f1;
+  --color-info: var(--color-accent-text);
+  --color-info-soft: var(--color-accent-soft);
+
+  --color-focus: var(--color-accent);
+  --color-overlay: rgb(14 26 43 / 36%);
+
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 5%);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 5%), 0 1px 3px rgb(16 24 40 / 4%);
+  --shadow-pop: 0 12px 32px -10px rgb(16 24 40 / 22%), 0 2px 6px -2px rgb(16 24 40 / 8%);
+  --shadow-modal: 0 28px 64px -16px rgb(16 24 40 / 32%), 0 4px 12px -4px rgb(16 24 40 / 10%);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-focus) 32%, transparent);
+  --skeleton-shine: rgb(255 255 255 / 60%);
+
+  --color-success-solid: #2f7354;
+  --color-msg-out: #e4ecf9;
+  --color-avatar-bg: #e6ebf2;
+  --color-avatar-fg: #3b4a60;
+  --color-chart-1: #173d7a;
+  --color-chart-2: #4570b5;
+  --color-chart-3: #8daedc;
+  --color-chart-4: #c3d4ec;
+  --color-chart-n: #a3afc0;
+  --color-side-bg: #0b1730;
+  --color-side-bg-2: #13213f;
+  --color-side-hover: #15244a;
+  --color-side-hover-2: #1b2c52;
+  --color-side-border: #1c2b4b;
+  --color-side-text: #ffffff;
+  --color-side-text-2: #b4c0d4;
+  --color-side-text-3: #7d8ca8;
+  --color-side-active: rgb(140 178 242 / 14%);
+  --color-side-active-line: #8cb2f2;
 }

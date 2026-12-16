@@ -80,6 +80,35 @@ describe('ui o’ramlari (F.1.2)', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('Dialog: Tab/Shift+Tab oyna ichida aylanadi (fokus tuzog‘i), yopilganda fokus qaytadi', async () => {
+    const user = userEvent.setup();
+    function Demo() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Ochish</button>
+          <button>Orqadagi</button>
+          <Dialog open={open} onClose={() => setOpen(false)} title="Oyna">
+            <Input aria-label="Ism" />
+            <Button>Saqlash</Button>
+          </Dialog>
+        </>
+      );
+    }
+    wrap(<Demo />);
+    await user.click(screen.getByRole('button', { name: 'Ochish' }));
+    expect(screen.getByRole('textbox', { name: 'Ism' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Saqlash' })).toHaveFocus();
+    await user.tab(); // oxirgisidan — birinchisiga («×»)
+    expect(screen.getByRole('button', { name: 'Yopish' })).toHaveFocus();
+    await user.tab({ shift: true }); // birinchisidan — oxirgisiga
+    expect(screen.getByRole('button', { name: 'Saqlash' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ochish' })).toHaveFocus();
+  });
+
   it('Toast: xato — alert, muvaffaqiyat — status, vaqt o’tib yopiladi', () => {
     vi.useFakeTimers();
     wrap(<Toaster />);
@@ -94,6 +123,58 @@ describe('ui o’ramlari (F.1.2)', () => {
     });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it("Toast: bir vaqtda ko'pi bilan 3 ta, qolgani navbatda; yopilgach navbatdagisi chiqadi", () => {
+    vi.useFakeTimers();
+    wrap(<Toaster />);
+    act(() => {
+      for (let i = 1; i <= 5; i++) toast.info(`Xabar ${i}`, { durationMs: 1000 * i });
+    });
+    const texts = () => screen.getAllByRole('status').map((e) => e.textContent);
+    expect(texts()).toEqual(['Xabar 1', 'Xabar 2', 'Xabar 3']);
+    act(() => {
+      vi.advanceTimersByTime(1000); // 1-si yopiladi → 4-si chiqadi (o'z vaqti shundan boshlanadi)
+    });
+    expect(texts()).toEqual(['Xabar 2', 'Xabar 3', 'Xabar 4']);
+    act(() => {
+      vi.advanceTimersByTime(20_000);
+    });
+    expect(screen.queryAllByRole('status')).toHaveLength(0);
+  });
+
+  it('Toast: bir xil matn ketma-ket ikki marta — bitta toast (vaqti yangilanadi)', () => {
+    vi.useFakeTimers();
+    wrap(<Toaster />);
+    act(() => {
+      toast.success('Sizga biriktirildi');
+    });
+    act(() => {
+      vi.advanceTimersByTime(4000);
+      toast.success('Sizga biriktirildi');
+    });
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    act(() => {
+      vi.advanceTimersByTime(4000); // birinchisidan 8 s, ikkinchisidan 4 s — hali ko'rinadi
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('Sizga biriktirildi');
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it("Toast: 3 ta ma'lumot ko'rinib turganda xato navbatda qolmaydi", () => {
+    vi.useFakeTimers();
+    wrap(<Toaster />);
+    act(() => {
+      toast.info('A');
+      toast.info('B');
+      toast.info('C');
+      toast.error('Xato bo’ldi');
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('Xato bo’ldi');
+    expect(screen.getAllByRole('status').map((e) => e.textContent)).toEqual(['B', 'C']);
   });
 
   it('Banner: danger — alert, yopish tugmasi ixtiyoriy', async () => {

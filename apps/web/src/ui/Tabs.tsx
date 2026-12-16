@@ -17,9 +17,18 @@ export type TabsProps<V extends string> = {
   label: string;
   /** Tanlangan tab paneli. Berilmasa faqat tablar chiziladi (panel tashqarida). */
   children?: ReactNode;
+  /** Ko'rinish: `line` — pastki chiziqli (bo'limlar), `pills` — ixcham segment (filtr/ichki). */
+  variant?: 'line' | 'pills';
 };
 
-export function Tabs<V extends string>({ items, value, onChange, label, children }: TabsProps<V>) {
+export function Tabs<V extends string>({
+  items,
+  value,
+  onChange,
+  label,
+  children,
+  variant = 'line',
+}: TabsProps<V>) {
   const base = useId();
   const refs = useRef(new Map<V, HTMLButtonElement>());
   const enabled = items.filter((i) => !i.disabled);
@@ -40,7 +49,7 @@ export function Tabs<V extends string>({ items, value, onChange, label, children
   };
 
   return (
-    <div className="ui-tabs">
+    <div className="ui-tabs" data-variant={variant}>
       <div role="tablist" aria-label={label} onKeyDown={onKeyDown}>
         {items.map((item) => {
           const selected = item.value === value;

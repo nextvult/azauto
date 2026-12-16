@@ -1,5 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { Icon } from './icons';
 import { toastStore, useToasts } from './toast';
+
+const ICON = { success: 'success', error: 'danger', info: 'info' } as const;
 
 /** Ilovada bir marta (providers ichida) qo'yiladi. Xato — `role="alert"`, boshqalari — `role="status"`. */
 export function Toaster() {
@@ -14,9 +17,15 @@ export function Toaster() {
           data-tone={item.tone}
           role={item.tone === 'error' ? 'alert' : 'status'}
         >
-          <span>{item.message}</span>
-          <button type="button" aria-label={t('close')} onClick={() => toastStore.dismiss(item.id)}>
-            ×
+          <Icon name={ICON[item.tone]} className="ui-toast-icon" />
+          <span className="ui-toast-text">{item.message}</span>
+          <button
+            type="button"
+            className="ui-icon-button"
+            aria-label={t('close')}
+            onClick={() => toastStore.dismiss(item.id)}
+          >
+            <Icon name="close" />
           </button>
         </div>
       ))}
