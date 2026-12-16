@@ -6,60 +6,37 @@ import { sectionIcon } from '../sectionIcons';
 import { groupSections, type SettingsSection } from '../sections';
 
 /**
- * Bo'limlar guruhlar bo'yicha (manba 4 tartibi). `nav` — ichki sahifaning chap menyusi (ikonka + nom,
- * guruhda sanoq); `index` — `/settings` ro'yxati (kartochkalar: ikonka, nom, izoh). Havola matni
- * faqat bo'lim nomi; butun kartochka bosiladi (havolaning `::after` qatlami).
+ * Bo'limlar guruhlar bo'yicha (manba 4 tartibi), maket ichki menyusi (`.soz-band`): ikonka + nom,
+ * guruh sarlavhasida sanoq. Kompyuterda chap menyu, telefonda `/settings` ro'yxati.
  */
-export function SectionLinks({
-  sections,
-  variant = 'index',
-}: {
-  sections: readonly SettingsSection[];
-  variant?: 'nav' | 'index';
-}) {
+export function SectionLinks({ sections }: { sections: readonly SettingsSection[] }) {
   const { t } = useTranslation('settings');
   return (
     <>
       {groupSections(sections).map(({ group, sections: list }) => (
         <section
           key={group}
-          // Chap menyudagi guruh — landmark emas (`group`): sahifadagi bir xil nomli kartochka bilan
-          // `landmark-unique` to'qnashmasin (axe; masalan «Umumiy» — Lid manbalari).
-          role={variant === 'nav' ? 'group' : undefined}
+          // Landmark emas (`group`): sahifadagi bir xil nomli kartochka bilan `landmark-unique`
+          // to'qnashmasin (axe; masalan «Umumiy» — Lid manbalari).
+          role="group"
           aria-label={t(`groups.${group}`)}
-          className={`settings-group settings-group--${variant}`}
+          className="settings-group settings-group--nav"
         >
           <div className="settings-group__head">
             <h2>{t(`groups.${group}`)}</h2>
-            {variant === 'nav' && (
-              <span className="settings-group__count" aria-hidden="true">
-                {list.length}
-              </span>
-            )}
+            <span className="settings-group__count" aria-hidden="true">
+              {list.length}
+            </span>
           </div>
           <ul>
-            {list.map((s) =>
-              variant === 'nav' ? (
-                <li key={s.path}>
-                  <NavLink to={s.path} className="settings-nav__link">
-                    <SettingsIcon name={sectionIcon(s.path)} />
-                    <span className="settings-nav__name">{t(s.titleKey)}</span>
-                  </NavLink>
-                </li>
-              ) : (
-                <li key={s.path} className="settings-tile">
-                  <span className="settings-tile__icon">
-                    <SettingsIcon name={sectionIcon(s.path)} />
-                  </span>
-                  <span className="settings-tile__text">
-                    <NavLink to={s.path} className="settings-tile__link">
-                      {t(s.titleKey)}
-                    </NavLink>
-                    <span className="settings-hint">{t(s.descriptionKey)}</span>
-                  </span>
-                </li>
-              ),
-            )}
+            {list.map((s) => (
+              <li key={s.path}>
+                <NavLink to={s.path} className="settings-nav__link">
+                  <SettingsIcon name={sectionIcon(s.path)} />
+                  <span className="settings-nav__name">{t(s.titleKey)}</span>
+                </NavLink>
+              </li>
+            ))}
           </ul>
         </section>
       ))}

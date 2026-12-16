@@ -80,9 +80,9 @@ describe('T10: boot', () => {
     releaseRefresh();
     await act(() => bootDone);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Savdo' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ish stoli' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Asosiy menyu' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/deals'); // F.16.11 bosh sahifa
+    expect(router.state.location.pathname).toBe('/dashboard'); // F.16.11 bosh sahifa (maket)
     await waitFor(() => expect(socket.connected).toBe(true)); // F.6.1
   });
 
@@ -122,8 +122,8 @@ describe('T6: login sahifasi sababi (ko`rinish qismi)', () => {
 
   it('authenticated foydalanuvchi /login dan bosh sahifaga', async () => {
     const { router } = renderApp({ route: '/login' });
-    expect(await screen.findByRole('heading', { level: 1, name: 'Savdo' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/deals');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ish stoli' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/dashboard');
   });
 
   it('kirmagan xodim himoyalangan sahifadan /login ga', async () => {
@@ -273,12 +273,12 @@ describe('Shell: yuqori panel va xodim menyusi', () => {
     expect(useAuthStore.getState().status).toBe('anonymous');
   });
 
-  it("tema almashadi: data-theme va storage (standart qorong'i)", async () => {
+  it("tema almashadi: data-theme va storage (standart yorug')", async () => {
     const { user } = renderApp({ route: '/deals' });
-    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(document.documentElement.dataset.theme).toBe('light');
     await user.click(await screen.findByRole('button', { name: /^Xodim/ }));
     const dark = screen.getByRole('checkbox', { name: "Qorong'i fon" });
-    expect(dark).toBeChecked();
+    expect(dark).not.toBeChecked();
     // Bir kadrga `data-theme-switching` (rang transition'lari o'chadi) — keyingi kadrda olinadi
     const frames: FrameRequestCallback[] = [];
     const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
@@ -286,12 +286,12 @@ describe('Shell: yuqori panel va xodim menyusi', () => {
       return frames.length;
     });
     await user.click(dark);
-    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(document.documentElement.dataset.theme).toBe('dark');
     expect(document.documentElement).toHaveAttribute('data-theme-switching');
     raf.mockRestore();
     for (const cb of frames.splice(0)) cb(0);
     expect(document.documentElement).not.toHaveAttribute('data-theme-switching');
-    expect(storage.get('theme')).toBe('light');
+    expect(storage.get('theme')).toBe('dark');
   });
 
   it('ovoz tanlovi storage da saqlanadi', async () => {
@@ -316,99 +316,24 @@ describe('Shell: yuqori panel va xodim menyusi', () => {
     expect(screen.getByRole('link', { name: 'Savdo' })).toBeInTheDocument();
   });
 
-  it("telefonda menyu ustun emas: yopiq panel + tugma (yig'ish tugmasi yo'q, yo'l yashirin)", async () => {
+  it("telefonda menyu ikonka ustuni (maket): doim yig'iq, yig'ish tugmasi yo'q, yo'l yashirin", async () => {
     setViewportWidth(400);
-    renderApp({ route: '/deals' });
-    const toggle = await screen.findByRole('button', { name: 'Menyuni ochish' });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    const panel = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
-    expect(panel).toHaveAttribute('hidden');
-    expect(screen.queryByRole('link', { name: 'Savdo' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: "Menyuni yig'ish" })).not.toBeInTheDocument();
-    expect(screen.queryByRole('navigation', { name: 'Joylashuv' })).not.toBeInTheDocument();
-    expect(storage.get('menuCollapsed')).toBeNull();
-  });
-
-  it('telefon paneli: to`liq nomlar va sanoqlar, fokus ichida, fon qulflangan; Esc yopadi va fokus tugmaga', async () => {
-    setViewportWidth(400);
-    storage.set('menuCollapsed', true); // kompyuterdagi tanlov telefon panelida nomlarni kesmaydi
     server.use(...createBadgesHandlers({ conversationsUnread: 7 }));
-    const { user } = renderApp({ route: '/deals' });
-    const toggle = await screen.findByRole('button', { name: 'Menyuni ochish' });
-    await user.click(toggle);
-
-    const panel = screen.getByRole('dialog', { name: 'Asosiy menyu' });
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(panel).toHaveAttribute('aria-modal', 'true');
-    expect(within(panel).getByRole('link', { name: 'Savdo' })).toHaveTextContent(/^Savdo$/);
+    renderApp({ route: '/deals' });
+    const nav = await screen.findByRole('navigation', { name: 'Asosiy menyu' });
+    expect(nav.closest('aside')).toHaveAttribute('data-compact', 'true');
+    // Nom ko'rinmaydi, lekin ekran o'qish moslamasiga va `title` da bor; sanoq ikonka ustida.
+    const deals = within(nav).getByRole('link', { name: 'Savdo' });
+    expect(deals).toHaveAttribute('title', 'Savdo');
+    expect(deals.querySelector('.sidebar__label')).toBeNull();
     await waitFor(() =>
-      expect(within(panel).getByRole('link', { name: /^Suhbatlar/ })).toHaveTextContent(
-        'Suhbatlar7',
-      ),
+      expect(within(nav).getByRole('link', { name: /^Suhbatlar/ })).toHaveTextContent('7'),
     );
-    expect(within(panel).getByRole('link', { name: 'Savdo' })).toHaveFocus(); // joriy sahifa
-    expect(document.documentElement.style.overflow).toBe('hidden');
-    expect(document.querySelector('.shell__main')).toHaveAttribute('inert');
-
-    // Tab panel ichida aylanadi: oxirgi punktdan keyin — birinchisiga.
-    const focusables = panel.querySelectorAll<HTMLElement>('a[href], button');
-    focusables[focusables.length - 1]?.focus();
-    await user.tab();
-    expect(focusables[0]).toHaveFocus();
-
-    await user.keyboard('{Escape}');
-    expect(screen.queryByRole('dialog', { name: 'Asosiy menyu' })).not.toBeInTheDocument();
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(toggle).toHaveFocus();
-    expect(document.documentElement.style.overflow).toBe('');
-    expect(document.querySelector('.shell__main')).not.toHaveAttribute('inert');
-  });
-
-  it('telefon paneli: fon bosilganda va yopish tugmasida yopiladi', async () => {
-    setViewportWidth(400);
-    const { user } = renderApp({ route: '/deals' });
-    const toggle = await screen.findByRole('button', { name: 'Menyuni ochish' });
-    await user.click(toggle);
-    const backdrop = document.querySelector<HTMLElement>('.shell__backdrop');
-    expect(backdrop).not.toBeNull();
-    await user.click(backdrop!);
-    expect(screen.queryByRole('dialog', { name: 'Asosiy menyu' })).not.toBeInTheDocument();
-    expect(document.querySelector('.shell__backdrop')).toBeNull();
-
-    await user.click(toggle);
-    await user.click(screen.getByRole('button', { name: 'Menyuni yopish' }));
-    expect(screen.queryByRole('dialog', { name: 'Asosiy menyu' })).not.toBeInTheDocument();
-    expect(toggle).toHaveFocus();
-  });
-
-  it('telefon paneli: marshrut almashganda yopiladi (punkt bosilsa ham, tashqi navigatsiyada ham)', async () => {
-    setViewportWidth(400);
-    const { user, router } = renderApp({ route: '/deals' });
-    const toggle = await screen.findByRole('button', { name: 'Menyuni ochish' });
-    await user.click(toggle);
-    await user.click(
-      within(screen.getByRole('dialog', { name: 'Asosiy menyu' })).getByRole('link', {
-        name: 'Mijozlar',
-      }),
-    );
-    await waitFor(() => expect(router.state.location.pathname).toBe('/clients'));
-    expect(screen.queryByRole('dialog', { name: 'Asosiy menyu' })).not.toBeInTheDocument();
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-
-    // Joriy sahifa punktining o'zi bosilsa ham (yo'l o'zgarmaydi) yopiladi.
-    await user.click(toggle);
-    await user.click(
-      within(screen.getByRole('dialog', { name: 'Asosiy menyu' })).getByRole('link', {
-        name: 'Mijozlar',
-      }),
-    );
-    expect(screen.queryByRole('dialog', { name: 'Asosiy menyu' })).not.toBeInTheDocument();
-
-    // Brauzer «orqaga» / dasturiy navigatsiya.
-    await user.click(toggle);
-    await act(() => router.navigate('/tasks'));
-    expect(screen.queryByRole('dialog', { name: 'Asosiy menyu' })).not.toBeInTheDocument();
-    expect(document.documentElement.style.overflow).toBe('');
+    expect(screen.queryByRole('button', { name: "Menyuni yig'ish" })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Menyuni yoyish' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Joylashuv' })).not.toBeInTheDocument();
+    // Kompyuterdagi tanlov o'zgarmaydi.
+    expect(storage.get('menuCollapsed')).toBeNull();
   });
 
   it('telefonda qidiruv tugma bilan ochiladi; Esc yopadi va fokus tugmaga', async () => {
@@ -428,17 +353,31 @@ describe('Shell: yuqori panel va xodim menyusi', () => {
     await waitFor(() => expect(screen.getByRole('searchbox', { name: 'Qidiruv' })).toHaveFocus());
   });
 
-  it("kompyuter kengligida panel tugmasi yo'q, menyu ustun", async () => {
+  it("kompyuter kengligida menyu yoyiq: nomlar ko'rinadi, yig'ish tugmasi bor", async () => {
     renderApp({ route: '/deals' });
-    expect(await screen.findByRole('link', { name: 'Savdo' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Menyuni ochish' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Savdo' })).toHaveTextContent(/^Savdo$/);
+    expect(screen.getByRole('button', { name: "Menyuni yig'ish" })).toBeInTheDocument();
     expect(screen.queryByRole('dialog', { name: 'Asosiy menyu' })).not.toBeInTheDocument();
   });
 
-  it("breadcrumb: guruh va sahifa nomi bir xil bo'lsa takrorlanmaydi («Savdo › Savdo» emas)", async () => {
+  it("tor ekranda (≤1100) qidiruv tugma bilan ochiladi va bo'sh holda fokus ketsa yopiladi", async () => {
+    setViewportWidth(1024);
+    const { user } = renderApp({ route: '/deals' });
+    const toggle = await screen.findByRole('button', { name: 'Qidiruv' });
+    expect(screen.queryByRole('searchbox', { name: 'Qidiruv' })).not.toBeInTheDocument();
+    await user.click(toggle);
+    const search = await screen.findByRole('searchbox', { name: 'Qidiruv' });
+    await waitFor(() => expect(search).toHaveFocus());
+    act(() => search.blur());
+    expect(screen.queryByRole('searchbox', { name: 'Qidiruv' })).not.toBeInTheDocument();
+    // Yo'l (breadcrumb) telefondan kengroq ekranda qoladi.
+    expect(screen.getByRole('navigation', { name: 'Joylashuv' })).toBeInTheDocument();
+  });
+
+  it("breadcrumb: maketdagidek «guruh › sahifa» (nomlar bir xil bo'lsa ham)", async () => {
     renderApp({ route: '/deals' });
     const crumbs = await screen.findByRole('navigation', { name: 'Joylashuv' });
-    expect(crumbs).toHaveTextContent(/^Savdo · Dona savdo$/);
+    expect(crumbs).toHaveTextContent(/^Savdo › Savdo · Dona savdo$/);
   });
 
   it('breadcrumb: ichki sozlama sahifasida «Boshqaruv › Sozlamalar › bo`lim»', async () => {

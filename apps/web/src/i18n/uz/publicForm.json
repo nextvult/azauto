@@ -5,7 +5,6 @@
     "title": "Forma topilmadi",
     "hint": "Havola noto'g'ri yoki forma to'xtatilgan."
   },
-  "requiredMark": " *",
   "success": "Rahmat! Arizangiz qabul qilindi. Tez orada qo'ng'iroq qilamiz.",
   "notice": {
     "tooMany": "Ko'p ariza yuborildi, keyinroq urinib ko'ring.",

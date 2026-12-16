@@ -1,7 +1,11 @@
 {
   "title": "Boshqaruv sozlamalari",
-  "subtitle": "O'zgarishlar serverga saqlanadi",
+  "subtitle": "Chapdan bo'limni tanlang, o'ngda uni o'zgartiring va pastdagi «Saqlash»ni bosing.",
   "sectionsNav": "Sozlamalar bo'limlari",
+  "sectionsCount_one": "{{count}} bo'lim",
+  "sectionsCount_few": "{{count}} bo'lim",
+  "sectionsCount_many": "{{count}} bo'lim",
+  "sectionsCount_other": "{{count}} bo'lim",
   "noSections": "Sizga ochiq sozlama bo'limi yo'q",
   "readOnly": "Faqat ko'rish: sozlamalarni o'zgartirish uchun ruxsat yo'q.",
   "saved": "Sozlamalar saqlandi",
@@ -14,7 +18,7 @@
   "groups": {
     "general": "Umumiy",
     "sales": "Savdo",
-    "clientsTeam": "Mijozlar va jamoa",
+    "clientsTeam": "Jamoa va mijozlar",
     "channelsAi": "Kanallar va AI",
     "system": "Tizim"
   },
@@ -125,7 +129,8 @@
     "ownPhones": {
       "title": "O'z telefonlarimiz",
       "description": "Kompaniyaning o'z raqamlari."
-    }
+    },
+    "order": "Tartib"
   },
   "validation": {
     "required": "Majburiy maydon",
@@ -152,5 +157,6 @@
     "RESERVED_CODE": "Bu kod tizimga band (MERGED)"
   },
   "unsavedLeave": "Saqlanmagan o'zgarishlar bor. Sahifadan chiqsangiz, ular yo'qoladi. Chiqilsinmi?",
-  "unsaved": "Saqlanmagan o'zgarishlar bor"
+  "unsaved": "Saqlanmagan o'zgarishlar bor",
+  "savebarNote": "Saqlash o'zgarishlar tarixiga yoziladi"
 }

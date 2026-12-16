@@ -1,10 +1,18 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useLocale } from '@/app/preferences';
 import { formatDate, formatMoney } from '@/lib/format';
 import { Badge, Menu, VisuallyHidden, type MenuItem } from '@/ui';
-import { ChannelIcon, DotsIcon } from '../icons';
+import {
+  ChannelIcon,
+  CheckIcon,
+  DotsIcon,
+  ExpandIcon,
+  MoneyIcon,
+  ShieldIcon,
+  XIcon,
+} from '../icons';
 import type { DealCard } from '../types';
 import { useBoardActions } from './BoardContext';
 import { MoneyText } from './MoneyText';
@@ -42,32 +50,76 @@ export const DealCardView = memo(function DealCardView({ card, column }: DealCar
   const actions = useBoardActions();
   const { PrimaryTask = DefaultPrimaryTask } = useBoardSlots();
   const closed = column === 'WON' || column === 'LOST';
+  const navigate = useNavigate();
 
   const items = useMemo<MenuItem[]>(() => {
+    // Maket `#dd-savdo-karta`: birinchi band — mijoz kartasi.
+    const openClient: MenuItem = {
+      key: 'client',
+      label: t('actions.openClient'),
+      icon: <ExpandIcon />,
+      onSelect: () => void navigate(`/clients/${card.clientId}`),
+    };
     if (closed) {
       return [
+        openClient,
         {
           key: 'reopen',
           label: t('actions.reopen'),
+          separatorBefore: true,
           onSelect: () => actions.openAction('reopen', card),
         },
       ];
     }
+    // Maket: «Bosqichga o'tkazish» guruhi — ko'rinishda faqat bosqich nomi, ekran o'quvchiga to'liq amal.
+    const moveGroup = t('actions.moveGroup');
     const move: MenuItem[] = actions.stages
       .filter((s) => s.id !== column)
-      .map((s) => ({
-        key: `move-${s.id}`,
-        label: t('actions.moveTo', { stage: actions.stageName(s) }),
-        onSelect: () => actions.moveTo(card, column, s.id),
-      }));
+      .map((s, i) => {
+        const stage = actions.stageName(s);
+        return {
+          key: `move-${s.id}`,
+          group: moveGroup,
+          separatorBefore: i === 0,
+          icon: (
+            <span className="deal-menu-dot" style={{ '--stage-color': s.color } as CSSProperties} />
+          ),
+          label: (
+            <>
+              <VisuallyHidden>{t('actions.moveTo', { stage })}</VisuallyHidden>
+              <span aria-hidden="true">{stage}</span>
+            </>
+          ),
+          onSelect: () => actions.moveTo(card, column, s.id),
+        };
+      });
     return [
+      openClient,
       ...move,
-      { key: 'win', label: t('actions.win'), onSelect: () => actions.openAction('win', card) },
-      { key: 'lose', label: t('actions.lose'), onSelect: () => actions.openAction('lose', card) },
-      { key: 'spam', label: t('actions.spam'), onSelect: () => actions.openAction('spam', card) },
+      {
+        key: 'win',
+        label: t('actions.win'),
+        icon: <CheckIcon />,
+        separatorBefore: true,
+        onSelect: () => actions.openAction('win', card),
+      },
+      {
+        key: 'lose',
+        label: t('actions.lose'),
+        icon: <XIcon />,
+        tone: 'danger',
+        onSelect: () => actions.openAction('lose', card),
+      },
+      {
+        key: 'spam',
+        label: t('actions.spam'),
+        icon: <ShieldIcon />,
+        onSelect: () => actions.openAction('spam', card),
+      },
       {
         key: 'amount',
         label: t('actions.amount'),
+        icon: <MoneyIcon />,
         onSelect: () => actions.openAction('amount', card),
       },
       ...(card.needsReply
@@ -76,11 +128,12 @@ export const DealCardView = memo(function DealCardView({ card, column }: DealCar
             {
               key: 'unread',
               label: t('actions.markUnread'),
+              icon: <span className="deal-card-reply" />,
               onSelect: () => actions.markUnread(card),
             },
           ]),
     ];
-  }, [actions, card, closed, column, t]);
+  }, [actions, card, closed, column, navigate, t]);
 
   const lastAt = card.lastInboundAt
     ? formatDate(card.lastInboundAt, { locale, timeZone: actions.timeZone, style: 'datetime' })

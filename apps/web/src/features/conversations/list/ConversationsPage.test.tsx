@@ -177,6 +177,7 @@ describe('ConversationsPage — ro`yxat (F.8.2)', () => {
     const { list, user } = setup({ pages: [[makeConversation({ name: 'Ali' })]] });
     await screen.findByText('Ali');
     server.use(conversationsListHandler([[]]).handler);
+    await user.click(screen.getByRole('button', { name: "Qo'shimcha filtrlar" }));
     await user.selectOptions(screen.getByLabelText('Kanal'), 'INSTAGRAM');
     expect(await screen.findByText("Bu filtrlar bo'yicha suhbat topilmadi")).toBeInTheDocument();
     expect(list.seen.length).toBeGreaterThan(0);
@@ -394,6 +395,7 @@ describe('ConversationsPage — admin filtri va ruxsat', () => {
     );
     const { list, user } = setup({ pages: [[makeConversation({ name: 'Ali' })]], admin: true });
     await screen.findByText('Ali');
+    await user.click(screen.getByRole('button', { name: "Qo'shimcha filtrlar" }));
     await screen.findByRole('option', { name: 'Vali' });
     await user.selectOptions(screen.getByLabelText("Mas'ul"), 'none');
     await waitFor(() =>

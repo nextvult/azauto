@@ -8,8 +8,9 @@ import { useLocale } from '@/app/preferences';
 import { usePermission } from '@/auth/usePermission';
 import { formatDate } from '@/lib/format';
 import { useInfiniteScroll } from '@/lib/infinite';
-import { Badge, Button, EmptyState, ErrorState, Spinner, Table, type TableColumn } from '@/ui';
+import { Button, EmptyState, ErrorState, Spinner, Table, type TableColumn } from '@/ui';
 import { InterventionFilters } from '../components/InterventionFilters';
+import { AuditIcon } from '../icons';
 import '../audit.css';
 import {
   hasInterventionFilters,
@@ -93,13 +94,17 @@ export default function InterventionsPage() {
     {
       key: 'user',
       header: t('columns.user'),
-      cell: (e) => e.user.name ?? t('user.unknown'),
+      cell: (e) => <span className="audit-nowrap">{e.user.name ?? t('user.unknown')}</span>,
     },
     {
       key: 'kind',
       header: t('columns.kind'),
+      // Maket: belgi + kulrang matn (badge emas)
       cell: (e) => (
-        <Badge tone={e.kind === 'CALL' ? 'info' : 'neutral'}>{t(`kind.${e.kind}`)}</Badge>
+        <span className="audit-kind">
+          <AuditIcon name={e.kind === 'CALL' ? 'bell' : 'chat'} />
+          {t(`kind.${e.kind}`)}
+        </span>
       ),
     },
     {
@@ -114,7 +119,11 @@ export default function InterventionsPage() {
         const name = e.client.name ?? number;
         return (
           <>
-            <Link to={`/clients/${e.client.id}`} aria-label={t('client.open', { name })}>
+            <Link
+              className="audit-client"
+              to={`/clients/${e.client.id}`}
+              aria-label={t('client.open', { name })}
+            >
               {name}
             </Link>
             {e.client.name && <span className="audit-entity-id">{number}</span>}
@@ -125,7 +134,7 @@ export default function InterventionsPage() {
     {
       key: 'owner',
       header: t('columns.owner'),
-      cell: (e) => e.owner.name ?? t('user.unknown'),
+      cell: (e) => <span className="audit-nowrap">{e.owner.name ?? t('user.unknown')}</span>,
     },
     {
       key: 'reason',
@@ -170,7 +179,16 @@ export default function InterventionsPage() {
   const firstLoadFailed = query.isError && items.length === 0;
 
   return (
-    <section aria-label={t('title')} className="audit-page settings-stack">
+    <section className="audit-page settings-card" aria-labelledby="interventions-title">
+      <header className="settings-card__head">
+        <div className="settings-card__heading">
+          <h2 id="interventions-title" className="settings-card__title">
+            <AuditIcon name="shield" />
+            {t('journal')}
+          </h2>
+          <p className="settings-card__hint">{t('journalHint')}</p>
+        </div>
+      </header>
       <InterventionFilters
         value={filters}
         users={users}
@@ -178,7 +196,6 @@ export default function InterventionsPage() {
         onReset={reset}
         canReset={filtered}
       />
-
       {query.isPending || (settings.status === 'pending' && !query.data) ? (
         <Spinner label={t('loading')} />
       ) : firstLoadFailed ? (
@@ -194,7 +211,7 @@ export default function InterventionsPage() {
               columns={columns}
               rows={items}
               rowKey={(e) => e.id}
-              caption={t('title')}
+              aria-label={t('title')}
               empty={
                 <EmptyState
                   title={filtered ? t('empty.filtered') : t('empty.title')}

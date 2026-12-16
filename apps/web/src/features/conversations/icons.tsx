@@ -140,6 +140,21 @@ const PATHS = {
     </>
   ),
   up: <path d="M5 15l7-7 7 7" />,
+  filter: <path d="M3 5h18l-7 8.5V20l-4-2v-4.5z" />,
+  download: (
+    <>
+      <path d="M12 3v12" />
+      <path d="M7 10.5l5 5 5-5" />
+      <path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2.5" />
+      <path d="M15.5 8.5V5.5A2.5 2.5 0 0 0 13 3H5.5A2.5 2.5 0 0 0 3 5.5V13a2.5 2.5 0 0 0 2.5 2.5h3" />
+    </>
+  ),
+  chevronRight: <path d="M9 5l7 7-7 7" />,
   chevronDown: <path d="M5 9l7 7 7-7" />,
   star: <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" />,
   user: (

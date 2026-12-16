@@ -20,7 +20,7 @@ export function SegmentTabs({
         {t('pipeline:segment.label')}
       </span>
       <Tabs
-        variant="pills"
+        variant="segment"
         label={t('pipeline:segment.label')}
         value={value}
         onChange={onChange}

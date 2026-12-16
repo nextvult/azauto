@@ -58,10 +58,74 @@ export const BoardIcon = (p: IconProps) => (
   </Svg>
 );
 
-export const InboxIcon = (p: IconProps) => (
+/** Maket `i-yuklab-olish` — «Yangi kelganlar» belgisi. */
+export const IncomingIcon = (p: IconProps) => (
   <Svg {...p}>
-    <path d="M3 13.5l2.6-7.8A2 2 0 0 1 7.5 4.3h9a2 2 0 0 1 1.9 1.4l2.6 7.8V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-    <path d="M3 13.5h5l1.5 2.5h5l1.5-2.5h5" />
+    <path d="M12 3v12" />
+    <path d="M7 10.5l5 5 5-5" />
+    <path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17" />
+  </Svg>
+);
+
+export const ExpandIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3 9V4.5A1.5 1.5 0 0 1 4.5 3H9" />
+    <path d="M15 3h4.5A1.5 1.5 0 0 1 21 4.5V9" />
+    <path d="M21 15v4.5a1.5 1.5 0 0 1-1.5 1.5H15" />
+    <path d="M9 21H4.5A1.5 1.5 0 0 1 3 19.5V15" />
+  </Svg>
+);
+
+export const CheckIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4.5 12.5l5 5 10-11" />
+  </Svg>
+);
+
+export const XIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5.5 5.5l13 13" />
+    <path d="M18.5 5.5l-13 13" />
+  </Svg>
+);
+
+export const ShieldIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 2.5l8 3v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10v-6z" />
+    <path d="M8.5 12l2.5 2.5 4.5-5" />
+  </Svg>
+);
+
+export const MoneyIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="2" y="6" width="20" height="12" rx="2" />
+    <circle cx="12" cy="12" r="2.5" />
+    <path d="M6 12h.01" />
+    <path d="M18 12h.01" />
+  </Svg>
+);
+
+export const PhoneIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 4h3.5l1.8 4.5-2.3 1.5a11 11 0 0 0 5 5l1.5-2.3L19 14.5V18a2 2 0 0 1-2 2A13 13 0 0 1 3 6a2 2 0 0 1 2-2z" />
+  </Svg>
+);
+
+export const CarIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 16H3.5a1 1 0 0 1-1-1v-3.5a2 2 0 0 1 1.5-1.9L6 9l2-4.5a1 1 0 0 1 .9-.5h6.2a1 1 0 0 1 .9.5L18 9l2 .6a2 2 0 0 1 1.5 1.9V15a1 1 0 0 1-1 1H19" />
+    <circle cx="7.5" cy="16.5" r="2" />
+    <circle cx="16.5" cy="16.5" r="2" />
+    <path d="M9.5 16h5" />
+    <path d="M6 9h12" />
+  </Svg>
+);
+
+export const InfoIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v5.5" />
+    <path d="M12 7.5h.01" />
   </Svg>
 );
 

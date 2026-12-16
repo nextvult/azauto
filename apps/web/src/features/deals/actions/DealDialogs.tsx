@@ -1,15 +1,22 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { dealReopenBody, moneyField, SPAM_REASONS } from '@azauto/shared';
-import { useMemo } from 'react';
-import { useForm, useWatch, type FieldValues, type UseFormSetError } from 'react-hook-form';
+import { useId, useMemo } from 'react';
+import {
+  useForm,
+  useWatch,
+  type FieldValues,
+  type UseFormRegisterReturn,
+  type UseFormSetError,
+} from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useLocale } from '@/app/preferences';
 import { errorMessage, mapFieldErrors } from '@/api/errors';
-import { Field, Input, Select, Textarea, toast } from '@/ui';
+import { Field, Input, Textarea, toast } from '@/ui';
 import type { SpamReason } from '../api';
 import type { DealCard } from '../types';
+import { InfoIcon } from '../icons';
 import { FormDialog } from './FormDialog';
 import { loseFormSchema, type LostReason, type LoseValues } from './forms';
 import {
@@ -47,6 +54,53 @@ function useFieldError() {
 
 const empty = z.literal('');
 
+/**
+ * Sabab tanlovi radio ro'yxat ko'rinishida (maket `#modal-olmadi .ol-sabab`; spam — `label.check`).
+ * `fieldset` + `legend`: guruh nomi ekran o'qish moslamasiga ham o'qiladi.
+ */
+function ReasonRadios(p: {
+  legend: string;
+  required?: boolean;
+  /** Spam oynasi: oddiy belgilash qatorlari (maket `label.check`), fonsiz. */
+  compact?: boolean;
+  error: string | undefined;
+  options: Array<{ value: string; label: string }>;
+  inputProps: UseFormRegisterReturn;
+}) {
+  const id = useId();
+  return (
+    <fieldset
+      className="deal-reasons"
+      data-compact={p.compact || undefined}
+      aria-describedby={p.error ? `${id}-error` : undefined}
+    >
+      <legend>
+        {p.legend}
+        {p.required && <span aria-hidden="true">*</span>}
+      </legend>
+      <div className="deal-reasons__list">
+        {p.options.map((o) => (
+          <label key={o.value} className="deal-reason">
+            <input
+              type="radio"
+              value={o.value}
+              aria-invalid={p.error ? true : undefined}
+              {...(p.required ? { 'aria-required': true } : {})}
+              {...p.inputProps}
+            />
+            {o.label}
+          </label>
+        ))}
+      </div>
+      {p.error && (
+        <div id={`${id}-error`} className="ui-field-error" role="alert">
+          {p.error}
+        </div>
+      )}
+    </fieldset>
+  );
+}
+
 // --- Sotildi (1.7.2) ---
 
 const winForm = z.object({ amount: z.union([empty, moneyField]) });
@@ -78,17 +132,16 @@ export function WinDialog({ card, onClose }: DealDialogProps) {
   return (
     <FormDialog
       title={t('win.title', { name: card.clientName })}
+      description={t('win.description')}
+      width={420}
       onClose={onClose}
       onSubmit={onSubmit}
       submitting={isSubmitting}
       submitLabel={t('win.submit')}
+      submitIcon
       rootError={errors.root?.server?.message}
     >
-      <Field
-        label={t('win.amount')}
-        hint={t('win.amountHint')}
-        error={fieldError('win', 'amount', errors.amount)}
-      >
+      <Field label={t('win.amount')} error={fieldError('win', 'amount', errors.amount)}>
         <Input inputMode="decimal" autoComplete="off" {...form.register('amount')} />
       </Field>
     </FormDialog>
@@ -136,27 +189,31 @@ export function LoseDialog({ card, onClose }: DealDialogProps) {
   return (
     <FormDialog
       title={t('lose.title', { name: card.clientName })}
+      description={t('lose.description')}
+      descriptionMd
+      width={460}
       onClose={onClose}
       onSubmit={onSubmit}
       submitting={isSubmitting}
       submitLabel={t('lose.submit')}
-      submitVariant="danger"
+      submitIcon
+      requiredNote
       rootError={
         errors.root?.server?.message ??
         (settings.isError ? errorMessage(settings.error) : undefined)
       }
     >
-      <Field
-        label={t('lose.reason')}
+      <p className="deal-form-group">
+        <InfoIcon />
+        {t('lose.group')}
+      </p>
+      <ReasonRadios
+        legend={t('lose.reason')}
         required
         error={fieldError('lose', 'reasonCode', errors.reasonCode)}
-      >
-        <Select
-          {...form.register('reasonCode')}
-          placeholder={t('lose.reasonPlaceholder')}
-          options={reasons.map((r) => ({ value: r.code, label: reasonName(r) }))}
-        />
-      </Field>
+        options={reasons.map((r) => ({ value: r.code, label: reasonName(r) }))}
+        inputProps={form.register('reasonCode')}
+      />
       {reason?.requiresProduct && (
         <Field
           label={t('lose.productText')}
@@ -171,7 +228,11 @@ export function LoseDialog({ card, onClose }: DealDialogProps) {
         required={reason?.requiresComment ?? false}
         error={fieldError('lose', 'comment', errors.comment)}
       >
-        <Textarea rows={3} {...form.register('comment')} />
+        <Textarea
+          rows={3}
+          placeholder={t('lose.commentPlaceholder')}
+          {...form.register('comment')}
+        />
       </Field>
     </FormDialog>
   );
@@ -211,6 +272,8 @@ export function SpamDialog({ card, onClose }: DealDialogProps) {
   return (
     <FormDialog
       title={t('spam.title', { name: card.clientName })}
+      description={t('spam.description')}
+      width={420}
       onClose={onClose}
       onSubmit={onSubmit}
       submitting={isSubmitting}
@@ -218,14 +281,19 @@ export function SpamDialog({ card, onClose }: DealDialogProps) {
       submitVariant="danger"
       rootError={errors.root?.server?.message}
     >
-      <Field label={t('spam.reason')} required error={fieldError('spam', 'reason', errors.reason)}>
-        <Select
-          {...form.register('reason')}
-          options={SPAM_REASONS.map((r) => ({ value: r, label: t(`spam.reasons.${r}`) }))}
-        />
-      </Field>
+      <ReasonRadios
+        legend={t('spam.reason')}
+        compact
+        error={fieldError('spam', 'reason', errors.reason)}
+        options={SPAM_REASONS.map((r) => ({ value: r, label: t(`spam.reasons.${r}`) }))}
+        inputProps={form.register('reason')}
+      />
       <Field label={t('spam.comment')} error={fieldError('spam', 'comment', errors.comment)}>
-        <Textarea rows={3} {...form.register('comment')} />
+        <Textarea
+          rows={2}
+          placeholder={t('spam.commentPlaceholder')}
+          {...form.register('comment')}
+        />
       </Field>
     </FormDialog>
   );
@@ -258,6 +326,7 @@ export function ReopenDialog({ card, onClose }: DealDialogProps) {
   return (
     <FormDialog
       title={t('reopen.title', { name: card.clientName })}
+      width={420}
       onClose={onClose}
       onSubmit={onSubmit}
       submitting={isSubmitting}
@@ -306,10 +375,12 @@ export function AmountDialog({ card, onClose }: DealDialogProps) {
   return (
     <FormDialog
       title={t('amount.title', { name: card.clientName })}
+      width={420}
       onClose={onClose}
       onSubmit={onSubmit}
       submitting={isSubmitting}
       submitLabel={t('amount.submit')}
+      submitIcon
       rootError={errors.root?.server?.message}
     >
       <Field

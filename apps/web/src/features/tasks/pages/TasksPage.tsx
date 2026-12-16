@@ -1,30 +1,21 @@
 import { settingDefault, TASK_COLUMNS, type TaskColumn as ColumnId } from '@azauto/shared';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { Navigate, useSearchParams } from 'react-router';
 import { errorMessage, isApiError } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useLocale } from '@/app/preferences';
-import { usePermission } from '@/auth/usePermission';
 import { useIsMobile } from '@/lib/useIsMobile';
-import { useSearchTerm } from '@/lib/useSearchQuery';
-import { Button, ErrorState, Field, Input, Select, Spinner, Tabs } from '@/ui';
+import { Button, ErrorState, PageHeader, Spinner } from '@/ui';
 import { CompleteTaskDialog } from '../components/CompleteTaskDialog';
-import { DoneList } from '../components/DoneList';
-import {
-  IconCheck,
-  IconFilter,
-  IconList,
-  IconPlus,
-  IconRepeat,
-  IconRobot,
-  IconSearch,
-} from '../components/icons';
+import { IconInfo, IconList, IconPlus, IconRepeat, IconRobot } from '../components/icons';
 import { TaskColumn } from '../components/TaskColumn';
 import { TaskDialog } from '../components/TaskDialog';
+import { TasksTabs } from '../components/TasksTabs';
+import { TasksToolbar } from '../components/TasksToolbar';
 import { presetDueAt, type DuePreset } from '../due';
-import { parseState, serializeState, toFilters, type TaskPageState } from '../filters';
 import { useMoveTask, useTaskBoard, useTaskCounts, useTaskOwners } from '../queries';
+import { filterSearch, useTasksPageState } from './useTasksPageState';
 import type { TaskBoard, TaskCardData } from '../types';
 import '../tasks.css';
 
@@ -37,31 +28,28 @@ type Dialogs =
 /** «Muddati o'tgan» ga qo'lda ko'chirib bo'lmaydi: muddat o'tmishda bo'lib qoladi. */
 const DROP_TARGETS: Record<ColumnId, boolean> = { overdue: false, today: true, upcoming: true };
 
-/** F.8.2 `/tasks` — Vazifalar doskasi (3.6): uch ustun, filtrlar URL'da, «Bajarilganlar». */
+/**
+ * F.8.2 `/tasks` — Vazifalar doskasi (3.6): uch ustun, filtrlar URL'da. «Bajarilganlar» va
+ * «Xodimlar bo'yicha» — alohida ichki sahifalar (`/tasks/done`, `/tasks/team`). Eski havola
+ * `?view=done` — `/tasks/done` ga yo'naltiriladi.
+ */
 export default function TasksPage() {
+  const [searchParams] = useSearchParams();
+  if (searchParams.get('view') === 'done') {
+    const rest = new URLSearchParams(searchParams);
+    rest.delete('view');
+    rest.delete('only');
+    const s = rest.toString();
+    return <Navigate to={`/tasks/done${s ? `?${s}` : ''}`} replace />;
+  }
+  return <TasksBoardPage />;
+}
+
+function TasksBoardPage() {
   const { t } = useTranslation('tasks');
   const { locale } = useLocale();
   const isMobile = useIsMobile();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const state = useMemo(() => parseState(searchParams), [searchParams]);
-  const readsAll = usePermission('tasks.readAll');
-
-  const update = useCallback(
-    (patch: Partial<TaskPageState>) =>
-      setSearchParams((prev) => serializeState({ ...parseState(prev), ...patch }), {
-        replace: true,
-      }),
-    [setSearchParams],
-  );
-
-  // `q` kamida 2 belgi va debounce bilan yuboriladi (F.5.3); matn maydoni URL bilan sinxron.
-  const [rawQ, setRawQ] = useState(state.q);
-  const { term, enabled: termReady } = useSearchTerm(rawQ);
-  const filters = useMemo(
-    () => toFilters(state, { term: termReady ? term : undefined, canPickOwner: readsAll }),
-    [state, term, termReady, readsAll],
-  );
-  const filterKey = JSON.stringify(filters);
+  const { state, update, rawQ, setRawQ, filters, filterKey, readsAll } = useTasksPageState('board');
 
   const settings = usePublicSettingsQuery();
   const timeZone = settings.data?.['company.timezone'] ?? settingDefault('company.timezone');
@@ -73,7 +61,6 @@ export default function TasksPage() {
   const owners = useTaskOwners();
   const move = useMoveTask();
   const [dialog, setDialog] = useState<Dialogs>({ kind: 'none' });
-  const [mobileColumn, setMobileColumn] = useState<ColumnId>('today');
 
   const close = () => setDialog({ kind: 'none' });
 
@@ -123,7 +110,8 @@ export default function TasksPage() {
     [],
   );
 
-  const ownerOptions = (owners.query.data ?? []).map((o) => ({ value: o.id, label: o.name }));
+  // «Xodimlar bo'yicha» ichki sahifasi: faqat hammaning vazifasini ko'radigan va xodimlar ro'yxati bor rol.
+  const showTeam = readsAll && owners.canPick && (owners.query.data?.length ?? 0) > 0;
   const c = counts.data;
 
   /** Ko'rinish chipi (maket `.chip`): faol holat `aria-pressed`, son alohida belgida. */
@@ -144,92 +132,37 @@ export default function TasksPage() {
     </button>
   );
 
-  const isBoard = state.view === 'board';
   const filtersBar = (
-    <form
-      role="search"
-      aria-label={t('filters.title')}
-      className="tasks-toolbar"
-      onSubmit={(e) => e.preventDefault()}
+    <TasksToolbar
+      state={state}
+      update={update}
+      rawQ={rawQ}
+      setRawQ={setRawQ}
+      owners={readsAll && owners.canPick ? (owners.query.data ?? []) : null}
     >
-      <span className="tasks-toolbar__icon" aria-hidden="true">
-        <IconFilter />
-      </span>
-      <div className="tasks-toolbar__search">
-        <IconSearch />
-        <Field label={t('filters.search')}>
-          <Input
-            type="search"
-            placeholder={t('filters.search')}
-            value={rawQ}
-            onChange={(e) => {
-              setRawQ(e.target.value);
-              update({ q: e.target.value });
-            }}
-          />
-        </Field>
-      </div>
-      {readsAll && owners.canPick && (
-        <div className="tasks-toolbar__owner">
-          <Field label={t('filters.owner')}>
-            <Select
-              options={ownerOptions}
-              placeholder={t('filters.allOwners')}
-              value={state.owner ?? ''}
-              onChange={(e) => update({ owner: e.target.value || undefined })}
-            />
-          </Field>
-        </div>
-      )}
-      <span className="tasks-toolbar__sep" aria-hidden="true" />
       <div className="tasks-toolbar__chips" role="group" aria-label={t('filters.view')}>
         {chip(
-          'all',
-          isBoard && !state.only,
-          () => update({ view: 'board', only: undefined }),
-          <IconList />,
-          t('filters.all'),
-        )}
-        {chip(
           'auto',
-          isBoard && state.only === 'AUTO',
-          () => update({ view: 'board', only: 'AUTO' }),
+          state.only === 'AUTO',
+          () => update({ only: state.only === 'AUTO' ? undefined : 'AUTO' }),
           <IconRobot />,
           t('filters.auto'),
           c?.auto ?? 0,
         )}
         {chip(
           'recontact',
-          isBoard && state.only === 'RECONTACT',
-          () => update({ view: 'board', only: 'RECONTACT' }),
+          state.only === 'RECONTACT',
+          () => update({ only: state.only === 'RECONTACT' ? undefined : 'RECONTACT' }),
           <IconRepeat />,
           t('filters.recontact'),
           c?.recontact ?? 0,
         )}
-        {chip(
-          'done',
-          state.view === 'done',
-          () => update({ view: 'done', only: undefined }),
-          <IconCheck />,
-          t('filters.doneCount'),
-          c?.done ?? 0,
-        )}
       </div>
-      <Button
-        variant="primary"
-        className="tasks-toolbar__new"
-        onClick={() => setDialog({ kind: 'create' })}
-      >
-        <IconPlus />
-        {t('page.new')}
-      </Button>
-    </form>
+    </TasksToolbar>
   );
 
   let content;
-  if (state.view === 'done') {
-    content = <DoneList key={filterKey} filters={filters} due={due} onEdit={onEdit} />;
-  } else if (board.isPending) {
+  if (board.isPending) {
     content = <Spinner label={t('common:loading')} />;
   } else if (board.isError && !board.data) {
     content = (
@@ -241,23 +174,10 @@ export default function TasksPage() {
     );
   } else if (board.data) {
     const b = board.data;
-    const columns = isMobile ? [mobileColumn] : TASK_COLUMNS;
     content = (
       <>
-        {isMobile && (
-          <Tabs
-            label={t('columns.tabs')}
-            value={mobileColumn}
-            onChange={setMobileColumn}
-            items={TASK_COLUMNS.map((col) => ({
-              value: col,
-              label: t(`columns.${col}`),
-              badge: b.columns[col].count,
-            }))}
-          />
-        )}
         <div className="tasks-board">
-          {columns.map((col) => (
+          {TASK_COLUMNS.map((col) => (
             <TaskColumn
               key={`${col}:${filterKey}`}
               column={col}
@@ -278,9 +198,29 @@ export default function TasksPage() {
   }
 
   return (
-    // Sahifa sarlavhasi (h1) Shell'ning yuqori panelida (`handle.title`), bu yerda takrorlanmaydi.
+    // h1 Shell'ning yuqori panelida (`handle.title`); bu yerda maket `.sahifa-bosh` (h2 + izoh).
     <section className="tasks-page" aria-label={t('title')}>
+      <PageHeader
+        icon={<IconList />}
+        title={t('title')}
+        description={t('page.hint')}
+        actions={
+          <Button variant="primary" onClick={() => setDialog({ kind: 'create' })}>
+            <IconPlus />
+            {t('page.new')}
+          </Button>
+        }
+      />
+      <TasksTabs counts={c} showTeam={showTeam} search={filterSearch(state)} />
       {filtersBar}
+      <p className="tasks-help">
+        <IconInfo />
+        <span>
+          {t('page.helpBefore')}
+          <b>{t('page.helpStrong')}</b>
+          {t('page.helpAfter')}
+        </span>
+      </p>
       {content}
       <TaskDialog
         open={dialog.kind === 'create' || dialog.kind === 'edit'}

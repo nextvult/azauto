@@ -11,10 +11,12 @@ export type BoardToolbarProps = {
   /** «Mas'ul» filtri: `clients.readAll` va `users.readBasic` (F.7.6, F.8.1). */
   canFilterOwner: boolean;
   noTaskCount: number | undefined;
+  /** Yopilganlar soni — faqat `includeClosed` yoqilganda keladi (`GET /deals/board` → `closed`). */
+  closed?: { wonCount: number; lostCount: number } | undefined;
 };
 
 /** F.8.5: filtrlar URL'da (`q`, `owner`, `noTask`, `closed`). */
-export function BoardToolbar({ canFilterOwner, noTaskCount }: BoardToolbarProps) {
+export function BoardToolbar({ canFilterOwner, noTaskCount, closed }: BoardToolbarProps) {
   const { t } = useTranslation('deals');
   const [sp, setSp] = useSearchParams();
   const [raw, setRaw] = useState(() => sp.get(URL_PARAMS.q) ?? '');
@@ -65,16 +67,25 @@ export function BoardToolbar({ canFilterOwner, noTaskCount }: BoardToolbarProps)
       <div className="deal-chips">
         <FilterChip
           icon={<WarningIcon />}
-          label={
-            noTaskCount === undefined
-              ? t('filters.noTask')
-              : t('filters.noTaskCount', { count: noTaskCount })
-          }
+          label={t('filters.noTask')}
+          short={t('filters.noTaskShort')}
+          count={noTaskCount}
           checked={sp.get(URL_PARAMS.noTask) === '1'}
           onChange={(on) => toggle(URL_PARAMS.noTask, on)}
         />
         <FilterChip
           label={t('filters.includeClosed')}
+          extra={
+            closed && (
+              <span className="deal-chip-extra">
+                {': '}
+                {t('filters.closedWon')} <span className="deal-chip-count">{closed.wonCount}</span>
+                {' · '}
+                {t('filters.closedLost')}{' '}
+                <span className="deal-chip-count">{closed.lostCount}</span>
+              </span>
+            )
+          }
           checked={sp.get(URL_PARAMS.closed) === '1'}
           onChange={(on) => toggle(URL_PARAMS.closed, on)}
         />
@@ -89,7 +100,12 @@ export function BoardToolbar({ canFilterOwner, noTaskCount }: BoardToolbarProps)
  */
 function FilterChip(p: {
   label: string;
+  /** Tor ekran (≤ 1100 px) uchun qisqa yorliq (maket `.sv-qisqa`). */
+  short?: string;
   icon?: ReactNode;
+  count?: number | undefined;
+  /** Yorliqdan keyingi qo'shimcha (faqat ko'rinish; nom — `label`). */
+  extra?: ReactNode;
   checked: boolean;
   onChange: (on: boolean) => void;
 }) {
@@ -98,11 +114,25 @@ function FilterChip(p: {
       <input
         type="checkbox"
         className="deal-chip-input"
+        aria-label={p.count === undefined ? p.label : `${p.label} (${p.count})`}
         checked={p.checked}
         onChange={(e) => p.onChange(e.target.checked)}
       />
       {p.icon}
-      <span>{p.label}</span>
+      <span className="deal-chip-label" aria-hidden="true">
+        {p.label}
+        {p.extra}
+      </span>
+      {p.short && (
+        <span className="deal-chip-short" aria-hidden="true">
+          {p.short}
+        </span>
+      )}
+      {p.count !== undefined && (
+        <span className="deal-chip-count" aria-hidden="true">
+          {p.count}
+        </span>
+      )}
     </label>
   );
 }

@@ -22,9 +22,9 @@ describe('Doskadan tashqaridagi yopish amallari (vazifa, chat)', () => {
     const { user } = renderWithProviders(<MarkLostButton dealId={deal.id} clientName="Ali" />);
     await user.click(screen.getByRole('button', { name: '❌ Sotilmadi' }));
     const dialog = await screen.findByRole('dialog', { name: 'Olmadi: Ali' });
-    await user.selectOptions(within(dialog).getByLabelText('Sabab'), 'OTHER');
+    await user.click(within(dialog).getByRole('radio', { name: 'Boshqa sabab' }));
     await user.type(within(dialog).getByLabelText(/Izoh/), 'Javob bermadi');
-    await user.click(within(dialog).getByRole('button', { name: 'Olmadi deb yopish' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Murojaatni yopish' }));
     await waitFor(() => expect(lose).toHaveLength(1));
     expect(lose[0]!.body).toMatchObject({ reasonCode: 'OTHER', version: 7 });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -46,9 +46,9 @@ describe('Doskadan tashqaridagi yopish amallari (vazifa, chat)', () => {
     );
     const { user } = renderWithProviders(<DealQuickActions dealId={deal.id} clientName="Vali" />);
     await user.click(screen.getByRole('button', { name: 'Vali: murojaat amallari' }));
-    await user.click(screen.getByRole('menuitem', { name: 'Sotildi' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Sotildi deb belgilash' }));
     const dialog = await screen.findByRole('dialog', { name: 'Sotildi: Vali' });
-    await user.click(within(dialog).getByRole('button', { name: 'Sotildi deb yopish' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Saqlash' }));
     await waitFor(() => expect(win).toHaveLength(1));
     expect(win[0]!.body).toMatchObject({ version: 2 });
   });

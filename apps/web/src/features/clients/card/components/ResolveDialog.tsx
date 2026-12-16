@@ -47,6 +47,7 @@ export function ResolveDialog<R extends string>({
       open
       onClose={onClose}
       title={title}
+      size="sm"
       dismissOnOverlay={false}
       footer={
         <>

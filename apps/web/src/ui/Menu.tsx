@@ -21,6 +21,14 @@ export type MenuItem = {
   disabled?: boolean;
   /** Tanlanadigan band (til, tema): `menuitemradio`/`menuitemcheckbox` uchun holat. */
   checked?: boolean;
+  /** Chapdagi ikonka (bezak; 16 px, `--color-text-muted`). */
+  icon?: ReactNode;
+  /** `danger` — xavfli amal (maket `.dd-band.xavfli`: qizil matn, hoverda och qizil fon). */
+  tone?: 'danger';
+  /** Banddan oldin ajratgich chiziq (maket `.dd-ajratgich`). */
+  separatorBefore?: boolean;
+  /** Guruh sarlavhasi (maket `.dd-sarlavha`): shu banddan oldin chiziladi (bir xil qiymatlar ketma-ket bo'lsa bir marta). */
+  group?: string;
 };
 
 export type MenuProps = {
@@ -120,7 +128,15 @@ export function Menu({ trigger, label, items }: MenuProps) {
           data-placed={listStyle ? true : undefined}
           onKeyDown={onKeyDown}
         >
-          {items.map((item, i) => (
+          {items.map((item, i) => [
+            item.separatorBefore && i > 0 && (
+              <div key={`${item.key}-sep`} className="ui-menu-separator" role="separator" />
+            ),
+            item.group && item.group !== items[i - 1]?.group && (
+              <div key={`${item.key}-group`} className="ui-menu-group-title" role="presentation">
+                {item.group}
+              </div>
+            ),
             <button
               key={item.key}
               ref={(el) => {
@@ -130,15 +146,21 @@ export function Menu({ trigger, label, items }: MenuProps) {
               role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
               aria-checked={item.checked}
               disabled={item.disabled}
+              data-tone={item.tone}
               tabIndex={-1}
               onClick={() => {
                 setOpen(false);
                 item.onSelect();
               }}
             >
+              {item.icon && (
+                <span className="ui-menu-item__icon" aria-hidden="true">
+                  {item.icon}
+                </span>
+              )}
               {item.label}
-            </button>
-          ))}
+            </button>,
+          ])}
         </div>
       )}
     </div>

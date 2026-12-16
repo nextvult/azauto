@@ -1,4 +1,4 @@
-import { CLIENT_TABS, settingDefault, type ClientTab } from '@azauto/shared';
+import { settingDefault, type ClientTab } from '@azauto/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +21,7 @@ import {
   ErrorState,
   Field,
   Input,
+  PageHeader,
   Select,
   Spinner,
   Tabs,
@@ -33,12 +34,13 @@ import type { ClientListItem } from '../types';
 import '../clients.css';
 import { AssignDialog } from './AssignDialog';
 import { useClientsBulkActions } from './bulkActions';
-import { ClientsTable } from './ClientsTable';
+import { ClientsTable, type ClientsColumns, type ClientsRowStatus } from './ClientsTable';
 import { saveBlob } from './download';
 import { parseClientsUrl, serializeClientsUrl, type ClientsUrlState } from './filters';
 import { NewClientDialog } from './NewClientDialog';
 import {
   BULK_MAX,
+  CLIENTS_PAGE_SIZE,
   canOwnInSegment,
   prefetchClientCard,
   useClientCounts,
@@ -48,14 +50,36 @@ import {
 } from './queries';
 import { TrashConfirmDialog } from './TrashConfirmDialog';
 
-const TEXT_TABS: ReadonlySet<ClientTab> = new Set([
-  'REQUESTS_PENDING',
-  'REQUESTS_RESOLVED',
-  'COMPLAINTS_OPEN',
-  'COMPLAINTS_RESOLVED',
-]);
-/** Sanog'i diqqat rangida ko'rinadigan tablar (maket: «Tovar so'rovlari», «Shikoyatlar»). */
-const ATTENTION_TABS: ReadonlySet<ClientTab> = new Set(['REQUESTS_PENDING', 'COMPLAINTS_OPEN']);
+/**
+ * Maket `.mj-turlar`: 5 ta tab. «Tovar so'rovlari» va «Shikoyatlar» ichida holat segmenti
+ * (Kutmoqda | Topildi, Ochiq | Hal qilingan) — backend tablari (`CLIENT_TABS`) o'zgarmaydi.
+ */
+type TabGroup = 'ALL' | 'BOUGHT' | 'NOT_BOUGHT' | 'REQUESTS' | 'COMPLAINTS';
+const TAB_GROUPS: readonly TabGroup[] = ['ALL', 'BOUGHT', 'NOT_BOUGHT', 'REQUESTS', 'COMPLAINTS'];
+/** Guruhning birinchi (standart) tabi; sanog'i tab yonida ko'rinadi. */
+const GROUP_TAB: Record<TabGroup, ClientTab> = {
+  ALL: 'ALL',
+  BOUGHT: 'BOUGHT',
+  NOT_BOUGHT: 'NOT_BOUGHT',
+  REQUESTS: 'REQUESTS_PENDING',
+  COMPLAINTS: 'COMPLAINTS_OPEN',
+};
+const SEGMENTS: Partial<Record<TabGroup, readonly [ClientTab, ClientTab]>> = {
+  REQUESTS: ['REQUESTS_PENDING', 'REQUESTS_RESOLVED'],
+  COMPLAINTS: ['COMPLAINTS_OPEN', 'COMPLAINTS_RESOLVED'],
+};
+function groupOf(tab: ClientTab): TabGroup {
+  if (tab.startsWith('REQUESTS')) return 'REQUESTS';
+  if (tab.startsWith('COMPLAINTS')) return 'COMPLAINTS';
+  return tab as TabGroup;
+}
+/** Matnli tablarda qator holati (maket «Holat»: Kutmoqda / Topildi / Ochiq / Hal qilingan). */
+const STATUS_TONE: Partial<Record<ClientTab, ClientsRowStatus['tone']>> = {
+  REQUESTS_PENDING: 'neutral',
+  REQUESTS_RESOLVED: 'success',
+  COMPLAINTS_OPEN: 'danger',
+  COMPLAINTS_RESOLVED: 'success',
+};
 const EMPTY_SELECTION: ReadonlyMap<string, ClientListItem> = new Map();
 const EXPORT_FILENAME = 'clients.csv';
 
@@ -185,23 +209,35 @@ export default function ClientsPage() {
     });
 
   // --- Ko'rinish ---
-  const tabItems = CLIENT_TABS.map((tab) => {
-    const n = counts.data?.[tab];
+  const group = groupOf(url.tab);
+  const tabItems = TAB_GROUPS.map((g) => {
+    const n = counts.data?.[GROUP_TAB[g]];
+    const attention = g === 'REQUESTS' || g === 'COMPLAINTS';
     return {
-      value: tab,
-      label: t(`tabs.${tab}`),
+      value: g,
+      label: t(`groups.${g}`),
       // Maket: kutilayotgan so'rov va ochiq shikoyat sanog'i diqqat rangida.
       // Sanoq kelguncha bo'sh joy band qilinadi (tab kengligi keyin sakramasin, CLS).
       badge:
         n === undefined ? (
           <span className="clients-tab-pending" aria-hidden="true" />
-        ) : ATTENTION_TABS.has(tab) && n > 0 ? (
+        ) : attention && n > 0 ? (
           <span className="clients-tab-attention">{formatNumber(n, locale)}</span>
         ) : (
           formatNumber(n, locale)
         ),
     };
   });
+  const segments = SEGMENTS[group];
+  const columns: ClientsColumns = mobile
+    ? 'mobile'
+    : group === 'REQUESTS'
+      ? 'requests'
+      : group === 'COMPLAINTS'
+        ? 'complaints'
+        : 'full';
+  const statusTone = STATUS_TONE[url.tab];
+  const rowStatus = statusTone ? { label: t(`status.${url.tab}`), tone: statusTone } : undefined;
   const ownerOptions = [
     { value: '', label: t('owner.all') },
     ...(staff.data ?? [])
@@ -214,33 +250,31 @@ export default function ClientsPage() {
 
   return (
     <section className="clients-page" aria-label={t('title')}>
-      <div className="clients-head">
-        <span className="clients-head__icon" aria-hidden="true">
-          <ClientsIcon name="users" size="lg" />
-        </span>
-        <div className="clients-head__text">
-          <h2>{t('title')}</h2>
-          <p>{t('header.description')}</p>
-        </div>
-        <div className="clients-head__actions">
-          <Can permission="clients.trash">
-            <Link className="ui-button" data-variant="secondary" to="/clients/trash">
-              <ClientsIcon name="cart" />
-              {t('toolbar.trash')}
-            </Link>
-          </Can>
-          <Can permission="clients.export">
-            <Button variant="secondary" loading={exporter.isPending} onClick={exportCsv}>
-              {!exporter.isPending && <ClientsIcon name="download" />}
-              {t('toolbar.export')}
+      <PageHeader
+        icon={<ClientsIcon name="users" size="lg" />}
+        title={t('title')}
+        description={t('header.description')}
+        actions={
+          <>
+            <Can permission="clients.trash">
+              <Link className="ui-button" data-variant="secondary" to="/clients/trash">
+                <ClientsIcon name="cart" />
+                {t('toolbar.trash')}
+              </Link>
+            </Can>
+            <Can permission="clients.export">
+              <Button variant="secondary" loading={exporter.isPending} onClick={exportCsv}>
+                {!exporter.isPending && <ClientsIcon name="download" />}
+                {t('toolbar.export')}
+              </Button>
+            </Can>
+            <Button variant="primary" onClick={() => setDialog('new')}>
+              <ClientsIcon name="userPlus" />
+              {t('toolbar.new')}
             </Button>
-          </Can>
-          <Button variant="primary" onClick={() => setDialog('new')}>
-            <ClientsIcon name="userPlus" />
-            {t('toolbar.new')}
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <div className="clients-tabs">
         <span className="clients-tabs__title" aria-hidden="true">
@@ -249,10 +283,11 @@ export default function ClientsPage() {
         </span>
         <Tabs
           items={tabItems}
-          value={url.tab}
-          onChange={(tab) => update({ tab })}
+          value={group}
+          onChange={(g) => update({ tab: GROUP_TAB[g] })}
           label={t('tabsLabel')}
           variant="pills"
+          framed
         />
       </div>
 
@@ -297,13 +332,13 @@ export default function ClientsPage() {
           </span>
           <span className="clients-bulk__actions">
             <Can permission="clients.assign">
-              <Button variant="ghost" data-size="sm" onClick={() => openBulk('assign')}>
+              <Button variant="ghost" size="sm" onClick={() => openBulk('assign')}>
                 <ClientsIcon name="user" />
                 {t('bulk.assign')}
               </Button>
             </Can>
             <Can permission="clients.merge">
-              <Button variant="ghost" data-size="sm" onClick={openMerge}>
+              <Button variant="ghost" size="sm" onClick={openMerge}>
                 <ClientsIcon name="link" />
                 {t('bulk.merge')}
               </Button>
@@ -312,14 +347,14 @@ export default function ClientsPage() {
               <Component key={key} clientIds={ids} onDone={clearSelection} />
             ))}
             <Can permission="clients.trash">
-              <Button variant="danger" data-size="sm" onClick={() => openBulk('trash')}>
+              <Button variant="danger-soft" size="sm" onClick={() => openBulk('trash')}>
                 <ClientsIcon name="cart" />
                 {t('bulk.trash')}
               </Button>
             </Can>
             <Button
               variant="ghost"
-              data-size="sm"
+              size="sm"
               data-icon-only=""
               aria-label={t('bulk.clear')}
               onClick={clearSelection}
@@ -333,15 +368,43 @@ export default function ClientsPage() {
       <section className="clients-section" aria-labelledby={sectionTitleId}>
         <header className="clients-section__head">
           <span className="clients-section__icon" aria-hidden="true">
-            <ClientsIcon name="users" />
+            <ClientsIcon
+              name={group === 'REQUESTS' ? 'catalog' : group === 'COMPLAINTS' ? 'warning' : 'users'}
+            />
           </span>
           <div className="clients-section__title">
             <h3 id={sectionTitleId}>
-              {t(`tabs.${url.tab}`)}
-              {total !== undefined && <Badge>{formatNumber(total, locale)}</Badge>}
+              {t(`section.title.${url.tab}`)}
+              {total !== undefined && (
+                <Badge tone={url.tab === 'COMPLAINTS_OPEN' && total > 0 ? 'danger' : 'neutral'}>
+                  {segments
+                    ? t(`section.badge.${url.tab}`, {
+                        count: total,
+                        n: formatNumber(total, locale),
+                      })
+                    : formatNumber(total, locale)}
+                </Badge>
+              )}
             </h3>
-            <p>{t('section.sorted')}</p>
+            <p>
+              {group === 'REQUESTS'
+                ? t('section.requestsHint')
+                : group === 'COMPLAINTS'
+                  ? t('section.complaintsHint')
+                  : selectable
+                    ? t('section.sortedSelectable')
+                    : t('section.sorted')}
+            </p>
           </div>
+          {segments && (
+            <Tabs
+              items={segments.map((tab) => ({ value: tab, label: t(`status.${tab}`) }))}
+              value={url.tab}
+              onChange={(tab) => update({ tab })}
+              label={t(`groups.${group}`)}
+              variant="segment"
+            />
+          )}
         </header>
         {query.isPending ? (
           <Spinner label={t('loading')} />
@@ -368,8 +431,8 @@ export default function ClientsPage() {
             <ClientsTable
               items={items}
               total={total}
-              showText={TEXT_TABS.has(url.tab)}
-              mobile={mobile}
+              columns={columns}
+              status={rowStatus}
               locale={locale}
               timeZone={timeZone}
               selected={selectedIds}
@@ -391,12 +454,26 @@ export default function ClientsPage() {
                 {errorMessage(query.error)}
               </Banner>
             )}
-            <footer className="clients-section__foot">
-              {t('section.shown', {
-                count: items.length,
-                total: formatNumber(total ?? items.length, locale),
-              })}
-            </footer>
+            {(columns === 'full' || columns === 'mobile' || query.hasNextPage) && (
+              <footer className="clients-section__foot">
+                <span>
+                  {t('section.shownLead', { count: items.length })}{' '}
+                  <b>{formatNumber(total ?? items.length, locale)}</b>
+                  {t('section.shownTail') && ` ${t('section.shownTail')}`}
+                </span>
+                {query.hasNextPage && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    loading={query.isFetchingNextPage}
+                    onClick={() => void query.fetchNextPage()}
+                  >
+                    {t('loadMoreCount', { count: CLIENTS_PAGE_SIZE })}
+                    {!query.isFetchingNextPage && <ClientsIcon name="chevronDown" />}
+                  </Button>
+                )}
+              </footer>
+            )}
           </>
         )}
       </section>

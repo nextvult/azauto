@@ -133,6 +133,11 @@ describe("F.8.1 /settings/users — ro'yxat (F.5.3, F.5.4)", () => {
     const last = log.at(-1)!;
     expect(last.searchParams.get('role')).toBe('WHOLESALE_MANAGER');
     expect(last.searchParams.get('isActive')).toBe('false');
+    // «Filtrni tozalash» — hamma filtr bir yo'la olinadi
+    await user.click(screen.getByRole('button', { name: tu('filters.reset') }));
+    await screen.findByRole('table');
+    expect(screen.getByLabelText(tu('filters.role'))).toHaveValue('');
+    expect(screen.getByLabelText(tu('filters.status'))).toHaveValue('');
   });
 
   it("T-U3b: filtrlar URL'da — yangilanganda saqlanadi, noma'lum qiymat tashlanadi", async () => {
@@ -448,7 +453,8 @@ describe("F.8.1 /settings/users — tahrirlash, parol, o'chirish", () => {
     const me = makeAdmin();
     mockUsers([[makeStaff({ id: me.id, name: 'Men' }), makeStaff({ name: 'Boshqa' })]]);
     renderPage({ user: me });
-    expect(await screen.findByText(tu('list.me', { name: 'Men' }))).toBeInTheDocument();
+    expect(await screen.findByText('Men')).toBeInTheDocument();
+    expect(screen.getByText(tu('list.you'))).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: tu('actions.deleteOf', { name: 'Men' }) }),
     ).toBeNull();

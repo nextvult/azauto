@@ -7,9 +7,12 @@
     "submit": "Kirish",
     "showPassword": "Parolni ko'rsatish",
     "hidePassword": "Parolni yashirish",
-    "retryIn": "Qayta urinish: {{time}}",
+    "retryIn": "{{time}}",
     "subtitle": "Login va parolingizni kiriting.",
-    "help": "Hisobingiz yo'q yoki parolni unutdingizmi? Administratorga murojaat qiling."
+    "help": "Hisobingiz yo'q yoki parolni unutdingizmi? Administratorga murojaat qiling.",
+    "retryInLabel": "Qayta urinish: {{time}}",
+    "loginRequired": "Loginni kiriting",
+    "passwordRequired": "Parolni kiriting"
   },
   "brand": {
     "slogan": "Savdo, suhbat va mijozlar — bitta oynada",

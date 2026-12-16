@@ -55,6 +55,14 @@ export function useUsersPage() {
   );
   const setRole = useCallback((v: Role | '') => setParam('role', v), [setParam]);
   const setStatus = useCallback((v: StatusFilter) => setParam('status', v), [setParam]);
+  /** «Filtrni tozalash»: qidiruv, rol va holat bir yo'la (URL bitta yozuv). */
+  const resetFilters = useCallback(() => {
+    setSearch('');
+    const next = new URLSearchParams(pending.current ?? searchParams);
+    for (const key of ['q', 'role', 'status']) next.delete(key);
+    pending.current = next;
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   // 2 belgidan qisqa qidiruv — filtrsiz ro'yxat (so'rovga `q` qo'shilmaydi).
   const { term, enabled: searching } = useSearchTerm(search);
@@ -94,6 +102,7 @@ export function useUsersPage() {
     status,
     setStatus,
     filtered,
+    resetFilters,
     list,
     users,
     sentinelRef,

@@ -48,36 +48,43 @@ describe('Sozlamalar (F.8.1) ilova ichida', () => {
 
     await user.click(within(await menu()).getByRole('link', { name: 'Sozlamalar' }));
     // Maketda alohida bosh sahifa yo'q: kompyuterda birinchi ruxsatli bo'lim ochiladi (replace)
-    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/company'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/pipeline'));
     // Sahifa sarlavhasi yagona — TopBar'da (`<h1>`).
-    expect(await screen.findByRole('heading', { level: 1, name: 'Kompaniya' })).toBeInTheDocument();
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    await waitFor(() => expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1));
     const nav = within(screen.getByRole('navigation', { name: "Sozlamalar bo'limlari" }));
     const sales = nav.getByRole('group', { name: 'Savdo' });
     expect(
       within(sales)
         .getAllByRole('link')
         .map((a) => a.getAttribute('href')),
-    ).toEqual(['/settings/pipeline', '/settings/distribution', '/settings/lead-sources']);
+    ).toEqual([
+      '/settings/pipeline',
+      '/settings/distribution',
+      '/settings/lead-sources',
+      '/settings/templates',
+    ]);
     // Kompyuterda «Orqaga» yo'q — chap menyu bor (maket)
     expect(screen.queryByRole('link', { name: 'Orqaga' })).not.toBeInTheDocument();
 
-    const team = nav.getByRole('group', { name: 'Mijozlar va jamoa' });
+    const team = nav.getByRole('group', { name: 'Jamoa va mijozlar' });
     await user.click(within(team).getByRole('link', { name: 'Xodimlar va loginlar' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings/users'));
 
-    // Layout joyida; bo'lim nomi faqat TopBar'da (takrorlanmaydi).
+    // Layout joyida; sahifa `h1` i yagona (TopBar), bo'lim nomi main ichida bitta `h2` (maket).
     expect(screen.getByRole('navigation', { name: "Sozlamalar bo'limlari" })).toBeInTheDocument();
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Xodimlar va loginlar' }),
     ).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(
-      within(screen.getByRole('main')).queryByRole('heading', { name: 'Xodimlar va loginlar' }),
-    ).not.toBeInTheDocument();
+      within(screen.getByRole('main')).getAllByRole('heading', {
+        level: 2,
+        name: /Xodimlar va loginlar/,
+      }),
+    ).toHaveLength(1);
     // «Orqaga» tarixda /settings ga qaytmaydi (replace): bo'lim tarixda bir marta
     void router.navigate(-1);
-    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/company'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/pipeline'));
   });
 
   it("ruxsatsiz xodim menyuda «Sozlamalar» ni ko'rmaydi, havola orqali — «Ruxsat yo'q»", async () => {
@@ -88,12 +95,13 @@ describe('Sozlamalar (F.8.1) ilova ichida', () => {
     expect(within(nav).getByRole('link', { name: 'Savdo' })).toBeInTheDocument();
   });
 
-  it("menyuda «Yangi kelganlar» — Savdo'dan keyin", async () => {
+  it('menyuda «Yangi kelganlar» alohida punkt emas (maket: Savdo sahifasidagi tab)', async () => {
     renderApp({ route: '/settings', user: makeAdmin() });
     const links = within(await menu())
       .getAllByRole('link')
       .map((a) => a.getAttribute('href'));
-    expect(links.indexOf('/deals/unsorted')).toBe(links.indexOf('/deals') + 1);
+    expect(links).not.toContain('/deals/unsorted');
+    expect(links).toContain('/deals');
     expect(links).toContain('/settings');
   });
 });
@@ -124,17 +132,25 @@ describe('Kirish va akkaunt', () => {
 });
 
 describe('Menyu (manba 3.1) va yuqori panel', () => {
-  it("hamma ulangan bo'lim manba tartibida; «Sozlamalar» — oxirida", async () => {
+  it("hamma ulangan bo'lim maket guruhlarida; «Sozlamalar» — oxirida", async () => {
     renderApp({ route: '/settings', user: makeAdmin() });
     const links = within(await menu())
       .getAllByRole('link')
       .map((a) => a.getAttribute('href'));
+    // Maket `.menyu`: Asosiy, Savdo, Boshqaruv — aynan shu tartibda.
     expect(links).toEqual([
+      '/dashboard',
       '/inbox',
-      '/deals',
-      '/deals/unsorted',
       '/tasks',
       '/clients',
+      '/deals',
+      '/orders',
+      '/payments',
+      '/catalog',
+      '/post',
+      '/delivery',
+      '/staff',
+      '/analytics',
       '/settings',
     ]);
   });
@@ -150,12 +166,12 @@ describe('Menyu (manba 3.1) va yuqori panel', () => {
     expect(nav.getByRole('link', { name: /Mijozlar/ })).not.toHaveTextContent(/\d/);
   });
 
-  it("«Yangi kelganlar» sanog'i doska javobidan (`unsortedCount`), `deal.accepted` da −1", async () => {
+  it('«Yangi kelganlar» soni Savdo punktida (`unsortedCount`), `deal.accepted` da −1', async () => {
     server.use(...createUnsortedCountHandlers(7));
     offs.push(registerDealsRealtime());
     const { socket } = renderApp({ route: '/settings', user: makeAdmin() });
     const nav = within(await menu());
-    const link = () => nav.getByRole('link', { name: /Yangi kelganlar/ });
+    const link = () => nav.getByRole('link', { name: /^Savdo/ });
     await waitFor(() => expect(link()).toHaveTextContent('7'));
     // Qayta so'ralganda server endi 6 qaytaradi; hodisa darhol −1 qiladi.
     server.use(...createUnsortedCountHandlers(6));
@@ -178,17 +194,16 @@ describe('Menyu (manba 3.1) va yuqori panel', () => {
     ).toBeInTheDocument();
   });
 
-  it("«Yangi kelganlar» ochiq bo'lsa «Savdo» faol emas", async () => {
+  it("«Yangi kelganlar» ochiq bo'lsa menyuda «Savdo» faol (u Savdo sahifasining tabi)", async () => {
     server.use(
       http.get(`${API}/deals/unsorted`, () => HttpResponse.json({ items: [], nextCursor: null })),
     );
     renderApp({ route: '/deals/unsorted' });
     const nav = within(await menu());
-    expect(nav.getByRole('link', { name: 'Yangi kelganlar' })).toHaveAttribute(
-      'aria-current',
-      'page',
+    await waitFor(() =>
+      expect(nav.getByRole('link', { name: /^Savdo/ })).toHaveAttribute('aria-current', 'page'),
     );
-    expect(nav.getByRole('link', { name: 'Savdo' })).not.toHaveAttribute('aria-current');
+    expect(nav.queryByRole('link', { name: /Yangi kelganlar/ })).not.toBeInTheDocument();
   });
 });
 
@@ -225,15 +240,15 @@ describe("Feature'lararo ulanish (featureWiring)", () => {
       'aria-current',
       'page',
     );
-    // Vazifa qatori (vazifa yo'q — «Vazifa qo'yish») va chat (kartada «Karta» havolasisiz).
+    // Vazifa qatori (vazifa yo'q — «Vazifa qo'yish») va chat (kartada o'ziga havolasiz).
     const tasks = await screen.findByRole('region', { name: 'Mijoz vazifalari' });
     expect(
       within(tasks).getByRole('button', { name: "Vazifa yo'q — Vazifa qo'yish" }),
     ).toBeInTheDocument();
     await waitFor(() => expect(document.querySelector('[data-slot="chat"] .chat')).not.toBeNull());
     const chat = within(document.querySelector('[data-slot="chat"]') as HTMLElement);
-    expect(chat.getByRole('heading', { level: 2, name: 'Ali Valiyev' })).toBeInTheDocument();
-    expect(chat.queryByRole('link', { name: 'Karta' })).not.toBeInTheDocument();
+    expect(chat.getByRole('region', { name: 'Ali Valiyev bilan suhbat' })).toBeInTheDocument();
+    expect(chat.queryByTitle('Mijoz kartasi')).not.toBeInTheDocument();
   });
 
   it("/inbox/:id chatni ochadi (ro'yxat yonida)", async () => {
@@ -246,9 +261,9 @@ describe("Feature'lararo ulanish (featureWiring)", () => {
     setupChat({ detail: makeDetail() });
     renderApp({ route: `/inbox/${CLIENT_ID}` });
     expect(await screen.findByRole('heading', { level: 1, name: 'Suhbatlar' })).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: 'Karta' })).toHaveAttribute(
-      'href',
-      `/clients/${CLIENT_ID}`,
-    );
+    // Chat sarlavhasida mijoz ismi — karta havolasi (maket).
+    const card = await screen.findByTitle('Mijoz kartasi');
+    expect(card.tagName).toBe('A');
+    expect(card).toHaveAttribute('href', `/clients/${CLIENT_ID}`);
   });
 });

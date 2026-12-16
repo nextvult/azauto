@@ -345,7 +345,7 @@ describe('Manba 6.3 murojaat bloki (1.7) — optimistic emas (F.5.5)', () => {
     await waitFor(() =>
       expect(store.calls.some((c) => c.path.endsWith('/mark-unread'))).toBe(true),
     );
-    expect(await screen.findByText('Javob kutmoqda')).toBeInTheDocument();
+    expect(await screen.findByText('Javob kerak')).toBeInTheDocument();
   });
 
   it("yopilgan murojaatlar va qayta ochish (faol yo'q bo'lsa); DEAL_ACTIVE_EXISTS oynada", async () => {

@@ -24,6 +24,23 @@
   flex-direction: column;
   min-height: 0;
 }
+/* Maket `.sh`: kartalar menyu va chetlardan 16 px (1280 dan tor — 12, telefonda 8). */
+.shell .shell__content:has(> .conversations),
+.shell[data-mobile] .shell__content:has(> .conversations) {
+  padding: 16px;
+}
+@media (max-width: 1280px) {
+  .shell .shell__content:has(> .conversations),
+  .shell[data-mobile] .shell__content:has(> .conversations) {
+    padding: 12px;
+  }
+}
+@media (max-width: 680px) {
+  .shell .shell__content:has(> .conversations),
+  .shell[data-mobile] .shell__content:has(> .conversations) {
+    padding: 8px;
+  }
+}
 .conversations {
   display: grid;
   grid-template-columns: minmax(0, 326px) minmax(0, 1fr);
@@ -32,9 +49,13 @@
   flex: 1;
   min-height: 0;
 }
+.conversations:has(> .conv-aside) {
+  grid-template-columns: minmax(0, 326px) minmax(0, 1fr) minmax(0, 272px);
+}
 /* Har ustun — chetlari yumaloq karta (maket `.sh > *`). */
 .conversations__list,
-.conversations__chat {
+.conversations__chat,
+.conv-aside {
   min-width: 0;
   min-height: 0;
   border: 1px solid var(--color-border);
@@ -98,8 +119,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 60px;
-  padding: 0 14px;
+  height: 60px;
+  padding: 0 10px 0 14px;
   border-bottom: 1px solid var(--color-border);
 }
 .conversations__head-icon {
@@ -116,11 +137,27 @@
   width: 17px;
   height: 17px;
 }
+.conversations__head-text {
+  flex: 1;
+  min-width: 0;
+}
 .conversations__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   font-size: var(--font-size-h3);
   font-weight: var(--font-weight-heading);
-  line-height: var(--line-height-tight);
+  line-height: 1.3;
+}
+.conversations__hint {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  color: var(--color-text-muted);
 }
 .conversations__count,
 .conv-item__unread {
@@ -135,9 +172,62 @@
   background: var(--color-primary);
   color: var(--color-on-accent);
   font-size: var(--font-size-xs);
-  font-weight: 700;
+  font-weight: var(--font-weight-strong);
   line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+
+/* «Yangi kelganlar» — bitta ixcham qator-havola (maket `sh-yangi`) */
+.conversations__new {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height);
+  text-decoration: none;
+}
+.conversations__new:hover {
+  background: var(--color-surface-3);
+  text-decoration: none;
+}
+.conversations__new:focus-visible {
+  outline-offset: -2px;
+}
+.conversations__new-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.conversations__new-icon .cv-ico,
+.conversations__new .conversations__new-chev {
+  width: 15px;
+  height: 15px;
+}
+.conversations__new-text {
+  min-width: 0;
+}
+.conversations__new small {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-muted);
+}
+.conversations__new .conversations__count {
+  margin-left: auto;
+}
+.conversations__new-chev {
+  color: var(--color-text-muted);
 }
 
 /* Filtrlar (maket `sh-royxat-bosh`) */
@@ -145,12 +235,20 @@
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 8px;
   padding: 10px 12px;
   border-bottom: 1px solid var(--color-border);
 }
 .inbox-filters__search {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.inbox-filters__input {
+  position: relative;
+  flex: 1;
+  min-width: 0;
 }
 .inbox-filters__search-icon {
   position: absolute;
@@ -161,34 +259,105 @@
   color: var(--color-text-muted);
   pointer-events: none;
 }
-.inbox-filters__search .ui-input {
+.inbox-filters__input .ui-input {
   width: 100%;
   padding-left: 34px;
 }
-/* Yorliqlar ko'rinmaydi (placeholder va ikonka ma'noni beradi), lekin maydon nomi saqlanadi. */
-.inbox-filters .ui-field {
-  gap: 0;
+.inbox-filters__more {
+  position: relative;
+  flex: none;
 }
-.inbox-filters .ui-field > label {
+/* Kanal/mas'ul filtri tanlangan — tugmada kichik nuqta. */
+.inbox-filters__more[data-active]::after {
+  content: '';
   position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-attention);
+  box-shadow: 0 0 0 2px var(--color-surface);
 }
-/* Tor ustunda (va ruscha uzun nomlarda) «Muhim» yashirinib qolmasin — chiplar o'raladi. */
-.inbox-filters .ui-tabs [role='tablist'] {
+/* Qo'shimcha filtrlar paneli (maket `dd-sh-filtr`) */
+.inbox-filters__panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(300px, 100%);
+  padding: 4px 10px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-pop);
+}
+.inbox-filters__panel[hidden] {
+  display: none;
+}
+.inbox-filters__panel-title {
+  margin: 0 -2px;
+  padding: 6px 0 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.inbox-filters__panel .ui-input {
   width: 100%;
-  flex-wrap: wrap;
-  overflow: visible;
-}
-.inbox-filters .ui-tabs [role='tab'] {
-  min-height: max(26px, var(--touch-target) - 8px);
-  padding: 0 8px;
-  gap: 4px;
+  min-height: var(--control-height-sm);
   font-size: var(--font-size-sm);
+}
+.inbox-filters__panel .inbox-filters__reset {
+  align-self: flex-start;
+}
+/* Chiplar (maket `sh-filtrlar .chip`): bitta qator, sig'masa yonga aylanadi. */
+.inbox-filters__tabs .ui-tabs[data-variant='pills'] [role='tablist'] {
+  width: 100%;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.inbox-filters__tabs .ui-tabs[data-variant='pills'] [role='tab'] {
+  min-height: 26px;
+  height: 26px;
+  gap: 4px;
+  padding: 0 7px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+.inbox-filters__tabs .ui-tabs[data-variant='pills'] [role='tab']:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.inbox-filters__tabs .ui-tabs[data-variant='pills'] [role='tab'][aria-selected='true'] {
+  border-color: transparent;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.inbox-filters__tabs [role='tab'][id$='-tab-STARRED'] {
+  padding: 0 6px;
+}
+.inbox-filters__tabs [role='tab'] .cv-ico {
+  width: 14px;
+  height: 14px;
 }
 .inbox-filters .ui-tab-badge {
   min-width: 0;
@@ -201,26 +370,23 @@
 .inbox-filters [aria-selected='true'] > .ui-tab-badge {
   background: transparent;
   color: inherit;
+  opacity: 0.8;
 }
 .inbox-filters [id$='-tab-NEEDS_REPLY'] > .ui-tab-badge {
-  color: var(--color-danger);
+  color: var(--color-attention-text);
 }
-.inbox-filters__row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+/* Yorliqlar ko'rinmaydi (qidiruv), panelda — ko'rinadi. */
+.inbox-filters__input .ui-field {
+  gap: 0;
 }
-.inbox-filters__row > .ui-field {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.inbox-filters__row .ui-input {
-  width: 100%;
-  min-height: var(--control-height-sm);
-  font-size: var(--font-size-sm);
-}
-.inbox-filters__row > .ui-button {
-  flex: none;
+.inbox-filters__input .ui-field > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Virtual ro'yxat (F.14.2) */
@@ -260,15 +426,30 @@
 .conv-item {
   position: relative;
 }
-/* Qatorlar orasidagi ajratkich — avatar o'ngidan boshlanadi. */
-.conv-item::after {
+/* Qatorlar orasidagi ajratkich — avatar o'ngidan, qator tepasida (guruh sarlavhasidan keyin yo'q). */
+.conv-list__row[data-divider] .conv-item::after {
   content: '';
   position: absolute;
   left: 65px;
   right: 0;
-  bottom: 0;
+  top: 0;
   height: 1px;
   background: var(--color-border);
+}
+/* Guruh sarlavhasi (maket `sh-guruh-nom`) */
+.conv-list__group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 14px 14px 6px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-heading);
+  color: var(--color-text-secondary);
+}
+.conv-list__group span {
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-muted);
 }
 /* Chap chiziq: «javob kutyapti» — urg'u, tanlangan — asosiy rang. */
 .conv-item::before {
@@ -294,7 +475,7 @@
   grid-template-columns: 40px minmax(0, 1fr);
   align-items: center;
   gap: 11px;
-  min-height: max(62px, var(--touch-target));
+  min-height: var(--touch-target);
   padding: 10px 12px 10px 14px;
   color: inherit;
   text-decoration: none;
@@ -326,6 +507,7 @@
   color: var(--color-avatar-fg);
   font-size: 14px;
   font-weight: var(--font-weight-heading);
+  letter-spacing: 0.01em;
   line-height: 1;
   overflow: hidden;
   user-select: none;
@@ -378,7 +560,7 @@
   color: var(--color-text);
 }
 .conv-item[data-unread] .conv-item__name {
-  font-weight: 700;
+  font-weight: var(--font-weight-strong);
 }
 .conv-item__star {
   flex: none;
@@ -397,8 +579,9 @@
   font-variant-numeric: tabular-nums;
 }
 .conv-item[data-waiting] .conv-item__time {
-  color: var(--color-danger);
+  color: var(--color-attention-text);
   font-weight: var(--font-weight-bold);
+  cursor: help;
 }
 .conv-item__preview {
   flex: 1;
@@ -406,7 +589,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--font-size-control);
   color: var(--color-text-muted);
 }
 .conv-item[data-unread] .conv-item__preview {
@@ -460,8 +643,135 @@
   height: 14px;
 }
 
+/* «Mijoz haqida» ustuni (maket `sh-mijoz`) */
+.conv-aside {
+  overflow-y: auto;
+}
+.conv-aside__head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 60px;
+  padding: 0 10px 0 14px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.conv-aside__actions {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+.conv-aside__actions .ui-button {
+  flex: 1;
+}
+.conv-aside__section {
+  border-bottom: 1px solid var(--color-border);
+}
+.conv-aside__section > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  list-style: none;
+  cursor: pointer;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-heading);
+  color: var(--color-text);
+}
+.conv-aside__section > summary::-webkit-details-marker {
+  display: none;
+}
+.conversations .conv-aside__chev {
+  width: 14px;
+  height: 14px;
+  color: var(--color-text-muted);
+  transition: transform var(--duration) var(--ease);
+}
+.conv-aside__section[open] > summary .conv-aside__chev {
+  transform: rotate(90deg);
+}
+.conv-aside__num {
+  font-family: var(--font-family-mono);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-muted);
+}
+.conv-aside__kv {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0 16px 16px;
+  font-size: var(--font-size-control);
+}
+.conv-aside__kv dt {
+  color: var(--color-text-muted);
+}
+.conv-aside__kv dd {
+  margin: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.conv-aside__contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0 16px 16px;
+  list-style: none;
+  font-size: var(--font-size-control);
+}
+.conv-aside__contacts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.conv-aside__contacts .cv-ico {
+  margin-top: 2px;
+  color: var(--color-text-muted);
+}
+.conv-aside__contacts span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.conv-aside__contacts small {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
 /* Moslashuv (maket 03 media so'rovlari) */
+@media (max-width: 1280px) {
+  .conversations {
+    gap: 10px;
+  }
+  .conversations:has(> .conv-aside) {
+    grid-template-columns: minmax(0, 316px) minmax(0, 1fr) minmax(0, 256px);
+  }
+  .inbox-filters__tabs .ui-tabs[data-variant='pills'] [role='tab'] {
+    padding: 0 6px;
+  }
+  .inbox-filters__tabs [role='tab'][id$='-tab-STARRED'] {
+    padding: 0 5px;
+  }
+}
 @media (max-width: 1100px) {
+  .conversations:has(> .conv-aside) {
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  }
+  .conv-aside {
+    display: none;
+  }
+  .inbox-filters__tabs .ui-tabs[data-variant='pills'] [role='tab'] {
+    padding: 0 5px;
+    font-size: var(--font-size-xs);
+  }
   .conversations {
     grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
     gap: 10px;
@@ -476,7 +786,8 @@
   .conversations {
     grid-template-columns: minmax(0, 1fr);
   }
-  .inbox-filters .ui-tabs [role='tab'] {
-    padding: 0 10px;
+  .inbox-filters__tabs .ui-tabs[data-variant='pills'] [role='tab'] {
+    padding: 0 8px;
+    font-size: var(--font-size-sm);
   }
 }

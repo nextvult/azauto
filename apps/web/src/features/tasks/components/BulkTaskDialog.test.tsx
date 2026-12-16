@@ -39,7 +39,7 @@ describe('BulkTaskDialog: ommaviy vazifa (3.9)', () => {
     const d = await screen.findByRole('dialog', { name: 'Ommaviy vazifa' });
     expect(within(d).getByText(/3 ta mijozga/)).toBeInTheDocument();
     await user.type(within(d).getByLabelText('Vazifa matni'), '  Aksiyani eslatish  ');
-    fireEvent.change(within(d).getByLabelText('Muddati'), {
+    fireEvent.change(within(d).getByLabelText('Sana va vaqt'), {
       target: { value: '2026-12-20T11:30' },
     });
     await user.click(within(d).getByRole('button', { name: "Vazifa qo'yish" }));

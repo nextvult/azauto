@@ -1,7 +1,13 @@
 /* PWA bloklari — minimal, faqat tokenlar bilan (dizayn keyin, F.1.2). */
-.pwa-install p {
-  margin: var(--space-1) 0 var(--space-2);
+/* «Mening akkauntim»: to'liq enli tugma (maket .btn.btn-block.mt-4) */
+.pwa-install__button {
+  width: 100%;
+  margin-top: var(--space-4);
+}
+.pwa-install__hint {
+  margin: var(--space-4) 0 0;
   color: var(--color-text-muted);
+  font-size: var(--font-size-control);
 }
 
 /* F.13.5: taklif pastda (manba 5.4). */

@@ -6,6 +6,8 @@ export type TabItem<V extends string = string> = {
   label: ReactNode;
   /** Masalan son (F.8.7 tablar sanog'i). */
   badge?: ReactNode;
+  /** Sanoq tusi: `attention` — maket `.tab-son.accent` (muddati o'tgan va h.k.). */
+  badgeTone?: 'attention';
   disabled?: boolean;
 };
 
@@ -17,8 +19,11 @@ export type TabsProps<V extends string> = {
   label: string;
   /** Tanlangan tab paneli. Berilmasa faqat tablar chiziladi (panel tashqarida). */
   children?: ReactNode;
-  /** Ko'rinish: `line` — pastki chiziqli (bo'limlar), `pills` — ixcham segment (filtr/ichki). */
-  variant?: 'line' | 'pills';
+  /** Ko'rinish: `line` — pastki chiziqli (bo'limlar), `pills` — ixcham (maket .tabs-pill),
+   *  `segment` — kulrang quti ichida almashtirgich (maket .segment). */
+  variant?: 'line' | 'pills' | 'segment';
+  /** `pills` ni oq panel ichida chizish (maket `.mj-turlar .tabs`: sirt, chegara, r12, 4px, soya). */
+  framed?: boolean;
 };
 
 export function Tabs<V extends string>({
@@ -28,6 +33,7 @@ export function Tabs<V extends string>({
   label,
   children,
   variant = 'line',
+  framed = false,
 }: TabsProps<V>) {
   const base = useId();
   const refs = useRef(new Map<V, HTMLButtonElement>());
@@ -49,7 +55,7 @@ export function Tabs<V extends string>({
   };
 
   return (
-    <div className="ui-tabs" data-variant={variant}>
+    <div className="ui-tabs" data-variant={variant} data-framed={framed || undefined}>
       <div role="tablist" aria-label={label} onKeyDown={onKeyDown}>
         {items.map((item) => {
           const selected = item.value === value;
@@ -70,7 +76,12 @@ export function Tabs<V extends string>({
               onClick={() => onChange(item.value)}
             >
               {item.label}
-              {item.badge !== undefined && <span className="ui-tab-badge"> {item.badge}</span>}
+              {item.badge !== undefined && (
+                <span className="ui-tab-badge" data-tone={item.badgeTone}>
+                  {' '}
+                  {item.badge}
+                </span>
+              )}
             </button>
           );
         })}

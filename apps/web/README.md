@@ -11,7 +11,7 @@ pnpm dev                          # API: http://localhost:3000 (backend)
 pnpm --filter @azauto/web dev     # Web: http://localhost:5173 (/api va /socket.io proxy, F.4.9)
 ```
 
-`.env.example` → `.env` (ixtiyoriy): `VITE_APP_NAME`, `VITE_REQUEST_TIMEOUT_MS`, `VITE_PUSH_ENABLED`.
+`.env.example` → `.env` (ixtiyoriy): `VITE_APP_NAME`, `VITE_APP_LOGO` (logotip, `public/brand/logo.png`; sozlama `company.logoUrl` ustun), `VITE_REQUEST_TIMEOUT_MS`, `VITE_PUSH_ENABLED`.
 
 ## Buyruqlar (`pnpm --filter @azauto/web <buyruq>`)
 

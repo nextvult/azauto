@@ -83,13 +83,15 @@ function LoadedForm({
         // Maket «Saqlash paneli»: har bo'limda bir joyda — pastda, yopishqoq, o'ngda «Saqlash».
         <div className="settings-savebar">
           <span className="settings-savebar__text">
-            {form.formState.isDirty && (
-              <>
-                <SettingsIcon name="history" />
-                {t('unsaved')}
-              </>
-            )}
+            <SettingsIcon name="history" />
+            {form.formState.isDirty ? t('unsaved') : t('savebarNote')}
           </span>
+          <Button
+            disabled={!form.formState.isDirty || saving}
+            onClick={() => form.reset(undefined, { keepDirtyValues: false })}
+          >
+            {t('common:cancel')}
+          </Button>
           <Button
             type="submit"
             variant="primary"
@@ -143,6 +145,7 @@ export function ResetToDefault({
         loading={busy}
         aria-label={t('reset.buttonFor', { name })}
       >
+        <SettingsIcon name="history" />
         {t('reset.button')}
       </Button>
       <Dialog

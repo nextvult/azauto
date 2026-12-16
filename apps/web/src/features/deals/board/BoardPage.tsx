@@ -12,7 +12,7 @@ import { useSegment } from '@/app/segmentStore';
 import { errorMessage } from '@/api/errors';
 import { usePermissions } from '@/auth/usePermission';
 import { useIsMobile } from '@/lib/useIsMobile';
-import { Button, EmptyState, ErrorState, Spinner, toast } from '@/ui';
+import { Button, EmptyState, ErrorState, PageHeader, Spinner, toast } from '@/ui';
 import {
   AmountDialog,
   LoseDialog,
@@ -22,7 +22,7 @@ import {
 } from '../actions/DealDialogs';
 import { useMarkUnread } from '../actions/mutations';
 import { QuickAddClientDialog } from '../actions/QuickAddClientDialog';
-import { UserPlusIcon } from '../icons';
+import { BoardIcon, InfoIcon, UserPlusIcon } from '../icons';
 import { DealsViewSwitch } from '../unsorted/components/DealsViewSwitch';
 import type { BoardColumnBlock, DealCard } from '../types';
 import { BoardActionsProvider, type BoardActions, type DealActionKind } from './BoardContext';
@@ -171,13 +171,21 @@ export default function BoardPage() {
             ) : null,
           )}
         </div>
-        <p className="deal-legend" aria-hidden="true">
-          <span className="deal-legend__item">
-            <span className="deal-card-reply" />
-            {t('card.needsReply')}
-          </span>
-          {Legend && <Legend />}
-        </p>
+        <div className="deal-legend">
+          <p className="deal-legend__items" aria-hidden="true">
+            <span className="deal-legend__item">
+              <span className="deal-card-reply" />
+              {t('card.needsReply')}
+            </span>
+            {Legend && <Legend />}
+          </p>
+          <p className="deal-legend__hint">
+            <InfoIcon />
+            <span>
+              {t('legend.hintPre')} <b>{t('legend.hintTarget')}</b> {t('legend.hintPost')}
+            </span>
+          </p>
+        </div>
       </>
     );
   }
@@ -187,20 +195,29 @@ export default function BoardPage() {
   return (
     <BoardActionsProvider value={actions}>
       <div className="deal-page">
+        <PageHeader
+          icon={<BoardIcon />}
+          title={t('title')}
+          description={t('description')}
+          actions={
+            <Button variant="primary" onClick={() => setQuickAdd(true)}>
+              <UserPlusIcon />
+              {t('quickAdd.open')}
+            </Button>
+          }
+        />
         <div className="deal-page-head">
           <DealsViewSwitch
             current="board"
             unsortedCount={data?.unsortedCount}
             unsortedLabel={data ? t('unsortedLink', { count: data.unsortedCount }) : undefined}
           />
-          <div className="deal-page-actions">
-            <Button variant="primary" onClick={() => setQuickAdd(true)}>
-              <UserPlusIcon />
-              {t('quickAdd.open')}
-            </Button>
-          </div>
         </div>
-        <BoardToolbar canFilterOwner={canFilterOwner} noTaskCount={data?.noTaskCount} />
+        <BoardToolbar
+          canFilterOwner={canFilterOwner}
+          noTaskCount={data?.noTaskCount}
+          closed={data?.closed}
+        />
         {body}
       </div>
       {ActionDialog && dialog && (

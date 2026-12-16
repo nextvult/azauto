@@ -8,15 +8,55 @@ export function VisuallyHidden({ children }: { children: ReactNode }) {
 
 export type BadgeProps = {
   children: ReactNode;
-  tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+  /** `attention` — maket `.badge-accent` (qizil diqqat tusi: «4 tasi olinmagan», «Jarima»). */
+  /** `primary` — maket `.badge-primary` (brend och foni, brend matni). */
+  tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'attention' | 'primary';
+  /** Oldida 6 px nuqta (`currentColor`, maket `.badge-nuqta`) — holat belgilari. */
+  dot?: boolean;
+  /** `outline` — shaffof fon, ingichka chegara (maket `.badge-chiziq`). */
+  variant?: 'solid' | 'outline';
   /** Faqat son bo'lsa ma'nosi (masalan «3 ta o'qilmagan») — tarjima qilingan. */
   label?: string;
 };
-export function Badge({ children, tone = 'neutral', label }: BadgeProps) {
+export function Badge({ children, tone = 'neutral', variant, label, dot }: BadgeProps) {
   return (
-    <span className="ui-badge" data-tone={tone} aria-label={label}>
+    <span
+      className="ui-badge"
+      data-tone={tone}
+      data-variant={variant === 'outline' ? 'outline' : undefined}
+      data-dot={dot ? '' : undefined}
+      aria-label={label}
+    >
       {children}
     </span>
+  );
+}
+
+export type PageHeaderProps = {
+  /** Ikonka (bezak; plitkada 21 px, `--color-accent-text`). */
+  icon?: ReactNode;
+  /** Tarjima qilingan sahifa nomi (`h2`: sahifaning `h1` i TopBar'da). */
+  title: ReactNode;
+  /** Bir qatorli izoh. */
+  description?: ReactNode;
+  /** O'ngdagi amallar (tugmalar). */
+  actions?: ReactNode;
+};
+/** Sahifa boshi (maket `.sahifa-bosh`): ikonka plitkasi, nom, izoh | amallar. */
+export function PageHeader({ icon, title, description, actions }: PageHeaderProps) {
+  return (
+    <header className="ui-page-header">
+      {icon && (
+        <span className="ui-page-header__icon" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      <div className="ui-page-header__text">
+        <h2>{title}</h2>
+        {description && <p>{description}</p>}
+      </div>
+      {actions && <div className="ui-page-header__actions">{actions}</div>}
+    </header>
   );
 }
 

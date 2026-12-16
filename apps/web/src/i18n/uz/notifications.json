@@ -9,7 +9,6 @@
   "empty": "Bildirishnoma yo'q",
   "unread": "O'qilmagan",
   "times": "× {{count}}",
-  "withClient": "{{client}}: {{text}}",
   "dealAssignedMany": "Sizga {{count}} ta mijoz biriktirildi",
   "newComment": "Yangi izoh",
   "loadingMore": "Yana yuklanmoqda…",
@@ -38,5 +37,29 @@
     "COACH_DAILY_REPORT": "Kunlik hisobot",
     "unknown": "Bildirishnoma"
   },
-  "newCount": "{{count}} ta yangi"
+  "newCount": "{{count}} ta yangi",
+  "time": {
+    "now": "Hozirgina",
+    "minutes_one": "{{count}} daqiqa oldin",
+    "minutes_few": "{{count}} daqiqa oldin",
+    "minutes_many": "{{count}} daqiqa oldin",
+    "minutes_other": "{{count}} daqiqa oldin",
+    "hours_one": "{{count}} soat oldin",
+    "hours_few": "{{count}} soat oldin",
+    "hours_many": "{{count}} soat oldin",
+    "hours_other": "{{count}} soat oldin",
+    "yesterday": "Kecha, {{time}}"
+  },
+  "channels": {
+    "TELEGRAM": "Telegram",
+    "TELEGRAM_BUSINESS": "Telegram Business",
+    "INSTAGRAM": "Instagram",
+    "MESSENGER": "Messenger",
+    "WHATSAPP": "WhatsApp",
+    "SMS": "SMS",
+    "PHONE": "Telefon",
+    "FORM": "Forma",
+    "TEST": "Sinov kanali"
+  },
+  "pageHint": "Sizga tegishli yangi xabarlar, qo'ng'iroqlar, arizalar va shikoyatlar shu yerda."
 }

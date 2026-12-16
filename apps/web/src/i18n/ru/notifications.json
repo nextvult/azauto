@@ -9,7 +9,6 @@
   "empty": "Уведомлений нет",
   "unread": "Непрочитанное",
   "times": "× {{count}}",
-  "withClient": "{{client}}: {{text}}",
   "dealAssignedMany": "Вам назначено клиентов: {{count}}",
   "newComment": "Новый комментарий",
   "loadingMore": "Загружаем ещё…",
@@ -38,5 +37,29 @@
     "COACH_DAILY_REPORT": "Ежедневный отчёт",
     "unknown": "Уведомление"
   },
-  "newCount": "Новых: {{count}}"
+  "newCount": "Новых: {{count}}",
+  "time": {
+    "now": "Только что",
+    "minutes_one": "{{count}} минуту назад",
+    "minutes_few": "{{count}} минуты назад",
+    "minutes_many": "{{count}} минут назад",
+    "minutes_other": "{{count}} минуты назад",
+    "hours_one": "{{count}} час назад",
+    "hours_few": "{{count}} часа назад",
+    "hours_many": "{{count}} часов назад",
+    "hours_other": "{{count}} часа назад",
+    "yesterday": "Вчера, {{time}}"
+  },
+  "channels": {
+    "TELEGRAM": "Telegram",
+    "TELEGRAM_BUSINESS": "Telegram Business",
+    "INSTAGRAM": "Instagram",
+    "MESSENGER": "Messenger",
+    "WHATSAPP": "WhatsApp",
+    "SMS": "SMS",
+    "PHONE": "Телефон",
+    "FORM": "Форма",
+    "TEST": "Тестовый канал"
+  },
+  "pageHint": "Новые сообщения, звонки, заявки и жалобы, которые касаются вас."
 }

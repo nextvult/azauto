@@ -37,6 +37,9 @@ function manualChunks(id: string): string | undefined {
   if (/[\\/]node_modules[\\/]react-router[\\/]/.test(id)) return 'router';
   if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'react';
   if (id.includes('@tanstack')) return 'tanstack';
+  // `<Trans>` (va uning HTML tahlilchisi) alohida: ilova sahifalari ishlatadi, ochiq forma esa faqat
+  // `useTranslation` ni — umumiy `i18n` bo'lagiga tushsa forma byudjeti (100 KB) oshadi.
+  if (/react-i18next[\\/]dist[\\/]es[\\/]Trans|html-parse-stringify/.test(id)) return 'i18n-trans';
   if (/i18next/.test(id)) return 'i18n';
   if (/socket\.io|engine\.io/.test(id)) return 'socket';
   return undefined;
@@ -89,7 +92,7 @@ function cspMeta(): Plugin {
 function pwa(mode: string): PluginOption {
   const env = loadEnv(mode, import.meta.dirname, 'VITE_');
   const tokens = readFileSync(new URL('./src/ui/tokens.css', import.meta.url), 'utf8');
-  const bg = readTokenColor(tokens, '--color-bg', '#080c14');
+  const bg = readTokenColor(tokens, '--color-bg', '#edf0f5');
   return VitePWA({
     strategies: 'injectManifest',
     srcDir: 'src/pwa',

@@ -1,21 +1,23 @@
 {
   "title": "Lid manbalari",
   "sectionDescription": "Mijozlar qayerdan keladi va murojaat qaysi bosqichga, kimga tushadi; ariza formalari",
-  "intro": "Mijozlar qayerdan kelishi va yangi murojaat qayerga (qaysi bosqichga, kimga) tushishi.",
+  "intro": "Mijozlar qayerdan keladi va yangi murojaat qayerga tushadi — hammasi shu yerda.",
   "toggles": {
-    "title": "Umumiy",
+    "title": "Umumiy qoidalar",
     "unsorted": "Saralanmagan",
-    "unsortedHint": "Yoqilgan bo'lsa yangi murojaat avval «Yangi kelganlar»ga tushadi, xodim qabul qilgach voronkaga o'tadi; o'chirilsa darhol birinchi bosqichga.",
+    "unsortedHint": "Yangi murojaat avval «Saralanmagan»ga (Yangi kelganlar) tushadi, xodim qabul qilgach voronkaga o'tadi; o'chirilsa — darhol birinchi bosqichga.",
     "duplicate": "Dublikat nazorati",
     "duplicateHint": "Arizadagi telefon bazada bor bo'lsa, yangi mijoz ochilmaydi — ariza mavjud mijoz kartasiga qo'shiladi.",
-    "saved": "Saqlandi"
+    "saved": "Saqlandi",
+    "hint": "Hamma manbaga birdek ishlaydi"
   },
   "channels": {
-    "title": "Kanallar"
+    "title": "Kanallar",
+    "hint": "Kanal orqali kelgan murojaat qayerga va kimga tushadi"
   },
   "forms": {
     "title": "Formalar va reklama",
-    "add": "＋ Forma qo'shish",
+    "add": "Forma qo'shish",
     "empty": "Hozircha forma yo'q",
     "emptyHint": "Sayt, Instagram bio yoki e'lon uchun ariza formasini yarating."
   },
@@ -150,5 +152,17 @@
     "FIELDS_MIN": "Kamida bitta savol bo'lsin",
     "FIELDS_MAX": "Ko'pi bilan 20 ta savol",
     "SERVER": "Server bu qiymatni qabul qilmadi"
-  }
+  },
+  "instant": "Darhol saqlanadi",
+  "instantHint": "O'zgarish shu zahoti saqlanadi — «Saqlash» tugmasi kerak emas",
+  "addSource": "Manba qo'shish",
+  "list": {
+    "submissions_one": "{{count}} ariza",
+    "submissions_few": "{{count}} ariza",
+    "submissions_many": "{{count}} ariza",
+    "submissions_other": "{{count}} ariza",
+    "last": "oxirgisi {{date}}",
+    "noSubmissions": "hali ariza yo'q"
+  },
+  "segmentLabel": "Qaysi savdo uchun"
 }

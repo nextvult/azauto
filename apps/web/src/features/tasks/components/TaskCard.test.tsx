@@ -35,7 +35,7 @@ describe('TaskCard', () => {
     const card = screen.getByRole('article');
     expect(card).toHaveAttribute('draggable', 'true');
     expect(card).toHaveAttribute('data-overdue', 'true');
-    expect(within(card).getByText('20.12 10:00')).toBeInTheDocument();
+    expect(within(card).getByText('20-dek 10:00')).toBeInTheDocument();
     expect(within(card).getByText('Qayta aloqa')).toBeInTheDocument();
     expect(within(card).getByText('Tayyor xabar bor')).toBeInTheDocument();
     dnd.unmount();

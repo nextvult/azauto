@@ -8,11 +8,8 @@
   gap: var(--space-3);
   min-width: 0;
 }
-
-.unsorted-page__description {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-md);
+.unsorted-page > .ui-page-header {
+  margin-bottom: 6px;
 }
 
 /* Ro'yxat kartasi (maket `.modal-oyna` tanasi o'rniga sahifadagi panel). */
@@ -75,7 +72,7 @@
   width: 100%;
 }
 
-/* Qator (maket `.sv-yk-qator`): kanal · matn · amal. */
+/* Qator (maket `.sv-yk-qator`): kanal · matn · amallar. */
 .unsorted-row {
   display: flex;
   gap: var(--space-3);
@@ -86,22 +83,24 @@
 .unsorted-row:hover {
   background: var(--color-surface-2);
 }
-.unsorted-row > .ui-checkbox {
+.unsorted-row > .ui-checkbox,
+.unsorted-row__channel {
   flex: none;
+  display: inline-flex;
 }
 .unsorted-row__main {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 .unsorted-row__head {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px var(--space-2);
+  gap: 0 var(--space-1);
   align-items: center;
   min-width: 0;
+}
+.unsorted-row__head > .deal-card-reply {
+  margin-right: 3px;
 }
 .unsorted-row__client {
   min-width: 0;
@@ -110,38 +109,26 @@
   font-weight: var(--font-weight-bold);
   overflow-wrap: anywhere;
 }
-.unsorted-row__number,
-.unsorted-row__channel {
+.unsorted-row__meta {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
-}
-.unsorted-row__channel::before,
-.unsorted-row__number::before {
-  content: '·';
-  margin-right: var(--space-1);
+  white-space: nowrap;
 }
 .unsorted-row__message {
   margin: 0;
+  overflow: hidden;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.unsorted-row__meta {
+.unsorted-row__actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-3);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-variant-numeric: tabular-nums;
-}
-.unsorted-row__accept {
   flex: none;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 
 .unsorted-more {
@@ -173,12 +160,20 @@
     flex-wrap: wrap;
     align-items: flex-start;
   }
-  .unsorted-row__message {
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-  }
-  .unsorted-row > .unsorted-row__accept {
+  .unsorted-row__actions {
     width: 100%;
-    min-height: var(--touch-target);
+  }
+  .unsorted-row__actions > .ui-button {
+    min-height: 34px;
+    height: 34px;
+  }
+  .unsorted-row__actions {
+    min-width: 0;
+  }
+  .unsorted-row__actions > .ui-button:first-child {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

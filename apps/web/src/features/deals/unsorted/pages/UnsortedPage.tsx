@@ -6,7 +6,10 @@ import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useSegment } from '@/app/segmentStore';
 import { usePermission } from '@/auth/usePermission';
 import { NEXT_PAGE_ONCE, useInfiniteScroll } from '@/lib/infinite';
-import { Button, Checkbox, EmptyState, ErrorState, Spinner } from '@/ui';
+import { Button, Checkbox, EmptyState, ErrorState, PageHeader, Spinner } from '@/ui';
+import { SpamDialog } from '../../actions/DealDialogs';
+import { IncomingIcon } from '../../icons';
+import type { DealCard } from '../../types';
 import { AssignDialog } from '../components/AssignDialog';
 import { DealsViewSwitch } from '../components/DealsViewSwitch';
 import { UnsortedList, VIRTUALIZE_AFTER } from '../components/UnsortedList';
@@ -22,7 +25,8 @@ import '../unsorted.css';
  */
 export default function UnsortedPage() {
   // Namespace lazy (F.12.1): yuklanguncha xom kalit («dealsUnsorted:title») ko'rinmasin.
-  const { t, ready } = useTranslation('dealsUnsorted');
+  // `deals` — qator «Spam» oynasi uchun (oldindan yuklanadi, xom kalit ko'rinmasin).
+  const { t, ready } = useTranslation(['dealsUnsorted', 'deals']);
   const { t: tc } = useTranslation('common');
   // Doskadagi kabi tab yonida sanoq (menyu sanog'i bilan bitta kesh, qo'shimcha so'rov yo'q).
   const unsortedCount = useUnsortedCount();
@@ -38,6 +42,11 @@ export default function UnsortedPage() {
 
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [assigning, setAssigning] = useState(false);
+  // Bitta qatorni berish (qator tugmasi) — tanlovga tegmaydi.
+  const [assignOne, setAssignOne] = useState<string | null>(null);
+  const [spamCard, setSpamCard] = useState<DealCard | null>(null);
+  const onAssignOne = useCallback((c: DealCard) => setAssignOne(c.clientId), []);
+  const onSpam = useCallback((c: DealCard) => setSpamCard(c), []);
 
   // Boshqa xodim olib qo'ygan (ro'yxatdan yo'qolgan) qatorlar tanlovdan ham chiqadi.
   const selectedCards = useMemo(
@@ -81,7 +90,8 @@ export default function UnsortedPage() {
 
   return (
     <section aria-label={t('title')} className="unsorted-page">
-      <header className="unsorted-page__header">
+      <PageHeader icon={<IncomingIcon />} title={t('title')} description={t('description')} />
+      <div className="unsorted-page__header">
         <DealsViewSwitch
           current="unsorted"
           unsortedCount={unsortedCount}
@@ -89,8 +99,7 @@ export default function UnsortedPage() {
             unsortedCount === undefined ? undefined : `${t('switch.unsorted')}: ${unsortedCount}`
           }
         />
-      </header>
-      <p className="unsorted-page__description">{t('description')}</p>
+      </div>
 
       <div className="unsorted-panel">
         {canAssign && items.length > 0 && (
@@ -135,6 +144,8 @@ export default function UnsortedPage() {
                   onToggle={toggle}
                   accepting={pending.has(card.dealId)}
                   onAccept={accept}
+                  onAssign={onAssignOne}
+                  onSpam={onSpam}
                 />
               )}
             />
@@ -159,6 +170,14 @@ export default function UnsortedPage() {
         )}
       </div>
 
+      {assignOne && (
+        <AssignDialog
+          clientIds={[assignOne]}
+          onClose={() => setAssignOne(null)}
+          onDone={() => setAssignOne(null)}
+        />
+      )}
+      {spamCard && <SpamDialog card={spamCard} onClose={() => setSpamCard(null)} />}
       {assigning && (
         <AssignDialog
           clientIds={clientIds}

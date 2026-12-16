@@ -62,4 +62,14 @@ describe('storage (F.2.2)', () => {
     storage.set('accessToken', 'x');
     expect(true).toBe(true);
   });
+
+  it("buyurtma qoralamasi: xodimga bog'langan, begona xodimda null va o'chadi", () => {
+    sessionStore.setOrderDraft('u1', { mode: 'retail' });
+    expect(sessionStore.getOrderDraft('u1')).toEqual({ mode: 'retail' });
+    expect(sessionStore.getOrderDraft('u2')).toBeNull();
+    expect(sessionStore.getOrderDraft('u1')).toBeNull();
+    sessionStore.setOrderDraft('u1', { mode: 'wholesale' });
+    sessionStore.clearOrderDraft();
+    expect(sessionStore.getOrderDraft('u1')).toBeNull();
+  });
 });

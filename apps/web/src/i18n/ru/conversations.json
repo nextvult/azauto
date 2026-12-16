@@ -6,7 +6,9 @@
     "loadMore": "Загрузить ещё",
     "loadingMore": "Загружается ещё…",
     "empty": "Диалогов пока нет",
-    "emptyFiltered": "По этим фильтрам диалогов не найдено"
+    "emptyFiltered": "По этим фильтрам диалогов не найдено",
+    "groupWaiting": "Ждут ответа",
+    "groupOther": "Остальные диалоги"
   },
   "filters": {
     "label": "Фильтры диалогов",
@@ -25,7 +27,8 @@
       "NEEDS_REPLY": "Без ответа",
       "MINE": "Мои",
       "STARRED": "Важные"
-    }
+    },
+    "more": "Дополнительные фильтры"
   },
   "item": {
     "unnamed": "Клиент № {{number}}",
@@ -39,7 +42,20 @@
     "owner": "Ответственный: {{name}}",
     "unassigned": "Без ответственного",
     "starred": "Важный",
-    "noMessages": "Сообщений нет"
+    "noMessages": "Сообщений нет",
+    "waitingSince": "Ждёт ответа · с {{time}}",
+    "waitMin_one": "{{count}} мин",
+    "waitMin_few": "{{count}} мин",
+    "waitMin_many": "{{count}} мин",
+    "waitMin_other": "{{count}} мин",
+    "waitHour_one": "{{count}} ч",
+    "waitHour_few": "{{count}} ч",
+    "waitHour_many": "{{count}} ч",
+    "waitHour_other": "{{count}} ч",
+    "waitDay_one": "{{count}} день",
+    "waitDay_few": "{{count}} дня",
+    "waitDay_many": "{{count}} дней",
+    "waitDay_other": "{{count}} дня"
   },
   "messageTypes": {
     "TEXT": "Сообщение",
@@ -79,7 +95,8 @@
     "noChat": "Выберите диалог",
     "noChatHint": "Выберите клиента в списке слева.",
     "loadFailed": "Диалоги загружены не полностью",
-    "retry": "Повторить"
+    "retry": "Повторить",
+    "hint": "Выберите и ответьте"
   },
   "sections": {
     "quickReplies": {
@@ -89,25 +106,15 @@
   },
   "quickReplies": {
     "title": "Быстрые ответы",
-    "description": "Вызываются в чате через «/» и название команды. Результат попадает в поле ввода, сотрудник проверяет и отправляет.",
+    "description": "Шаблоны, которые появляются в чате по «/». Переменные вроде {client}, {operator} заполняются перед отправкой.",
     "loading": "Быстрые ответы загружаются…",
     "empty": "Быстрых ответов пока нет",
     "emptyHint": "Добавьте первый шаблон.",
-    "add": "Добавить шаблон",
-    "columns": {
-      "command": "Команда",
-      "name": "Название",
-      "text": "Текст",
-      "segment": "Раздел",
-      "channels": "Каналы",
-      "actions": "Действия"
-    },
-    "segmentAll": "Оба раздела",
+    "add": "Новый шаблон",
     "segments": {
       "RETAIL": "Розница",
       "WHOLESALE": "Опт"
     },
-    "channelsAll": "Все каналы",
     "actions": {
       "edit": "Изменить",
       "editOf": "Изменить: /{{command}}",
@@ -160,6 +167,30 @@
       "updated": "Быстрый ответ сохранён",
       "deleted": "Быстрый ответ удалён",
       "moved": "Порядок сохранён"
+    },
+    "heading": "Шаблоны ответов (/)",
+    "listTitle": "Шаблоны",
+    "listHint": "По кнопке «Редактировать» откроется окно шаблона — сохранение там же",
+    "segmentAll": "Оба раздела"
+  },
+  "unsorted": {
+    "title": "Новые обращения",
+    "hint": "Ещё никто не принял"
+  },
+  "aside": {
+    "title": "О клиенте",
+    "id": "ID {{number}}",
+    "card": "Полная карточка",
+    "deal": "Обращение",
+    "dealNo": "№{{number}}",
+    "status": "Статус",
+    "owner": "Ответственный",
+    "segment": "Отдел",
+    "contacts": "Контакты",
+    "dealStatus": {
+      "UNSORTED": "Новое, не принято",
+      "OPEN": "В работе",
+      "SPAM": "Спам"
     }
   }
 }

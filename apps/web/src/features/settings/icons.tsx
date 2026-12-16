@@ -74,6 +74,24 @@ const PATHS = {
   down: <path d="M6 9l6 6 6-6" />,
   close: <path d="M5.5 5.5l13 13M18.5 5.5l-13 13" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+    </>
+  ),
+  key: (
+    <>
+      <circle cx="7.5" cy="15.5" r="4.5" />
+      <path d="M10.7 12.3L21 2M17 6l3 3M14 9l2.5 2.5" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type SettingsIconName = keyof typeof PATHS;

@@ -1,5 +1,7 @@
 import { CHANNELS, INBOX_FILTERS, type Channel, type InboxFilter } from '@azauto/shared';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEscStack } from '@/lib/hotkeys';
 import { Button, Field, Input, Select, Tabs, type SelectOption, type TabItem } from '@/ui';
 import { Icon } from '../icons';
 import type { ConversationCounts } from '../types';
@@ -18,7 +20,10 @@ export type InboxFiltersProps = {
   owners: readonly OwnerOption[] | null;
 };
 
-/** Tablar (Hammasi / Yangi / Javobsiz / Meniki / Muhim), qidiruv, kanal va mas'ul filtri (2.5.2). */
+/**
+ * Maket 03 `sh-royxat-bosh`: qidiruv + filtr tugmasi (kanal, mas'ul — ochiladigan panelda),
+ * ostida bir qator chiplar (Hammasi / Yangi / Javobsiz / Meniki / ★ Muhim).
+ */
 export function InboxFilters({
   state,
   search,
@@ -29,6 +34,24 @@ export function InboxFilters({
   owners,
 }: InboxFiltersProps) {
   const { t } = useTranslation('conversations');
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  const close = () => {
+    setOpen(false);
+    buttonRef.current?.focus();
+  };
+  useEscStack(close, open);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [open]);
 
   const badgeOf = (f: InboxFilter): number | undefined => {
     if (f === 'NEEDS_REPLY') return counts?.needsReply;
@@ -37,7 +60,16 @@ export function InboxFilters({
   };
   const tabs: TabItem<InboxFilter>[] = INBOX_FILTERS.map((f) => {
     const n = badgeOf(f);
-    return { value: f, label: t(`filters.tab.${f}`), ...(n ? { badge: n } : {}) };
+    const label =
+      f === 'STARRED' ? (
+        <>
+          <Icon name="star" />
+          <span className="ui-visually-hidden">{t(`filters.tab.${f}`)}</span>
+        </>
+      ) : (
+        t(`filters.tab.${f}`)
+      );
+    return { value: f, label, ...(n ? { badge: n } : {}) };
   });
 
   const channelOptions: SelectOption[] = CHANNELS.map((c) => ({
@@ -48,54 +80,72 @@ export function InboxFilters({
     { value: 'none', label: t('filters.ownerNone') },
     ...(owners ?? []).map((o) => ({ value: o.id, label: o.name })),
   ];
+  const extraActive = !!state.channel || !!state.owner;
 
-  // Maket 03 (`sh-royxat-bosh`): qidiruv (ikonka bilan) → filtr «chip»lari → kanal/mas'ul.
-  // Yorliqlar ko'rinmaydi (maketdagidek), lekin `<label>` sifatida qoladi — maydon nomi saqlanadi.
   return (
-    <div className="inbox-filters" role="search" aria-label={t('filters.label')}>
+    <div className="inbox-filters" role="search" aria-label={t('filters.label')} ref={rootRef}>
       <div className="inbox-filters__search">
-        <Icon name="search" className="inbox-filters__search-icon" />
-        <Field label={t('filters.search')}>
-          <Input
-            type="search"
-            value={search}
-            placeholder={t('filters.searchPlaceholder')}
-            autoComplete="off"
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
-        </Field>
-      </div>
-      <Tabs
-        label={t('filters.tabs')}
-        items={tabs}
-        value={state.filter}
-        onChange={(filter) => onChange({ filter })}
-        variant="pills"
-      />
-      <div className="inbox-filters__row">
-        <Field label={t('filters.channel')}>
-          <Select
-            value={state.channel ?? ''}
-            options={channelOptions}
-            placeholder={t('filters.channelAll')}
-            onChange={(e) => onChange({ channel: (e.target.value || null) as Channel | null })}
-          />
-        </Field>
-        {owners && (
-          <Field label={t('filters.owner')}>
-            <Select
-              value={state.owner ?? ''}
-              options={ownerOptions}
-              placeholder={t('filters.ownerAll')}
-              onChange={(e) => onChange({ owner: e.target.value || null })}
+        <div className="inbox-filters__input">
+          <Icon name="search" className="inbox-filters__search-icon" />
+          <Field label={t('filters.search')}>
+            <Input
+              type="search"
+              value={search}
+              placeholder={t('filters.searchPlaceholder')}
+              autoComplete="off"
+              onChange={(e) => onSearchChange(e.target.value)}
             />
           </Field>
-        )}
-        {hasActiveFilters(state) && (
-          <Button variant="ghost" data-size="sm" onClick={onReset}>
-            {t('filters.reset')}
-          </Button>
-        )}
+        </div>
+        <Button
+          ref={buttonRef}
+          variant="ghost"
+          data-icon-only
+          className="inbox-filters__more"
+          aria-label={t('filters.more')}
+          title={t('filters.more')}
+          aria-expanded={open}
+          aria-controls={panelId}
+          data-active={extraActive || undefined}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <Icon name="filter" />
+        </Button>
+        <div className="inbox-filters__panel" id={panelId} hidden={!open}>
+          <p className="inbox-filters__panel-title">{t('filters.more')}</p>
+          {owners && (
+            <Field label={t('filters.owner')}>
+              <Select
+                value={state.owner ?? ''}
+                options={ownerOptions}
+                placeholder={t('filters.ownerAll')}
+                onChange={(e) => onChange({ owner: e.target.value || null })}
+              />
+            </Field>
+          )}
+          <Field label={t('filters.channel')}>
+            <Select
+              value={state.channel ?? ''}
+              options={channelOptions}
+              placeholder={t('filters.channelAll')}
+              onChange={(e) => onChange({ channel: (e.target.value || null) as Channel | null })}
+            />
+          </Field>
+          {hasActiveFilters(state) && (
+            <Button variant="ghost" size="sm" className="inbox-filters__reset" onClick={onReset}>
+              {t('filters.reset')}
+            </Button>
+          )}
+        </div>
+      </div>
+      <div className="inbox-filters__tabs">
+        <Tabs
+          label={t('filters.tabs')}
+          items={tabs}
+          value={state.filter}
+          onChange={(filter) => onChange({ filter })}
+          variant="pills"
+        />
       </div>
     </div>
   );

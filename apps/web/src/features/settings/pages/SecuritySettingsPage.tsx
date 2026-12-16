@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { Field, Input } from '@/ui';
 import { SettingsCard } from '../components/SettingsCard';
-import { SettingsForm } from '../components/SettingsForm';
+import { ResetToDefault, SettingsForm } from '../components/SettingsForm';
 import { errorAt, objectCodec, scalarCodec, type SettingCodec } from '../form';
 import type { SettingsFormApi } from '../useSettingsForm';
 
 // F.8.1 `/settings/security`: kirish urinishlari limiti va sessiya muddati (0.7.3).
-// TZ bu sahifaga faqat `GET/PATCH` beradi (standartga qaytarish — faqat Kompaniya sahifasida).
+// «Standartga qaytarish» (`DELETE /settings/:key`) Kompaniya sahifasidagidek: kalit o'zgartirilgan bo'lsa.
 const SECURITY_CODECS: readonly SettingCodec[] = [
   objectCodec('security.loginRateLimit'),
   scalarCodec('security.sessionDays'),
@@ -20,7 +20,7 @@ function SecurityFields({ api }: { api: SettingsFormApi }) {
 
   return (
     <>
-      <SettingsCard id="settings-security-login" title={t('security.loginTitle')}>
+      <SettingsCard id="settings-security-login" icon="lock" title={t('security.loginTitle')}>
         <Field
           label={t('security.maxAttempts')}
           hint={t('security.maxAttemptsHint')}
@@ -43,9 +43,16 @@ function SecurityFields({ api }: { api: SettingsFormApi }) {
             inputMode="numeric"
           />
         </Field>
+        <div className="settings-field settings-field--full settings-field--reset">
+          <ResetToDefault
+            api={api}
+            settingKey="security.loginRateLimit"
+            name={t('security.loginTitle')}
+          />
+        </div>
       </SettingsCard>
 
-      <SettingsCard id="settings-security-session" title={t('security.sessionTitle')}>
+      <SettingsCard id="settings-security-session" icon="key" title={t('security.sessionTitle')}>
         <Field
           label={t('security.sessionDays')}
           hint={t('security.sessionDaysHint')}
@@ -53,6 +60,13 @@ function SecurityFields({ api }: { api: SettingsFormApi }) {
         >
           <Input {...register('security.sessionDays', num)} type="number" inputMode="numeric" />
         </Field>
+        <div className="settings-field settings-field--reset">
+          <ResetToDefault
+            api={api}
+            settingKey="security.sessionDays"
+            name={t('security.sessionDays')}
+          />
+        </div>
       </SettingsCard>
     </>
   );

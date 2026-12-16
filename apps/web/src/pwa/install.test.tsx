@@ -81,7 +81,7 @@ describe('InstallSection («Mening akkauntim»)', () => {
       screen.queryByRole('heading', { name: "Ilova qilib o'rnatish" }),
     ).not.toBeInTheDocument();
     const e = fireBeforeInstall('dismissed');
-    await user.click(await screen.findByRole('button', { name: "O'rnatish" }));
+    await user.click(await screen.findByRole('button', { name: "Ilova qilib o'rnatish" }));
     expect(e.prompt).toHaveBeenCalled();
     expect(await screen.findByText("O'rnatish bekor qilindi")).toBeInTheDocument();
   });
@@ -90,7 +90,7 @@ describe('InstallSection («Mening akkauntim»)', () => {
     setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit Safari');
     renderWithProviders(<InstallSection />);
     expect(screen.getByText(/«Bosh ekranga qo'shish»/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: "O'rnatish" })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: "Ilova qilib o'rnatish" })).not.toBeInTheDocument();
   });
 });
 

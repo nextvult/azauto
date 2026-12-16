@@ -24,12 +24,29 @@ export type ConversationListProps = {
   hrefFor: (clientId: string) => string;
   filtered: boolean;
   timeZone: string;
+  /**
+   * Guruh sarlavhalari (maket 03 `sh-guruh-nom`): server «javob kutayotganlar»ni tepada beradi
+   * (`needsReply DESC`). `null` — filtrlangan ro'yxat, sarlavhasiz.
+   */
+  needsReplyTotal?: number | null;
 };
 
 /** Bugun — vaqt, boshqa kun — sana (kompaniya zonasida). */
 function timeLabel(at: string, opts: { locale: string; timeZone: string; today: string }): string {
   const sameDay = formatDate(at, { ...opts, style: 'date' }) === opts.today;
   return formatDate(at, { ...opts, style: sameDay ? 'time' : 'date' });
+}
+
+/** Javob kutish davomiyligi (maket «17 daq», «1 soat»). */
+function waitParts(
+  at: string,
+  now: number,
+): { unit: 'waitMin' | 'waitHour' | 'waitDay'; count: number } {
+  const min = Math.max(0, Math.floor((now - new Date(at).getTime()) / 60_000));
+  if (min < 60) return { unit: 'waitMin', count: min };
+  const h = Math.floor(min / 60);
+  if (h < 24) return { unit: 'waitHour', count: h };
+  return { unit: 'waitDay', count: Math.floor(h / 24) };
 }
 
 /**
@@ -45,6 +62,7 @@ export function ConversationList({
   hrefFor,
   filtered,
   timeZone,
+  needsReplyTotal = null,
 }: ConversationListProps) {
   const { t } = useTranslation(['conversations', 'common']);
   const { locale } = useLocale();
@@ -77,6 +95,13 @@ export function ConversationList({
     }
   }, [lastVisible, items.length, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
+  // Kutish vaqti («17 daq») daqiqasiga yangilanadi.
+  const [now, setNow] = useState(() => nowMs());
+  useEffect(() => {
+    const id = setInterval(() => setNow(nowMs()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
   const measure = useCallback(
     (el: Element | null) => {
       if (el) virtualizer.measureElement(el);
@@ -98,7 +123,21 @@ export function ConversationList({
     return <EmptyState title={filtered ? t('list.emptyFiltered') : t('list.empty')} />;
   }
 
-  const today = formatDate(new Date(nowMs()).toISOString(), { locale, timeZone, style: 'date' });
+  const today = formatDate(new Date(now).toISOString(), { locale, timeZone, style: 'date' });
+  const waitLabel = (at: string) => {
+    const w = waitParts(at, now);
+    return t(`item.${w.unit}`, { count: w.count });
+  };
+  const grouped = needsReplyTotal !== null && items.some((r) => r.needsReply);
+  const headingOf = (i: number): string | null => {
+    if (!grouped) return null;
+    const cur = items[i];
+    if (!cur) return null;
+    const prevRow = items[i - 1];
+    if (cur.needsReply && !prevRow) return 'waiting';
+    if (!cur.needsReply && (!prevRow || prevRow.needsReply)) return 'other';
+    return null;
+  };
   const timeOpts = { locale, timeZone, today };
 
   return (
@@ -119,18 +158,41 @@ export function ConversationList({
         {virtualItems.map((v) => {
           const row: Conversation | undefined = items[v.index];
           if (!row) return null;
+          const heading = headingOf(v.index);
+          const waiting = row.needsReply && row.lastInboundAt;
           return (
             <div
               key={v.key}
               ref={measure}
               data-index={v.index}
               className="conv-list__row"
+              data-divider={(v.index > 0 && !heading) || undefined}
               style={{ transform: `translateY(${v.start}px)` }}
             >
+              {heading && (
+                <p className="conv-list__group">
+                  {heading === 'waiting' ? (
+                    <>
+                      {t('list.groupWaiting')} <span>· {needsReplyTotal}</span>
+                    </>
+                  ) : (
+                    t('list.groupOther')
+                  )}
+                </p>
+              )}
               <ConversationItem
                 row={row}
                 to={hrefFor(row.clientId)}
-                time={timeLabel(row.lastMessage.at, timeOpts)}
+                time={
+                  waiting ? waitLabel(row.lastInboundAt!) : timeLabel(row.lastMessage.at, timeOpts)
+                }
+                timeTitle={
+                  waiting
+                    ? t('item.waitingSince', {
+                        time: formatDate(row.lastInboundAt!, { ...timeOpts, style: 'time' }),
+                      })
+                    : undefined
+                }
                 selected={row.clientId === selectedId}
                 position={v.index + 1}
                 total={items.length}

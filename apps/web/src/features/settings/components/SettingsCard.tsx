@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { SettingsIcon, type SettingsIconName } from '../icons';
 
 /**
  * Sozlama bo'limi ichidagi kartochka (maket `.card`: sarlavha + izoh + tana). `<section>` nomi —
@@ -7,6 +8,7 @@ import type { ReactNode } from 'react';
  */
 export function SettingsCard({
   id,
+  icon,
   title,
   hint,
   actions,
@@ -14,6 +16,8 @@ export function SettingsCard({
   children,
 }: {
   id: string;
+  /** Sarlavha ikonkasi (maket .card-sarlavha .ico). */
+  icon?: SettingsIconName;
   title: ReactNode;
   hint?: ReactNode;
   actions?: ReactNode;
@@ -25,6 +29,7 @@ export function SettingsCard({
       <header className="settings-card__head">
         <div className="settings-card__heading">
           <h2 id={id} className="settings-card__title">
+            {icon && <SettingsIcon name={icon} />}
             {title}
           </h2>
           {hint && <p className="settings-card__hint">{hint}</p>}

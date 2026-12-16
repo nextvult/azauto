@@ -1,19 +1,24 @@
 {
   "title": "Vazifalar",
   "page": {
-    "new": "Yangi vazifa"
+    "new": "Yangi vazifa",
+    "hint": "Bugun kimga qo'ng'iroq qilish va nima qilish kerakligi shu yerda. Bajarilganini belgilang.",
+    "helpBefore": "Katakchani belgilasangiz vazifa ",
+    "helpStrong": "bajarilgan",
+    "helpAfter": " hisoblanadi. Soat tugmasi vazifani keyinga suradi."
   },
   "filters": {
     "title": "Vazifalar filtri",
     "search": "Qidirish",
     "owner": "Mas'ul",
-    "allOwners": "Hamma xodimlar",
+    "allOwners": "Barcha xodimlar",
     "view": "Ko'rinish",
-    "all": "Hammasi",
-    "auto": "Avtomatik",
+    "auto": "Avtomatik vazifalar",
     "recontact": "Qayta aloqa",
     "doneCount": "Bajarilganlar",
-    "done": "Bajarilgan vazifalar"
+    "done": "Bajarilgan vazifalar",
+    "label": "Filtr",
+    "searchPlaceholder": "Mijoz yoki vazifa"
   },
   "columns": {
     "overdue": "Muddati o'tgan",
@@ -22,12 +27,19 @@
     "count": "{{n}} ta vazifa",
     "more": "Yana ko'rsatish ({{n}})",
     "empty": "Vazifa yo'q",
-    "tabs": "Vazifa ustunlari"
+    "tabs": "Vazifa ustunlari",
+    "hint": {
+      "overdue": "Birinchi bo'lib shularni bajaring.",
+      "today": "{{day}}-{{month}}, {{weekday}}.",
+      "upcoming": "Ertadan boshlab rejalashtirilganlar."
+    }
   },
   "due": {
     "today": "bugun {{time}}",
     "tomorrow": "ertaga {{time}}",
-    "date": "{{date}} {{time}}"
+    "date": "{{date}} {{time}}",
+    "yesterday": "kecha {{time}}",
+    "dayMonth": "{{day}}-{{month}} {{time}}"
   },
   "types": {
     "FOLLOW_UP": "Keyingi aloqa",
@@ -47,7 +59,7 @@
   },
   "card": {
     "client": "Mijoz",
-    "auto": "Avto",
+    "auto": "Avtomatik",
     "recontact": "Qayta aloqa",
     "callOnly": "Faqat qo'ng'iroq",
     "prepared": "Tayyor xabar bor",
@@ -56,7 +68,9 @@
     "moveLabel": "Muddatni ko'chirish: {{name}}",
     "edit": "Tahrirlash",
     "open": "Ochish",
-    "doneNoResult": "Natija yo'q"
+    "doneNoResult": "Natija yo'q",
+    "manual": "Qo'lda",
+    "doneAt": "Bajarildi {{when}}"
   },
   "move": {
     "today": "Bugun",
@@ -68,6 +82,7 @@
   "dialog": {
     "createTitle": "Yangi vazifa",
     "editTitle": "Vazifa va keyingi aloqa",
+    "description": "Mijozga keyingi aloqani belgilang. Qo'lda qo'yilgan sana ustun turadi.",
     "client": "Mijoz",
     "clientChange": "O'zgartirish",
     "clientHint": "Ismi, raqami yoki telefoni (kamida 2 belgi)",
@@ -78,16 +93,29 @@
     "readonlyCancelled": "Vazifa bekor qilingan, o'zgartirib bo'lmaydi.",
     "openClient": "Mijozni ochish",
     "preparedMessage": "Tayyor xabar:",
-    "type": "Turi",
-    "dueAt": "Muddati",
-    "owner": "Mas'ul xodim",
+    "type": "Vazifa turi",
+    "dueAt": "Sana va vaqt",
+    "owner": "Mas'ul",
     "ownerDefault": "Standart (mijoz mas'uli yoki o'zim)",
     "ownerKeep": "O'zgarmaydi",
     "text": "Nima qilish kerak",
     "result": "Natija",
     "completedAt": "Bajarilgan vaqt: {{at}}",
     "noResult": "Natija kiritilmagan",
-    "settingsFailed": "Sozlamalar yuklanmadi: vaqt standart zonada ko'rsatiladi."
+    "settingsFailed": "Sozlamalar yuklanmadi: vaqt standart zonada ko'rsatiladi.",
+    "dueTime": "Vaqt",
+    "save": "Vazifani saqlash",
+    "sectionWhat": "Nima qilish kerak",
+    "sectionWhen": "Qachon va kim bajaradi",
+    "quick": "Tezkor muddat",
+    "quickDue": {
+      "inHour": "1 soatdan keyin",
+      "today": "Bugun {{time}}",
+      "tomorrow": "Ertaga {{time}}",
+      "in3days": "3 kundan keyin",
+      "nextWeek": "Keyingi hafta"
+    },
+    "followUpHint": "Keyingi aloqa uchun mavjud vazifa yangilanadi, ortiqchalari «takror» deb yopiladi."
   },
   "validation": {
     "dueRequired": "Sanani tanlang",
@@ -165,5 +193,68 @@
   "clientPanel": {
     "label": "Mijoz vazifalari",
     "loading": "Vazifalar yuklanmoqda…"
+  },
+  "relative": {
+    "agoMin": "{{m}} daq o'tdi",
+    "agoHourMin": "{{h}} soat {{m}} daq o'tdi",
+    "agoHour": "{{h}} soat o'tdi",
+    "agoDays": "{{d}} kun o'tdi",
+    "inMin": "{{m}} daqiqadan keyin",
+    "leftHourMin": "{{h}} soat {{m}} daq qoldi",
+    "leftHour": "{{h}} soat qoldi",
+    "inDays": "{{d}} kundan keyin"
+  },
+  "months": {
+    "1": "yan",
+    "2": "fev",
+    "3": "mar",
+    "4": "apr",
+    "5": "may",
+    "6": "iyn",
+    "7": "iyl",
+    "8": "avg",
+    "9": "sen",
+    "10": "okt",
+    "11": "noy",
+    "12": "dek"
+  },
+  "monthsLong": {
+    "1": "yanvar",
+    "2": "fevral",
+    "3": "mart",
+    "4": "aprel",
+    "5": "may",
+    "6": "iyun",
+    "7": "iyul",
+    "8": "avgust",
+    "9": "sentabr",
+    "10": "oktabr",
+    "11": "noyabr",
+    "12": "dekabr"
+  },
+  "weekdays": {
+    "0": "yakshanba",
+    "1": "dushanba",
+    "2": "seshanba",
+    "3": "chorshanba",
+    "4": "payshanba",
+    "5": "juma",
+    "6": "shanba"
+  },
+  "side": {
+    "label": "Qo'shimcha ma'lumot",
+    "overdueByOwner": "Xodimlar bo'yicha muddati o'tganlar",
+    "overdueHint": "Vazifa vaqti kelganda egasiga bildirishnoma boradi."
+  },
+  "pages": {
+    "label": "Vazifalar bo'limlari",
+    "board": "Vazifalar",
+    "done": "Bajarilganlar",
+    "team": "Xodimlar bo'yicha"
+  },
+  "team": {
+    "hint": "Har xodimning muddati o'tgan vazifalari soni. Kimga yordam kerakligini shu yerda ko'rasiz.",
+    "empty": "Xodimlar yo'q",
+    "noAccess": "Xodimlar ro'yxatini ko'rishga ruxsat yo'q"
   }
 }

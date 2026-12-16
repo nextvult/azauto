@@ -5,8 +5,8 @@ import { type FieldError, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 import { errorMessage, isApiError, mapFieldErrors } from '@/api/errors';
-import { Banner, Button, Field, toast } from '@/ui';
-import { useChangePasswordMutation } from './api';
+import { Banner, Field, toast } from '@/ui';
+import type { useChangePasswordMutation } from './api';
 import { Icon } from './icons';
 import { PasswordInput } from './PasswordInput';
 
@@ -32,9 +32,14 @@ type ChangePasswordForm = z.infer<typeof changePasswordForm>;
 
 const EMPTY: ChangePasswordForm = { currentPassword: '', newPassword: '', newPasswordConfirm: '' };
 
-export function ChangePasswordForm(): ReactNode {
+/** Forma tugmasi oyna oyog'ida (`<Button form={CHANGE_PASSWORD_FORM_ID}>`, maket `#modal-akkaunt`). */
+export const CHANGE_PASSWORD_FORM_ID = 'account-password-form';
+
+export function ChangePasswordForm(props: {
+  mutation: ReturnType<typeof useChangePasswordMutation>;
+}): ReactNode {
   const { t } = useTranslation(['account', 'common', 'errors']);
-  const mutation = useChangePasswordMutation();
+  const { mutation } = props;
   const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
@@ -88,8 +93,13 @@ export function ChangePasswordForm(): ReactNode {
   });
 
   return (
-    <form noValidate onSubmit={(e) => void onSubmit(e)} aria-labelledby="account-password-title">
-      <h3 id="account-password-title">{t('account:password.title')}</h3>
+    <form
+      id={CHANGE_PASSWORD_FORM_ID}
+      className="account-password"
+      noValidate
+      onSubmit={(e) => void onSubmit(e)}
+      aria-label={t('account:password.title')}
+    >
       {formError && (
         <Banner tone="danger" role="alert">
           {formError}
@@ -140,9 +150,6 @@ export function ChangePasswordForm(): ReactNode {
         <Icon name="info" size={15} />
         <span>{t('account:password.note')}</span>
       </p>
-      <Button type="submit" variant="primary" loading={mutation.isPending}>
-        {t('account:password.submit')}
-      </Button>
     </form>
   );
 }

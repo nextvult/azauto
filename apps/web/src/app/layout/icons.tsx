@@ -119,6 +119,15 @@ const PATHS = {
   dot: <circle cx="12" cy="12" r="3.5" />,
 
   // Qobiq tugmalari
+  plus: <path d="M12 5v14M5 12h14" />,
+  check: <path d="M4.5 12.5l5 5 10-11" />,
+  warning: (
+    <>
+      <path d="M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+      <path d="M12 9.5v4.5" />
+      <path d="M12 17.5h.01" />
+    </>
+  ),
   menu: <path d="M3.5 6h17M3.5 12h17M3.5 18h17" />,
   close: <path d="M5.5 5.5l13 13M18.5 5.5l-13 13" />,
   search: (

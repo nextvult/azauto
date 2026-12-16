@@ -1,6 +1,6 @@
 {
   "title": "Yangi kelganlar",
-  "description": "Hali hech kimga biriktirilmagan murojaatlar. Eng uzoq kutganlari tepada.",
+  "description": "Hali hech kim qabul qilmagan murojaatlar · eng uzoq kutgan tepada",
   "loading": "Yangi murojaatlar yuklanmoqda…",
   "loadMore": "Yana yuklash",
   "switch": {
@@ -12,14 +12,16 @@
     "label": "Yangi kelgan murojaatlar"
   },
   "row": {
-    "number": "№{{number}}",
     "noMessage": "Xabar yo'q",
     "needsReply": "Javob kutmoqda",
     "lastMessageAt": "Oxirgi xabar: {{time}}",
     "waiting": "Kutmoqda: {{wait}}",
     "accept": "Qabul qilish",
     "acceptFor": "{{name}} murojaatini qabul qilish",
-    "select": "{{name}} qatorini tanlash"
+    "select": "{{name}} qatorini tanlash",
+    "assignFor": "{{name}}: xodimga berish",
+    "spam": "Spam",
+    "spamFor": "{{name}}: spam deb belgilash"
   },
   "wait": {
     "now": "hozirgina",

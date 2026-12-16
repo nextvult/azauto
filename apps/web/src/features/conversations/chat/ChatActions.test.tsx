@@ -161,7 +161,8 @@ describe("Sarlavha — mas'ul, menyu, qabul qilish (manba 2.1, 2.13)", () => {
     );
     setupChat({});
     const { user } = renderView({ permissions: ['clients.assign', 'users.readBasic'] });
-    await user.click(await screen.findByRole('button', { name: "Mas'ulni o'zgartirish" }));
+    await user.click(await screen.findByRole('button', { name: 'Yana' }));
+    await user.click(await screen.findByRole('menuitem', { name: "Mas'ulni o'zgartirish" }));
     const dialog = await screen.findByRole('dialog', { name: "Mas'ulni o'zgartirish" });
     await user.click(within(dialog).getByRole('button', { name: 'Saqlash' }));
     expect(within(dialog).getAllByText('Majburiy maydon')).toHaveLength(2);
@@ -195,11 +196,12 @@ describe("Sarlavha — mas'ul, menyu, qabul qilish (manba 2.1, 2.13)", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/inbox'));
   });
 
-  it("✕ chatni yopadi; `dealActions` slot ko'rsatiladi", async () => {
+  it("«⋮ → Yopish» chatni yopadi; `dealActions` slot ko'rsatiladi", async () => {
     setupChat({});
     const { user, router } = renderView({ dealActions: <span>bosqich-slot</span> });
     expect(await screen.findByText('bosqich-slot')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Yopish' }));
+    await user.click(screen.getByRole('button', { name: 'Yana' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Yopish' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/inbox'));
   });
 
@@ -329,9 +331,9 @@ describe('Pufak turlari (manba 2.2)', () => {
     expect(screen.getByText("Faylni yuklab bo'lmadi")).toBeInTheDocument();
     expect(screen.getByLabelText('a.ogg', { selector: 'audio' })).toHaveAttribute('src', '/a.ogg');
     const out = bubble('javob');
-    expect(within(out).getByText(/🤖 AI/)).toBeInTheDocument();
-    expect(within(out).getByText("↪ mas'ul: Bobur")).toBeInTheDocument();
-    expect(within(out).getByText('→ @ali')).toBeInTheDocument();
+    expect(within(out).getByText('AI')).toBeInTheDocument();
+    expect(within(out).getByText("mas'ul: Bobur")).toBeInTheDocument();
+    expect(within(out).getByText(/→ @ali/)).toBeInTheDocument();
     expect(within(out).getByText('Kanal sekin')).toBeInTheDocument();
 
     // Iqtibos asl xabarga olib boradi; «Nusxalash» — clipboard.

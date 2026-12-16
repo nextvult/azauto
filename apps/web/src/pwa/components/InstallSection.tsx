@@ -1,4 +1,4 @@
-import { type ReactNode, useId, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, toast } from '@/ui';
 import { useInstallPrompt } from '../install';
@@ -12,7 +12,6 @@ export function InstallSection(): ReactNode {
   const { t } = useTranslation('pwa');
   const install = useInstallPrompt();
   const [busy, setBusy] = useState(false);
-  const titleId = useId();
 
   if (!install.canInstall && !install.showIosHint) return null;
 
@@ -26,19 +25,15 @@ export function InstallSection(): ReactNode {
     }
   };
 
-  return (
-    <section className="pwa-install" aria-labelledby={titleId}>
-      <h3 id={titleId}>{t('install.title')}</h3>
-      {install.canInstall ? (
-        <>
-          <p>{t('install.description')}</p>
-          <Button variant="primary" loading={busy} onClick={() => void onInstall()}>
-            {t('install.button')}
-          </Button>
-        </>
-      ) : (
-        <p>{t('install.iosHint')}</p>
-      )}
-    </section>
+  // Maket (`#ak-ornatish`): akkaunt oynasida to'liq enli oddiy tugma, ikonka bilan; sarlavhasiz.
+  return install.canInstall ? (
+    <Button className="pwa-install__button" loading={busy} onClick={() => void onInstall()}>
+      <svg className="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 3v12M7 10.5l5 5 5-5M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17" />
+      </svg>
+      {t('install.title')}
+    </Button>
+  ) : (
+    <p className="pwa-install__hint">{t('install.iosHint')}</p>
   );
 }

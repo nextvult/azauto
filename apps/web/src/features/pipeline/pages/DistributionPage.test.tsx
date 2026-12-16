@@ -50,8 +50,10 @@ function setup(opts: { permissions?: string[]; putError?: () => Response | null 
 describe('DistributionPage', () => {
   it("rejim, xodimlar, holatlar va oxirgi biriktirilgan xodim ko'rinadi", async () => {
     setup();
-    expect(await screen.findByText('Alibek Karimov', { selector: 'td' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Qanday taqsimlansin')).toHaveValue('ROUND_ROBIN');
+    expect(
+      await screen.findByText('Alibek Karimov', { selector: '.distribution-member__name' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Navbat bilan/ })).toBeChecked();
     expect(screen.getByText('Oxirgi biriktirilgan xodim: Alibek Karimov')).toBeInTheDocument();
     expect(screen.getByText('Hozir smenada')).toBeInTheDocument();
     expect(screen.getByText('Hozir smenada emas')).toBeInTheDocument();
@@ -62,7 +64,7 @@ describe('DistributionPage', () => {
 
   it('tumbler darhol saqlanadi: PUT tanasi faqat userId va receivesLeads (aynan sxema)', async () => {
     const { user, s, d } = setup();
-    await screen.findByText('Alibek Karimov', { selector: 'td' });
+    await screen.findByText('Alibek Karimov', { selector: '.distribution-member__name' });
     await user.click(screen.getByLabelText('Botir Aliyev murojaat oladi'));
     // optimistik: darhol yangilanadi
     expect(screen.getByLabelText('Botir Aliyev murojaat oladi')).toBeChecked();
@@ -84,19 +86,21 @@ describe('DistributionPage', () => {
 
   it('rejim almashtirilsa darhol saqlanadi', async () => {
     const { user, s, d } = setup();
-    await screen.findByText('Alibek Karimov', { selector: 'td' });
-    await user.selectOptions(screen.getByLabelText('Qanday taqsimlansin'), 'FIRST_REPLY');
+    await screen.findByText('Alibek Karimov', { selector: '.distribution-member__name' });
+    await user.click(screen.getByRole('radio', { name: /Kim birinchi javob bersa/ }));
     await waitFor(() => expect(s.calls).toHaveLength(1));
     expect(s.calls[0]!.body).toMatchObject({ mode: 'FIRST_REPLY' });
     expect((s.calls[0]!.body as { members: unknown[] }).members).toHaveLength(
       d.RETAIL.members.length,
     );
     expect(await screen.findByText(/Bu rejimda ro'yxat ishlatilmaydi/)).toBeInTheDocument();
+    // Darhol saqlash tasdig'i (maket «Darhol saqlanadi»)
+    expect(await screen.findByText('Taqsimlash saqlandi')).toBeInTheDocument();
   });
 
   it("ketma-ket tumblerlar yig'iladi: oxirgi PUT hamma o'zgarishni oladi", async () => {
     const { user, s, d } = setup();
-    await screen.findByText('Alibek Karimov', { selector: 'td' });
+    await screen.findByText('Alibek Karimov', { selector: '.distribution-member__name' });
     await user.click(screen.getByLabelText('Alibek Karimov murojaat oladi'));
     await user.click(screen.getByLabelText('Dilya Saidova murojaat oladi'));
     await waitFor(() => expect(s.calls).toHaveLength(2));
@@ -110,7 +114,7 @@ describe('DistributionPage', () => {
 
   it('saqlash xatosi: toast va holat serverdagiga qaytadi', async () => {
     const { user } = setup({ putError: () => apiError(500, 'INTERNAL') });
-    await screen.findByText('Alibek Karimov', { selector: 'td' });
+    await screen.findByText('Alibek Karimov', { selector: '.distribution-member__name' });
     await user.click(screen.getByLabelText('Botir Aliyev murojaat oladi'));
     await waitFor(() =>
       expect(screen.getByLabelText('Botir Aliyev murojaat oladi')).not.toBeChecked(),
@@ -126,11 +130,13 @@ describe('DistributionPage', () => {
       route: ROUTE,
       permissions: ['settings.manage', 'segment.switch'],
     });
-    await screen.findByText('Alibek Karimov', { selector: 'td' });
+    await screen.findByText('Alibek Karimov', { selector: '.distribution-member__name' });
     await user.click(screen.getByRole('tab', { name: 'Optom' }));
-    expect(await screen.findByText('Optom Menejer', { selector: 'td' })).toBeInTheDocument();
+    expect(
+      await screen.findByText('Optom Menejer', { selector: '.distribution-member__name' }),
+    ).toBeInTheDocument();
     expect(s.gets).toContain('WHOLESALE');
-    expect(screen.getByLabelText('Qanday taqsimlansin')).toHaveValue('FIRST_REPLY');
+    expect(screen.getByRole('radio', { name: /Kim birinchi javob bersa/ })).toBeChecked();
     await user.click(screen.getByLabelText('Optom Menejer murojaat oladi'));
     await waitFor(() => expect(s.calls).toHaveLength(1));
     expect(s.calls[0]!.segment).toBe('WHOLESALE');
@@ -138,7 +144,7 @@ describe('DistributionPage', () => {
 
   it("almashtirish huquqi yo'q xodimda almashtirgich yo'q", async () => {
     setup();
-    await screen.findByText('Alibek Karimov', { selector: 'td' });
+    await screen.findByText('Alibek Karimov', { selector: '.distribution-member__name' });
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
   });
 
@@ -174,7 +180,9 @@ describe('DistributionPage', () => {
     await screen.findByRole('alert');
     fail = false;
     await user.click(screen.getByRole('button', { name: 'Qayta urinish' }));
-    expect(await screen.findByText('Alibek Karimov', { selector: 'td' })).toBeInTheDocument();
+    expect(
+      await screen.findByText('Alibek Karimov', { selector: '.distribution-member__name' }),
+    ).toBeInTheDocument();
   });
 
   it("settings.manage yo'q xodim sahifani ocholmaydi (403)", async () => {
@@ -201,7 +209,7 @@ describe('DistributionPage', () => {
       user: makeUser(),
       permissions: ['settings.manage'],
     });
-    const table = await screen.findByRole('table');
-    expect(within(table).getByText('Alibek Karimov')).toBeInTheDocument();
+    const list = await screen.findByRole('list', { name: '2. Xodimlar va smena' });
+    expect(within(list).getByText('Alibek Karimov')).toBeInTheDocument();
   });
 });

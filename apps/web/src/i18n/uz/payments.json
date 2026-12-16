@@ -1,0 +1,103 @@
+{
+  "title": "To'lovlar",
+  "demoBadge": "Namuna ma'lumot",
+  "description": "Mijozlar chatga tashlagan to'lov cheklari: AI o'qigan summani tekshiring, buyurtmaga bog'lang va tasdiqlang.",
+  "findReceipt": "Chekni topish",
+  "currency": "so'm",
+  "pcs": "ta",
+  "when": "{{day}}-dek, {{time}}",
+  "stats": {
+    "today": "Bugungi cheklar",
+    "yesterday": "kecha: {{count}} ta",
+    "total": "Bugungi jami summa",
+    "totalConfirmed": "tasdiqlangan: {{sum}} so'm",
+    "pending": "Tasdiqlanmagan",
+    "pendingSum": "{{sum}} so'm kutmoqda",
+    "unlinked": "Buyurtmaga bog'lanmagan",
+    "unlinkedHint": "mos emas / ochilmagan"
+  },
+  "help": {
+    "title": "Cheklar qayerdan keladi?",
+    "text": "Mijoz to'lov chekini rasm yoki PDF qilib chatga tashlaydi, AI summa, sana va kim to'lagani o'qiydi. Summa buyurtmaga mos kelsa (±1 %) o'zi bog'lanadi; mos kelmasa shu yerda qo'lda tanlaysiz."
+  },
+  "filter": {
+    "label": "Filtr",
+    "search": "Summa yoki ism bo'yicha qidirish",
+    "dateFrom": "Boshlanish sanasi",
+    "dateTo": "Tugash sanasi",
+    "allSources": "Barcha manbalar",
+    "source": "Manba",
+    "statusLabel": "Holati:",
+    "statusGroup": "Holat bo'yicha filtr",
+    "all": "Hammasi"
+  },
+  "source": {
+    "chat": "Chat cheki",
+    "online": "Online to'lov"
+  },
+  "status": {
+    "confirmed": "Tasdiqlangan",
+    "pending": "Tasdiqlanmagan",
+    "mismatch": "Buyurtma mos emas",
+    "noOrder": "Buyurtma ochilmagan",
+    "failed": "To'lov o'tmagan"
+  },
+  "list": {
+    "title": "Cheklar",
+    "hint": "Qator bosilsa tafsilot o'ngda ochiladi",
+    "colReceipt": "Chek",
+    "colAmount": "Summa (AI)",
+    "colPayer": "To'lovchi · karta",
+    "colClient": "Mijoz",
+    "colStatus": "Holat · buyurtma",
+    "colActions": "Amallar",
+    "unlinked": "Bog'lanmagan",
+    "clientFilter": "{{name}}: shu mijoz cheklarini ko'rsatish",
+    "emptyTitle": "Chek topilmadi",
+    "emptyText": "Qidiruv yoki filtr shartlarini o'zgartiring.",
+    "shown": "{{count}} ta chek ko'rsatilmoqda",
+    "legend": "Holat belgilari",
+    "legendConfirmed": "Tasdiqlangan",
+    "legendCheck": "Tasdiqlanmagan yoki buyurtma ochilmagan: tekshiring",
+    "legendBad": "Mos emas / o'tmagan"
+  },
+  "detail": {
+    "title": "Chek tafsiloti",
+    "hint": "Tanlangan chek va tasdiqlash",
+    "ai": "AI o'qigan ma'lumot",
+    "amount": "Summa",
+    "when": "Sana, vaqt",
+    "payer": "Kimdan",
+    "card": "Karta",
+    "service": "Xizmat",
+    "source": "Manba",
+    "client": "Mijoz",
+    "link": "Buyurtmaga bog'lash",
+    "orderLabel": "Chek qaysi buyurtma uchun",
+    "noOrder": "Buyurtma tanlanmagan",
+    "orderOption": "{{number}} · {{sum}} so'm",
+    "chat": "Chatga o'tish",
+    "note": "Tasdiqlansa mijozga «To'lovingiz qabul qilindi» xabari ketadi. Tasdiqni bekor qilish mumkin."
+  },
+  "action": {
+    "confirm": "Tasdiqlash",
+    "unconfirm": "Tasdiqni bekor qilish",
+    "cancelShort": "Bekor"
+  },
+  "toast": {
+    "confirmed": "Chek tasdiqlandi, mijozga xabar ketdi",
+    "unconfirmed": "Tasdiq bekor qilindi",
+    "linked": "Chek {{order}} buyurtmasiga bog'landi",
+    "unlinked": "Bog'lanish olib tashlandi"
+  },
+  "find": {
+    "title": "Chekni topish",
+    "description": "Mijoz aytgan summa bo'yicha qaysi mijoz to'laganini toping.",
+    "amount": "1. Summa (so'm)",
+    "found": "2. Topilgan cheklar",
+    "notFound": "Bunday summali chek topilmadi",
+    "enterAmount": "Summani kiriting",
+    "close": "Yopish",
+    "goTo": "To'lovlar sahifasiga o'tish"
+  }
+}

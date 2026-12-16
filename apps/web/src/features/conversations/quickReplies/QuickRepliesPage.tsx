@@ -2,17 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { Can } from '@/auth/Can';
-import {
-  Badge,
-  Button,
-  Dialog,
-  EmptyState,
-  ErrorState,
-  Spinner,
-  Table,
-  toast,
-  type TableColumn,
-} from '@/ui';
+import { Badge, Button, Dialog, EmptyState, ErrorState, Spinner, toast } from '@/ui';
 import { Icon } from '../icons';
 import type { QuickReply } from '../types';
 import './quickReplies.css';
@@ -56,56 +46,31 @@ export default function QuickRepliesPage() {
     }
   }
 
-  const columns: TableColumn<QuickReply>[] = [
-    {
-      key: 'command',
-      header: t('quickReplies.columns.command'),
-      cell: (r) => <code className="quick-reply-command">/{r.command}</code>,
-    },
-    {
-      key: 'name',
-      header: t('quickReplies.columns.name'),
-      cell: (r) => <span className="quick-reply-name">{r.name}</span>,
-    },
-    {
-      key: 'text',
-      header: t('quickReplies.columns.text'),
-      cell: (r) => (
-        <span className="quick-reply-text">
-          {(r.textUz.trim() ? r.textUz : r.textRu).slice(0, 120)}
-        </span>
-      ),
-    },
-    {
-      key: 'segment',
-      header: t('quickReplies.columns.segment'),
-      cell: (r) =>
-        r.segment ? t(`quickReplies.segments.${r.segment}`) : t('quickReplies.segmentAll'),
-    },
-    {
-      key: 'channels',
-      header: t('quickReplies.columns.channels'),
-      cell: (r) =>
-        r.channels.length === 0 ? (
-          t('quickReplies.channelsAll')
-        ) : (
-          <>
+  const formReply = dialog?.kind === 'form' ? byId(dialog.id) : null;
+  const deleteReply = dialog?.kind === 'delete' ? byId(dialog.id) : null;
+
+  const row = (r: QuickReply, index: number) => {
+    const text = r.textUz.trim() ? r.textUz : r.textRu;
+    return (
+      <li key={r.id} className="quick-reply">
+        <code className="quick-reply-command">/{r.command}</code>
+        <div className="quick-reply-main">
+          <p className="quick-reply-name">
+            <span>{r.name}</span>
+            {r.segment && <Badge>{t(`quickReplies.segments.${r.segment}`)}</Badge>}
             {r.channels.map((c) => (
               <Badge key={c}>{t(`channels.${c}`)}</Badge>
             ))}
-          </>
-        ),
-    },
-    {
-      key: 'actions',
-      header: t('quickReplies.columns.actions'),
-      cell: (r) => {
-        const index = items.findIndex((x) => x.id === r.id);
-        return (
+          </p>
+          <p className="quick-reply-text" title={text}>
+            {text}
+          </p>
+        </div>
+        <Can permission="templates.manage">
           <div className="quick-reply-actions">
             <Button
               variant="ghost"
-              data-size="sm"
+              size="sm"
               data-icon-only
               aria-label={t('quickReplies.actions.moveUpOf', { command: r.command })}
               title={t('quickReplies.actions.moveUp')}
@@ -117,7 +82,7 @@ export default function QuickRepliesPage() {
             </Button>
             <Button
               variant="ghost"
-              data-size="sm"
+              size="sm"
               data-icon-only
               aria-label={t('quickReplies.actions.moveDownOf', { command: r.command })}
               title={t('quickReplies.actions.moveDown')}
@@ -129,17 +94,17 @@ export default function QuickRepliesPage() {
             </Button>
             <Button
               variant="ghost"
-              data-size="sm"
-              data-icon-only
+              size="sm"
+              className="quick-reply-edit"
               aria-label={t('quickReplies.actions.editOf', { command: r.command })}
-              title={t('quickReplies.actions.edit')}
               onClick={() => setDialog({ kind: 'form', id: r.id })}
             >
               <Icon name="pencil" />
+              <span aria-hidden>{t('quickReplies.actions.edit')}</span>
             </Button>
             <Button
               variant="ghost"
-              data-size="sm"
+              size="sm"
               data-icon-only
               aria-label={t('quickReplies.actions.deleteOf', { command: r.command })}
               title={t('quickReplies.actions.delete')}
@@ -148,18 +113,22 @@ export default function QuickRepliesPage() {
               <Icon name="close" />
             </Button>
           </div>
-        );
-      },
-    },
-  ];
+        </Can>
+      </li>
+    );
+  };
 
-  const formReply = dialog?.kind === 'form' ? byId(dialog.id) : null;
-  const deleteReply = dialog?.kind === 'delete' ? byId(dialog.id) : null;
-
+  // Maket 20-sozlamalar «Tayyor javoblar (/)»: bo'lim sarlavhasi + «Shablonlar» kartasi ro'yxat bilan.
   return (
-    <section className="quick-replies" aria-label={t('quickReplies.title')}>
+    <section className="quick-replies" aria-labelledby="quick-replies-title">
       <header className="quick-replies__head">
-        <p className="quick-replies__description">{t('quickReplies.description')}</p>
+        <span className="quick-replies__icon" aria-hidden>
+          <Icon name="reply" />
+        </span>
+        <div className="quick-replies__intro">
+          <h2 id="quick-replies-title">{t('quickReplies.heading')}</h2>
+          <p className="quick-replies__description">{t('quickReplies.description')}</p>
+        </div>
         <Can permission="templates.manage">
           <Button variant="primary" onClick={() => setDialog({ kind: 'form', id: null })}>
             <Icon name="plus" />
@@ -177,15 +146,23 @@ export default function QuickRepliesPage() {
           onRetry={() => void list.refetch()}
         />
       ) : (
-        <Table
-          columns={columns}
-          rows={items}
-          rowKey={(r) => r.id}
-          caption={t('quickReplies.title')}
-          empty={
+        <div className="quick-replies__card">
+          <div className="quick-replies__card-head">
+            <h3>
+              <Icon name="reply" />
+              {t('quickReplies.listTitle')}
+              <Badge>{items.length}</Badge>
+            </h3>
+            <p>{t('quickReplies.listHint')}</p>
+          </div>
+          {items.length === 0 ? (
             <EmptyState title={t('quickReplies.empty')} description={t('quickReplies.emptyHint')} />
-          }
-        />
+          ) : (
+            <ul className="quick-replies__list" aria-label={t('quickReplies.title')}>
+              {items.map(row)}
+            </ul>
+          )}
+        </div>
       )}
 
       {dialog?.kind === 'form' && (

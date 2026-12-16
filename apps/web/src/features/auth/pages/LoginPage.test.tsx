@@ -29,7 +29,7 @@ function tree(page: RouteObject[] = [{ path: 'login', element: <LoginPage /> }])
       ),
       children: page,
     },
-    { path: '/deals', element: <p>{HOME}</p> },
+    { path: '/dashboard', element: <p>{HOME}</p> },
   ];
 }
 
@@ -77,7 +77,7 @@ describe('T9: login formasi', () => {
     await user.type(passwordInput(), 'parol-123{Enter}');
 
     expect(await screen.findByText(HOME)).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/deals');
+    expect(router.state.location.pathname).toBe('/dashboard');
     expect(useAuthStore.getState().status).toBe('authenticated');
   });
 
@@ -122,10 +122,10 @@ describe('T9: login formasi', () => {
       await screen.findByText("Juda ko'p urinish. 15 daqiqadan keyin qayta urining."),
     ).toBeInTheDocument();
     expect(submitButton()).toBeDisabled();
-    expect(submitButton()).toHaveTextContent('Qayta urinish: 15:00');
+    expect(submitButton()).toHaveAccessibleName('Qayta urinish: 15:00');
 
     await act(() => vi.advanceTimersByTimeAsync(5_000));
-    expect(submitButton()).toHaveTextContent('Qayta urinish: 14:55');
+    expect(submitButton()).toHaveAccessibleName('Qayta urinish: 14:55');
 
     // Sanoq paytida Enter ham yubormaydi.
     await user.type(passwordInput(), '{Enter}');
@@ -160,13 +160,13 @@ describe('T9: login formasi', () => {
     const { user } = renderLogin();
 
     await user.click(submitButton());
-    expect(await screen.findAllByText('Majburiy maydon')).toHaveLength(2);
+    expect(await screen.findAllByText(/^(Loginni|Parolni) kiriting$/)).toHaveLength(2);
     expect(loginInput()).toHaveAttribute('aria-invalid', 'true');
 
     await user.type(loginInput(), '    ');
     await user.type(passwordInput(), 'parol');
     await user.click(submitButton());
-    expect(await screen.findAllByText('Majburiy maydon')).toHaveLength(1);
+    expect(await screen.findAllByText('Loginni kiriting')).toHaveLength(1);
     expect(onLogin).not.toHaveBeenCalled();
   });
 
@@ -240,6 +240,6 @@ describe('marshrut (routes.tsx)', () => {
   it('ruxsat: allaqachon kirgan xodim /login dan bosh sahifaga', async () => {
     const { router } = renderRoutes(tree(), { route: '/login' });
     expect(await screen.findByText(HOME)).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/deals');
+    expect(router.state.location.pathname).toBe('/dashboard');
   });
 });

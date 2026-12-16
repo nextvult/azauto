@@ -2,6 +2,7 @@ import type { Locale } from '@azauto/shared';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isApiError } from '@/api/errors';
+import { appLogoUrl } from '@/app/brand';
 import { Banner, Button, ErrorState, Field, Input, Spinner, Textarea } from '@/ui';
 import { Icon } from '@/ui/icons';
 import { submitPublicForm } from './api';
@@ -91,6 +92,7 @@ function FormView({
   // Ikki marta tez bosish: holat (`sending`) keyingi chizishgacha eski — ref darhol to'sadi.
   const sendingRef = useRef(false);
   const [done, setDone] = useState(false);
+  const [failedLogo, setFailedLogo] = useState<string | null>(null);
   const honeypot = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
@@ -153,20 +155,28 @@ function FormView({
     }
   };
 
-  const header = (
-    <>
-      {form.logoUrl && <img className="pf-logo" src={form.logoUrl} alt={form.companyName ?? ''} />}
-      {!form.logoUrl && form.companyName && <p className="pf-company">{form.companyName}</p>}
-    </>
-  );
+  // Maket kirish sahifasidagi logotip plitkasi uslubida: logotip yoki kompaniya nomi.
+  // Logotip: forma javobidagi (sozlama) → deploy logotipi (`VITE_APP_LOGO`); yuklanmasa — nom.
+  const logoUrl = form.logoUrl ?? appLogoUrl();
+  const header =
+    logoUrl && logoUrl !== failedLogo ? (
+      <img
+        className="pf-logo"
+        src={logoUrl}
+        alt={form.companyName ?? ''}
+        onError={() => setFailedLogo(logoUrl)}
+      />
+    ) : form.companyName ? (
+      <p className="pf-company">{form.companyName}</p>
+    ) : null;
 
   if (done) {
     return (
-      <div className="pf-card" ref={successRef} tabIndex={-1}>
+      <div className="pf-card pf-card--done" ref={successRef} tabIndex={-1}>
         {header}
+        <Icon name="success" className="pf-success__icon" />
         <h1 className="pf-title">{form.title}</h1>
-        <p className="pf-success" role="status">
-          <Icon name="success" className="pf-success__icon" />
+        <p className="pf-muted" role="status">
           {t('success')}
         </p>
       </div>
@@ -176,8 +186,10 @@ function FormView({
   return (
     <form ref={formRef} className="pf-card" onSubmit={(e) => void onSubmit(e)} noValidate>
       {header}
-      <h1 className="pf-title">{form.title}</h1>
-      {form.description && <p className="pf-muted">{form.description}</p>}
+      <div className="pf-head">
+        <h1 className="pf-title">{form.title}</h1>
+        {form.description && <p className="pf-muted">{form.description}</p>}
+      </div>
       {notice && (
         <Banner tone="danger" role="alert">
           {t(`notice.${notice}`)}
@@ -185,12 +197,6 @@ function FormView({
       )}
       {form.fields.map((f) => {
         const error = errors[f.key];
-        const label = (
-          <>
-            {f.label}
-            {f.required && <span aria-hidden="true">{t('requiredMark')}</span>}
-          </>
-        );
         const common = {
           name: f.key,
           value: values[f.key] ?? '',
@@ -200,7 +206,7 @@ function FormView({
         return (
           <Field
             key={f.key}
-            label={label}
+            label={f.label}
             required={f.required}
             error={error ? t(`errors.${error}`) : undefined}
           >
@@ -225,7 +231,7 @@ function FormView({
           <Input ref={honeypot} name={HONEYPOT} tabIndex={-1} autoComplete="off" defaultValue="" />
         </label>
       </div>
-      <Button type="submit" variant="primary" loading={sending}>
+      <Button type="submit" variant="primary" className="pf-submit" loading={sending}>
         {form.buttonText}
       </Button>
     </form>

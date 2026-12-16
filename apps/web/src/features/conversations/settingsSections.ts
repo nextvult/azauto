@@ -18,6 +18,6 @@ export const conversationsSettingsSections: ReadonlyArray<{
     titleKey: 'conversations:sections.quickReplies.title',
     descriptionKey: 'conversations:sections.quickReplies.description',
     permission: 'templates.manage',
-    group: 'channelsAi',
+    group: 'sales',
   },
 ];

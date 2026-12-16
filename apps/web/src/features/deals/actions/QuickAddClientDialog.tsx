@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { errorMessage, isApiError, mapFieldErrors } from '@/api/errors';
 import { Field, Input, Select, toast } from '@/ui';
+import { CarIcon, PhoneIcon } from '../icons';
 import { FormDialog } from './FormDialog';
 import { quickAddForm, toCreateBody, type QuickAddValues } from './forms';
 import { useCreateClient } from './mutations';
@@ -56,10 +57,15 @@ export function QuickAddClientDialog({ onClose }: { onClose: () => void }) {
   return (
     <FormDialog
       title={t('quickAdd.title')}
+      description={t('quickAdd.description')}
+      descriptionMd
+      width={560}
       onClose={onClose}
       onSubmit={onSubmit}
       submitting={isSubmitting}
       submitLabel={t('quickAdd.submit')}
+      submitIcon
+      requiredNote
       rootError={errors.root?.server?.message}
     >
       {existing && (
@@ -70,14 +76,44 @@ export function QuickAddClientDialog({ onClose }: { onClose: () => void }) {
         </p>
       )}
       <div className="deal-form-grid">
-        <Field label={t('quickAdd.phone')} required error={fieldError('phone')}>
-          <Input type="tel" inputMode="tel" autoComplete="off" {...form.register('phone')} />
-        </Field>
+        <p className="deal-form-group">
+          <PhoneIcon />
+          {t('quickAdd.groupContact')}
+        </p>
+        <div className="deal-form-wide">
+          <Field label={t('quickAdd.phone')} required error={fieldError('phone')}>
+            {(control) => (
+              <span className="deal-input-ico">
+                <PhoneIcon />
+                <Input
+                  {...control}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="off"
+                  placeholder={t('quickAdd.phonePlaceholder')}
+                  {...form.register('phone')}
+                />
+              </span>
+            )}
+          </Field>
+        </div>
         <Field label={t('quickAdd.name')} required error={fieldError('name')}>
-          <Input autoComplete="off" {...form.register('name')} />
+          <Input
+            autoComplete="off"
+            placeholder={t('quickAdd.namePlaceholder')}
+            {...form.register('name')}
+          />
         </Field>
+        <p className="deal-form-group">
+          <CarIcon />
+          {t('quickAdd.groupVehicle')}
+        </p>
         <Field label={t('quickAdd.vehicleModel')} error={fieldError('vehicleModel')}>
-          <Input autoComplete="off" {...form.register('vehicleModel')} />
+          <Input
+            autoComplete="off"
+            placeholder={t('quickAdd.vehicleModelPlaceholder')}
+            {...form.register('vehicleModel')}
+          />
         </Field>
         {vehicleTypes.length > 0 && (
           <Field label={t('quickAdd.vehicleType')}>

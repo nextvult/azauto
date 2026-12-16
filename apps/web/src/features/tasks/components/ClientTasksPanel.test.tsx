@@ -49,7 +49,7 @@ describe('ClientTasksPanel: mijoz kartasidagi vazifa qatori (manba 6.8)', () => 
 
     await user.click(within(panel).getByRole('button', { name: 'Yangi vazifa' }));
     const d = await screen.findByRole('dialog', { name: 'Yangi vazifa' });
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(body).toMatchObject({ clientId, dealId });
   });

@@ -1,7 +1,7 @@
 {
   "title": "Aralashuvlar jurnali",
   "sectionDescription": "Boshqa xodimning mijoziga kim, qachon va qaysi sabab bilan yozgani",
-  "description": "Mas'ul bo'lmagan xodim boshqa xodimning mijoziga yozgan yoki qo'ng'irog'ini ko'targan holatlar va sabablari. Mas'ul o'zgarmaydi. Mijoz nomini bosing — kartasi ochiladi.",
+  "description": "Boshqa xodimning mijoziga kim, qachon, qaysi sabab bilan yozgani yoki qo'ng'iroqni ko'targani. Mas'ul o'zgarmaydi. Mijoz nomi bosilsa, kartasi ochiladi.",
   "loading": "Jurnal yuklanmoqda…",
   "loadMore": "Yana yuklash",
   "columns": {
@@ -52,5 +52,7 @@
     "hint": "Xodim boshqa xodimning mijoziga sabab bilan yozsa, shu yerda ko'rinadi.",
     "filtered": "Bu filtrlar bo'yicha yozuv topilmadi",
     "filteredHint": "Filtrlarni o'zgartiring yoki tozalang."
-  }
+  },
+  "journal": "Jurnal",
+  "journalHint": "Faqat ko'rish uchun · yangilari tepada"
 }

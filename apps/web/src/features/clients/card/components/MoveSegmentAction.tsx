@@ -54,7 +54,7 @@ export function MoveSegmentAction({
 
   return (
     <>
-      <Button variant="ghost" data-size="sm" onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
         {t(`move.to.${target}`)}
       </Button>
       <Dialog

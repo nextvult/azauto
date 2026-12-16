@@ -7,7 +7,7 @@ import { storage, type Theme } from '@/lib/storage';
 // F.16.13: tema, til, ovoz, menyu yig'ilishi — faqat shu brauzerda (manba 3.1, 3.3, 3.4).
 // Serverga yozilmaydi. Hammasi `@/lib/storage` orqali (F.2.2).
 
-const DEFAULT_THEME: Theme = 'dark'; // F.12.2: standart qorong'i
+const DEFAULT_THEME: Theme = 'light'; // standart yorug' (maket; qaror 2026-12-16, F.12.2 o'rniga)
 
 type PrefsState = { theme: Theme; sound: boolean; menuCollapsed: boolean };
 

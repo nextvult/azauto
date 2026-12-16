@@ -4,25 +4,30 @@
  * Faqat tokenlar.
  */
 
-.users-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3);
-  min-width: 0;
-}
+/* Filtrlar — kartochka ichida, jadval ustida bitta qator (yorliqlar ekran o'quvchi uchun) */
 .users-filters {
   display: grid;
-  flex: 1 1 520px;
   grid-template-columns: minmax(180px, 1.4fr) minmax(140px, 1fr) minmax(120px, 0.8fr);
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-width: 0;
+  padding: 10px var(--space-4);
+  border-bottom: 1px solid var(--color-border);
 }
 .users-filters > * {
   min-width: 0;
 }
 .users-filters .ui-field {
   grid-template-columns: minmax(0, 1fr);
+}
+.users-filters .ui-field > label,
+.users-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .users-filters select,
 .users-filters input {
@@ -47,6 +52,17 @@
   width: 100%;
   padding-left: 34px;
 }
+.users-card .ui-table {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.users-card .ui-empty {
+  padding-block: var(--space-6);
+}
+.users-phone {
+  font-variant-numeric: tabular-nums;
+}
 
 /* Keng jadval telefonda sahifani emas, o'zini suradi (F.14.4). */
 .users-scroll {
@@ -69,11 +85,11 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: var(--radius-full);
-  background: var(--color-surface-3);
-  color: var(--color-text-secondary);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-heading);
   letter-spacing: 0.02em;
@@ -107,6 +123,13 @@
   align-items: center;
   gap: 2px;
 }
+@media (min-width: 681px) {
+  .users-actions .ui-button {
+    width: 28px;
+    min-width: 28px;
+    min-height: 28px;
+  }
+}
 .users-actions .ui-icon {
   width: 16px;
   height: 16px;
@@ -122,14 +145,11 @@
 
 @media (max-width: 680px) {
   .users-filters {
-    flex-basis: 100%;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding-inline: var(--space-3);
   }
   .users-filters > :first-child {
     grid-column: 1 / -1;
-  }
-  .users-toolbar > .ui-button {
-    width: 100%;
   }
 }
 

@@ -3,9 +3,7 @@
     "label": "Главное меню",
     "collapse": "Свернуть меню",
     "expand": "Развернуть меню",
-    "currentSegment": "Текущий раздел",
-    "drawerOpen": "Открыть меню",
-    "drawerClose": "Закрыть меню"
+    "currentSegment": "Текущий раздел"
   },
   "segment": {
     "RETAIL": "Розница",
@@ -16,7 +14,10 @@
     "breadcrumb": "Расположение",
     "searchLabel": "Поиск",
     "searchPlaceholder": "Клиент, телефон, заказ",
-    "loading": "Загрузка"
+    "loading": "Загрузка",
+    "order": "Заказ",
+    "newOrder": "Новый заказ",
+    "systemStatus": "Состояние системы"
   },
   "userMenu": {
     "open": "Меню сотрудника",
@@ -59,5 +60,19 @@
   "placeholder": {
     "text": "Этот раздел готовится."
   },
-  "skipToContent": "Перейти к основному содержимому"
+  "skipToContent": "Перейти к основному содержимому",
+  "attendance": {
+    "label": "Посещаемость",
+    "working": "На работе",
+    "arrive": "Пришёл",
+    "back": "Вернулся",
+    "leave": "Ушёл",
+    "arrivedToast": "Время прихода записано: {{time}}",
+    "backToast": "Возвращение записано",
+    "leftToast": "Время ухода записано: {{time}}",
+    "confirmTitle": "Завершить работу?",
+    "confirmText": "Сегодня вы пришли в {{time}}. Время ухода запишется в табель.",
+    "cancel": "Отмена",
+    "confirm": "Да, ушёл"
+  }
 }

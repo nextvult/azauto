@@ -1,0 +1,190 @@
+/* «Yangi buyurtma» bosqichlari: yuqoridagi bosqich chizig'i, To'lov bosqichi, Tasdiq xulosasi. */
+
+/* Bosqich chizig'i — har bosqich tugma (bosiladi); ochilmagani — o'chiq */
+.no-steps {
+  flex: none;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+.no-steps ol {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.no-steps li {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* Bosqichlar orasidagi chiziq */
+.no-steps li + li::before {
+  content: '';
+  flex: 0 0 16px;
+  height: 1px;
+  background: var(--color-border-strong);
+}
+.no-steps__item {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px 0 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+  text-align: left;
+  cursor: pointer;
+}
+.no-steps__item:hover:not(:disabled) {
+  background: var(--color-surface-3);
+  color: var(--color-text);
+}
+.no-steps__item:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+.no-steps__item[aria-current='step'] {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+}
+.no-steps__n {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.no-steps__n .or-ico {
+  width: 14px;
+  height: 14px;
+}
+.no-steps__item[aria-current='step'] .no-steps__n {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.no-steps__item[data-done] .no-steps__n {
+  border-color: var(--color-accent-soft);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.no-steps__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.no-step-error {
+  margin-top: var(--space-3);
+}
+
+/* 4. To'lov — o'ng ustun paneli tana ichida */
+.no-paystep {
+  max-width: 560px;
+}
+/* Jami va to'langan summa o'ng ustundagi «Jami» da — bu yerda takrorlanmaydi */
+.no-paystep :is(.no-calc, .no-lines) {
+  display: none;
+}
+.no-paystep .no-aside {
+  position: static;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* 5. Tasdiq */
+.no-review__intro h3 {
+  margin: 0;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-heading);
+}
+.no-review__intro {
+  margin-bottom: 18px;
+}
+.no-review__edit {
+  margin-left: auto;
+}
+.no-review__dl {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0;
+  font-size: var(--font-size-control);
+}
+.no-review__pair {
+  display: contents;
+}
+.no-review__dl dt {
+  color: var(--color-text-secondary);
+}
+.no-review__dl dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.no-review__items {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  list-style: none;
+}
+.no-review__items li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 12px;
+  font-size: var(--font-size-control);
+}
+.no-review__items li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 1024px) {
+  .no-steps__item:not([aria-current='step']) .no-steps__label {
+    display: none;
+  }
+  .no-steps li:has([aria-current='step']) {
+    flex: 1 1 auto;
+  }
+  .no-steps li:not(:has([aria-current='step'])) {
+    flex: none;
+  }
+  .no-steps li + li::before {
+    flex-basis: 12px;
+  }
+}
+@media (max-width: 680px) {
+  .no-steps {
+    padding: 8px 12px;
+  }
+  .no-review__dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .no-review__dl dd {
+    margin-bottom: 6px;
+  }
+}

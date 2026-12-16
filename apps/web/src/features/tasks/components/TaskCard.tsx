@@ -2,10 +2,10 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Badge, Button, Menu, VisuallyHidden, type MenuItem } from '@/ui';
-import { DUE_PRESETS, dueLabel, type DueContext, type DuePreset } from '../due';
+import { DUE_PRESETS, dueLabel, dueRelative, type DueContext, type DuePreset } from '../due';
 import { renderTaskCardActions } from '../slots';
 import type { TaskCardData } from '../types';
-import { taskText } from './format';
+import { dueRelativeText, dueText, initials, taskText } from './format';
 import {
   IconCheck,
   IconClock,
@@ -32,16 +32,6 @@ export type TaskCardProps = {
   draggable?: boolean;
 };
 
-/** Mas'ul avatari uchun bosh harflar (ism-familiya → «IF»); faqat bezak, to'liq ism yonida. */
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  const letters = parts.length > 1 ? [parts[0], parts.at(-1)] : [parts[0]];
-  return letters
-    .map((p) => (p ? Array.from(p)[0] : ''))
-    .join('')
-    .toUpperCase();
-}
-
 /**
  * Vazifa qatori (maket «Vazifalar» `.vz-qator`): chapda «bajarildi» katakchasi, o'rtada matn va
  * mijoz · tur · belgilar, o'ngda muddat, mas'ul va amallar (ko'chirish, tahrirlash, slotlar).
@@ -57,11 +47,14 @@ export const TaskCard = memo(function TaskCard({
 }: TaskCardProps) {
   const { t } = useTranslation('tasks');
   const isDone = variant === 'done';
-  const label = dueLabel(task.dueAt, due);
-  const dueText =
-    label.kind === 'date'
-      ? t('due.date', { date: label.date, time: label.time })
-      : t(`due.${label.kind}`, { time: label.time });
+  const dueMain = dueText(dueLabel(task.dueAt, due), t);
+  let dueSub = '';
+  if (isDone && task.completedAt) {
+    const doneAt = dueLabel(task.completedAt, due);
+    dueSub = t('card.doneAt', { when: doneAt.kind === 'today' ? doneAt.time : dueText(doneAt, t) });
+  } else if (!isDone) {
+    dueSub = dueRelativeText(dueRelative(task.dueAt, due), t);
+  }
   const text = taskText(task, t);
   const clientName = task.client.name
     ? `${task.client.number ? `#${task.client.number} ` : ''}${task.client.name}`
@@ -118,11 +111,13 @@ export const TaskCard = memo(function TaskCard({
           </Link>
           <span className="task-card__dot" aria-hidden="true" />
           <span className="task-card__type">{t(`types.${task.type}`)}</span>
-          {task.origin === 'AUTO' && (
+          {task.origin === 'AUTO' ? (
             <Badge>
               <IconRobot />
               {t('card.auto')}
             </Badge>
+          ) : (
+            <Badge variant="outline">{t('card.manual')}</Badge>
           )}
           {task.isRecontact && (
             <Badge tone="warning">
@@ -151,11 +146,10 @@ export const TaskCard = memo(function TaskCard({
         {isDone && task.resultComment && <p className="task-card__comment">{task.resultComment}</p>}
       </div>
 
-      {!isDone && (
-        <div className="task-card__due" data-overdue={task.isOverdue || undefined}>
-          {dueText}
-        </div>
-      )}
+      <div className="task-card__due" data-overdue={(!isDone && task.isOverdue) || undefined}>
+        <b>{dueMain}</b>
+        {dueSub && <span>{dueSub}</span>}
+      </div>
 
       {task.owner && (
         <span className="task-card__owner">

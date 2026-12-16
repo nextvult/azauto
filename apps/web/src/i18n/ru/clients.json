@@ -3,6 +3,7 @@
   "loading": "Загрузка клиентов…",
   "loadingMore": "Загружаем ещё…",
   "loadMore": "Загрузить ещё",
+  "loadMoreCount": "Загрузить ещё {{count}}",
   "tabsLabel": "Вкладки клиентов",
   "tabsTitle": "Тип списка",
   "tabs": {
@@ -34,14 +35,20 @@
     "vehicle": "Автомобиль",
     "channel": "Канал",
     "owner": "Ответственный",
-    "purchases": "Покупки (сум)",
-    "lastContact": "Последний контакт"
+    "purchases": "Покупки",
+    "lastContact": "Последний контакт",
+    "requestText": "Текст запроса",
+    "complaintText": "Текст жалобы",
+    "status": "Статус"
   },
   "row": {
     "select": "{{name}} — выбрать",
     "noPhone": "Нет телефона",
     "starred": "Важный",
-    "moreVehicles": "+{{count}}"
+    "moreVehicles": "+{{count}}",
+    "noPurchases": "Нет покупок",
+    "currency": "сум",
+    "ownerLine": "Ответственный: {{name}}"
   },
   "channels": {
     "TELEGRAM": "Telegram",
@@ -148,7 +155,58 @@
     "label": "Фильтр"
   },
   "section": {
-    "sorted": "По последнему контакту",
-    "shown": "Показано: {{count}}, всего клиентов: {{total}}"
+    "sorted": "По последнему контакту. Нажмите на строку, чтобы открыть карточку клиента.",
+    "sortedSelectable": "По последнему контакту. Нажмите на строку, чтобы открыть карточку клиента; отметьте флажки для массовых действий.",
+    "requestsHint": "Товары, которые клиент спросил, но их ещё не нашли",
+    "complaintsHint": "Жалобы клиентов и их статус",
+    "title": {
+      "ALL": "Все клиенты",
+      "BOUGHT": "Покупавшие клиенты",
+      "NOT_BOUGHT": "Ещё не покупали",
+      "REQUESTS_PENDING": "Запросы товаров",
+      "REQUESTS_RESOLVED": "Запросы товаров",
+      "COMPLAINTS_OPEN": "Жалобы",
+      "COMPLAINTS_RESOLVED": "Жалобы"
+    },
+    "badge": {
+      "REQUESTS_PENDING": "Ожидают: {{n}}",
+      "REQUESTS_RESOLVED": "Найдено: {{n}}",
+      "COMPLAINTS_OPEN": "Открыто: {{n}}",
+      "COMPLAINTS_RESOLVED": "Решено: {{n}}"
+    },
+    "shownLead": "Показано: {{count}}, всего клиентов:",
+    "shownTail": ""
+  },
+  "groups": {
+    "ALL": "Все",
+    "BOUGHT": "Покупали",
+    "NOT_BOUGHT": "Ещё не покупали",
+    "REQUESTS": "Запросы товаров",
+    "COMPLAINTS": "Жалобы"
+  },
+  "status": {
+    "REQUESTS_PENDING": "Ожидает",
+    "REQUESTS_RESOLVED": "Найдено",
+    "COMPLAINTS_OPEN": "Открыта",
+    "COMPLAINTS_RESOLVED": "Решена"
+  },
+  "time": {
+    "today": "сегодня {{time}}",
+    "yesterday": "вчера {{time}}",
+    "dayMonth": "{{day}} {{month}} {{time}}",
+    "months": {
+      "1": "янв",
+      "2": "фев",
+      "3": "мар",
+      "4": "апр",
+      "5": "мая",
+      "6": "июн",
+      "7": "июл",
+      "8": "авг",
+      "9": "сен",
+      "10": "окт",
+      "11": "ноя",
+      "12": "дек"
+    }
   }
 }

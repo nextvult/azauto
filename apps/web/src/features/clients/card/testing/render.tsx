@@ -22,6 +22,8 @@ export type RenderCardOptions = {
   user?: AuthUser;
   segment?: Segment;
   route?: string;
+  /** Kartaning ichki sahifasi (URL bo'lagi: `extra`, `cars`, …). */
+  tab?: string;
   /** Karta handler'laridan ustun turadigan qo'shimcha javoblar (xato holatlari). */
   handlers?: HttpHandler[];
 };
@@ -36,8 +38,8 @@ export function renderCard(o: RenderCardOptions = {}) {
   );
   if (o.handlers?.length) server.use(...o.handlers);
   const r = renderWithProviders(<ClientCardPage />, {
-    route: o.route ?? `/clients/${store.card.id}`,
-    path: '/clients/:id',
+    route: o.route ?? `/clients/${store.card.id}${o.tab ? `/${o.tab}` : ''}`,
+    path: '/clients/:id/:tab?',
     ...(o.permissions ? { permissions: o.permissions } : {}),
     ...(o.user ? { user: o.user } : {}),
     ...(o.segment ? { segment: o.segment } : {}),

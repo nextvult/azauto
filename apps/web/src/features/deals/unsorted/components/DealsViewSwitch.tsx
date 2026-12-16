@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { BoardIcon, InboxIcon } from '../../icons';
+import { BoardIcon, IncomingIcon } from '../../icons';
 import '../../deals.css';
 
 export type DealsView = 'board' | 'unsorted';
@@ -25,7 +25,7 @@ export function DealsViewSwitch({ current, unsortedCount, unsortedLabel }: Deals
   const { t } = useTranslation('dealsUnsorted');
   const items: Array<{ view: DealsView; to: string; icon: ReactNode }> = [
     { view: 'board', to: '/deals', icon: <BoardIcon /> },
-    { view: 'unsorted', to: '/deals/unsorted', icon: <InboxIcon /> },
+    { view: 'unsorted', to: '/deals/unsorted', icon: <IncomingIcon /> },
   ];
   return (
     <nav className="unsorted-switch" aria-label={t('switch.label')}>

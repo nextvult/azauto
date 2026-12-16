@@ -117,7 +117,7 @@ export function VehicleRow({ clientId, vehicle }: { clientId: string; vehicle: C
           onRetry={form.flush}
           label={t('status.vehicleLabel', { model: title })}
         />
-        <Button variant="ghost" data-size="sm" onClick={() => setConfirmDelete(true)}>
+        <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)}>
           {t('vehicle.delete')}
         </Button>
       </div>

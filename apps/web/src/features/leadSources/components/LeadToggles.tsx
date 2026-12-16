@@ -38,6 +38,7 @@ export function LeadToggles({ canEdit }: { canEdit: boolean }) {
             <LsIcon name="filter" />
             {t('toggles.title')}
           </h2>
+          <p className="settings-card__hint">{t('toggles.hint')}</p>
         </div>
       </header>
       {LEAD_SETTING_KEYS.map((key) => {

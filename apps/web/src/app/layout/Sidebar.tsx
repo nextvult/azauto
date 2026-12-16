@@ -1,22 +1,23 @@
-import { type KeyboardEvent, type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
+import { resolveLogoUrl } from '@/app/brand';
 import { ShellIcon } from '@/app/layout/icons';
 import { initials } from '@/app/layout/initials';
 import { useNavBadge } from '@/app/navBadges';
 import { useMenuCollapsed } from '@/app/preferences';
-import { type NavGroup, type NavItem, useNavItems } from '@/app/router';
+import { type NavGroup, type NavItem, navParentOf, useNavItems } from '@/app/router';
 import { useSegment } from '@/app/segmentStore';
 import { useAuth } from '@/auth/useAuth';
-import { safeImageUrl } from '@/lib/safeUrl';
+import { useIsMobile } from '@/lib/useIsMobile';
 import { Badge, Button, VisuallyHidden } from '@/ui';
 
 // Chap menyu (manba 3.1, F.12.6; maket `.menyu`): yuqorida brend bloki, guruhlangan punktlar
 // (ikonka + nom + sanoq), pastda xodim kartochkasi va yig'ish tugmasi. Punktlar faqat marshrut
 // jadvalidan (`useNavItems`, F.7.3): ruxsatsiz, boshqa segmentdagi yoki telefonda `desktopOnly`
-// punkt ko'rinmaydi. Telefonda (F.14.4) shu menyu ustki panel (drawer): to'liq nomlar va sanoqlar
-// bilan, `Shell` ochadi.
+// punkt ko'rinmaydi. Telefonda (F.14.4, manba 3.10, maket) menyu doim yig'iq ikonka ustuni (66 px):
+// nom `title` va ekran o'qish moslamasida, sanoq ikonka ustida; yig'ish tugmasi yo'q.
 
 const GROUPS: readonly NavGroup[] = ['main', 'sales', 'manage'];
 
@@ -43,7 +44,10 @@ function SidebarBrand({ compact }: { compact: boolean }): ReactNode {
   const { data: settings } = usePublicSettingsQuery();
   const segment = useSegment();
   const name = settings?.['company.name']?.trim() ?? '';
-  const logoUrl = safeImageUrl(settings?.['company.logoUrl']);
+  const logoUrl = resolveLogoUrl(settings?.['company.logoUrl']);
+  // Rasm yuklanmasa (404, buzuq fayl) — bosh harf plitkasi. Manzil o'zgarsa qayta urinadi.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const showLogo = logoUrl !== null && logoUrl !== failedUrl;
   const initial = name ? (Array.from(name)[0]?.toUpperCase() ?? '') : '';
   const text = (
     <span className="sidebar__brand-text">
@@ -56,11 +60,13 @@ function SidebarBrand({ compact }: { compact: boolean }): ReactNode {
   );
   return (
     <div className="sidebar__brand" title={compact && name ? name : undefined}>
-      <span className="sidebar__logo" aria-hidden="true">
-        {logoUrl ? (
-          <img src={logoUrl} alt="" />
+      <span className="sidebar__logo">
+        {showLogo ? (
+          <img src={logoUrl} alt={name} onError={() => setFailedUrl(logoUrl)} />
         ) : initial ? (
-          <span className="sidebar__logo-initial">{initial}</span>
+          <span className="sidebar__logo-initial" aria-hidden="true">
+            {initial}
+          </span>
         ) : (
           <img src="/favicon.svg" alt="" />
         )}
@@ -95,122 +101,79 @@ function NavEntry({
   item,
   compact,
   end,
-  onNavigate,
 }: {
   item: NavItem;
   compact: boolean;
-  /** Telefon panelida: bosilganda panel yopiladi (o'sha sahifaning o'ziga bosilsa ham). */
-  onNavigate?: () => void;
   /** Ichida boshqa menyu punkti bor yo'l (`/deals` ↔ `/deals/unsorted`): faqat aniq mos kelganda faol. */
   end: boolean;
 }): ReactNode {
   const { t } = useTranslation('nav');
-  const label = item.handle.title ? t(item.handle.title) : item.path;
+  const { pathname } = useLocation();
+  const labelKey = item.handle.nav?.label ?? item.handle.title;
+  const label = labelKey ? t(labelKey) : item.path;
+  // Menyuda punkti yo'q tab-sahifa (Tovar bazasi → Katalog, `NAV_PARENTS`): ota punkt faol.
+  const parentActive = navParentOf(pathname) === item.path;
   // F.14.1: hover/focus da sahifa chunk'i oldindan yuklanadi. Xato bo'lsa jim — bosilganda qayta urinadi.
   const preload = () => {
     item.handle.preload?.().catch(() => undefined);
   };
   const badgeKey = item.handle.nav?.badgeKey;
+  const content = (
+    <>
+      <ShellIcon name={item.handle.nav?.icon} className="sidebar__icon" />
+      {/* Yig'ilganda faqat ikonka; nom ekran o'qish moslamasi uchun qoladi. */}
+      {compact ? (
+        <VisuallyHidden>{label}</VisuallyHidden>
+      ) : (
+        <span className="sidebar__label">{label}</span>
+      )}
+      {badgeKey && <NavBadge badgeKey={badgeKey} />}
+    </>
+  );
+  const common = {
+    to: item.path,
+    className: 'sidebar__link',
+    onMouseEnter: preload,
+    onFocus: preload,
+    // Yig'ilganda nom ustiga olib borilganda chiqadi (manba 3.1).
+    title: compact ? label : undefined,
+  };
   return (
     <li>
-      <NavLink
-        to={item.path}
-        end={end}
-        className="sidebar__link"
-        onMouseEnter={preload}
-        onFocus={preload}
-        onClick={onNavigate}
-        // Yig'ilganda nom ustiga olib borilganda chiqadi (manba 3.1).
-        title={compact ? label : undefined}
-      >
-        <ShellIcon name={item.handle.nav?.icon} className="sidebar__icon" />
-        {/* Yig'ilganda faqat ikonka; nom ekran o'qish moslamasi uchun qoladi. */}
-        {compact ? (
-          <VisuallyHidden>{label}</VisuallyHidden>
-        ) : (
-          <span className="sidebar__label">{label}</span>
-        )}
-        {badgeKey && <NavBadge badgeKey={badgeKey} />}
-      </NavLink>
+      {/* Ota punkt (`NAV_PARENTS`): `NavLink` faolligini faqat o'z yo'lidan biladi — oddiy havola
+          `aria-current` bilan (uslub shundan). */}
+      {parentActive ? (
+        <Link {...common} aria-current="page">
+          {content}
+        </Link>
+      ) : (
+        <NavLink {...common} end={end}>
+          {content}
+        </NavLink>
+      )}
     </li>
   );
 }
 
-const FOCUSABLE = 'a[href], button:not([disabled])';
-
-/** Ochiq panelda Tab/Shift+Tab ichida aylanadi (fon `inert`, lekin brauzer paneliga chiqib ketmasin). */
-function trapTab(e: KeyboardEvent<HTMLElement>): void {
-  if (e.key !== 'Tab') return;
-  const items = [...e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)];
-  const first = items[0];
-  const last = items[items.length - 1];
-  if (!first || !last) return;
-  if (e.shiftKey && document.activeElement === first) {
-    e.preventDefault();
-    last.focus();
-  } else if (!e.shiftKey && document.activeElement === last) {
-    e.preventDefault();
-    first.focus();
-  }
-}
-
-export type SidebarDrawer = { id: string; open: boolean; onClose: () => void };
-
-export function Sidebar({ drawer }: { drawer?: SidebarDrawer } = {}): ReactNode {
+export function Sidebar(): ReactNode {
   const { t } = useTranslation(['shell', 'nav']);
   const items = useNavItems();
   const { collapsed, toggle } = useMenuCollapsed();
-  const isDrawer = drawer !== undefined;
-  const drawerOpen = drawer?.open ?? false;
-  // Telefon panelida to'liq nomlar; yig'ish faqat kompyuterda (saqlangan tanlovga tegmaydi).
-  const compact = !isDrawer && collapsed;
-  const asideRef = useRef<HTMLElement>(null);
+  const isMobile = useIsMobile();
+  // Telefonda doim yig'iq (saqlangan tanlovga tegmaydi); yig'ish tugmasi faqat kompyuterda.
+  const compact = isMobile || collapsed;
 
   const groups = GROUPS.map((group) => ({
     group,
     items: items.filter((i) => i.handle.nav?.group === group),
   })).filter((g) => g.items.length > 0);
 
-  // Panel ochilganda fokus joriy sahifa punktiga (bo'lmasa birinchisiga).
-  useEffect(() => {
-    if (!drawerOpen) return;
-    const aside = asideRef.current;
-    (
-      aside?.querySelector<HTMLElement>('a[aria-current="page"]') ??
-      aside?.querySelector<HTMLElement>('a[href]')
-    )?.focus();
-  }, [drawerOpen]);
-
   const toggleLabel = collapsed ? t('shell:sidebar.expand') : t('shell:sidebar.collapse');
 
   return (
-    <aside
-      ref={asideRef}
-      className="sidebar"
-      data-compact={compact ? 'true' : undefined}
-      {...(drawer && {
-        id: drawer.id,
-        'data-drawer': 'true',
-        hidden: !drawer.open,
-        role: 'dialog',
-        'aria-modal': true,
-        'aria-label': t('shell:sidebar.label'),
-        onKeyDown: trapTab,
-      })}
-    >
+    <aside className="sidebar" data-compact={compact ? 'true' : undefined}>
       <div className="sidebar__head">
         <SidebarBrand compact={compact} />
-        {drawer && (
-          <Button
-            variant="ghost"
-            className="sidebar__close"
-            data-icon-only=""
-            aria-label={t('shell:sidebar.drawerClose')}
-            onClick={drawer.onClose}
-          >
-            <ShellIcon name="close" />
-          </Button>
-        )}
       </div>
       <nav className="sidebar__nav" aria-label={t('shell:sidebar.label')}>
         {groups.map(({ group, items: groupItems }) => {
@@ -230,7 +193,6 @@ export function Sidebar({ drawer }: { drawer?: SidebarDrawer } = {}): ReactNode 
                     item={item}
                     compact={compact}
                     end={items.some((o) => o.path.startsWith(`${item.path}/`))}
-                    onNavigate={drawer?.onClose}
                   />
                 ))}
               </ul>
@@ -240,7 +202,7 @@ export function Sidebar({ drawer }: { drawer?: SidebarDrawer } = {}): ReactNode 
       </nav>
       <div className="sidebar__foot">
         <SidebarUser compact={compact} />
-        {!isDrawer && (
+        {!isMobile && (
           <Button
             variant="ghost"
             className="sidebar__toggle"

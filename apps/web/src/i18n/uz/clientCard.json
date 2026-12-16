@@ -2,18 +2,20 @@
   "title": "Mijoz kartasi",
   "tab": {
     "label": "Karta bo'limlari",
-    "main": "Asosiy",
+    "main": "Mijoz",
     "vehicles": "Avtomobil",
     "shop": "Do'kon",
     "purchases": "Xaridlar",
     "complaints": "Shikoyatlar",
     "requests": "So'rovlar",
-    "history": "Tarix"
+    "history": "Tarix",
+    "extra": "Qo'shimcha"
   },
   "section": {
-    "contact": "Kontakt",
+    "contact": "Telefon va profillar",
     "customFields": "Qo'shimcha maydonlar",
-    "details": "Asosiy ma'lumotlar"
+    "details": "Asosiy ma'lumotlar",
+    "customFieldsNote": "kompaniya maydonlari"
   },
   "field": {
     "name": "Ism",
@@ -59,7 +61,8 @@
     "add": "+ Raqam qo'shish",
     "remove": "{{phone}} raqamini o'chirish",
     "call": "Qo'ng'iroq",
-    "openTaken": "O'sha kartani ochish"
+    "openTaken": "O'sha kartani ochish",
+    "callTo": "{{phone}} raqamiga qo'ng'iroq"
   },
   "star": {
     "add": "Belgilash",
@@ -118,7 +121,7 @@
     "none": "Faol murojaat yo'q",
     "stage": "Bosqich",
     "amount": "Summa",
-    "needsReply": "Javob kutmoqda",
+    "needsReply": "Javob kerak",
     "status": {
       "UNSORTED": "Taqsimlanmagan",
       "OPEN": "Ochiq",
@@ -153,7 +156,9 @@
     "reopenReason": "Sabab",
     "reopened": "Murojaat qayta ochildi",
     "closed": "Yopilgan murojaatlar ({{count}})",
-    "openedAt": "Ochilgan"
+    "openedAt": "Ochilgan",
+    "winHint": "Murojaat «Sotildi» bosqichiga o'tadi",
+    "spamHint": "Murojaat savdo doskasidan olib tashlanadi"
   },
   "vehicle": {
     "add": "+ Avtomobil qo'shish",
@@ -204,7 +209,8 @@
       "REFUNDED": "Pul qaytarildi",
       "EXPLAINED": "Tushuntirildi",
       "OTHER": "Boshqa"
-    }
+    },
+    "addHint": "Shikoyat «Ochiq» holatda saqlanadi"
   },
   "request": {
     "short": "So'rov",
@@ -227,7 +233,8 @@
       "NOT_NEEDED": "Endi kerak emas",
       "OTHER": "Boshqa",
       "FOUND": "Tovar topildi"
-    }
+    },
+    "addHint": "Omborda yo'q detal — so'rov Mijozlar → «Tovar so'rovlari»ga tushadi"
   },
   "resolve": {
     "resolution": "Natija",
@@ -326,5 +333,9 @@
     "info": "Murojaat va mijoz",
     "infoHint": "Savdo bosqichi, kontakt, avtomobil, xaridlar",
     "infoHintShop": "Savdo bosqichi, kontakt, do'kon, xaridlar"
+  },
+  "header": {
+    "number": "ID {{number}}",
+    "since": "mijoz bo'ldi {{date}}"
   }
 }

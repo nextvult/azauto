@@ -35,6 +35,7 @@ export function OptionsEditor({ options, fieldName, onChange, error }: Props) {
       <Field label={t('options.label')} hint={t('options.hint')} error={error}>
         <Input
           value={draft}
+          placeholder={t('options.placeholder')}
           maxLength={LIMITS.option * 4}
           disabled={options.length >= LIMITS.options}
           onChange={(e) => {

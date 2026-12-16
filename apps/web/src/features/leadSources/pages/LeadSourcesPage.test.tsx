@@ -48,7 +48,7 @@ function captureBody<T>(method: 'post' | 'patch', path: string, reply: (body: T)
   return bodies;
 }
 
-const row = async (name: string) => (await screen.findByText(name)).closest('tr')!;
+const row = async (name: string) => (await screen.findByText(name)).closest('li')!;
 
 describe('LeadSourcesPage', () => {
   it("ro'yxat: nomi, turi, arizalar soni, qayerga/kimga tushishi va holat", async () => {
@@ -74,11 +74,11 @@ describe('LeadSourcesPage', () => {
 
     const site = await row('Sayt formasi');
     expect(within(site).getByText('Forma · Sayt')).toBeInTheDocument();
-    expect(within(site).getByText('7')).toBeInTheDocument();
+    expect(within(site).getByText('7 ariza')).toBeInTheDocument();
     expect(
       within(site).getByText("Umumiy qoida bo'yicha · Taqsimot bo'yicha (avtomatik)"),
     ).toBeInTheDocument();
-    expect(within(site).getByText('Faol')).toBeInTheDocument();
+    expect(within(site).queryByText("To'xtatilgan")).toBeNull();
 
     const olx = await row('OLX formasi');
     expect(await within(olx).findByText('Qiziqdi · Ali Valiyev')).toBeInTheDocument();
@@ -86,8 +86,8 @@ describe('LeadSourcesPage', () => {
     expect(within(olx).getByRole('button', { name: '«OLX formasi» ni yoqish' })).toBeVisible();
 
     // Kanal alohida bo'limda, havolasi yo'q.
-    const channels = screen.getByRole('region', { name: 'Kanallar' });
-    const tg = within(channels).getByText('Telegram').closest('tr')!;
+    const channels = screen.getByRole('list', { name: 'Kanallar' });
+    const tg = within(channels).getByText('Telegram').closest('li')!;
     expect(within(tg).queryByRole('button', { name: /havolasini nusxalash/ })).toBeNull();
 
     // Umumiy tumblerlar joriy segment qiymatlari bilan.
@@ -122,7 +122,7 @@ describe('LeadSourcesPage', () => {
     );
     const { user } = setup();
 
-    await user.click(await screen.findByRole('button', { name: "＋ Forma qo'shish" }));
+    await user.click(await screen.findByRole('button', { name: "Forma qo'shish" }));
     const dialog = await screen.findByRole('dialog', { name: 'Yangi forma' });
     // Standart forma (shared DEFAULT_LEAD_FORM): 3 savol.
     expect(within(dialog).getAllByRole('group', { name: /^Savol \d$/ })).toHaveLength(3);
@@ -189,7 +189,7 @@ describe('LeadSourcesPage', () => {
       HttpResponse.json(makeLeadSource({ name: b.name }), { status: 201 }),
     );
     const { user } = setup();
-    await user.click(await screen.findByRole('button', { name: "＋ Forma qo'shish" }));
+    await user.click(await screen.findByRole('button', { name: "Forma qo'shish" }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: "+ Savol qo'shish" }));
     await user.click(screen.getByRole('button', { name: 'Saqlash' }));
@@ -221,7 +221,7 @@ describe('LeadSourcesPage', () => {
     let reply = () => apiErrorOf('VALIDATION_ERROR', { fields: { 'form.fields.1.label': ['X'] } });
     server.use(http.post(`${API}/lead-sources`, () => reply()));
     const { user } = setup();
-    await user.click(await screen.findByRole('button', { name: "＋ Forma qo'shish" }));
+    await user.click(await screen.findByRole('button', { name: "Forma qo'shish" }));
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByLabelText(/Forma nomi/), 'Sayt');
     await user.click(screen.getByRole('button', { name: 'Saqlash' }));

@@ -38,23 +38,30 @@ export function QuickReplyFormDialog({ reply, onClose, onDone }: QuickReplyFormD
         </>
       }
     >
-      <form id={formId} noValidate onSubmit={(e) => void f.onSubmit(e)}>
+      <form
+        id={formId}
+        className="quick-reply-form"
+        noValidate
+        onSubmit={(e) => void f.onSubmit(e)}
+      >
         {f.rootError && (
           <Banner tone="danger" role="alert">
             {f.rootError}
           </Banner>
         )}
-        <Field
-          label={t('quickReplies.form.command')}
-          error={f.fieldError('command')}
-          hint={t('quickReplies.form.commandHint')}
-          required
-        >
-          <Input autoComplete="off" {...register('command')} />
-        </Field>
-        <Field label={t('quickReplies.form.name')} error={f.fieldError('name')} required>
-          <Input autoComplete="off" {...register('name')} />
-        </Field>
+        <div className="quick-reply-form__row">
+          <Field
+            label={t('quickReplies.form.command')}
+            error={f.fieldError('command')}
+            hint={t('quickReplies.form.commandHint')}
+            required
+          >
+            <Input autoComplete="off" {...register('command')} />
+          </Field>
+          <Field label={t('quickReplies.form.name')} error={f.fieldError('name')} required>
+            <Input autoComplete="off" {...register('name')} />
+          </Field>
+        </div>
         <Field label={t('quickReplies.form.segment')} error={f.fieldError('segment')}>
           <Select
             options={[

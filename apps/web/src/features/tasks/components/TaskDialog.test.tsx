@@ -40,9 +40,10 @@ describe('TaskDialog: yaratish', () => {
     );
     const { user, onClose, onSaved } = setup({ defaults: { clientId, dealId } });
     const d = await dialog();
-    expect(within(d).getByLabelText('Muddati')).toHaveValue('2026-12-15T14:00');
+    expect(within(d).getByLabelText('Sana va vaqt')).toHaveValue('2026-12-15');
+    expect(within(d).getByLabelText('Vaqt')).toHaveValue('14:00');
     await user.type(within(d).getByLabelText('Nima qilish kerak'), '  Narxini ayting ');
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(body).toEqual({
       clientId,
@@ -65,8 +66,8 @@ describe('TaskDialog: yaratish', () => {
     );
     const { user, onClose } = setup({ defaults: { clientId } });
     const d = await dialog();
-    fireEvent.change(within(d).getByLabelText('Muddati'), { target: { value: '' } });
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    fireEvent.change(within(d).getByLabelText('Sana va vaqt'), { target: { value: '' } });
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     expect(await within(d).findByText('Sanani tanlang')).toBeInTheDocument();
     expect(posts).toBe(0);
     expect(onClose).not.toHaveBeenCalled();
@@ -87,13 +88,13 @@ describe('TaskDialog: yaratish', () => {
     );
     const { user, onClose } = setup();
     const d = await dialog();
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     expect(await within(d).findByText('Mijozni tanlang')).toBeInTheDocument();
 
     await user.type(within(d).getByLabelText(/Mijoz/), 'sar');
     await user.click(await within(d).findByRole('button', { name: /#42 Sardor/ }));
     expect(within(d).getByText('#42 Sardor')).toBeInTheDocument();
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(body.clientId).toBe(found.id);
   });
@@ -105,7 +106,7 @@ describe('TaskDialog: yaratish', () => {
       ),
     );
     const { user, onClose } = setup({ defaults: { clientId } });
-    await user.click(within(await dialog()).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(await dialog()).getByRole('button', { name: 'Vazifani saqlash' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(await screen.findByText(/aloqa vazifasi bor edi/)).toBeInTheDocument();
   });
@@ -119,15 +120,15 @@ describe('TaskDialog: yaratish', () => {
       ),
     );
     const d = await dialog();
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     expect(await within(d).findByText(/Ma'lumot noto'g'ri/i)).toBeInTheDocument();
 
     server.use(http.post(`${API}/tasks`, () => apiErrorOf('TASK_OWNER_INVALID')));
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     expect(await within(d).findByText("Vazifa egasi noto'g'ri.")).toBeInTheDocument();
 
     server.use(http.post(`${API}/tasks`, () => apiErrorOf('TASK_CLIENT_FORBIDDEN')));
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     expect(await within(d).findByRole('alert')).toHaveTextContent(
       "Boshqa xodim mijoziga vazifa qo'yib bo'lmaydi.",
     );
@@ -151,14 +152,14 @@ describe('TaskDialog: yaratish', () => {
     );
     const { user, onClose } = setup({ defaults: { clientId } }, ['users.readBasic']);
     const d = await dialog();
-    const select = await within(d).findByLabelText("Mas'ul xodim");
+    const select = await within(d).findByLabelText("Mas'ul");
     await within(d).findByRole('option', { name: 'Operator Oliy' });
     const names = within(select)
       .getAllByRole('option')
       .map((o) => o.textContent);
     expect(names).toEqual(["Standart (mijoz mas'uli yoki o'zim)", 'Operator Oliy', 'Admin Adolat']);
     await user.selectOptions(select, 'Operator Oliy');
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(body.ownerId).toBe(op.id);
   });
@@ -166,7 +167,7 @@ describe('TaskDialog: yaratish', () => {
   it("T42: ruxsat yo'q — egasi tanlovi ko'rinmaydi va /users so'ralmaydi", async () => {
     setup({ defaults: { clientId } });
     const d = await dialog();
-    expect(within(d).queryByLabelText("Mas'ul xodim")).not.toBeInTheDocument();
+    expect(within(d).queryByLabelText("Mas'ul")).not.toBeInTheDocument();
   });
 
   it('T43: yopiq (open=false) holatda hech narsa chizilmaydi', () => {
@@ -198,11 +199,12 @@ describe('TaskDialog: tahrirlash', () => {
     const d = await dialog();
     const link = await within(d).findByRole('link', { name: '#9 Dilnoza' });
     expect(link).toHaveAttribute('href', `/clients/${task.client.id}`);
-    expect(within(d).getByLabelText('Muddati')).toHaveValue('2026-12-14T15:00');
+    expect(within(d).getByLabelText('Sana va vaqt')).toHaveValue('2026-12-14');
+    expect(within(d).getByLabelText('Vaqt')).toHaveValue('15:00');
     const text = within(d).getByLabelText('Nima qilish kerak');
     await user.clear(text);
     await user.type(text, 'Yangi');
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(body).toEqual({ version: 3, text: 'Yangi' });
     expect(onSaved).toHaveBeenCalled();
@@ -220,7 +222,7 @@ describe('TaskDialog: tahrirlash', () => {
     const { user, onClose } = setup({ taskId: task.id });
     const d = await dialog();
     await within(d).findByLabelText('Nima qilish kerak');
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(patches).toBe(0);
   });
@@ -245,14 +247,14 @@ describe('TaskDialog: tahrirlash', () => {
     const text = await within(d).findByLabelText('Nima qilish kerak');
     await user.clear(text);
     await user.type(text, 'Mening matnim');
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
 
     expect(await within(d).findByRole('status')).toHaveTextContent(/boshqa xodim tomonidan/);
     await waitFor(() => expect(gets).toBeGreaterThanOrEqual(2));
     expect(onClose).not.toHaveBeenCalled();
     expect(within(d).getByLabelText('Nima qilish kerak')).toHaveValue('Mening matnim');
 
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(bodies.map((b) => b.version)).toEqual([3, 4]);
     expect(bodies[1]!.text).toBe('Mening matnim');
@@ -284,12 +286,12 @@ describe('TaskDialog: tahrirlash', () => {
     await waitFor(() => expect(gets).toBeGreaterThanOrEqual(2));
     expect(within(d).getByLabelText('Nima qilish kerak')).toHaveValue('Mening matnim');
 
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     expect(await within(d).findByRole('status')).toHaveTextContent(/boshqa xodim tomonidan/);
     expect(onClose).not.toHaveBeenCalled();
     expect(bodies[0]!.version).toBe(3);
 
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(bodies.map((b) => b.version)).toEqual([3, 4]);
   });
@@ -303,12 +305,12 @@ describe('TaskDialog: tahrirlash', () => {
     const d = await dialog();
     const text = await within(d).findByLabelText('Nima qilish kerak');
     await user.type(text, '!');
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     expect(await within(d).findByRole('alert')).toHaveTextContent('Vazifa ochiq emas.');
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("T48: bajarilgan vazifa faqat ko'rish: natija ko'rinadi, maydonlar o'chiq, «Saqlash» yo'q", async () => {
+  it("T48: bajarilgan vazifa faqat ko'rish: natija ko'rinadi, maydonlar o'chiq, «Vazifani saqlash» yo'q", async () => {
     const done = makeTaskDetail({
       ...task,
       status: 'DONE',
@@ -324,7 +326,7 @@ describe('TaskDialog: tahrirlash', () => {
     ).toBeInTheDocument();
     expect(within(d).getByText('Kelishdik')).toBeInTheDocument();
     expect(within(d).getByLabelText('Nima qilish kerak')).toBeDisabled();
-    expect(within(d).queryByRole('button', { name: 'Saqlash' })).not.toBeInTheDocument();
+    expect(within(d).queryByRole('button', { name: 'Vazifani saqlash' })).not.toBeInTheDocument();
     expect(within(d).queryByRole('button', { name: 'Bajarildi' })).not.toBeInTheDocument();
   });
 

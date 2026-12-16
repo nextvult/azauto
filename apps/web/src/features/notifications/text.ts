@@ -24,3 +24,19 @@ export function notificationText(
   const text = typeof n.data.text === 'string' ? n.data.text.trim() : '';
   return { title, body: text ? text.slice(0, MAX_BODY) : null };
 }
+
+/**
+ * Bir qatorli yozuv (maket `.bild-matn`, toast): «Forma arizasi: Ism — 5 daqiqa ichida…»,
+ * «Yangi xabar: Ism — «matn»». Mijoz yo'q bo'lsa — sarlavha (va matn).
+ */
+export function notificationLine(
+  { title, body }: NotificationText,
+  client: string | null | undefined,
+): string {
+  const quoted = body ? ` — «${body}»` : '';
+  if (!client) return `${title}${quoted}`;
+  const cut = title.indexOf(' — ');
+  const head = cut > 0 ? title.slice(0, cut) : title;
+  const tail = cut > 0 ? ` — ${title.slice(cut + 3)}` : '';
+  return `${head}: ${client}${tail}${quoted}`;
+}

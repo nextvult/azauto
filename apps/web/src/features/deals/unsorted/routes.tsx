@@ -13,7 +13,6 @@ export const unsortedRoutes: RouteObject[] = [
     ...page(() => import('@/features/deals/unsorted/pages/UnsortedPage'), {
       title: 'nav:unsorted',
       namespaces: ['dealsUnsorted'],
-      nav: { group: 'sales', order: 35, icon: 'unsorted', badgeKey: 'dealsUnsorted' },
     }),
   },
 ];

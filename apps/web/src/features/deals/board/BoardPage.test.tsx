@@ -65,7 +65,7 @@ describe("BoardPage — ko'rinish", () => {
       'href',
       '/deals/unsorted',
     );
-    expect(screen.getByLabelText('Vazifasizlar (2)')).toBeInTheDocument();
+    expect(screen.getByLabelText("Vazifa qo'yilmaganlar (2)")).toBeInTheDocument();
     expect(within(column('Qiziqdi')).getByText("Murojaat yo'q")).toBeInTheDocument();
   });
 
@@ -115,7 +115,7 @@ describe("BoardPage — filtrlar URL'da", () => {
     expect(seen[0]!.url.searchParams.get('noTask')).toBe('true');
     expect(screen.getByLabelText('Qidirish')).toHaveValue('ali');
 
-    await user.click(screen.getByLabelText("Yopilganlarni ko'rsatish"));
+    await user.click(screen.getByLabelText('Yopilganlar'));
     expect(router.state.location.search).toContain('closed=1');
     const wonCol = await findColumn('Sotildi');
     expect(cardIn(wonCol, 'Sotilgan Mijoz')).toBeInTheDocument();
@@ -378,19 +378,19 @@ describe('BoardPage — yopish amallari (oyna)', () => {
     );
     await user.click(screen.getByRole('menuitem', { name: 'Olmadi' }));
     const dialog = await screen.findByRole('dialog', { name: 'Olmadi: Ali Valiyev' });
-    const submit = within(dialog).getByRole('button', { name: 'Olmadi deb yopish' });
+    const submit = within(dialog).getByRole('button', { name: 'Murojaatni yopish' });
 
     // Sabab tanlanmagan.
     await user.click(submit);
     expect(await within(dialog).findByText('Sabab tanlanmagan')).toBeInTheDocument();
 
     // OTHER: izoh majburiy.
-    await user.selectOptions(within(dialog).getByLabelText('Sabab'), 'OTHER');
+    await user.click(within(dialog).getByRole('radio', { name: 'Boshqa sabab' }));
     await user.click(submit);
     expect(await within(dialog).findByText('Bu sabab uchun izoh majburiy')).toBeInTheDocument();
 
     // OUT_OF_STOCK: tovar matni majburiy.
-    await user.selectOptions(within(dialog).getByLabelText('Sabab'), 'OUT_OF_STOCK');
+    await user.click(within(dialog).getByRole('radio', { name: "Tovar yo'q edi" }));
     await user.click(submit);
     expect(
       await within(dialog).findByText('Bu sabab uchun tovar nomi majburiy'),
@@ -422,9 +422,9 @@ describe('BoardPage — yopish amallari (oyna)', () => {
     );
     await user.click(screen.getByRole('menuitem', { name: 'Olmadi' }));
     const dialog = await screen.findByRole('dialog');
-    await user.selectOptions(within(dialog).getByLabelText('Sabab'), 'OTHER');
+    await user.click(within(dialog).getByRole('radio', { name: 'Boshqa sabab' }));
     await user.type(within(dialog).getByLabelText(/Izoh/), 'Qimmat dedi');
-    await user.click(within(dialog).getByRole('button', { name: 'Olmadi deb yopish' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Murojaatni yopish' }));
     await waitFor(() => expect(lose).toHaveLength(1));
     expect(lose[0]!.body).toMatchObject({ reasonCode: 'OTHER', comment: 'Qimmat dedi' });
   });
@@ -443,25 +443,25 @@ describe('BoardPage — yopish amallari (oyna)', () => {
     await user.click(
       within(cardIn(from, 'Ali Valiyev')!).getByRole('button', { name: 'Ali Valiyev: amallar' }),
     );
-    await user.click(screen.getByRole('menuitem', { name: 'Sotildi' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Sotildi deb belgilash' }));
     const dialog = await screen.findByRole('dialog');
-    const amount = within(dialog).getByLabelText('Summa');
+    const amount = within(dialog).getByLabelText('Summa (ixtiyoriy)');
     expect(amount).toHaveValue('125000.00');
     await user.clear(amount);
     await user.type(amount, '12,5');
-    await user.click(within(dialog).getByRole('button', { name: 'Sotildi deb yopish' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Saqlash' }));
     expect(await within(dialog).findByText(/Summa noto'g'ri/)).toBeInTheDocument();
     expect(win).toHaveLength(0);
 
     await user.clear(amount);
     await user.type(amount, '130000');
-    await user.click(within(dialog).getByRole('button', { name: 'Sotildi deb yopish' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Saqlash' }));
     await waitFor(() => expect(win).toHaveLength(1));
     expect(within(dialog).getByRole('alert')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     block = false;
-    await user.click(within(dialog).getByRole('button', { name: 'Sotildi deb yopish' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Saqlash' }));
     await waitFor(() => expect(win).toHaveLength(2));
     expect(win[1]!.body).toEqual({ amount: '130000', version: ali.version });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -485,7 +485,7 @@ describe('BoardPage — yopish amallari (oyna)', () => {
       }),
     );
     // Yopilgan kartochkada ko'chirish/yopish yo'q — faqat qayta ochish.
-    expect(screen.queryByRole('menuitem', { name: 'Sotildi' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Sotildi deb belgilash' })).toBeNull();
     await user.click(screen.getByRole('menuitem', { name: 'Qayta ochish' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Qayta ochish' }));
@@ -511,7 +511,7 @@ describe('BoardPage — yopish amallari (oyna)', () => {
     );
     await user.click(screen.getByRole('menuitem', { name: 'Spam' }));
     const dialog = await screen.findByRole('dialog');
-    await user.selectOptions(within(dialog).getByLabelText(/Sabab/), 'WRONG_CHAT');
+    await user.click(within(dialog).getByRole('radio', { name: 'Adashib yozgan' }));
     await user.click(within(dialog).getByRole('button', { name: 'Spam deb belgilash' }));
     await waitFor(() => expect(spam).toHaveLength(1));
     expect(spam[0]!.body).toEqual({ reason: 'WRONG_CHAT', version: 1 });
@@ -549,16 +549,16 @@ describe('BoardPage — yangi mijoz (POST /clients)', () => {
     );
     const { user } = setup();
     await findColumn('Yangi');
-    await user.click(screen.getByRole('button', { name: 'Yangi mijoz' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Yangi mijoz' });
-    await user.click(within(dialog).getByRole('button', { name: "Mijoz qo'shish" }));
+    await user.click(screen.getByRole('button', { name: 'Yangi murojaat' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Yangi murojaat' });
+    await user.click(within(dialog).getByRole('button', { name: 'Saqlash' }));
     expect(await within(dialog).findByText('Ism majburiy (150 belgigacha)')).toBeInTheDocument();
     expect(create).toHaveLength(0);
 
     await user.type(within(dialog).getByLabelText(/Ism/), 'Sardor');
     await user.type(within(dialog).getByLabelText(/Telefon/), '90 123 45 67');
-    await user.type(within(dialog).getByLabelText('Mashina modeli'), 'Cobalt');
-    await user.click(within(dialog).getByRole('button', { name: "Mijoz qo'shish" }));
+    await user.type(within(dialog).getByLabelText('Avtomobil modeli'), 'Cobalt');
+    await user.click(within(dialog).getByRole('button', { name: 'Saqlash' }));
     await waitFor(() => expect(create).toHaveLength(1));
     expect(create[0]!.body).toEqual({
       name: 'Sardor',
@@ -571,7 +571,7 @@ describe('BoardPage — yangi mijoz (POST /clients)', () => {
 
     exists = false;
     const before = boards.length;
-    await user.click(within(dialog).getByRole('button', { name: "Mijoz qo'shish" }));
+    await user.click(within(dialog).getByRole('button', { name: 'Saqlash' }));
     expect(await screen.findByText("Sardor qo'shildi")).toBeInTheDocument();
     await waitFor(() => expect(boards.length).toBeGreaterThan(before));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

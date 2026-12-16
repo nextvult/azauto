@@ -18,7 +18,7 @@ describe('/tasks marshruti (F.8.2)', () => {
     expect(await screen.findByRole('region', { name: 'Bugun' })).toBeInTheDocument();
     expect(tasksRoutes[0]!.handle).toMatchObject({
       title: 'nav:tasks',
-      nav: { group: 'sales', order: 80 },
+      nav: { group: 'main', order: 80 },
     });
   });
 });

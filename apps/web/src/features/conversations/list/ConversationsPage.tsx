@@ -16,6 +16,7 @@ import {
   toRequestFilters,
   type InboxFilterState,
 } from './filters';
+import { ClientAside } from './ClientAside';
 import { ConversationList } from './ConversationList';
 import { InboxFilters } from './InboxFilters';
 import { useConversationCounts, useConversationList, useOwnerOptions } from './queries';
@@ -88,6 +89,8 @@ export default function ConversationsPage() {
     [id, navigate, query],
   );
 
+  // Oddiy ko'rinish (filtrsiz): «Yangi kelganlar» qatori va guruh sarlavhalari (maket 03).
+  const plain = !hasActiveFilters(state) && !search.trim();
   const showList = !(isMobile && id);
   const showChat = !isMobile || !!id;
 
@@ -99,18 +102,23 @@ export default function ConversationsPage() {
             <span className="conversations__head-icon" aria-hidden>
               <Icon name="chat" />
             </span>
-            <h2 className="conversations__title">{t('title')}</h2>
-            {!!counts.data?.unread && (
-              <span
-                className="conversations__count"
-                title={t('item.unread', { count: counts.data.unread })}
-              >
-                <span aria-hidden>{counts.data.unread}</span>
-                <span className="ui-visually-hidden">
-                  {t('item.unread', { count: counts.data.unread })}
-                </span>
-              </span>
-            )}
+            <div className="conversations__head-text">
+              <h2 className="conversations__title">
+                {t('title')}
+                {!!counts.data?.unread && (
+                  <span
+                    className="conversations__count"
+                    title={t('item.unread', { count: counts.data.unread })}
+                  >
+                    <span aria-hidden>{counts.data.unread}</span>
+                    <span className="ui-visually-hidden">
+                      {t('item.unread', { count: counts.data.unread })}
+                    </span>
+                  </span>
+                )}
+              </h2>
+              <p className="conversations__hint">{t('page.hint')}</p>
+            </div>
           </header>
           <InboxFilters
             state={state}
@@ -121,8 +129,22 @@ export default function ConversationsPage() {
             counts={counts.data}
             owners={canReadAll ? (owners.data ?? []) : null}
           />
+          {plain && !!counts.data?.unsorted && (
+            <Link className="conversations__new" to="/deals/unsorted">
+              <span className="conversations__new-icon" aria-hidden>
+                <Icon name="download" />
+              </span>
+              <span className="conversations__new-text">
+                {t('unsorted.title')}
+                <small>{t('unsorted.hint')}</small>
+              </span>
+              <span className="conversations__count">{counts.data.unsorted}</span>
+              <Icon name="chevronRight" className="conversations__new-chev" />
+            </Link>
+          )}
           <ConversationList
             list={list}
+            needsReplyTotal={plain ? (counts.data?.needsReply ?? null) : null}
             selectedId={id}
             hrefFor={hrefFor}
             filtered={hasActiveFilters(state)}
@@ -141,6 +163,7 @@ export default function ConversationsPage() {
           <Outlet />
         </section>
       )}
+      {id && !isMobile && <ClientAside clientId={id} />}
     </div>
   );
 }

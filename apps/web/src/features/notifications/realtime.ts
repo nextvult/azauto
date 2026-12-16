@@ -17,7 +17,7 @@ import { badgeKeys, notificationKeys } from './keys';
 import { openNotification } from './open';
 import { isPushType, soundForType } from './registry';
 import { initSoundUnlock, playNotificationSound } from './sound';
-import { notificationText } from './text';
+import { notificationLine, notificationText } from './text';
 import { notificationItemSchema, type NotificationItem, type NotificationsRead } from './types';
 
 async function textOf(n: NotificationItem) {
@@ -30,9 +30,10 @@ function announce(n: NotificationItem): void {
   const kind = soundForType(n.type);
   if (kind) playNotificationSound(kind);
 
-  void textOf(n).then(({ title, body }) => {
+  void textOf(n).then((text) => {
+    const { title, body } = text;
     const client = n.client?.name;
-    toast.info(client ? i18n.t('notifications:withClient', { client, text: title }) : title);
+    toast.info(notificationLine(text, client));
 
     // F.13.6: ovoz yoqiq va sahifa orqa fonda. Web Push shu turni o'zi ko'rsatadi — takrorlanmasin.
     if (!isSoundEnabled() || !isPageHidden()) return;

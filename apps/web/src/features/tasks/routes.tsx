@@ -12,7 +12,22 @@ export const tasksRoutes: RouteObject[] = [
     path: 'tasks',
     ...page(() => import('@/features/tasks/pages/TasksPage'), {
       title: 'nav:tasks',
-      nav: { group: 'sales', order: 80, icon: 'tasks', badgeKey: 'tasksOverdue' },
+      nav: { group: 'main', order: 80, icon: 'tasks', badgeKey: 'tasksOverdue' },
+    }),
+  },
+  {
+    // Ichki sahifa (ota — `/tasks`): «Bajarilganlar» ro'yxati (avval `?view=done`).
+    path: 'tasks/done',
+    ...page(() => import('@/features/tasks/pages/DoneTasksPage'), {
+      title: 'tasks:pages.done',
+    }),
+  },
+  {
+    // Ichki sahifa (ota — `/tasks`): «Xodimlar bo'yicha muddati o'tganlar» (avval o'ng panel).
+    path: 'tasks/team',
+    ...page(() => import('@/features/tasks/pages/TeamTasksPage'), {
+      title: 'tasks:pages.team',
+      permission: 'tasks.readAll',
     }),
   },
 ];

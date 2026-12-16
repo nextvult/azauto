@@ -10,10 +10,11 @@ import { useIsMobile } from '@/lib/useIsMobile';
  * mijoz maydonlari, keyingi modullar) shu jadvalga bitta qator qo'shadi; marshruti esa
  * `routes.tsx` dagi `settingsLayoutRoute(children)` ga.
  *
- * Guruhlar manba 4 tartibida; «Umumiy» (kompaniya, xavfsizlik, ro'yxatlar) manbada alohida bo'lim
- * sifatida yo'q (TZ F.8.1 dan), shuning uchun eng boshida.
+ * Guruhlar va tartib maket ichki menyusidagidek (Savdo → Jamoa va mijozlar → Kanallar → Tizim).
+ * Maketda yo'q, lekin ishlaydigan bo'limlar (kompaniya, xavfsizlik, ro'yxatlar, audit) — «Tizim» da.
+ * `general` hozir bo'sh (eski guruh; bo'sh guruh menyuda chiqmaydi).
  */
-export const SETTINGS_GROUPS = ['general', 'sales', 'clientsTeam', 'channelsAi', 'system'] as const;
+export const SETTINGS_GROUPS = ['sales', 'clientsTeam', 'channelsAi', 'system', 'general'] as const;
 export type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
 
 export type SettingsSection = {
@@ -35,27 +36,6 @@ export type SettingsSection = {
 };
 
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
-  {
-    path: '/settings/company',
-    titleKey: 'settings:sections.company.title',
-    descriptionKey: 'settings:sections.company.description',
-    permission: 'settings.manage',
-    group: 'general',
-  },
-  {
-    path: '/settings/security',
-    titleKey: 'settings:sections.security.title',
-    descriptionKey: 'settings:sections.security.description',
-    permission: 'settings.manage',
-    group: 'general',
-  },
-  {
-    path: '/settings/lists',
-    titleKey: 'settings:sections.lists.title',
-    descriptionKey: 'settings:sections.lists.description',
-    permission: 'settings.manage',
-    group: 'general',
-  },
   // Sahifalari boshqa feature'larda — bu yerda faqat ro'yxat qatori (feature'lararo import yo'q).
   // features/pipeline (`settingsSections.ts`): manba 4 «Savdo» guruhi.
   {
@@ -83,6 +63,24 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     permission: 'settings.manage',
     group: 'sales',
   },
+  // features/conversations (`settingsSections.ts`): tayyor javoblar.
+  {
+    path: '/settings/templates',
+    titleKey: 'conversations:sections.quickReplies.title',
+    descriptionKey: 'conversations:sections.quickReplies.description',
+    introKey: null,
+    permission: 'templates.manage',
+    group: 'sales',
+  },
+  // features/users, features/audit
+  {
+    path: '/settings/users',
+    titleKey: 'settings:sections.users.title',
+    descriptionKey: 'settings:sections.users.description',
+    introKey: 'users:intro',
+    permission: 'users.manage',
+    group: 'clientsTeam',
+  },
   // features/customFields (`settingsSections.ts`): manba 4 «Mijozlar va jamoa» boshida.
   {
     path: '/settings/custom-fields',
@@ -90,14 +88,6 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     descriptionKey: 'customFields:sectionDescription',
     introKey: 'customFields:intro',
     permission: 'settings.manage',
-    group: 'clientsTeam',
-  },
-  // features/users, features/audit
-  {
-    path: '/settings/users',
-    titleKey: 'settings:sections.users.title',
-    descriptionKey: 'settings:sections.users.description',
-    permission: 'users.manage',
     group: 'clientsTeam',
   },
   // Manba 4 «Mijozlar va jamoa»: Aralashuvlar jurnali (01-4.8) — `GET /interventions`.
@@ -109,14 +99,26 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     permission: 'interventions.read',
     group: 'clientsTeam',
   },
-  // features/conversations (`settingsSections.ts`): tayyor javoblar.
   {
-    path: '/settings/templates',
-    titleKey: 'conversations:sections.quickReplies.title',
-    descriptionKey: 'conversations:sections.quickReplies.description',
-    introKey: null,
-    permission: 'templates.manage',
-    group: 'channelsAi',
+    path: '/settings/company',
+    titleKey: 'settings:sections.company.title',
+    descriptionKey: 'settings:sections.company.description',
+    permission: 'settings.manage',
+    group: 'system',
+  },
+  {
+    path: '/settings/security',
+    titleKey: 'settings:sections.security.title',
+    descriptionKey: 'settings:sections.security.description',
+    permission: 'settings.manage',
+    group: 'system',
+  },
+  {
+    path: '/settings/lists',
+    titleKey: 'settings:sections.lists.title',
+    descriptionKey: 'settings:sections.lists.description',
+    permission: 'settings.manage',
+    group: 'system',
   },
   // Texnik audit jurnali (TZ 0.8, `GET /audit`): kirishlar, sessiyalar, sozlamalar — «Tizim».
   {

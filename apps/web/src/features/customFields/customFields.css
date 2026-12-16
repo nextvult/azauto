@@ -15,7 +15,7 @@
 }
 .cf-layout {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(240px, 1fr);
   gap: var(--space-4);
   align-items: start;
 }
@@ -25,13 +25,13 @@
   min-width: 0;
 }
 
-/* Maydon qatori (maket .soz-maydon-qator): № | nomi | turi | bo'lim | ↑ ↓ ✕, variantlar pastda */
+/* Maydon qatori (maket .soz-maydon-qator): № | nomi | turi | (bo'lim) | ↑ ↓ … ✕, variantlar pastda */
 .cf-row {
-  --cf-cols: 24px minmax(0, 1fr) minmax(0, 0.8fr) calc(var(--touch-target) * 3 + 4px);
+  --cf-cols: 20px minmax(0, 1fr) 150px 100px;
   display: grid;
   grid-template-columns: var(--cf-cols);
   align-items: start;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--space-2);
   min-width: 0;
   margin: 0;
   padding: var(--space-2) var(--space-4);
@@ -39,31 +39,21 @@
   border-bottom: 1px solid var(--color-border);
 }
 .cf-row[data-segment] {
-  --cf-cols: 24px minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.8fr)
-    calc(var(--touch-target) * 3 + 4px);
+  --cf-cols: 20px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 100px;
 }
-.cf-row--head {
-  align-items: center;
-  padding-block: 9px;
-  background: var(--color-table-head);
+.cf-row__n {
+  padding-top: 5px;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-}
-.cf-row--head > :first-child,
-.cf-row__n {
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
-.cf-row__n {
-  padding-top: 8px;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-heading);
-  font-variant-numeric: tabular-nums;
-}
-/* Guruh nomi («Maydon N») va ustun yorliqlari — kompyuterda ekran o'quvchi uchun (ustun sarlavhasi bor) */
+/* Guruh nomi («Maydon N») va ustun yorliqlari — kompyuterda faqat ekran o'quvchi uchun (maketda yo'q) */
 .cf-row__legend,
-.cf-row > .ui-field > label {
+.cf-row > .ui-field > label,
+.cf-options .ui-field > label,
+.cf-options .ui-field-hint {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -72,14 +62,35 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.cf-row .ui-field {
+  gap: 0;
+}
+/* Maket .input/.select ixcham: 28px, 12.5px */
+.cf-row .ui-input {
+  min-height: 28px;
+  height: 28px;
+  padding-block: 0;
+  font-size: var(--font-size-sm);
+}
 .cf-row__actions {
-  min-height: var(--control-height);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+}
+.cf-row__actions .ui-button {
+  width: 28px;
+  min-width: 28px;
+  min-height: 28px;
+}
+.cf-row__actions .settings-danger-icon {
+  margin-left: auto;
 }
 .cf-row .cf-options {
   grid-column: 2 / -1;
 }
 
-/* Variantlar: chiplar + kiritish maydoni */
+/* Variantlar: chiplar (tepada) + kiritish maydoni (maket .chip + «Variant, Enter…») */
 .cf-options {
   display: flex;
   flex-direction: column;
@@ -87,9 +98,10 @@
   min-width: 0;
 }
 .cf-options .ui-field {
-  max-width: 320px;
+  max-width: 170px;
 }
 .cf-options__list {
+  order: -1;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -103,12 +115,13 @@
   gap: 2px;
   max-width: 100%;
   min-height: 28px;
-  padding-left: 10px;
+  padding-left: 11px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-full);
   background: var(--color-surface);
-  color: var(--color-text);
-  font-size: var(--font-size-control);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
 }
 .cf-options__item > span {
   min-width: 0;
@@ -117,44 +130,48 @@
   white-space: nowrap;
 }
 .cf-options__item .cf-options__remove {
-  width: 26px;
-  min-width: 26px;
-  min-height: 26px;
+  width: 24px;
+  min-width: 24px;
+  min-height: 24px;
   border-radius: var(--radius-full);
 }
 .cf-options__item .ui-icon {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
 }
 
-.cf-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: center;
-  padding: var(--space-3) var(--space-4) 0;
-}
-/* «Tez qo'shish» (maket chiplar) */
+/* «Tez qo'shish» (maket .card-tana + .field-nom + .chip) */
 .cf-ideas {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 6px;
   align-items: center;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-4);
 }
 .cf-ideas__title {
   flex-basis: 100%;
+  margin-bottom: 2px;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
 }
 .cf-chip.ui-button {
+  min-height: 28px;
+  padding: 0 11px;
+  gap: 6px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-full);
+  background: var(--color-surface);
   color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.cf-chip.ui-button > .ui-icon {
+  width: 13px;
+  height: 13px;
 }
 
-/* «Kartada shunday ko'rinadi» */
+/* «Kartada shunday ko'rinadi» (maket .soz-namuna) */
 .cf-preview {
   position: sticky;
   top: var(--space-4);
@@ -167,10 +184,10 @@
 }
 .cf-preview__list {
   display: grid;
-  grid-template-columns: minmax(90px, 0.8fr) minmax(0, 1.2fr);
+  grid-template-columns: 120px minmax(0, 1fr);
   gap: 9px var(--space-3);
   margin: 0;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-control);
 }
 .cf-preview__row {
   display: contents;
@@ -197,9 +214,6 @@
 
 /* F.14.4: telefonda qator ustma-ust, yorliqlar ko'rinadi */
 @media (max-width: 680px) {
-  .cf-row--head {
-    display: none;
-  }
   .cf-row,
   .cf-row[data-segment] {
     grid-template-columns: 20px minmax(0, 1fr);
@@ -223,7 +237,15 @@
   .cf-row__actions {
     justify-content: flex-end;
   }
-  .cf-toolbar,
+  .cf-row .ui-input {
+    height: auto;
+    min-height: var(--control-height);
+    font-size: var(--font-size-control);
+  }
+  .cf-row__actions .ui-button {
+    width: var(--touch-target);
+    min-height: var(--touch-target);
+  }
   .cf-ideas {
     padding-inline: var(--space-3);
   }

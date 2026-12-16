@@ -223,7 +223,7 @@ export function MessageList(p: Props) {
       >
         {hasNextPage && (
           <div className="chat-older">
-            <Button variant="ghost" data-size="sm" loading={isFetchingNextPage} onClick={loadOlder}>
+            <Button variant="ghost" size="sm" loading={isFetchingNextPage} onClick={loadOlder}>
               {!isFetchingNextPage && <Icon name="up" />}
               {t('older')}
             </Button>
@@ -278,7 +278,7 @@ export function MessageList(p: Props) {
       </div>
       {newCount > 0 && (
         <div className="chat-new">
-          <Button data-size="sm" onClick={scrollToBottom}>
+          <Button size="sm" onClick={scrollToBottom}>
             <Icon name="down" />
             {t('newMessages', { count: newCount })}
           </Button>

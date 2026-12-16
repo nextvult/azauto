@@ -32,17 +32,29 @@ function currentSection(pathname: string): SettingsSection | undefined {
 }
 
 /**
- * Sozlamalar layouti (manba 4, maket «Sozlamalar» `m-sozlamalar.png`): tepada «O'zgarishlar serverga
- * saqlanadi»; chapda yopishqoq bo'limlar menyusi (qidiruv bilan; telefonda yig'iladigan blok) va o'ngda
- * bo'lim sarlavhasi (ikonka, izoh) + `<Outlet/>`.
+ * Bola sahifalar layout'ning o'z joylariga element qo'yadi (`useOutletContext` + `createPortal`;
+ * feature'lararo import yo'q — har feature shu shaklni o'zi e'lon qiladi):
+ * - `headerActions` — sahifa sarlavhasining o'ng tomoni (maket «Qaysi savdo uchun: Dona | Optom»);
+ * - `headBadge` — bo'lim nomi yonidagi belgi (maket «Dona bo'limi»);
+ * - `headActions` — bo'lim sarlavhasining o'ng tomoni (maket «Darhol saqlanadi», «Yangi xodim»).
+ */
+export type SettingsSlots = {
+  headerActions: HTMLElement | null;
+  headBadge: HTMLElement | null;
+  headActions: HTMLElement | null;
+};
+
+/**
+ * Sozlamalar layouti (maket `20-sozlamalar.html`): tepada ixcham sarlavha («Sozlamalar», izoh,
+ * o'ngda bola sahifa joyi); chapda bo'limlar menyusi (qidiruv bilan), o'ngda bo'lim sarlavhasi
+ * (ikonka, nom, izoh) + `<Outlet/>`. 1100 px dan tor ekranda menyu tepadagi tugmaga yig'iladi.
  *
- * Maketda alohida bosh sahifa yo'q: kompyuterda `/settings` → chap menyu + o'ngda birinchi ruxsatli
- * bo'lim (URL shu bo'limga `replace`). «Orqaga» faqat telefonda (kompyuterda chap menyu bor);
- * telefonda `/settings` — bo'limlar ro'yxati sahifasi (qidiruv bilan).
- * Sahifa nomi `<h1>` sifatida Shell'ning yuqori panelida (`handle.title`) — bu yerda takrorlanmaydi. Ruxsat tekshiruvi `RouteGuards` da.
+ * Maketda alohida bosh sahifa yo'q: kompyuterda `/settings` → birinchi ruxsatli bo'lim (URL shu
+ * bo'limga `replace`). Telefonda `/settings` — bo'limlar ro'yxati sahifasi; ichki bo'limda sarlavha
+ * ikonkasi ro'yxatga qaytaradi. Sahifa `<h1>` i Shell yuqori panelida (`handle.title`).
  */
 export default function SettingsLayout() {
-  const { t, ready } = useTranslation(['settings', ...SECTION_NAMESPACES]);
+  const { t, ready } = useTranslation(['settings', 'nav', ...SECTION_NAMESPACES]);
   const matches = useMatches();
   const sections = useVisibleSections();
   const leaf = matches[matches.length - 1];
@@ -54,6 +66,13 @@ export default function SettingsLayout() {
   const redirectTo = isIndex && !isMobile ? firstPath : undefined;
   const showNav = (!isIndex || redirectTo !== undefined) && sections.length > 0;
   const [query, setQuery] = useState('');
+  // Yig'iladigan menyu qaysi bo'limda ochilgan: bo'lim almashsa o'z-o'zidan yopiq bo'ladi
+  const [navOpenAt, setNavOpenAt] = useState<string | null>(null);
+  const [headerActions, setHeaderActions] = useState<HTMLElement | null>(null);
+  const [headBadge, setHeadBadge] = useState<HTMLElement | null>(null);
+  const [headActions, setHeadActions] = useState<HTMLElement | null>(null);
+
+  const navOpen = navOpenAt === pathname;
 
   if (!ready) return <Spinner label={t('common:loading')} />;
 
@@ -61,19 +80,7 @@ export default function SettingsLayout() {
   const found = searchSections(sections, query, (k) => t(k));
   const intro =
     section && section.introKey !== null ? t(section.introKey ?? section.descriptionKey) : null;
-
-  const navBody = (
-    <>
-      <SectionSearch value={query} onChange={setQuery} />
-      <div className="settings-nav__list">
-        {found.length === 0 ? (
-          <p className="settings-nav__empty">{t('search.empty')}</p>
-        ) : (
-          <SectionLinks sections={found} variant="nav" />
-        )}
-      </div>
-    </>
-  );
+  const slots: SettingsSlots = { headerActions, headBadge, headActions };
 
   return (
     <div className="settings-layout" data-index={(isIndex && !redirectTo) || undefined}>
@@ -83,43 +90,70 @@ export default function SettingsLayout() {
             <SettingsIcon name="gear" />
           </span>
         ) : (
-          <Link to="/settings" className="settings-layout__back">
+          <Link
+            to="/settings"
+            className="settings-layout__icon settings-layout__back"
+            aria-label={t('common:back')}
+          >
             <SettingsIcon name="chevronLeft" />
-            {t('common:back')}
           </Link>
         )}
-        <p className="settings-hint">{t('subtitle')}</p>
+        <div className="settings-layout__title">
+          <h2>{t('nav:settings')}</h2>
+          <p className="settings-layout__hint">{t('subtitle')}</p>
+        </div>
+        <div className="settings-layout__actions" ref={setHeaderActions} />
       </header>
-      <div className="settings-layout__body" data-with-nav={showNav && !isMobile}>
-        {showNav &&
-          (isMobile ? (
-            // Telefonda ustma-ust: bo'limlar yig'ilgan, kontentni pastga surmaydi. Bo'lim almashsa yopiladi.
-            <details key={pathname} className="settings-nav settings-nav--mobile">
-              <summary className="settings-nav__toggle">
-                <SettingsIcon name={section ? sectionIcon(section.path) : 'gear'} />
-                <span className="settings-nav__toggle-name">
-                  {section ? t(section.titleKey) : t('sectionsNav')}
-                </span>
-                <SettingsIcon name="chevronDown" className="settings-nav__chevron" />
-              </summary>
-              <nav aria-label={t('sectionsNav')}>{navBody}</nav>
-            </details>
-          ) : (
-            <nav aria-label={t('sectionsNav')} className="settings-nav">
-              {navBody}
-            </nav>
-          ))}
+      <div className="settings-layout__body" data-with-nav={showNav}>
+        {showNav && (
+          <nav
+            aria-label={t('sectionsNav')}
+            className="settings-nav"
+            data-open={navOpen || undefined}
+          >
+            {/* Tor ekranda (≤ 1100 px) menyu shu tugmaga yig'iladi (maket .soz-nav-tugma) */}
+            <button
+              type="button"
+              className="settings-nav__toggle"
+              aria-expanded={navOpen}
+              onClick={() => setNavOpenAt(navOpen ? null : pathname)}
+            >
+              <SettingsIcon name="gear" />
+              <span className="settings-nav__toggle-name">
+                {section ? t(section.titleKey) : t('sectionsNav')}
+              </span>
+              <span className="settings-nav__toggle-count">
+                {t('sectionsCount', { count: sections.length })}
+              </span>
+              <SettingsIcon name="chevronDown" className="settings-nav__chevron" />
+            </button>
+            <SectionSearch value={query} onChange={setQuery} />
+            <div className="settings-nav__list">
+              {found.length === 0 ? (
+                <p className="settings-nav__empty">{t('search.empty')}</p>
+              ) : (
+                <SectionLinks sections={found} />
+              )}
+            </div>
+          </nav>
+        )}
         <div className="settings-layout__content">
-          {/* Bo'lim nomi yuqori paneldagi `<h1>` da — bu yerda faqat ikonka va izoh (takror yo'q). */}
           {section && intro && (
             <div className="settings-head">
               <span className="settings-head__icon">
                 <SettingsIcon name={sectionIcon(section.path)} />
               </span>
-              <p className="settings-head__intro">{intro}</p>
+              <div className="settings-head__text">
+                <h2 className="settings-head__title">
+                  {t(section.titleKey)}
+                  <span className="settings-head__badge" ref={setHeadBadge} />
+                </h2>
+                <p className="settings-head__intro">{intro}</p>
+              </div>
+              <div className="settings-head__actions" ref={setHeadActions} />
             </div>
           )}
-          {redirectTo ? <Navigate to={redirectTo} replace /> : <Outlet />}
+          {redirectTo ? <Navigate to={redirectTo} replace /> : <Outlet context={slots} />}
         </div>
       </div>
     </div>

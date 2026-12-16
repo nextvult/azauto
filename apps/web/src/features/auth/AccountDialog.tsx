@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/useAuth';
 import { InstallSection } from '@/pwa';
 import { Button, Dialog } from '@/ui';
+import { useChangePasswordMutation } from './api';
 import { Icon } from './icons';
-import { ChangePasswordForm } from './ChangePasswordForm';
+import { CHANGE_PASSWORD_FORM_ID, ChangePasswordForm } from './ChangePasswordForm';
 import { SessionsSection } from './SessionsSection';
 import './auth.css';
 
@@ -28,9 +29,11 @@ export type AccountDialogProps = { open: boolean; onClose: () => void };
  * Shell ochadi: `UserMenu` → `onOpenAccount` (lazy import, default eksport).
  */
 export function AccountDialog({ open, onClose }: AccountDialogProps): ReactNode {
-  const { t } = useTranslation(['account', 'shell']);
+  const { t } = useTranslation(['account', 'shell', 'common']);
   const { user, logout } = useAuth();
   const [loggingOut, setLoggingOut] = useState(false);
+  // Forma tanada, «Parolni almashtirish» tugmasi oyna oyog'ida (maket) — holat shu yerda.
+  const changePassword = useChangePasswordMutation();
 
   if (!user) return null;
 
@@ -48,7 +51,9 @@ export function AccountDialog({ open, onClose }: AccountDialogProps): ReactNode 
     <Dialog
       open={open}
       onClose={onClose}
+      size="sm"
       title={t('dialog.title')}
+      description={t('password.title')}
       footer={
         <>
           <Button
@@ -59,6 +64,15 @@ export function AccountDialog({ open, onClose }: AccountDialogProps): ReactNode 
           >
             <Icon name="logout" />
             {t('dialog.logout')}
+          </Button>
+          <Button onClick={onClose}>{t('common:cancel')}</Button>
+          <Button
+            type="submit"
+            form={CHANGE_PASSWORD_FORM_ID}
+            variant="primary"
+            loading={changePassword.isPending}
+          >
+            {t('password.submit')}
           </Button>
         </>
       }
@@ -86,10 +100,11 @@ export function AccountDialog({ open, onClose }: AccountDialogProps): ReactNode 
             </div>
           )}
         </section>
-        <ChangePasswordForm />
-        <SessionsSection enabled={open} />
+        <ChangePasswordForm mutation={changePassword} />
         {/* F.13.3: «Ilova qilib o'rnatish» — faqat hali o'rnatilmagan bo'lsa (aks holda hech narsa). */}
         <InstallSection />
+        {/* Maketda yo'q, lekin ishlaydigan funksiya (F.8.1) — forma ostida, maket uslubida. */}
+        <SessionsSection enabled={open} />
       </div>
     </Dialog>
   );

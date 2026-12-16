@@ -18,8 +18,16 @@ export type DialogProps = {
   footer?: ReactNode;
   /** Fon bosilganda yopilmasin (masalan saqlanmagan forma). */
   dismissOnOverlay?: boolean;
-  /** Kenglik: `sm` 420 px (tasdiqlash), `md` 560 px (standart, forma), `lg` 880 px. */
+  /** Kenglik: `sm` 420 px (tasdiqlash), `md` 600 px (standart, forma), `lg` 880 px. */
   size?: 'sm' | 'md' | 'lg';
+  /** Aniq kenglik (px) — maketdagi nostandart oyna uchun (masalan 520). `size` dan ustun. */
+  width?: number;
+  /** Sarlavha ostidagi izoh (maket `.modal-bosh .card-izoh`); `aria-describedby` bilan bog'lanadi. */
+  description?: ReactNode;
+  /** Sarlavha va yopish tugmasi orasidagi qo'shimcha joy (segment, kurs belgisi va h.k.). */
+  headerExtra?: ReactNode;
+  /** `right` — o'ngdan chiquvchi panel (maket `.drawer`, standart kengligi 480 px). */
+  placement?: 'center' | 'right';
 };
 
 const FOCUSABLE =
@@ -53,9 +61,14 @@ export function Dialog({
   footer,
   dismissOnOverlay = true,
   size = 'md',
+  width,
+  description,
+  headerExtra,
+  placement = 'center',
 }: DialogProps) {
   const { t } = useTranslation('common');
   const titleId = useId();
+  const descriptionId = `${titleId}-desc`;
   const panelRef = useRef<HTMLDivElement>(null);
   useEscStack(onClose, open);
 
@@ -74,6 +87,7 @@ export function Dialog({
   return createPortal(
     <div
       className="ui-dialog-overlay"
+      data-placement={placement === 'right' ? 'right' : undefined}
       onMouseDown={(e) => {
         if (dismissOnOverlay && e.target === e.currentTarget) onClose();
       }}
@@ -85,11 +99,22 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
+        data-placement={placement === 'right' ? 'right' : undefined}
+        style={width ? { maxWidth: width } : undefined}
         tabIndex={-1}
         onKeyDown={trapTab}
       >
         <header className="ui-dialog-header">
-          <h2 id={titleId}>{title}</h2>
+          <div className="ui-dialog-heading">
+            <h2 id={titleId}>{title}</h2>
+            {description && (
+              <p id={descriptionId} className="ui-dialog-description">
+                {description}
+              </p>
+            )}
+          </div>
+          {headerExtra && <div className="ui-dialog-extra">{headerExtra}</div>}
           <button
             type="button"
             className="ui-icon-button"
@@ -106,4 +131,11 @@ export function Dialog({
     </div>,
     document.body,
   );
+}
+
+export type DrawerProps = Omit<DialogProps, 'placement' | 'size'>;
+
+/** O'ngdan chiquvchi panel (maket `.drawer`): `Dialog` ning o'zi (Esc steki, fokus tuzog'i). */
+export function Drawer({ width = 480, ...props }: DrawerProps) {
+  return <Dialog {...props} width={width} placement="right" />;
 }

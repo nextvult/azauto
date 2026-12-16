@@ -11,7 +11,7 @@ export const clientsRoutes: RouteObject[] = [
     path: 'clients',
     ...page(() => import('@/features/clients/list/ClientsPage'), {
       title: 'nav:clients',
-      nav: { group: 'sales', order: 90, icon: 'clients' },
+      nav: { group: 'main', order: 90, icon: 'clients' },
       namespaces: ['clients'],
     }),
   },
@@ -24,7 +24,10 @@ export const clientsRoutes: RouteObject[] = [
     }),
   },
   {
-    path: 'clients/:id',
+    // Kartaning ichki sahifalari (tablar) — ixtiyoriy segment: `/clients/:id` (Asosiy),
+    // `/clients/:id/cars|shop|purchases|complaints|requests|history|extra`. Bitta marshrut — tab
+    // almashganda karta qayta yaratilmaydi (avtosaqlash formasi va chat holati saqlanadi).
+    path: 'clients/:id/:tab?',
     ...page(() => import('@/features/clients/card/ClientCardPage'), {
       title: 'nav:clients',
       listPath: '/clients',

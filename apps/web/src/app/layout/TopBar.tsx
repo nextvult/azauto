@@ -2,19 +2,28 @@ import {
   type ComponentType,
   type KeyboardEvent,
   type ReactNode,
-  type Ref,
   Suspense,
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useMatches } from 'react-router';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { NotificationsSlot } from '@/app/layout/featureSlots';
 import { ShellIcon } from '@/app/layout/icons';
+import { AttendanceControl, OrderButton, SystemStatusButton } from '@/app/layout/TopBarActions';
 import { UserMenu } from '@/app/layout/UserMenu';
-import { type NavItem, type RouteHandle, useNavItems } from '@/app/router';
+import {
+  NAV_PARENT_OWN_HEADING,
+  type NavItem,
+  navParentOf,
+  navParentRootOf,
+  type RouteHandle,
+  routeTitleOf,
+  useNavItems,
+} from '@/app/router';
 import { useMenuCollapsed } from '@/app/preferences';
 import { useSegment } from '@/app/segmentStore';
 import { useDocumentMeta } from '@/app/useDocumentMeta';
@@ -22,6 +31,21 @@ import { useNetworkStage } from '@/api/networkActivity';
 import { useHotkey } from '@/lib/hotkeys';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { Button, Input, Spinner } from '@/ui';
+
+/** Maket ≤1100 px: qidiruv maydoni yashirinadi, o'rnida ikonka tugmasi (bosilsa panel ustida ochiladi). */
+const NARROW_QUERY = '(max-width: 1100px)';
+function subscribeNarrow(cb: () => void): () => void {
+  const mql = window.matchMedia(NARROW_QUERY);
+  mql.addEventListener('change', cb);
+  return () => mql.removeEventListener('change', cb);
+}
+function useIsNarrow(): boolean {
+  return useSyncExternalStore(
+    subscribeNarrow,
+    () => window.matchMedia(NARROW_QUERY).matches,
+    () => false,
+  );
+}
 
 // Yuqori panel (manba 3.2, F.12.6; maket `.panel`): chapda sahifa nomi va ostida yo'l, keyin global
 // qidiruv (Ctrl+K), modul slotlari, bildirishnoma va xodim menyusi. Savdo turi, til va tema — xodim
@@ -40,9 +64,9 @@ const SEARCH_KBD = /Mac|iPhone|iPad/.test(
  */
 export type TopBarSlotName = 'order' | 'attendance' | 'systemStatus' | 'notifications';
 const SLOTS: Record<TopBarSlotName, ComponentType | null> = {
-  order: null, // «+ Buyurtma» — 4-modul
-  attendance: null, // davomat tugmasi — 5-modul
-  systemStatus: null, // tizim holati belgisi (admin) — 9-modul
+  order: OrderButton, // «+ Buyurtma» → `/orders/new` (maket)
+  attendance: AttendanceControl, // davomat bloki (API yo'q — tab xotirasida, `TopBarActions.tsx`)
+  systemStatus: SystemStatusButton, // tizim holati belgisi (admin) → Ish stolidagi blok
   notifications: NotificationsSlot, // bildirishnoma qo'ng'irog'i — 3-modul (lazy)
 };
 const SLOT_ORDER: readonly TopBarSlotName[] = [
@@ -52,7 +76,13 @@ const SLOT_ORDER: readonly TopBarSlotName[] = [
   'notifications',
 ];
 
-type Crumbs = { title: string | null; group: string | null; section: string | null };
+type Crumbs = {
+  title: string | null;
+  group: string | null;
+  section: string | null;
+  /** `<h1>`: odatda sahifa nomi; tab-sahifada (`NAV_PARENTS`) — ota sahifa nomi (maket «Katalog»). */
+  heading: string | null;
+};
 
 /**
  * Eng chuqur `title` (F.12.6) va joriy sahifa tegishli menyu punkti (eng uzun mos yo'l): undan
@@ -69,7 +99,10 @@ function useCrumbs(): Crumbs {
     if (h?.title) title = h.title;
   }
   let best: NavItem | null = null;
-  for (const i of items) {
+  // Tab-sahifa (Tovar bazasi) yo'li ota punktdan: «Savdo › Katalog › Tovar bazasi» (maket).
+  const parent = navParentOf(pathname);
+  if (parent) best = items.find((i) => i.path === parent) ?? null;
+  for (const i of best ? [] : items) {
     const p = i.path.replace(/\/+$/, '');
     if (pathname !== p && !pathname.startsWith(`${p}/`)) continue;
     if (!best || p.length > best.path.length) best = i;
@@ -77,44 +110,54 @@ function useCrumbs(): Crumbs {
   return {
     title,
     group: best?.handle.nav?.group ?? null,
-    section: best?.handle.title ?? null,
+    // Tab-sahifada ota sahifa sarlavhasi («Katalog»), oddiy ichki sahifada menyu nomi.
+    section: best
+      ? ((parent ? best.handle.title : undefined) ??
+        best.handle.nav?.label ??
+        best.handle.title ??
+        null)
+      : null,
+    heading: headingOf(pathname, parent ? (best?.handle.title ?? null) : null, title),
   };
 }
 
-/** «guruh › bo'lim › sahifa»: ketma-ket takrorlar bitta («Savdo › Savdo» emas). */
-function joinCrumbs(parts: ReadonlyArray<string | null | undefined>): string[] {
-  const out: string[] = [];
-  for (const p of parts) if (p && p !== out[out.length - 1]) out.push(p);
-  return out;
+/**
+ * `<h1>`: oddiy sahifada o'z nomi; tab-sahifada (`NAV_PARENTS`) — ota sahifa nomi (maket: Tovar
+ * bazasi → «Katalog»), `NAV_PARENT_OWN_HEADING` dagilarida esa o'sha ildiz sahifa nomi (Nazorat va
+ * uning ichki sahifalari → «Nazorat», «Analitika» emas).
+ */
+function headingOf(
+  pathname: string,
+  parentTitle: string | null,
+  title: string | null,
+): string | null {
+  const root = navParentRootOf(pathname);
+  if (!root || !parentTitle) return title;
+  if (NAV_PARENT_OWN_HEADING.has(root)) return routeTitleOf(root) ?? title;
+  return parentTitle;
 }
 
-/** Telefonda menyu panelini ochadigan tugma (`Shell` boshqaradi, F.14.4). */
-export type NavToggle = {
-  controls: string;
-  open: boolean;
-  onToggle: () => void;
-};
+/** «guruh › bo'lim › sahifa» (maketdagidek: guruh va sahifa nomi bir xil bo'lsa ham ikkalasi). */
+function joinCrumbs(parts: ReadonlyArray<string | null | undefined>): string[] {
+  return parts.filter((p): p is string => Boolean(p));
+}
 
-export function TopBar({
-  onOpenAccount,
-  navToggle,
-  navToggleRef,
-}: {
-  onOpenAccount?: () => void;
-  navToggle?: NavToggle;
-  /** Panel yopilganda fokus shu tugmaga qaytadi (`Shell`). */
-  navToggleRef?: Ref<HTMLButtonElement>;
-}): ReactNode {
-  const { t } = useTranslation(['shell', 'nav']);
-  // F.14.4: telefonda bitta qator — yo'l (breadcrumb) yashiriladi (bo'lim menyu panelining pastida),
+export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): ReactNode {
+  const { title, group, section, heading } = useCrumbs();
+  // Tab-sahifada ota sahifa sarlavhasi boshqa (lazy) namespace'da: shu yerda yuklanadi.
+  const extraNs = [heading, section]
+    .map((k) => (k && k.includes(':') ? k.slice(0, k.indexOf(':')) : null))
+    .filter((n): n is string => n !== null && n !== 'shell' && n !== 'nav');
+  const { t } = useTranslation(['shell', 'nav', ...new Set(extraNs)]);
+  // F.14.4: telefonda bitta qator — yo'l (breadcrumb) yashiriladi. Tor ekranda (≤1100, maket)
   // qidiruv maydoni tugma bilan ochiladi. Til, tema, savdo turi — xodim menyusida.
   const isMobile = useIsMobile();
+  const isNarrow = useIsNarrow();
   const { collapsed } = useMenuCollapsed();
   const [searchOpen, setSearchOpen] = useState(false);
   const searchId = useId();
   const searchToggleRef = useRef<HTMLButtonElement>(null);
-  const showSearch = !isMobile || searchOpen;
-  const { title, group, section } = useCrumbs();
+  const showSearch = !isNarrow || searchOpen;
   const { data: publicSettings } = usePublicSettingsQuery();
   const companyName = publicSettings?.['company.name'];
   const segment = useSegment();
@@ -143,7 +186,7 @@ export function TopBar({
     e.preventDefault();
     setQuery('');
     e.currentTarget.blur();
-    if (isMobile) {
+    if (isNarrow) {
       // Maydon yashiriladi — fokus uni ochgan tugmaga qaytadi.
       setSearchOpen(false);
       searchToggleRef.current?.focus();
@@ -151,11 +194,12 @@ export function TopBar({
   };
 
   const pageTitle = title ? t(title) : '';
+  const headingText = heading ? t(heading) : '';
   // Manba 3.2: «guruh › sahifa · Dona/Optom savdo».
   const trade = t('shell:segment.trade', { segment: t(`shell:segment.${segment}`) });
   const crumbs = joinCrumbs([
     group ? t(`nav:groups.${group}`) : null,
-    section ? t(section) : null,
+    section && t(section) !== pageTitle ? t(section) : null,
     pageTitle,
   ]);
 
@@ -164,24 +208,15 @@ export function TopBar({
   useDocumentMeta({ title: pageTitle, company: companyName });
 
   return (
-    <header className="topbar" data-mobile={isMobile ? 'true' : undefined}>
-      {navToggle && (
-        <Button
-          ref={navToggleRef}
-          variant="ghost"
-          className="topbar__icon-button"
-          data-icon-only=""
-          aria-label={t('shell:sidebar.drawerOpen')}
-          aria-expanded={navToggle.open}
-          aria-controls={navToggle.controls}
-          onClick={navToggle.onToggle}
-        >
-          <ShellIcon name="menu" />
-        </Button>
-      )}
+    <header
+      className="topbar"
+      data-mobile={isMobile ? 'true' : undefined}
+      data-narrow={isNarrow ? 'true' : undefined}
+      data-search-open={isNarrow && searchOpen ? 'true' : undefined}
+    >
       <div className="topbar__title">
         <div className="topbar__heading">
-          <h1>{pageTitle}</h1>
+          <h1>{headingText}</h1>
           {/* F.10 «Sekin aloqa (1)»: so'rov 0,3 s dan uzoq bo'lsa sarlavha yonida aylanuvchi belgi. */}
           {stage !== 'idle' && <Spinner label={t('shell:topbar.loading')} />}
         </div>
@@ -192,7 +227,7 @@ export function TopBar({
           </nav>
         )}
       </div>
-      {isMobile && (
+      {isNarrow && (
         <Button
           ref={searchToggleRef}
           variant="ghost"
@@ -229,8 +264,12 @@ export function TopBar({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onSearchKeyDown}
+          // Tor ekranda panel ustidagi maydon: bo'sh holda fokus ketsa yopiladi (maketdagidek).
+          onBlur={() => {
+            if (isNarrow && !query) setSearchOpen(false);
+          }}
         />
-        {!isMobile && (
+        {!isNarrow && (
           <kbd className="topbar__kbd" aria-hidden="true">
             {SEARCH_KBD}
           </kbd>

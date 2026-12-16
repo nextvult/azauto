@@ -7,6 +7,7 @@ import { Button } from '@/ui';
 import { dueLabel } from '../due';
 import { useClientTasks } from '../queries';
 import type { DealPrimaryTask } from '../types';
+import { dueText } from './format';
 import { IconClock, IconWarning } from './icons';
 import { TaskDialog } from './TaskDialog';
 import '../tasks.css';
@@ -50,10 +51,7 @@ export function DealMainTask({ primaryTask, clientId, dealId, compact }: DealMai
     shown = label;
   } else {
     const l = dueLabel(primaryTask.dueAt, { now: new Date(), timeZone, locale });
-    label =
-      l.kind === 'date'
-        ? t('due.date', { date: l.date, time: l.time })
-        : t(`due.${l.kind}`, { time: l.time });
+    label = dueText(l, t);
     shown = compact && l.kind === 'today' ? l.time : label;
   }
 

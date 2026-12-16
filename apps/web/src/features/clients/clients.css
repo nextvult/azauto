@@ -6,53 +6,10 @@
 .clients-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  /* Maket oraliqlari: sarlavha 18px, tablar 12px, filtr 16px (margin bilan quyida). */
+  gap: 0;
   min-height: 0;
   min-width: 0;
-}
-
-/* ---------- Sahifa boshi (maket `.sahifa-bosh`) ---------- */
-.clients-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-  min-height: 56px;
-}
-.clients-head__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 11px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  color: var(--color-accent-text);
-  box-shadow: var(--shadow-card);
-}
-.clients-head__text {
-  flex: 1 1 280px;
-  min-width: 0;
-}
-.clients-head__text h2 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: var(--font-weight-heading);
-  letter-spacing: -0.012em;
-  line-height: var(--line-height-tight);
-}
-.clients-head__text p {
-  margin: 3px 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-md);
-}
-.clients-head__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-left: auto;
 }
 
 /* ---------- Ro'yxat turi (maket `.mj-turlar`) ---------- */
@@ -62,12 +19,10 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+  margin-bottom: 12px;
 }
 .clients-tabs__title {
   display: inline-flex;
-  /* Doim alohida qatorda: sanoqlar (badge) yoki shrift yuklanganda tablar sarlavha yoniga sig'ib-
-     sig'may qolib, pastdagi filtr va jadval sakramasin (jonli sinov Y1: CLS 0.11). */
-  flex-basis: 100%;
   align-items: center;
   gap: 6px;
   color: var(--color-text-secondary);
@@ -81,10 +36,12 @@
   min-width: 0;
   max-width: 100%;
 }
-.clients-tabs .ui-tabs [role='tablist'] {
-  padding: 4px;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+/* Sarlavha bilan tablar bir qatorga sig'masa (1024px), sarlavha o'z qatorida qoladi — maketdagidek.
+   Tablar 5 ta va sanoq joyi oldindan band, shuning uchun kenglik yuklanishda o'zgarmaydi (CLS 0). */
+@media (max-width: 1279px) {
+  .clients-tabs__title {
+    flex-basis: 100%;
+  }
 }
 /* Kompyuterda (sichqoncha) yashirin gorizontal aylantirish o'rniga keyingi qatorga o'tadi: 1024px da
    oxirgi tablar ko'rinmay qolardi (jonli sinov Y1). Telefonda — barmoq bilan suriladigan bitta qator. */
@@ -95,6 +52,7 @@
 }
 /* ---------- Filtr paneli (maket `.filtr-panel`) ---------- */
 .clients-filters {
+  margin-bottom: 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -126,7 +84,7 @@
   max-width: 460px;
 }
 .clients-filters__owner {
-  flex: 0 1 220px;
+  flex: 0 0 auto;
   min-width: 170px;
 }
 /* Yorliq va izoh ko'rinmaydi (maketda placeholder), lekin ekran o'quvchiga qoladi. */
@@ -168,6 +126,7 @@
   background: var(--color-accent-soft);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  margin-bottom: 16px;
 }
 .clients-bulk__count {
   color: var(--color-accent-text);
@@ -193,6 +152,7 @@
 }
 .clients-section__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   min-height: 56px;
@@ -211,6 +171,7 @@
   color: var(--color-text-secondary);
 }
 .clients-section__title {
+  flex: 1;
   min-width: 0;
 }
 .clients-section__title h3 {
@@ -221,6 +182,7 @@
   gap: var(--space-2);
   font-size: var(--font-size-h3);
   font-weight: var(--font-weight-bold);
+  line-height: 1.45;
 }
 .clients-section__title p {
   margin: 2px 0 0;
@@ -228,13 +190,27 @@
   font-size: var(--font-size-sm);
 }
 .clients-section__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 49px;
   padding: 10px 16px;
   border-top: 1px solid var(--color-border);
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   background: var(--color-surface-2);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
 }
+.clients-section__foot b {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+.clients-section__foot .ui-button .clients-icon {
+  margin-left: 2px;
+}
+
 .clients-section > .ui-empty,
 .clients-section > .ui-error,
 .clients-section > .ui-spinner {
@@ -257,17 +233,28 @@
   min-height: 0;
   font-size: var(--font-size-control);
 }
-.clients-table[data-columns='full'] {
+.clients-table[data-columns='full'],
+.clients-table[data-columns='requests'],
+.clients-table[data-columns='complaints'] {
   /* Ustunlarning eng kichik kengliklari yig'indisi (quyidagi grid bilan mos) */
   min-width: 880px;
 }
+/* Maket `.table-zich` ustun kengliklari (1440px: 37 · 339 · 194 · 69 · 207 · 165 · 131). */
 .clients-row {
   display: grid;
   grid-template-columns:
-    44px minmax(14rem, 3fr) minmax(8rem, 1.6fr) 4.5rem minmax(9rem, 1.6fr)
-    minmax(8rem, 1fr) 8.5rem;
+    37px minmax(14rem, 339fr) minmax(8rem, 194fr) 69px minmax(9rem, 207fr)
+    minmax(8rem, 165fr) 131px;
   align-items: center;
   border-bottom: 1px solid var(--color-border);
+}
+.clients-row[data-columns='requests'] {
+  grid-template-columns:
+    37px minmax(12rem, 1.3fr) minmax(16rem, 2fr) minmax(9rem, 1fr) 131px
+    8.5rem;
+}
+.clients-row[data-columns='complaints'] {
+  grid-template-columns: 37px minmax(12rem, 1.3fr) minmax(16rem, 3fr) 131px 8.5rem;
 }
 .clients-row[data-columns='mobile'] {
   grid-template-columns: 40px minmax(0, 1fr) 5.5rem;
@@ -282,11 +269,19 @@
   min-width: 0;
   padding: 7px 9px;
 }
+.clients-row--body {
+  min-height: 52px;
+}
+/* Sarlavha balandligi matn qatoridan (maket 42px): katakcha uni cho'zmaydi. */
+.clients-row--header > :first-child {
+  display: flex;
+  align-items: center;
+  height: 0;
+  min-height: 100%;
+  overflow: visible;
+}
 .clients-row > :first-child {
   padding-left: 12px;
-}
-.clients-row > :last-child {
-  padding-right: 16px;
 }
 .clients-row--header {
   background: var(--color-table-head);
@@ -297,8 +292,10 @@
   white-space: nowrap;
 }
 .clients-row--header > [role='columnheader'] {
-  padding-top: 10px;
-  padding-bottom: 10px;
+  /* Maket `th`: 42px qator (10px padding + 18.85px qator + sticky chegara). */
+  padding-top: 11px;
+  padding-bottom: 11px;
+  line-height: 19px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -316,19 +313,63 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.clients-row--body > .clients-num {
+.clients-row--body > .clients-num b {
   font-weight: var(--font-weight-bold);
 }
-.clients-row--body > .clients-num[data-empty] {
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-normal);
+.clients-row--body > .clients-num .clients-faint {
+  font-size: var(--font-size-sm);
+}
+.clients-vehicle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.clients-vehicle__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.clients-more {
+  flex: none;
+}
+.clients-more {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.clients-contact {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+.clients-text {
+  color: var(--color-text);
+  white-space: normal;
+}
+.clients-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: currentColor;
 }
 .clients-scroll {
   position: relative;
   overflow-y: auto;
   overflow-x: hidden;
-  height: max(260px, calc(100vh - 470px));
-  height: max(260px, calc(100dvh - 470px));
+  /* Maket `.table-wrap`: max-height calc(100vh - 460px), sarlavha (42px) shu ichida. */
+  /* Kam qator bo'lsa jadval qisqaradi (maket `max-height`), ko'p bo'lsa shu balandlikda aylanadi. */
+  min-height: 218px;
+  max-height: max(218px, calc(100vh - 502px));
+  max-height: max(218px, calc(100dvh - 502px));
 }
 .clients-scroll__inner {
   position: relative;
@@ -345,8 +386,8 @@
 }
 @media (max-width: 680px) {
   .clients-scroll {
-    height: 70vh;
-    height: 70dvh;
+    max-height: 70vh;
+    max-height: 70dvh;
   }
 }
 
@@ -366,6 +407,7 @@
   color: var(--color-avatar-fg);
   font-size: 12px;
   font-weight: var(--font-weight-heading);
+  letter-spacing: 0.01em;
   line-height: 1;
   overflow: hidden;
   user-select: none;
@@ -409,21 +451,20 @@
   flex: none;
   color: var(--color-text-secondary);
 }
-.clients-star .clients-icon {
-  fill: currentColor;
-}
 .clients-id {
   flex: none;
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .clients-muted {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
-.clients-cell-client .clients-muted {
+.clients-sub {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
 }
 .clients-faint {
@@ -438,6 +479,10 @@
   background: var(--color-surface-3);
   color: var(--color-text-secondary);
 }
+.clients-channel .clients-icon {
+  width: 13px;
+  height: 13px;
+}
 .clients-owner {
   display: inline-flex;
   align-items: center;
@@ -445,28 +490,29 @@
   max-width: 100%;
   min-width: 0;
 }
+.clients-owner--plain {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .clients-owner__name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.clients-footer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  /* «Yana yuklash» tugmasi va spinner almashganda balandlik o'zgarmasin (aylantirishda sakrash yo'q). */
-  min-height: calc(var(--control-height-sm) + 2 * var(--space-2));
-  padding: var(--space-2) var(--space-3);
-}
 
 /* ---------- Savat sahifasi ---------- */
 .clients-trash .ui-table .clients-muted {
   display: block;
+}
+.clients-trash .clients-cell-client__name {
+  font-weight: var(--font-weight-bold);
+}
+.clients-trash__more {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-3);
 }
 
 /* ---------- Oynalar ---------- */
@@ -485,6 +531,10 @@
   border-color: var(--color-accent-text);
   background: var(--color-accent-soft);
 }
+/* Maket `.card-izoh.muted` («Yangi mijoz») — 14 px izoh. */
+.clients-dialog-desc-md {
+  font-size: var(--font-size-md);
+}
 .clients-form {
   display: flex;
   flex-direction: column;
@@ -492,19 +542,10 @@
 }
 
 @media (max-width: 680px) {
-  .clients-head__text h2 {
-    font-size: var(--font-size-xl);
-  }
-  .clients-head__actions {
-    margin-left: 0;
-  }
   .clients-filters__search,
   .clients-filters__owner {
     flex: 1 1 100%;
     max-width: none;
-  }
-  .clients-filters__label {
-    display: none;
   }
 }
 .clients-trash__name {

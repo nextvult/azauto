@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import type { DueLabel, DueRelative } from '../due';
 import type { TaskAutoLine, TaskCardData } from '../types';
 
 /** `task.auto.awaitingReply` → `awaitingReply` (kalit `tasks:autoLine.<qism>`). */
@@ -22,4 +23,31 @@ export function taskText(
   if (task.text) return task.text;
   if (task.autoLines.length) return task.autoLines.map((l) => autoLineText(l, t)).join(' · ');
   return t(`types.${task.type}`);
+}
+
+/** Muddat yozuvi (kichik harf bilan boshlanadi; kartochkada CSS bosh harf qiladi). */
+export function dueText(label: DueLabel, t: TFunction): string {
+  if (label.kind === 'date') {
+    const month = t(`months.${label.month}`, { defaultValue: '' });
+    return month
+      ? t('due.dayMonth', { day: label.day, month, time: label.time })
+      : t('due.date', { date: label.date, time: label.time });
+  }
+  return t(`due.${label.kind}`, { time: label.time });
+}
+
+/** Ikkinchi qator: «4 soat 40 daq o'tdi», «10 daqiqadan keyin» (maket `.vz-mudd span`). */
+export function dueRelativeText(rel: DueRelative | null, t: TFunction): string {
+  if (!rel) return '';
+  return t(`relative.${rel.kind}`, rel);
+}
+
+/** Mas'ul avatari uchun bosh harflar (ism-familiya → «IF»); faqat bezak, to'liq ism yonida. */
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const letters = parts.length > 1 ? [parts[0], parts.at(-1)] : [parts[0]];
+  return letters
+    .map((p) => (p ? Array.from(p)[0] : ''))
+    .join('')
+    .toUpperCase();
 }

@@ -38,8 +38,11 @@ function FileView({ file, locale }: { file: MessageFile; locale: string }) {
   const imageSrc = safeImageUrl(file.previewUrl) ?? safeImageUrl(file.url);
   if (file.mime.startsWith('image/') && imageSrc) {
     return (
-      <a href={file.url} target="_blank" rel="noreferrer">
+      <a className="chat-image-link" href={file.url} target="_blank" rel="noreferrer">
         <img className="chat-image" src={imageSrc} alt={file.name} loading="lazy" />
+        <span className="chat-image-name" aria-hidden>
+          {file.name} · {formatBytes(file.size, locale)}
+        </span>
       </a>
     );
   }
@@ -82,7 +85,7 @@ function Body({ m, locale }: { m: ChatMessage; locale: string }) {
     const icon = EVENT_ICON[code];
     return (
       <>
-        <p className="chat-event">
+        <p className="chat-event" data-multi={fields.length > 0 || undefined}>
           {icon && <Icon name={icon} />}
           {t(`event.${code}`, { ...params, defaultValue: m.text ?? code })}
         </p>
@@ -149,9 +152,9 @@ function Body({ m, locale }: { m: ChatMessage; locale: string }) {
         {m.text}
         {m.clientDeleted && <span className="chat-muted"> {t('clientDeletedMark')}</span>}
         {m.editedAt && (
-          <span className="chat-muted" title={t('edited')}>
-            {' '}
-            ✎
+          <span className="chat-muted chat-edited" title={t('edited')}>
+            <Icon name="pencil" />
+            <span className="ui-visually-hidden">{t('edited')}</span>
           </span>
         )}
       </p>,
@@ -165,11 +168,11 @@ function authorLabel(m: ChatMessage, t: TFunction<'chat'>): string | null {
     case 'USER':
       return m.author?.name ?? null;
     case 'AI':
-      return `🤖 ${t('author.ai')}`;
+      return t('author.ai');
     case 'AUTO':
-      return `🤖 ${t('author.auto')}`;
+      return t('author.auto');
     case 'EXTERNAL':
-      return `📱 ${t('author.external')}`;
+      return t('author.external');
     default:
       return null;
   }
@@ -229,7 +232,7 @@ function FailedRow({ m, onRetry }: { m: ChatMessage; onRetry: () => void }) {
         {t('status.failed')}
         {reason && `: ${reason}`}
       </span>
-      <Button variant="ghost" data-size="sm" className="chat-retry" onClick={onRetry}>
+      <Button variant="ghost" size="sm" className="chat-retry" onClick={onRetry}>
         {t('status.retry')}
       </Button>
     </p>
@@ -243,24 +246,46 @@ function BubbleImpl(p: Props) {
   const author = authorLabel(m, t);
   const time = formatDate(m.occurredAt, { locale: p.locale, timeZone: p.timeZone, style: 'time' });
 
-  const items: MenuItem[] = [];
+  const items: Array<MenuItem & { iconName: IconName; text: string }> = [];
   if (!m.local && kind !== 'system') {
-    items.push({ key: 'reply', label: t('action.reply'), onSelect: () => p.onReply(m) });
-  }
-  if (!m.local && m.direction !== 'INTERNAL' && kind !== 'system') {
-    items.push({ key: 'forward', label: t('action.forward'), onSelect: () => p.onForward(m) });
+    items.push({
+      key: 'reply',
+      iconName: 'reply',
+      icon: <Icon name="reply" />,
+      label: t('action.reply'),
+      text: t('action.reply'),
+      onSelect: () => p.onReply(m),
+    });
   }
   const snippet = messageSnippet(m);
   if (m.text) {
     items.push({
       key: 'copy',
+      iconName: 'copy',
+      icon: <Icon name="copy" />,
       label: t('action.copy'),
+      text: t('action.copy'),
       onSelect: () => void navigator.clipboard?.writeText(m.text ?? ''),
+    });
+  }
+  if (!m.local && m.direction !== 'INTERNAL' && kind !== 'system') {
+    items.push({
+      key: 'forward',
+      iconName: 'send',
+      icon: <Icon name="send" />,
+      label: t('action.forward'),
+      text: t('action.forward'),
+      onSelect: () => p.onForward(m),
     });
   }
 
   const failed = m.local ? m.local.status === 'failed' : m.status === 'FAILED';
   const channelName = m.channel ? t(`channel.${m.channel}`, m.channel) : null;
+  // Maket: manzil ko'rinmaydi, kanal belgisi maslahatida («Telegram → @ali»).
+  const channelTitle =
+    channelName && m.direction === 'OUT' && m.address
+      ? `${channelName} → ${m.address}`
+      : channelName;
 
   return (
     <article
@@ -270,18 +295,8 @@ function BubbleImpl(p: Props) {
       data-failed={failed || undefined}
       aria-label={snippet ?? undefined}
     >
-      {kind === 'note' && (
-        <p className="chat-note-label">
-          <Icon name="lock" />
-          {t('note.label')}
-        </p>
-      )}
-      {kind === 'admin-note' && (
-        <p className="chat-note-label">
-          <Icon name="lock" />
-          {t('note.adminLabel')}
-        </p>
-      )}
+      {kind === 'note' && <p className="chat-note-label">{t('note.bubble')}</p>}
+      {kind === 'admin-note' && <p className="chat-note-label">{t('note.adminBubble')}</p>}
       {author && kind !== 'system' && <p className="chat-author">{author}</p>}
       {m.replyTo && (
         <Button
@@ -306,22 +321,35 @@ function BubbleImpl(p: Props) {
         <footer className="chat-meta">
           <time dateTime={m.occurredAt}>{time}</time>
           {channelName && (
-            <span className="chat-channel" title={channelName}>
+            <span className="chat-channel" title={channelTitle ?? undefined}>
               <Icon name={channelIcon(m.channel)} />
-              <span className="ui-visually-hidden">{channelName}</span>
+              <span className="ui-visually-hidden">{channelTitle}</span>
             </span>
           )}
-          {m.direction === 'OUT' && m.address && (
-            <span className="chat-address">→ {m.address}</span>
-          )}
           <Status m={m} now={p.now} uncertainMs={p.uncertainMs} />
-          {m.ownerAtSend && <span>↪ {t('ownerAtSend', { name: m.ownerAtSend.name ?? '' })}</span>}
+          {m.ownerAtSend && <span>{t('ownerAtSend', { name: m.ownerAtSend.name ?? '' })}</span>}
           {items.length > 0 && (
             <span className="chat-bubble-actions">
               <Menu trigger={<Icon name="more" />} label={t('action.menu')} items={items} />
             </span>
           )}
         </footer>
+      )}
+      {items.length > 0 && (
+        <div className="chat-tez" role="group" aria-label={t('action.menu')}>
+          {items.map((it) => (
+            <button
+              key={it.key}
+              type="button"
+              aria-label={it.text}
+              title={it.text}
+              tabIndex={-1}
+              onClick={it.onSelect}
+            >
+              <Icon name={it.iconName} />
+            </button>
+          ))}
+        </div>
       )}
     </article>
   );

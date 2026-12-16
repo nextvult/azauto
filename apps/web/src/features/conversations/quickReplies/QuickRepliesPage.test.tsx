@@ -24,15 +24,15 @@ function setup(items: QuickReply[] = []) {
 }
 
 const rowOf = (command: string) =>
-  screen.getByText(`/${command}`, { selector: 'code' }).closest('tr')!;
+  screen.getByText(`/${command}`, { selector: 'code' }).closest('li')!;
 
 async function openCreate(user: ReturnType<typeof setup>['user']) {
-  await user.click(await screen.findByRole('button', { name: "Shablon qo'shish" }));
+  await user.click(await screen.findByRole('button', { name: 'Yangi shablon' }));
   return await screen.findByRole('dialog');
 }
 
 describe("QuickRepliesPage — ro'yxat (F.8.2, 2.12)", () => {
-  it("shablonlar jadvalda: buyruq, nom, matn, bo'lim va kanallar", async () => {
+  it("shablonlar ro'yxatda: buyruq, nom, matn; bo'lim va kanal faqat cheklanganda", async () => {
     setup([
       makeQuickReply({
         command: 'salom',
@@ -53,11 +53,11 @@ describe("QuickRepliesPage — ro'yxat (F.8.2, 2.12)", () => {
     expect(salom.getByText('Salom')).toBeInTheDocument();
     expect(salom.getByText('Assalomu alaykum')).toBeInTheDocument();
     expect(salom.getByText('Dona')).toBeInTheDocument();
-    expect(salom.getByText('Hamma kanal')).toBeInTheDocument();
+    expect(salom.queryByText('SMS')).not.toBeInTheDocument();
     const tayyor = within(rowOf('tayyor'));
     expect(tayyor.getByText('Готово')).toBeInTheDocument();
     expect(tayyor.getByText('SMS')).toBeInTheDocument();
-    expect(tayyor.getByText("Ikkala bo'lim")).toBeInTheDocument();
+    expect(tayyor.queryByText('Dona')).not.toBeInTheDocument();
   });
 
   it("bo'sh holat", async () => {
@@ -252,7 +252,11 @@ describe("QuickRepliesPage — tahrirlash va o'chirish", () => {
       { method: 'PUT', path: '/templates/order', body: { ids: [b.id, a.id, c.id] } },
     ]);
     await waitFor(() =>
-      expect(screen.getAllByRole('row').map((r) => r.textContent)[1]).toContain('/ikkinchi'),
+      expect(
+        within(screen.getByRole('list', { name: 'Tayyor javoblar' }))
+          .getAllByRole('listitem')
+          .map((r) => r.textContent)[0],
+      ).toContain('/ikkinchi'),
     );
   });
 });

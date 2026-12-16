@@ -2,6 +2,7 @@ import { useEffect, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { Button, Menu, toast } from '@/ui';
+import { CheckIcon, ShieldIcon, XIcon } from '../icons';
 import type { Deal, DealCard } from '../types';
 import { useDealQuery } from './dealQuery';
 import { LoseDialog, SpamDialog, WinDialog, type DealDialogProps } from './DealDialogs';
@@ -74,11 +75,27 @@ export function DealQuickActions({ dealId, clientName }: { dealId: string; clien
         <Menu
           trigger={t('actions.menu')}
           label={t('actions.menuFor', { name: clientName })}
-          items={(['win', 'lose', 'spam'] as const).map((k) => ({
-            key: k,
-            label: t(`actions.${k}`),
-            onSelect: () => setKind(k),
-          }))}
+          items={[
+            {
+              key: 'win',
+              label: t('actions.win'),
+              icon: <CheckIcon />,
+              onSelect: () => setKind('win'),
+            },
+            {
+              key: 'lose',
+              label: t('actions.lose'),
+              icon: <XIcon />,
+              tone: 'danger',
+              onSelect: () => setKind('lose'),
+            },
+            {
+              key: 'spam',
+              label: t('actions.spam'),
+              icon: <ShieldIcon />,
+              onSelect: () => setKind('spam'),
+            },
+          ]}
         />
       </span>
       {kind && (

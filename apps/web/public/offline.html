@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="light dark" />
     <title>Offline</title>
     <!--
       F.10.3 / F.13.2: service worker navigatsiya tarmoqqa chiqmasa shu statik sahifani beradi (precache).
@@ -11,24 +11,24 @@
       Aloqa tiklanganda (`online`) sahifa o'zi qayta yuklanadi.
     -->
     <script>
-      // Ilova temasi (`azauto.theme`, src/lib/storage.ts): standart — qorong'i, xuddi index.html dagidek.
+      // Ilova temasi (`azauto.theme`, src/lib/storage.ts): standart — yorug', xuddi index.html dagidek.
       try {
-        if (JSON.parse(localStorage.getItem('azauto.theme') || 'null') === 'light')
-          document.documentElement.setAttribute('data-theme', 'light');
+        if (JSON.parse(localStorage.getItem('azauto.theme') || 'null') === 'dark')
+          document.documentElement.setAttribute('data-theme', 'dark');
       } catch (e) {}
     </script>
     <style>
       /* Ilova CSS'i yuklanmaydi (oflayn) — ranglar src/ui/tokens.css qiymatlarining nusxasi. */
       :root {
-        color-scheme: dark;
-        --bg: #080c14;
-        --surface: #111824;
-        --surface-3: #1c2738;
-        --border: #263349;
-        --text: #e8ecf3;
-        --muted: #8d9aad;
-        --accent: #97afdc;
-        --shadow: 0 1px 2px rgb(0 0 0 / 35%);
+        color-scheme: light;
+        --bg: #edf0f5;
+        --surface: #ffffff;
+        --surface-3: #ebeff5;
+        --border: #dce2eb;
+        --text: #0e1a2b;
+        --muted: #56657c;
+        --accent: #173d7a;
+        --shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 1px 3px rgb(16 24 40 / 4%);
         font-family:
           Inter,
           'Segoe UI',
@@ -39,16 +39,16 @@
           sans-serif;
         font-size: 14px;
       }
-      :root[data-theme='light'] {
-        color-scheme: light;
-        --bg: #edf0f5;
-        --surface: #ffffff;
-        --surface-3: #ebeff5;
-        --border: #dce2eb;
-        --text: #0e1a2b;
-        --muted: #56657c;
-        --accent: #173d7a;
-        --shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 1px 3px rgb(16 24 40 / 4%);
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #080c14;
+        --surface: #111824;
+        --surface-3: #1c2738;
+        --border: #263349;
+        --text: #e8ecf3;
+        --muted: #8d9aad;
+        --accent: #8cb2f2;
+        --shadow: 0 1px 2px rgb(0 0 0 / 35%);
       }
       body {
         margin: 0;

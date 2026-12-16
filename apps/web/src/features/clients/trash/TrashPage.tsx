@@ -5,13 +5,13 @@ import { Link } from 'react-router';
 import { errorMessage, isApiError } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useLocale } from '@/app/preferences';
-import { formatDate } from '@/lib/format';
 import { useInfiniteScroll } from '@/lib/infinite';
 import {
   Banner,
   Button,
   EmptyState,
   ErrorState,
+  PageHeader,
   Spinner,
   Table,
   toast,
@@ -19,6 +19,8 @@ import {
   type TableColumn,
 } from '@/ui';
 import { ClientsIcon } from '../icons';
+import { initials } from '../iconUtils';
+import { formatContactTime, formatPhone, useContactLabels } from '../list/format';
 import type { TrashedClient } from '../types';
 import '../clients.css';
 import { useRestoreClient, useTrashList } from './queries';
@@ -40,6 +42,7 @@ export default function TrashPage() {
   const { locale } = useLocale();
   const settings = usePublicSettingsQuery();
   const timeZone = settings.data?.['company.timezone'] ?? settingDefault('company.timezone');
+  const labels = useContactLabels();
   const { query, items } = useTrashList();
   const restore = useRestoreClient();
   const [failure, setFailure] = useState<{ id: string; error: unknown } | null>(null);
@@ -63,20 +66,28 @@ export default function TrashPage() {
       key: 'client',
       header: t('columns.client'),
       cell: (c) => (
-        <>
-          <div className="clients-trash__name">{c.name}</div>
-          <div className="clients-muted">
-            {t('merge.number', { number: c.number })} · {c.primaryPhone ?? t('row.noPhone')}
-          </div>
-        </>
+        <span className="clients-cell-client">
+          <span className="clients-avatar" aria-hidden="true">
+            {initials(c.name)}
+          </span>
+          <span className="clients-cell-client__text">
+            <span className="clients-cell-client__name">
+              <span className="clients-trash__name">{c.name}</span>
+              <span className="clients-id">{t('merge.number', { number: c.number })}</span>
+            </span>
+            <span className="clients-sub">
+              {c.primaryPhone ? formatPhone(c.primaryPhone) : t('row.noPhone')}
+            </span>
+          </span>
+        </span>
       ),
     },
     {
       key: 'deleted',
       header: t('trash.deletedAt'),
       cell: (c) => (
-        <time dateTime={c.deletedAt}>
-          {formatDate(c.deletedAt, { locale, timeZone, style: 'datetime' })}
+        <time className="clients-contact" dateTime={c.deletedAt}>
+          {formatContactTime(c.deletedAt, { locale, timeZone, labels })}
         </time>
       ),
     },
@@ -99,12 +110,13 @@ export default function TrashPage() {
       cell: (c) => (
         <Button
           variant="secondary"
-          data-size="sm"
+          size="sm"
           aria-label={t('trash.restoreFor', { name: c.name })}
           loading={restore.isPending && restore.variables === c.id}
           disabled={restore.isPending && restore.variables !== c.id}
           onClick={() => onRestore(c)}
         >
+          <ClientsIcon name="history" />
           {t('trash.restore')}
         </Button>
       ),
@@ -115,21 +127,19 @@ export default function TrashPage() {
 
   return (
     <section className="clients-page clients-trash" aria-label={t('trash.title')}>
-      <div className="clients-head">
-        <span className="clients-head__icon" aria-hidden="true">
-          <ClientsIcon name="cart" size="lg" />
-        </span>
-        <div className="clients-head__text">
-          <h2>{t('trash.title')}</h2>
-          <p>{t('trash.description')}</p>
-        </div>
-        <div className="clients-head__actions">
-          <Link className="ui-button" data-variant="ghost" to="/clients">
-            <ClientsIcon name="chevronLeft" />
-            {t('trash.back')}
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        icon={<ClientsIcon name="cart" size="lg" />}
+        title={t('trash.title')}
+        description={t('trash.description')}
+        actions={
+          <>
+            <Link className="ui-button" data-variant="ghost" to="/clients">
+              <ClientsIcon name="chevronLeft" />
+              {t('trash.back')}
+            </Link>
+          </>
+        }
+      />
 
       {failure &&
         (taken ? (
@@ -161,12 +171,13 @@ export default function TrashPage() {
             empty={<EmptyState title={t('trash.empty')} />}
           />
           {query.hasNextPage && (
-            <div ref={sentinelRef} className="clients-footer">
+            <div ref={sentinelRef} className="clients-trash__more">
               {query.isFetchingNextPage ? (
                 <Spinner label={t('loadingMore')} />
               ) : (
-                <Button variant="ghost" onClick={() => void query.fetchNextPage()}>
+                <Button variant="secondary" size="sm" onClick={() => void query.fetchNextPage()}>
                   {t('loadMore')}
+                  <ClientsIcon name="chevronDown" />
                 </Button>
               )}
             </div>

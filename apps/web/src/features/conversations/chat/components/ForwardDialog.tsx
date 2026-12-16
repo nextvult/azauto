@@ -154,7 +154,7 @@ export function ForwardDialog(p: Props) {
               <span className="chat-forward-name">{dest.data.client.name}</span>
               <Button
                 variant="ghost"
-                data-size="sm"
+                size="sm"
                 onClick={() => {
                   setToId(null);
                   setTargetKey('');

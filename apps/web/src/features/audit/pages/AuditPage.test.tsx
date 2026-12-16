@@ -265,12 +265,11 @@ describe('AuditPage', () => {
     expect(screen.getByText('IP: 10.0.0.5')).toBeInTheDocument();
     expect(screen.getByText("So'rov raqami: req-77")).toBeInTheDocument();
 
-    const toggle = screen.getByRole('button', {
-      name: "Tafsilotni yopish: Xodim ma'lumotini o'zgartirdi",
-    });
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await user.click(toggle);
-    expect(screen.queryByText('Eski ism')).not.toBeInTheDocument();
+    // Tafsilot — alohida oynada (Dialog), qator ichida emas
+    const dialog = screen.getByRole('dialog', { name: "O'zgargan qiymatlar" });
+    expect(within(dialog).getByRole('table', { name: "O'zgargan qiymatlar" })).toBe(table);
+    await user.click(within(dialog).getAllByRole('button', { name: 'Yopish' }).at(-1)!);
+    await waitFor(() => expect(screen.queryByText('Eski ism')).not.toBeInTheDocument());
   });
 
   it("yaratish yozuvida faqat yangi qiymat; ichma-ich obyekt JSON bo'lib ko'rinadi", async () => {

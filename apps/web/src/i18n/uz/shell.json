@@ -3,9 +3,7 @@
     "label": "Asosiy menyu",
     "collapse": "Menyuni yig'ish",
     "expand": "Menyuni yoyish",
-    "currentSegment": "Joriy bo'lim",
-    "drawerOpen": "Menyuni ochish",
-    "drawerClose": "Menyuni yopish"
+    "currentSegment": "Joriy bo'lim"
   },
   "segment": {
     "RETAIL": "Dona",
@@ -16,7 +14,10 @@
     "breadcrumb": "Joylashuv",
     "searchLabel": "Qidiruv",
     "searchPlaceholder": "Mijoz, telefon, buyurtma",
-    "loading": "Yuklanmoqda"
+    "loading": "Yuklanmoqda",
+    "order": "Buyurtma",
+    "newOrder": "Yangi buyurtma",
+    "systemStatus": "Tizim holati"
   },
   "userMenu": {
     "open": "Xodim menyusi",
@@ -59,5 +60,19 @@
   "placeholder": {
     "text": "Bu bo'lim tayyorlanmoqda."
   },
-  "skipToContent": "Asosiy mazmunga o'tish"
+  "skipToContent": "Asosiy mazmunga o'tish",
+  "attendance": {
+    "label": "Davomat",
+    "working": "Ishdaman",
+    "arrive": "Keldim",
+    "back": "Qaytib keldim",
+    "leave": "Ketdim",
+    "arrivedToast": "Kelgan vaqtingiz yozildi: {{time}}",
+    "backToast": "Qaytib kelganingiz yozildi",
+    "leftToast": "Ketish vaqti yozildi: {{time}}",
+    "confirmTitle": "Ishni tugatasizmi?",
+    "confirmText": "Bugun {{time}} da kelgansiz. «Ketdim» vaqti davomat jadvaliga yoziladi.",
+    "cancel": "Bekor qilish",
+    "confirm": "Ha, ketdim"
+  }
 }

@@ -33,7 +33,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--touch-target);
+  width: var(--control-height-sm);
   min-height: var(--control-height-sm);
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
@@ -49,10 +49,101 @@
   width: 16px;
   height: 16px;
 }
-/* Amallar ustuni toraymaydi; holat badge'i qatorda bir qatorda */
-.ls-section .ui-table td:last-child {
-  width: 1%;
+/* Kanallar | Formalar — ikki teng ustun (maket .soz-ikki.teng), ro'yxat qatorlari (.list-qator) */
+.ls-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+  min-width: 0;
+}
+.ls-columns[data-single] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ls-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ls-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 10px var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.ls-row:last-child {
+  border-bottom: 0;
+}
+.ls-row__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-surface-3);
+  color: var(--color-text-secondary);
+}
+.ls-row__icon .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+.ls-row__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.ls-row__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height);
+  overflow-wrap: anywhere;
+}
+.ls-row[data-paused] .ls-row__name {
+  color: var(--color-text-muted);
+}
+.ls-row__meta {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height);
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+.ls-row__meta > span + span::before {
+  content: ' · ';
+}
+.ls-row .ls-actions {
+  gap: 0;
+}
+@media (max-width: 1200px) {
+  .ls-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .ls-row {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .ls-row__meta {
+    white-space: normal;
+  }
+  /* Amallar alohida qatorda — nom torayib qolmasin */
+  .ls-row .ls-actions {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
 }
 .ls-toggles__item .settings-row__name {
   cursor: pointer;
@@ -222,5 +313,32 @@
   }
   .ls-editor__group {
     padding: var(--space-3);
+  }
+}
+
+/* Dona | Optom (maket «Qaysi savdo uchun:» + .segment-sm) — voronka sahifasidagi bilan bir xil */
+.segment-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.segment-switch__label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+.segment-switch__label::after {
+  content: ':';
+}
+.segment-switch .ui-tabs [role='tab'] {
+  min-height: max(22px, var(--touch-target) - 12px);
+  padding: 0 9px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+@media (max-width: 680px) {
+  .segment-switch__label {
+    display: none;
   }
 }

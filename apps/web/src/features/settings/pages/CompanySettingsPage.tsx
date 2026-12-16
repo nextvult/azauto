@@ -46,7 +46,7 @@ function CompanyFields({ api }: { api: SettingsFormApi }) {
 
   return (
     <>
-      <SettingsCard id="settings-company-main" title={t('company.mainTitle')}>
+      <SettingsCard id="settings-company-main" icon="store" title={t('company.mainTitle')}>
         <div className="settings-field">
           <Field label={t('company.name')} error={errorAt(errors, 'company.name')} required>
             <Input {...register('company.name')} autoComplete="organization" />
@@ -68,7 +68,7 @@ function CompanyFields({ api }: { api: SettingsFormApi }) {
         </div>
       </SettingsCard>
 
-      <SettingsCard id="settings-company-time" title={t('company.timeTitle')}>
+      <SettingsCard id="settings-company-time" icon="clock" title={t('company.timeTitle')}>
         <div className="settings-field">
           <Field label={t('company.timezone')} error={errorAt(errors, 'company.timezone')}>
             <Select {...register('company.timezone')} options={zones} />
@@ -102,6 +102,7 @@ function CompanyFields({ api }: { api: SettingsFormApi }) {
 
       <SettingsCard
         id="settings-company-segments"
+        icon="pipeline"
         title={t('company.segmentsTitle')}
         hint={t('company.segmentsHint')}
       >
@@ -124,7 +125,7 @@ function CompanyFields({ api }: { api: SettingsFormApi }) {
         </div>
       </SettingsCard>
 
-      <SettingsCard id="settings-company-locale" title={t('company.localeTitle')}>
+      <SettingsCard id="settings-company-locale" icon="globe" title={t('company.localeTitle')}>
         <div className="settings-field">
           <Field
             label={t('company.defaultLocale')}

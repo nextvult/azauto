@@ -35,10 +35,10 @@ describe('Chat sarlavhasi: murojaat amallari sloti (app qatlamida ulanadi)', () 
     off();
   });
 
-  it("ulanmagan — hech narsa; kartaga joylanganda «Karta» va ✕ yo'q", () => {
+  it("ulanmagan — hech narsa; kartaga joylanganda ism havola emas, ✕ yo'q", () => {
     renderHeader(makeDetail({ activeDeal: activeDeal('OPEN') }), true);
     expect(screen.queryByTestId('deal-actions')).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Karta' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ali Valiyev' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Yopish' })).not.toBeInTheDocument();
   });
 });

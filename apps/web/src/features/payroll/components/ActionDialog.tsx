@@ -1,0 +1,162 @@
+import { useId, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, Dialog, Field, Input, toast } from '@/ui';
+import { round2 } from '../calc';
+import type { PayEmployee } from '../types';
+
+export type ActionKind = 'profit' | 'fine' | 'work' | 'close';
+
+type Props = {
+  kind: ActionKind | null;
+  e: PayEmployee;
+  month: string;
+  onClose: () => void;
+  onCloseMonth: () => void;
+  /** Namuna ustidagi o'zgarish (lokal kesh, serverga yozilmaydi). */
+  onApply: (fn: (target: PayEmployee, rate: number) => void) => void;
+};
+
+const toNumber = (v: string) => Number(v.replace(/\s/g, '').replace(',', '.'));
+
+/** Hisob kartasidagi amallar oynasi: foyda tuzatish, jarima, ish qo'shish, oyni yopish. */
+export function ActionDialog({ kind, e, month, onClose, onCloseMonth, onApply }: Props) {
+  const { t } = useTranslation('payroll');
+  const formId = useId();
+  // Har ochilishda forma yangidan (kalit — tur va xodim).
+  return (
+    <Dialog
+      open={kind !== null}
+      onClose={onClose}
+      title={kind ? t(`action.${kind}.title`, { name: e.name, month }) : ''}
+      description={kind ? t(`action.${kind}.hint`) : undefined}
+      width={460}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            {t('cancel')}
+          </Button>
+          <Button type="submit" form={formId} variant="primary">
+            {kind ? t(`action.${kind}.submit`) : ''}
+          </Button>
+        </>
+      }
+    >
+      {kind && (
+        <ActionForm
+          key={`${kind}-${e.id}`}
+          formId={formId}
+          kind={kind}
+          e={e}
+          onClose={onClose}
+          onCloseMonth={onCloseMonth}
+          onApply={onApply}
+        />
+      )}
+    </Dialog>
+  );
+}
+
+function ActionForm({
+  formId,
+  kind,
+  e,
+  onClose,
+  onCloseMonth,
+  onApply,
+}: Omit<Props, 'kind' | 'month'> & { kind: ActionKind; formId: string }) {
+  const { t } = useTranslation('payroll');
+  const c = e.calc;
+  const [text, setText] = useState('');
+  const [extra, setExtra] = useState('');
+  const [amount, setAmount] = useState(
+    c.kind === 'salary' && kind === 'profit' ? String(c.profitUsd) : '',
+  );
+  const [errors, setErrors] = useState<{ text?: string; amount?: string }>({});
+  const today = new Date().toLocaleDateString(t('locale'), { day: 'numeric', month: 'short' });
+
+  const submit = (ev: FormEvent) => {
+    ev.preventDefault();
+    if (kind === 'close') {
+      onCloseMonth();
+      onClose();
+      return;
+    }
+    const n = toNumber(amount);
+    const next: typeof errors = {};
+    const needsText = kind === 'fine' || kind === 'work';
+    if (needsText && !text.trim()) next.text = t('action.required');
+    if (!amount.trim() || !Number.isFinite(n) || n <= 0) next.amount = t('action.positive');
+    setErrors(next);
+    if (next.text || next.amount) return;
+
+    onApply((target, rate) => {
+      const tc = target.calc;
+      if (kind === 'profit' && tc.kind === 'salary') tc.profitUsd = round2(n);
+      if (kind === 'fine') tc.manual.push({ date: today, reason: text.trim(), usd: round2(n) });
+      if (kind === 'work' && tc.kind === 'master') {
+        tc.works.push({
+          at: today,
+          title: text.trim(),
+          car: extra.trim(),
+          by: target.name.split(' ')[0] ?? '',
+          som: n,
+        });
+        tc.worksCount += 1;
+        tc.worksSom += n;
+        tc.worksUsd = round2(tc.worksSom / rate);
+      }
+      if (kind === 'work' && tc.kind === 'courier') {
+        tc.deliveries.push({ date: today, zone: text.trim(), som: n });
+        tc.delivered += 1;
+        tc.deliveriesUsd = round2(tc.deliveriesUsd + n / rate);
+      }
+    });
+    toast.success(t(`action.${kind}.done`));
+    onClose();
+  };
+
+  const workLabel = c.kind === 'courier' ? t('action.work.zone') : t('action.work.name');
+  return (
+    <form id={formId} className="pr-form" onSubmit={submit} noValidate>
+      {kind === 'close' ? (
+        <p className="pr-form__text">{t('action.close.text')}</p>
+      ) : (
+        <>
+          {(kind === 'fine' || kind === 'work') && (
+            <Field
+              label={kind === 'fine' ? t('action.fine.reason') : workLabel}
+              required
+              error={errors.text}
+            >
+              <Input value={text} onChange={(ev) => setText(ev.target.value)} autoFocus />
+            </Field>
+          )}
+          {kind === 'work' && c.kind === 'master' && (
+            <Field label={t('action.work.car')}>
+              <Input value={extra} onChange={(ev) => setExtra(ev.target.value)} />
+            </Field>
+          )}
+          <Field
+            label={t(
+              kind === 'work'
+                ? 'action.sumSom'
+                : kind === 'profit'
+                  ? 'action.profit.label'
+                  : 'action.sumUsd',
+            )}
+            required
+            error={errors.amount}
+          >
+            <Input
+              className="pr-num"
+              inputMode="decimal"
+              value={amount}
+              onChange={(ev) => setAmount(ev.target.value)}
+              autoFocus={kind === 'profit'}
+            />
+          </Field>
+        </>
+      )}
+    </form>
+  );
+}

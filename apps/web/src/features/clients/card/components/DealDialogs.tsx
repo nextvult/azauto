@@ -22,6 +22,7 @@ type Base<B> = {
 
 function ActionDialog({
   title,
+  description,
   submitLabel,
   pending,
   error,
@@ -31,6 +32,8 @@ function ActionDialog({
   children,
 }: {
   title: string;
+  /** Sarlavha ostidagi izoh (maket `.modal-bosh .card-izoh`). */
+  description?: string;
   submitLabel: string;
   pending: boolean;
   error: unknown;
@@ -45,6 +48,8 @@ function ActionDialog({
       open
       onClose={onClose}
       title={title}
+      description={description}
+      size="sm"
       dismissOnOverlay={false}
       footer={
         <>
@@ -78,6 +83,7 @@ export function WinDialog({ version, pending, error, onSubmit, onClose }: Base<D
   return (
     <ActionDialog
       title={t('deal.winTitle')}
+      description={t('deal.winHint')}
       submitLabel={t('deal.win')}
       pending={pending}
       error={error}
@@ -136,6 +142,7 @@ export function LoseDialog({ version, pending, error, onSubmit, onClose }: Base<
   return (
     <ActionDialog
       title={t('deal.loseTitle')}
+      description={t('deal.loseWarning')}
       submitLabel={t('deal.lose')}
       pending={pending}
       error={error}
@@ -143,7 +150,6 @@ export function LoseDialog({ version, pending, error, onSubmit, onClose }: Base<
       onClose={onClose}
       danger
     >
-      <p>{t('deal.loseWarning')}</p>
       <Field label={t('deal.lostReason')} error={errors.reason} required>
         <Select
           value={reasonCode}
@@ -185,6 +191,7 @@ export function SpamDialog({ version, pending, error, onSubmit, onClose }: Base<
   return (
     <ActionDialog
       title={t('deal.spamTitle')}
+      description={t('deal.spamHint')}
       submitLabel={t('deal.spam')}
       pending={pending}
       error={error}

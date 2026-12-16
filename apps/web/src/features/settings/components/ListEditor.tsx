@@ -45,11 +45,12 @@ export function ListEditor({ api, path, title, description, columns, newRow, max
     '24px',
     `repeat(${textCols}, minmax(100px, 1fr))`,
     ...Array.from({ length: checkCols }, () => 'minmax(90px, 0.8fr)'),
-    ...(api.canManage ? ['auto'] : []),
+    ...(api.canManage ? ['64px', '34px'] : []),
   ].join(' ');
   const add =
     api.canManage && fields.length < max ? (
       <Button
+        variant="soft"
         data-size="sm"
         onClick={() => append(newRow())}
         aria-label={t('lists.addTo', { list: title })}
@@ -64,11 +65,11 @@ export function ListEditor({ api, path, title, description, columns, newRow, max
       <header className="settings-card__head">
         <div className="settings-card__heading">
           <h2 id={headingId} className="settings-card__title">
+            <SettingsIcon name="list" />
             {title}
           </h2>
           {description && <p className="settings-card__hint">{description}</p>}
         </div>
-        {add && <div className="settings-card__actions">{add}</div>}
       </header>
       {listError && (
         <p role="alert" className="settings-error settings-list__error">
@@ -78,80 +79,101 @@ export function ListEditor({ api, path, title, description, columns, newRow, max
       {fields.length === 0 ? (
         <EmptyState title={t('lists.empty')} />
       ) : (
-        <ol
-          aria-label={title}
-          className="settings-list__rows"
+        <div
+          className="settings-list__table"
           style={{ '--list-cols': gridColumns } as CSSProperties}
         >
-          {fields.map((row, i) => {
-            const n = i + 1;
-            return (
-              <li key={row.id} aria-label={t('lists.row', { n })} className="settings-list__row">
-                <span className="settings-list__n" aria-hidden="true">
-                  {n}
-                </span>
-                {columns.map((col) => {
-                  const name = `${path}.${i}.${col.name}`;
-                  if (col.kind === 'checkbox') {
+          {/* Ustun sarlavhalari (maket .soz-bosqich.sarlavha); qatordagi yorliqlar ekran o'quvchi uchun */}
+          <div className="settings-list__row settings-list__head" aria-hidden="true">
+            <span>№</span>
+            {columns.map((col) => (
+              <span key={col.name}>{col.label}</span>
+            ))}
+            {api.canManage && (
+              <>
+                <span>{t('lists.order')}</span>
+                <span />
+              </>
+            )}
+          </div>
+          <ol aria-label={title} className="settings-list__rows">
+            {fields.map((row, i) => {
+              const n = i + 1;
+              return (
+                <li key={row.id} aria-label={t('lists.row', { n })} className="settings-list__row">
+                  <span className="settings-list__n" aria-hidden="true">
+                    {n}
+                  </span>
+                  {columns.map((col) => {
+                    const name = `${path}.${i}.${col.name}`;
+                    if (col.kind === 'checkbox') {
+                      return (
+                        <span key={col.name} className="settings-list__check">
+                          <Checkbox {...register(name)} label={col.label} />
+                        </span>
+                      );
+                    }
                     return (
-                      <span key={col.name} className="settings-list__check">
-                        <Checkbox {...register(name)} label={col.label} />
-                      </span>
+                      <Field
+                        key={col.name}
+                        label={col.label}
+                        hint={col.hint}
+                        error={errorAt(formState.errors, name)}
+                      >
+                        <Input
+                          {...register(name, col.kind === 'number' ? { valueAsNumber: true } : {})}
+                          {...(col.kind === 'number'
+                            ? { type: 'number', inputMode: 'numeric' }
+                            : {})}
+                        />
+                      </Field>
                     );
-                  }
-                  return (
-                    <Field
-                      key={col.name}
-                      label={col.label}
-                      hint={col.hint}
-                      error={errorAt(formState.errors, name)}
-                    >
-                      <Input
-                        {...register(name, col.kind === 'number' ? { valueAsNumber: true } : {})}
-                        {...(col.kind === 'number' ? { type: 'number', inputMode: 'numeric' } : {})}
-                      />
-                    </Field>
-                  );
-                })}
-                {api.canManage && (
-                  <div className="settings-list__row-actions">
-                    <Button
-                      variant="ghost"
-                      data-size="sm"
-                      data-icon-only=""
-                      onClick={() => move(i, i - 1)}
-                      disabled={i === 0}
-                      aria-label={t('lists.moveUp', { n })}
-                    >
-                      <SettingsIcon name="up" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      data-size="sm"
-                      data-icon-only=""
-                      onClick={() => move(i, i + 1)}
-                      disabled={i === fields.length - 1}
-                      aria-label={t('lists.moveDown', { n })}
-                    >
-                      <SettingsIcon name="down" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      data-size="sm"
-                      data-icon-only=""
-                      className="settings-danger-icon"
-                      onClick={() => remove(i)}
-                      aria-label={t('lists.remove', { n })}
-                    >
-                      <SettingsIcon name="close" />
-                    </Button>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+                  })}
+                  {api.canManage && (
+                    <>
+                      <div className="settings-list__row-actions">
+                        <Button
+                          variant="ghost"
+                          data-size="sm"
+                          data-icon-only=""
+                          onClick={() => move(i, i - 1)}
+                          disabled={i === 0}
+                          aria-label={t('lists.moveUp', { n })}
+                        >
+                          <SettingsIcon name="up" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          data-size="sm"
+                          data-icon-only=""
+                          onClick={() => move(i, i + 1)}
+                          disabled={i === fields.length - 1}
+                          aria-label={t('lists.moveDown', { n })}
+                        >
+                          <SettingsIcon name="down" />
+                        </Button>
+                      </div>
+                      <div className="settings-list__row-actions">
+                        <Button
+                          variant="ghost"
+                          data-size="sm"
+                          data-icon-only=""
+                          className="settings-danger-icon"
+                          onClick={() => remove(i)}
+                          aria-label={t('lists.remove', { n })}
+                        >
+                          <SettingsIcon name="close" />
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       )}
+      {add && <div className="settings-card__foot">{add}</div>}
     </section>
   );
 }

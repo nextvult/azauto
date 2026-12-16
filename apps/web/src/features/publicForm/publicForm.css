@@ -1,10 +1,11 @@
-/* Ochiq forma (F.8.4) — dizaynsiz (F.1, F.16.15): faqat joylashuv, qiymatlar tokenlardan. */
+/* Ochiq forma (F.8.4). Maketda alohida ekran yo'q — kirish sahifasining forma tomoni uslubida
+   (02-kirish: logotip plitkasi, 28/22px sarlavha, 42px maydon va tugma), markazdagi kartochkada. */
 
 .pf-page {
   min-height: 100dvh;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
+  align-items: center;
   padding: calc(var(--space-6) + var(--safe-top)) var(--space-4)
     calc(var(--space-6) + var(--safe-bottom));
   background: var(--color-bg);
@@ -12,48 +13,107 @@
 }
 .pf-card {
   width: 100%;
-  max-width: 28rem;
+  max-width: 440px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-5);
+  box-shadow: var(--shadow-card);
+  padding: 28px var(--space-6) var(--space-6);
   position: relative;
 }
-.pf-logo {
-  height: 3rem;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
+.pf-card:focus {
+  outline: none;
+}
+/* Logotip plitkasi (maket .kr-mobil-logo): ikkala temada oq */
+.pf-logo,
+.pf-company {
   align-self: flex-start;
+  max-width: 100%;
+  margin: 0 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-logo-bg);
+}
+.pf-logo {
+  height: 48px;
+  width: auto;
+  padding: var(--space-1) 10px;
+  object-fit: contain;
 }
 .pf-company {
-  font-weight: var(--font-weight-bold);
-  margin: 0;
+  padding: 0 14px;
+  line-height: 44px;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-strong);
+  letter-spacing: -0.01em;
+  color: color-mix(in srgb, var(--color-primary) 62%, var(--color-text));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-theme='dark'] .pf-company {
+  color: color-mix(in srgb, var(--color-primary) 45%, black);
+}
+.pf-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: var(--space-1);
 }
 .pf-title {
-  font-size: var(--font-size-xl);
   margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-heading);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 .pf-muted {
-  color: var(--color-text-muted);
   margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
 }
-.pf-success {
-  display: flex;
+.pf-card input.ui-input {
+  height: 42px;
+  min-height: 42px;
+  font-size: var(--font-size-md);
+}
+.pf-card .ui-textarea,
+.pf-card textarea {
+  font-size: var(--font-size-md);
+}
+.ui-button.pf-submit {
+  width: 100%;
+  justify-content: center;
+  height: 42px;
+  min-height: 42px;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-md);
+}
+/* Muvaffaqiyat (maket EmptyState uslubi): markazda yashil belgi, sarlavha, izoh */
+.pf-card--done {
+  align-items: center;
+  text-align: center;
   gap: var(--space-2);
-  align-items: flex-start;
-  font-size: var(--font-size-lg);
-  margin: 0;
+  padding-block: var(--space-8);
 }
-/* Maket: muvaffaqiyat belgisi — ikonka (emoji emas), `--color-success`. */
+.pf-card--done .pf-logo,
+.pf-card--done .pf-company {
+  align-self: center;
+  margin-bottom: var(--space-4);
+}
 .pf-success__icon {
   flex: none;
-  width: 1.25em;
-  height: 1.25em;
-  margin-top: 0.1em;
+  width: 48px;
+  height: 48px;
+  padding: var(--space-3);
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-success-soft);
   color: var(--color-success);
 }
 /* Bot tuzog'i: ekrandan tashqarida (display:none ba'zi botlarni aldamaydi). */
@@ -68,10 +128,15 @@
 
 @media (max-width: 680px) {
   .pf-page {
-    padding-left: var(--space-2);
-    padding-right: var(--space-2);
+    align-items: flex-start;
+    padding-left: var(--space-3);
+    padding-right: var(--space-3);
   }
   .pf-card {
-    padding: var(--space-4);
+    padding: var(--space-5) 20px;
+  }
+  .pf-card input.ui-input,
+  .ui-button.pf-submit {
+    min-height: var(--touch-target);
   }
 }

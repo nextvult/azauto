@@ -1,77 +1,68 @@
-import { DISTRIBUTION_MODES, type DistributionPutBody } from '@azauto/shared';
+import { DISTRIBUTION_MODES } from '@azauto/shared';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { errorMessage, isApiError } from '@/api/errors';
 import { usePermission } from '@/auth/usePermission';
-import {
-  Badge,
-  Checkbox,
-  EmptyState,
-  ErrorState,
-  Field,
-  Select,
-  Spinner,
-  Table,
-  toast,
-  type TableColumn,
-} from '@/ui';
+import { Badge, Checkbox, EmptyState, ErrorState, Spinner, toast } from '@/ui';
 import { SegmentTabs } from '../components/SegmentTabs';
 import { PipelineIcon } from '../icons';
 import { useDistribution, useSaveDistribution, type DistributionChange } from '../queries';
+import { SettingsSlot } from '../settingsSlots';
 import type { DistributionMember } from '../types';
 import { useSettingsSegment } from '../useSettingsSegment';
 import '../pipeline.css';
 
-/** F.8.1 `/settings/distribution` — Murojaatlarni taqsimlash (`settings.manage`), manba 4.2. */
+const MODE_ICONS = { ROUND_ROBIN: 'refresh', FIRST_REPLY: 'bolt' } as const;
+
+/** Ism bosh harflari (avatar, faqat bezak): «Aziz Nurmatov» → «AN». */
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return (parts[0] ?? '').slice(0, 2).toLocaleUpperCase();
+  return `${parts[0]?.[0] ?? ''}${parts[1]?.[0] ?? ''}`.toLocaleUpperCase();
+}
+
+/**
+ * F.8.1 `/settings/distribution` — Murojaatlarni taqsimlash (`settings.manage`), manba 4.2.
+ * Maket `taqsimlash` bo'limi: rejim radio-kartalari va xodim kartochkalari (tumbler bilan).
+ * Har o'zgarish darhol saqlanadi («Darhol saqlanadi» belgisi, muvaffaqiyatda toast).
+ */
 export default function DistributionPage() {
-  const { t } = useTranslation('pipeline');
+  const { t } = useTranslation(['pipeline', 'shell']);
   const { segment, canSwitch, setSegment } = useSettingsSegment();
   const query = useDistribution(segment);
   const save = useSaveDistribution(segment);
   const canManageUsers = usePermission('users.manage');
 
   const change = (c: DistributionChange) => {
-    save.mutate(c, { onError: (e) => toast.error(errorMessage(e)) });
+    save.mutate(c, {
+      onSuccess: () => toast.success(t('distribution.saved')),
+      onError: (e) => toast.error(errorMessage(e)),
+    });
   };
 
   const data = query.data;
   const lastAssigned = data?.members.find((m) => m.userId === data.lastAssignedUserId);
-
-  const columns: TableColumn<DistributionMember>[] = [
-    { key: 'name', header: t('members.name'), cell: (m) => m.name ?? t('members.unknown') },
-    {
-      key: 'shift',
-      header: t('members.status'),
-      cell: (m) =>
-        !m.receivesLeads ? (
-          <Badge tone="warning">{t('members.excluded')}</Badge>
-        ) : m.onShiftNow ? (
-          <Badge tone="success">{t('members.onShift')}</Badge>
-        ) : (
-          <Badge>{t('members.offShift')}</Badge>
-        ),
-    },
-    {
-      key: 'receives',
-      header: t('members.receives'),
-      cell: (m) => (
-        <Checkbox
-          label={t(m.receivesLeads ? 'members.receivesOn' : 'members.receivesOff')}
-          aria-label={t('members.receivesFor', { name: m.name ?? t('members.unknown') })}
-          checked={m.receivesLeads}
-          onChange={(e) => change({ userId: m.userId, receivesLeads: e.target.checked })}
-        />
-      ),
-    },
-  ];
+  const memberName = (m: DistributionMember) => m.name ?? t('members.unknown');
 
   return (
     <section className="pipeline-page settings-stack" aria-label={t('distribution.title')}>
       {canSwitch && (
-        <div className="pipeline-segment">
+        <SettingsSlot name="headerActions">
           <SegmentTabs value={segment} onChange={setSegment} />
-        </div>
+        </SettingsSlot>
       )}
+      <SettingsSlot name="headBadge">
+        <Badge tone="info">{t('segmentBadge', { name: t(`shell:segment.${segment}`) })}</Badge>
+      </SettingsSlot>
+      <SettingsSlot name="headActions">
+        <span className="distribution-instant" title={t('distribution.instantHint')}>
+          <Badge>
+            <PipelineIcon name="check" />
+            {t('distribution.instant')}
+          </Badge>
+        </span>
+      </SettingsSlot>
 
       {query.isPending ? (
         <Spinner label={t('loading')} />
@@ -84,36 +75,47 @@ export default function DistributionPage() {
       ) : (
         data && (
           <>
-            <section className="settings-card">
+            <section className="settings-card" aria-labelledby="distribution-mode-title">
               <header className="settings-card__head">
                 <div className="settings-card__heading">
-                  <h2 className="settings-card__title">
+                  <h2 id="distribution-mode-title" className="settings-card__title">
                     <PipelineIcon name="sort" />
-                    {t('distribution.mode')}
+                    {t('distribution.modeTitle')}
                   </h2>
+                  <p className="settings-card__hint">{t('distribution.modeHintShort')}</p>
                 </div>
               </header>
               <div className="distribution-mode">
-                <Field
-                  label={t('distribution.mode')}
-                  hint={t(`distribution.modeHint.${data.mode}`)}
+                <div
+                  className="distribution-modes"
+                  role="radiogroup"
+                  aria-labelledby="distribution-mode-title"
                 >
-                  <Select
-                    value={data.mode}
-                    options={DISTRIBUTION_MODES.map((m) => ({
-                      value: m,
-                      label: t(`distribution.modes.${m}`),
-                    }))}
-                    onChange={(e) =>
-                      change({ mode: e.target.value as DistributionPutBody['mode'] })
-                    }
-                  />
-                </Field>
+                  {DISTRIBUTION_MODES.map((m) => (
+                    <label key={m} className="distribution-mode__card">
+                      <input
+                        type="radio"
+                        name="distribution-mode"
+                        value={m}
+                        checked={data.mode === m}
+                        aria-describedby={`distribution-mode-${m}`}
+                        onChange={() => change({ mode: m })}
+                      />
+                      <span className="distribution-mode__text">
+                        <span className="distribution-mode__name">
+                          <PipelineIcon name={MODE_ICONS[m]} />
+                          {t(`distribution.modes.${m}`)}
+                        </span>
+                        <span id={`distribution-mode-${m}`} className="distribution-mode__hint">
+                          {t(`distribution.modeHint.${m}`)}
+                        </span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
                 {data.mode === 'ROUND_ROBIN' && lastAssigned && (
                   <p className="settings-hint">
-                    {t('distribution.lastAssigned', {
-                      name: lastAssigned.name ?? t('members.unknown'),
-                    })}
+                    {t('distribution.lastAssigned', { name: memberName(lastAssigned) })}
                   </p>
                 )}
               </div>
@@ -123,30 +125,69 @@ export default function DistributionPage() {
               <header className="settings-card__head">
                 <div className="settings-card__heading">
                   <h2 id="distribution-members-title" className="settings-card__title">
-                    <PipelineIcon name="users" />
+                    <PipelineIcon name="staff" />
                     {t('members.title')}
                   </h2>
+                  <p className="settings-card__hint">
+                    {data.mode === 'FIRST_REPLY' ? t('members.firstReplyNote') : t('members.hint')}
+                  </p>
                 </div>
+                {canManageUsers && (
+                  <Link to="/settings/users" className="distribution-link">
+                    {t('members.openUsers')}
+                    <PipelineIcon name="arrowRight" />
+                  </Link>
+                )}
               </header>
-              {data.mode === 'FIRST_REPLY' && (
-                <p className="distribution-note">{t('members.firstReplyNote')}</p>
+              {data.members.length === 0 ? (
+                <EmptyState title={t('members.empty')} />
+              ) : (
+                <ul className="distribution-members" aria-label={t('members.title')}>
+                  {data.members.map((m) => (
+                    <li
+                      key={m.userId}
+                      className="distribution-member"
+                      data-excluded={!m.receivesLeads || undefined}
+                    >
+                      <div className="distribution-member__head">
+                        <span
+                          className="distribution-member__avatar"
+                          data-online={m.onShiftNow}
+                          aria-hidden="true"
+                        >
+                          {initials(memberName(m))}
+                        </span>
+                        <span className="distribution-member__who">
+                          <span className="distribution-member__name">{memberName(m)}</span>
+                          <span className="distribution-member__sub">
+                            {t(m.receivesLeads ? 'members.receivesOn' : 'members.receivesOff')}
+                          </span>
+                        </span>
+                        <Checkbox
+                          appearance="switch"
+                          aria-label={t('members.receivesFor', { name: memberName(m) })}
+                          checked={m.receivesLeads}
+                          onChange={(e) =>
+                            change({ userId: m.userId, receivesLeads: e.target.checked })
+                          }
+                        />
+                      </div>
+                      <div className="distribution-member__foot">
+                        {!m.receivesLeads ? (
+                          <Badge>{t('members.excluded')}</Badge>
+                        ) : m.onShiftNow ? (
+                          <Badge>
+                            <PipelineIcon name="check" />
+                            {t('members.onShift')}
+                          </Badge>
+                        ) : (
+                          <Badge>{t('members.offShift')}</Badge>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               )}
-              <Table
-                columns={columns}
-                rows={data.members}
-                rowKey={(m) => m.userId}
-                aria-label={t('members.title')}
-                empty={
-                  <EmptyState
-                    title={t('members.empty')}
-                    action={
-                      canManageUsers ? (
-                        <Link to="/settings/users">{t('members.openUsers')}</Link>
-                      ) : undefined
-                    }
-                  />
-                }
-              />
             </section>
           </>
         )

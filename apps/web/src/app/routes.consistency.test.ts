@@ -7,6 +7,17 @@ import type { RouteObject } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { auditRoutes } from '@/features/audit/routes';
 import { authRoutes } from '@/features/auth/routes';
+import { staffRoutes } from '@/features/staff/routes';
+import { productsRoutes } from '@/features/products/routes';
+import { postCalcRoutes } from '@/features/postCalc/routes';
+import { payrollRoutes } from '@/features/payroll/routes';
+import { paymentsRoutes } from '@/features/payments/routes';
+import { ordersRoutes } from '@/features/orders/routes';
+import { deliveryRoutes } from '@/features/delivery/routes';
+import { dashboardRoutes } from '@/features/dashboard/routes';
+import { controlRoutes } from '@/features/control/routes';
+import { catalogRoutes } from '@/features/catalog/routes';
+import { analyticsRoutes } from '@/features/analytics/routes';
 import { clientsRoutes } from '@/features/clients/routes';
 import { conversationsRoutes, conversationsSettingsRoutes } from '@/features/conversations/routes';
 import { conversationsSettingsSections } from '@/features/conversations/settingsSections';
@@ -25,7 +36,7 @@ import { SETTINGS_SECTIONS } from '@/features/settings/sections';
 import { tasksRoutes } from '@/features/tasks/routes';
 import { usersRoutes } from '@/features/users/routes';
 import type { RouteHandle } from './routePage';
-import { routes, SETTINGS_ANY_OF } from './router';
+import { getNavItems, navParentOf, routes, SETTINGS_ANY_OF } from './router';
 
 type Flat = { path: string; index: boolean; handle: RouteHandle | undefined };
 
@@ -74,6 +85,17 @@ const FEATURES: Array<[string, RouteObject[], string]> = [
   ['leadSources', leadSourcesRoutes, '/'],
   ['customFields', customFieldsRoutes, '/'],
   ['publicForm', publicFormRoutes, '/'],
+  ['analytics', analyticsRoutes, '/'],
+  ['catalog', catalogRoutes, '/'],
+  ['control', controlRoutes, '/'],
+  ['dashboard', dashboardRoutes, '/'],
+  ['delivery', deliveryRoutes, '/'],
+  ['orders', ordersRoutes, '/'],
+  ['payments', paymentsRoutes, '/'],
+  ['payroll', payrollRoutes, '/'],
+  ['postCalc', postCalcRoutes, '/'],
+  ['products', productsRoutes, '/'],
+  ['staff', staffRoutes, '/'],
 ];
 
 describe('router.tsx ↔ features/*/routes.tsx', () => {
@@ -123,5 +145,30 @@ describe('router.tsx ↔ features/*/routes.tsx', () => {
   it("«Sozlamalar» punkti: kamida bitta bo'limga ruxsat (anyOf = bo'limlar ruxsatlari)", () => {
     const perms = new Set(SETTINGS_SECTIONS.flatMap((s) => [s.permission].flat()));
     expect(new Set(SETTINGS_ANY_OF)).toEqual(perms);
+  });
+
+  it('teskari: ilova jadvalidagi har feature qatori biror `routes.tsx` da bor', () => {
+    const known = new Set(
+      FEATURES.flatMap(([, list, base]) => flatten(list, base).map((r) => r.path)),
+    );
+    const shellOnly = new Set(['/', '/403', '*', '/*', '/settings']);
+    for (const a of app) {
+      if (!a.handle?.title || shellOnly.has(a.path)) continue;
+      expect(known.has(a.path), a.path).toBe(true);
+    }
+  });
+
+  it('ichki qoida: menyuda yo`q har sahifaning ota punkti bor (prefiks yoki `NAV_PARENTS`)', () => {
+    const navPaths = getNavItems().map((i) => i.path.replace(/\/+$/, ''));
+    // Menyuda ham, ota punktda ham yo'q sahifalar (ataylab): TopBar qo'ng'irog'i, kirish, holat sahifalari.
+    const standalone = new Set(['/notifications', '/login', '/403', '/*', '/f/:slug', '/']);
+    for (const a of app) {
+      if (!a.handle?.title || a.handle.nav || standalone.has(a.path)) continue;
+      const parent =
+        navParentOf(a.path) ??
+        navPaths.find((p) => a.path === p || a.path.startsWith(`${p}/`)) ??
+        null;
+      expect(parent, a.path).not.toBeNull();
+    }
   });
 });

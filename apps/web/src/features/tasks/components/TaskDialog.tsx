@@ -7,7 +7,7 @@ import {
 } from '@azauto/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { z } from 'zod';
@@ -30,14 +30,14 @@ import {
   Textarea,
   toast,
 } from '@/ui';
-import { defaultDueAt } from '../due';
+import { defaultDueAt, presetDueAt } from '../due';
 import { useCreateTask, usePatchTask, useTask, useTaskOwners } from '../queries';
 import type { ClientOption, TaskDetail } from '../types';
 import { fromInputValue, toInputValue } from '../zoned';
 import { ClientPicker } from './ClientPicker';
 import { CompleteTaskDialog } from './CompleteTaskDialog';
 import { autoLineText } from './format';
-import { IconCheck, IconMessage, IconRobot } from './icons';
+import { IconCheck, IconClock, IconList, IconMessage, IconRobot } from './icons';
 import { canOwnTasks } from './ownerOptions';
 import '../tasks.css';
 
@@ -78,6 +78,9 @@ function TaskDialogOpen({ onClose, taskId, defaults, onSaved }: TaskDialogProps)
     />
   );
 }
+
+/** Tezkor muddat chiplari (maket `.vz-tez`): «1 soatdan keyin» + «Ko'chirish» tanlovlari. */
+const QUICK_DUE = ['inHour', 'today', 'tomorrow', 'in3days', 'nextWeek'] as const;
 
 /** Forma maydonlari (matn qiymatlari). Xato matnlari i18n kaliti (`tasks:validation.*`). */
 const formSchema = z.object({
@@ -148,7 +151,28 @@ function TaskForm({
     resolver: zodResolver(formSchema),
     defaultValues: valuesOf(task),
   });
-  const { register, handleSubmit, setError, formState, reset } = form;
+  const { register, handleSubmit, setError, formState, reset, control, setValue } = form;
+  useEffect(() => {
+    register('dueAt');
+  }, [register]);
+  const dueValue = useWatch({ control, name: 'dueAt' });
+  const setDue = (value: string) =>
+    setValue('dueAt', value, { shouldValidate: formState.isSubmitted, shouldDirty: true });
+  const dueDate = dueValue.slice(0, 10);
+  const dueTime = dueValue.slice(11, 16);
+  const quick = useMemo(() => {
+    const now = new Date();
+    const ctx = { now, timeZone, defaultTime };
+    return QUICK_DUE.map((key) => ({
+      key,
+      value: toInputValue(
+        key === 'inHour'
+          ? new Date(Math.floor(now.getTime() / 60_000) * 60_000 + 3_600_000).toISOString()
+          : presetDueAt(key, ctx),
+        timeZone,
+      ),
+    }));
+  }, [timeZone, defaultTime]);
 
   // Tahrirda vazifa yuklangach forma to'ldiriladi (faqat birinchi marta: keyingi `refetch`
   // lar — socket yoki 409 — foydalanuvchi kiritganini bosib ketmaydi, F.6.2.6).
@@ -274,6 +298,8 @@ function TaskForm({
         open
         onClose={onClose}
         title={title}
+        description={taskId ? undefined : t('dialog.description')}
+        width={520}
         dismissOnOverlay={false}
         footer={
           pending ? (
@@ -291,7 +317,8 @@ function TaskForm({
               )}
               {!readOnly && (
                 <Button type="submit" form={formId} variant="primary" loading={busy}>
-                  {t('common:save')}
+                  <IconCheck />
+                  {t('dialog.save')}
                 </Button>
               )}
             </>
@@ -320,6 +347,10 @@ function TaskForm({
                 {t(task.status === 'DONE' ? 'dialog.readonlyDone' : 'dialog.readonlyCancelled')}
               </Banner>
             )}
+            <p className="task-dialog-section">
+              <IconList />
+              {t('dialog.sectionWhat')}
+            </p>
             {task ? (
               <div className="task-dialog-client">
                 <span className="task-dialog-client__label">{t('dialog.client')}</span>
@@ -363,8 +394,55 @@ function TaskForm({
             <Field label={t('dialog.text')} error={fieldError('text')}>
               <Textarea rows={3} maxLength={2000} disabled={readOnly} {...register('text')} />
             </Field>
+            <p className="task-dialog-section">
+              <IconClock />
+              {t('dialog.sectionWhen')}
+            </p>
             <Field label={t('dialog.dueAt')} error={fieldError('dueAt')} required>
-              <Input type="datetime-local" disabled={readOnly} {...register('dueAt')} />
+              {(control) => (
+                <div className="task-dialog-due">
+                  <div className="task-dialog-due__inputs">
+                    <Input
+                      {...control}
+                      type="date"
+                      disabled={readOnly}
+                      value={dueDate}
+                      onChange={(e) =>
+                        setDue(e.target.value && dueTime ? `${e.target.value}T${dueTime}` : '')
+                      }
+                    />
+                    <Input
+                      type="time"
+                      aria-label={t('dialog.dueTime')}
+                      aria-invalid={control['aria-invalid']}
+                      disabled={readOnly}
+                      value={dueTime}
+                      onChange={(e) =>
+                        setDue(dueDate && e.target.value ? `${dueDate}T${e.target.value}` : '')
+                      }
+                    />
+                  </div>
+                  {!readOnly && (
+                    <div
+                      className="task-dialog-due__quick"
+                      role="group"
+                      aria-label={t('dialog.quick')}
+                    >
+                      {quick.map((q) => (
+                        <button
+                          key={q.key}
+                          type="button"
+                          className="tasks-chip"
+                          aria-pressed={q.value === dueValue}
+                          onClick={() => setDue(q.value)}
+                        >
+                          {t(`dialog.quickDue.${q.key}`, { time: q.value.slice(11, 16) })}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </Field>
             {owners.canPick && (
               <Field label={t('dialog.owner')} error={fieldError('ownerId')}>
@@ -394,6 +472,7 @@ function TaskForm({
                 {!task.result && !task.resultComment && <EmptyState title={t('dialog.noResult')} />}
               </div>
             )}
+            {!readOnly && <p className="task-dialog-hint">{t('dialog.followUpHint')}</p>}
             {settings.isError && <Banner tone="warning">{t('dialog.settingsFailed')}</Banner>}
           </form>
         )}

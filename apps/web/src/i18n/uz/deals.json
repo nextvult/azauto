@@ -24,7 +24,8 @@
   },
   "actions": {
     "moveTo": "«{{stage}}» bosqichiga o'tkazish",
-    "win": "Sotildi",
+    "moveGroup": "Bosqichga o'tkazish",
+    "win": "Sotildi deb belgilash",
     "lose": "Olmadi",
     "spam": "Spam",
     "reopen": "Qayta ochish",
@@ -32,7 +33,8 @@
     "markUnread": "«Javob kerak» deb belgilash",
     "menu": "Murojaat",
     "menuFor": "{{name}}: murojaat amallari",
-    "markLost": "❌ Sotilmadi"
+    "markLost": "❌ Sotilmadi",
+    "openClient": "Mijoz kartasini ochish"
   },
   "column": {
     "countLabel": "Murojaatlar soni: {{count}}",
@@ -43,41 +45,46 @@
     "old": "Eskilar ({{count}})",
     "oldList": "{{stage}}: eskilar",
     "won": "Sotildi",
-    "lost": "Olmadi"
+    "lost": "Olmadi",
+    "noSum": "summa hali yo'q"
   },
   "filters": {
     "title": "Filtr",
     "search": "Qidirish",
-    "searchPlaceholder": "Ism, telefon, mashina…",
+    "searchPlaceholder": "Ism, telefon yoki mashina",
     "owner": "Mas'ul",
-    "ownerAll": "Hammasi",
-    "noTask": "Vazifasizlar",
-    "noTaskCount": "Vazifasizlar ({{count}})",
-    "includeClosed": "Yopilganlarni ko'rsatish"
+    "ownerAll": "Barcha xodimlar",
+    "noTask": "Vazifa qo'yilmaganlar",
+    "includeClosed": "Yopilganlar",
+    "noTaskShort": "Vazifasiz",
+    "closedWon": "Sotildi",
+    "closedLost": "Olmadi"
   },
   "win": {
     "title": "Sotildi: {{name}}",
-    "amount": "Summa",
-    "amountHint": "Ixtiyoriy",
-    "submit": "Sotildi deb yopish",
+    "amount": "Summa (ixtiyoriy)",
+    "submit": "Saqlash",
     "done": "{{name}}: sotildi",
     "validation": {
       "amount": "Summa noto'g'ri (masalan 125000 yoki 125000.50)"
-    }
+    },
+    "description": "Ochiq aloqa vazifalari yopiladi, «javob kerak» belgisi o'chadi"
   },
   "lose": {
     "title": "Olmadi: {{name}}",
     "reason": "Sabab",
-    "reasonPlaceholder": "Sababni tanlang",
     "comment": "Izoh",
     "productText": "Qaysi tovar kerak edi",
-    "submit": "Olmadi deb yopish",
+    "submit": "Murojaatni yopish",
     "done": "{{name}}: olmadi",
     "validation": {
       "reasonCode": "Sabab tanlanmagan",
       "comment": "Bu sabab uchun izoh majburiy",
       "productText": "Bu sabab uchun tovar nomi majburiy"
-    }
+    },
+    "description": "Sababni belgilang — murojaat «Olmadi» ga o'tadi.",
+    "group": "Sabab va izoh",
+    "commentPlaceholder": "Qo'shimcha izoh"
   },
   "spam": {
     "title": "Spam: {{name}}",
@@ -92,7 +99,9 @@
     "validation": {
       "reason": "Sababni tanlang",
       "comment": "Izoh juda uzun"
-    }
+    },
+    "description": "Murojaat doskadan yo'qoladi",
+    "commentPlaceholder": "Ixtiyoriy"
   },
   "reopen": {
     "title": "Qayta ochish: {{name}}",
@@ -114,14 +123,14 @@
     }
   },
   "quickAdd": {
-    "open": "Yangi mijoz",
-    "title": "Yangi mijoz",
+    "open": "Yangi murojaat",
+    "title": "Yangi murojaat",
     "name": "Ism",
     "phone": "Telefon",
-    "vehicleModel": "Mashina modeli",
-    "vehicleType": "Mashina turi",
+    "vehicleModel": "Avtomobil modeli",
+    "vehicleType": "Turi",
     "vehicleTypeNone": "Tanlanmagan",
-    "submit": "Mijoz qo'shish",
+    "submit": "Saqlash",
     "done": "{{name}} qo'shildi",
     "openExisting": "Mavjud mijoz kartasini ochish",
     "validation": {
@@ -129,6 +138,21 @@
       "phone": "Telefon raqami noto'g'ri",
       "vehicleModel": "Mashina modeli 100 belgigacha",
       "vehicleTypeCode": "Mashina turi noto'g'ri"
-    }
+    },
+    "description": "Mijoz qo'shiladi, murojaati doskaning 1-bosqichiga tushadi.",
+    "groupContact": "Aloqa",
+    "groupVehicle": "Avtomobil",
+    "phonePlaceholder": "+998 __ ___ __ __",
+    "namePlaceholder": "Mijoz ismi",
+    "vehicleModelPlaceholder": "Masalan: Cobalt 2019"
+  },
+  "description": "Murojaatdan sotuvgacha: kartochkani sudrab keyingi bosqichga o'tkazing",
+  "legend": {
+    "hintPre": "Ism bosilsa",
+    "hintTarget": "mijoz kartasi",
+    "hintPost": "ochiladi"
+  },
+  "form": {
+    "requiredNote": "— to'ldirish shart"
   }
 }

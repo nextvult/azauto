@@ -2,7 +2,7 @@ import type { Segment } from '@azauto/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { errorMessage, isApiError } from '@/api/errors';
 import { useCustomFieldsQuery, type CustomField } from '@/app/bootQueries';
 import { keepRouteOnNextSegmentSwitch } from '@/app/guards/keepRoute';
@@ -18,14 +18,17 @@ import type { ClientCard as ClientCardData } from '../types';
 import { ConflictDialog, PendingChangesBanner, SaveStatus } from './components/AutosaveUi';
 import { ComplaintsTab } from './components/ComplaintsTab';
 import { DealBlock } from './components/DealBlock';
+import { ExtraTab } from './components/ExtraTab';
 import { HistoryTab } from './components/HistoryTab';
 import { MainTab } from './components/MainTab';
 import { PurchasesTab } from './components/PurchasesTab';
 import { ProductRequestDialog, RequestsTab } from './components/RequestsTab';
 import { ShopTab } from './components/ShopTab';
 import { VehiclesTab } from './components/VehiclesTab';
+import { useCardFormat } from './format';
 import { refetchClientCard, useClientCardQuery, useStarMutation } from './queries';
 import { serverFieldErrors } from './serverErrors';
+import { cardTabPath, type CardTab } from './tabs';
 import { useHasClientCardSlot } from './slotRegistry';
 import { ClientCardSlot } from './slots';
 import type { ClientFormValues } from './types';
@@ -37,9 +40,12 @@ export type ClientCardProps = {
   clientId: string;
   /** Modal/panel rejimida yopish (F.8.3 «modal-route»); sahifada berilmaydi. */
   onClose?: () => void;
+  /** Sahifa rejimida tab URL'dan (`/clients/:id/:tab?`); berilmasa — mahalliy holat (oyna). */
+  tab?: CardTab;
+  onTabChange?: (tab: CardTab) => void;
 };
 
-type TabValue = 'main' | 'vehicles' | 'shop' | 'purchases' | 'complaints' | 'requests' | 'history';
+type TabValue = CardTab;
 type Gone = { reason: 'moved' | 'trashed'; to?: Segment };
 
 const LIST_PATH = '/clients';
@@ -79,7 +85,7 @@ function CardState({
 }
 
 /** Mijoz kartasi (manba 6, F.8.3): ma'lumot yuklash, holatlar va jonli hodisalar. */
-export function ClientCard({ clientId, onClose }: ClientCardProps) {
+export function ClientCard({ clientId, onClose, tab, onTabChange }: ClientCardProps) {
   const { t } = useTranslation('clientCard');
   const navigate = useNavigate();
   const query = useClientCardQuery(clientId);
@@ -180,6 +186,8 @@ export function ClientCard({ clientId, onClose }: ClientCardProps) {
       defs={visibleCustomFields(defs, card)}
       onClose={onClose}
       onMoved={onMoved}
+      tab={tab}
+      onTabChange={onTabChange}
     />
   );
 }
@@ -189,9 +197,11 @@ type CardViewProps = {
   defs: readonly CustomField[];
   onClose: (() => void) | undefined;
   onMoved: () => void;
+  tab: CardTab | undefined;
+  onTabChange: ((tab: CardTab) => void) | undefined;
 };
 
-function CardView({ card, defs, onClose, onMoved }: CardViewProps) {
+function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: CardViewProps) {
   const { t } = useTranslation(['clientCard', 'common']);
   const qc = useQueryClient();
   const isMobile = useIsMobile();
@@ -200,8 +210,14 @@ function CardView({ card, defs, onClose, onMoved }: CardViewProps) {
   const serverErrors = useMemo(() => serverFieldErrors(form.serverError), [form.serverError]);
   const pending = usePendingChanges<ClientFormValues>(CLIENT_ENTITY, card.id, form.apply);
   const star = useStarMutation(card.id);
-  const [tab, setTab] = useState<TabValue>('main');
-  const [infoOpen, setInfoOpen] = useState(false);
+  const fmt = useCardFormat();
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  const [localTab, setLocalTab] = useState<TabValue>('main');
+  const tab = routeTab ?? localTab;
+  const setTab = onTabChange ?? setLocalTab;
+  // Telefonda ichki sahifa (masalan `/cars`) havola bilan ochilsa — chat emas, ma'lumot ustuni.
+  const [infoOpen, setInfoOpen] = useState(() => tab !== 'main');
   const [requesting, setRequesting] = useState(false);
   const [external, setExternal] = useState(false);
   const hasSide = useHasClientCardSlot('orders');
@@ -264,12 +280,23 @@ function CardView({ card, defs, onClose, onMoved }: CardViewProps) {
   ];
   // Manba 6.9: «Tarix» faqat `clients.history` ruxsati bilan (1.14.6).
   if (canHistory) tabs.push({ value: 'history', label: t('tab.history') });
-  const current: TabValue = tabs.some((i) => i.value === tab) ? tab : 'main';
+  // Kompaniya maydonlari (1.10) — alohida «Qo'shimcha» ichki sahifasi: «Mijoz» tabi yengil qolsin.
+  if (defs.length > 0) {
+    tabs.splice(1, 0, { value: 'extra', label: t('tab.extra') });
+  }
+  const available = tabs.some((i) => i.value === tab);
+  const current: TabValue = available ? tab : 'main';
+  // Bu mijozda yo'q tab URL'da bo'lsa (`/shop` chakana mijozda, `/history` ruxsatsiz) — asosiyga.
+  useEffect(() => {
+    if (routeTab && !available) {
+      void navigate({ pathname: cardTabPath(card.id, 'main'), search }, { replace: true });
+    }
+  }, [routeTab, available, navigate, card.id, search]);
 
   const panel = (value: TabValue) => {
     switch (value) {
       case 'main':
-        return <MainTab card={card} defs={defs} onMoved={onMoved} {...formProps} />;
+        return <MainTab card={card} onMoved={onMoved} {...formProps} />;
       case 'vehicles':
         return <VehiclesTab card={card} />;
       case 'shop':
@@ -282,6 +309,8 @@ function CardView({ card, defs, onClose, onMoved }: CardViewProps) {
         return <RequestsTab card={card} />;
       case 'history':
         return <HistoryTab clientId={card.id} />;
+      case 'extra':
+        return <ExtraTab defs={defs} {...formProps} />;
     }
   };
 
@@ -305,7 +334,7 @@ function CardView({ card, defs, onClose, onMoved }: CardViewProps) {
               <h2>{card.name}</h2>
               <Button
                 variant="ghost"
-                data-size="sm"
+                size="sm"
                 data-icon-only=""
                 className="client-card__star"
                 aria-pressed={card.starred}
@@ -322,7 +351,12 @@ function CardView({ card, defs, onClose, onMoved }: CardViewProps) {
             </div>
             <div className="client-card__meta">
               <span className="client-card__meta-wide">{t('title')}</span>
-              <span className="client-card__number">№{card.number}</span>
+              <span className="client-card__number">
+                {t('header.number', { number: card.number })}
+              </span>
+              <span className="client-card__meta-wide client-card__since">
+                {t('header.since', { date: fmt.date(card.createdAt, 'date') })}
+              </span>
               {channels.length > 0 && (
                 <span className="client-card__channels client-card__meta-wide" aria-hidden="true">
                   {channels.map((c) => (
@@ -338,7 +372,7 @@ function CardView({ card, defs, onClose, onMoved }: CardViewProps) {
         <ClientCardSlot name="presence" {...slotProps} />
         <SaveStatus status={form.status} serverError={form.serverError} onRetry={form.flush} />
         <div className="client-card__header-actions">
-          <Button data-size="sm" onClick={() => setRequesting(true)}>
+          <Button size="sm" onClick={() => setRequesting(true)}>
             <ClientsIcon name="search" />
             {t('request.short')}
           </Button>
@@ -346,7 +380,7 @@ function CardView({ card, defs, onClose, onMoved }: CardViewProps) {
           {isMobile && (
             <Button
               variant="ghost"
-              data-size="sm"
+              size="sm"
               aria-expanded={infoOpen}
               onClick={() => setInfoOpen((v) => !v)}
             >

@@ -4,15 +4,9 @@
  * bu yerda faqat shu sahifalarga xos elementlar. Faqat tokenlar.
  */
 
-/* Dona | Optom (maket «Qaysi savdo uchun:») — o'ng tomonda */
-.pipeline-segment {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: calc(var(--space-2) * -1);
-}
+/* Dona | Optom (maket «Qaysi savdo uchun:» + .segment.segment-sm) — sahifa sarlavhasining o'ngida */
 .segment-switch {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
@@ -22,6 +16,15 @@
   font-size: var(--font-size-sm);
   white-space: nowrap;
 }
+.segment-switch__label::after {
+  content: ':';
+}
+.segment-switch .ui-tabs [role='tab'] {
+  min-height: max(22px, var(--touch-target) - 12px);
+  padding: 0 9px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
 
 /* ---------- Bosqichlar jadvali (maket .soz-bosqich) ---------- */
 .pipeline-stages {
@@ -29,24 +32,23 @@
   padding: 0;
   list-style: none;
 }
+/* Maketda «Bitimlar» o'rnida — real «Vazifasi» ustuni (bosqich soni API'da yo'q) */
 .pipeline-stage {
   display: grid;
-  grid-template-columns:
-    26px 36px minmax(0, 1fr) minmax(0, 1fr) minmax(120px, 0.8fr)
-    calc(var(--touch-target) * 3 + 4px);
+  grid-template-columns: 26px 32px minmax(0, 1fr) minmax(0, 1fr) 196px 64px 34px;
   align-items: start;
-  gap: var(--space-2) var(--space-3);
+  gap: 10px;
   padding: 9px var(--space-4);
   border-bottom: 1px solid var(--color-border);
   min-width: 0;
 }
 .pipeline-stage--head {
   align-items: center;
-  padding-block: 9px;
-  background: var(--color-table-head);
+  background: var(--color-surface-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
+  line-height: var(--line-height);
 }
 .pipeline-stage--head > :first-child {
   text-align: center;
@@ -63,6 +65,7 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-heading);
+  line-height: var(--line-height);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -76,14 +79,15 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* Rang: maketdagi kvadrat ichidagi doira */
+/* Rang: maketdagi 26 px kvadrat ichidagi 14 px doira (maket .soz-rang) */
 .pipeline-stage__color {
-  width: var(--control-height);
-  height: var(--control-height);
+  width: 26px;
+  height: 26px;
   min-height: 0;
+  margin-top: 4px;
   padding: 5px;
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: 7px;
   background: var(--color-surface);
   cursor: pointer;
   appearance: none;
@@ -104,123 +108,295 @@
   border: 0;
   border-radius: 50%;
 }
-.pipeline-stage__actions {
+.pipeline-stage__order,
+.pipeline-stage__remove {
+  display: flex;
+  align-items: center;
+  gap: 0;
   min-height: var(--control-height);
 }
 
-/* Doimiy bosqichlar (Sotildi / Olmadi): qulflangan qatorlar */
+/* Doimiy bosqichlar (Sotildi / Olmadi): qulflangan qatorlar (maket .soz-bosqich.doimiy) */
 .pipeline-system {
-  background: var(--color-surface-2);
-  border-top: 1px solid var(--color-border);
-}
-.pipeline-system h3 {
-  margin: 0;
-  padding: var(--space-3) var(--space-4) var(--space-1);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-heading);
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-.pipeline-system ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.pipeline-system li {
-  display: flex;
+.pipeline-system__row {
+  display: grid;
+  grid-template-columns: 26px 32px minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-3);
-  padding: 10px var(--space-4);
+  gap: 10px;
+  padding: 9px var(--space-4);
   border-bottom: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-md);
+  background: var(--color-surface-2);
 }
-.pipeline-system li:last-child {
-  border-bottom: 0;
-}
-.pipeline-system li > .ui-icon {
-  width: 14px;
-  height: 14px;
+.pipeline-system__lock {
+  display: grid;
+  place-items: center;
   color: var(--color-text-muted);
 }
-.pipeline-system strong {
-  color: var(--color-text);
-  font-weight: var(--font-weight-bold);
+.pipeline-system__lock .ui-icon {
+  width: 14px;
+  height: 14px;
 }
+/* Rang kvadrati ichida doira (tahrirlanmaydi) */
 .pipeline-system__dot {
-  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 7px;
+  background: var(--color-surface);
+}
+.pipeline-system__dot::after {
+  content: '';
   width: 14px;
   height: 14px;
   border-radius: 50%;
   background: var(--color-success);
 }
-.pipeline-system__dot[data-kind='lost'] {
+.pipeline-system__dot[data-kind='lost']::after {
   background: var(--color-danger);
 }
+.pipeline-system__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+.pipeline-system__hint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-normal);
+}
 
-/* ---------- Taqsimlash ---------- */
+/* ---------- Taqsimlash (maket .soz-rejimlar, .soz-operatorlar) ---------- */
 .distribution-mode {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
 }
-.distribution-mode .ui-field {
-  max-width: 420px;
+.distribution-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
 }
-.distribution-note {
+.distribution-mode__card {
   display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-3);
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease);
+}
+.distribution-mode__card:hover {
+  border-color: var(--color-border-strong);
+}
+.distribution-mode__card:has(input:checked) {
+  border-color: var(--color-accent-text);
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--color-accent-text);
+}
+.distribution-mode__card input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--color-accent);
+}
+.distribution-mode__card:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.distribution-mode__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.distribution-mode__name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+.distribution-mode__name .ui-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-accent-text);
+}
+.distribution-mode__hint {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-md);
-  background: var(--color-info-soft);
-  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-control);
+  line-height: 1.5;
+}
+.distribution-instant .ui-icon,
+.distribution-member__foot .ui-icon {
+  width: 12px;
+  height: 12px;
+}
+.distribution-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+.distribution-link:hover {
+  text-decoration: underline;
+}
+.distribution-link .ui-icon {
+  width: 14px;
+  height: 14px;
+}
+.distribution-members {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  list-style: none;
+}
+.distribution-member {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.distribution-member[data-excluded] {
+  background: var(--color-surface-2);
+}
+.distribution-member__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.distribution-member__avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
+  font-size: 12px;
+  font-weight: var(--font-weight-heading);
+  line-height: 1;
+}
+/* Smena holati nuqtasi (maket .avatar.onlayn / .oflayn) */
+.distribution-member__avatar::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+.distribution-member__avatar[data-online='true']::after {
+  background: var(--color-success);
+}
+.distribution-member__who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.distribution-member__name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.distribution-member[data-excluded] .distribution-member__name {
+  color: var(--color-text-muted);
+}
+.distribution-member__sub {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.distribution-member__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.distribution-member__foot .ui-badge {
+  font-weight: var(--font-weight-medium);
+}
+@media (max-width: 1024px) {
+  .distribution-members {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 680px) {
-  .pipeline-segment {
-    justify-content: flex-start;
-    margin-top: 0;
+  .segment-switch__label {
+    display: none;
   }
   .pipeline-stage--head {
     display: none;
   }
+  /* Telefonda: № | rang | nom (uz); ruscha nom; vazifa; tartib va o'chirish — o'ngda pastda */
   .pipeline-stage {
-    grid-template-columns: 22px 36px minmax(0, 1fr);
-    padding: var(--space-3);
+    grid-template-columns: 22px 30px minmax(0, 1fr) auto auto;
+    gap: 8px;
+    padding: 10px 12px;
   }
-  .pipeline-stage > .ui-field:nth-of-type(n + 3),
-  .pipeline-stage__actions {
-    grid-column: 2 / -1;
+  /* div tartibi: 1 rang, 2 nom (uz), 3 nom (ru), 4 vazifa; tartib/o'chirish vazifa yonida */
+  .pipeline-stage > .ui-field:nth-of-type(2),
+  .pipeline-stage > .ui-field:nth-of-type(3) {
+    grid-column: 3 / -1;
   }
-  .pipeline-stage__actions {
-    justify-content: flex-end;
+  .pipeline-stage > .ui-field:nth-of-type(4) {
+    grid-column: 3 / -1;
+    grid-row: 3;
   }
-  /* Telefonda ustun sarlavhasi yo'q — yorliqlar ko'rinadi (rangdan tashqari) */
-  .pipeline-stage > .ui-field:nth-of-type(n + 2) > label {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
+  .pipeline-stage > .pipeline-stage__order {
+    grid-column: 4;
+    grid-row: 4;
   }
-  .pipeline-stage__index,
-  .pipeline-stage > .ui-field:first-of-type {
-    margin-top: calc(var(--font-size-sm) * var(--line-height) + 6px);
+  .pipeline-stage > .pipeline-stage__remove {
+    grid-column: 5;
+    grid-row: 4;
   }
-}
-
-/* Rejim kartochkasida sarlavha yorliq vazifasini ham bajaradi — yorliq ekran o'quvchi uchun */
-.distribution-mode .ui-field > label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  .pipeline-system__row {
+    grid-template-columns: 22px 30px minmax(0, 1fr);
+    padding: 10px 12px;
+  }
+  .pipeline-system__row .ui-badge {
+    display: none;
+  }
+  .distribution-modes {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

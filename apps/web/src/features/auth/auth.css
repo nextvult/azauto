@@ -5,27 +5,35 @@
 }
 .auth-password > .ui-input {
   width: 100%;
-  padding-inline-end: calc(var(--space-6) + var(--space-3));
+  padding-inline-end: 40px;
 }
+/* Maket `.btn-ghost.btn-icon.btn-sm` (28x28, ikonka 16) */
 .auth-password__toggle {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: var(--space-1);
+  inset-inline-end: 3px;
   margin-block: auto;
   display: grid;
   place-items: center;
-  width: var(--space-6);
-  height: var(--space-6);
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
   padding: 0;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
 }
 .auth-password__toggle:hover {
   color: var(--color-text);
-  background: var(--color-surface-raised);
+  background: var(--color-surface-3);
+}
+.auth-password__toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 .auth-icon {
   flex: none;
@@ -33,20 +41,18 @@
 
 /* ---- Kirish sahifasi (maket 02-kirish): chapda brend paneli, o'ngda forma ---- */
 .login-page {
-  /* Brend paneli: yorug' temada to'q asosiy rang, qorong'i temada yumshoq (maketdagidek). */
-  --lp-brand-bg: color-mix(in srgb, var(--color-primary) 18%, var(--color-bg));
-  --lp-brand-fg: var(--color-text);
-  --lp-brand-fg-muted: color-mix(in srgb, var(--lp-brand-fg) 72%, transparent);
-  --lp-brand-line: color-mix(in srgb, var(--lp-brand-fg) 18%, transparent);
+  /* Brend paneli: yorug' temada to'q asosiy rang, qorong'i temada yumshoq; matn ikkalasida oq. */
+  --lp-brand-bg: color-mix(in srgb, var(--color-primary) 62%, var(--color-text));
+  --lp-brand-fg: var(--color-on-accent);
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   width: 100%;
+  min-height: 100dvh;
   background: var(--color-surface);
 }
-[data-theme='light'] .login-page {
-  --lp-brand-bg: color-mix(in srgb, var(--color-primary) 62%, var(--color-text));
-  --lp-brand-fg: var(--color-primary-text);
+[data-theme='dark'] .login-page {
+  --lp-brand-bg: var(--color-accent-soft);
 }
 .login-page > * {
   min-width: 0;
@@ -59,12 +65,11 @@
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-6);
-  padding: var(--space-8) calc(var(--space-8) + var(--space-3));
+  padding: 40px 56px;
   color: var(--lp-brand-fg);
   background: var(--lp-brand-bg);
 }
-[data-theme='dark'] .login-page__brand,
-:root:not([data-theme]) .login-page__brand {
+[data-theme='dark'] .login-page__brand {
   border-inline-end: 1px solid var(--color-border);
 }
 .login-page__pattern {
@@ -79,25 +84,25 @@
   position: relative;
 }
 .login-page__pitch {
-  max-width: 28rem;
+  max-width: 440px;
 }
 .login-page__pitch h2 {
   margin: 0;
-  font-size: calc(var(--font-size-xl) * 1.5);
+  font-size: 30px;
   line-height: 1.2;
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-heading);
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 .login-page__pitch p {
   margin: var(--space-3) 0 0;
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-md);
   line-height: 1.55;
-  color: var(--lp-brand-fg-muted);
+  color: color-mix(in srgb, var(--lp-brand-fg) 72%, transparent);
 }
 .login-page__pitch ul {
   list-style: none;
-  margin: var(--space-5) 0 0;
+  margin: 28px 0 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
@@ -106,60 +111,66 @@
 .login-page__pitch li {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--space-6);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--lp-brand-line);
+  gap: 7px;
+  height: 30px;
+  padding: 0 var(--space-3) 0 10px;
+  border: 1px solid color-mix(in srgb, var(--lp-brand-fg) 18%, transparent);
   border-radius: var(--radius-full);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-control);
+  color: color-mix(in srgb, var(--lp-brand-fg) 90%, transparent);
   background: color-mix(in srgb, var(--lp-brand-fg) 5%, transparent);
+}
+.login-page__pitch li .auth-icon {
+  width: 15px;
+  height: 15px;
+  opacity: 0.85;
 }
 .login-page__footer {
   font-size: var(--font-size-sm);
-  color: color-mix(in srgb, var(--lp-brand-fg) 55%, transparent);
+  color: color-mix(in srgb, var(--lp-brand-fg) 50%, transparent);
   overflow-wrap: anywhere;
 }
 
-/* Brend belgisi: logotip (sozlamadan) yoki bosh harf yoki neytral belgi */
+/* Logotip plitkasi (maket .kr-logo-plita): ikkala temada oq; logotip bo'lmasa — nom so'z-belgi */
 .brand-mark {
+  align-self: flex-start;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-}
-.brand-mark__tile {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: calc(var(--space-8) + var(--space-2));
-  height: calc(var(--space-8) + var(--space-2));
-  padding: var(--space-1);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-primary);
-  overflow: hidden;
-}
-.brand-mark__tile img {
   max-width: 100%;
-  max-height: 100%;
+  padding: var(--space-2) 18px;
+  border-radius: var(--radius-lg);
+  background: var(--color-logo-bg);
+}
+.brand-mark img {
+  display: block;
+  height: 60px;
+  width: auto;
+  max-width: 100%;
   object-fit: contain;
 }
-.brand-mark__initial {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
-  line-height: 1;
-}
 .brand-mark__name {
-  font-weight: var(--font-weight-bold);
-  font-size: var(--font-size-lg);
-  overflow-wrap: anywhere;
+  display: block;
+  max-width: 100%;
+  line-height: 60px;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-strong);
+  letter-spacing: -0.01em;
+  /* Plitka ikkala temada oq: matn to'q ko'k (yorug' temadagi brend paneli rangi) */
+  color: color-mix(in srgb, var(--color-primary) 62%, var(--color-text));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+[data-theme='dark'] .brand-mark__name {
+  color: color-mix(in srgb, var(--color-primary) 45%, black);
 }
 
 /* Forma tomoni */
 .login-page__side {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: var(--space-5) var(--space-6) var(--space-6);
+  padding: var(--space-5) var(--space-6) 28px;
 }
 .login-page__toolbar {
   display: flex;
@@ -167,73 +178,78 @@
   justify-content: flex-end;
   gap: var(--space-2);
 }
+/* Maket .kr-til */
 .login-lang {
   display: inline-flex;
   padding: 2px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-bg);
+  background: var(--color-surface-2);
 }
 .login-lang button {
-  min-width: var(--space-8);
-  height: calc(var(--space-5) + var(--space-1));
-  padding: 0 var(--space-3);
+  height: 26px;
+  min-height: 0;
+  padding: 0 10px;
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
+  font: inherit;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
 }
 .login-lang button[aria-pressed='true'] {
   background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: 0 0 0 1px var(--color-border);
+  color: var(--color-accent-text);
+  box-shadow: var(--shadow-sm);
 }
+.login-lang button:focus-visible,
+.login-theme:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+/* Maket .btn-ghost.btn-icon (34x34, ikonka 18) */
 .login-theme {
   display: grid;
   place-items: center;
-  width: var(--space-6);
-  height: var(--space-6);
+  width: var(--control-height);
+  height: var(--control-height);
   padding: 0;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: none;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   cursor: pointer;
-}
-.login-theme:hover,
-.login-theme[aria-checked='true'] {
-  color: var(--color-text);
+  transition:
+    background var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
 }
 .login-theme:hover {
-  background: var(--color-bg);
+  color: var(--color-text);
+  background: var(--color-surface-3);
 }
 
 .login-page__box {
-  flex: 1;
   width: 100%;
-  max-width: 24rem;
-  margin: 0 auto;
+  max-width: 380px;
+  margin: auto;
   padding: var(--space-5) 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
 }
 .login-page__box h1 {
   margin: 0;
-  font-size: calc(var(--font-size-xl) * 1.4);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-heading);
   letter-spacing: -0.01em;
-  line-height: 1.2;
+  line-height: 1.45;
 }
 .login-page__subtitle {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-muted);
+  margin: 6px 0 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
 }
 .login-page__notice {
-  margin-top: var(--space-4);
+  margin-top: 18px;
 }
 .login-page__form {
   margin-top: var(--space-5);
@@ -241,17 +257,27 @@
   flex-direction: column;
   gap: var(--space-4);
 }
-.login-page__form .ui-input {
-  min-height: calc(var(--space-6) + var(--space-3));
+.login-page__form > .ui-banner {
+  margin-bottom: var(--space-1);
 }
-.login-page__submit {
+.login-page__form .ui-input {
+  height: 42px;
+  min-height: 42px;
+  font-size: var(--font-size-md);
+}
+.ui-button.login-page__submit {
   width: 100%;
   justify-content: center;
-  min-height: calc(var(--space-6) + var(--space-3));
+  height: 42px;
+  min-height: 42px;
   margin-top: var(--space-1);
+  font-size: var(--font-size-md);
+}
+.login-page .auth-password__toggle {
+  color: var(--color-text-secondary);
 }
 .login-page__help {
-  margin: var(--space-4) 0 0;
+  margin: 20px 0 0;
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
@@ -260,6 +286,8 @@
   color: var(--color-text-muted);
 }
 .login-page__help .auth-icon {
+  width: 14px;
+  height: 14px;
   margin-top: 2px;
 }
 .login-page__mobile-brand {
@@ -272,7 +300,7 @@
     grid-template-rows: auto 1fr;
   }
   .login-page__brand {
-    padding: var(--space-4) var(--space-5);
+    padding: 20px var(--space-5);
     gap: var(--space-4);
   }
   .login-page__pitch p,
@@ -281,7 +309,7 @@
     display: none;
   }
   .login-page__pitch h2 {
-    font-size: var(--font-size-xl);
+    font-size: 20px;
   }
 }
 /* Telefon (manba 1.1, F.14.4): brend paneli yo'qoladi, belgi formaning tepasida */
@@ -295,78 +323,72 @@
   }
   .login-page__side {
     flex: 1;
-    padding: var(--space-4) var(--space-4) var(--space-5);
+    padding: var(--space-4) 20px var(--space-5);
   }
   .login-page__mobile-brand {
-    display: block;
+    display: flex;
     margin-bottom: var(--space-5);
   }
-  .login-page__mobile-brand .brand-mark__tile {
-    width: var(--space-8);
-    height: var(--space-8);
-    border: 1px solid var(--color-border);
+  .login-page__mobile-brand .brand-mark {
+    padding: var(--space-1) 10px;
+    border-radius: 10px;
   }
-  .login-page__box h1 {
+  .login-page__mobile-brand .brand-mark img {
+    height: 48px;
+  }
+  .login-page__mobile-brand .brand-mark__name {
+    line-height: 48px;
     font-size: var(--font-size-xl);
   }
-  .login-lang button,
-  .login-theme,
-  .auth-password__toggle {
-    min-height: var(--touch-target);
-  }
-  .login-theme,
-  .auth-password__toggle {
-    min-width: var(--touch-target);
-  }
-  .login-page__form .ui-input,
-  .login-page__submit {
-    min-height: var(--touch-target);
+  .login-page__box h1 {
+    font-size: var(--font-size-2xl);
   }
 }
 
+/* ---- «Mening akkauntim» (maket _oxir.html #modal-akkaunt) ---- */
 .account-dialog {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
 }
-.account-dialog section > h3 {
+.account-dialog > section > h3 {
   margin: 0 0 var(--space-2);
-  font-size: var(--font-size-md);
-}
-.account-dialog > form + section,
-.account-dialog > section + section {
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
-}
-.account-dialog form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-heading);
 }
 .account-profile {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3);
+  margin-bottom: 18px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
 }
+/* Maket .avatar.avatar-lg.av-1 */
 .account-avatar {
   flex: none;
   display: grid;
   place-items: center;
-  width: var(--space-8);
-  height: var(--space-8);
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-primary) 16%, var(--color-surface));
-  color: var(--color-primary);
-  font-weight: var(--font-weight-bold);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-heading);
+  line-height: 1;
 }
 .account-profile__text {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 1px;
+}
+.account-profile__text strong,
+.account-profile__ext strong {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
 }
 .account-profile__text > span,
 .account-profile__ext > span {
@@ -387,6 +409,12 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.account-password {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 .account-note {
   margin: 0;
@@ -395,18 +423,41 @@
   gap: var(--space-2);
   font-size: var(--font-size-sm);
   line-height: 1.5;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 .account-note .auth-icon {
-  margin-top: 2px;
+  margin-top: 1px;
   color: var(--color-info);
 }
+/* O'rnatish bo'limi (pwa) va sessiyalar — forma ostida */
+.account-dialog > .pwa-install,
+.account-dialog > section[aria-labelledby='account-sessions-title'] {
+  margin-top: var(--space-4);
+}
+.account-dialog > section[aria-labelledby='account-sessions-title'] {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.account-dialog > section[aria-labelledby='account-sessions-title'] > h3 {
+  margin: 0;
+}
+/* Maket .ak-chiqish: chapda, xavfli rang */
 .ui-button.account-logout[data-variant] {
   margin-inline-end: auto;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 7px;
   color: var(--color-danger);
+}
+.ui-button.account-logout[data-variant]:hover {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+.account-dialog .auth-password__toggle {
+  color: var(--color-text-muted);
 }
 .account-sessions {
   list-style: none;
@@ -420,24 +471,34 @@
   display: flex;
   gap: var(--space-3);
   align-items: center;
-  padding: var(--space-3);
+  padding: 10px var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 .account-sessions__icon {
   flex: none;
   display: grid;
   place-items: center;
-  width: var(--space-6);
-  height: var(--space-6);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-  color: var(--color-text-muted);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  color: var(--color-text-secondary);
+}
+.account-sessions__icon .auth-icon {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
 }
 .account-sessions__main {
   flex: 1;
   min-width: 0;
+  font-size: var(--font-size-control);
+  line-height: 1.45;
   overflow-wrap: anywhere;
+}
+.account-sessions__main strong {
+  font-weight: var(--font-weight-bold);
 }
 .account-sessions > li > .ui-button {
   flex: none;

@@ -154,7 +154,7 @@ describe('Manifest (F.13.1, F.16.6)', () => {
     expect(buildManifest({}, { theme: '#0', background: '#0' }).name).toBe('CRM');
   });
 
-  it("rang dizayn tokenlaridan (qorong'i tema)", () => {
+  it("rang dizayn tokenlaridan (yorug' tema — standart)", () => {
     expect(readTokenColor(tokensCss, '--color-bg', '#000000')).toMatch(/^#[0-9a-f]{3,8}$/i);
     expect(readTokenColor(':root{--x: #abc;}', '--color-bg', '#123456')).toBe('#123456');
     expect(
@@ -163,6 +163,6 @@ describe('Manifest (F.13.1, F.16.6)', () => {
         '--color-bg',
         '#0',
       ),
-    ).toBe('#000001');
+    ).toBe('#ffffff');
   });
 });

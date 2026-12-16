@@ -6,7 +6,9 @@
     "loadMore": "Yana yuklash",
     "loadingMore": "Yana yuklanmoqda…",
     "empty": "Hozircha suhbat yo'q",
-    "emptyFiltered": "Bu filtrlar bo'yicha suhbat topilmadi"
+    "emptyFiltered": "Bu filtrlar bo'yicha suhbat topilmadi",
+    "groupWaiting": "Javob kutayotganlar",
+    "groupOther": "Boshqa suhbatlar"
   },
   "filters": {
     "label": "Suhbat filtrlari",
@@ -25,7 +27,8 @@
       "NEEDS_REPLY": "Javobsiz",
       "MINE": "Meniki",
       "STARRED": "Muhim"
-    }
+    },
+    "more": "Qo'shimcha filtrlar"
   },
   "item": {
     "unnamed": "Mijoz № {{number}}",
@@ -39,7 +42,20 @@
     "owner": "Mas'ul: {{name}}",
     "unassigned": "Mas'ulsiz",
     "starred": "Muhim",
-    "noMessages": "Xabar yo'q"
+    "noMessages": "Xabar yo'q",
+    "waitingSince": "Javob kutyapti · {{time}} dan",
+    "waitMin_one": "{{count}} daq",
+    "waitMin_few": "{{count}} daq",
+    "waitMin_many": "{{count}} daq",
+    "waitMin_other": "{{count}} daq",
+    "waitHour_one": "{{count}} soat",
+    "waitHour_few": "{{count}} soat",
+    "waitHour_many": "{{count}} soat",
+    "waitHour_other": "{{count}} soat",
+    "waitDay_one": "{{count}} kun",
+    "waitDay_few": "{{count}} kun",
+    "waitDay_many": "{{count}} kun",
+    "waitDay_other": "{{count}} kun"
   },
   "messageTypes": {
     "TEXT": "Xabar",
@@ -79,7 +95,8 @@
     "noChat": "Suhbatni tanlang",
     "noChatHint": "Chap tomondagi ro'yxatdan mijozni tanlang.",
     "loadFailed": "Suhbatlar to'liq yuklanmadi",
-    "retry": "Qayta urinish"
+    "retry": "Qayta urinish",
+    "hint": "Tanlang va javob yozing"
   },
   "sections": {
     "quickReplies": {
@@ -89,25 +106,15 @@
   },
   "quickReplies": {
     "title": "Tayyor javoblar",
-    "description": "Chatda «/» va buyruq nomi bilan chaqiriladi. Natija yozish maydoniga qo'yiladi, xodim tekshirib yuboradi.",
+    "description": "Chatda «/» yozilganda chiqadigan shablonlar. Matndagi {client}, {operator} kabi o'zgaruvchilar yuborishdan oldin to'ldiriladi.",
     "loading": "Tayyor javoblar yuklanmoqda…",
     "empty": "Tayyor javoblar hali yo'q",
     "emptyHint": "Birinchi shablonni qo'shing.",
-    "add": "Shablon qo'shish",
-    "columns": {
-      "command": "Buyruq",
-      "name": "Nomi",
-      "text": "Matn",
-      "segment": "Bo'lim",
-      "channels": "Kanallar",
-      "actions": "Amallar"
-    },
-    "segmentAll": "Ikkala bo'lim",
+    "add": "Yangi shablon",
     "segments": {
       "RETAIL": "Dona",
       "WHOLESALE": "Optom"
     },
-    "channelsAll": "Hamma kanal",
     "actions": {
       "edit": "Tahrirlash",
       "editOf": "Tahrirlash: /{{command}}",
@@ -160,6 +167,30 @@
       "updated": "Tayyor javob saqlandi",
       "deleted": "Tayyor javob o'chirildi",
       "moved": "Tartib saqlandi"
+    },
+    "heading": "Tayyor javoblar (/)",
+    "listTitle": "Shablonlar",
+    "listHint": "«Tahrirlash» bosilsa shablon oynasi ochiladi va o'sha yerda saqlanadi",
+    "segmentAll": "Ikkala bo'lim"
+  },
+  "unsorted": {
+    "title": "Yangi kelganlar",
+    "hint": "Hali hech kim qabul qilmagan"
+  },
+  "aside": {
+    "title": "Mijoz haqida",
+    "id": "ID {{number}}",
+    "card": "To'liq karta",
+    "deal": "Murojaat",
+    "dealNo": "№{{number}}",
+    "status": "Holat",
+    "owner": "Mas'ul",
+    "segment": "Bo'lim",
+    "contacts": "Aloqa",
+    "dealStatus": {
+      "UNSORTED": "Yangi, qabul qilinmagan",
+      "OPEN": "Jarayonda",
+      "SPAM": "Spam"
     }
   }
 }

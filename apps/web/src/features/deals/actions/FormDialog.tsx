@@ -1,16 +1,27 @@
 import { useId, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, type ButtonVariant } from '@/ui';
+import { CheckIcon } from '../icons';
 import '../deals.css';
 
 export type FormDialogProps = {
   title: string;
+  /** Sarlavha ostidagi bir qatorli izoh (maket `.modal-bosh .card-izoh`). */
+  description?: string;
+  /** Izoh 14 px (maket `.card-izoh.muted`: «Olmadi», «Yangi murojaat»); standart 12.5 px. */
+  descriptionMd?: boolean;
+  /** Kenglik (px): maket `modal-sm` 420, «Olmadi» 460, «Yangi murojaat» 560. */
+  width?: 420 | 460 | 560;
   onClose: () => void;
   onSubmit: (e: FormEvent<HTMLFormElement>) => void;
   submitting: boolean;
   /** Fe'l bilan boshlanadigan tugma matni (tarjima qilingan). */
   submitLabel: string;
   submitVariant?: ButtonVariant;
+  /** Tasdiqlash tugmasida belgi (maket: «Saqlash», «Murojaatni yopish» — `i-check`). */
+  submitIcon?: boolean;
+  /** Oyoqda chapda «* — to'ldirish shart» (maket `.ym-majb`). */
+  requiredNote?: boolean;
   /** Server xatosi (maydonga tegishli bo'lmagan) — oyna ochiq qoladi (F.5.5 jadvali). */
   rootError?: ReactNode;
   children: ReactNode;
@@ -19,15 +30,29 @@ export type FormDialogProps = {
 /** Amal oynasi: forma + «Bekor qilish» / amal tugmasi (band holati bilan). */
 export function FormDialog(p: FormDialogProps) {
   const { t } = useTranslation('common');
+  const { t: td } = useTranslation('deals');
   const formId = useId();
   return (
     <Dialog
       open
       onClose={p.onClose}
       title={p.title}
+      description={
+        p.description && p.descriptionMd ? (
+          <span className="deal-dialog-desc-md">{p.description}</span>
+        ) : (
+          p.description
+        )
+      }
+      {...(p.width ? { width: p.width } : {})}
       dismissOnOverlay={false}
       footer={
         <>
+          {p.requiredNote && (
+            <span className="deal-form-required">
+              <span aria-hidden="true">*</span> {td('form.requiredNote')}
+            </span>
+          )}
           <Button onClick={p.onClose}>{t('cancel')}</Button>
           <Button
             type="submit"
@@ -35,6 +60,7 @@ export function FormDialog(p: FormDialogProps) {
             variant={p.submitVariant ?? 'primary'}
             loading={p.submitting}
           >
+            {p.submitIcon && <CheckIcon />}
             {p.submitLabel}
           </Button>
         </>

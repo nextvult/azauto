@@ -80,12 +80,14 @@ describe("ClientsPage — ro'yxat, tablar, qidiruv", () => {
 
     expect(await screen.findByRole('link', { name: 'Ali Valiyev' })).toBeInTheDocument();
     const tabs = screen.getByRole('tablist', { name: 'Mijozlar tablari' });
-    expect(within(tabs).getAllByRole('tab')).toHaveLength(7);
+    // Maket: 5 ta tab; so'rov/shikoyat holati — bo'lim sarlavhasidagi segmentda.
+    expect(within(tabs).getAllByRole('tab')).toHaveLength(5);
     await waitFor(() =>
       expect(within(tabs).getByRole('tab', { name: /Hammasi\s*42/ })).toBeInTheDocument(),
     );
     expect(within(tabs).getByRole('tab', { name: /Xarid qilganlar\s*7/ })).toBeInTheDocument();
-    expect(within(rowOf('Ali Valiyev')).getByText('Cobalt · 2020 +2')).toBeInTheDocument();
+    expect(within(rowOf('Ali Valiyev')).getByText('Cobalt · 2020')).toBeInTheDocument();
+    expect(within(rowOf('Ali Valiyev')).getByText('+2')).toBeInTheDocument();
     expect(list[0]!.searchParams.get('tab')).toBe('ALL');
     expect(list[0]!.searchParams.get('limit')).toBe('20');
     expect(counts).toHaveLength(1);
@@ -95,6 +97,25 @@ describe("ClientsPage — ro'yxat, tablar, qidiruv", () => {
     expect(router.state.location.search).toBe('?tab=BOUGHT');
     // Sanoq tabga bog'liq emas: qayta so'ralmaydi.
     expect(counts).toHaveLength(1);
+  });
+
+  it("«Tovar so'rovlari» tabi va holat segmenti: kutmoqda → topildi (maket `.segment`)", async () => {
+    const item = makeClientListItem({ name: 'Ali', text: 'Moy filtri' });
+    const { list, user, router } = setup({ items: [item] });
+    const tabs = await screen.findByRole('tablist', { name: 'Mijozlar tablari' });
+    await user.click(within(tabs).getByRole('tab', { name: /Tovar so'rovlari/ }));
+    await waitFor(() => expect(list.at(-1)!.searchParams.get('tab')).toBe('REQUESTS_PENDING'));
+    expect(await screen.findByText('Moy filtri')).toBeInTheDocument();
+    const pending = screen.getByRole('tab', { name: 'Kutmoqda' });
+    expect(pending).toHaveAttribute('aria-selected', 'true');
+    await user.click(screen.getByRole('tab', { name: 'Topildi' }));
+    await waitFor(() => expect(list.at(-1)!.searchParams.get('tab')).toBe('REQUESTS_RESOLVED'));
+    expect(router.state.location.search).toBe('?tab=REQUESTS_RESOLVED');
+    // Tab o'zi tanlangan holda qoladi.
+    expect(within(tabs).getByRole('tab', { name: /Tovar so'rovlari/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 
   it("filtrlar URL'dan o'qiladi: admin uchun tab, q va mas'ul so'rovga ketadi", async () => {
@@ -179,7 +200,8 @@ describe("ClientsPage — ro'yxat, tablar, qidiruv", () => {
     const a = makeClientListItem({ name: 'Ali' });
     const { user, router } = setup({ items: [a] });
     await screen.findByRole('link', { name: 'Ali' });
-    await user.click(within(rowOf('Ali')).getByText(a.primaryPhone!));
+    // Telefon maketdagidek guruhlab ko'rsatiladi: «+998 90 100 00 33».
+    await user.click(within(rowOf('Ali')).getByText(/^\+998 90 /));
     expect(router.state.location.pathname).toBe(`/clients/${a.id}`);
   });
 

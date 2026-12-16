@@ -35,7 +35,6 @@
     "show": "Ko'rsatish",
     "hide": "Yopish",
     "showFor": "Tafsilotni ko'rsatish: {{action}}",
-    "hideFor": "Tafsilotni yopish: {{action}}",
     "field": "Maydon",
     "before": "Eski qiymat",
     "after": "Yangi qiymat",
@@ -97,5 +96,7 @@
     "LeadSource": "Lid manbasi",
     "ChannelAccount": "Kanal akkaunti",
     "Task": "Vazifa"
-  }
+  },
+  "journal": "Jurnal",
+  "journalHint": "Faqat ko'rish uchun · yangilari tepada"
 }

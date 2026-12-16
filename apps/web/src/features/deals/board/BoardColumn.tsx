@@ -113,7 +113,14 @@ export function BoardColumn(p: BoardColumnProps) {
           </span>
         </div>
         <p className="deal-column-sum" aria-label={t('column.sumLabel')}>
-          <MoneyText value={formatMoney(block.sumUzs, { locale, currency: SUM_CURRENCY })} />
+          {Number(block.sumUzs) > 0 ? (
+            <MoneyText
+              value={formatMoney(block.sumUzs, { locale, currency: SUM_CURRENCY })}
+              strong
+            />
+          ) : (
+            t('column.noSum')
+          )}
         </p>
       </header>
       {expanded ? (

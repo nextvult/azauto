@@ -9,10 +9,11 @@ import { usePermission } from '@/auth/usePermission';
 import { formatDate } from '@/lib/format';
 import { useInfiniteScroll } from '@/lib/infinite';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
-import { Button, EmptyState, ErrorState, Spinner, Table, type TableColumn } from '@/ui';
+import { Button, Dialog, EmptyState, ErrorState, Spinner, Table, type TableColumn } from '@/ui';
 import { AuditDetail } from '../components/AuditDetail';
 import { hasDetail } from '../detail';
 import { AuditFilters } from '../components/AuditFilters';
+import { AuditIcon } from '../icons';
 import '../audit.css';
 import {
   hasActiveFilters,
@@ -81,14 +82,11 @@ export default function AuditPage() {
     fetchNextPage: query.fetchNextPage,
   });
 
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
-  const toggle = (id: string) =>
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  /** Tafsilot oynasi (Dialog): qator ichida ochilmaydi — jadval qatori balandligi o'zgarmaydi. */
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detailEntry = detailId ? items.find((e) => e.id === detailId) : undefined;
+  const actionLabel = (e: AuditEntry) =>
+    isKnownAction(e.action) ? t(`actions.${e.action}`) : e.action;
 
   const columns: TableColumn<AuditEntry>[] = [
     {
@@ -135,22 +133,16 @@ export default function AuditPage() {
       header: t('columns.detail'),
       cell: (e) => {
         if (!hasDetail(e)) return <span aria-hidden>—</span>;
-        const open = expanded.has(e.id);
         return (
-          <>
-            <Button
-              variant="ghost"
-              data-size="sm"
-              aria-expanded={open}
-              aria-label={t(open ? 'detail.hideFor' : 'detail.showFor', {
-                action: isKnownAction(e.action) ? t(`actions.${e.action}`) : e.action,
-              })}
-              onClick={() => toggle(e.id)}
-            >
-              {open ? t('detail.hide') : t('detail.show')}
-            </Button>
-            {open && <AuditDetail entry={e} />}
-          </>
+          <Button
+            variant="ghost"
+            data-size="sm"
+            aria-haspopup="dialog"
+            aria-label={t('detail.showFor', { action: actionLabel(e) })}
+            onClick={() => setDetailId(e.id)}
+          >
+            {t('detail.show')}
+          </Button>
         );
       },
     },
@@ -160,7 +152,16 @@ export default function AuditPage() {
   const firstLoadFailed = query.isError && items.length === 0;
 
   return (
-    <section aria-label={t('title')} className="audit-page settings-stack">
+    <section className="audit-page settings-card" aria-labelledby="audit-title">
+      <header className="settings-card__head">
+        <div className="settings-card__heading">
+          <h2 id="audit-title" className="settings-card__title">
+            <AuditIcon name="history" />
+            {t('journal')}
+          </h2>
+          <p className="settings-card__hint">{t('journalHint')}</p>
+        </div>
+      </header>
       <AuditFilters
         value={filters}
         actors={actors}
@@ -186,7 +187,7 @@ export default function AuditPage() {
               columns={columns}
               rows={items}
               rowKey={(e) => e.id}
-              caption={t('title')}
+              aria-label={t('title')}
               empty={
                 <EmptyState
                   title={filtered ? t('empty.filtered') : t('empty.title')}
@@ -221,6 +222,20 @@ export default function AuditPage() {
           )}
         </>
       )}
+      <Dialog
+        open={detailEntry !== undefined}
+        onClose={() => setDetailId(null)}
+        size="lg"
+        title={t('detail.title')}
+        description={
+          detailEntry
+            ? `${actionLabel(detailEntry)} · ${formatDate(detailEntry.createdAt, { locale, timeZone, style: 'datetime' })}`
+            : undefined
+        }
+        footer={<Button onClick={() => setDetailId(null)}>{t('detail.hide')}</Button>}
+      >
+        {detailEntry && <AuditDetail entry={detailEntry} />}
+      </Dialog>
     </section>
   );
 }

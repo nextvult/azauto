@@ -79,6 +79,7 @@ export function ComplaintsTab({ clientId }: { clientId: string }) {
       {adding && (
         <TextCreateDialog
           title={t('complaint.addTitle')}
+          description={t('complaint.addHint')}
           label={t('complaint.text')}
           max={TEXT_MAX}
           pending={create.isPending}

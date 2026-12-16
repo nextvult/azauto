@@ -113,6 +113,8 @@ export function NewClientDialog({ open, onClose, onCreated }: NewClientDialogPro
       open={open}
       onClose={close}
       title={t('create.title')}
+      description={<span className="clients-dialog-desc-md">{t('create.phoneHint')}</span>}
+      size="sm"
       dismissOnOverlay={!formState.isDirty}
       footer={
         <>
@@ -134,12 +136,7 @@ export function NewClientDialog({ open, onClose, onCreated }: NewClientDialogPro
         <Field label={t('create.name')} required error={msg(errors.name?.message)}>
           <Input autoComplete="off" {...register('name')} />
         </Field>
-        <Field
-          label={t('create.phone')}
-          required
-          hint={t('create.phoneHint')}
-          error={msg(errors.phone?.message)}
-        >
+        <Field label={t('create.phone')} required error={msg(errors.phone?.message)}>
           <Input type="tel" inputMode="tel" autoComplete="off" {...register('phone')} />
         </Field>
         <Field label={t('create.vehicleModel')} error={msg(errors.vehicle?.model?.message)}>

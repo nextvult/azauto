@@ -27,13 +27,13 @@ const DEFAULT_NAME = 'CRM';
 const DEFAULT_ICONS_DIR = 'icons';
 
 /**
- * `tokens.css` dan rang (dark tema — standart, F.12.2). Topilmasa `fallback`.
+ * `tokens.css` dan rang (yorug' tema — standart). Topilmasa `fallback`.
  * Faqat `--nom: #hex;` ko'rinishi (manifest boshqa formatni qabul qilmasligi mumkin).
  */
 export function readTokenColor(css: string, name: string, fallback: string): string {
-  const darkBlock = /\[data-theme=['"]?dark['"]?\][^{]*\{([^}]*)\}/.exec(css)?.[1] ?? css;
+  const lightBlock = /\[data-theme=['"]?light['"]?\][^{]*\{([^}]*)\}/.exec(css)?.[1] ?? css;
   const re = new RegExp(`${name.replace(/[-]/g, '\\-')}\\s*:\\s*(#[0-9a-fA-F]{3,8})\\s*;`);
-  return re.exec(darkBlock)?.[1] ?? re.exec(css)?.[1] ?? fallback;
+  return re.exec(lightBlock)?.[1] ?? re.exec(css)?.[1] ?? fallback;
 }
 
 /**

@@ -30,7 +30,7 @@ export function BulkTaskButton({ clientIds, onDone }: BulkTaskButtonProps) {
   };
   return (
     <>
-      <Button variant="secondary" className="task-bulk__button" onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
         <IconList />
         {t('bulk.button')}
       </Button>

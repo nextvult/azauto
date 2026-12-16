@@ -151,7 +151,7 @@ export function DealBlock({ card }: { card: ClientCard }) {
             {deal.status === 'UNSORTED' && (
               <Button
                 variant="primary"
-                data-size="sm"
+                size="sm"
                 loading={a.accept.isPending}
                 onClick={() =>
                   a.accept.mutate(deal.id, {
@@ -165,22 +165,22 @@ export function DealBlock({ card }: { card: ClientCard }) {
             )}
             {isOpen && (
               <Button
-                variant="danger"
-                data-size="sm"
+                variant="danger-soft"
+                size="sm"
                 onClick={() => setDialog({ kind: 'spam', deal })}
               >
                 {t('deal.spam')}
               </Button>
             )}
             {deal.status === 'SPAM' && canReopen(deal) && (
-              <Button data-size="sm" onClick={() => setDialog({ kind: 'reopen', deal })}>
+              <Button size="sm" onClick={() => setDialog({ kind: 'reopen', deal })}>
                 {t('deal.reopen')}
               </Button>
             )}
             {!deal.needsReply && (
               <Button
                 variant="ghost"
-                data-size="sm"
+                size="sm"
                 loading={a.unread.isPending}
                 onClick={() => a.unread.mutate(deal.id, { onError: a.onError })}
               >
@@ -208,7 +208,7 @@ export function DealBlock({ card }: { card: ClientCard }) {
                 {!deal && canReopen(d) && (
                   <Button
                     variant="ghost"
-                    data-size="sm"
+                    size="sm"
                     onClick={() => setDialog({ kind: 'reopen', deal: d })}
                   >
                     {t('deal.reopen')}

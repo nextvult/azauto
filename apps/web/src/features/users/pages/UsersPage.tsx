@@ -21,9 +21,16 @@ import { UserFormDialog } from '../components/UserFormDialog';
 import { UserSessionsDialog } from '../components/UserSessionsDialog';
 import { UsersIcon } from '../icons';
 import { initials } from '../initials';
+import { SettingsSlot } from '../settingsSlots';
 import type { StaffUser } from '../schemas';
 import { useUsersPage, type StatusFilter } from '../useUsersPage';
 import '../users.css';
+
+/** «+998901234567» → «+998 90 123 45 67» (maket); boshqa ko'rinish o'zgarmaydi. */
+function displayPhone(phone: string): string {
+  const m = /^\+998(\d{2})(\d{3})(\d{2})(\d{2})$/.exec(phone);
+  return m ? `+998 ${m[1]} ${m[2]} ${m[3]} ${m[4]}` : phone;
+}
 
 /** F.8.1 `/settings/users` — «Xodimlar va loginlar» (manba 4.11, `users.manage`). */
 export default function UsersPage() {
@@ -41,9 +48,8 @@ export default function UsersPage() {
           <span className="users-avatar" aria-hidden="true">
             {initials(u.name)}
           </span>
-          <span className="users-person__name">
-            {u.id === me?.id ? t('list.me', { name: u.name }) : u.name}
-          </span>
+          <span className="users-person__name">{u.name}</span>
+          {u.id === me?.id && <Badge>{t('list.you')}</Badge>}
         </span>
       ),
     },
@@ -58,6 +64,11 @@ export default function UsersPage() {
       cell: (u) => <Badge>{t(`shell:roles.${u.role}`)}</Badge>,
     },
     {
+      key: 'phone',
+      header: t('columns.phone'),
+      cell: (u) => (u.phone ? <span className="users-phone">{displayPhone(u.phone)}</span> : '—'),
+    },
+    {
       key: 'extension',
       header: t('columns.extension'),
       cell: (u) =>
@@ -67,7 +78,7 @@ export default function UsersPage() {
             <span>{u.extension}</span>
           </span>
         ) : (
-          ''
+          '—'
         ),
     },
     {
@@ -83,7 +94,7 @@ export default function UsersPage() {
     },
     {
       key: 'actions',
-      header: t('columns.actions'),
+      header: <span className="users-sr">{t('columns.actions')}</span>,
       cell: (u) => (
         <span className="users-actions">
           <Button
@@ -146,7 +157,10 @@ export default function UsersPage() {
     }
     if (p.users.length === 0) {
       return p.filtered ? (
-        <EmptyState title={t('list.emptyFiltered')} />
+        <EmptyState
+          title={t('list.emptyFiltered')}
+          action={<Button onClick={p.resetFilters}>{t('filters.reset')}</Button>}
+        />
       ) : (
         <EmptyState
           title={t('list.empty')}
@@ -162,7 +176,7 @@ export default function UsersPage() {
       <>
         <div className="users-scroll">
           <Table
-            caption={t('list.caption')}
+            aria-label={t('list.caption')}
             columns={columns}
             rows={p.users}
             rowKey={(u) => u.id}
@@ -187,8 +201,24 @@ export default function UsersPage() {
   const du = p.dialogUser;
 
   return (
-    <section aria-label={t('title')} className="users-page settings-stack">
-      <div className="users-toolbar">
+    <div className="users-page settings-stack">
+      <SettingsSlot name="headActions">
+        <Button onClick={() => p.open({ kind: 'create' })}>
+          <UsersIcon name="plus" />
+          {t('add')}
+        </Button>
+      </SettingsSlot>
+      <section className="settings-card users-card" aria-labelledby="users-list-title">
+        <header className="settings-card__head">
+          <div className="settings-card__heading">
+            <h2 id="users-list-title" className="settings-card__title">
+              <UsersIcon name="staff" />
+              {t('list.caption')}
+              {!list.hasNextPage && list.data && <Badge>{p.users.length}</Badge>}
+            </h2>
+            <p className="settings-card__hint">{t('list.hint')}</p>
+          </div>
+        </header>
         <div role="search" className="users-filters">
           <Field label={t('filters.search')}>
             {(control) => (
@@ -221,13 +251,8 @@ export default function UsersPage() {
             />
           </Field>
         </div>
-        <Button variant="primary" onClick={() => p.open({ kind: 'create' })}>
-          <UsersIcon name="plus" />
-          {t('add')}
-        </Button>
-      </div>
-
-      {renderList()}
+        {renderList()}
+      </section>
 
       {d?.kind === 'create' && (
         <UserFormDialog
@@ -261,6 +286,6 @@ export default function UsersPage() {
         />
       )}
       {d?.kind === 'sessions' && du && <UserSessionsDialog user={du} onClose={p.close} />}
-    </section>
+    </div>
   );
 }

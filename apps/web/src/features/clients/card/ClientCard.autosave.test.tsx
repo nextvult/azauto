@@ -18,7 +18,7 @@ describe('F.8.3 mijoz kartasi — asosiy maydonlar va avtosaqlash (F.11)', () =>
     renderCard({ store: { card } });
     expect(await nameInput()).toHaveValue('Alisher');
     expect(screen.getByRole('heading', { name: 'Alisher' })).toBeInTheDocument();
-    expect(screen.getByText('№777')).toBeInTheDocument();
+    expect(screen.getByText('ID 777')).toBeInTheDocument();
     expect(screen.getByDisplayValue('+998901234567')).toBeInTheDocument();
     expect(screen.getByText('Dona')).toBeInTheDocument();
   });
@@ -192,11 +192,13 @@ describe("1.10 qo'shimcha maydonlar — tur bo'yicha input (F.8.3)", () => {
   const phone = makeCustomField({ name: 'Ish telefoni', type: 'PHONE', position: 6 });
   const wholesaleOnly = makeCustomField({ name: 'Optom maydon', segment: 'WHOLESALE' });
   const defs = [text, num, date, sel, bool, phone, wholesaleOnly];
+  // Kompaniya maydonlari — «Qo'shimcha» ichki sahifasida (`/clients/:id/extra`).
+  const extraTab = () => screen.findByLabelText('Izoh', {}, { timeout: 3000 });
 
   it("1.10.1: har tur o'z inputi bilan; boshqa segment maydoni ko'rinmaydi", async () => {
     const card = makeCard({ customFields: { [sel.id]: 'Motor', [bool.id]: true } });
-    renderCard({ store: { card }, defs });
-    await nameInput();
+    renderCard({ store: { card }, defs, tab: 'extra' });
+    await extraTab();
     expect(screen.getByLabelText('Izoh')).toBeInstanceOf(HTMLInputElement);
     expect(screen.getByLabelText('Izoh')).not.toHaveAttribute('type', 'date');
     expect(screen.getByLabelText('Byudjet')).toHaveAttribute('inputmode', 'decimal');
@@ -209,8 +211,8 @@ describe("1.10 qo'shimcha maydonlar — tur bo'yicha input (F.8.3)", () => {
 
   it("1.10.3: tanlov darhol saqlanadi; bo'sh tanlov — null (tozalash)", async () => {
     const card = makeCard({ customFields: { [sel.id]: 'Motor' } });
-    const { store, user } = renderCard({ store: { card }, defs });
-    await nameInput();
+    const { store, user } = renderCard({ store: { card }, defs, tab: 'extra' });
+    await extraTab();
     await user.selectOptions(screen.getByLabelText('Qiziqish'), 'Kuzov');
     await waitFor(() =>
       expect(patchCalls(store, `/clients/${card.id}`)[0]?.body).toEqual({
@@ -228,8 +230,8 @@ describe("1.10 qo'shimcha maydonlar — tur bo'yicha input (F.8.3)", () => {
   });
 
   it("1.10.3: belgi (BOOLEAN) darhol, son NUMBER bo'lib ketadi", async () => {
-    const { store, user } = renderCard({ defs });
-    await nameInput();
+    const { store, user } = renderCard({ defs, tab: 'extra' });
+    await extraTab();
     await user.click(screen.getByLabelText('VIP'));
     await waitFor(() =>
       expect(patchCalls(store, `/clients/${store.card.id}`)[0]?.body).toEqual({
@@ -249,8 +251,8 @@ describe("1.10 qo'shimcha maydonlar — tur bo'yicha input (F.8.3)", () => {
   });
 
   it('sana klaviaturadan yozilsa (yil 0002→0020→2026) — bitta PATCH, oraliq qiymatlar ketmaydi', async () => {
-    const { store } = renderCard({ defs });
-    await nameInput();
+    const { store } = renderCard({ defs, tab: 'extra' });
+    await extraTab();
     const input = screen.getByLabelText("Tug'ilgan kun");
     for (const v of ['0002-03-15', '0020-03-15', '0202-03-15', '2026-03-15']) {
       fireEvent.change(input, { target: { value: v } });
@@ -267,8 +269,8 @@ describe("1.10 qo'shimcha maydonlar — tur bo'yicha input (F.8.3)", () => {
   });
 
   it("1.10.3: noto'g'ri son va telefon — xato, yuborilmaydi", async () => {
-    const { store, user } = renderCard({ defs });
-    await nameInput();
+    const { store, user } = renderCard({ defs, tab: 'extra' });
+    await extraTab();
     await user.type(screen.getByLabelText('Byudjet'), 'abc');
     await user.type(screen.getByLabelText('Ish telefoni'), '12');
     expect(await screen.findByText('Son kiriting')).toBeInTheDocument();
@@ -278,8 +280,8 @@ describe("1.10 qo'shimcha maydonlar — tur bo'yicha input (F.8.3)", () => {
   });
 
   it("1.10.3: server CUSTOM_FIELD_INVALID — xato o'sha maydon yonida", async () => {
-    const { user } = renderCard({ defs });
-    await nameInput();
+    const { user } = renderCard({ defs, tab: 'extra' });
+    await extraTab();
     server.use(
       http.patch(`${API}/clients/:id`, () =>
         apiError(400, 'CUSTOM_FIELD_INVALID', { fieldId: text.id, reason: 'TOO_LONG' }),

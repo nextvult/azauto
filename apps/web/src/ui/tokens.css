@@ -1,7 +1,7 @@
 /*
  * Dizayn tokenlari (F.1.2): rang, o'lcham, shrift FAQAT shu yerda. Qiymatlar tasdiqlangan HTML
  * maketdan (maket/qismlar/_bosh.html): neytral kulrang-ko'k + BITTA urg'u rangi.
- * Tema: <html data-theme="dark|light">, standart qorong'i (F.12.2).
+ * Tema: <html data-theme="light|dark">, standart YORUG' (maket standarti; qaror 2026-12-16).
  *
  * Brend rangi — FAQAT `--color-accent` (har temada bitta qiymat). Hover/och fon/matn tuslari undan
  * `color-mix()` bilan hosil bo'ladi. Boshqa mijoz uchun shu ikki qatorni almashtirish kifoya
@@ -101,26 +101,100 @@
   }
 }
 
-/* ---------- QORONG'I TEMA (standart) ---------- */
+/* ---------- YORUG' TEMA (standart) ---------- */
 :root,
+[data-theme='light'] {
+  color-scheme: light;
+  --color-accent: #173d7a;
+  --color-accent-hover: color-mix(in srgb, var(--color-accent), black 21%);
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
+  --color-accent-text: var(--color-accent);
+  --color-on-accent: #ffffff;
+
+  --color-bg: #edf0f5;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-2: #f6f8fb;
+  --color-surface-3: #ebeff5;
+  --color-table-head: #f2f5f9;
+  --color-border: #dce2eb;
+  --color-border-strong: #c3ccd9;
+  /* Kiritish maydoni chegarasi — maketdagidek (`--border-strong`; foydalanuvchi qarori «to'liq mosla»,
+     2026-12-16). Fokusda urg'u chegara + halqa, xatoda qizil chegara + ikonkali matn. */
+  --color-border-control: #c3ccd9;
+  --color-text: #0e1a2b;
+  --color-text-secondary: #3b4a60;
+  --color-text-muted: #56657c;
+
+  --color-primary: var(--color-accent);
+  --color-primary-text: var(--color-on-accent);
+  --color-attention: #c8131b;
+  --color-attention-hover: #a80f16;
+  --color-attention-soft: #fcebec;
+  --color-attention-text: #b3121a;
+
+  --color-danger: #b42318;
+  --color-danger-solid: #b42318;
+  --color-danger-soft: #fcebe9;
+  --color-warning: #84610f;
+  --color-warning-soft: #faf5e8;
+  --color-warning-solid: #b8901f;
+  --color-success: #2d6a4f;
+  --color-success-soft: #eef5f1;
+  --color-info: var(--color-accent-text);
+  --color-info-soft: var(--color-accent-soft);
+
+  --color-focus: var(--color-accent-text);
+  --color-overlay: rgb(14 26 43 / 36%);
+
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 5%);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 5%), 0 1px 3px rgb(16 24 40 / 4%);
+  --shadow-pop: 0 12px 32px -10px rgb(16 24 40 / 22%), 0 2px 6px -2px rgb(16 24 40 / 8%);
+  --shadow-modal: 0 28px 64px -16px rgb(16 24 40 / 32%), 0 4px 12px -4px rgb(16 24 40 / 10%);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-accent) 32%, transparent);
+  --skeleton-shine: rgb(255 255 255 / 60%);
+
+  --color-success-solid: #2f7354;
+  --color-msg-out: #e4ecf9;
+  --color-avatar-bg: #e6ebf2;
+  --color-avatar-fg: #3b4a60;
+  --color-chart-1: #173d7a;
+  --color-chart-2: #4570b5;
+  --color-chart-3: #8daedc;
+  --color-chart-4: #c3d4ec;
+  --color-chart-n: #a3afc0;
+  --color-side-bg: #0b1730;
+  --color-side-bg-2: #13213f;
+  --color-side-hover: #15244a;
+  --color-side-hover-2: #1b2c52;
+  --color-side-border: #1c2b4b;
+  --color-side-text: #ffffff;
+  --color-side-text-2: #b4c0d4;
+  --color-side-text-3: #7d8ca8;
+  --color-side-active: rgb(140 178 242 / 14%);
+  --color-side-active-line: #8cb2f2;
+  --color-side-focus: rgb(180 192 212 / 45%);
+}
+
+/* ---------- QORONG'I TEMA (yorug' blokidan KEYIN: `:root` bilan bir xil o'ziga xoslik) ---------- */
 [data-theme='dark'] {
   color-scheme: dark;
   --color-accent: #2f5fb8;
   --color-accent-hover: color-mix(in oklab, var(--color-accent), white 10%);
-  --color-accent-soft: color-mix(in oklab, var(--color-accent) 24%, var(--color-surface));
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 19%, var(--color-surface));
   --color-accent-text: color-mix(in oklab, var(--color-accent) 50%, white);
   --color-on-accent: #ffffff;
 
   --color-bg: #080c14;
   --color-surface: #111824;
-  --color-surface-raised: #161f2e;
+  --color-surface-raised: #111824; /* maket: oyna/menyu/toast ham --surface */
   --color-surface-2: #161f2e;
   --color-surface-3: #1c2738;
   --color-table-head: #172131;
   --color-border: #263349;
   --color-border-strong: #36475f;
-  /* Kiritish maydoni chegarasi: sirtda ≥ 3:1 (WCAG 1.4.11; maketdagi #36475f — 1.88:1) */
-  --color-border-control: #5b6a80;
+  /* Kiritish maydoni chegarasi — maketdagidek (`--border-strong`) */
+  --color-border-control: #36475f;
   --color-text: #e8ecf3;
   --color-text-secondary: #b3becd;
   --color-text-muted: #8d9aad;
@@ -128,7 +202,10 @@
   --color-primary: var(--color-accent);
   --color-primary-text: var(--color-on-accent);
   /* Shoshilinch sanoq (menyu, qo'ng'iroq): oq matn ustida */
-  --color-attention: #c8333b;
+  --color-attention: #d4343b;
+  --color-attention-hover: #e0464d;
+  --color-attention-soft: #3a1b20;
+  --color-attention-text: #f47d82;
 
   /* Holat ranglari: asosiy qiymat — MATN uchun (sirt ustida ≥ 4.5:1); -solid — oq matnli fon; -soft — och fon */
   --color-danger: #f27980;
@@ -136,6 +213,7 @@
   --color-danger-soft: #3a1b20;
   --color-warning: #d9b866;
   --color-warning-soft: #2a2416;
+  --color-warning-solid: #a98a35;
   --color-success: #7bbe9a;
   --color-success-soft: #14241c;
   --color-info: var(--color-accent-text);
@@ -171,72 +249,21 @@
   --color-side-text-3: #7d8ca8;
   --color-side-active: rgb(140 178 242 / 16%);
   --color-side-active-line: #8cb2f2;
+  --color-side-focus: rgb(180 192 212 / 45%);
 }
 
-/* ---------- YORUG' TEMA ---------- */
-[data-theme='light'] {
-  color-scheme: light;
-  --color-accent: #173d7a;
-  --color-accent-hover: color-mix(in oklab, var(--color-accent), black 20%);
-  --color-accent-soft: color-mix(in oklab, var(--color-accent) 11%, var(--color-surface));
-  --color-accent-text: var(--color-accent);
-  --color-on-accent: #ffffff;
-
-  --color-bg: #edf0f5;
-  --color-surface: #ffffff;
-  --color-surface-raised: #ffffff;
-  --color-surface-2: #f6f8fb;
-  --color-surface-3: #ebeff5;
-  --color-table-head: #f2f5f9;
-  --color-border: #dce2eb;
-  --color-border-strong: #c3ccd9;
-  /* Kiritish maydoni chegarasi: oq sirtda 3.2:1 (WCAG 1.4.11; maketdagi #c3ccd9 — 1.62:1) */
-  --color-border-control: #8490a3;
-  --color-text: #0e1a2b;
-  --color-text-secondary: #3b4a60;
-  --color-text-muted: #56657c;
-
-  --color-primary: var(--color-accent);
-  --color-primary-text: var(--color-on-accent);
-  --color-attention: #c8131b;
-
-  --color-danger: #b42318;
-  --color-danger-solid: #b42318;
-  --color-danger-soft: #fcebe9;
-  --color-warning: #84610f;
-  --color-warning-soft: #faf5e8;
-  --color-success: #2d6a4f;
-  --color-success-soft: #eef5f1;
-  --color-info: var(--color-accent-text);
-  --color-info-soft: var(--color-accent-soft);
-
-  --color-focus: var(--color-accent);
-  --color-overlay: rgb(14 26 43 / 36%);
-
-  --shadow-sm: 0 1px 2px rgb(16 24 40 / 5%);
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 5%), 0 1px 3px rgb(16 24 40 / 4%);
-  --shadow-pop: 0 12px 32px -10px rgb(16 24 40 / 22%), 0 2px 6px -2px rgb(16 24 40 / 8%);
-  --shadow-modal: 0 28px 64px -16px rgb(16 24 40 / 32%), 0 4px 12px -4px rgb(16 24 40 / 10%);
-  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--color-focus) 32%, transparent);
-  --skeleton-shine: rgb(255 255 255 / 60%);
-
-  --color-success-solid: #2f7354;
-  --color-msg-out: #e4ecf9;
-  --color-avatar-bg: #e6ebf2;
-  --color-avatar-fg: #3b4a60;
-  --color-chart-1: #173d7a;
-  --color-chart-2: #4570b5;
-  --color-chart-3: #8daedc;
-  --color-chart-4: #c3d4ec;
-  --color-chart-n: #a3afc0;
-  --color-side-bg: #0b1730;
-  --color-side-bg-2: #13213f;
-  --color-side-hover: #15244a;
-  --color-side-hover-2: #1b2c52;
-  --color-side-border: #1c2b4b;
-  --color-side-text: #ffffff;
-  --color-side-text-2: #b4c0d4;
-  --color-side-text-3: #7d8ca8;
-  --color-side-active: rgb(140 178 242 / 14%);
-  --color-side-active-line: #8cb2f2;
+/* Brend tuslari maketdagidek aniq (`--primary-hover/-soft/-text`): rang `--color-accent` dan nisbiy
+   OKLCH bilan hosil bo'ladi (boshqa mijoz brendida ham shu nisbat). Eski brauzerda yuqoridagi color-mix. */
+@supports (color: oklch(from red l c h)) {
+  :root,
+  [data-theme='light'] {
+    --color-accent-hover: oklch(from var(--color-accent) calc(l - 0.056) calc(c * 0.853) h);
+    --color-accent-soft: oklch(from var(--color-accent) 0.953 calc(c * 0.121) h);
+    --color-accent-text: oklch(from var(--color-accent) calc(l + 0.0236) calc(c * 1.065) h);
+  }
+  [data-theme='dark'] {
+    --color-accent-hover: oklch(from var(--color-accent) calc(l + 0.0429) calc(c * 1.009) h);
+    --color-accent-soft: color-mix(in srgb, var(--color-accent) 19%, var(--color-surface));
+    --color-accent-text: oklch(from var(--color-accent) calc(l + 0.2588) calc(c * 0.675) h);
+  }
 }

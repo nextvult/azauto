@@ -6,7 +6,7 @@ import { RouteGuards } from '@/app/guards/RouteGuards';
 import type { RouteHandle } from '@/app/router';
 import { makeAdmin, makeUser, server, setViewportWidth } from '@/test';
 import { renderRoutes } from '@/test/renderWithProviders';
-import { settingsChildRoutes, settingsRoutes } from './routes';
+import { settingsChildRoutes, settingsLayoutRoute } from './routes';
 import {
   filterSections,
   groupSections,
@@ -25,7 +25,17 @@ const tree: RouteObject[] = [
         <Outlet />
       </RouteGuards>
     ),
-    children: settingsRoutes,
+    // Voronka sahifasi boshqa feature'da — bu yerda o'rinbosar (maket: birinchi bo'lim).
+    children: [
+      settingsLayoutRoute([
+        ...settingsChildRoutes,
+        {
+          path: 'pipeline',
+          element: <p>Voronka sahifasi</p>,
+          handle: { permission: 'settings.manage' },
+        },
+      ]),
+    ],
   },
 ];
 
@@ -72,11 +82,10 @@ describe("sections.ts — bo'limlar jadvali", () => {
     ];
     expect(searchSections(list, '  LOGO ', tr)).toHaveLength(1);
     expect(searchSections(list, '', tr)).toHaveLength(2);
+    // Maket ichki menyusi: Savdo → Jamoa va mijozlar → Tizim
     expect(groupSections(SETTINGS_SECTIONS).map((g) => g.group)).toEqual([
-      'general',
       'sales',
       'clientsTeam',
-      'channelsAi',
       'system',
     ]);
   });
@@ -103,11 +112,11 @@ describe("sections.ts — bo'limlar jadvali", () => {
 describe("F.8.1 /settings — kompyuterda (maket: chap bo'limlar + birinchi bo'lim)", () => {
   it("birinchi ruxsatli bo'limga `replace`; chap menyu bor, «Orqaga» yo'q", async () => {
     const { router } = renderAt('/settings');
-    expect(await screen.findByLabelText('Kompaniya nomi')).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/settings/company');
+    expect(await screen.findByText('Voronka sahifasi')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/settings/pipeline');
     expect(router.state.historyAction).toBe('REPLACE');
     const nav = screen.getByRole('navigation', { name: "Sozlamalar bo'limlari" });
-    expect(within(nav).getByRole('link', { name: 'Kompaniya' })).toHaveAttribute(
+    expect(within(nav).getByRole('link', { name: 'Voronka bosqichlari' })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -115,8 +124,8 @@ describe("F.8.1 /settings — kompyuterda (maket: chap bo'limlar + birinchi bo'l
     expect(within(nav).getByLabelText('Sozlama qidirish')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Orqaga' })).not.toBeInTheDocument();
     // Chap menyu guruhlari landmark emas (axe `landmark-unique`)
-    expect(within(nav).getByRole('group', { name: 'Umumiy' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Umumiy' })).not.toBeInTheDocument();
+    expect(within(nav).getByRole('group', { name: 'Savdo' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Savdo' })).not.toBeInTheDocument();
   });
 
   it("faqat `audit.read` — o'sha yagona bo'lim ochiladi", async () => {
@@ -130,31 +139,30 @@ describe("F.8.1 /settings — telefonda ro'yxat sahifasi", () => {
 
   it("admin: hamma bo'lim guruhlar bilan, sarlavha va izoh", async () => {
     renderAt('/settings');
-    expect(await screen.findByText("O'zgarishlar serverga saqlanadi")).toBeInTheDocument();
-    const general = screen.getByRole('region', { name: 'Umumiy' });
+    expect(await screen.findByText(/Chapdan bo'limni tanlang/)).toBeInTheDocument();
+    const system = screen.getByRole('group', { name: 'Tizim' });
     expect(
-      within(general)
+      within(system)
         .getAllByRole('link')
         .map((a) => a.textContent),
-    ).toEqual(['Kompaniya', 'Xavfsizlik', "Ro'yxatlar"]);
-    const team = screen.getByRole('region', { name: 'Mijozlar va jamoa' });
+    ).toEqual(['Kompaniya', 'Xavfsizlik', "Ro'yxatlar", 'Audit jurnali']);
+    const team = screen.getByRole('group', { name: 'Jamoa va mijozlar' });
     expect(within(team).getByRole('link', { name: 'Xodimlar va loginlar' })).toHaveAttribute(
       'href',
       '/settings/users',
     );
-    // Manba 4: «Aralashuvlar jurnali» — «Mijozlar va jamoa»da; texnik audit — «Tizim»da.
+    // Manba 4: «Aralashuvlar jurnali» — «Jamoa va mijozlar»da; texnik audit — «Tizim»da.
     expect(within(team).getByRole('link', { name: 'Aralashuvlar jurnali' })).toHaveAttribute(
       'href',
       '/settings/interventions',
     );
-    const system = screen.getByRole('region', { name: 'Tizim' });
     expect(within(system).getByRole('link', { name: 'Audit jurnali' })).toHaveAttribute(
       'href',
       '/settings/audit',
     );
-    // Ichki sahifada emas: orqaga va ichki navigatsiya yo'q.
+    // Ichki sahifada emas: orqaga yo'q, ro'yxatning o'zi yagona bo'limlar navigatsiyasi.
     expect(screen.queryByRole('link', { name: 'Orqaga' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('navigation', { name: "Sozlamalar bo'limlari" })).toHaveLength(1);
   });
 
   it("qidiruv ro'yxatni filtrlaydi; topilmasa bo'sh holat", async () => {
@@ -169,13 +177,13 @@ describe("F.8.1 /settings — telefonda ro'yxat sahifasi", () => {
 
   it("ruxsatsiz bo'lim ko'rinmaydi (faqat `audit.read`)", async () => {
     renderAt('/settings', ['settings.read', 'audit.read']);
-    await screen.findByText("O'zgarishlar serverga saqlanadi");
+    await screen.findByText(/Chapdan bo'limni tanlang/);
     expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Audit jurnali']);
   });
 
   it('faqat `interventions.read` — faqat «Aralashuvlar jurnali»', async () => {
     renderAt('/settings', ['interventions.read']);
-    await screen.findByText("O'zgarishlar serverga saqlanadi");
+    await screen.findByText(/Chapdan bo'limni tanlang/);
     expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Aralashuvlar jurnali']);
   });
 
@@ -209,7 +217,7 @@ describe('SettingsLayout — ichki sahifa', () => {
 
     await user.click(screen.getByRole('link', { name: 'Orqaga' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings'));
-    expect(await screen.findByText("O'zgarishlar serverga saqlanadi")).toBeInTheDocument();
+    expect(await screen.findByText(/Chapdan bo'limni tanlang/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Orqaga' })).not.toBeInTheDocument();
   });
 

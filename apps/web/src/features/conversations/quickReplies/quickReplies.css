@@ -3,7 +3,6 @@
 .quick-replies {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
   min-width: 0;
 }
 .quick-replies .cv-ico {
@@ -11,75 +10,180 @@
   width: 15px;
   height: 15px;
 }
+/* Bo'lim sarlavhasi (maket `soz-bosh`) */
 .quick-replies__head {
   display: flex;
-  flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.quick-replies__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
+}
+.quick-replies .quick-replies__icon .cv-ico {
+  width: 20px;
+  height: 20px;
+}
+.quick-replies__intro {
+  flex: 1;
+  min-width: 0;
+}
+.quick-replies__intro h2 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heading);
+  letter-spacing: -0.01em;
 }
 .quick-replies__description {
-  flex: 1 1 20rem;
-  min-width: 0;
   max-width: 720px;
-  margin: 0;
-  font-size: var(--font-size-md);
+  margin: 3px 0 0;
+  font-size: var(--font-size-control);
   color: var(--color-text-secondary);
 }
 .quick-replies__head > .ui-button {
   flex: none;
   margin-left: auto;
 }
+/* Karta (maket `card` + `card-bosh`) */
+.quick-replies__card {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.quick-replies__card-head {
+  min-height: 54px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+.quick-replies__card-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+}
+.quick-replies .quick-replies__card-head h3 .cv-ico {
+  width: 17px;
+  height: 17px;
+  color: var(--color-accent-text);
+}
+.quick-replies__card-head p {
+  margin: 2px 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+.quick-replies__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Qator (maket `list-qator`) */
+.quick-reply {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+.quick-reply:last-child {
+  border-bottom: 0;
+}
 /* Buyruq — maket `soz-buyruq` */
 .quick-reply-command {
-  display: inline-block;
+  flex: none;
   padding: 4px 7px;
   border-radius: var(--radius-sm);
   background: var(--color-accent-soft);
   color: var(--color-accent-text);
-  font: 600 var(--font-size-md) / 1 var(--font-family-mono);
+  font: 600 var(--font-size-control) / 1 var(--font-family-mono);
   white-space: nowrap;
 }
+.quick-reply-main {
+  flex: 1;
+  min-width: 0;
+}
 .quick-reply-name {
-  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
   color: var(--color-text);
 }
-.quick-reply-text {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+.quick-reply-name > span {
   overflow: hidden;
-  min-width: 8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quick-reply-name .ui-badge {
+  flex: none;
+}
+.quick-reply-text {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
 }
 .quick-reply-actions {
+  flex: none;
   display: flex;
-  flex-wrap: nowrap;
   align-items: center;
-  justify-content: flex-end;
   gap: 2px;
 }
-.quick-replies .ui-table td .ui-badge + .ui-badge {
-  margin-left: 4px;
+.quick-reply-actions .ui-button[data-icon-only] {
+  color: var(--color-text-muted);
 }
-/* Telefon: matn, segment va kanallar ustuni yashiriladi (oynada ko'rinadi) — tahrirlash/o'chirish
-   tugmalari jadvalni yonga aylantirmasdan ko'rinadi; tugmalar 2×2 joylashadi. */
 @media (max-width: 680px) {
-  .quick-replies .ui-table :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(5)) {
-    display: none;
+  .quick-replies__head {
+    flex-wrap: wrap;
   }
-  .quick-replies .ui-table :is(th, td) {
-    padding-inline: var(--space-2);
+  .quick-reply {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 10px 12px;
+  }
+  .quick-reply-main {
+    flex-basis: calc(100% - 120px);
   }
   .quick-reply-actions {
-    display: grid;
-    grid-template-columns: repeat(2, auto);
-    justify-content: end;
+    width: 100%;
+    justify-content: flex-end;
   }
 }
 
+/* Shablon oynasi (maket `forma-grid`): buyruq va nom yonma-yon */
+.quick-reply-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.quick-reply-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+@media (max-width: 680px) {
+  .quick-reply-form__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 /* Shablon oynasi: o'zgaruvchilar — maket `soz-ozgaruvchi` */
 .quick-reply-variables {
   display: flex;

@@ -48,7 +48,7 @@ describe('UnsortedPage', () => {
     const row = (await screen.findByText('Sardor Ergashev')).closest('li')!;
     expect(within(row).getByText('Instagram')).toBeInTheDocument();
     expect(within(row).getByText('Nexia uchun kolodka bormi?')).toBeInTheDocument();
-    expect(within(row).getByText('Kutmoqda: 5 daq')).toBeInTheDocument();
+    expect(within(row).getByTitle('Kutmoqda: 5 daq')).toHaveTextContent('· 5 daq');
     expect(within(row).getByText('Javob kutmoqda')).toBeInTheDocument();
     expect(within(row).getByRole('button', { name: /qabul qilish/ })).toBeEnabled();
     expect(seen[0]!.searchParams.get('limit')).toBe('50');
@@ -71,7 +71,7 @@ describe('UnsortedPage', () => {
     const row = (await screen.findByText('Bekzod')).closest('li')!;
     expect(within(row).getByText("Xabar yo'q")).toBeInTheDocument();
     expect(within(row).getByText('VIBER')).toBeInTheDocument();
-    expect(within(row).getByText('Kutmoqda: hozirgina')).toBeInTheDocument();
+    expect(within(row).getByTitle('Kutmoqda: hozirgina')).toBeInTheDocument();
     expect(within(row).queryByText('Javob kutmoqda')).not.toBeInTheDocument();
   });
 

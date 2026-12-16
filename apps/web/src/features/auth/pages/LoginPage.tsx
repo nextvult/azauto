@@ -59,12 +59,15 @@ export default function LoginPage(): ReactNode {
     defaultValues: { login: '', password: '' },
   });
 
-  const fieldError = (e: FieldError | undefined): string | undefined => {
+  const fieldError = (
+    e: FieldError | undefined,
+    requiredKey: 'loginRequired' | 'passwordRequired',
+  ): string | undefined => {
     if (!e) return undefined;
     if (e.type === 'server') return e.message;
-    // Bo'sh (min 1 / refine) — «Majburiy maydon»; qolgani (juda uzun) — umumiy matn.
+    // Bo'sh (min 1 / refine) — maketdagi «Loginni kiriting» / «Parolni kiriting»; qolgani (juda uzun) — umumiy matn.
     return e.type === 'too_small' || e.type === 'custom'
-      ? t('common:required')
+      ? t(`account:login.${requiredKey}`)
       : t('errors:VALIDATION_ERROR');
   };
 
@@ -194,7 +197,11 @@ export default function LoginPage(): ReactNode {
                 {shownError}
               </Banner>
             )}
-            <Field label={t('account:login.loginLabel')} error={fieldError(errors.login)} required>
+            <Field
+              label={t('account:login.loginLabel')}
+              error={fieldError(errors.login, 'loginRequired')}
+              required
+            >
               <Input
                 {...register('login')}
                 autoComplete="username"
@@ -207,7 +214,7 @@ export default function LoginPage(): ReactNode {
             </Field>
             <Field
               label={t('account:login.passwordLabel')}
-              error={fieldError(errors.password)}
+              error={fieldError(errors.password, 'passwordRequired')}
               required
             >
               {(control) => (
@@ -225,6 +232,11 @@ export default function LoginPage(): ReactNode {
               className="login-page__submit"
               loading={mutation.isPending}
               disabled={blocked}
+              aria-label={
+                blocked
+                  ? t('account:login.retryInLabel', { time: formatCountdown(countdown.remaining) })
+                  : undefined
+              }
             >
               {blocked
                 ? t('account:login.retryIn', { time: formatCountdown(countdown.remaining) })

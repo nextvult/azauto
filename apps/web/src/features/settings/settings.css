@@ -1,6 +1,6 @@
 /*
- * Sozlamalar (F.8.1) — maket «Sozlamalar» ekrani (`maket/qismlar/20-sozlamalar.html`).
- * Faqat tokenlar (`ui/tokens.css`); rang/shrift qiymati yozilmaydi.
+ * Sozlamalar (F.8.1) — maket «Sozlamalar» ekrani (`maket/qismlar/20-sozlamalar.html`, `.soz-*`).
+ * Faqat tokenlar (`ui/tokens.css`); rang yozilmaydi. O'lchamlar maket DOM'idan o'lchangan.
  *
  * Bu fayl SettingsLayout bilan yuklanadi va ichki sahifalarning UMUMIY QOLIPI shu yerda:
  * `.settings-card` (kartochka: sarlavha, izoh, tana), `.settings-grid` / `.settings-field`
@@ -9,28 +9,28 @@
  * Boshqa feature sahifalari (voronka, lid manbalari, mijoz maydonlari, xodimlar, audit) ham
  * shu sinflarni ishlatadi — hammasi bir xil ko'rinishda.
  *
- * Joylashuv: kompyuterda chap ustun (bo'limlar menyusi) yopishqoq va o'zi aylanadi; telefonda
- * menyu yig'iladigan blok (`<details>`). Hech qaysi element sahifani gorizontal toshirmaydi
- * (keng jadval o'z o'ramida aylanadi).
+ * Joylashuv (maket): sahifa chetidan 16 px; chap menyu ekran balandligida (o'zi aylanadi),
+ * 1100 px dan tor ekranda tepadagi tugmaga yig'iladi. Hech qaysi element sahifani gorizontal
+ * toshirmaydi (keng jadval o'z o'ramida aylanadi).
  */
 
 .settings-layout {
-  /* Maketdagi oraliq qadamlari (tokenlardan hosil) */
   --settings-gap: var(--space-4);
   --settings-nav-w: 260px;
-  --settings-sticky-top: var(--space-4);
+  --settings-edge: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 14px;
   min-width: 0;
+  /* Maket ekrani asosiy maydon chetidan 14/16 px (Shell `--page-pad-*` dan farqi qoplanadi) */
+  margin: calc(14px - var(--page-pad-y)) calc(var(--settings-edge) - var(--page-pad-x)) 0;
 }
 
-/* ---------- Sahifa boshi: ikonka / «Orqaga» + izoh ---------- */
+/* ---------- Sahifa sarlavhasi (maket .sahifa-bosh, ixcham) ---------- */
 .settings-layout__header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--space-3);
   min-width: 0;
 }
 .settings-layout__icon {
@@ -40,37 +40,51 @@
   width: 36px;
   height: 36px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 10px;
   background: var(--color-surface);
-  color: var(--color-text-secondary);
-  box-shadow: var(--shadow-sm);
+  color: var(--color-accent-text);
+  box-shadow: var(--shadow-card);
 }
-.settings-layout__back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: var(--touch-target);
-  padding: 0 var(--space-3) 0 var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+.settings-layout__icon .ui-icon {
+  width: 18px;
+  height: 18px;
+}
+a.settings-layout__back {
   color: var(--color-text);
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
   transition: background-color var(--duration-fast) var(--ease);
 }
-.settings-layout__back:hover {
+a.settings-layout__back:hover {
   background: var(--color-surface-3);
-  text-decoration: none;
 }
-.settings-layout__back .ui-icon {
-  width: 16px;
-  height: 16px;
-  color: var(--color-text-muted);
+.settings-layout__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-width: 0;
 }
-.settings-layout__header .settings-hint {
-  font-size: var(--font-size-md);
+.settings-layout__title h2 {
+  flex: none;
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-tight);
+}
+.settings-layout__hint {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-layout__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
 }
 
 .settings-hint {
@@ -98,7 +112,8 @@
 }
 .settings-layout__content {
   min-width: 0;
-  max-width: 1120px;
+  max-width: 1128px;
+  padding: 6px 6px var(--space-4) 2px;
 }
 
 /* ---------- Chap ichki menyu (maket .soz-nav) ---------- */
@@ -109,30 +124,30 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
-.settings-layout__body > nav.settings-nav {
+/* Ekran balandligida: yuqori panel + sarlavha (14 + 36 + 14) + pastki 16 px chet */
+.settings-layout__body > .settings-nav {
   position: sticky;
-  top: var(--settings-sticky-top);
-  max-height: calc(100dvh - var(--settings-sticky-top) * 2);
+  top: var(--settings-edge);
+  height: calc(100dvh - var(--topbar-h) - 80px);
 }
 .settings-nav .settings-search {
   flex: none;
-  padding: var(--space-3) var(--space-3) var(--space-1);
+  padding: 14px 14px 6px;
 }
 .settings-nav__list {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 0 var(--space-2) var(--space-4);
+  padding: 0 10px 20px;
   overscroll-behavior: contain;
 }
 .settings-nav__empty {
   margin: 0;
-  padding: var(--space-4) var(--space-2);
+  padding: 20px 10px;
   color: var(--color-text-muted);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-control);
   text-align: center;
 }
 
@@ -149,15 +164,16 @@
 .settings-group__head h2 {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  font-size: 12px;
   font-weight: var(--font-weight-heading);
+  line-height: var(--line-height);
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 .settings-group__count {
   margin-left: auto;
   color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  font-size: 12px;
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
 }
@@ -166,20 +182,20 @@
   border-top: 1px solid var(--color-border);
 }
 .settings-group--nav .settings-group__head {
-  padding: var(--space-3) var(--space-2) var(--space-1);
+  padding: 14px 10px 6px;
 }
 .settings-nav__link {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 10px;
   min-height: var(--touch-target);
-  margin: 1px 0;
-  padding: var(--space-1) var(--space-2);
+  padding: 6px 10px;
   border-radius: var(--radius-md);
   color: var(--color-text-secondary);
   font-size: var(--font-size-control);
-  font-weight: var(--font-weight-medium);
+  font-weight: 500;
+  line-height: var(--line-height);
   text-decoration: none;
   transition:
     background-color var(--duration-fast) var(--ease),
@@ -191,9 +207,11 @@
   text-decoration: none;
 }
 .settings-nav__link .ui-icon {
+  flex: none;
   width: 16px;
   height: 16px;
   color: var(--color-text-muted);
+  transition: color var(--duration-fast) var(--ease);
 }
 .settings-nav__link[aria-current='page'] {
   background: var(--color-accent-soft);
@@ -207,7 +225,7 @@
 .settings-nav__link[aria-current='page']::before {
   content: '';
   position: absolute;
-  left: calc(var(--space-2) * -1);
+  left: -10px;
   top: 7px;
   bottom: 7px;
   width: 3px;
@@ -222,52 +240,54 @@
   white-space: nowrap;
 }
 
-/* Telefon: menyu yig'iladi (maket .soz-nav-tugma) */
-.settings-nav--mobile {
-  padding: var(--space-1);
-}
+/* Yig'iladigan menyu tugmasi (maket .soz-nav-tugma) — faqat tor ekranda */
 .settings-nav__toggle {
-  display: flex;
+  display: none;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-  padding: 0 var(--space-2);
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
   border-radius: var(--radius-md);
+  background: transparent;
   color: var(--color-text);
+  font: inherit;
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
+  text-align: left;
   cursor: pointer;
-  list-style: none;
-}
-.settings-nav__toggle::-webkit-details-marker {
-  display: none;
 }
 .settings-nav__toggle:hover {
   background: var(--color-surface-3);
 }
-.settings-nav__toggle > .ui-icon:first-child {
+.settings-nav__toggle .ui-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
   color: var(--color-text-muted);
 }
 .settings-nav__toggle-name {
-  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.settings-nav__chevron {
+.settings-nav__toggle-count {
   color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.settings-nav__toggle-count::before {
+  content: '· ';
+}
+.settings-nav__chevron {
+  margin-left: auto;
   transition: transform var(--duration) var(--ease);
 }
-.settings-nav--mobile[open] .settings-nav__chevron {
+.settings-nav[data-open] .settings-nav__chevron {
   transform: rotate(180deg);
-}
-.settings-nav--mobile .settings-search {
-  padding: var(--space-2) var(--space-1) var(--space-1);
-}
-.settings-nav--mobile .settings-nav__list {
-  max-height: 52vh;
-  padding: 0 var(--space-1) var(--space-1);
 }
 
 /* ---------- Qidiruv (yorliq ekran o'quvchi uchun) ---------- */
@@ -286,10 +306,10 @@
 }
 .settings-search__icon {
   position: absolute;
-  left: 10px;
+  left: 11px;
   top: 50%;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   color: var(--color-text-muted);
   transform: translateY(-50%);
   pointer-events: none;
@@ -299,100 +319,23 @@
   padding-left: 34px;
 }
 
-/* ---------- /settings ro'yxati: guruhlar va kartochkalar ---------- */
+/* ---------- /settings ro'yxati (telefon): maket ichki menyusi ko'rinishida ---------- */
 .settings-index {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  max-width: 1120px;
   min-width: 0;
 }
-.settings-index > .settings-search {
-  max-width: 420px;
+.settings-index .settings-nav__list {
+  padding-bottom: var(--space-2);
 }
-.settings-group--index {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.settings-group--index ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: var(--space-3);
-}
-.settings-tile {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  min-width: 0;
-  padding: var(--space-4);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  transition:
-    border-color var(--duration-fast) var(--ease),
-    background-color var(--duration-fast) var(--ease);
-}
-.settings-tile:hover {
-  border-color: var(--color-border-strong);
-  background: var(--color-surface-2);
-}
-.settings-tile:focus-within {
-  border-color: var(--color-focus);
-}
-.settings-tile__icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-2);
-  color: var(--color-text-secondary);
-}
-.settings-tile:hover .settings-tile__icon {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-}
-.settings-tile__text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.settings-tile__link {
-  color: var(--color-text);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-bold);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-.settings-tile__link:hover {
-  text-decoration: none;
-}
-/* Butun kartochka bosiladi; fokus halqasi kartochka chegarasida */
-.settings-tile__link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-.settings-tile__link:focus-visible {
-  outline: none;
-}
-.settings-tile__link:focus-visible::after {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+.settings-index .settings-nav .ui-empty {
+  padding: var(--space-5) var(--space-3);
 }
 
 /* ---------- Bo'lim sarlavhasi (maket .soz-bosh) ---------- */
 .settings-head {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px;
   min-width: 0;
 }
 .settings-head__icon {
@@ -401,22 +344,51 @@
   flex: none;
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-md);
+  border-radius: 10px;
   background: var(--color-surface-2);
   color: var(--color-text-secondary);
-  border: 1px solid var(--color-border);
 }
 .settings-head__icon .ui-icon {
   width: 20px;
   height: 20px;
 }
-.settings-head__intro {
-  max-width: 760px;
-  margin: 0;
+.settings-head__text {
+  flex: 1;
   min-width: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-md);
+}
+.settings-head__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heading);
   line-height: var(--line-height);
+  letter-spacing: -0.01em;
+}
+.settings-head__badge:empty,
+.settings-head__actions:empty {
+  display: none;
+}
+.settings-head__badge {
+  display: inline-flex;
+  letter-spacing: 0;
+}
+.settings-head__intro {
+  max-width: 720px;
+  margin: 3px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+  line-height: var(--line-height);
+}
+.settings-head__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
 }
 
 /* ---------- Umumiy qolip: kartochka ---------- */
@@ -446,7 +418,7 @@
   align-items: center;
   gap: var(--space-2) var(--space-3);
   min-height: 54px;
-  padding: var(--space-3) var(--space-4);
+  padding: 14px var(--space-4);
   border-bottom: 1px solid var(--color-border);
 }
 .settings-card__heading {
@@ -459,9 +431,9 @@
   gap: var(--space-2);
   margin: 0;
   color: var(--color-text);
-  font-size: calc(var(--font-size-md) + 1px);
+  font-size: var(--font-size-h3);
   font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-tight);
+  line-height: var(--line-height);
 }
 .settings-card__title .ui-icon {
   width: 17px;
@@ -469,7 +441,7 @@
   color: var(--color-accent-text);
 }
 .settings-card__hint {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   line-height: var(--line-height);
@@ -489,7 +461,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  padding: 10px var(--space-4);
   border-top: 1px solid var(--color-border);
 }
 /* Kartochka ichidagi jadval: o'z chegarasi/soyasi yo'q (kartochka beradi), chetigacha */
@@ -522,6 +494,12 @@
 }
 .settings-field > .settings-reset {
   align-self: flex-start;
+  margin-top: calc(var(--space-2) * -1);
+}
+.settings-field--reset:empty {
+  display: none;
+}
+.settings-field--reset {
   margin-top: calc(var(--space-2) * -1);
 }
 .settings-pair {
@@ -608,14 +586,15 @@
 /* ---------- Saqlash paneli (maket .soz-saqlash): pastda, yopishqoq ---------- */
 .settings-savebar {
   position: sticky;
-  bottom: var(--space-2);
+  /* Maket: mazmun o'ramining pastki 32 px chetidan yuqorida (ekran pastidan 48 px) */
+  bottom: calc(48px - var(--page-pad-y));
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  padding: 10px var(--space-3) 10px var(--space-4);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -641,9 +620,12 @@ body:has(.settings-savebar) .ui-toaster {
   color: var(--color-text-muted);
 }
 
-/* ---------- Ro'yxatlar muharriri (`ListEditor`) ---------- */
+/* ---------- Ro'yxatlar muharriri (`ListEditor`) — maket .soz-bosqich jadvali uslubida ---------- */
 .settings-list__error {
   padding: var(--space-3) var(--space-4) 0;
+}
+.settings-list__table {
+  overflow-x: auto;
 }
 .settings-list__rows {
   margin: 0;
@@ -652,49 +634,50 @@ body:has(.settings-savebar) .ui-toaster {
 }
 .settings-list__row {
   display: grid;
-  grid-template-columns: var(--list-cols, 24px minmax(0, 1fr) auto);
+  grid-template-columns: var(--list-cols, 26px minmax(0, 1fr) auto);
   align-items: start;
-  gap: var(--space-2) var(--space-3);
-  padding: 10px var(--space-4);
+  gap: 10px;
+  padding: 9px var(--space-4);
   border-bottom: 1px solid var(--color-border);
   min-width: 0;
 }
-.settings-list__row:last-child {
+.settings-list__rows > .settings-list__row:last-child {
   border-bottom: 0;
+}
+.settings-list__head {
+  align-items: center;
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height);
+}
+.settings-list__head > :first-child {
+  text-align: center;
 }
 .settings-list__n {
   padding-top: 8px;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-heading);
+  line-height: var(--line-height);
   font-variant-numeric: tabular-nums;
   text-align: center;
-}
-.settings-list__row:first-child .settings-list__n {
-  padding-top: calc(8px + var(--font-size-sm) * var(--line-height) + 6px);
 }
 .settings-list__check {
   display: flex;
   align-items: center;
   min-height: var(--control-height);
 }
-.settings-list__row:first-child .settings-list__check,
-.settings-list__row:first-child .settings-list__row-actions {
-  margin-top: calc(var(--font-size-sm) * var(--line-height) + 6px);
-}
 .settings-list__row-actions {
   min-height: var(--control-height);
+  gap: 0;
 }
-/* Kompyuterda yorliq/izoh faqat birinchi qatorda ko'rinadi (ustun sarlavhasi kabi); boshqalarida
-   ekran o'quvchi uchun qoladi. */
+/* Kompyuterda ustun sarlavhasi bor: maydon yorlig'i/izohi va katakcha matni ekran o'quvchi uchun */
 @media (min-width: 681px) {
-  .settings-list__row .ui-field > label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .settings-list__row:not(:first-child) .ui-field > label,
-  .settings-list__row .ui-field-hint {
+  .settings-list__rows .ui-field > label,
+  .settings-list__rows .ui-field-hint,
+  .settings-list__check .ui-checkbox-label > span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -704,10 +687,42 @@ body:has(.settings-savebar) .ui-toaster {
   }
 }
 
-/* ---------- Moslashuv ---------- */
+/* ---------- Moslashuv (maket: 1100 / 680 px) ---------- */
+/* Tor ekranda ichki menyu tepadagi tugmaga yig'iladi — mazmun to'liq kenglikni oladi */
 @media (max-width: 1100px) {
-  .settings-layout {
-    --settings-nav-w: 220px;
+  .settings-layout__body[data-with-nav='true'] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  .settings-layout__body > .settings-nav {
+    position: static;
+    height: auto;
+    padding: 6px;
+  }
+  .settings-nav__toggle {
+    display: flex;
+  }
+  .settings-layout__body > .settings-nav:not([data-open]) .settings-search,
+  .settings-layout__body > .settings-nav:not([data-open]) .settings-nav__list {
+    display: none;
+  }
+  .settings-layout__body > .settings-nav .settings-search {
+    padding: 8px 4px 4px;
+  }
+  .settings-layout__body > .settings-nav .settings-nav__list {
+    max-height: 52vh;
+    padding: 0 0 6px;
+    columns: 220px;
+    column-gap: var(--space-3);
+  }
+  .settings-layout__body > .settings-nav .settings-group {
+    break-inside: avoid;
+  }
+  .settings-layout__body > .settings-nav .settings-nav__link[aria-current='page']::before {
+    display: none;
+  }
+  .settings-layout__content {
+    padding: 0 4px var(--space-4) 0;
   }
 }
 @media (max-width: 900px) {
@@ -718,53 +733,63 @@ body:has(.settings-savebar) .ui-toaster {
 @media (max-width: 680px) {
   .settings-layout {
     --settings-gap: var(--space-3);
+    gap: var(--space-3);
+    margin: calc(10px - var(--page-pad-y)) calc(8px - var(--page-pad-x)) 0;
+  }
+  .settings-layout__header {
+    gap: var(--space-2);
+  }
+  .settings-layout__hint,
+  .settings-nav__toggle-count {
+    display: none;
   }
   .settings-head__icon {
     display: none;
   }
   .settings-head {
-    margin-bottom: var(--space-3);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-4);
+  }
+  .settings-head__actions {
+    width: 100%;
+    margin-left: 0;
   }
   .settings-grid {
     padding: var(--space-3);
   }
-  .settings-card__head {
-    padding: var(--space-3);
-  }
   .settings-row {
     flex-wrap: wrap;
-    padding: var(--space-3);
   }
   .settings-pair {
     grid-template-columns: minmax(0, 1fr);
   }
   .settings-savebar {
-    padding: var(--space-2);
+    bottom: 0;
+    justify-content: flex-end;
+    padding: 8px 10px;
   }
   .settings-savebar__text {
-    flex-basis: 100%;
-    margin-right: 0;
+    display: none;
   }
-  .settings-savebar__text:empty {
+  .settings-list__head {
     display: none;
   }
   .settings-list__row {
-    grid-template-columns: 20px minmax(0, 1fr);
-    padding: var(--space-3);
+    grid-template-columns: 20px minmax(0, 1fr) auto auto;
+    gap: 8px;
+    padding: 10px 12px;
   }
-  .settings-list__row > :not(.settings-list__n) {
-    grid-column: 2;
+  .settings-list__row > :not(.settings-list__n, .settings-list__row-actions) {
+    grid-column: 2 / -1;
   }
-  .settings-list__n,
-  .settings-list__row:first-child .settings-list__n {
-    padding-top: 0;
+  .settings-list__n {
     grid-row: 1;
   }
-  .settings-list__row:first-child .settings-list__check,
-  .settings-list__row:first-child .settings-list__row-actions {
-    margin-top: 0;
-  }
   .settings-list__row-actions {
+    grid-column: 3;
     justify-content: flex-end;
+  }
+  .settings-list__row-actions:last-child {
+    grid-column: 4;
   }
 }

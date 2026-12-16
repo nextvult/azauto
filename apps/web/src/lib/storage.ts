@@ -129,6 +129,26 @@ export const sessionStore = {
   setPendingOwner(userId: string): void {
     write('session', 'pendingOwner', userId);
   },
+  /**
+   * «Yangi buyurtma» qoralamasi (faqat forma maydonlari; token/parol emas) — bosqichlar orasida va
+   * F5 da yo'qolmasin. Xodimga bog'langan: boshqa xodim o'qisa `null` va qoralama o'chiriladi.
+   * Shaklni chaqiruvchi tekshiradi (`features/orders/draft.ts`).
+   */
+  getOrderDraft(userId: string): unknown {
+    const rec = read('session', 'orderDraft', isObject);
+    if (!rec) return null;
+    if (rec.owner !== userId) {
+      remove('session', 'orderDraft');
+      return null;
+    }
+    return rec.value ?? null;
+  },
+  setOrderDraft(userId: string, value: unknown): void {
+    write('session', 'orderDraft', { owner: userId, value });
+  },
+  clearOrderDraft(): void {
+    remove('session', 'orderDraft');
+  },
 };
 
 /** Test uchun: ilova kalitlarini tozalash (`resetAppState`). */

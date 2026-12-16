@@ -4,6 +4,7 @@
  * `getByLabelText` bilan ishlaydi (F.15.0.1).
  */
 import { cloneElement, isValidElement, useId, type ReactElement, type ReactNode } from 'react';
+import { Icon } from './icons';
 
 export type FieldControlProps = {
   id: string;
@@ -48,6 +49,7 @@ export function Field({ label, error, hint, required, children }: FieldProps) {
       )}
       {error && (
         <div id={errorId} className="ui-field-error" role="alert">
+          <Icon name="warning" className="ui-field-error-icon" />
           {error}
         </div>
       )}

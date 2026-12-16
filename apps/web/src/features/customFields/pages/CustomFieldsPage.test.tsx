@@ -102,7 +102,7 @@ describe('CustomFieldsPage', () => {
     await screen.findByRole('group', { name: 'Maydon 1' });
     const getsBefore = state.gets;
 
-    await user.click(screen.getByRole('button', { name: "+ Maydon qo'shish" }));
+    await user.click(screen.getByRole('button', { name: "Maydon qo'shish" }));
     const row = group('Maydon 2');
     await user.type(within(row).getByLabelText('Nomi'), 'Mashina turi');
     await user.selectOptions(within(row).getByLabelText('Turi'), 'SELECT');
@@ -122,8 +122,8 @@ describe('CustomFieldsPage', () => {
       }),
     );
     // Tez qo'shish g'oyasi va nomsiz qator (tanadan tashlanadi).
-    await user.click(screen.getByRole('button', { name: "+ Tug'ilgan kun" }));
-    await user.click(screen.getByRole('button', { name: "+ Maydon qo'shish" }));
+    await user.click(screen.getByRole('button', { name: "Tug'ilgan kun" }));
+    await user.click(screen.getByRole('button', { name: "Maydon qo'shish" }));
     // 2-maydonni birinchi o'ringa.
     await user.click(screen.getByRole('button', { name: '2-maydonni yuqoriga' }));
     expect(screen.getByText("Saqlanmagan o'zgarishlar bor")).toBeInTheDocument();
@@ -145,7 +145,7 @@ describe('CustomFieldsPage', () => {
   it('validatsiya: variantsiz «Tanlash» yuborilmaydi', async () => {
     const state = mockApi([]);
     const { user } = setup();
-    await user.click(await screen.findByRole('button', { name: "+ Maydon qo'shish" }));
+    await user.click(await screen.findByRole('button', { name: "Maydon qo'shish" }));
     const row = group('Maydon 1');
     await user.type(within(row).getByLabelText('Nomi'), 'Rang');
     await user.selectOptions(within(row).getByLabelText('Turi'), 'SELECT');
@@ -166,8 +166,8 @@ describe('CustomFieldsPage', () => {
     );
     const { user } = setup();
     // Nomsiz qator birinchi: backend indeksi uni hisobga olmaydi.
-    await user.click(await screen.findByRole('button', { name: "+ Maydon qo'shish" }));
-    await user.click(screen.getByRole('button', { name: "+ Maydon qo'shish" }));
+    await user.click(await screen.findByRole('button', { name: "Maydon qo'shish" }));
+    await user.click(screen.getByRole('button', { name: "Maydon qo'shish" }));
     const row = group('Maydon 2');
     await user.type(within(row).getByLabelText('Nomi'), 'Rang');
     await user.selectOptions(within(row).getByLabelText('Turi'), 'SELECT');
@@ -202,7 +202,7 @@ describe('CustomFieldsPage', () => {
     await user.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: "O'chirish" }),
     );
-    await user.click(screen.getByRole('button', { name: "+ Maydon qo'shish" }));
+    await user.click(screen.getByRole('button', { name: "Maydon qo'shish" }));
     await user.click(screen.getByRole('button', { name: "2-maydonni o'chirish" }));
     expect(screen.queryByRole('dialog')).toBeNull();
 

@@ -5,6 +5,7 @@ import { errorMessage, isApiError } from '@/api/errors';
 import { usePipelineStagesQuery, type PipelineStage } from '@/app/bootQueries';
 import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import {
+  Badge,
   Banner,
   Button,
   Dialog,
@@ -17,6 +18,7 @@ import {
   VisuallyHidden,
 } from '@/ui';
 import { SegmentTabs } from '../components/SegmentTabs';
+import { SettingsSlot } from '../settingsSlots';
 import { PipelineIcon } from '../icons';
 import { useSaveStages } from '../queries';
 import {
@@ -49,7 +51,7 @@ function detailsOf(e: unknown): Record<string, unknown> {
 
 /** F.8.1 `/settings/pipeline` — Voronka bosqichlari (`settings.manage`), manba 4.1. */
 export default function PipelineSettingsPage() {
-  const { t, i18n } = useTranslation('pipeline');
+  const { t, i18n } = useTranslation(['pipeline', 'shell']);
   const { segment, canSwitch, setSegment } = useSettingsSegment();
   const query = usePipelineStagesQuery(segment);
   const save = useSaveStages(segment);
@@ -120,10 +122,13 @@ export default function PipelineSettingsPage() {
   return (
     <section className="pipeline-page settings-stack" aria-label={t('title')}>
       {canSwitch && (
-        <div className="pipeline-segment">
+        <SettingsSlot name="headerActions">
           <SegmentTabs value={segment} onChange={switchSegment} />
-        </div>
+        </SettingsSlot>
       )}
+      <SettingsSlot name="headBadge">
+        <Badge tone="info">{t('segmentBadge', { name: t(`shell:segment.${segment}`) })}</Badge>
+      </SettingsSlot>
 
       {query.isPending ? (
         <Spinner label={t('loading')} />
@@ -155,7 +160,7 @@ export default function PipelineSettingsPage() {
                   <PipelineIcon name="pipeline" />
                   {t('list.title')}
                 </h2>
-                <p className="settings-card__hint">{t('row.nameRuHint')}</p>
+                <p className="settings-card__hint">{t('list.hint')}</p>
               </div>
             </header>
             <div className="pipeline-stage pipeline-stage--head" aria-hidden="true">
@@ -164,6 +169,7 @@ export default function PipelineSettingsPage() {
               <span>{t('row.nameUz')}</span>
               <span>{t('row.nameRu')}</span>
               <span>{t('row.role')}</span>
+              <span>{t('row.order')}</span>
               <span />
             </div>
             <ol className="pipeline-stages" aria-label={t('list.label')}>
@@ -272,7 +278,7 @@ export default function PipelineSettingsPage() {
                         }
                       />
                     </Field>
-                    <div className="pipeline-stage__actions settings-icon-actions">
+                    <div className="pipeline-stage__order settings-icon-actions">
                       <Button
                         variant="ghost"
                         data-size="sm"
@@ -293,6 +299,8 @@ export default function PipelineSettingsPage() {
                       >
                         <PipelineIcon name="down" />
                       </Button>
+                    </div>
+                    <div className="pipeline-stage__remove">
                       <Button
                         variant="ghost"
                         data-size="sm"
@@ -310,28 +318,26 @@ export default function PipelineSettingsPage() {
               })}
             </ol>
 
-            <div className="pipeline-system">
-              <h3>{t('system.title')}</h3>
-              <ul>
-                <li>
-                  <PipelineIcon name="lock" />
-                  <span className="pipeline-system__dot" data-kind="won" aria-hidden="true" />
-                  <span>
-                    <strong>{t('system.won')}</strong>: {t('system.wonHint')}
+            {/* Doimiy bosqichlar (maket .soz-bosqich.doimiy): qulflangan qatorlar */}
+            <ul className="pipeline-system" aria-label={t('system.title')}>
+              {(['won', 'lost'] as const).map((kind) => (
+                <li key={kind} className="pipeline-system__row">
+                  <span className="pipeline-system__lock">
+                    <PipelineIcon name="lock" />
                   </span>
-                </li>
-                <li>
-                  <PipelineIcon name="lock" />
-                  <span className="pipeline-system__dot" data-kind="lost" aria-hidden="true" />
-                  <span>
-                    <strong>{t('system.lost')}</strong>: {t('system.lostHint')}
+                  <span className="pipeline-system__dot" data-kind={kind} aria-hidden="true" />
+                  <span className="pipeline-system__name">
+                    {t(`system.${kind}`)}
+                    <span className="pipeline-system__hint">— {t(`system.${kind}Hint`)}</span>
                   </span>
+                  <Badge>{t('system.locked')}</Badge>
                 </li>
-              </ul>
-            </div>
+              ))}
+            </ul>
 
             <div className="settings-card__foot">
               <Button
+                variant="soft"
                 data-size="sm"
                 disabled={rows.length >= MAX_STAGES}
                 onClick={() => edit((r) => [...r, newRow(t('row.newName'))])}
@@ -345,12 +351,10 @@ export default function PipelineSettingsPage() {
 
           <div className="settings-savebar">
             <span className="settings-savebar__text">
-              {dirty && (
-                <>
-                  <PipelineIcon name="history" />
-                  {t('unsaved.title')}
-                </>
-              )}
+              <PipelineIcon name="history" />
+              {dirty
+                ? t('unsaved.title')
+                : t('savebarNote', { name: t(`shell:segment.${segment}`) })}
             </span>
             <Button disabled={!dirty || save.isPending} onClick={discard}>
               {t('actions.cancel')}

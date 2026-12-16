@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { uuid } from '@/lib/uuid';
 import { API, apiErrorOf, http, HttpResponse, server, setViewportWidth } from '@/test';
-import { renderWithProviders } from '@/test/renderWithProviders';
+import { renderRoutes } from '@/test/renderWithProviders';
 import {
   NOW,
   makeBoard,
@@ -15,7 +15,9 @@ import {
 import { createTaskHandlers } from '../testing/handlers';
 import type { TaskBoard } from '../types';
 import { TASK_DRAG_TYPE } from '../components/TaskCard';
+import DoneTasksPage from './DoneTasksPage';
 import TasksPage from './TasksPage';
+import TeamTasksPage from './TeamTasksPage';
 
 const ROUTE = '/tasks';
 
@@ -27,8 +29,16 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** Ichki sahifalar bilan: `/tasks` (doska), `/tasks/done`, `/tasks/team`. */
 function setup(route = ROUTE, permissions: Permission[] = []) {
-  return renderWithProviders(<TasksPage />, { route, path: ROUTE, permissions });
+  return renderRoutes(
+    [
+      { path: ROUTE, element: <TasksPage /> },
+      { path: `${ROUTE}/done`, element: <DoneTasksPage /> },
+      { path: `${ROUTE}/team`, element: <TeamTasksPage /> },
+    ],
+    { route, permissions },
+  );
 }
 
 /** Holatli doska: `GET /tasks/board` joriy `board` ni qaytaradi (tasdiqlangan o'zgarishlar shu yerda). */
@@ -97,13 +107,15 @@ describe('TasksPage: doska', () => {
     // avtomatik: matn yo'q → autoLines kodi tarjimasi
     const today = column('Bugun');
     expect(within(today).getByText('Mijoz javob bermadi — tekshiring')).toBeInTheDocument();
-    expect(within(today).getByText('Avto')).toBeInTheDocument();
+    expect(within(today).getByText('Avtomatik')).toBeInTheDocument();
     expect(within(today).getByText("Faqat qo'ng'iroq")).toBeInTheDocument();
     // matn ham, autoLines ham yo'q → tur nomi
     expect(
       within(column('Keyingi kunlar')).getByRole('article', { name: 'Shikoyat' }),
     ).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Avtomatik 3' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Avtomatik vazifalar 3' }),
+    ).toBeInTheDocument();
   });
 
   it("T17: bo'sh ustun, xato holati va qayta urinish", async () => {
@@ -133,12 +145,12 @@ describe('TasksPage: doska', () => {
     );
     expect(router.state.location.search).toContain('q=ali');
 
-    await user.click(screen.getByRole('button', { name: 'Avtomatik 2' }));
+    await user.click(screen.getByRole('button', { name: 'Avtomatik vazifalar 2' }));
     await waitFor(() =>
       expect(state.calls.some((u) => u.searchParams.get('only') === 'AUTO')).toBe(true),
     );
     expect(router.state.location.search).toContain('only=AUTO');
-    expect(screen.getByRole('button', { name: 'Avtomatik 2' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Avtomatik vazifalar 2' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -460,7 +472,7 @@ describe('TasksPage: bajarilganlar va mobil', () => {
     expect(await screen.findByRole('button', { name: 'Qayta urinish' })).toBeInTheDocument();
   });
 
-  it("T34: mobil (≤680px): ustunlar tab bo'lib, bittasi ko'rinadi; sudrash yo'q", async () => {
+  it("T34: mobil (≤680px): guruhlar maketdagidek ketma-ket (tablarsiz); sudrash yo'q", async () => {
     setViewportWidth(500);
     server.use(
       ...createTaskHandlers({
@@ -470,13 +482,11 @@ describe('TasksPage: bajarilganlar va mobil', () => {
         }),
       }),
     );
-    const { user } = setup();
-    expect(await screen.findByRole('tab', { name: /Bugun/ })).toBeInTheDocument();
+    setup();
     const card = await screen.findByRole('article', { name: 'Bugungi' });
     expect(card).not.toHaveAttribute('draggable', 'true');
-    expect(screen.queryByRole('article', { name: 'Keyingi' })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: /Keyingi kunlar/ }));
-    expect(await screen.findByRole('article', { name: 'Keyingi' })).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Keyingi' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
   });
 
   it('T35: «Tahrirlash» vazifa oynasini ochadi; «+ Vazifa» yaratish oynasini', async () => {
@@ -494,5 +504,51 @@ describe('TasksPage: bajarilganlar va mobil', () => {
     await user.click(screen.getByRole('button', { name: 'Bekor qilish' }));
     await user.click(screen.getByRole('button', { name: 'Yangi vazifa' }));
     expect(await screen.findByRole('dialog', { name: 'Yangi vazifa' })).toBeInTheDocument();
+  });
+});
+
+describe('TasksPage: ichki sahifalar (havola-tablar)', () => {
+  it("T36: doska ↔ bajarilganlar marshrut bilan; filtr saqlanadi; eski `?view=done` yo'naltiriladi", async () => {
+    server.use(
+      ...createTaskHandlers({ counts: makeCounts({ done: 4, overdue: 2 }) }),
+      http.get(`${API}/tasks/done`, () => HttpResponse.json({ items: [], nextCursor: null })),
+    );
+    const { user, router, unmount } = setup(`${ROUTE}?q=ali`);
+    const tabs = await screen.findByRole('navigation', { name: "Vazifalar bo'limlari" });
+    expect(within(tabs).getByRole('link', { name: /Vazifalar/ })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    // Doskada endi «Xodimlar bo'yicha» paneli yo'q.
+    expect(screen.queryByText("Xodimlar bo'yicha muddati o'tganlar")).not.toBeInTheDocument();
+    await user.click(await within(tabs).findByRole('link', { name: /Bajarilganlar\s*4/ }));
+    expect(router.state.location.pathname).toBe('/tasks/done');
+    expect(router.state.location.search).toBe('?q=ali');
+    expect(await screen.findByText("Bajarilgan vazifa yo'q")).toBeInTheDocument();
+    unmount();
+
+    const r = setup(`${ROUTE}?view=done&owner=x`);
+    await waitFor(() => expect(r.router.state.location.pathname).toBe('/tasks/done'));
+  });
+
+  it("T37: «Xodimlar bo'yicha» — faqat tasks.readAll + xodimlar ro'yxati; o'z sahifasida", async () => {
+    const ali = { id: uuid(), name: 'Alibek', role: 'OPERATOR', isActive: true };
+    server.use(
+      ...createTaskHandlers(),
+      http.get(`${API}/users`, () => HttpResponse.json({ items: [ali], nextCursor: null })),
+    );
+    const { user, router, unmount } = setup(ROUTE, ['tasks.readAll', 'users.readBasic']);
+    const tab = await screen.findByRole('link', { name: "Xodimlar bo'yicha" });
+    await user.click(tab);
+    expect(router.state.location.pathname).toBe('/tasks/team');
+    expect(
+      await screen.findByRole('heading', { name: "Xodimlar bo'yicha muddati o'tganlar" }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Alibek')).toBeInTheDocument();
+    unmount();
+
+    setup(ROUTE, []);
+    await screen.findByRole('region', { name: 'Bugun' });
+    expect(screen.queryByRole('link', { name: "Xodimlar bo'yicha" })).not.toBeInTheDocument();
   });
 });

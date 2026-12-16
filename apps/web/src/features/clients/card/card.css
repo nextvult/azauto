@@ -95,6 +95,13 @@
 .client-card__star {
   color: var(--color-text-muted);
 }
+/* Maket `.mk-muhim`: 20px ixcham tugma, sarlavha qatorini cho'zmaydi */
+.client-card__title > .client-card__star {
+  min-height: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+}
 .client-card__star[aria-pressed='true'] {
   color: var(--color-text-secondary);
 }
@@ -112,6 +119,25 @@
 }
 .client-card__number {
   font-variant-numeric: tabular-nums;
+}
+/* Maket `.mk-nuqta-sep`: meta qismlari orasida 3px nuqta */
+.client-card__number::before,
+.client-card__since::before,
+.client-card__channels::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin-right: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  vertical-align: middle;
+}
+.client-card__meta > :first-child::before {
+  display: none;
+}
+.client-card__channels {
+  align-items: center;
 }
 .client-card__channels {
   display: inline-flex;
@@ -198,7 +224,7 @@
   align-items: center;
   gap: 10px;
   min-height: 54px;
-  padding: 6px 10px 6px 16px;
+  padding: 0 10px 0 16px;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
 }
@@ -288,6 +314,7 @@
   gap: 6px 8px;
   color: var(--color-text-secondary);
   font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
 }
 .client-card__deal-head > .clients-icon {
   color: var(--color-text-muted);
@@ -322,7 +349,25 @@
 }
 .client-card__deal-stage .ui-input {
   min-height: max(40px, var(--touch-target));
+  padding-left: 30px;
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-bold);
+}
+/* Maket `.mk-b-nuqta`: bosqich tanlovida neytral 9px nuqta */
+.client-card__deal-stage .ui-field {
+  position: relative;
+}
+.client-card__deal-stage .ui-field::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: calc(max(40px, var(--touch-target)) / 2 - 4.5px);
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-muted);
+  pointer-events: none;
 }
 .client-card__deal-date {
   flex: none;
@@ -341,6 +386,7 @@
 .client-card__progress-bar {
   display: flex;
   gap: 3px;
+  margin-top: 2px;
 }
 .client-card__progress-bar > span {
   flex: 1;
@@ -349,6 +395,9 @@
   background: var(--color-surface-3);
 }
 .client-card__progress-bar > span[data-done] {
+  background: var(--color-accent);
+}
+:root[data-theme='dark'] .client-card__progress-bar > span[data-done] {
   background: var(--color-accent-text);
 }
 .client-card__progress-bar[data-result='won'] > span {
@@ -412,7 +461,7 @@
   background: var(--color-surface);
 }
 .client-card__info .ui-tabs [role='tab'] {
-  min-height: max(36px, var(--touch-target));
+  min-height: max(42px, var(--touch-target));
   font-size: var(--font-size-control);
 }
 .client-card__info .ui-tabs [role='tabpanel'] {
@@ -451,6 +500,13 @@
   margin: 0 0 8px;
   font-size: var(--font-size-control);
   font-weight: var(--font-weight-heading);
+  line-height: 1.45;
+}
+.client-card__block-note {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
 }
 .client-card__block-title .clients-icon {
   width: 15px;
@@ -460,8 +516,18 @@
 .client-card__rows {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
+}
+/* Maket `.mk-maydon .input/.select`: 30px, 13px; qator kamida 34px */
+.client-card__rows .ui-field {
+  min-height: 34px;
+}
+.client-card__rows .ui-input:not(textarea),
+.client-card__phone .ui-input {
+  min-height: max(30px, var(--touch-target) - 4px);
+  height: auto;
+  font-size: var(--font-size-control);
 }
 .client-card__rows .ui-field,
 .client-card__shop > .ui-field {
@@ -551,6 +617,7 @@
   border: 0;
 }
 .client-card__phone-list {
+  margin-top: 2px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -558,7 +625,7 @@
 .client-card__phone {
   display: flex;
   flex-wrap: wrap; /* telefonda «Qo'ng'iroq» havolasi ekran chetidan chiqib ketmasin */
-  align-items: flex-end;
+  align-items: center;
   gap: var(--space-2);
   padding: 8px 8px 8px 12px;
 }
@@ -568,15 +635,38 @@
 .client-card__phone .ui-field {
   flex: 1 1 10rem;
   min-width: 0;
-  gap: 2px;
+  gap: 0;
+}
+.client-card__phone .ui-field > label {
+  line-height: 1.3;
+}
+.client-card__phone .ui-input {
+  min-height: max(24px, var(--touch-target) - 10px);
 }
 .client-card__phone .ui-field > label {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 .client-card__phone .ui-input {
+  /* Matn yorliq bilan bir chiziqda: chegara + ichki chekka chapga suriladi */
+  margin-left: -9px;
+  padding-left: 8px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
+}
+/* Maket `.mk-tel-raqam`: raqam matn ko'rinishida; tahrirlashda chegara qaytadi */
+.client-card__phone .ui-input:hover {
+  border-color: var(--color-border);
+}
+.client-card__phone .ui-input:focus {
+  border-color: var(--color-accent-text);
+  background: var(--color-surface);
+}
+.client-card__phone .ui-input[aria-invalid='true'] {
+  border-color: var(--color-danger);
 }
 .client-card__phone-actions {
   display: flex;
@@ -604,8 +694,9 @@
   max-width: 100%;
   padding: 0 8px 0 6px;
   border-radius: var(--radius-full);
-  background: var(--color-surface-3);
-  color: var(--color-text-secondary);
+  /* Maket `.mk-nishon`: kanal rangi yo'q — neytral 12% aralashma */
+  background: color-mix(in srgb, var(--color-text-muted) 12%, var(--color-surface));
+  color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   overflow-wrap: anywhere;
@@ -871,6 +962,9 @@
     font-size: var(--font-size-h3);
   }
   .client-card__meta-wide {
+    display: none;
+  }
+  .client-card__number::before {
     display: none;
   }
   .client-card__header-actions {

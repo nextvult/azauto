@@ -44,7 +44,7 @@ describe('DealMainTask: doska kartochkasidagi asosiy vazifa (3.11)', () => {
     expect(container.querySelector('.deal-main-task')).toHaveAttribute('data-empty', 'true');
     await user.click(screen.getByRole('button', { name: "Vazifa yo'q — Vazifa qo'yish" }));
     const d = await screen.findByRole('dialog', { name: 'Yangi vazifa' });
-    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await user.click(within(d).getByRole('button', { name: 'Vazifani saqlash' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(body).toMatchObject({ clientId, dealId });
   });

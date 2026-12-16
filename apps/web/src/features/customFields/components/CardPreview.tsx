@@ -1,5 +1,6 @@
 import type { Segment } from '@azauto/shared';
 import { useTranslation } from 'react-i18next';
+import { Badge } from '@/ui';
 import { CfIcon } from '../icons';
 import { namedRows, type FieldRow } from '../model';
 
@@ -28,9 +29,13 @@ export function CardPreview({ rows, segment }: { rows: readonly FieldRow[]; segm
               <div key={r.uid} className="cf-preview__row">
                 <dt>{r.name}</dt>
                 <dd>
-                  {r.type === 'SELECT'
-                    ? r.options.join(' · ') || t('preview.sample.SELECT')
-                    : t(`preview.sample.${r.type}`)}
+                  {r.type === 'BOOLEAN' ? (
+                    <Badge>{t('preview.sample.BOOLEAN')}</Badge>
+                  ) : r.type === 'SELECT' ? (
+                    r.options.join(' · ') || t('preview.sample.SELECT')
+                  ) : (
+                    t(`preview.sample.${r.type}`)
+                  )}
                 </dd>
               </div>
             ))}

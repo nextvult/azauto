@@ -26,6 +26,7 @@ export function ProductRequestDialog({ card, onClose }: { card: ClientCard; onCl
   return (
     <TextCreateDialog
       title={t('request.addTitle')}
+      description={t('request.addHint')}
       label={t('request.text')}
       max={TEXT_MAX}
       pending={create.isPending}

@@ -3,7 +3,6 @@ import { createElement, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { errorMessage, isApiError } from '@/api/errors';
-import { Can } from '@/auth/Can';
 import { usePermission } from '@/auth/usePermission';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { Button, Menu, toast, type MenuItem } from '@/ui';
@@ -33,8 +32,7 @@ export function ChatHeader({ detail, segment, onClose, dealActions, embedded = f
   const accept = useAcceptDeal(client.id, segment);
   const unread = useMarkUnread(client.id, segment);
   const [assignOpen, setAssignOpen] = useState(false);
-  // Telefonda sarlavha bitta qatorda qoladi: «Karta» va «Mas'ulni o'zgartirish» «⋯» menyusiga o'tadi,
-  // ✕ o'rniga chapdagi «orqaga» ishlatiladi.
+  // Telefonda ✕ o'rniga chapdagi «orqaga» ishlatiladi.
   const isMobile = useIsMobile();
   const canAssign = usePermission('clients.assign');
   const navigate = useNavigate();
@@ -67,72 +65,97 @@ export function ChatHeader({ detail, segment, onClose, dealActions, embedded = f
     });
   };
 
+  // Maket 03 `sh-chat-bosh`: avatar, ism (kartaga havola) va bitta izoh qatori; o'ngda bosqich
+  // (deals sloti) va «⋮» — karta, mas'ul, o'qilmagan, yopish shu menyuda.
   const menuItems: MenuItem[] = [];
-  if (isMobile && !embedded) {
+  if (!embedded) {
     menuItems.push({
       key: 'card',
-      label: t('card'),
+      label: t('cardOpen'),
+      icon: <Icon name="user" />,
       onSelect: () => void navigate(`/clients/${client.id}`),
     });
   }
-  if (isMobile && canAssign) {
+  if (canAssign) {
     menuItems.push({
       key: 'assign',
       label: t('assign.button'),
+      icon: <Icon name="pencil" />,
       onSelect: () => setAssignOpen(true),
     });
   }
-  menuItems.push({ key: 'unread', label: t('unread'), onSelect: onUnread });
+  menuItems.push({
+    key: 'unread',
+    label: t('unread'),
+    icon: <Icon name="chat" />,
+    onSelect: onUnread,
+  });
+  if (!embedded && !isMobile) {
+    menuItems.push({
+      key: 'close',
+      label: t('close'),
+      icon: <Icon name="close" />,
+      separatorBefore: true,
+      onSelect: onClose,
+    });
+  }
+  const starred = !!detail.conversation?.starred;
 
-  // Maket 03 `sh-chat-bosh`: avatar, ism va mas'ul; o'ngda ixcham amallar.
   return (
-    <header className="chat-header">
-      <span className="chat-avatar" aria-hidden>
-        {initials(name)}
-      </span>
-      <div className="chat-header-main">
-        <h2 className="chat-title">{name}</h2>
-        <p className="chat-owner">
-          {owner ? t('owner.is', { name: owner.name ?? '' }) : t('owner.none')}
-        </p>
-      </div>
+    <header className="chat-header" data-embedded={embedded || undefined}>
+      {embedded ? (
+        // Mijoz kartasida (maket `.mk-ustun-bosh`): ism, yulduz va mas'ul kartaning o'zida — bu yerda
+        // ustun nomi va izohi.
+        <>
+          <span className="chat-header-icon" aria-hidden>
+            <Icon name="chat" />
+          </span>
+          <div className="chat-header-main">
+            <h3 className="chat-title">{t('embedded.title')}</h3>
+            <p className="chat-owner">
+              <span>{t('embedded.hint')}</span>
+            </p>
+          </div>
+        </>
+      ) : (
+        <>
+          <span className="chat-avatar" aria-hidden>
+            {initials(name)}
+          </span>
+          <div className="chat-header-main">
+            <h2 className="chat-title">
+              <Link className="chat-name" to={`/clients/${client.id}`} title={t('cardOpen')}>
+                {name}
+              </Link>
+              {starred && (
+                <span className="chat-star" title={t('starred')}>
+                  <Icon name="star" filled />
+                  <span className="ui-visually-hidden">{t('starred')}</span>
+                </span>
+              )}
+            </h2>
+            <p className="chat-owner">
+              {activeDeal && (
+                <>
+                  <span className="chat-deal-no">
+                    {t('dealNumber', { number: activeDeal.number })}
+                  </span>
+                  <i aria-hidden />
+                </>
+              )}
+              <span>{owner ? t('owner.is', { name: owner.name ?? '' }) : t('owner.none')}</span>
+            </p>
+          </div>
+        </>
+      )}
       <div className="chat-header-actions">
         {activeDeal?.status === 'UNSORTED' && !owner && (
-          <Button variant="primary" data-size="sm" loading={accept.isPending} onClick={onAccept}>
+          <Button variant="primary" size="sm" loading={accept.isPending} onClick={onAccept}>
             {t('accept.button')}
           </Button>
         )}
         {actions}
-        {!embedded && !isMobile && (
-          <Link
-            className="ui-button"
-            data-variant="ghost"
-            data-size="sm"
-            to={`/clients/${client.id}`}
-          >
-            <Icon name="user" />
-            {t('card')}
-          </Link>
-        )}
-        {!isMobile && (
-          <Can permission="clients.assign">
-            <Button variant="ghost" data-size="sm" onClick={() => setAssignOpen(true)}>
-              {t('assign.button')}
-            </Button>
-          </Can>
-        )}
         <Menu trigger={<Icon name="more" />} label={t('more')} items={menuItems} />
-        {!embedded && !isMobile && (
-          <Button
-            variant="ghost"
-            data-size="sm"
-            data-icon-only
-            aria-label={t('close')}
-            onClick={onClose}
-          >
-            <Icon name="close" />
-          </Button>
-        )}
       </div>
       <AssignDialog
         open={assignOpen}

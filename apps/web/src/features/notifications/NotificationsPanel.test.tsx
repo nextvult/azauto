@@ -91,9 +91,11 @@ describe('NotificationsPanel (manba 3.5, 3.16.5)', () => {
     const { user } = setup([a, b], { notificationsUnread: 1 });
 
     const dialog = await openPanel(user, 1);
-    expect(
-      await within(dialog).findByText("Forma arizasi — 5 daqiqa ichida qo'ng'iroq qiling"),
-    ).toBeInTheDocument();
+    // Maket `.bild-matn`: «Forma arizasi: **Ali Valiyev** — 5 daqiqa ichida qo'ng'iroq qiling × 3».
+    expect(await within(dialog).findByText('Forma arizasi')).toBeInTheDocument();
+    expect(rowOf('Ali Valiyev').querySelector('.notif-row__text')).toHaveTextContent(
+      "Forma arizasi: Ali Valiyev — 5 daqiqa ichida qo'ng'iroq qiling × 3",
+    );
     expect(within(dialog).getByText('× 3')).toBeInTheDocument();
     expect(within(dialog).getByText('Ali Valiyev')).toBeInTheDocument();
     expect(within(dialog).getByText('Narxi qancha?')).toBeInTheDocument();
@@ -267,7 +269,7 @@ describe('Realtime (F.6.2, 3.22.2)', () => {
     const fresh = makeNotification({ type: 'COMPLAINT', client: { id: 'c2', name: 'Yangi' } });
     socket.serverEmit('notification.created', fresh);
 
-    expect(await screen.findByText('Yangi: Yangi shikoyat')).toBeInTheDocument();
+    expect(await screen.findByText('Yangi shikoyat: Yangi')).toBeInTheDocument();
     const rows = within(dialog).getAllByRole('listitem');
     expect(within(rows[0]!).getByText('Yangi')).toBeInTheDocument();
   });

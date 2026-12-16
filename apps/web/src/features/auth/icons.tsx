@@ -16,53 +16,46 @@ export type IconName =
   | 'phone';
 
 const PATHS: Record<IconName, ReactNode> = {
-  chat: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 21 12Z" />,
+  chat: (
+    <>
+      <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h8A2.5 2.5 0 0 1 16 5.5v4a2.5 2.5 0 0 1-2.5 2.5H8l-3 2.5V12a2.5 2.5 0 0 1-2-2.5z" />
+      <path d="M19 9h.5A1.5 1.5 0 0 1 21 10.5V19l-3-2.5h-5.5A2.5 2.5 0 0 1 10 14" />
+    </>
+  ),
   kanban: (
     <>
-      <rect x="3" y="4" width="5" height="16" rx="1.5" />
-      <rect x="10" y="4" width="5" height="10" rx="1.5" />
-      <rect x="17" y="4" width="4" height="13" rx="1.5" />
+      <rect x="3" y="3" width="5" height="18" rx="1.5" />
+      <rect x="10" y="3" width="5" height="12" rx="1.5" />
+      <rect x="17" y="3" width="4" height="8" rx="1.5" />
     </>
   ),
   users: (
     <>
       <circle cx="9" cy="8" r="3.5" />
-      <path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5" />
-      <path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18.5 14.8c1.7.7 2.8 2.3 3 4.2" />
+      <path d="M2.5 20v-1a5.5 5.5 0 0 1 5.5-5.5h2A5.5 5.5 0 0 1 15.5 19v1M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14a5.5 5.5 0 0 1 3 5v1" />
     </>
   ),
   tasks: (
-    <>
-      <rect x="4" y="4" width="16" height="16" rx="3" />
-      <path d="m8.5 12.2 2.4 2.4 4.6-5" />
-    </>
+    <path d="M3.5 6l1.5 1.5L8 4.5M3.5 12.5L5 14l3-3M3.5 19l1.5 1.5 3-3M12 6h9M12 12.5h9M12 19h9" />
   ),
   eye: (
     <>
-      <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" />
+      <path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12z" />
       <circle cx="12" cy="12" r="3" />
     </>
   ),
   eyeOff: (
-    <>
-      <path d="M9.9 5.7A10 10 0 0 1 12 5.5c6.4 0 10 6.5 10 6.5a17 17 0 0 1-3 3.8M6.3 7.3C3.6 9.1 2 12 2 12s3.6 6.5 10 6.5c1.5 0 2.8-.3 4-.9" />
-      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" />
-    </>
+    <path d="M9.9 5a10 10 0 0 1 2.1-.5C18.5 4.5 22.5 12 22.5 12a17 17 0 0 1-2.8 3.8M6.6 6.6A16 16 0 0 0 1.5 12S5.5 19.5 12 19.5a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20" />
   ),
-  moon: <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />,
-  shield: (
-    <>
-      <path d="M12 3 5 6v5.5c0 4.3 2.9 7.6 7 9.5 4.1-1.9 7-5.2 7-9.5V6l-7-3Z" />
-      <path d="m9 12 2.2 2.2L15.5 10" />
-    </>
-  ),
+  moon: <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.5 6.5 0 0 0 11 11z" />,
+  shield: <path d="M12 2.5l8 3v6c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10v-6zM8.5 12l2.5 2.5 4.5-5" />,
   info: (
     <>
       <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5M12 8h.01" />
+      <path d="M12 11v5.5M12 7.5h.01" />
     </>
   ),
-  logout: <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10" />,
+  logout: <path d="M9 21H5.5A2 2 0 0 1 3.5 19V5a2 2 0 0 1 2-2H9M16 17l5-5-5-5M21 12H9" />,
   monitor: (
     <>
       <rect x="3" y="4" width="18" height="12" rx="2" />
@@ -86,7 +79,7 @@ export function Icon({ name, size = 16 }: { name: IconName; size?: number }): Re
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.75}
+      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

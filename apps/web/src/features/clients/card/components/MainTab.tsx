@@ -2,7 +2,7 @@ import type { Segment } from '@azauto/shared';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { usePublicSettingsQuery, type CustomField } from '@/app/bootQueries';
+import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { Can } from '@/auth/Can';
 import {
   Badge,
@@ -17,10 +17,8 @@ import {
 import { ClientsIcon } from '../../icons';
 import { channelIcon, initials } from '../../iconUtils';
 import type { ClientCard } from '../../types';
-import { useCardFormat } from '../format';
 import { useFieldError, type ClientFormProps } from '../fieldError';
 import { MAX_PHONES } from '../validation';
-import { CustomFieldInput } from './CustomFieldInput';
 import { DealAmountField } from './DealAmountField';
 import { MoveSegmentAction } from './MoveSegmentAction';
 
@@ -104,18 +102,20 @@ function PhonesEditor({ form, serverErrors }: ClientFormProps) {
               {phone && (
                 <a
                   className="ui-button client-card__call"
-                  data-variant="secondary"
+                  data-variant="soft"
                   data-size="sm"
+                  data-icon-only=""
                   href={`tel:${phone}`}
+                  aria-label={t('phone.callTo', { phone })}
+                  title={t('phone.call')}
                 >
                   <ClientsIcon name="phone" />
-                  {t('phone.call')}
                 </a>
               )}
               {list.length > 1 && (
                 <Button
                   variant="ghost"
-                  data-size="sm"
+                  size="sm"
                   data-icon-only=""
                   aria-label={t('phone.remove', { phone: phone || i + 1 })}
                   onClick={() => remove(i)}
@@ -130,7 +130,7 @@ function PhonesEditor({ form, serverErrors }: ClientFormProps) {
       {list.length < MAX_PHONES && (
         <Button
           variant="ghost"
-          data-size="sm"
+          size="sm"
           className="client-card__add-phone"
           onClick={() => form.set('phones', [...list, ''], { local: true })}
         >
@@ -158,14 +158,12 @@ const mapUrl = (lat: number, lng: number) =>
 
 export type MainTabProps = ClientFormProps & {
   card: ClientCard;
-  defs: readonly CustomField[];
   onMoved: (to: Segment) => void;
 };
 
-/** Manba 6.3 «Asosiy» tab: kontakt, mas'ul, bo'lim, manzil, summa, ro'yxatlar, qo'shimcha maydonlar. */
-export function MainTab({ card, defs, form, serverErrors, onMoved }: MainTabProps) {
+/** Manba 6.3 «Asosiy» tab: kontakt, mas'ul, bo'lim, manzil, summa, ro'yxatlar (kompaniya maydonlari — `ExtraTab`). */
+export function MainTab({ card, form, serverErrors, onMoved }: MainTabProps) {
   const { t } = useTranslation('clientCard');
-  const fmt = useCardFormat();
   const { data: settings } = usePublicSettingsQuery();
   const fieldError = useFieldError({ form, serverErrors });
   const props = { form, serverErrors };
@@ -264,8 +262,6 @@ export function MainTab({ card, defs, form, serverErrors, onMoved }: MainTabProp
               </dd>
             </>
           )}
-          <dt>{t('field.createdAt')}</dt>
-          <dd>{fmt.date(card.createdAt, 'date')}</dd>
         </dl>
 
         <div className="client-card__rows">
@@ -290,32 +286,6 @@ export function MainTab({ card, defs, form, serverErrors, onMoved }: MainTabProp
           />
         </Can>
       </section>
-
-      {defs.length > 0 && (
-        <section
-          aria-labelledby={`${ids}-custom`}
-          className="client-card__block client-card__custom"
-        >
-          <h4 id={`${ids}-custom`} className="client-card__block-title">
-            <ClientsIcon name="tag" />
-            {t('section.customFields')}
-          </h4>
-          <div className="client-card__rows">
-            {defs.map((def) => {
-              const key = `cf.${def.id}` as const;
-              return (
-                <CustomFieldInput
-                  key={def.id}
-                  def={def}
-                  value={form.value(key)}
-                  error={fieldError(key)}
-                  onChange={(v, immediate) => form.set(key, v, { immediate })}
-                />
-              );
-            })}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

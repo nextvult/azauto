@@ -82,7 +82,8 @@ export function UserMenu(props: {
             </span>
             <span className="user-menu__who-text">
               <strong>{user.name}</strong>
-              <span>{role}</span>
+              {/* Maket: «rol · telefon» (telefon `/auth/me` da bo'lsa) */}
+              <span>{user.phone ? `${role} · ${user.phone}` : role}</span>
             </span>
           </div>
 

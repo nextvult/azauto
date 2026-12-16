@@ -1,42 +1,47 @@
-/* Holat sahifalari (404, 403, xato, faqat-kompyuter): maket uslubida, qiymatlar tokenlardan. */
+/* Holat sahifalari (404, 403, xato, faqat-kompyuter): maket bo'sh ekrani (`#ekran-tayyorlanmoqda`,
+   `.empty`) — kartasiz, markazda: 52 px kulrang plitka, h2 16/600, izoh 14 text-secondary. */
 .status-page {
   width: 100%;
-  max-width: 28rem;
-  margin: var(--space-8) auto;
-  padding: var(--space-6) var(--space-5);
+  min-height: 70vh;
+  padding: var(--space-8) var(--space-5);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
+  justify-content: center;
+  gap: 6px;
   text-align: center;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
 }
 .status-page__icon {
   display: grid;
   place-items: center;
-  width: calc(var(--space-8) + var(--space-3));
-  height: calc(var(--space-8) + var(--space-3));
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
-  color: var(--color-primary);
+  width: 52px;
+  height: 52px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: var(--color-surface-3);
+  color: var(--color-text-secondary);
+}
+.status-page__icon svg {
+  width: 24px;
+  height: 24px;
 }
 .status-page h2 {
-  margin: var(--space-1) 0 0;
-  font-size: var(--font-size-xl);
+  margin: 0;
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
-  line-height: 1.25;
+  line-height: var(--line-height);
   overflow-wrap: anywhere;
 }
 .status-page p {
+  max-width: 440px;
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
   overflow-wrap: anywhere;
 }
 .status-page > .ui-button,
 .status-page > a.ui-button {
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
 }
 .status-page .ui-error {
   width: 100%;
@@ -61,7 +66,7 @@
 }
 @media (max-width: 680px) {
   .status-page {
-    margin: var(--space-5) auto;
+    min-height: 50vh;
     padding: var(--space-5) var(--space-4);
   }
 }

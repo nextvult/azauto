@@ -16,7 +16,7 @@ import { useSegment } from '@/app/segmentStore';
 import { usePermission } from '@/auth/usePermission';
 import { useEscStack } from '@/lib/hotkeys';
 import { uuid } from '@/lib/uuid';
-import { Banner, Button, Input, Select, Spinner, Textarea, toast } from '@/ui';
+import { Button, Input, Menu, Spinner, Textarea, toast } from '@/ui';
 import { channelIcon } from '../../iconNames';
 import { Icon } from '../../icons';
 import { clearLocalDraft, getLocalDraft, setLocalDraft, type ReplyRef } from '../draftStore';
@@ -405,12 +405,12 @@ export function Composer({ ref, ...p }: Props) {
     mode === 'MESSAGE'
       ? t('placeholder.message')
       : t(`placeholder.${mode === 'NOTE' ? 'note' : 'adminNote'}`);
-  const sendLabel =
-    mode !== 'MESSAGE'
-      ? t('send.note')
-      : target
-        ? t('send.to', { channel: t(`channel.${target.channel}`, target.channel) })
-        : t('send.message');
+  const sendLabel = mode !== 'MESSAGE' ? t('send.note') : t('send.message');
+  const targetTitle = target
+    ? `${t(`channel.${target.channel}`, target.channel)} → ${target.address}`
+    : '';
+  const sendTitle =
+    mode === 'MESSAGE' && target ? `${targetTitle} · ${t('send.hint')}` : t('send.hint');
 
   // Maket 03 `sh-yozish`: tepada bitta kontekst chizig'i (qayerga ketadi / javob), pastda ramkali
   // maydon — ichida matn va asboblar qatori (fayl, «/», rejim, yuborish).
@@ -421,58 +421,32 @@ export function Composer({ ref, ...p }: Props) {
       onDragOver={(e) => e.preventDefault()}
       onDrop={onDrop}
     >
-      {mode === 'MESSAGE' && (
-        <div className="chat-target">
-          {compose.targets.length === 0 ? (
-            <p className="chat-context">
-              <Icon name="alert" />
-              {t('target.none')}
-            </p>
-          ) : (
-            <>
-              {(target || compose.targets.length > 1) && (
-                <div className="chat-context">
-                  <Icon name={channelIcon(target?.channel)} />
-                  {target && (
-                    <p>
-                      {t('target.goesTo', {
-                        channel: t(`channel.${target.channel}`, target.channel),
-                        address: target.address,
-                      })}
-                      {target.isNewChat && ` · ${t('target.newChat')}`}
-                    </p>
-                  )}
-                  {compose.targets.length > 1 && (
-                    <Select
-                      aria-label={t('target.label')}
-                      value={targetKey ?? ''}
-                      onChange={(e) => setTargetKey(e.target.value)}
-                      options={compose.targets.map((x) => ({
-                        value: x.key,
-                        label: `${t(`channel.${x.channel}`, x.channel)} · ${x.accountName} → ${x.address}`,
-                      }))}
-                    />
-                  )}
-                </div>
-              )}
-              {target?.window.state === 'CLOSED' && (
-                <Banner tone="warning">{t('target.windowClosed')}</Banner>
-              )}
-            </>
-          )}
-        </div>
-      )}
+      {mode === 'MESSAGE' &&
+        (compose.targets.length === 0 ? (
+          <p className="chat-context">
+            <Icon name="alert" />
+            <span>{t('target.none')}</span>
+          </p>
+        ) : target?.window.state === 'CLOSED' ? (
+          <p className="chat-context" role="status">
+            <Icon name="alert" />
+            <span>
+              <b>{t(`channel.${target.channel}`, target.channel)}:</b> {t('target.windowClosed')}
+            </span>
+          </p>
+        ) : null)}
 
       {p.replyTo && (
         <div className="chat-reply">
+          <Icon name="reply" />
           <span>
-            ↩ {p.replyTo.authorLabel}
+            {p.replyTo.authorLabel}
             {p.replyTo.authorLabel && ': '}
             {p.replyTo.text ?? t('reply.noText')}
           </span>
           <Button
             variant="ghost"
-            data-size="sm"
+            size="sm"
             data-icon-only
             aria-label={t('reply.cancel')}
             onClick={() => p.onReplyChange(null)}
@@ -484,52 +458,65 @@ export function Composer({ ref, ...p }: Props) {
 
       <div className="chat-box">
         {popupKind && (
-          <ul
-            className="chat-popup"
-            role="listbox"
-            aria-label={t(popupKind === 'quick' ? 'quickReply.list' : 'mention.list')}
-          >
-            {popupKind === 'quick' && quick.isPending && (
-              <li>
-                <Spinner size="sm" />
-              </li>
-            )}
-            {popupCount === 0 && !(popupKind === 'quick' && quick.isPending) && (
-              <li className="chat-popup-empty">
-                {t(popupKind === 'quick' ? 'quickReply.empty' : 'mention.empty')}
-              </li>
-            )}
-            {popupKind === 'quick' &&
-              quickItems.map((x, i) => (
-                <li
-                  key={x.id}
-                  role="option"
-                  aria-selected={i === active}
-                  aria-label={`/${x.command} ${x.name}`}
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    pickQuick(i);
-                  }}
-                >
-                  <code>/{x.command}</code>
-                  <span>{x.name}</span>
+          <div className="chat-popup">
+            <p className="chat-popup-head" aria-hidden>
+              {t(popupKind === 'quick' ? 'quickReply.list' : 'mention.list')}
+            </p>
+            <ul
+              className="chat-popup-list"
+              role="listbox"
+              aria-label={t(popupKind === 'quick' ? 'quickReply.list' : 'mention.list')}
+            >
+              {popupKind === 'quick' && quick.isPending && (
+                <li>
+                  <Spinner size="sm" />
                 </li>
-              ))}
-            {popupKind === 'mention' &&
-              mentionItems.map((u, i) => (
-                <li
-                  key={u.id}
-                  role="option"
-                  aria-selected={i === active}
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    pickMention(i);
-                  }}
-                >
-                  @{u.name}
+              )}
+              {popupCount === 0 && !(popupKind === 'quick' && quick.isPending) && (
+                <li className="chat-popup-empty">
+                  {t(popupKind === 'quick' ? 'quickReply.empty' : 'mention.empty')}
                 </li>
-              ))}
-          </ul>
+              )}
+              {popupKind === 'quick' &&
+                quickItems.map((x, i) => (
+                  <li
+                    key={x.id}
+                    role="option"
+                    aria-selected={i === active}
+                    aria-label={`/${x.command} ${x.name}`}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      pickQuick(i);
+                    }}
+                  >
+                    <code>/{x.command}</code>
+                    <span>{x.name}</span>
+                  </li>
+                ))}
+              {popupKind === 'mention' &&
+                mentionItems.map((u, i) => (
+                  <li
+                    key={u.id}
+                    role="option"
+                    aria-selected={i === active}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      pickMention(i);
+                    }}
+                  >
+                    @{u.name}
+                  </li>
+                ))}
+            </ul>
+            <p className="chat-popup-foot" aria-hidden>
+              <kbd>↑↓</kbd>
+              {t('popup.pick')}
+              <kbd>Enter</kbd>
+              {t('popup.insert')}
+              <kbd>Esc</kbd>
+              {t('popup.close')}
+            </p>
+          </div>
         )}
 
         {mode !== 'MESSAGE' && (
@@ -557,7 +544,7 @@ export function Composer({ ref, ...p }: Props) {
                 {a.status === 'error' && <span role="alert">{a.error}</span>}
                 <Button
                   variant="ghost"
-                  data-size="sm"
+                  size="sm"
                   data-icon-only
                   aria-label={t('file.remove', { name: a.name })}
                   onClick={() => setFiles((cur) => cur.filter((x) => x.localId !== a.localId))}
@@ -585,9 +572,43 @@ export function Composer({ ref, ...p }: Props) {
         />
 
         <div className="chat-toolbar">
+          {mode === 'MESSAGE' && compose.targets.length > 0 && (
+            <>
+              <span className="chat-target-menu" title={targetTitle || undefined}>
+                <Menu
+                  label={target ? t('target.pick', { target: targetTitle }) : t('target.label')}
+                  trigger={
+                    <>
+                      <Icon name={channelIcon(target?.channel)} />
+                      <span className="chat-target-name">
+                        {target
+                          ? t(`channel.${target.channel}`, target.channel)
+                          : t('target.label')}
+                      </span>
+                      <Icon name="chevronDown" className="chat-target-chev" />
+                    </>
+                  }
+                  items={compose.targets.map((x) => ({
+                    key: x.key,
+                    checked: x.key === target?.key,
+                    group: t('target.group'),
+                    icon: <Icon name={channelIcon(x.channel)} />,
+                    label: (
+                      <span>
+                        {t(`channel.${x.channel}`, x.channel)} · {x.accountName} → {x.address}
+                        {x.isNewChat && ` · ${t('target.newChat')}`}
+                      </span>
+                    ),
+                    onSelect: () => setTargetKey(x.key),
+                  }))}
+                />
+              </span>
+              <span className="chat-divider" aria-hidden />
+            </>
+          )}
           <Button
             variant="ghost"
-            data-size="sm"
+            size="sm"
             data-icon-only
             aria-label={t('file.attach')}
             title={t('file.attach')}
@@ -605,7 +626,7 @@ export function Composer({ ref, ...p }: Props) {
           />
           <Button
             variant="ghost"
-            data-size="sm"
+            size="sm"
             data-icon-only
             className="chat-slash"
             aria-label={t('quickReply.open')}
@@ -652,8 +673,9 @@ export function Composer({ ref, ...p }: Props) {
           </div>
           <Button
             variant="primary"
-            data-size="sm"
+            size="sm"
             className="chat-send"
+            title={sendTitle}
             disabled={!canSend}
             onClick={submit}
           >

@@ -41,7 +41,7 @@ export function SaveStatus({ status, serverError, onRetry, label }: SaveStatusPr
       {(status === 'dirty' || status === 'saving') && <Spinner size="sm" decorative />}
       {text}
       {retry && (
-        <Button variant="ghost" data-size="sm" onClick={() => void onRetry()}>
+        <Button variant="ghost" size="sm" onClick={() => void onRetry()}>
           {t('common:retry')}
         </Button>
       )}
@@ -107,10 +107,10 @@ export function ConflictDialog<T extends object>({
                 </div>
               </dl>
               <div className="client-card__conflict-actions">
-                <Button variant="primary" data-size="sm" onClick={() => onResolve(c.field, 'mine')}>
+                <Button variant="primary" size="sm" onClick={() => onResolve(c.field, 'mine')}>
                   {t('conflict.mine')}
                 </Button>
-                <Button data-size="sm" onClick={() => onResolve(c.field, 'theirs')}>
+                <Button size="sm" onClick={() => onResolve(c.field, 'theirs')}>
                   {t('conflict.theirs')}
                 </Button>
               </div>

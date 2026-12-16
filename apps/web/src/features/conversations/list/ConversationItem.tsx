@@ -15,6 +15,8 @@ export type ConversationItemProps = {
   to: string;
   /** Vaqt matni (kompaniya zonasida, chaqiruvchi formatlaydi). */
   time: string;
+  /** Vaqt maslahati (javob kutayotganda — «14:05 dan beri kutyapti»). */
+  timeTitle?: string | undefined;
   selected: boolean;
   /** `aria-posinset` / `aria-setsize`. */
   position: number;
@@ -30,6 +32,7 @@ export const ConversationItem = memo(function ConversationItem({
   row,
   to,
   time,
+  timeTitle,
   selected,
   position,
   total,
@@ -89,7 +92,11 @@ export const ConversationItem = memo(function ConversationItem({
                 <span className="ui-visually-hidden">{t('item.starred')}</span>
               </span>
             )}
-            <time className="conv-item__time" dateTime={last.at}>
+            <time
+              className="conv-item__time"
+              dateTime={row.needsReply && row.lastInboundAt ? row.lastInboundAt : last.at}
+              title={timeTitle}
+            >
               {time}
             </time>
           </span>

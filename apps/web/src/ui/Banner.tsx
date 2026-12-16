@@ -22,7 +22,7 @@ export function Banner({ tone, role, onClose, action, children }: BannerProps) {
       data-tone={tone}
       role={role ?? (tone === 'danger' ? 'alert' : 'status')}
     >
-      <Icon name={tone} className="ui-banner-icon" />
+      <Icon name={tone === 'danger' ? 'warning' : tone} className="ui-banner-icon" />
       <div className="ui-banner-text">{children}</div>
       {action && (
         <button type="button" className="ui-button" data-size="sm" onClick={action.onClick}>

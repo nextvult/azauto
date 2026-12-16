@@ -1,0 +1,109 @@
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { i18n } from '@/i18n';
+import { makeAdmin } from '@/test';
+import { renderRoutes, renderWithProviders, type RenderOptions } from '@/test/renderWithProviders';
+import { payTotals, totalUsd } from './calc';
+import { PAYROLL_DEMO } from './demo';
+import { usd } from './format';
+import ClosedMonthsPage from './pages/ClosedMonthsPage';
+import MyPayPage from './pages/MyPayPage';
+import PayrollAttendancePage from './pages/PayrollAttendancePage';
+import PayrollPage from './pages/PayrollPage';
+
+const tp = (k: string, o: Record<string, unknown> = {}) => i18n.t(`payroll:${k}`, o);
+const esc = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const renderPage = (o: RenderOptions = {}) =>
+  renderWithProviders(<PayrollPage />, { route: '/payroll', user: makeAdmin(), ...o });
+
+describe('/payroll — Oylik va davomat (maket 17, namuna)', () => {
+  it('hisob formulasi maketdagi raqamlarni beradi', () => {
+    const tot = payTotals(PAYROLL_DEMO.employees, PAYROLL_DEMO.rate);
+    expect(tot.fund).toBe(3434.95);
+    expect(tot.deductions).toBe(52.33);
+    const dil = PAYROLL_DEMO.employees.find((e) => e.id === 'dilnoza')!;
+    expect(totalUsd(dil, PAYROLL_DEMO.rate)).toBe(509.39);
+  });
+
+  it("oylik jadvali: qator tanlash kartani almashtiradi, jarima qo'shish jamini o'zgartiradi", async () => {
+    const { user } = renderPage();
+    const table = await screen.findByRole('table', { name: tp('table.title') });
+    expect(within(table).getAllByRole('row').length).toBeGreaterThan(8);
+    expect(screen.getByRole('heading', { name: /Dilnoza Yusupova/ })).toBeInTheDocument();
+
+    await user.click(within(table).getByRole('button', { name: /Sardor Aliyev/ }));
+    expect(screen.getByRole('heading', { name: /Sardor Aliyev/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: tp('detail.fine') }));
+    const dlg = screen.getByRole('dialog');
+    await user.click(within(dlg).getByRole('button', { name: tp('action.fine.submit') }));
+    expect(within(dlg).getByText(tp('action.required'))).toBeInTheDocument();
+    await user.type(
+      within(dlg).getByLabelText(new RegExp(`^${tp('action.fine.reason')}`)),
+      'Kechikish',
+    );
+    await user.type(within(dlg).getByLabelText(new RegExp(`^${esc(tp('action.sumUsd'))}`)), '10');
+    await user.click(within(dlg).getByRole('button', { name: tp('action.fine.submit') }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(within(table).getByText(usd(670.04 - 10))).toBeInTheDocument();
+  });
+
+  it("davomat (/payroll/attendance): chip filtri va qo'lda belgilash oynasi", async () => {
+    const { user } = renderWithProviders(<PayrollAttendancePage />, {
+      route: '/payroll/attendance',
+      user: makeAdmin(),
+    });
+    const grid = await screen.findByRole('table', {
+      name: new RegExp(tp('att.title', { month: '' }).trim().replace('·', '').trim()),
+    });
+    expect(within(grid).getByText('Ulug‘bek Tursunov')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: `${tp('att.groups.operator')} 4` }));
+    expect(within(grid).queryByText('Ulug‘bek Tursunov')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: tp('att.mark') }));
+    expect(screen.getByRole('dialog', { name: tp('mark.title') })).toBeInTheDocument();
+  });
+
+  it("sahifa tablari — havolalar; oylik sahifasida yopilgan oylar yo'q, ular /payroll/closed da", async () => {
+    renderPage();
+    await screen.findByRole('table', { name: tp('table.title') });
+    const nav = screen.getByRole('navigation', { name: tp('page.sections') });
+    expect(within(nav).getByRole('link', { name: tp('tabs.payroll') })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(nav).getByRole('link', { name: tp('tabs.closed') })).toHaveAttribute(
+      'href',
+      '/payroll/closed',
+    );
+    expect(screen.queryByRole('table', { name: tp('closed.title') })).not.toBeInTheDocument();
+  });
+
+  it("yopilgan oylar (/payroll/closed): jadval va «Ochish» oynasi, oy tanlash yo'q", async () => {
+    const { user } = renderWithProviders(<ClosedMonthsPage />, {
+      route: '/payroll/closed',
+      user: makeAdmin(),
+    });
+    const table = await screen.findByRole('table', { name: tp('closed.title') });
+    expect(screen.queryByRole('button', { name: tp('month.prev') })).not.toBeInTheDocument();
+    await user.click(within(table).getAllByRole('button', { name: tp('closed.open') })[0]!);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it("oddiy xodim: /payroll → /payroll/my, oylik tabi yo'q; oy URL'da, bo'sh oy — bo'sh holat", async () => {
+    const { user, router } = renderRoutes(
+      [
+        { path: '/payroll', element: <PayrollPage /> },
+        { path: '/payroll/my', element: <MyPayPage /> },
+      ],
+      { route: '/payroll', permissions: ['attendance.self'] },
+    );
+    expect(await screen.findByText(tp('mine.finesTitle'))).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/payroll/my');
+    expect(screen.queryByRole('link', { name: tp('tabs.payroll') })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: tp('month.prev') }));
+    expect(
+      await screen.findByText(tp('month.backTo', { month: 'Dekabr 2026' })),
+    ).toBeInTheDocument();
+    expect(router.state.location.search).toBe('?oy=2026-11');
+  });
+});

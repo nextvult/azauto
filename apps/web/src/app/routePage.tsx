@@ -35,6 +35,17 @@ export type RouteHandle = {
     icon?: string;
     personal?: boolean;
     badgeKey?: string;
+    /**
+     * Menyudagi nom (i18n kaliti, odatda `nav:*`), sahifa sarlavhasidan farq qilsa: maketda menyu
+     * «Katalog (FMSI)», sarlavha «Katalog». `nav` namespace'i doim yuklangan — menyu lazy sahifa
+     * namespace'ini kutmaydi. Yo'q bo'lsa `title`.
+     */
+    label?: string;
+    /**
+     * Shu ruxsat BOR xodimga menyuda ko'rinmaydi (sahifa ochilaveradi). «Mening oyligim» — oddiy
+     * xodimga menyuda, adminga esa Xodimlar tabi orqali (`payroll.readAll`).
+     */
+    hiddenFor?: Permission;
   };
   /** Telefonda (≤ 680 px) menyuda yo'q, havola orqali ochilsa «faqat kompyuterda» (F.14.4). */
   desktopOnly?: boolean;

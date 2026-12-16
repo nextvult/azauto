@@ -5,6 +5,8 @@ import { Button, Dialog, Field, Textarea } from '@/ui';
 
 export type TextCreateDialogProps = {
   title: string;
+  /** Sarlavha ostidagi izoh (maket `.modal-bosh .card-izoh`). */
+  description?: string;
   label: string;
   max: number;
   pending: boolean;
@@ -18,6 +20,7 @@ export type TextCreateDialogProps = {
 /** Matnli yozuv yaratish oynasi (shikoyat, tovar so'rovi): aniq tugma bilan (F.11.1). */
 export function TextCreateDialog({
   title,
+  description,
   label,
   max,
   pending,
@@ -43,6 +46,8 @@ export function TextCreateDialog({
       open
       onClose={onClose}
       title={title}
+      description={description}
+      size="sm"
       dismissOnOverlay={false}
       footer={
         <>

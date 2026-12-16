@@ -14,18 +14,29 @@ export {
   type CheckboxProps,
 } from './inputs';
 export { Field, type FieldProps, type FieldControlProps } from './Field';
-export { Dialog, type DialogProps } from './Dialog';
+export { Dialog, Drawer, type DialogProps, type DrawerProps } from './Dialog';
 export { Table, type TableProps, type TableColumn } from './Table';
 export { Tabs, type TabsProps, type TabItem } from './Tabs';
+export { PageTabs, type PageTabsProps, type PageTabItem } from './PageTabs';
+export {
+  Section,
+  StatCard,
+  Chip,
+  type SectionProps,
+  type StatCardProps,
+  type ChipProps,
+} from './layout';
 export { Menu, type MenuProps, type MenuItem } from './Menu';
 export { Spinner, type SpinnerProps } from './Spinner';
 export { Banner, type BannerProps, type BannerTone } from './Banner';
 export {
   Badge,
   EmptyState,
+  PageHeader,
   ErrorState,
   VisuallyHidden,
   type BadgeProps,
+  type PageHeaderProps,
   type EmptyStateProps,
   type ErrorStateProps,
 } from './misc';

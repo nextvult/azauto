@@ -2,11 +2,29 @@ import type { TaskColumn } from '@azauto/shared';
 import { intlLocale } from '@/lib/format';
 import { addDays, localDay, zonedToUtc } from './zoned';
 
-/** Ko'rsatish yozuvi: «bugun 14:00», «ertaga 10:00», «dd.mm hh:mm» (3.6.2). */
+/**
+ * Ko'rsatish yozuvi (3.6.2, maket `.vz-mudd`): «bugun 14:00», «ertaga 10:00», «kecha 18:00»,
+ * boshqa kunlar — «13-dek 10:00» (`day` + `month` 1–12; `date` — «dd.mm» zaxira ko'rinish).
+ */
 export type DueLabel =
   | { kind: 'today'; time: string }
   | { kind: 'tomorrow'; time: string }
-  | { kind: 'date'; date: string; time: string };
+  | { kind: 'yesterday'; time: string }
+  | { kind: 'date'; date: string; day: number; month: number; time: string };
+
+/**
+ * Muddatgacha / muddatdan beri qolgan vaqt (maket ikkinchi qatori): «4 soat 40 daq o'tdi»,
+ * «10 daqiqadan keyin», «1 soat 40 daq qoldi», «2 kundan keyin». Ertangi vazifa uchun yo'q.
+ */
+export type DueRelative =
+  | { kind: 'agoMin'; m: number }
+  | { kind: 'agoHourMin'; h: number; m: number }
+  | { kind: 'agoHour'; h: number }
+  | { kind: 'agoDays'; d: number }
+  | { kind: 'inMin'; m: number }
+  | { kind: 'leftHourMin'; h: number; m: number }
+  | { kind: 'leftHour'; h: number }
+  | { kind: 'inDays'; d: number };
 
 export type DueContext = { now: Date; timeZone: string; locale: string };
 
@@ -39,7 +57,38 @@ export function dueLabel(iso: string, ctx: DueContext): DueLabel {
   const time = timeOf(iso, ctx);
   if (day === today) return { kind: 'today', time };
   if (day === addDays(today, 1)) return { kind: 'tomorrow', time };
-  return { kind: 'date', date: dateOf(iso, ctx), time };
+  if (day === addDays(today, -1)) return { kind: 'yesterday', time };
+  const date = dateOf(iso, ctx);
+  const [dd = '1', mm = '1'] = date.split('.');
+  return { kind: 'date', date, day: Number(dd), month: Number(mm), time };
+}
+
+/** Kunlar farqi kompaniya zonasidagi kalendar bo'yicha (`YYYY-MM-DD` satrlari). */
+function dayDiff(a: string, b: string): number {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+}
+
+export function dueRelative(iso: string, ctx: DueContext): DueRelative | null {
+  const diffMin = Math.round((new Date(iso).getTime() - ctx.now.getTime()) / 60_000);
+  const today = localDay(ctx.now, ctx.timeZone);
+  const day = localDay(iso, ctx.timeZone);
+  if (diffMin < 0) {
+    const all = -diffMin;
+    if (all < 60) return { kind: 'agoMin', m: all };
+    const h = Math.floor(all / 60);
+    if (h >= 24) return { kind: 'agoDays', d: Math.max(1, dayDiff(day, today)) };
+    if (h >= 10) return { kind: 'agoHour', h };
+    const m = all % 60;
+    return m ? { kind: 'agoHourMin', h, m } : { kind: 'agoHour', h };
+  }
+  if (day === today) {
+    if (diffMin < 60) return { kind: 'inMin', m: diffMin };
+    const h = Math.floor(diffMin / 60);
+    const m = diffMin % 60;
+    return m ? { kind: 'leftHourMin', h, m } : { kind: 'leftHour', h };
+  }
+  const d = dayDiff(today, day);
+  return d >= 2 ? { kind: 'inDays', d } : null;
 }
 
 /** Muddati bo'yicha qaysi ustun (3.6.2): server bergan `now` va `tomorrowStartsAt` bo'yicha. */

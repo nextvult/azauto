@@ -136,21 +136,20 @@ export default function CustomFieldsPage() {
                 <CfIcon name="tag" />
                 {t('listTitle')}
               </h2>
+              <p className="settings-card__hint">{t('listHint')}</p>
+            </div>
+            <div className="settings-card__actions">
+              <Button
+                variant="soft"
+                data-size="sm"
+                onClick={() => change([...rows, newRow()])}
+                disabled={rows.length >= LIMITS.fields}
+              >
+                <CfIcon name="plus" />
+                {t('add')}
+              </Button>
             </div>
           </header>
-          {rows.length > 0 && (
-            <div
-              className="cf-row cf-row--head"
-              data-segment={showSegment || undefined}
-              aria-hidden="true"
-            >
-              <span>№</span>
-              <span>{t('row.name')}</span>
-              <span>{t('row.type')}</span>
-              {showSegment && <span>{t('row.segment')}</span>}
-              <span />
-            </div>
-          )}
           {rows.length === 0 && <p className="cf-hint cf-empty">{t('empty')}</p>}
           {rows.map((row, i) => (
             <FieldRowEditor
@@ -166,15 +165,6 @@ export default function CustomFieldsPage() {
               error={(key) => errorText(`${row.uid}.${key}`)}
             />
           ))}
-          <div className="cf-toolbar">
-            <Button
-              data-size="sm"
-              onClick={() => change([...rows, newRow()])}
-              disabled={rows.length >= LIMITS.fields}
-            >
-              {t('add')}
-            </Button>
-          </div>
           {ideas.length > 0 && (
             <div className="cf-ideas" role="group" aria-label={t('ideas.title')}>
               <span className="cf-ideas__title">{t('ideas.title')}</span>
@@ -189,7 +179,8 @@ export default function CustomFieldsPage() {
                     change([...rows, newRow({ name: t(`ideas.${idea.key}`), type: idea.type })])
                   }
                 >
-                  {t('ideas.add', { name: t(`ideas.${idea.key}`) })}
+                  <CfIcon name="plus" />
+                  {t(`ideas.${idea.key}`)}
                 </Button>
               ))}
             </div>
@@ -199,13 +190,20 @@ export default function CustomFieldsPage() {
       </div>
       <div className="settings-savebar">
         <span className="settings-savebar__text">
-          {dirty && (
-            <>
-              <CfIcon name="history" />
-              {t('unsaved')}
-            </>
-          )}
+          <CfIcon name={dirty ? 'history' : 'info'} />
+          {dirty ? t('unsaved') : t('savebarNote')}
         </span>
+        <Button
+          disabled={!dirty || save.isPending}
+          onClick={() => {
+            setEdited(null);
+            setSubmitted(false);
+            setServerErrors({});
+            setFormError(null);
+          }}
+        >
+          {t('common:cancel')}
+        </Button>
         <Button variant="primary" loading={save.isPending} disabled={!dirty} onClick={onSave}>
           {t('common:save')}
         </Button>

@@ -12,7 +12,7 @@ export const dealsRoutes: RouteObject[] = [
     ...page(() => import('@/features/deals/board/BoardPage'), {
       title: 'nav:deals',
       namespaces: ['deals', 'dealsUnsorted'],
-      nav: { group: 'sales', order: 30, icon: 'deals' },
+      nav: { group: 'sales', order: 30, icon: 'deals', badgeKey: 'dealsUnsorted' },
     }),
   },
 ];

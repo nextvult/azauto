@@ -7,7 +7,8 @@
     "role": "Rol",
     "allRoles": "Hamma rollar",
     "status": "Holat",
-    "allStatuses": "Hammasi"
+    "allStatuses": "Hammasi",
+    "reset": "Filtrni tozalash"
   },
   "status": {
     "active": "Faol",
@@ -19,7 +20,8 @@
     "role": "Rol",
     "extension": "Ichki raqam",
     "status": "Holat",
-    "actions": "Amallar"
+    "actions": "Amallar",
+    "phone": "Telefon"
   },
   "list": {
     "caption": "Xodimlar ro'yxati",
@@ -27,7 +29,8 @@
     "empty": "Hozircha xodim yo'q",
     "emptyFiltered": "Bu filtr bo'yicha xodim topilmadi",
     "loadMore": "Yana yuklash",
-    "me": "{{name}} (siz)"
+    "you": "Siz",
+    "hint": "Qalam belgisi bosilsa, xodim tahrirlash oynasida ochiladi"
   },
   "actions": {
     "edit": "Tahrirlash",
@@ -98,5 +101,6 @@
     "updated": "O'zgarishlar saqlandi.",
     "deleted": "Xodim o'chirildi.",
     "sessionsRevoked": "Xodimning hamma sessiyasi yopildi."
-  }
+  },
+  "intro": "CRM'ga kiruvchi xodimlar va ularning rollari. Vaqtincha to'xtatish uchun holatni «O'chirilgan» qiling."
 }

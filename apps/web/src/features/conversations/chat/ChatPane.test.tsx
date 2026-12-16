@@ -102,7 +102,7 @@ describe('ChatPane — tarix (2.6.2, F.5.4)', () => {
     renderChat();
     await screen.findByText('b2');
     const seps = screen.getAllByRole('separator').map((e) => e.textContent);
-    expect(seps).toEqual(['Kecha', 'Bugun', "O'qilmagan xabarlar"]);
+    expect(seps).toEqual(['Kecha', 'Bugun', 'Yangi xabar']);
   });
 
   it("eski sahifa «Eski xabarlar» bilan `before` kursori orqali yuqoriga qo'shiladi (F.5.4)", async () => {
@@ -473,7 +473,7 @@ describe('ChatPane — fayllar (2.11.3, 2.7.1)', () => {
     expect(await within(list).findByRole('img', { name: 'rasm.png' })).toBeInTheDocument();
     expect(uploads.count).toBe(1);
 
-    await user.click(screen.getByRole('button', { name: 'Telegram orqali yuborish' }));
+    await user.click(screen.getByRole('button', { name: 'Yuborish' }));
     await waitFor(() => expect(state.sent).toHaveLength(1));
     expect(state.sent[0]!.body.fileIds).toHaveLength(1);
     expect(state.sent[0]!.body.text).toBeUndefined();
@@ -494,7 +494,7 @@ describe('ChatPane — fayllar (2.11.3, 2.7.1)', () => {
     expect(await within(list).findByRole('img', { name: 'b.png' })).toBeInTheDocument();
     expect(uploads.count).toBe(2);
 
-    await user.click(screen.getByRole('button', { name: 'Telegram orqali yuborish' }));
+    await user.click(screen.getByRole('button', { name: 'Yuborish' }));
     await waitFor(() => expect(state.sent).toHaveLength(1));
     expect(state.sent[0]!.body.fileIds).toHaveLength(2);
   });
@@ -536,7 +536,7 @@ describe('ChatPane — ichki izoh, @mention, javob, tayyor javob (2.9, 2.12)', (
     await screen.findByText("Hali xabar yo'q");
 
     await user.click(screen.getByRole('button', { name: 'Izoh' }));
-    expect(screen.getAllByText(/Ichki izoh — mijozga ko'rinmaydi/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Ichki izoh — mijoz ko'rmaydi/).length).toBeGreaterThan(0);
     await user.type(input(), 'Qarang @Az');
     const option = await screen.findByRole('option', { name: '@Aziz' });
     expect(screen.queryByRole('option', { name: `@${ME.name}` })).not.toBeInTheDocument();
@@ -582,13 +582,13 @@ describe('ChatPane — ichki izoh, @mention, javob, tayyor javob (2.9, 2.12)', (
       within(bubble('Narxi qancha?')).getByRole('button', { name: 'Xabar amallari' }),
     );
     await user.click(await screen.findByRole('menuitem', { name: 'Javob berish' }));
-    expect(screen.getByText(/↩ Ali Valiyev: Narxi qancha\?/)).toBeInTheDocument();
+    expect(screen.getByText(/Ali Valiyev: Narxi qancha\?/)).toBeInTheDocument();
     // Jonli sinov: menyu yopilgach fokus `body`da qolardi — darhol yozish mumkin bo'lsin.
     await waitFor(() => expect(input()).toHaveFocus());
     await user.type(input(), '100 ming{Enter}');
     await waitFor(() => expect(state.sent).toHaveLength(1));
     expect(state.sent[0]!.body.replyToId).toBe(q.id);
-    expect(screen.queryByText(/↩ Ali Valiyev/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ali Valiyev: Narxi/)).not.toBeInTheDocument();
   });
 
   it("«/» — tayyor javob tanlanadi, o'zgaruvchilar to'ldirilgan matn qo'yiladi, `templateId` yuboriladi", async () => {
@@ -872,7 +872,7 @@ describe('ChatPane — sarlavha (manba 2.1)', () => {
     });
     const { user } = renderChat();
     expect(await screen.findByRole('heading', { name: 'Ali Valiyev' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Karta' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Ali Valiyev' })).toHaveAttribute(
       'href',
       `/clients/${CLIENT_ID}`,
     );
@@ -883,8 +883,14 @@ describe('ChatPane — sarlavha (manba 2.1)', () => {
 
   it("mas'ulni o'zgartirish faqat `clients.assign` bilan", async () => {
     setupChat({ detail: makeDetail({ owner: OTHER }) });
-    renderChat({ permissions: [] });
+    const { user } = renderChat({ permissions: [] });
     expect(await screen.findByText("Mas'ul: Bobur")).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: "Mas'ulni o'zgartirish" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Yana' }));
+    expect(
+      await screen.findByRole('menuitem', { name: "O'qilmagan deb belgilash" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('menuitem', { name: "Mas'ulni o'zgartirish" }),
+    ).not.toBeInTheDocument();
   });
 });
