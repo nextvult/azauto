@@ -56,6 +56,18 @@ import {
   pushRouter,
   tasksRouter,
 } from './modules/tasks/tasks.routes.js';
+// --- 8-modul ---
+import {
+  cashHandoversRouter,
+  couriersRouter,
+  deliveriesRouter,
+  deliveryZonesRouter,
+  masterServicesRouter,
+  mastersRouter,
+  masterWorksRouter,
+} from './modules/delivery/delivery.routes.js';
+import { catalogRouter } from './modules/catalog/catalog.routes.js';
+import { clientShopAccountRouter, shopRouter } from './modules/shop/shop.routes.js';
 
 export interface AppOptions {
   appVersion?: string;
@@ -88,6 +100,8 @@ export function createApp(opts: AppOptions = {}): Express {
   app.use('/api/public/forms', publicFormsRouter);
   // 2.11.6: ochiq fayllar (tokensiz, faqat PUBLIC).
   app.use('/api/public/files', publicFilesRouter);
+  // --- 8-modul --- (8.10): mobil do'kon — o'z CORS'i (`SHOP_ORIGIN`) va shopAuth bilan.
+  app.use('/api/v1/shop', shopRouter);
   app.use(
     cors({
       origin: env.WEB_ORIGIN,
@@ -151,6 +165,16 @@ export function createApp(opts: AppOptions = {}): Express {
   api.use('/price-lists', priceListsRouter);
   api.use('/cross-sell-rules', crossSellRulesRouter);
   api.use('/postal', postalRouter);
+  // --- 8-modul ---
+  api.use('/delivery', deliveryZonesRouter);
+  api.use('/deliveries', deliveriesRouter);
+  api.use('/couriers', couriersRouter);
+  api.use('/cash-handovers', cashHandoversRouter);
+  api.use('/master-services', masterServicesRouter);
+  api.use('/masters', mastersRouter);
+  api.use('/master-works', masterWorksRouter);
+  api.use('/catalog', catalogRouter);
+  api.use('/clients', clientShopAccountRouter);
 
   app.use('/api/v1', api);
   app.use(notFound);

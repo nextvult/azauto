@@ -10,3 +10,6 @@ export * from './notifications.js';
 export * from './i18n/push.js';
 export * from './catalog.js';
 export * from './sales.js';
+// --- 8-modul ---
+export * from './delivery.js';
+export * from './shop.js';

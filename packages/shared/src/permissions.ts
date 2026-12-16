@@ -58,6 +58,23 @@ export const PERMISSIONS = [
   'attendance.self',
   'attendance.manage',
   'analytics.read',
+  // --- 8-modul --- (8.13, S.5.2)
+  'deliveries.read',
+  'deliveries.create',
+  'deliveries.cancel',
+  'deliveries.manage',
+  'deliveries.seeFee',
+  'couriers.cash',
+  'masterWorks.read',
+  'masterWorks.manage',
+  'services.read',
+  'catalog.read',
+  'catalog.write',
+  'catalog.delete',
+  'catalog.import',
+  'catalog.ai',
+  'shop.orders',
+  'shop.manage',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -76,6 +93,15 @@ const STAFF: Permission[] = [
   'attendance.self',
   'ai.use',
   'stt.transcribe',
+  // --- 8-modul --- (8.13): kuryer va usta sahifasi, katalog, do'kon buyurtmalari.
+  'deliveries.read',
+  'deliveries.create',
+  'deliveries.cancel',
+  'services.read',
+  'catalog.read',
+  'catalog.write',
+  'catalog.ai',
+  'shop.orders',
 ];
 
 export const ROLE_PERMISSIONS: Readonly<Record<Role, ReadonlySet<Permission>>> = {
@@ -105,4 +131,24 @@ export function hasPermission(role: Role, permission: Permission): boolean {
 /** CRM'ga kirish huquqi: ruxsatlar to'plami bo'sh bo'lmagan rol. */
 export function canAccessCrm(role: Role): boolean {
   return ROLE_PERMISSIONS[role].size > 0;
+}
+
+// --- 8-modul --- Bot ruxsatlari (S.5.3, 8.2.3). CRM yo'llarida ishlatilmaydi: bot actor'ining
+// ruxsatlari `ROLE_PERMISSIONS[role] ∪ BOT_PERMISSIONS[role]`, servis ichida tekshiriladi.
+// `courier.self`/`master.self` CRM `PERMISSIONS` ro'yxatiga kirmaydi (adminga berilmasin).
+export const BOT_ONLY_PERMISSIONS = ['courier.self', 'master.self'] as const;
+export type BotOnlyPermission = (typeof BOT_ONLY_PERMISSIONS)[number];
+export type BotPermission = Permission | BotOnlyPermission;
+
+export const BOT_PERMISSIONS: Readonly<Record<Role, ReadonlySet<BotPermission>>> = {
+  ADMIN: new Set(),
+  OPERATOR: new Set(),
+  WHOLESALE_MANAGER: new Set(),
+  COURIER: new Set<BotPermission>(['courier.self', 'attendance.self']),
+  MASTER: new Set<BotPermission>(['master.self', 'attendance.self']),
+};
+
+/** Bot actor'ining to'liq ruxsatlari (S.2.1). */
+export function botPermissionsOf(role: Role): ReadonlySet<BotPermission> {
+  return new Set<BotPermission>([...ROLE_PERMISSIONS[role], ...BOT_PERMISSIONS[role]]);
 }

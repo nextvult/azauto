@@ -69,6 +69,12 @@ const envSchema = z.object({
   // 4-modul (4.13.3, 7.10.3): PDF dvigateli (Playwright + Chromium). Bo'lmasa Playwright o'zi
   // o'rnatgan Chromium ishlatiladi (`playwright install chromium`).
   PDF_CHROMIUM_PATH: z.string().min(1).optional(),
+  // --- 8-modul --- (S.7, 8.10.8): mobil do'kon tokeni (xodim kalitidan boshqa) va CORS.
+  JWT_SHOP_SECRET: z
+    .string()
+    .refine((s) => Buffer.byteLength(s, 'utf8') >= 32, { error: 'kamida 32 bayt' })
+    .optional(),
+  SHOP_ORIGIN: z.string().min(1).optional(),
 });
 
 function base64UrlBytes(s: string): number {

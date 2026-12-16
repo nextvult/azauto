@@ -5,6 +5,8 @@ import { processMaintenance, scheduleMaintenance } from './jobs/maintenance.js';
 import { startSalesWorkers } from './jobs/sales.js';
 import { scheduleTasks, startTaskWorkers } from './jobs/tasks.js';
 import { domainEvents, type DomainEventJobData } from './lib/domainEvents.js';
+// --- 8-modul ---
+import { scheduleCatalog, startCatalogWorkers } from './jobs/catalog.js';
 import { logger } from './lib/logger.js';
 import { prisma } from './lib/prisma.js';
 import { closeQueues, createWorker, QUEUES } from './lib/queue.js';
@@ -31,6 +33,8 @@ const workers = [
   ...startConversationWorkers(),
   ...startTaskWorkers(),
   ...startSalesWorkers(),
+  // --- 8-modul ---
+  ...startCatalogWorkers(),
 ];
 for (const w of workers) {
   w.on('failed', (job, err) =>
@@ -41,6 +45,8 @@ await scheduleMaintenance();
 await scheduleCrm();
 await scheduleConversations();
 await scheduleTasks();
+// --- 8-modul ---
+await scheduleCatalog();
 logger.info('worker ishga tushdi');
 
 let stopping = false;

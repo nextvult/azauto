@@ -10,6 +10,10 @@ import { registerCrm } from './clients/crm.listeners.js';
 import { registerConversations } from './conversations/conversations.listeners.js';
 import { registerSales } from './sales/sales.listeners.js';
 import { registerTasks } from './tasks/tasks.listeners.js';
+// --- 8-modul ---
+import { registerDelivery } from './delivery/delivery.listeners.js';
+import { registerCatalog } from './catalog/catalog.listeners.js';
+import { registerShop } from './shop/shop.listeners.js';
 
 let registered = false;
 
@@ -20,4 +24,8 @@ export function registerListeners(): void {
   registerConversations();
   registerTasks();
   registerSales();
+  // --- 8-modul ---
+  registerDelivery();
+  registerCatalog();
+  registerShop();
 }
