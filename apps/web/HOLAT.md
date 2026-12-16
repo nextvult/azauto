@@ -2,6 +2,37 @@
 
 Har sessiyada avval [`../../FRONTEND.md`](../../FRONTEND.md), keyin shu fayl o'qiladi.
 
+## TO'XTATILGAN ISH (2026-12-16 kechqurun): maketga to'liq moslash + yangi sahifalar + sahifalarni bo'lish
+
+Foydalanuvchi buyrug'i bilan hamma agent to'xtatildi va holat shu yerga yozildi. Kod commit va push qilingan (branch `abdulloh`).
+
+**Bajarildi (kod bor, testlar yashil):**
+1. **Maketga moslash** (M1–M8): standart tema YORUG' (maketdagidek), 55 rang tokeni maket bilan bittama-bitta teng, chap menyu guruhlari va tartibi maketdagidek (13 band), telefonda 66px ikonka ustuni (drawer olib tashlandi), logotip (`public/brand/logo.png` + `VITE_APP_LOGO`; manba tartibi `company.logoUrl` → env → bosh harf, `app/brand.ts`), yuqori panel («+ Buyurtma», davomat bloki — faqat tab xotirasida, tizim holati belgisi). Mavjud 6 bo'lim (savdo, mijozlar, suhbatlar, vazifalar, bildirishnomalar, sozlamalar, kirish, ochiq forma) maket bilan `getComputedStyle` orqali o'lchab moslandi. `ui/` ga: `PageHeader`, `PageTabs`, `Drawer`, `Section`, `StatCard`, `Chip`, Dialog `description/width/headerExtra`, Menu `icon/tone/separatorBefore/group`, Button `size`, Badge `outline/attention/primary/dot`, Tabs `segment/framed`.
+2. **Maketdagi yetishmagan 12 sahifa** (N1–N6): `/dashboard`, `/orders` (+ `/orders/new`), `/payments`, `/catalog`, `/products`, `/post`, `/delivery`, `/staff`, `/payroll`, `/analytics`, `/control`. Kirgandan keyingi sahifa — `/dashboard`.
+3. **Sahifalarni bo'lish** (B1–B3; foydalanuvchi: «sahifalarda ma'lumot ko'payib ketgan, yangi sahifalarga bo'l»): `/dashboard/{team,stats}`, `/analytics/{sales,funnel,staff}`, `/control/{staff,alerts,interventions,coach,system}`, `/payroll/{attendance,my,closed}`, `/staff/schedule`, `/delivery/works`, `/tasks/{done,team}`, `/catalog/item/:itemId`, mijoz kartasi tablari URL'da (`/clients/:id/:tab?`, yangi «Qo'shimcha» tabi), «Yangi buyurtma» 5 bosqichli (`?step=`; qoralama `sessionStore.*OrderDraft`, xodimga bog'langan). Chap menyu o'zgarmagan: ichki sahifalar ota band ostida (`PageTabs`).
+
+**MUHIM — namuna ma'lumot:** yangi sahifalarning backendi YO'Q. Ular `features/<nom>/demo.ts` dagi namuna bilan TanStack Query orqali ishlaydi, sahifada «Namuna ma'lumot» belgisi turadi, amallar serverga yozilmaydi. Haqiqiy ma'lumot ishlatilgan joylar: Ish stoli (vazifalar, olinmagan murojaatlar, shikoyatlar, ochiq bitimlar/voronka), Xodimlar jamoa ro'yxati (`/users`), Nazorat (aralashuvlar jurnali, muddati o'tgan vazifalar soni), yangi buyurtmada mijoz qidiruvi. Bu `FRONTEND.md` dagi «faqat tayyor backend moduli uchun sahifa» qoidasidan chetga chiqish — foydalanuvchi talabi bilan. Backend moduli kelganda har feature'da `queries.ts` dagi `queryFn` almashtiriladi.
+
+**TUGALLANMAGAN (keyingi sessiya shu yerdan davom etadi):**
+- **Rol cheklovi yangi sahifalarda to'liq emas.** `analytics.read` (analytics, control), `payroll.readAll`, `tasks.readAll` qo'yilgan; qolgan yangi marshrutlar (orders, payments, catalog, products, post, delivery, staff, dashboard) hamma rolga ochiq. Ishlatilgan kalitlar `packages/shared/src/permissions.ts` da haqiqatan borligi TEKSHIRILMAGAN. 5 rol (ADMIN, OPERATOR, WHOLESALE_MANAGER, MASTER, COURIER) bilan kirib sinash QILINMAGAN (Yakunlovchi agent shu ish o'rtasida to'xtatildi).
+- **Yangi sahifalar mustaqil sinovdan o'tmagan** (faqat o'zini qurgan agent tekshirgan): har tugma/holat, qorong'i tema (ayniqsa yangi buyurtma bosqichlari, oylik), telefon.
+- Yangi sahifalardagi havolalar tekshirilmagan: ma'lum xato — «Chatga o'tish» `/conversations` ga ketadi (to'g'risi `/inbox`); «Tariflarni o'zgartirish» `/settings` ga (tarif bo'limi yo'q).
+- `/control` va ichki sahifalarida TopBar h1 «Analitika» bo'lib qoladi (yo'l satri to'g'ri).
+- `/payroll` ~2,1 ekran (jadval + tanlangan xodim hisobi) — hisobni `Drawer` ga ko'chirish rejalangan edi. `/analytics/funnel` 1,56 ekran.
+- `router.tsx` dagi «<auto>» blok tashqi skript bilan to'ldirilgan — izohlarini tartiblash kerak (testlar yashil).
+- Feature'lardagi vaqtinchalik `> .ui-page-tabs { margin-bottom: 16px }` qoidalari (`ui` ga ko'chirish kerak); ishlatilmaydigan `tasks:side.label`.
+- Chatdagi «Murojaat» tugmasi maketdagi bosqich tanlagich ko'rinishida, lekin bosqichni almashtirmaydi (backendda `changeDealStage` bor).
+- Hujjatlar yangilanmagan: `src/SHARTNOMA.md` (qisman), `BACKENDGA-SOROVLAR.md` (yangi sahifalar uchun kerakli modullar/ruxsat kalitlari, CSV eksportda `owner` ustunida login, `/tasks/counts` xodimlar bo'yicha bitta so'rov), README.
+- Byudjetlar chegarada: boshlang'ich CSS 11,5/12 KB, ochiq forma CSS 7,9/8 KB, `NewOrderPage` CSS 3,9/4 KB.
+
+**Maketdan ataylab farqlar:** telefonda teginish nishoni 44px (maketda ~34); brend ostida «CRM · Toshkent» o'rniga segment nomi (sozlamada shahar yo'q); tizim belgisida soxta raqam yo'q; Savdo bandida «Yangi kelganlar» sanog'i qoldi; mijoz kartasi oyna emas, sahifa; maydon chegarasi maket rangida (AA 3:1 bajarilmaydi — foydalanuvchi «to'liq mosla» degani uchun); sahifalar bo'lingani (maketda bitta uzun sahifa).
+
+**Bekor qilingan:** Next.js ga o'tish (foydalanuvchi boshlatib, keyin «React'da qolaversin» dedi) — hech narsa o'zgarmagan.
+
+**Tekshiruv (to'xtatilgan paytda, 2026-12-16):** `typecheck` toza; `lint` 0 xato (1 ogohlantirish); `test` 131 fayl / 1350 test o'tdi; `i18n:check` 36 namespace teng; `prettier` toza; `build` o'tdi; `size`: ilova 185,1/200 KB, CSS 11,5/12, ochiq forma 97,6/100, forma CSS 7,9/8, eng katta lazy CSS 3,9/4.
+
+**Lokal muhit:** kompaniya nomi sozlamada «AZ AVTO» qilingan (API orqali); `apps/web/.env` (gitignore) da `VITE_APP_LOGO=/brand/logo.png`; sinov xodimlari `sinov-*` (parol `Sinov-Parol-2026`), admin `admin`. Maket nusxasi: `git archive origin/Abdulloh maket`.
+
 ## Hozir: F0–F6 maket dizaynida, jonli sinovdan o'tdi (2026-12-16)
 F0 poydevor 2026-12-15 da tugadi, F1–F6 ni 14 feature agenti parallel yozdi va ikki Birlashtiruvchi `app/` qatlamida ulab chiqdi. 2026-12-16: hammasi birinchi marta haqiqiy brauzer (puppeteer + Chrome) va haqiqiy backend bilan sinaldi (10 sinovchi + 5 tuzatuvchi agent), kritik/yuqori xavfsizlik zaifligi topilmadi. Keyin foydalanuvchi HTML maketni (branch `Abdulloh`, `maket/`) yakuniy dizayn deb tasdiqladi va u real saytga o'tkazildi (8 dizayn agenti + rejachi); F13 kutilmadi. Dizayndan keyin yakuniy qayta sinov 4 agent (Yakun-1…4) bilan o'tkazildi. Jurnal: [`docs/sessiyalar/2026-12-15.md`](docs/sessiyalar/2026-12-15.md). Imzolar va ulash tartibi: [`src/SHARTNOMA.md`](src/SHARTNOMA.md).
 
