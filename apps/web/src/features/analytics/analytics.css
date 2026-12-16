@@ -28,9 +28,6 @@
 }
 
 /* ---------- Sahifa tablari (ui PageTabs): 1-daraja Analitika | Xodim nazorati, 2-daraja ichki sahifalar ---------- */
-.an-page > .ui-page-tabs {
-  margin-bottom: 16px;
-}
 .an-page > .ui-page-tabs + .ui-page-tabs {
   margin-top: -8px;
 }
@@ -769,6 +766,29 @@
 .an-sources__row:last-child {
   border-bottom: 0;
 }
+.an-sources__row[data-extra] {
+  animation: an-row-in var(--duration) var(--ease) both;
+}
+@keyframes an-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.an-sources__more {
+  margin-top: 4px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+.an-sources__more:hover {
+  text-decoration: underline;
+}
 .an-sources__name {
   display: flex;
   align-items: center;
@@ -1049,13 +1069,51 @@
   font-variant-numeric: tabular-nums;
 }
 
-.an-loading {
-  display: grid;
-  place-items: center;
-  padding: 48px 0;
+/* ---------- Moslashuvchanlik (maket media'lari) ---------- */
+/* ---------- Grafiklar paydo bo'lishi (faqat transform/opacity; reduced-motion — base.css o'chiradi) ----------
+ * Chiziqlar va to'ldirilgan maydon pastdan o'sadi, nuqtalar so'nib chiqadi, ustunlar chapdan cho'ziladi.
+ * Faqat mount'da: refetch/filtrda (eski ma'lumot o'rnida yangisi) qayta o'ynamaydi. */
+.an-chart__area,
+.an-chart__line,
+.an-chart__prev,
+.an-spark__area,
+.an-spark__line {
+  transform-box: view-box;
+  transform-origin: 50% 100%;
+  animation: an-grow-y var(--duration-slow) var(--ease) both;
+}
+.an-chart__dot,
+.an-chart__best,
+.an-chart__label,
+.an-chart__label-bg,
+.an-spark__dot {
+  animation: an-fade var(--duration-slow) var(--ease) var(--duration-fast) both;
+}
+.an-funnel__bar,
+.an-sources__bar,
+.an-reasons__track i,
+.an-conv__track i,
+.an-pay__track i {
+  transform-origin: 0 50%;
+  animation: an-grow-x var(--duration-slow) var(--ease) both;
+}
+@keyframes an-grow-y {
+  from {
+    opacity: 0;
+    transform: scaleY(0.6);
+  }
+}
+@keyframes an-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes an-fade {
+  from {
+    opacity: 0;
+  }
 }
 
-/* ---------- Moslashuvchanlik (maket media'lari) ---------- */
 @media (max-width: 1100px) {
   .an-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1085,8 +1143,10 @@
   .an-filters__dates {
     width: 100%;
   }
-  .an-filters__dates .an-input-sm {
-    flex: 1;
+  /* 390 px da ikki sana bir qatorga sig'maydi (yil kesiladi): «dan | sana», «gacha | sana» ustun */
+  .an-filters__dates {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
   }
   .an-filters__sep {
     display: none;

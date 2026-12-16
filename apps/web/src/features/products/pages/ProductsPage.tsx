@@ -1,9 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Checkbox, ErrorState, PageHeader, Select, Spinner, toast } from '@/ui';
+import {
+  Badge,
+  Button,
+  Checkbox,
+  ErrorState,
+  PageHeader,
+  Refreshing,
+  Reveal,
+  Select,
+  toast,
+} from '@/ui';
 import { ImportDialog } from '../components/ImportDialog';
 import { PageTabs } from '../components/PageTabs';
 import { ProductDrawer } from '../components/ProductDrawer';
+import { ProductsSkeleton } from '../components/ProductsSkeleton';
 import { ProductsTable } from '../components/ProductsTable';
 import { StatCards } from '../components/StatCards';
 import { BRANDS } from '../demo';
@@ -18,9 +29,45 @@ const GROUPS: readonly ProductGroup[] = ['pads', 'discs', 'filters'];
 /** Tovar bazasi — maket `#/tovarlar` (10). Namuna ma'lumot bilan (backend 1C moduli yo'q). */
 export default function ProductsPage() {
   const { data, isPending, isError, refetch } = useProductsData();
-  if (isPending) return <Spinner />;
-  if (isError) return <ErrorState onRetry={() => void refetch()} />;
-  return <Products data={data} />;
+  if (data) return <Products data={data} />;
+  // Sarlavha va tablar joyida; mazmun o'rnida unga teng skelet (yoki xato).
+  return (
+    <div className="pd-page">
+      <ProductsHeader />
+      <PageTabs />
+      {isPending ? <ProductsSkeleton /> : isError && <ErrorState onRetry={() => void refetch()} />}
+    </div>
+  );
+}
+
+function ProductsHeader({ onExport, onImport }: { onExport?: () => void; onImport?: () => void }) {
+  const { t } = useTranslation('products');
+  return (
+    <PageHeader
+      icon={<Ico name="quti" />}
+      title={
+        <>
+          {t('page.title')}{' '}
+          <span className="pd-demo" title={t('demoHint')}>
+            <Badge tone="warning">{t('demo')}</Badge>
+          </span>
+        </>
+      }
+      description={t('page.description')}
+      actions={
+        <>
+          <Button onClick={onExport} disabled={!onExport}>
+            <Ico name="yuklab-olish" />
+            {t('page.export')}
+          </Button>
+          <Button variant="primary" onClick={onImport} disabled={!onImport}>
+            <Ico name="yuklash" />
+            {t('page.import')}
+          </Button>
+        </>
+      }
+    />
+  );
 }
 
 function download(name: string, text: string) {
@@ -39,7 +86,12 @@ function Products({ data }: { data: ProductsData }) {
   const [open, setOpen] = useState<Product | null>(null);
   const [selected, setSelected] = useState<string | null>(data.products[0]?.code ?? null);
   const [importOpen, setImportOpen] = useState(false);
-  const rows = useMemo(() => filterProducts(data.products, filters), [data.products, filters]);
+  // Qidiruv maydoni darhol yangilanadi, jadval past ustuvorlikda (yozish qotmasin).
+  const deferredFilters = useDeferredValue(filters);
+  const rows = useMemo(
+    () => filterProducts(data.products, deferredFilters),
+    [data.products, deferredFilters],
+  );
   const set = <K extends keyof ProductFilters>(k: K, v: ProductFilters[K]) =>
     setFilters((f) => ({ ...f, [k]: v }));
 
@@ -62,86 +114,67 @@ function Products({ data }: { data: ProductsData }) {
   };
 
   return (
-    <div className="pr-page">
-      <PageHeader
-        icon={<Ico name="quti" />}
-        title={
-          <>
-            {t('page.title')}{' '}
-            <span className="pr-demo" title={t('demoHint')}>
-              <Badge tone="warning">{t('demo')}</Badge>
-            </span>
-          </>
-        }
-        description={t('page.description')}
-        actions={
-          <>
-            <Button onClick={exportCsv}>
-              <Ico name="yuklab-olish" />
-              {t('page.export')}
-            </Button>
-            <Button variant="primary" onClick={() => setImportOpen(true)}>
-              <Ico name="yuklash" />
-              {t('page.import')}
-            </Button>
-          </>
-        }
-      />
+    <div className="pd-page">
+      <ProductsHeader onExport={exportCsv} onImport={() => setImportOpen(true)} />
       <PageTabs />
-      <StatCards data={data} />
-      <div className="pr-filters" role="search">
-        <span className="pr-filters__label">
-          <Ico name="filter" />
-          {t('filters.label')}
-        </span>
-        <label className="pr-search">
-          <Ico name="qidiruv" />
-          <input
-            className="ui-input"
-            type="search"
-            value={filters.q}
-            placeholder={t('filters.search')}
-            aria-label={t('filters.search')}
-            onChange={(e) => set('q', e.target.value)}
+      <Reveal>
+        <StatCards data={data} />
+        <div className="pd-filters" role="search">
+          <span className="pd-filters__label">
+            <Ico name="filter" />
+            {t('filters.label')}
+          </span>
+          <label className="pd-search">
+            <Ico name="qidiruv" />
+            <input
+              className="ui-input"
+              type="search"
+              value={filters.q}
+              placeholder={t('filters.search')}
+              aria-label={t('filters.search')}
+              onChange={(e) => set('q', e.target.value)}
+            />
+          </label>
+          <Select
+            className="pd-select"
+            aria-label={t('filters.brand')}
+            value={filters.brand}
+            onChange={(e) => set('brand', e.target.value)}
+            placeholder={t('filters.allBrands')}
+            options={BRANDS.map((b) => ({ value: b, label: b }))}
           />
-        </label>
-        <Select
-          className="pr-select"
-          aria-label={t('filters.brand')}
-          value={filters.brand}
-          onChange={(e) => set('brand', e.target.value)}
-          placeholder={t('filters.allBrands')}
-          options={BRANDS.map((b) => ({ value: b, label: b }))}
-        />
-        <Select
-          className="pr-select"
-          aria-label={t('filters.group')}
-          value={filters.group}
-          onChange={(e) => set('group', e.target.value as ProductGroup | '')}
-          placeholder={t('filters.allGroups')}
-          options={GROUPS.map((g) => ({ value: g, label: t(`group.${g}`) }))}
-        />
-        <span className="pr-sep" aria-hidden="true" />
-        <span className="pr-switch">
-          <Checkbox
-            appearance="switch"
-            label={t('filters.inStock')}
-            checked={filters.inStock}
-            onChange={(e) => set('inStock', e.target.checked)}
+          <Select
+            className="pd-select"
+            aria-label={t('filters.group')}
+            value={filters.group}
+            onChange={(e) => set('group', e.target.value as ProductGroup | '')}
+            placeholder={t('filters.allGroups')}
+            options={GROUPS.map((g) => ({ value: g, label: t(`group.${g}`) }))}
           />
-        </span>
-      </div>
-      <ProductsTable
-        data={data}
-        rows={rows}
-        selected={selected}
-        onOpen={(p) => {
-          setSelected(p.code);
-          setOpen(p);
-        }}
-        page={page}
-        onPage={setPage}
-      />
+          <span className="pd-sep" aria-hidden="true" />
+          <span className="pd-switch">
+            <Checkbox
+              appearance="switch"
+              label={t('filters.inStock')}
+              checked={filters.inStock}
+              onChange={(e) => set('inStock', e.target.checked)}
+            />
+          </span>
+        </div>
+        <Refreshing busy={deferredFilters !== filters}>
+          <ProductsTable
+            data={data}
+            rows={rows}
+            selected={selected}
+            onOpen={(p) => {
+              setSelected(p.code);
+              setOpen(p);
+            }}
+            page={page}
+            onPage={setPage}
+          />
+        </Refreshing>
+      </Reveal>
       <ProductDrawer data={data} product={open} onClose={() => setOpen(null)} />
       <ImportDialog data={data} open={importOpen} onClose={() => setImportOpen(false)} />
     </div>

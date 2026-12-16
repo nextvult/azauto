@@ -2,7 +2,7 @@ import { COMPLAINT_RESOLUTIONS } from '@azauto/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
-import { Badge, Button, EmptyState, ErrorState, Spinner, toast } from '@/ui';
+import { Badge, Button, EmptyState, ErrorState, SkeletonList, toast } from '@/ui';
 import { useCardFormat } from '../format';
 import {
   useComplaintsQuery,
@@ -43,7 +43,7 @@ export function ComplaintsTab({ clientId }: { clientId: string }) {
     <div className="client-card__complaints">
       <Button onClick={() => setAdding(true)}>{t('complaint.add')}</Button>
       {query.isPending ? (
-        <Spinner />
+        <SkeletonList rows={3} avatar={false} rowHeight={60} />
       ) : query.isError ? (
         <ErrorState
           message={errorMessage(query.error)}
@@ -53,7 +53,7 @@ export function ComplaintsTab({ clientId }: { clientId: string }) {
       ) : query.data.length === 0 ? (
         <EmptyState title={t('complaint.empty')} />
       ) : (
-        <ul className="client-card__records">
+        <ul className="client-card__records ui-stagger">
           {query.data.map((c) => (
             <li key={c.id}>
               <Badge tone={c.status === 'OPEN' ? 'warning' : 'success'}>

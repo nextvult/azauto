@@ -1,6 +1,15 @@
-import { lazy, type ReactNode, Suspense, useState } from 'react';
+import {
+  lazy,
+  type ReactNode,
+  type RefObject,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
-import { Outlet } from 'react-router';
+import { Outlet, ScrollRestoration, useMatches, useNavigation } from 'react-router';
 import { NavBadgesSync } from '@/app/layout/featureSlots';
 import { RouteGuards, SegmentListRedirect } from '@/app/guards/RouteGuards';
 import { Banners } from '@/app/layout/Banners';
@@ -9,7 +18,10 @@ import { Sidebar } from '@/app/layout/Sidebar';
 import { TopBar } from '@/app/layout/TopBar';
 import { loadNamespaces } from '@/i18n';
 import { useIsMobile } from '@/lib/useIsMobile';
-import { Spinner } from '@/ui';
+import { ProgressBar, SkeletonPage } from '@/ui';
+// ui/ ning ilova-ichki qismi (Dialog, Menu, Tabs, Table, Toast, Skeleton, harakat) — ochiq forma
+// yuklamaydi (CSS byudjeti 8 KB). shell.css dan OLDIN: bir CSS faylda, qobiq qoidalari ustun.
+import '@/ui/widgets.css';
 import './shell.css';
 
 // «Mening akkauntim» (F.4.8, manba 3.2) — oyna, marshrut emas. Chunk va til fayli faqat birinchi
@@ -23,6 +35,44 @@ const AccountDialog = lazy(async () => {
 });
 
 /**
+ * Sahifa almashganda (eng ichki marshrut o'zgarsa) mazmun yumshoq kiradi: Web Animations API bilan
+ * `main` ning opacity si (layout'ga tegmaydi, remount yo'q — sahifa holati saqlanadi). Bir marshrut
+ * ichidagi parametr/tab almashishida (`/clients/:id/:tab`) animatsiya yo'q. Orqaga/oldinga ham ishlaydi.
+ */
+function usePageEnter(): RefObject<HTMLElement | null> {
+  const ref = useRef<HTMLElement>(null);
+  const matches = useMatches();
+  const leaf = matches[matches.length - 1]?.id;
+  const prev = useRef(leaf);
+  // O'tish chunk/ma'lumot kutdimi (tepada chiziq chiqdi) — unda to'liq fade; keshdan darhol ochilgan
+  // sahifa (chunk yuklangan) esa deyarli sezilmas qisqa fade bilan (kechikish hissi bo'lmasin).
+  const navigationState = useNavigation().state;
+  const waited = useRef(false);
+  useEffect(() => {
+    if (navigationState !== 'idle') waited.current = true;
+  }, [navigationState]);
+  useLayoutEffect(() => {
+    if (prev.current === leaf) return;
+    prev.current = leaf;
+    const slow = waited.current;
+    waited.current = false;
+    const el = ref.current;
+    if (!el?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    el.animate([{ opacity: slow ? 0.35 : 0.75 }, { opacity: 1 }], {
+      duration: slow ? 180 : 100,
+      easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
+    });
+  }, [leaf]);
+  return ref;
+}
+
+/** Sahifa chunk'i/ma'lumoti kutilayotganda eski sahifa joyida qoladi, tepada ingichka chiziq. */
+function RouteProgress(): ReactNode {
+  const navigation = useNavigation();
+  return navigation.state === 'idle' ? null : <ProgressBar fixed />;
+}
+
+/**
  * Asosiy ekran (manba 3.1–3.2, F.12.6): chap menyu, yuqori panel, banner'lar (F.10), sahifa va
  * pastki chapdagi «Ma'lumot yuklanmoqda…» (F.5.6), xodim menyusidan «Mening akkauntim» oynasi. Sahifa darajasida `Suspense` (F.14.1);
  * ruxsat/segment/telefon cheklovi `RouteGuards` da — URL o'zgarmaydi (F.7.3).
@@ -32,6 +82,7 @@ export function Shell(): ReactNode {
   const [accountOpen, setAccountOpen] = useState(false);
   // Telefonda (F.14.4) menyu ikonka ustuni bo'lib qoladi (maket, manba 3.10) — `Sidebar` o'zi biladi.
   const isMobile = useIsMobile();
+  const mainRef = usePageEnter();
   return (
     <div className="shell" data-mobile={isMobile ? 'true' : undefined}>
       {/* A11y: klaviaturada birinchi Tab — menyuni o'tkazib, sahifa mazmuniga (URL o'zgarmaydi). */}
@@ -49,8 +100,9 @@ export function Shell(): ReactNode {
       <div className="shell__main">
         <TopBar onOpenAccount={() => setAccountOpen(true)} />
         <Banners />
-        <main id="main-content" className="shell__content" tabIndex={-1}>
-          <Suspense fallback={<Spinner label={t('loading')} />}>
+        <main ref={mainRef} id="main-content" className="shell__content" tabIndex={-1}>
+          {/* Markaziy spinner emas — sahifa skeleti (sidebar/topbar joyida qoladi). */}
+          <Suspense fallback={<SkeletonPage label={t('loading')} />}>
             <RouteGuards>
               <Outlet />
             </RouteGuards>
@@ -58,6 +110,9 @@ export function Shell(): ReactNode {
         </main>
         <GlobalFetchIndicator />
       </div>
+      <RouteProgress />
+      {/* Oyna aylantirish holati: yangi sahifa tepadan, orqaga/oldinga — eski joyida (F.14). */}
+      <ScrollRestoration />
       <SegmentListRedirect />
       {/* Menyu sanoqlari manbai (`GET /badges`, 3.19) — ko'rinmaydi. */}
       <Suspense fallback={null}>

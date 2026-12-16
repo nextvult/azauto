@@ -3,11 +3,12 @@
  * Esc — oyna steki orqali (F.12.5): ichma-ich oynalarda faqat eng ustkisi yopiladi.
  * Ochilganda fokus oyna ichiga o'tadi, yopilganda oldingi elementga qaytadi.
  */
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useEscStack } from '@/lib/hotkeys';
 import { Icon } from './icons';
+import { usePresence } from './presence';
 
 export type DialogProps = {
   open: boolean;
@@ -53,19 +54,24 @@ function trapTab(e: KeyboardEvent<HTMLDivElement>): void {
   }
 }
 
-export function Dialog({
-  open,
-  onClose,
-  title,
-  children,
-  footer,
-  dismissOnOverlay = true,
-  size = 'md',
-  width,
-  description,
-  headerExtra,
-  placement = 'center',
-}: DialogProps) {
+export function Dialog(props: DialogProps) {
+  const { open, onClose } = props;
+  // Chiqish animatsiyasi (ui/presence.ts): yopilgach EXIT_MS davomida OXIRGI ochiq holatdagi mazmun
+  // bilan chiziladi — chaqiruvchi `children` ni darhol `null` qilsa ham oyna «bo'shab» qolmaydi.
+  const { mounted, closing } = usePresence(open);
+  const [snapshot, setSnapshot] = useState(props);
+  if (open && snapshot !== props) setSnapshot(props);
+  const {
+    title,
+    children,
+    footer,
+    dismissOnOverlay = true,
+    size = 'md',
+    width,
+    description,
+    headerExtra,
+    placement = 'center',
+  } = closing ? snapshot : props;
   const { t } = useTranslation('common');
   const titleId = useId();
   const descriptionId = `${titleId}-desc`;
@@ -83,13 +89,15 @@ export function Dialog({
     return () => previous?.focus();
   }, [open]);
 
-  if (!open) return null;
+  if (!mounted) return null;
   return createPortal(
     <div
       className="ui-dialog-overlay"
       data-placement={placement === 'right' ? 'right' : undefined}
+      data-state={closing ? 'closed' : undefined}
+      inert={closing}
       onMouseDown={(e) => {
-        if (dismissOnOverlay && e.target === e.currentTarget) onClose();
+        if (!closing && dismissOnOverlay && e.target === e.currentTarget) onClose();
       }}
     >
       <div

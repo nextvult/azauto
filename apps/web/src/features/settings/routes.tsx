@@ -30,6 +30,8 @@ export const settingsChildRoutes: RouteObject[] = [
       title: 'nav:settings',
       anyOf: SETTINGS_ANY_OF,
       nav: { group: 'manage', order: 120, icon: 'settings' },
+      prefetch: (qc) =>
+        import('@/features/settings/queries').then((m) => m.prefetchSettingsHome(qc)),
     }),
   },
   {

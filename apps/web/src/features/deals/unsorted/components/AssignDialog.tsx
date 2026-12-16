@@ -3,7 +3,7 @@ import { useId, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, isApiError, mapFieldErrors } from '@/api/errors';
-import { Banner, Button, Dialog, ErrorState, Field, Select, Spinner, Textarea, toast } from '@/ui';
+import { Banner, Button, Dialog, ErrorState, Field, Select, Textarea, toast } from '@/ui';
 import { useAssignableStaff, useAssignClients } from '../queries';
 import { assignForm, type AssignFormInput, type AssignFormValues } from '../schemas';
 
@@ -80,9 +80,7 @@ export function AssignDialog({ clientIds, onClose, onDone }: AssignDialogProps) 
       }
     >
       <p>{t('assign.selected', { n: clientIds.length })}</p>
-      {staff.isPending ? (
-        <Spinner label={t('assign.staffLoading')} />
-      ) : staff.isError ? (
+      {staff.isError ? (
         <ErrorState
           message={errorMessage(staff.error)}
           requestId={isApiError(staff.error) ? staff.error.requestId : undefined}
@@ -95,10 +93,15 @@ export function AssignDialog({ clientIds, onClose, onDone }: AssignDialogProps) 
             error={errors.ownerId ? t('assign.validation.ownerId') : undefined}
             required
           >
+            {/* Ro'yxat kelguncha forma joyida (oyna balandligi sakramaydi), tanlagich band. */}
             <Select
               {...form.register('ownerId')}
               options={options}
-              placeholder={t('assign.staffPlaceholder')}
+              disabled={staff.isPending}
+              aria-busy={staff.isPending || undefined}
+              placeholder={
+                staff.isPending ? t('assign.staffLoading') : t('assign.staffPlaceholder')
+              }
             />
           </Field>
           <Field

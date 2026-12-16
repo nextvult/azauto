@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { errorMessage, validationErrorFromZod } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { usePermission } from '@/auth/usePermission';
-import { Banner, Button, Dialog, Field, Input, Textarea, toast } from '@/ui';
+import { Banner, Button, Dialog, Field, Input, Textarea, toast, usePresenceValue } from '@/ui';
 import { defaultDueAt } from '../due';
 import { useBulkTask, useClientName } from '../queries';
 import type { TaskBulkResult } from '../types';
@@ -24,8 +24,10 @@ export type BulkTaskDialogProps = {
 /** Ommaviy vazifa (3.9, `tasks.bulk`): bir matn va sana bilan bir nechta mijozga «Keyingi aloqa». */
 export function BulkTaskDialog(props: BulkTaskDialogProps) {
   const allowed = usePermission('tasks.bulk');
-  if (!props.open || !allowed) return null;
-  return <BulkBody {...props} />;
+  // Yopilganda chiqish animatsiyasi davomida oxirgi mazmun bilan qoladi.
+  const { value, open } = usePresenceValue(props.open ? props : null);
+  if (!value || !allowed) return null;
+  return <BulkBody {...value} open={open} />;
 }
 
 /** Nomi so'raladigan o'tkazib yuborilganlar soni (ko'pi bo'lsa qolgani — havola). */
@@ -42,7 +44,7 @@ function SkippedClient({ clientId, lookup }: { clientId: string; lookup: boolean
   return <Link to={`/clients/${clientId}`}>{label}</Link>;
 }
 
-function BulkBody({ onClose, clientIds, onDone }: BulkTaskDialogProps) {
+function BulkBody({ open, onClose, clientIds, onDone }: BulkTaskDialogProps) {
   const { t } = useTranslation('tasks');
   const formId = useId();
   const settings = usePublicSettingsQuery();
@@ -89,7 +91,7 @@ function BulkBody({ onClose, clientIds, onDone }: BulkTaskDialogProps) {
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       title={t('bulk.title')}
       dismissOnOverlay={false}

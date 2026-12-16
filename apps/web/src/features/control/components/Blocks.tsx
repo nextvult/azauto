@@ -20,12 +20,12 @@ export function AlertsSection({ alerts }: { alerts: readonly ControlAlert[] }) {
       description={t('alerts.description')}
     >
       {alerts.length === 0 ? (
-        <p className="ct-empty">{t('alerts.empty')}</p>
+        <p className="cn-empty">{t('alerts.empty')}</p>
       ) : (
-        <ul className="ct-alerts">
+        <ul className="cn-alerts">
           {alerts.map((a) => (
             <li key={a.id}>
-              <span className="ct-alerts__icon" aria-hidden="true">
+              <span className="cn-alerts__icon" aria-hidden="true">
                 <CtIcon name="clock" />
               </span>
               <div>
@@ -53,9 +53,9 @@ function CoachRow({ call }: { call: CoachCall }) {
   const outcomeTone =
     call.outcome === 'won' ? 'success' : call.outcome === 'refused' ? 'danger' : 'neutral';
   return (
-    <li className="ct-coach">
+    <li className="cn-coach">
       <span
-        className="ct-coach__score"
+        className="cn-coach__score"
         data-level={call.score < WEAK_SCORE ? 'weak' : undefined}
         aria-label={t('coach.score', { score: call.score })}
       >
@@ -65,7 +65,7 @@ function CoachRow({ call }: { call: CoachCall }) {
         <h4>
           {call.staff} · {call.client}
         </h4>
-        <div className="ct-coach__meta">
+        <div className="cn-coach__meta">
           <span>{call.time}</span>
           <span aria-hidden="true">·</span>
           <span>{secondsLabel(t, call.durationSec)}</span>
@@ -73,16 +73,16 @@ function CoachRow({ call }: { call: CoachCall }) {
           <Badge variant="outline">{t('coach.mood', { value: pick(call.mood, locale) })}</Badge>
           <Badge variant="outline">{t('coach.accuracy', { value: call.accuracy })}</Badge>
         </div>
-        <div className="ct-coach__meta">
+        <div className="cn-coach__meta">
           <span>
             {t('coach.balance', { staff: call.staffShare, client: 100 - call.staffShare })}
           </span>
         </div>
-        <div className="ct-coach__balance" aria-hidden="true">
+        <div className="cn-coach__balance" aria-hidden="true">
           <i style={{ width: `${call.staffShare}%` }} />
         </div>
       </div>
-      <ul className="ct-coach__feedback">
+      <ul className="cn-coach__feedback">
         {call.feedback.map((f, i) => (
           <li key={i} data-kind={f.kind}>
             <CtIcon name={f.kind === 'good' ? 'check' : f.kind === 'issue' ? 'warning' : 'bolt'} />
@@ -115,23 +115,23 @@ export function CoachSection({ coach }: { coach: ControlReport['coach'] }) {
         />
       }
       footer={
-        <div className="ct-legend">
+        <div className="cn-legend">
           <span>
-            <i className="ct-legend__dot ct-legend__dot--strong" />
+            <i className="cn-legend__dot cn-legend__dot--strong" />
             {t('coach.legendGood')}
           </span>
           <span>
-            <i className="ct-legend__dot ct-legend__dot--danger" />
+            <i className="cn-legend__dot cn-legend__dot--danger" />
             {t('coach.legendWeak')}
           </span>
           <span>
-            <i className="ct-legend__dot ct-legend__dot--accent" />
+            <i className="cn-legend__dot cn-legend__dot--accent" />
             {t('coach.legendShare')}
           </span>
         </div>
       }
     >
-      <dl className="ct-mini">
+      <dl className="cn-mini">
         <div>
           <dt>{t('coach.rated')}</dt>
           <dd>{num(summary.rated, locale)}</dd>
@@ -146,13 +146,13 @@ export function CoachSection({ coach }: { coach: ControlReport['coach'] }) {
         </div>
         <div>
           <dt>{t('coach.weak')}</dt>
-          <dd className="ct-mini__weak">{num(summary.weak, locale)}</dd>
+          <dd className="cn-mini__weak">{num(summary.weak, locale)}</dd>
         </div>
       </dl>
       {calls.length === 0 ? (
-        <p className="ct-empty">{t('coach.empty')}</p>
+        <p className="cn-empty">{t('coach.empty')}</p>
       ) : (
-        <ul className="ct-coach-list">
+        <ul className="cn-coach-list">
           {calls.map((c) => (
             <CoachRow key={c.id} call={c} />
           ))}

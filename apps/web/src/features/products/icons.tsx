@@ -122,7 +122,7 @@ export type IcoName = keyof typeof PATHS;
 export function Ico({ name, className }: { name: IcoName; className?: string }) {
   return (
     <svg
-      className={className ? `pr-ico ${className}` : 'pr-ico'}
+      className={className ? `pd-ico ${className}` : 'pd-ico'}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

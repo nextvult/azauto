@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
-import { Banner, Button, Dialog, toast } from '@/ui';
+import { Banner, Button, Dialog, toast, usePresenceValue } from '@/ui';
 import { useUpdateLeadSource } from '../queries';
 import type { LeadSource } from '../schemas';
 
@@ -16,6 +16,8 @@ export function PauseSourceDialog({
   source: LeadSource | null;
   onClose: () => void;
 }) {
+  // Yopilayotganda (chiqish animatsiyasi) matn oxirgi manba bilan qoladi.
+  const { value: shown, open } = usePresenceValue(source);
   const { t } = useTranslation('leadSources');
   const update = useUpdateLeadSource();
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export function PauseSourceDialog({
 
   return (
     <Dialog
-      open={source !== null}
+      open={open}
       onClose={close}
       title={t('pause.title')}
       footer={
@@ -59,7 +61,7 @@ export function PauseSourceDialog({
           {error}
         </Banner>
       )}
-      <p>{source ? t('pause.confirm', { name: source.name }) : null}</p>
+      <p>{shown ? t('pause.confirm', { name: shown.name }) : null}</p>
     </Dialog>
   );
 }

@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useEscStack } from '@/lib/hotkeys';
+import { usePresence } from './presence';
 
 export type MenuItem = {
   key: string;
@@ -62,6 +63,8 @@ export function Menu({ trigger, label, items }: MenuProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  // Yopilganda ro'yxat EXIT_MS davomida so'nib ketadi (ui/presence.ts), bosilmaydi.
+  const { mounted, closing } = usePresence(open);
 
   const close = () => {
     setOpen(false);
@@ -117,7 +120,7 @@ export function Menu({ trigger, label, items }: MenuProps) {
       >
         {trigger}
       </button>
-      {open && (
+      {mounted && (
         <div
           ref={listRef}
           id={id}
@@ -126,6 +129,8 @@ export function Menu({ trigger, label, items }: MenuProps) {
           className="ui-menu-list"
           style={listStyle}
           data-placed={listStyle ? true : undefined}
+          data-state={closing ? 'closed' : undefined}
+          inert={closing}
           onKeyDown={onKeyDown}
         >
           {items.map((item, i) => [

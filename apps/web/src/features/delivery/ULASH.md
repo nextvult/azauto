@@ -15,3 +15,8 @@
 
 - Sahifa tablari `ui` `PageTabs` (sanoqlar: yo'ldagi — diqqat tusi, tasdiq kutayotgan ishlar).
 - Lokal amallar endi TanStack Query keshida (`useDeliveryUpdate`) — sahifalar orasida yo'qolmaydi.
+
+## Ruxsat (Yakunlovchi, 2026-12-16)
+
+- `/delivery` — `orders.create` (manba 01 § 3.1: «Kuryer va usta» hamma CRM roliga). `/delivery/works` — `orders.deliver`
+  (manba 04: «Usta ishlari» faqat admin). Sahifa tablarida «Usta ishlari» `orders.deliver` siz ko'rinmasligi kerak.

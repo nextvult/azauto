@@ -7,8 +7,9 @@ import { useSegment } from '@/app/segmentStore';
 import { useAuth } from '@/auth/useAuth';
 import { useOnline } from '@/lib/useOnline';
 import { uuid } from '@/lib/uuid';
-import { ErrorState, Spinner, toast } from '@/ui';
+import { ErrorState, toast } from '@/ui';
 import { ChatHeader } from './components/ChatHeader';
+import { ChatSkeleton } from './components/ChatSkeleton';
 import { Composer, type ComposeOutput, type ComposerHandle } from './components/Composer';
 import { ForwardDialog } from './components/ForwardDialog';
 import { InterventionDialog, type ReasonValue } from './components/InterventionDialog';
@@ -21,6 +22,7 @@ import {
   invalidateDetail,
   markReasonGiven,
   useConversationDetail,
+  useMessages,
   useMarkRead,
   useResendMessage,
   useSendMessage,
@@ -70,8 +72,11 @@ export type ChatViewProps = {
 export function ChatView({ clientId, dealActions, embedded = false }: ChatViewProps) {
   const { t } = useTranslation('chat');
   const detail = useConversationDetail(clientId);
+  // Tarix suhbat ma'lumoti bilan PARALLEL so'raladi (avval detal, keyin tarix — sharshara edi).
+  // `useMessages` da `gcTime: 0`: kuzatuvchi shu yerda turadi, `MessageList` o'sha keshni oladi.
+  useMessages(clientId);
 
-  if (detail.isPending) return <Spinner label={t('loading')} />;
+  if (detail.isPending) return <ChatSkeleton embedded={embedded} label={t('loading')} />;
   if (detail.isError) {
     return (
       <ErrorState

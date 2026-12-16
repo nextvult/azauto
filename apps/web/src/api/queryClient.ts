@@ -13,7 +13,9 @@ declare module '@tanstack/react-query' {
 }
 
 const STALE_TIME_MS = 30_000; // F.5.1: jonli yangilanish socket orqali keladi
-const GC_TIME_MS = 5 * 60_000;
+// Silliqlik: sahifaga qaytganda kesh DARHOL chiziladi, fonda yangilanadi (spinner yo'q). 30 daqiqa —
+// ish kuni davomida bo'limlar orasida yurganda kesh tirik qoladi; chiqishda baribir tozalanadi.
+const GC_TIME_MS = 30 * 60_000;
 const QUERY_RETRY_MAX = 2;
 const RETRY_BASE_MS = 1000;
 
@@ -75,6 +77,9 @@ export function createQueryClient(): QueryClient {
       queries: {
         staleTime: STALE_TIME_MS,
         gcTime: GC_TIME_MS,
+        // Faqat eskirgan (staleTime o'tgan) so'rov qayta olinadi; javob bir xil bo'lsa structural
+        // sharing tufayli qayta chizilmaydi — oynaga qaytganda sakrash yo'q. Spinner sahifalar
+        // `isPending` (birinchi yuklanish) bo'yicha, `isFetching` bo'yicha EMAS (SHARTNOMA «Harakat»).
         refetchOnWindowFocus: true,
         refetchOnReconnect: true,
         retry: shouldRetryQuery,

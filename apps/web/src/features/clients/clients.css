@@ -558,3 +558,15 @@
 .clients-tab-pending {
   display: inline-block;
 }
+
+/* Yuklanish skeleti (ClientsTableSkeleton): haqiqiy grid va 52px qatorlar; ortig'i o'ramda yashirin. */
+.clients-scroll--skeleton {
+  overflow: hidden;
+}
+.clients-row--skeleton {
+  min-height: 52px;
+}
+.clients-row--skeleton > span {
+  min-width: 0;
+  padding: 7px 9px;
+}

@@ -177,6 +177,10 @@
   line-height: 1.1;
   letter-spacing: -0.5px;
 }
+/* transform (ui-reveal kirishi) inline elementda ishlamaydi */
+.pc-price__value {
+  display: inline-block;
+}
 .pc-price small {
   margin-left: 6px;
   color: var(--color-text-secondary);

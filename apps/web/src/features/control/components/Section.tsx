@@ -23,22 +23,22 @@ export function Section({
 }: SectionProps) {
   const id = useId();
   return (
-    <section className="ct-section" aria-labelledby={id}>
-      <header className="ct-section__head">
-        <span className="ct-section__icon" aria-hidden="true">
+    <section className="cn-section" aria-labelledby={id}>
+      <header className="cn-section__head">
+        <span className="cn-section__icon" aria-hidden="true">
           <CtIcon name={icon} />
         </span>
-        <div className="ct-section__name">
+        <div className="cn-section__name">
           <h3 id={id}>
             {title}
             {count}
           </h3>
-          {description && <p className="ct-section__desc">{description}</p>}
+          {description && <p className="cn-section__desc">{description}</p>}
         </div>
-        {actions && <div className="ct-section__actions">{actions}</div>}
+        {actions && <div className="cn-section__actions">{actions}</div>}
       </header>
       {children}
-      {footer && <div className="ct-section__foot">{footer}</div>}
+      {footer && <div className="cn-section__foot">{footer}</div>}
     </section>
   );
 }

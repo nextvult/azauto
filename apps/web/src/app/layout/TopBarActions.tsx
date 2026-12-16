@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { create } from 'zustand';
 import { ShellIcon } from '@/app/layout/icons';
+import { onSessionEnd } from '@/auth/session';
 import { usePermission } from '@/auth/usePermission';
 import { Button, Dialog, toast, VisuallyHidden } from '@/ui';
 
@@ -43,11 +44,17 @@ export function OrderButton(): ReactNode {
  */
 type AttendanceState = { status: 'out' | 'in' | 'left'; since: string | null };
 const useAttendanceStore = create<AttendanceState>(() => ({ status: 'out', since: null }));
+// Xavfsizlik (audit X-4): chiqishda/sessiya tugaganda tozalanadi — shu tabda boshqa xodim kirsa
+// oldingi xodimning «Ishdaman · 09:12» holati ko'rinmasin.
+onSessionEnd(() => useAttendanceStore.setState({ status: 'out', since: null }));
 
 export function AttendanceControl(): ReactNode {
   const { t } = useTranslation('shell');
   const { status, since } = useAttendanceStore();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // Manba 01 § 2: admin davomat belgilamaydi — blok faqat `attendance.self` bilan (operator, optom).
+  const allowed = usePermission('attendance.self');
+  if (!allowed) return null;
 
   const arrive = (message: string) => {
     useAttendanceStore.setState({ status: 'in', since: hhmm(new Date()) });

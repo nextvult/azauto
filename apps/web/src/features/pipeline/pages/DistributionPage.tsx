@@ -3,7 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { errorMessage, isApiError } from '@/api/errors';
 import { usePermission } from '@/auth/usePermission';
-import { Badge, Checkbox, EmptyState, ErrorState, Spinner, toast } from '@/ui';
+import {
+  Badge,
+  Checkbox,
+  EmptyState,
+  ErrorState,
+  Reveal,
+  SkeletonGroup,
+  SkeletonSection,
+  toast,
+} from '@/ui';
 import { SegmentTabs } from '../components/SegmentTabs';
 import { PipelineIcon } from '../icons';
 import { useDistribution, useSaveDistribution, type DistributionChange } from '../queries';
@@ -65,7 +74,11 @@ export default function DistributionPage() {
       </SettingsSlot>
 
       {query.isPending ? (
-        <Spinner label={t('loading')} />
+        <SkeletonGroup label={t('loading')} gap={16}>
+          <SkeletonSection className="settings-card" body={145} />
+          {/* A'zolar kartochkalari to'ri (2 ustun, 110 px) */}
+          <SkeletonSection className="settings-card" body={370} />
+        </SkeletonGroup>
       ) : query.isError ? (
         <ErrorState
           message={errorMessage(query.error)}
@@ -74,7 +87,7 @@ export default function DistributionPage() {
         />
       ) : (
         data && (
-          <>
+          <Reveal className="settings-stack">
             <section className="settings-card" aria-labelledby="distribution-mode-title">
               <header className="settings-card__head">
                 <div className="settings-card__heading">
@@ -189,7 +202,7 @@ export default function DistributionPage() {
                 </ul>
               )}
             </section>
-          </>
+          </Reveal>
         )
       )}
     </section>

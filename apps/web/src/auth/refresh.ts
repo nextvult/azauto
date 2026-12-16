@@ -1,7 +1,7 @@
 import { api } from '@/api/client';
 import { ApiError } from '@/api/errors';
-import { getAccessToken, getAccessTokenReceivedAt, setSession } from './authStore';
-import { getJwtExp, getJwtIat } from './jwt';
+import { getAccessToken, getAccessTokenReceivedAt, setSession, useAuthStore } from './authStore';
+import { decodeJwtPayload, getJwtExp, getJwtIat } from './jwt';
 
 /** F.4.3.9: `exp`ga shuncha qolganda oldindan yangilanadi. */
 const REFRESH_BEFORE_EXP_MS = 60_000;
@@ -11,11 +11,33 @@ type RefreshResponse = { accessToken: string; expiresIn: number };
 /** F.4.3.4: bitta umumiy promise — bir vaqtda kelgan 401'lar yangi refresh boshlamaydi. */
 let inflight: Promise<string> | null = null;
 
+/** Refresh boshqa xodimning tokenini qaytarganda chaqiriladi (`session.ts` ulaydi: majburiy chiqish). */
+let onUserChanged: (() => void) | null = null;
+export function setRefreshUserChangedHandler(handler: (() => void) | null): void {
+  onUserChanged = handler;
+}
+
+/** Xodim almashganini bildiruvchi kod (`AUTH_SESSION_*` — global ishlovchi ham chiqaradi). */
+export const USER_CHANGED_CODE = 'AUTH_SESSION_REPLACED';
+
 async function doRefresh(): Promise<string> {
   // Cookie `rt` brauzer tomonidan yuboriladi (F.4.2); `/auth/refresh` 401 sikliga kirmaydi (F.4.3.8).
   const res = await api.post<RefreshResponse>('/auth/refresh');
   if (typeof res?.accessToken !== 'string' || !res.accessToken) {
     throw new ApiError({ status: 500, code: 'INTERNAL', message: 'refresh: accessToken yoq' });
+  }
+  // Xavfsizlik (audit X-7): refresh cookie hamma tab uchun umumiy. Boshqa tabda BOSHQA xodim kirgan
+  // bo'lsa, bu tab uning tokenini oladi, lekin store/kesh eski xodimniki — aralashmasin: token
+  // saqlanmaydi, sessiya tugatiladi (kesh va store'lar `onSessionEnd` orqali tozalanadi).
+  const sub = decodeJwtPayload(res.accessToken)?.sub;
+  const current = useAuthStore.getState().user?.id;
+  if (typeof sub === 'string' && current && sub !== current) {
+    onUserChanged?.();
+    throw new ApiError({
+      status: 401,
+      code: USER_CHANGED_CODE,
+      message: 'refresh: xodim almashgan',
+    });
   }
   setSession({ accessToken: res.accessToken });
   return res.accessToken;

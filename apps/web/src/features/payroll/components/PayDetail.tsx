@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, toast } from '@/ui';
+import { Badge, Button, Drawer, toast } from '@/ui';
 import {
   manualSum,
   okladUsd,
@@ -19,8 +19,21 @@ import type { CourierCalc, MasterCalc, PayEmployee, PayrollData, SalaryCalc } fr
 import { ActionDialog, type ActionKind } from './ActionDialog';
 import { Avatar, Dash } from './parts';
 
-/** Tanlangan xodim hisobi (maket `.tafsilot`): hisob-kitob qatorlari va manba jadvali. */
-export function PayDetail({ data, e }: { data: PayrollData; e: PayEmployee }) {
+/**
+ * Tanlangan xodim hisobi (maket `.tafsilot`): hisob-kitob qatorlari va manba jadvali. O'ngdan
+ * chiquvchi panelda (`/payroll?xodim=<id>`): sahifa bir ekranga sig'adi, Esc / orqaga yopadi.
+ */
+export function PayDetail({
+  data,
+  e,
+  open,
+  onClose,
+}: {
+  data: PayrollData;
+  e: PayEmployee;
+  open: boolean;
+  onClose: () => void;
+}) {
   const { t } = useTranslation('payroll');
   const [action, setAction] = useState<ActionKind | null>(null);
   const update = usePayrollLocalUpdate(data.month);
@@ -48,55 +61,58 @@ export function PayDetail({ data, e }: { data: PayrollData; e: PayEmployee }) {
     toast.success(t('detail.closedToast', { month: monthName(t, data.month) }));
   };
 
+  const actions = (
+    <>
+      {c.kind === 'salary' ? (
+        <>
+          <Button size="sm" disabled={closed} onClick={() => setAction('profit')}>
+            <Ico name="tahrir" />
+            {t('detail.fix')}
+          </Button>
+          <Button size="sm" disabled={closed} onClick={() => setAction('fine')}>
+            <Ico name="plus" />
+            {t('detail.fine')}
+          </Button>
+        </>
+      ) : (
+        <Button size="sm" disabled={closed} onClick={() => setAction('work')}>
+          <Ico name="plus" />
+          {t('detail.addWork')}
+        </Button>
+      )}
+      {closed ? (
+        <Badge variant="outline">{t('state.closed')}</Badge>
+      ) : (
+        <Button size="sm" variant="primary" onClick={() => setAction('close')}>
+          <Ico name="qulf" />
+          {t('detail.closeMonth')}
+        </Button>
+      )}
+    </>
+  );
+
   return (
-    <div className="pr-card pr-detail">
-      <div className="pr-card__head">
-        <div className="pr-row pr-gap-3">
+    <Drawer
+      open={open}
+      onClose={onClose}
+      width={840}
+      title={
+        <span className="pr-row pr-gap-3">
           <Avatar name={e.name} size="lg" />
-          <div>
-            <h3 className="pr-card__title">
-              {t('detail.title', { name: e.name, month: monthWord })}{' '}
-              <span className="pr-badge pr-badge--primary">{t('detail.selected')}</span>
-            </h3>
-            <p className="pr-card__hint">
-              {c.kind === 'salary'
-                ? t('detail.hintSalary', {
-                    role: t(`roles.${e.role}`),
-                    rate: num(rate),
-                    state: closed ? t('state.closed') : t('state.estimate'),
-                  })
-                : t('detail.hintWorks', { role: t(`roles.${e.role}`), rate: num(rate) })}
-            </p>
-          </div>
-        </div>
-        <div className="pr-card__actions">
-          {c.kind === 'salary' ? (
-            <>
-              <Button size="sm" disabled={closed} onClick={() => setAction('profit')}>
-                <Ico name="tahrir" />
-                <span className="pr-wide-only">{t('detail.fix')}</span>
-              </Button>
-              <Button size="sm" disabled={closed} onClick={() => setAction('fine')}>
-                <Ico name="plus" />
-                {t('detail.fine')}
-              </Button>
-            </>
-          ) : (
-            <Button size="sm" disabled={closed} onClick={() => setAction('work')}>
-              <Ico name="plus" />
-              {t('detail.addWork')}
-            </Button>
-          )}
-          {closed ? (
-            <Badge variant="outline">{t('state.closed')}</Badge>
-          ) : (
-            <Button size="sm" variant="primary" onClick={() => setAction('close')}>
-              <Ico name="qulf" />
-              {t('detail.closeMonth')}
-            </Button>
-          )}
-        </div>
-      </div>
+          <span>{t('detail.title', { name: e.name, month: monthWord })}</span>
+        </span>
+      }
+      description={
+        c.kind === 'salary'
+          ? t('detail.hintSalary', {
+              role: t(`roles.${e.role}`),
+              rate: num(rate),
+              state: closed ? t('state.closed') : t('state.estimate'),
+            })
+          : t('detail.hintWorks', { role: t(`roles.${e.role}`), rate: num(rate) })
+      }
+      footer={<div className="pr-detail__actions">{actions}</div>}
+    >
       <div className="pr-detail__body">
         {c.kind === 'salary' ? (
           <SalaryDetail e={e} c={c} rate={rate} />
@@ -119,7 +135,7 @@ export function PayDetail({ data, e }: { data: PayrollData; e: PayEmployee }) {
           });
         }}
       />
-    </div>
+    </Drawer>
   );
 }
 

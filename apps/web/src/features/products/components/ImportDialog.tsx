@@ -73,18 +73,18 @@ export function ImportDialog({ data, open, onClose }: Props) {
         </>
       }
     >
-      <div className="pr-import">
-        <section className="pr-i-group">
+      <div className="pd-import">
+        <section className="pd-i-group">
           <h4>
             <b>1</b>
             {t('import.step1')}
           </h4>
-          <p className="pr-i-hint">{t('import.step1Hint')}</p>
-          <div className="pr-i-file">
+          <p className="pd-i-hint">{t('import.step1Hint')}</p>
+          <div className="pd-i-file">
             <Ico name="fayl" />
-            <div className="pr-i-grow">
+            <div className="pd-i-grow">
               <b>{file.name}</b>
-              <div className="pr-i-muted">
+              <div className="pd-i-muted">
                 {t('import.fileMeta', { rows: file.rows, cols: file.cols, size: file.size })}
               </div>
             </div>
@@ -104,19 +104,19 @@ export function ImportDialog({ data, open, onClose }: Props) {
             />
           </div>
         </section>
-        <section className="pr-i-group">
+        <section className="pd-i-group">
           <h4>
             <b>2</b>
             {t('import.step2')}
           </h4>
-          <p className="pr-i-hint">{t('import.step2Hint')}</p>
-          <div className="pr-i-map">
-            <span className="pr-i-head">{t('import.source')}</span>
+          <p className="pd-i-hint">{t('import.step2Hint')}</p>
+          <div className="pd-i-map">
+            <span className="pd-i-head">{t('import.source')}</span>
             <span />
-            <span className="pr-i-head">{t('import.target')}</span>
+            <span className="pd-i-head">{t('import.target')}</span>
             {data.importColumns.map((c, i) => (
-              <div key={c.source} className="pr-i-row">
-                <div className="pr-i-src">{c.source}</div>
+              <div key={c.source} className="pd-i-row">
+                <div className="pd-i-src">{c.source}</div>
                 <Ico name="ong" />
                 <Select
                   aria-label={t('import.mapFor', { column: c.source })}
@@ -131,18 +131,18 @@ export function ImportDialog({ data, open, onClose }: Props) {
             ))}
           </div>
           {submitted && !valid && (
-            <p className="pr-i-error" role="alert">
+            <p className="pd-i-error" role="alert">
               {noCode ? t('import.codeRequired') : t('import.duplicate')}
             </p>
           )}
         </section>
-        <section className="pr-i-group">
+        <section className="pd-i-group">
           <h4>
             <b>3</b>
             {t('import.step3')}
           </h4>
-          <p className="pr-i-hint">{t('import.step3Hint')}</p>
-          <dl className="pr-i-result">
+          <p className="pd-i-hint">{t('import.step3Hint')}</p>
+          <dl className="pd-i-result">
             <div>
               <dt>{t('import.created')}</dt>
               <dd>{r.created}</dd>
@@ -160,7 +160,7 @@ export function ImportDialog({ data, open, onClose }: Props) {
               <dd data-tone="danger">{r.errors}</dd>
             </div>
           </dl>
-          <p className="pr-i-muted pr-i-note">
+          <p className="pd-i-muted pd-i-note">
             {t('import.errorText', {
               rows: new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(
                 r.errorRows.map(String),

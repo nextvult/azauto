@@ -38,21 +38,21 @@ export function SystemStatusSection({ system }: { system: ControlReport['system'
         </Button>
       }
     >
-      <div className="ct-system ct-system--page">
+      <div className="cn-system cn-system--page">
         {system.groups.map((g) => (
           <section key={g.id} aria-label={pick(g.name, locale)}>
-            <div className="ct-system__group" data-attention={g.attention || undefined}>
+            <div className="cn-system__group" data-attention={g.attention || undefined}>
               <b>{pick(g.name, locale)}</b>
-              <span className="ct-system__count">{g.checks.length}</span>
-              <span className="ct-system__hint">{pick(g.hint, locale)}</span>
+              <span className="cn-system__count">{g.checks.length}</span>
+              <span className="cn-system__hint">{pick(g.hint, locale)}</span>
             </div>
             <ul>
               {g.checks.map((c) => (
-                <li key={c.id} className="ct-system__row" data-status={c.status}>
-                  <span className="ct-system__icon" aria-hidden="true">
+                <li key={c.id} className="cn-system__row" data-status={c.status}>
+                  <span className="cn-system__icon" aria-hidden="true">
                     <CtIcon name={c.status === 'warning' ? 'warning' : 'check'} />
                   </span>
-                  <div className="ct-system__text">
+                  <div className="cn-system__text">
                     <b>{pick(c.name, locale)}</b>
                     <span>{pick(c.detail, locale)}</span>
                   </div>
@@ -103,30 +103,30 @@ export function IncomingCallDemo({
 
   return (
     <div
-      className="ct-call"
+      className="cn-call"
       role="dialog"
       aria-modal="false"
-      aria-labelledby="ct-call-title"
+      aria-labelledby="cn-call-title"
       data-talking={talkingSec !== null || undefined}
       onKeyDown={(e) => {
         if (e.key === 'Escape') onClose();
       }}
     >
-      <div className="ct-call__head" id="ct-call-title">
-        <CtIcon name="phoneIncoming" className="ct-call__ring" />
+      <div className="cn-call__head" id="cn-call-title">
+        <CtIcon name="phoneIncoming" className="cn-call__ring" />
         {t('call.title')}
         <Button
           variant="ghost"
           size="sm"
-          className="ct-call__close"
+          className="cn-call__close"
           aria-label={t('call.close')}
           onClick={onClose}
         >
           <CtIcon name="x" />
         </Button>
       </div>
-      <div className="ct-call__body">
-        <span className="ct-call__avatar" aria-hidden="true">
+      <div className="cn-call__body">
+        <span className="cn-call__avatar" aria-hidden="true">
           {initials(call.name)}
         </span>
         <div>
@@ -137,12 +137,12 @@ export function IncomingCallDemo({
         </div>
       </div>
       {talkingSec === null ? (
-        <div className="ct-call__foot">
+        <div className="cn-call__foot">
           <Button
             ref={firstButton}
             variant="primary"
             size="sm"
-            className="ct-call__open"
+            className="cn-call__open"
             onClick={() => {
               onClose();
               void navigate('/clients');
@@ -152,7 +152,7 @@ export function IncomingCallDemo({
           </Button>
           <Button
             size="sm"
-            className="ct-call__answer"
+            className="cn-call__answer"
             aria-label={t('call.answer')}
             title={t('call.answer')}
             onClick={answer}
@@ -161,7 +161,7 @@ export function IncomingCallDemo({
           </Button>
           <Button
             size="sm"
-            className="ct-call__decline"
+            className="cn-call__decline"
             aria-label={t('call.decline')}
             title={t('call.decline')}
             onClick={onClose}
@@ -170,12 +170,12 @@ export function IncomingCallDemo({
           </Button>
         </div>
       ) : (
-        <div className="ct-call__foot ct-call__foot--talking">
-          <span className="ct-call__timer" role="timer">
-            <span className="ct-call__live" aria-hidden="true" />
+        <div className="cn-call__foot cn-call__foot--talking">
+          <span className="cn-call__timer" role="timer">
+            <span className="cn-call__live" aria-hidden="true" />
             {t('call.talking')} <b>{mmss(talkingSec)}</b>
           </span>
-          <Button size="sm" className="ct-call__decline" onClick={onClose}>
+          <Button size="sm" className="cn-call__decline" onClick={onClose}>
             <CtIcon name="phone" />
             {t('call.end')}
           </Button>

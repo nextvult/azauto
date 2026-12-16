@@ -238,8 +238,9 @@ export function validate<T>(data: unknown, schema: SchemaLike<T> | undefined, ur
   if (!import.meta.env.PROD) return schema.parse(data); // F.4.6: ajralish darhol ko'rinsin
   const result = schema.safeParse(data);
   if (!result.success) {
-    // Production: ilova ishlashda davom etadi, faqat log.
-    console.error('[api] javob sxemaga mos emas', url, result.error.issues);
+    // Production: ilova ishlashda davom etadi, faqat qisqa log (audit X-8: sxema tafsiloti va
+    // so'rov parametrlari konsolga chiqmaydi — faqat yo'l).
+    console.error('[api] javob sxemaga mos emas', url.split('?')[0]);
     return data as T;
   }
   return result.data;

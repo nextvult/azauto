@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useLocale } from '@/app/preferences';
 import type { AnalyticsReport, FunnelStage } from '../demo';
@@ -121,15 +121,22 @@ export function Sources({
   sources,
   totals,
   span = 'an-span-7',
+  limit,
 }: {
   sources: AnalyticsReport['sources'];
   totals: { leads: number; sold: number; amount: number };
   /** Grid ustun kengligi (sahifaga qarab). */
   span?: string;
+  /** Boshida shuncha manba (eng ko'p murojaatlilar), qolgani «Yana N ta» bilan yoyiladi. */
+  limit?: number;
 }) {
   const { t } = useTranslation('analytics');
   const { locale } = useLocale();
+  const [expanded, setExpanded] = useState(false);
   const maxLeads = Math.max(...sources.map((s) => s.leads), 1);
+  const sorted = limit ? [...sources].sort((a, b) => b.leads - a.leads) : sources;
+  const hidden = limit && !expanded ? Math.max(0, sorted.length - limit) : 0;
+  const shown = hidden ? sorted.slice(0, limit) : sorted;
   return (
     <Card
       icon="pin"
@@ -164,11 +171,15 @@ export function Sources({
             <span>{t('sources.colSource')}</span>
             <span>{t('sources.colStats')}</span>
           </div>
-          <ul>
-            {sources.map((s) => {
+          <ul id="an-sources-list">
+            {shown.map((s, i) => {
               const pct = s.leads ? Math.round((s.sold / s.leads) * 100) : 0;
               return (
-                <li key={s.key} className="an-sources__row">
+                <li
+                  key={s.key}
+                  className="an-sources__row"
+                  data-extra={limit && i >= limit ? '' : undefined}
+                >
                   <span className="an-sources__name">
                     <AnIcon name={s.icon} />
                     <span>{pick(s.name, locale)}</span>
@@ -199,6 +210,17 @@ export function Sources({
               );
             })}
           </ul>
+          {limit && sorted.length > limit && (
+            <button
+              type="button"
+              className="an-sources__more"
+              aria-expanded={expanded}
+              aria-controls="an-sources-list"
+              onClick={() => setExpanded((v) => !v)}
+            >
+              {expanded ? t('sources.less') : t('sources.more', { n: sorted.length - limit })}
+            </button>
+          )}
         </div>
       </div>
     </Card>

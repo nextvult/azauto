@@ -70,11 +70,17 @@ describe('Sozlamalar (F.8.1) ilova ichida', () => {
     await user.click(within(team).getByRole('link', { name: 'Xodimlar va loginlar' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings/users'));
 
-    // Layout joyida; sahifa `h1` i yagona (TopBar), bo'lim nomi main ichida bitta `h2` (maket).
+    // Layout joyida; sahifa `h1` i yagona (TopBar, maket: ichki sahifada ota nomi «Sozlamalar»),
+    // bo'lim nomi yo'lda va main ichida bitta `h2` (maket).
     expect(screen.getByRole('navigation', { name: "Sozlamalar bo'limlari" })).toBeInTheDocument();
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Xodimlar va loginlar' }),
+      await screen.findByRole('heading', { level: 1, name: 'Sozlamalar' }),
     ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('navigation', { name: 'Joylashuv' })).toHaveTextContent(
+        /Boshqaruv › Sozlamalar › Xodimlar va loginlar/,
+      ),
+    );
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(
       within(screen.getByRole('main')).getAllByRole('heading', {
@@ -236,10 +242,9 @@ describe("Feature'lararo ulanish (featureWiring)", () => {
 
     await user.click(within(column).getByRole('link', { name: 'Ali Valiyev' }));
     await waitFor(() => expect(router.state.location.pathname).toBe(`/clients/${CLIENT_ID}`));
-    expect(within(await menu()).getByRole('link', { name: 'Mijozlar' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    const clientsLink = within(await menu()).getByRole('link', { name: 'Mijozlar' });
+    // Menyu faolligi navigatsiya kadridan keyin (o'tish `startTransition` da) — kutiladi.
+    await waitFor(() => expect(clientsLink).toHaveAttribute('aria-current', 'page'));
     // Vazifa qatori (vazifa yo'q — «Vazifa qo'yish») va chat (kartada o'ziga havolasiz).
     const tasks = await screen.findByRole('region', { name: 'Mijoz vazifalari' });
     expect(

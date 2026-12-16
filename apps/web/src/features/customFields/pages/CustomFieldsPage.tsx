@@ -5,7 +5,16 @@ import { errorMessage, isApiError } from '@/api/errors';
 import { useCustomFieldsQuery, usePublicSettingsQuery } from '@/app/bootQueries';
 import { useSegment } from '@/app/segmentStore';
 import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
-import { Banner, Button, Dialog, ErrorState, Spinner, toast } from '@/ui';
+import {
+  Banner,
+  Button,
+  Dialog,
+  ErrorState,
+  SkeletonGroup,
+  SkeletonSection,
+  toast,
+  usePresenceValue,
+} from '@/ui';
 import { CardPreview } from '../components/CardPreview';
 import { FieldRowEditor } from '../components/FieldRowEditor';
 import { CfIcon } from '../icons';
@@ -56,12 +65,20 @@ export default function CustomFieldsPage() {
   const [serverErrors, setServerErrors] = useState<RowErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<FieldRow | null>(null);
+  // Tasdiq oynasi yopilayotganda (chiqish animatsiyasi) matn oxirgi maydon bilan qoladi.
+  const { value: removeShown, open: removeOpen } = usePresenceValue(confirmRemove);
   useUnsavedChangesGuard(
     edited !== null && query.data !== undefined && !save.isPending && isDirty(edited, query.data),
     t('unsavedLeave'),
   );
 
-  if (query.isPending) return <Spinner label={t('common:loading')} />;
+  if (query.isPending) {
+    return (
+      <SkeletonGroup label={t('common:loading')} gap={16} className="settings-stack">
+        <SkeletonSection className="settings-card" rows={3} rowHeight={62} />
+      </SkeletonGroup>
+    );
+  }
   if (query.isError) {
     return (
       <ErrorState
@@ -210,7 +227,7 @@ export default function CustomFieldsPage() {
       </div>
 
       <Dialog
-        open={confirmRemove !== null}
+        open={removeOpen}
         onClose={() => setConfirmRemove(null)}
         title={t('remove.title')}
         footer={
@@ -228,7 +245,7 @@ export default function CustomFieldsPage() {
           </>
         }
       >
-        <p>{confirmRemove ? t('remove.confirm', { name: confirmRemove.name }) : null}</p>
+        <p>{removeShown ? t('remove.confirm', { name: removeShown.name }) : null}</p>
       </Dialog>
     </div>
   );

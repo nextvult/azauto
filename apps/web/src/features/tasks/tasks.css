@@ -977,8 +977,3 @@
 .tasks-team {
   max-width: 720px;
 }
-
-/* Sahifa havola-tablari (`ui/PageTabs`) ostidagi oraliq — maket `.tabs-sahifa` (16 px); ui da bo'lsa olib tashlanadi. */
-.tasks-page > .ui-page-tabs {
-  margin-bottom: 16px;
-}

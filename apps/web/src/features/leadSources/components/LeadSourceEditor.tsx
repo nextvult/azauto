@@ -26,6 +26,8 @@ import { FormFieldsEditor } from './FormFieldsEditor';
 import { FormPreview } from './FormPreview';
 
 type Props = {
+  /** `false` — yopilmoqda (chiqish animatsiyasi); standart `true`. */
+  open?: boolean;
   /** Berilmasa — yangi forma («＋ Forma qo'shish»). */
   source?: LeadSource;
   segment: Segment;
@@ -46,7 +48,7 @@ function maxFor(path: string): number {
  * `FORM` turida — forma maydonlari konstruktori, forma ko'rinishi va oldindan ko'rish.
  * Saqlash optimistic emas (F.5.5): tugma band, server javobidan keyin yopiladi.
  */
-export function LeadSourceEditor({ source, segment, onClose }: Props) {
+export function LeadSourceEditor({ open = true, source, segment, onClose }: Props) {
   const { t, i18n } = useTranslation('leadSources');
   const formId = useId();
   const [draft, setDraft] = useState<SourceDraft>(() =>
@@ -169,7 +171,7 @@ export function LeadSourceEditor({ source, segment, onClose }: Props) {
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       dismissOnOverlay={false}
       size={draft.form ? 'lg' : 'md'}

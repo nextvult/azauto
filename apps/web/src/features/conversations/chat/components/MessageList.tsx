@@ -3,12 +3,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { formatDate } from '@/lib/format';
-import { Button, EmptyState, ErrorState, Spinner, toast } from '@/ui';
+import { Button, EmptyState, ErrorState, toast } from '@/ui';
 import { Icon } from '../../icons';
 import { flattenMessages } from '../messageCache';
 import { useMessages } from '../queries';
 import type { ChatMessage } from '../types';
 import { buildRows, dayKey, type Row } from '../utils';
+import { ChatHistorySkeleton } from './ChatSkeleton';
 import { MessageBubble, type BubbleActions } from './MessageBubble';
 
 // Chat tarixi (2.6.2, manba 2.2, F.5.4, F.14.2): virtual ro'yxat, eng yangisi pastda.
@@ -183,13 +184,7 @@ export function MessageList(p: Props) {
 
   // Yuklanish/xato holati ham tarix o'rnini (`flex: 1`) egallaydi: aks holda yozish maydoni avval
   // tepada chizilib, tarix kelgach pastga sakrardi (jonli o'lchov: CLS 0,07).
-  if (q.isPending) {
-    return (
-      <div className="chat-history" data-state="loading">
-        <Spinner label={t('loading')} />
-      </div>
-    );
-  }
+  if (q.isPending) return <ChatHistorySkeleton label={t('loading')} />;
   if (q.isError && !q.data) {
     return (
       <div className="chat-history" data-state="error">

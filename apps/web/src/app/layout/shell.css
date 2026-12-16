@@ -685,6 +685,15 @@
   border-radius: 10px;
   box-shadow: var(--shadow-pop);
   font-size: var(--font-size-md);
+  animation: ui-pop-in var(--duration) var(--ease);
+}
+.user-menu__panel[data-state='closed'] {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition:
+    opacity var(--duration-fast) var(--ease-exit),
+    transform var(--duration-fast) var(--ease-exit);
 }
 /* Bosh qism (maket .xm-bosh): avatar 40 (onlayn nuqta) + ism + «rol · telefon» */
 .user-menu__who {
@@ -867,6 +876,8 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   pointer-events: none;
+  /* Silliqlik: qisqa (< 400 ms) fon so'rovida umuman ko'rinmaydi — har refetch'da miltillamasin */
+  animation: ui-fade-in var(--duration) var(--ease) calc(2 * var(--duration-slow)) both;
 }
 [data-fetch-indicator]::before {
   content: '';
@@ -1034,6 +1045,12 @@
   min-height: 100dvh;
   display: grid;
   place-items: center;
+}
+/* Tez boot'da (< 300 ms) spinner miltillamaydi: fon rangidagi bo'sh ekran, keyin yumshoq chiqadi */
+.boot-screen > .ui-spinner {
+  animation:
+    ui-fade-in var(--duration) var(--ease) 0.3s both,
+    ui-spin 0.7s linear infinite;
 }
 
 /* Feature sloti yuklanguncha (sekin tarmoq) joyni egallaydigan skelet (`app/featureWiring.tsx` `lazySlot`). */

@@ -12,7 +12,8 @@ import {
   EmptyState,
   ErrorState,
   PageHeader,
-  Spinner,
+  Reveal,
+  SkeletonTable,
   Table,
   toast,
   VisuallyHidden,
@@ -154,7 +155,7 @@ export default function TrashPage() {
         ))}
 
       {query.isPending ? (
-        <Spinner label={t('loading')} />
+        <SkeletonTable rows={8} columns={columns.length} label={t('loading')} />
       ) : query.isError && items.length === 0 ? (
         <ErrorState
           message={errorMessage(query.error)}
@@ -163,23 +164,27 @@ export default function TrashPage() {
         />
       ) : (
         <>
-          <Table
-            columns={columns}
-            rows={items}
-            rowKey={(c) => c.id}
-            caption={t('trash.title')}
-            empty={<EmptyState title={t('trash.empty')} />}
-          />
+          <Reveal>
+            <Table
+              columns={columns}
+              rows={items}
+              rowKey={(c) => c.id}
+              caption={t('trash.title')}
+              empty={<EmptyState title={t('trash.empty')} />}
+            />
+          </Reveal>
           {query.hasNextPage && (
             <div ref={sentinelRef} className="clients-trash__more">
-              {query.isFetchingNextPage ? (
-                <Spinner label={t('loadingMore')} />
-              ) : (
-                <Button variant="secondary" size="sm" onClick={() => void query.fetchNextPage()}>
-                  {t('loadMore')}
-                  <ClientsIcon name="chevronDown" />
-                </Button>
-              )}
+              {/* Tugma joyida qoladi (band holatda), pastdagi blok sakramaydi. */}
+              <Button
+                variant="secondary"
+                size="sm"
+                loading={query.isFetchingNextPage}
+                onClick={() => void query.fetchNextPage()}
+              >
+                {t('loadMore')}
+                <ClientsIcon name="chevronDown" />
+              </Button>
             </div>
           )}
           {query.isError && items.length > 0 && (

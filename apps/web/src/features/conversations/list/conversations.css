@@ -418,7 +418,9 @@
 }
 .conversations__list > .ui-spinner,
 .conversations__list > .ui-empty,
-.conversations__list > .ui-error {
+.conversations__list > .ui-error,
+.conversations__list-wrap > .ui-empty,
+.conversations__list-wrap > .ui-error {
   margin: var(--space-6) auto;
 }
 
@@ -790,4 +792,16 @@
     padding: 0 8px;
     font-size: var(--font-size-sm);
   }
+}
+
+/* Yuklanish skeleti: qatorlar soni ro'yxat balandligidan ko'p bo'lsa ham aylantirish chizig'i yo'q. */
+.conv-list--skeleton {
+  overflow: hidden;
+}
+/* `<Refreshing>` o'rami ro'yxatning flex joyini egallaydi (aylanish `.conv-list` ichida qoladi). */
+.conversations__list-wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }

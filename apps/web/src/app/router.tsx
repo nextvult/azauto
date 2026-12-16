@@ -1,8 +1,8 @@
 import type { Permission } from '@azauto/shared';
 import { useMemo } from 'react';
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
+import { createBrowserRouter, type RouteObject } from 'react-router';
 import { checkAccess, type AccessContext } from '@/app/guards/access';
-import { RequireAnonymous, RequireAuth } from '@/app/guards/RequireAuth';
+import { HomeRedirect, RequireAnonymous, RequireAuth } from '@/app/guards/RequireAuth';
 import { StatusLayout } from '@/app/guards/StatusLayout';
 import { AuthLayout } from '@/app/layout/AuthLayout';
 import { Shell } from '@/app/layout/Shell';
@@ -24,7 +24,10 @@ import { useIsMobile } from '@/lib/useIsMobile';
 export { page };
 export type { NavGroup, RouteHandle };
 
-/** Bosh sahifa (F.16.11, maket): kirgandan keyin Ish stoli. Ruxsatsiz yo'q — har xodim ochadi. */
+/**
+ * Bosh sahifa (F.16.11, maket): kirgandan keyin Ish stoli (ruxsat kaliti yo'q — har CRM xodimi
+ * ochadi). Ruxsat yoki segment yo'l bermasa — `homePathFor`: menyudagi birinchi ochiq punkt.
+ */
 export const HOME_PATH = '/dashboard';
 
 /**
@@ -62,25 +65,33 @@ export function navParentOf(pathname: string): string | null {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// FEATURE MARSHRUTLARI (F1–F6 va keyingilar). Shell ichida, kirgan xodim uchun.
+// FEATURE MARSHRUTLARI. Shell ichida, kirgan xodim uchun; menyu tartibida yozilgan.
 // Har feature `features/<nom>/routes.tsx` da o'z qatorlarini beradi (o'sha yerdagi testlar uchun);
 // bu yerga ular QO'LDA ko'chiriladi, sahifa faqat lazy `import()` bilan (F.3.1: `app` `features` ni
 // statik import qilmaydi). Moslik `routes.consistency.test.ts` da tekshiriladi — farq bo'lsa test
-// yiqiladi. Namuna:
-//   { path: 'clients', ...page(() => import('@/features/clients/pages/ClientsPage'),
-//       { title: 'nav:clients', nav: { group: 'sales', order: 90, icon: 'clients' } }) },
-//   { path: 'clients/:id', ...page(() => import('@/features/clients/pages/ClientPage'),
-//       { title: 'nav:clients', listPath: '/clients' }) },
-// Sozlama bo'limi esa `settingsChildren` ga NISBIY yo'l bilan (`'users'`, `/settings/users` emas).
+// yiqiladi. Sozlama bo'limi `settingsChildren` ga NISBIY yo'l bilan (`'users'`, `/settings/users` emas).
 //
-// `nav.order` (manba 3.1, № × 10) va guruh:
-// Maket menyusi (`.menyu`) tartibida:
+// Menyu (maket `.menyu`, manba 3.1; `nav.order`):
 //   main:   10 Ish stoli, 20 Suhbatlar, 80 Vazifalar, 90 Mijozlar
-//   sales:  30 Savdo (sanog'i — «Yangi kelganlar» soni; `/deals/unsorted` menyuda emas, Savdo
-//           sahifasidagi tab), 40 Buyurtmalar, 50 To'lovlar, 60 Katalog (FMSI), 70 Pochta
-//           hisoblash, 75 Kuryer va usta
-//   manage: 100 Xodimlar, 110 Analitika, 120 Sozlamalar
+//   sales:  30 Savdo, 40 Buyurtmalar, 50 To'lovlar, 60 Katalog (FMSI), 70 Pochta hisoblash,
+//           75 Kuryer va usta
+//   manage: 100 Xodimlar, 105 Mening oyligim (faqat admin bo'lmaganlarga), 110 Analitika,
+//           120 Sozlamalar
 // Menyuda yo'q (maketda tab): Tovar bazasi, Oylik va davomat, Xodim nazorati — `NAV_PARENTS`.
+//
+// Ruxsatlar (manba 01 § 2.2 va 3.1; kalitlar `@azauto/shared` `PERMISSIONS`). Usta va kuryer
+// CRM'ga kirmaydi (ruxsatlari bo'sh, backend kirishni rad etadi) — ular uchun marshrut yo'q.
+//   hamma CRM roli (kalitsiz): Ish stoli (+ ichki), Suhbatlar, Savdo, Katalog (+ tafsilot), Tovar
+//     bazasi, Vazifalar, Bajarilganlar, Mijozlar (+ karta), Bildirishnomalar
+//   `orders.create` (admin, operator, optom): Buyurtmalar, Yangi buyurtma, To'lovlar, Kuryer va usta
+//   `segments: ['RETAIL']`: Pochta hisoblash (optom menejerga yo'q; admin Optom rejimida — yo'q)
+//   `orders.deliver` (admin): Usta ishlari (`/delivery/works`, manba 04 «faqat admin»)
+//   `users.read` (admin): Xodimlar, Ish jadvali
+//   `payroll.readAll` | `attendance.self`: Oylik (admin bo'lmaganni `/payroll/my` ga o'tkazadi),
+//     Mening oyligim; `attendance.manage` (admin): Davomat; `payroll.readAll` (admin): Yopilgan oylar
+//   `tasks.readAll` (admin): Vazifalar › Jamoa
+//   `analytics.read` (admin): Analitika va Nazorat (+ ichki); Aralashuvlar — `+ interventions.read`
+//   Sozlamalar: `SETTINGS_ANY_OF` (bo'limlar ruxsatlari birlashmasi; amalda admin)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -107,6 +118,8 @@ const settingsChildren: RouteObject[] = [
       title: 'nav:settings',
       anyOf: SETTINGS_ANY_OF,
       nav: { group: 'manage', order: 120, icon: 'settings' },
+      prefetch: (qc) =>
+        import('@/features/settings/queries').then((m) => m.prefetchSettingsHome(qc)),
     }),
   },
   {
@@ -195,7 +208,6 @@ const settingsChildren: RouteObject[] = [
 ];
 
 const featureRoutes: RouteObject[] = [
-  // Yangi sahifalar (maket bo'yicha, `features/<nom>/routes.tsx` dan aynan ko'chirilgan).
   // features/dashboard
   {
     path: 'dashboard',
@@ -204,7 +216,6 @@ const featureRoutes: RouteObject[] = [
       nav: { group: 'main', order: 10, icon: 'dashboard', label: 'nav:dashboard' },
     }),
   },
-  // Ichki sahifalar (menyuda yo'q; `/dashboard` prefiksi bilan menyuda Ish stoli faol).
   {
     path: 'dashboard/team',
     ...page(() => import('@/features/dashboard/pages/DashboardTeamPage'), {
@@ -217,55 +228,48 @@ const featureRoutes: RouteObject[] = [
       title: 'dashboard:pages.stats',
     }),
   },
-  // features/tasks
+  // features/conversations
   {
-    path: 'tasks',
-    ...page(() => import('@/features/tasks/pages/TasksPage'), {
-      title: 'nav:tasks',
-      nav: { group: 'main', order: 80, icon: 'tasks', badgeKey: 'tasksOverdue' },
+    path: 'inbox',
+    ...page(() => import('@/features/conversations/list/ConversationsPage'), {
+      title: 'nav:inbox',
+      nav: { group: 'main', order: 20, icon: 'inbox', badgeKey: 'conversationsUnread' },
+      prefetch: (qc) =>
+        import('@/features/conversations/list/queries').then((m) => m.prefetchInbox(qc)),
+    }),
+    children: [
+      {
+        index: true,
+        ...page(() => import('@/features/conversations/list/NoChatSelected'), {
+          title: 'nav:inbox',
+        }),
+      },
+      {
+        path: ':id',
+        ...page(() => import('@/features/conversations/chat/ChatPane'), {
+          title: 'nav:inbox',
+          listPath: '/inbox',
+        }),
+      },
+    ],
+  },
+  // features/deals/board (sanoq — «Yangi kelganlar» soni)
+  {
+    path: 'deals',
+    ...page(() => import('@/features/deals/board/BoardPage'), {
+      title: 'nav:deals',
+      namespaces: ['deals', 'dealsUnsorted'],
+      nav: { group: 'sales', order: 30, icon: 'deals', badgeKey: 'dealsUnsorted' },
+      prefetch: (qc) =>
+        import('@/features/deals/board/queries').then((m) => m.prefetchDealsBoard(qc)),
     }),
   },
+  // features/deals/unsorted (menyuda emas: Savdo sahifasidagi tab)
   {
-    // Ichki sahifa (ota — `/tasks`): «Bajarilganlar» ro'yxati (avval `?view=done`).
-    path: 'tasks/done',
-    ...page(() => import('@/features/tasks/pages/DoneTasksPage'), {
-      title: 'tasks:pages.done',
-    }),
-  },
-  {
-    // Ichki sahifa (ota — `/tasks`): «Xodimlar bo'yicha muddati o'tganlar» (avval o'ng panel).
-    path: 'tasks/team',
-    ...page(() => import('@/features/tasks/pages/TeamTasksPage'), {
-      title: 'tasks:pages.team',
-      permission: 'tasks.readAll',
-    }),
-  },
-  // features/clients
-  {
-    path: 'clients',
-    ...page(() => import('@/features/clients/list/ClientsPage'), {
-      title: 'nav:clients',
-      nav: { group: 'main', order: 90, icon: 'clients' },
-      namespaces: ['clients'],
-    }),
-  },
-  {
-    path: 'clients/trash',
-    ...page(() => import('@/features/clients/trash/TrashPage'), {
-      title: 'clients:trash.title',
-      permission: 'clients.trash',
-      // F.9.5.3: segment almashsa savat ham o'sha segmentniki bo'ladi; ro'yxatga qaytish shart emas.
-    }),
-  },
-  {
-    // Kartaning ichki sahifalari (tablar) — ixtiyoriy segment: `/clients/:id` (Asosiy),
-    // `/clients/:id/cars|shop|purchases|complaints|requests|history|extra`. Bitta marshrut — tab
-    // almashganda karta qayta yaratilmaydi (avtosaqlash formasi va chat holati saqlanadi).
-    path: 'clients/:id/:tab?',
-    ...page(() => import('@/features/clients/card/ClientCardPage'), {
-      title: 'nav:clients',
-      listPath: '/clients',
-      namespaces: ['clients', 'clientCard'],
+    path: 'deals/unsorted',
+    ...page(() => import('@/features/deals/unsorted/pages/UnsortedPage'), {
+      title: 'nav:unsorted',
+      namespaces: ['dealsUnsorted'],
     }),
   },
   // features/orders
@@ -324,6 +328,7 @@ const featureRoutes: RouteObject[] = [
     path: 'post',
     ...page(() => import('@/features/postCalc/pages/PostCalcPage'), {
       title: 'postCalc:title',
+      segments: ['RETAIL'],
       nav: { group: 'sales', order: 70, icon: 'postCalc', label: 'nav:postCalc' },
       namespaces: ['postCalc'],
     }),
@@ -333,7 +338,7 @@ const featureRoutes: RouteObject[] = [
     path: 'delivery',
     ...page(() => import('@/features/delivery/pages/DeliveryPage'), {
       title: 'delivery:title',
-      permission: 'orders.deliver',
+      permission: 'orders.create',
       nav: { group: 'sales', order: 75, icon: 'delivery', label: 'nav:delivery' },
       namespaces: ['delivery'],
     }),
@@ -344,6 +349,60 @@ const featureRoutes: RouteObject[] = [
       title: 'delivery:tabs.works',
       permission: 'orders.deliver',
       namespaces: ['delivery'],
+    }),
+  },
+  // features/tasks
+  {
+    path: 'tasks',
+    ...page(() => import('@/features/tasks/pages/TasksPage'), {
+      title: 'nav:tasks',
+      nav: { group: 'main', order: 80, icon: 'tasks', badgeKey: 'tasksOverdue' },
+      prefetch: (qc) => import('@/features/tasks/queries').then((m) => m.prefetchTasksBoard(qc)),
+    }),
+  },
+  {
+    // Ichki sahifa (ota — `/tasks`): «Bajarilganlar» ro'yxati (avval `?view=done`).
+    path: 'tasks/done',
+    ...page(() => import('@/features/tasks/pages/DoneTasksPage'), {
+      title: 'tasks:pages.done',
+    }),
+  },
+  {
+    // Ichki sahifa (ota — `/tasks`): «Xodimlar bo'yicha muddati o'tganlar» (avval o'ng panel).
+    path: 'tasks/team',
+    ...page(() => import('@/features/tasks/pages/TeamTasksPage'), {
+      title: 'tasks:pages.team',
+      permission: 'tasks.readAll',
+    }),
+  },
+  // features/clients
+  {
+    path: 'clients',
+    ...page(() => import('@/features/clients/list/ClientsPage'), {
+      title: 'nav:clients',
+      nav: { group: 'main', order: 90, icon: 'clients' },
+      namespaces: ['clients'],
+      prefetch: (qc) =>
+        import('@/features/clients/list/queries').then((m) => m.prefetchClientsList(qc)),
+    }),
+  },
+  {
+    path: 'clients/trash',
+    ...page(() => import('@/features/clients/trash/TrashPage'), {
+      title: 'clients:trash.title',
+      permission: 'clients.trash',
+      // F.9.5.3: segment almashsa savat ham o'sha segmentniki bo'ladi; ro'yxatga qaytish shart emas.
+    }),
+  },
+  {
+    // Kartaning ichki sahifalari (tablar) — ixtiyoriy segment: `/clients/:id` (Asosiy),
+    // `/clients/:id/cars|shop|purchases|complaints|requests|history|extra`. Bitta marshrut — tab
+    // almashganda karta qayta yaratilmaydi (avtosaqlash formasi va chat holati saqlanadi).
+    path: 'clients/:id/:tab?',
+    ...page(() => import('@/features/clients/card/ClientCardPage'), {
+      title: 'nav:clients',
+      listPath: '/clients',
+      namespaces: ['clients', 'clientCard'],
     }),
   },
   // features/staff
@@ -473,51 +532,13 @@ const featureRoutes: RouteObject[] = [
       permission: 'analytics.read',
     }),
   },
-  // features/conversations (manba 3.1 №2)
-  {
-    path: 'inbox',
-    ...page(() => import('@/features/conversations/list/ConversationsPage'), {
-      title: 'nav:inbox',
-      nav: { group: 'main', order: 20, icon: 'inbox', badgeKey: 'conversationsUnread' },
-    }),
-    children: [
-      {
-        index: true,
-        ...page(() => import('@/features/conversations/list/NoChatSelected'), {
-          title: 'nav:inbox',
-        }),
-      },
-      {
-        path: ':id',
-        ...page(() => import('@/features/conversations/chat/ChatPane'), {
-          title: 'nav:inbox',
-          listPath: '/inbox',
-        }),
-      },
-    ],
-  },
-  // features/deals/board
-  {
-    path: 'deals',
-    ...page(() => import('@/features/deals/board/BoardPage'), {
-      title: 'nav:deals',
-      namespaces: ['deals', 'dealsUnsorted'],
-      nav: { group: 'sales', order: 30, icon: 'deals', badgeKey: 'dealsUnsorted' },
-    }),
-  },
-  // features/deals/unsorted
-  {
-    path: 'deals/unsorted',
-    ...page(() => import('@/features/deals/unsorted/pages/UnsortedPage'), {
-      title: 'nav:unsorted',
-      namespaces: ['dealsUnsorted'],
-    }),
-  },
   // features/notifications (menyu punkti yo'q: TopBar qo'ng'irog'i → «Hammasi»)
   {
     path: 'notifications',
     ...page(() => import('@/features/notifications/pages/NotificationsPage'), {
       title: 'notifications:title',
+      prefetch: (qc) =>
+        import('@/features/notifications/queries').then((m) => m.prefetchNotifications(qc)),
     }),
   },
   // features/settings: layout (orqaga, ichki navigatsiya) va bo'limlar.
@@ -561,7 +582,7 @@ export const routes: RouteObject[] = [
           </RequireAuth>
         ),
         children: [
-          { index: true, element: <Navigate to={HOME_PATH} replace /> },
+          { index: true, element: <HomeRedirect /> },
           ...featureRoutes,
           {
             path: '403',
@@ -656,6 +677,71 @@ export function routeTitleOf(path: string): string | null {
   return titleCache.get(path) ?? null;
 }
 
+/** Yuqori panel sarlavhasi va yo'li uchun i18n kalitlari (`pageCrumbsOf`). */
+export type PageCrumbs = {
+  /** Menyu guruhi (`nav:groups.*`): `personal` — admin bo'lmaganning «Shaxsiy» guruhi. */
+  group: NavGroup | 'personal' | null;
+  /** Yo'ldagi ota sahifa nomi; sahifaning o'zi menyu punkti bo'lsa — uning nomi (takrorlanmaydi). */
+  section: string | null;
+  /** `<h1>`. */
+  heading: string | null;
+};
+
+function trimSlash(path: string): string {
+  return path.length > 1 ? path.replace(/\/+$/, '') : path;
+}
+
+/**
+ * Umumiy qoida (maket `data-sarlavha` / `data-yol`), ko'ringan menyu punktlari bo'yicha:
+ * - menyu sahifasining o'zi (`/a`): h1 — o'z nomi, yo'l «guruh › sahifa»;
+ * - ichki sahifa (`/a/b`, `/a/:id`) va tab-sahifa (`NAV_PARENTS`: `/products` → `/catalog`):
+ *   menyuda `/a` (ota) faol, yo'l «guruh › ota › sahifa», h1 — OTA sahifa nomi;
+ * - istisno `NAV_PARENT_OWN_HEADING` (`/control` va ichkilari): h1 — o'sha ildiz sahifa nomi.
+ * Ota punkt xodimga ko'rinmasa (ruxsat yo'q) — eng uzun mos ko'ringan punkt; u ham yo'q bo'lsa
+ * h1 — sahifa nomi, guruh va ota yo'q.
+ */
+export function pageCrumbsOf(
+  pathname: string,
+  items: readonly NavItem[],
+  title: string | null,
+): PageCrumbs {
+  const path = trimSlash(pathname);
+  const parent = navParentOf(path);
+  let best: NavItem | null = parent ? (items.find((i) => i.path === parent) ?? null) : null;
+  if (!best) {
+    for (const i of items) {
+      const p = trimSlash(i.path);
+      if (path !== p && !path.startsWith(`${p}/`)) continue;
+      if (!best || p.length > trimSlash(best.path).length) best = i;
+    }
+  }
+  if (!best?.handle.nav) return { group: null, section: null, heading: title };
+  const nav = best.handle.nav;
+  const personal =
+    nav.personal === true &&
+    items.every((i) => i.handle.nav?.group !== nav.group || i.handle.nav.personal);
+  const group = personal ? 'personal' : nav.group;
+  const parentTitle = best.handle.title ?? nav.label ?? null;
+  if (trimSlash(best.path) === path) return { group, section: title, heading: title };
+  const root = navParentRootOf(path);
+  const heading =
+    root && NAV_PARENT_OWN_HEADING.has(root) ? (routeTitleOf(root) ?? title) : parentTitle;
+  return { group, section: parentTitle, heading };
+}
+
+/**
+ * Yuqori panel `<h1>` i: kompyuterda `pageCrumbsOf().heading` (ota sahifa nomi, sahifa — yo'l
+ * satrida). Telefonda yo'l satri chizilmaydi (F.14.4), shuning uchun h1 — sahifaning O'Z nomi
+ * («Tovar bazasi», «Bajarilganlar»); nomi bo'lmasa — `heading`.
+ */
+export function topbarHeadingOf(
+  crumbs: Pick<PageCrumbs, 'heading'>,
+  title: string | null,
+  isMobile: boolean,
+): string | null {
+  return isMobile ? (title ?? crumbs.heading) : crumbs.heading;
+}
+
 /** Menyu filtri — guard'lar bilan bir xil `checkAccess` (F.7.3): ko'ringan punkt ochiladi. */
 export function filterNavItems(items: readonly NavItem[], ctx: AccessContext): NavItem[] {
   return items.filter((i) => {
@@ -672,6 +758,28 @@ export function useNavItems(): NavItem[] {
   const isMobile = useIsMobile();
   return useMemo(
     () => filterNavItems(getNavItems(), { permissions, segment, isMobile }),
+    [permissions, segment, isMobile],
+  );
+}
+
+/**
+ * Kirgandan keyingi sahifa: `HOME_PATH`, unga kirish bo'lmasa (ruxsat, segment, telefon) —
+ * menyudagi birinchi ochiq punkt. Hech biri bo'lmasa `HOME_PATH` (guard «Ruxsat yo'q» chizadi).
+ */
+export function homePathFor(ctx: AccessContext): string {
+  const all = getNavItems();
+  const home = all.find((i) => i.path === HOME_PATH);
+  if (!home || checkAccess(home.handle, ctx) === 'ok') return HOME_PATH;
+  return filterNavItems(all, ctx)[0]?.path ?? HOME_PATH;
+}
+
+/** Joriy xodim uchun bosh sahifa (`homePathFor`). */
+export function useHomePath(): string {
+  const permissions = useAuthStore((s) => s.permissions);
+  const segment = useSegment();
+  const isMobile = useIsMobile();
+  return useMemo(
+    () => homePathFor({ permissions, segment, isMobile }),
     [permissions, segment, isMobile],
   );
 }

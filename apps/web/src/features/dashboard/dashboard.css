@@ -34,6 +34,9 @@
 .db-span-4 {
   grid-column: span 4;
 }
+.db-span-12 {
+  grid-column: 1 / -1;
+}
 
 /* ---------- Ko'rsatkich plitkasi (.stat) ---------- */
 .db-stat {
@@ -660,11 +663,6 @@ a.db-more:hover {
 .db-section__links .db-ico {
   width: 14px;
   height: 14px;
-}
-
-/* Ichki sahifa tablari (Ish stoli | Jamoa | Statistika) */
-.db-page > .ui-page-tabs {
-  margin-bottom: var(--space-4);
 }
 
 /* ---------- Jadval (.table) ---------- */

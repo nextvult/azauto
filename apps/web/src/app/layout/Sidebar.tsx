@@ -1,9 +1,10 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation } from 'react-router';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { resolveLogoUrl } from '@/app/brand';
 import { ShellIcon } from '@/app/layout/icons';
+import { preloadRouteWithData, preloadWhenIdle } from '@/app/layout/navPreload';
 import { initials } from '@/app/layout/initials';
 import { useNavBadge } from '@/app/navBadges';
 import { useMenuCollapsed } from '@/app/preferences';
@@ -113,10 +114,8 @@ function NavEntry({
   const label = labelKey ? t(labelKey) : item.path;
   // Menyuda punkti yo'q tab-sahifa (Tovar bazasi → Katalog, `NAV_PARENTS`): ota punkt faol.
   const parentActive = navParentOf(pathname) === item.path;
-  // F.14.1: hover/focus da sahifa chunk'i oldindan yuklanadi. Xato bo'lsa jim — bosilganda qayta urinadi.
-  const preload = () => {
-    item.handle.preload?.().catch(() => undefined);
-  };
+  // F.14.1: hover/focus/teginishda sahifa chunk'i, til fayllari va asosiy so'rovi (`handle.prefetch`) oldindan.
+  const preload = () => preloadRouteWithData(item.handle);
   const badgeKey = item.handle.nav?.badgeKey;
   const content = (
     <>
@@ -135,6 +134,7 @@ function NavEntry({
     className: 'sidebar__link',
     onMouseEnter: preload,
     onFocus: preload,
+    onTouchStart: preload,
     // Yig'ilganda nom ustiga olib borilganda chiqadi (manba 3.1).
     title: compact ? label : undefined,
   };
@@ -162,6 +162,8 @@ export function Sidebar(): ReactNode {
   const isMobile = useIsMobile();
   // Telefonda doim yig'iq (saqlangan tanlovga tegmaydi); yig'ish tugmasi faqat kompyuterda.
   const compact = isMobile || collapsed;
+  // Bo'sh vaqtda menyu sahifalari birma-bir oldindan yuklanadi (bosilganda chunk kutilmaydi).
+  useEffect(() => preloadWhenIdle(items.map((i) => i.handle)), [items]);
 
   const groups = GROUPS.map((group) => ({
     group,

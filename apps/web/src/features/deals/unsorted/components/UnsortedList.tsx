@@ -25,7 +25,7 @@ export function UnsortedList({ items, label, renderRow, onNearEnd }: UnsortedLis
   const virtual = items.length > VIRTUALIZE_AFTER;
   if (!virtual) {
     return (
-      <ul className="unsorted-list" aria-label={label}>
+      <ul className="unsorted-list ui-stagger" aria-label={label}>
         {items.map((c) => (
           <li key={c.dealId} className="unsorted-list__item">
             {renderRow(c)}
@@ -60,7 +60,7 @@ function VirtualList({ items, label, renderRow, onNearEnd }: UnsortedListProps) 
   }, [lastIndex, items.length]);
 
   return (
-    <div ref={scrollRef} className="unsorted-scroll">
+    <div ref={scrollRef} className="unsorted-scroll ui-reveal">
       <ul
         className="unsorted-list unsorted-list--virtual"
         aria-label={label}

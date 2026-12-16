@@ -1,7 +1,8 @@
 // Bildirishnomalar ro'yxati va o'qildi amallari (F.5.3–F.5.5).
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/api/client';
 import { isApiError, errorMessage, type ApiError } from '@/api/errors';
-import { useFlatItems, useInfiniteList } from '@/lib/infinite';
+import { type Page, useFlatItems, useInfiniteList } from '@/lib/infinite';
 import { toast } from '@/ui';
 import {
   markAllNotificationsRead,
@@ -26,6 +27,30 @@ export function useNotificationsList(enabled = true) {
   });
   const items = useFlatItems(query.data);
   return { query, items };
+}
+
+/**
+ * `/notifications` ro'yxatini oldindan yuklash (menyu/qo'ng'iroq hover yoki idle): birinchi sahifa
+ * `useNotificationsList` bilan AYNAN bir xil kalit va so'rov (`useInfiniteList`: filtrsiz, `limit`).
+ */
+export function prefetchNotifications(qc: QueryClient): Promise<void> {
+  return qc.prefetchInfiniteQuery<
+    Page<NotificationItem>,
+    ApiError,
+    Page<NotificationItem>,
+    readonly unknown[],
+    string | undefined
+  >({
+    queryKey: notificationKeys.list(),
+    queryFn: ({ pageParam, signal }) =>
+      api.get<Page<NotificationItem>>(NOTIFICATIONS_PATH, {
+        query: { cursor: pageParam, limit: NOTIFICATIONS_PAGE_SIZE },
+        signal,
+      }),
+    initialPageParam: undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    staleTime: LIST_STALE_MS,
+  });
 }
 
 type Snapshot = {

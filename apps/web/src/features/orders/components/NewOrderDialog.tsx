@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useSegment } from '@/app/segmentStore';
@@ -30,12 +30,18 @@ import { CartTable } from './CartTable';
 import { ClientBlock } from './ClientBlock';
 import { OrderReview, OrderSummary } from './OrderSummary';
 import { PasteListDialog } from './PasteListDialog';
-import { PaymentPanel } from './PaymentPanel';
-import { ProductPicker } from './ProductPicker';
+import { preloadable } from './preloadable';
 import { Sheet } from './Sheet';
 import '../orders.css';
 import '../new-order.css';
 import '../wizard.css';
+
+// 2- va 4-bosqich alohida chunk'da (CSS'i bilan, marshrut CSS byudjeti): oyna ochilishi bilan
+// fonda yuklanadi, bosqichga o'tilganda tayyor bo'ladi.
+const picker = preloadable(() => import('./ProductPicker').then((m) => m.ProductPicker));
+const payment = preloadable(() => import('./PaymentPanel').then((m) => m.PaymentPanel));
+const ProductPicker = picker.Component;
+const PaymentPanel = payment.Component;
 
 // Chiqilganda (yoki sessiya majburan tugaganda) qoralama — mijoz ma'lumoti bilan — tozalanadi.
 onSessionEnd(clearSavedDraft);
@@ -67,6 +73,10 @@ export function NewOrderDialog({ onClose: close, onSaved: saved }: NewOrderDialo
     clearSavedDraft();
     close();
   };
+  useEffect(() => {
+    void picker.preload().catch(() => undefined);
+    void payment.preload().catch(() => undefined);
+  }, []);
   const onSaved = (orderId: string) => {
     clearSavedDraft();
     saved(orderId);
@@ -375,144 +385,152 @@ function OrderForm({
       </nav>
       <div ref={bodyRef} className="no-dialog__body" data-mode={mode} data-step={step}>
         <div className="no-main">
-          {step === 1 && (
-            <ClientBlock
-              mode={mode}
-              draft={d}
-              detail={detail}
-              error={errors.client}
-              onPick={(c: PickedClient) => {
-                patch({ client: c, searching: false, vehicleId: null });
-                setErrors((e) => ({ ...e, client: undefined }));
-              }}
-              onToggleSearch={() => patch({ searching: !d.searching })}
-              onVehicle={(vid) => {
-                const v = detail?.vehicles.find((x) => x.id === vid);
-                const tile = v && catalog.models.find((m) => sameModel(v.model, m.model))?.model;
-                patch({ vehicleId: vid, ...(tile ? { tile } : {}) });
-              }}
-            />
-          )}
-          {step === 2 && (
-            <>
-              <ProductPicker
-                mode={mode}
-                draft={d}
-                catalog={catalog}
-                results={results}
-                fitModel={fitModel}
-                priceType={priceType}
-                onChange={patch}
-                onAdd={addProduct}
-                onQty={setQty}
-                onPaste={() => setPasteOpen(true)}
-              />
-              {errors.cart && (
-                <div className="ui-field-error no-error no-step-error" role="alert">
-                  {errors.cart}
-                </div>
-              )}
-            </>
-          )}
-          {step === 3 && (
-            <>
-              {cart}
-              <div className="no-block">
-                <div className="no-block__head">
-                  <h3 className="no-block__name">{t('new.step4')}</h3>
-                  <span className="no-block__hint">{t('new.step4Hint')}</span>
-                </div>
-                <div className="no-extra">
-                  <div className="ui-field">
-                    <label htmlFor={`no-wh-${mode}`}>{t('new.warehouse')}</label>
-                    <select
-                      id={`no-wh-${mode}`}
-                      className="ui-input"
-                      value={d.warehouse}
-                      onChange={(e) => patch({ warehouse: e.target.value })}
-                    >
-                      {catalog.warehouses.map((w) => (
-                        <option key={w.name}>{w.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="ui-field">
-                    <label htmlFor={`no-cm-${mode}`}>{t('new.comment')}</label>
-                    <textarea
-                      id={`no-cm-${mode}`}
-                      className="ui-input"
-                      rows={1}
-                      placeholder={t('new.commentPlaceholder')}
-                      value={d.comment}
-                      onChange={(e) => patch({ comment: e.target.value })}
-                    />
-                  </div>
-                  <div className="no-extra__full">
-                    <Banner tone="info">
-                      <Trans
-                        t={t}
-                        i18nKey={wholesale ? 'new.noteWholesale' : 'new.noteRetail'}
-                        components={{ b: <b /> }}
-                      />
-                    </Banner>
-                  </div>
-                </div>
+          <Suspense
+            fallback={
+              <div className="no-dialog__loading">
+                <Spinner label={t('common:loading')} />
               </div>
-              {errors.cart && (
-                <div className="ui-field-error no-error no-step-error" role="alert">
-                  {errors.cart}
-                </div>
-              )}
-            </>
-          )}
-          {step === 4 && (
-            <div className="no-paystep">
-              <PaymentPanel
+            }
+          >
+            {step === 1 && (
+              <ClientBlock
                 mode={mode}
                 draft={d}
+                detail={detail}
+                error={errors.client}
+                onPick={(c: PickedClient) => {
+                  patch({ client: c, searching: false, vehicleId: null });
+                  setErrors((e) => ({ ...e, client: undefined }));
+                }}
+                onToggleSearch={() => patch({ searching: !d.searching })}
+                onVehicle={(vid) => {
+                  const v = detail?.vehicles.find((x) => x.id === vid);
+                  const tile = v && catalog.models.find((m) => sameModel(v.model, m.model))?.model;
+                  patch({ vehicleId: vid, ...(tile ? { tile } : {}) });
+                }}
+              />
+            )}
+            {step === 2 && (
+              <>
+                <ProductPicker
+                  mode={mode}
+                  draft={d}
+                  catalog={catalog}
+                  results={results}
+                  fitModel={fitModel}
+                  priceType={priceType}
+                  onChange={patch}
+                  onAdd={addProduct}
+                  onQty={setQty}
+                  onPaste={() => setPasteOpen(true)}
+                />
+                {errors.cart && (
+                  <div className="ui-field-error no-error no-step-error" role="alert">
+                    {errors.cart}
+                  </div>
+                )}
+              </>
+            )}
+            {step === 3 && (
+              <>
+                {cart}
+                <div className="no-block">
+                  <div className="no-block__head">
+                    <h3 className="no-block__name">{t('new.step4')}</h3>
+                    <span className="no-block__hint">{t('new.step4Hint')}</span>
+                  </div>
+                  <div className="no-extra">
+                    <div className="ui-field">
+                      <label htmlFor={`no-wh-${mode}`}>{t('new.warehouse')}</label>
+                      <select
+                        id={`no-wh-${mode}`}
+                        className="ui-input"
+                        value={d.warehouse}
+                        onChange={(e) => patch({ warehouse: e.target.value })}
+                      >
+                        {catalog.warehouses.map((w) => (
+                          <option key={w.name}>{w.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="ui-field">
+                      <label htmlFor={`no-cm-${mode}`}>{t('new.comment')}</label>
+                      <textarea
+                        id={`no-cm-${mode}`}
+                        className="ui-input"
+                        rows={1}
+                        placeholder={t('new.commentPlaceholder')}
+                        value={d.comment}
+                        onChange={(e) => patch({ comment: e.target.value })}
+                      />
+                    </div>
+                    <div className="no-extra__full">
+                      <Banner tone="info">
+                        <Trans
+                          t={t}
+                          i18nKey={wholesale ? 'new.noteWholesale' : 'new.noteRetail'}
+                          components={{ b: <b /> }}
+                        />
+                      </Banner>
+                    </div>
+                  </div>
+                </div>
+                {errors.cart && (
+                  <div className="ui-field-error no-error no-step-error" role="alert">
+                    {errors.cart}
+                  </div>
+                )}
+              </>
+            )}
+            {step === 4 && (
+              <div className="no-paystep">
+                <PaymentPanel
+                  mode={mode}
+                  draft={d}
+                  totals={totals}
+                  rate={catalog.rate}
+                  firms={catalog.firms}
+                  priceType={priceType}
+                  firmError={errors.firm}
+                  onPay={(f, v) => {
+                    setErrors((e) => ({ ...e, pay: undefined }));
+                    patch(
+                      f === 'cash'
+                        ? { pay: { ...d.pay, cash: v }, cashManual: true }
+                        : { pay: { ...d.pay, [f]: v } },
+                    );
+                  }}
+                  onCashBlur={() => {
+                    if (wholesale) {
+                      const n = parseAmount(d.pay.cash);
+                      if (n) patch({ pay: { ...d.pay, cash: formatSum(n) } });
+                    } else if (d.pay.cash.trim() === '') patch({ cashManual: false });
+                    else patch({ pay: { ...d.pay, cash: formatSum(parseAmount(d.pay.cash)) } });
+                  }}
+                  onFirmName={(v) => {
+                    patch({ firmName: v });
+                    setErrors((e) => ({ ...e, firm: undefined }));
+                  }}
+                />
+                {errors.pay && (
+                  <div className="ui-field-error no-error no-step-error" role="alert">
+                    {errors.pay}
+                  </div>
+                )}
+              </div>
+            )}
+            {step === 5 && (
+              <OrderReview
+                mode={mode}
+                draft={d}
+                vehicle={vehicle}
+                byId={byId}
                 totals={totals}
                 rate={catalog.rate}
-                firms={catalog.firms}
-                priceType={priceType}
-                firmError={errors.firm}
-                onPay={(f, v) => {
-                  setErrors((e) => ({ ...e, pay: undefined }));
-                  patch(
-                    f === 'cash'
-                      ? { pay: { ...d.pay, cash: v }, cashManual: true }
-                      : { pay: { ...d.pay, [f]: v } },
-                  );
-                }}
-                onCashBlur={() => {
-                  if (wholesale) {
-                    const n = parseAmount(d.pay.cash);
-                    if (n) patch({ pay: { ...d.pay, cash: formatSum(n) } });
-                  } else if (d.pay.cash.trim() === '') patch({ cashManual: false });
-                  else patch({ pay: { ...d.pay, cash: formatSum(parseAmount(d.pay.cash)) } });
-                }}
-                onFirmName={(v) => {
-                  patch({ firmName: v });
-                  setErrors((e) => ({ ...e, firm: undefined }));
-                }}
+                onEdit={goTo}
               />
-              {errors.pay && (
-                <div className="ui-field-error no-error no-step-error" role="alert">
-                  {errors.pay}
-                </div>
-              )}
-            </div>
-          )}
-          {step === 5 && (
-            <OrderReview
-              mode={mode}
-              draft={d}
-              vehicle={vehicle}
-              byId={byId}
-              totals={totals}
-              rate={catalog.rate}
-              onEdit={goTo}
-            />
-          )}
+            )}
+          </Suspense>
         </div>
         <OrderSummary
           mode={mode}

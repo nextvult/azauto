@@ -510,7 +510,7 @@ export const DEMO_CONTROL: ControlReport = {
   },
   incomingCall: {
     name: 'Rustam Ergashev',
-    phone: '+998 90 123 45 67',
+    phone: '+998 90 000 00 01',
     car: 'Chevrolet Cobalt, 2020',
     last: L(
       'Oxirgi murojaat: 12-dekabr · old kolodka',

@@ -5,7 +5,7 @@ import { errorMessage } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useLocale } from '@/app/preferences';
 import { formatDate } from '@/lib/format';
-import { Badge, Button, EmptyState, ErrorState, Spinner, toast } from '@/ui';
+import { Badge, Button, EmptyState, ErrorState, SkeletonList, toast } from '@/ui';
 import {
   type OwnSession,
   useCloseOtherSessionsMutation,
@@ -53,7 +53,8 @@ export function SessionsSection(props: { enabled: boolean }): ReactNode {
 
   let body: ReactNode;
   if (query.isPending) {
-    body = <Spinner label={t('common:loading')} />;
+    // Seans qatorlari shaklida (qurilma belgisi + ikki qator matn).
+    body = <SkeletonList rows={2} rowHeight={64} label={t('common:loading')} />;
   } else if (query.isError) {
     body = (
       <ErrorState

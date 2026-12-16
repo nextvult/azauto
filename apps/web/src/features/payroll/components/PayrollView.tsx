@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Button, toast } from '@/ui';
 import {
@@ -19,15 +20,46 @@ import { Dash, Person, Section, Stat } from './parts';
 import { PayDetail } from './PayDetail';
 import '../pay.css';
 
+const XODIM = 'xodim';
+
 /** «Oylik» ko'rinishi (admin): fond, xodimlar jadvali, tanlangan xodim hisobi. Yopilgan oylar — `/payroll/closed`. */
 export function PayrollView({ data }: { data: PayrollData }) {
   const { t } = useTranslation('payroll');
-  const [selectedId, setSelectedId] = useState(data.employees[0]?.id ?? '');
+  const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Tanlangan xodim URL'da (`?xodim=<id>`): havola bilan ulashiladi, «orqaga» panelni yopadi.
+  const selectedId = params.get(XODIM) ?? '';
+  const select = (id: string) =>
+    setParams(
+      (p) => {
+        const next = new URLSearchParams(p);
+        next.set(XODIM, id);
+        return next;
+      },
+      // Panel ochiqligida boshqa qator — tarixni ko'paytirmaydi (bitta «orqaga» yopadi).
+      { replace: Boolean(selectedId), state: { [XODIM]: true }, preventScrollReset: true },
+    );
+  const close = () => {
+    if ((location.state as Record<string, unknown> | null)?.[XODIM]) void navigate(-1);
+    else
+      setParams(
+        (p) => {
+          const next = new URLSearchParams(p);
+          next.delete(XODIM);
+          return next;
+        },
+        { replace: true, preventScrollReset: true },
+      );
+  };
   const rate = data.rate;
   const tot = payTotals(data.employees, rate);
   const month = monthName(t, data.month, true);
   const closed = data.closed.some((c) => c.month === data.month);
   const selected = data.employees.find((e) => e.id === selectedId);
+  // Yopilayotgan panel oxirgi xodim bilan chiqib ketadi (chiqish animatsiyasi, `Drawer open`).
+  const [shown, setShown] = useState(selected);
+  if (selected && selected !== shown) setShown(selected);
 
   const exportCsv = () => {
     downloadCsv(`oylik-${data.month}.csv`, [
@@ -164,7 +196,7 @@ export function PayrollView({ data }: { data: PayrollData }) {
                   e={e}
                   rate={rate}
                   selected={e.id === selectedId}
-                  onSelect={() => setSelectedId(e.id)}
+                  onSelect={() => select(e.id)}
                 />
               ))}
             </tbody>
@@ -188,7 +220,7 @@ export function PayrollView({ data }: { data: PayrollData }) {
         </div>
       </Section>
 
-      {selected && <PayDetail data={data} e={selected} />}
+      {shown && <PayDetail data={data} e={shown} open={Boolean(selected)} onClose={close} />}
     </>
   );
 }

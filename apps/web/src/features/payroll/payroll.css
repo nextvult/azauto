@@ -1,14 +1,12 @@
 /* Oylik va davomat (maket 17-oylik) — umumiy qism (qobiq, bo'lim, ko'rsatkich, jadval, oynalar).
    Ko'rinishlarga xos uslub o'z faylida: pay.css, attendance.css, my.css. Ranglar faqat tokenlar. */
-.pr-tabs {
-  margin-bottom: var(--space-4);
-}
 /* Asboblar qatori: namuna belgisi + oy tanlash */
 .pr-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 12px;
+  min-height: 34px; /* oy tanlagichsiz tabda ham (Yopilgan oylar) mazmun joyidan siljimaydi */
   margin-bottom: var(--space-4);
 }
 .pr-toolbar svg {
@@ -399,6 +397,7 @@
 /* --- Jadvallar (maket .table) --- */
 .pr-table-wrap,
 .pr-dav-wrap {
+  position: relative; /* yashirin (absolute) caption ham shu ichida kesiladi — sahifa yonga surilmaydi */
   overflow: auto;
 }
 .pr-table {

@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { API, apiErrorOf, http, makeAdmin, makeUser, server } from '@/test';
+import { API, apiErrorOf, delay, http, makeAdmin, makeUser, server } from '@/test';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import CompanySettingsPage from './pages/CompanySettingsPage';
 import { settingsPageKeys } from './keys';
@@ -302,5 +302,23 @@ describe('F.8.1 /settings/company', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Qaytarish' }));
     expect(await screen.findByText("Ruxsat yo'q.")).toBeInTheDocument();
     expect(screen.getByLabelText('Kompaniya nomi')).toHaveValue('Avto Plus');
+  });
+});
+
+describe('silliq yuklanish', () => {
+  it('sozlamalar kelguncha karta shaklidagi skelet (spinner emas), keyin forma', async () => {
+    const backend = createSettingsBackend({ 'company.name': 'Avto Plus' });
+    server.use(...backend.handlers);
+    // Javobsiz handler keyingisiga o'tadi: faqat kechikish qo'shadi.
+    server.use(
+      http.get(`${API}/settings`, async () => {
+        await delay(50);
+      }),
+    );
+    renderWithProviders(<CompanySettingsPage />, { user: makeAdmin() });
+    const skeleton = await screen.findByRole('status', { name: 'Yuklanmoqda…' });
+    expect(skeleton.querySelector('.settings-card')).not.toBeNull();
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(await nameInput()).toHaveValue('Avto Plus');
   });
 });

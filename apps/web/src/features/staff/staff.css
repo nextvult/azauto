@@ -1,8 +1,5 @@
 /* Xodimlar (maket 16-xodimlar). Qiymatlar maket CSS'idan; ranglar faqat tokenlar. */
 
-.st-tabs {
-  margin-bottom: var(--space-4);
-}
 .st-icon-btn.ui-button {
   width: var(--touch-target);
   padding: 0;

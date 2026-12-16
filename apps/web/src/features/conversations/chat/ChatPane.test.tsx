@@ -30,6 +30,7 @@ import {
 } from './testing/fixtures';
 import type * as ChatApi from './api';
 import type { ConversationDetail } from './types';
+import { safeFileUrl } from '@/lib/safeUrl';
 
 // jsdom `File` ni Node `fetch` (undici) FormData'da yubora olmaydi (NETWORK) — yuklash API'si
 // shu faylda soxtalanadi; so'rov shakli `api.test.ts` da tekshiriladi.
@@ -448,6 +449,46 @@ describe('ChatPane — realtime (F.6.2: message.created / message.updated)', () 
     });
     expect(await screen.findByRole('img', { name: 'r.png' })).toHaveAttribute('src', '/f/p.png');
     expect(state.messageRequests.some((q) => q.includes(`around=${m.id}`))).toBe(true);
+  });
+});
+
+describe('ChatPane — fayl havolasi xavfsizligi (X-6)', () => {
+  const fileOf = (url: string, mime = 'application/pdf') => ({
+    id: uuid(),
+    name: 'hujjat.pdf',
+    mime,
+    size: 10,
+    kind: 'FILE',
+    status: 'READY' as const,
+    url,
+    previewUrl: null,
+    width: null,
+    height: null,
+    durationSec: null,
+  });
+
+  it('safeFileUrl: faqat http(s), blob va nisbiy yo‘l', () => {
+    expect(safeFileUrl('https://cdn.test/a.pdf')).toBe('https://cdn.test/a.pdf');
+    expect(safeFileUrl('/f/a.pdf')).toBe('/f/a.pdf');
+    expect(safeFileUrl('blob:http://x/1')).toBe('blob:http://x/1');
+    expect(safeFileUrl('javascript:alert(1)')).toBeNull();
+    expect(safeFileUrl('data:text/html,<b>x</b>')).toBeNull();
+    expect(safeFileUrl('data:image/png;base64,AAA')).toBeNull();
+    expect(safeFileUrl('//evil.test/a')).toBeNull();
+    expect(safeFileUrl('java\tscript:alert(1)')).toBeNull();
+  });
+
+  it('`javascript:` havolali fayl — havola yo‘q, faqat nom; xavfsizi — havola', async () => {
+    setupChat({
+      history: [
+        msg({ text: null, type: 'FILE', file: fileOf('javascript:alert(1)') }),
+        msg({ text: null, type: 'FILE', file: { ...fileOf('/f/ok.pdf'), name: 'ok.pdf' } }),
+      ],
+    });
+    renderChat();
+    expect(await screen.findByText(/hujjat\.pdf/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /hujjat\.pdf/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /ok\.pdf/ })).toHaveAttribute('href', '/f/ok.pdf');
   });
 });
 

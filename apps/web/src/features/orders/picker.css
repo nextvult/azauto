@@ -1,0 +1,258 @@
+/* «Yangi buyurtma» › 2-bosqich (tovar tanlash): `ProductPicker` bilan alohida (lazy) chunk'da. */
+.no-kbd {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--color-border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: var(--font-weight-medium) var(--font-size-xs) / 1 var(--font-family-mono);
+  white-space: nowrap;
+}
+.no-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.no-make {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+.no-make b {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+.no-make .or-ico {
+  width: 12px;
+  height: 12px;
+}
+.no-tile {
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 10px 0 6px;
+  color: var(--color-text);
+}
+.no-tile__img {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+}
+.no-tile__img .or-ico {
+  width: 14px;
+  height: 14px;
+}
+.no-tile small {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+.no-tile[aria-pressed='true'] {
+  font-weight: var(--font-weight-bold);
+}
+.no-tile[aria-pressed='true'] .no-tile__img {
+  background: var(--color-surface);
+  color: var(--color-accent-text);
+}
+.no-tile[aria-pressed='true'] small {
+  color: var(--color-accent-text);
+  opacity: 0.8;
+}
+.no-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.no-search-row .no-input-ico {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.no-search-row > select {
+  flex: none;
+  width: 150px;
+}
+.no-results {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.no-results__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.no-results__head b {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+.no-results__note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.no-results__note .or-ico {
+  width: 14px;
+  height: 14px;
+}
+.no-results__empty {
+  margin: 0;
+  padding: 24px 14px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
+  text-align: center;
+}
+.no-product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px 130px 128px;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color var(--duration-fast) var(--ease);
+}
+.no-results[data-mode='wholesale'] .no-product {
+  grid-template-columns: 40px minmax(0, 1fr) 190px 120px 190px;
+}
+.no-product:last-child {
+  border-bottom: 0;
+}
+.no-product:hover {
+  background: var(--color-surface-2);
+}
+.no-product[data-out] {
+  opacity: 0.55;
+}
+.no-product[data-out]:hover {
+  background: transparent;
+}
+.no-product__main {
+  min-width: 0;
+}
+.no-product__img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+}
+.no-stock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+.no-stock > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 0;
+  border-radius: 5px;
+  background: var(--color-surface-2);
+  line-height: var(--line-height-tight);
+}
+.no-stock dd {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.no-stock > div[data-zero] {
+  opacity: 0.45;
+}
+.no-stock__total {
+  margin-top: 3px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+.no-product__action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.no-qty-input.ui-input {
+  width: 56px;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 6px;
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+@media (max-width: 1180px) {
+  .no-product {
+    grid-template-columns: minmax(0, 1fr) 180px 116px 120px;
+    gap: 10px;
+  }
+  .no-results[data-mode='wholesale'] .no-product {
+    grid-template-columns: 40px minmax(0, 1fr) 170px 110px 186px;
+    gap: 10px;
+  }
+}
+@media (max-width: 1024px) {
+  .no-product,
+  .no-results[data-mode='wholesale'] .no-product {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .no-product__img {
+    display: none;
+  }
+  .no-product__stock {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    max-width: 270px;
+  }
+  .no-product .no-price {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .no-product__action {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .no-results__order {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .no-search-row > select {
+    flex: 1 1 120px;
+    width: auto;
+  }
+  .no-product__stock {
+    max-width: none;
+  }
+  .no-product__action {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+}

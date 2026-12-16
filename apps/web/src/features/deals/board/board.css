@@ -634,3 +634,9 @@
 .ui-menu-item__icon > .deal-card-reply {
   margin: 3.5px;
 }
+
+/* Yuklanish skeleti (BoardSkeleton): haqiqiy ustun/kartochka o'lchamlarida, ortig'i yashirin. */
+.deal-skeleton .deal-list-scroll,
+.deal-list-scroll.deal-skeleton {
+  overflow: hidden;
+}

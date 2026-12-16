@@ -6,11 +6,12 @@ import { errorMessage, isApiError } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useLocale } from '@/app/preferences';
 import { useIsMobile } from '@/lib/useIsMobile';
-import { Button, ErrorState, PageHeader, Spinner } from '@/ui';
+import { Button, ErrorState, PageHeader, Refreshing, Reveal } from '@/ui';
 import { CompleteTaskDialog } from '../components/CompleteTaskDialog';
 import { IconInfo, IconList, IconPlus, IconRepeat, IconRobot } from '../components/icons';
 import { TaskColumn } from '../components/TaskColumn';
 import { TaskDialog } from '../components/TaskDialog';
+import { TaskBoardSkeleton } from '../components/TasksSkeletons';
 import { TasksTabs } from '../components/TasksTabs';
 import { TasksToolbar } from '../components/TasksToolbar';
 import { presetDueAt, type DuePreset } from '../due';
@@ -44,6 +45,9 @@ export default function TasksPage() {
   }
   return <TasksBoardPage />;
 }
+
+/** Oyna yopiq paytdagi bo'sh qiymat (chizilmaydi: `useDialogPresence` oxirgi vazifani saqlaydi). */
+const NO_TASK = { id: '', version: 0 };
 
 function TasksBoardPage() {
   const { t } = useTranslation('tasks');
@@ -163,7 +167,7 @@ function TasksBoardPage() {
 
   let content;
   if (board.isPending) {
-    content = <Spinner label={t('common:loading')} />;
+    content = <TaskBoardSkeleton />;
   } else if (board.isError && !board.data) {
     content = (
       <ErrorState
@@ -175,8 +179,9 @@ function TasksBoardPage() {
   } else if (board.data) {
     const b = board.data;
     content = (
-      <>
-        <div className="tasks-board">
+      // Filtr/qidiruv almashganda eski doska qoladi (`keepPreviousData`), ustida yengil belgi.
+      <Refreshing busy={board.isPlaceholderData}>
+        <Reveal className="tasks-board">
           {TASK_COLUMNS.map((col) => (
             <TaskColumn
               key={`${col}:${filterKey}`}
@@ -192,8 +197,8 @@ function TasksBoardPage() {
               onDropTask={onDropTask}
             />
           ))}
-        </div>
-      </>
+        </Reveal>
+      </Refreshing>
     );
   }
 
@@ -227,13 +232,16 @@ function TasksBoardPage() {
         onClose={close}
         taskId={dialog.kind === 'edit' ? dialog.taskId : undefined}
       />
-      {dialog.kind === 'complete' && (
-        <CompleteTaskDialog
-          open
-          onClose={close}
-          task={{ id: dialog.task.id, version: dialog.task.version }}
-        />
-      )}
+      {/* Doim chiziladi (yopiq — hech narsa): yopilganda chiqish animatsiyasi oxirgi vazifa bilan. */}
+      <CompleteTaskDialog
+        open={dialog.kind === 'complete'}
+        onClose={close}
+        task={
+          dialog.kind === 'complete'
+            ? { id: dialog.task.id, version: dialog.task.version }
+            : NO_TASK
+        }
+      />
     </section>
   );
 }

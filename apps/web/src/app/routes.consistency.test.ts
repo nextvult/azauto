@@ -64,6 +64,8 @@ function contract(h: RouteHandle | undefined) {
     desktopOnly: h?.desktopOnly,
     listPath: h?.listPath,
     namespaces: h?.namespaces,
+    // Funksiya — solishtirib bo'lmaydi; bor-yo'qligi bir xil bo'lsin (oldindan yuklash unutilmasin).
+    prefetch: typeof h?.prefetch,
   };
 }
 

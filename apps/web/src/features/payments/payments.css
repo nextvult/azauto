@@ -291,6 +291,7 @@
 /* Jadval (maket .table.table-zich + .tl-qator) */
 .pay-table-wrap {
   overflow-x: auto;
+  position: relative; /* yashirin (absolute) caption ham shu ichida kesiladi — sahifa yonga surilmaydi */
 }
 .pay-table td {
   padding: 7px 10px;

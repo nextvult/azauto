@@ -6,7 +6,16 @@ import { usePipelineStagesQuery, usePublicSettingsQuery } from '@/app/bootQuerie
 import { useSegment } from '@/app/segmentStore';
 import { usePermission } from '@/auth/usePermission';
 import { formatDate } from '@/lib/format';
-import { Badge, Button, EmptyState, ErrorState, Spinner, toast } from '@/ui';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  ErrorState,
+  SkeletonGroup,
+  SkeletonSection,
+  toast,
+  usePresenceValue,
+} from '@/ui';
 import { DeleteSourceDialog } from '../components/DeleteSourceDialog';
 import { LeadSourceEditor } from '../components/LeadSourceEditor';
 import { LeadToggles } from '../components/LeadToggles';
@@ -59,6 +68,8 @@ export default function LeadSourcesPage() {
   const owners = useLeadOwners(canReadUsers || canReadBasic);
   const toggle = useUpdateLeadSource();
   const [editing, setEditing] = useState<Editing>(null);
+  // Muharrir yopilayotganda (chiqish animatsiyasi) oxirgi manba bilan qoladi.
+  const { value: editingShown, open: editingOpen } = usePresenceValue(editing);
   const [deleting, setDeleting] = useState<LeadSource | null>(null);
   const [pausing, setPausing] = useState<LeadSource | null>(null);
 
@@ -186,7 +197,13 @@ export default function LeadSourcesPage() {
 
   let body;
   if (sources.isPending) {
-    body = <Spinner label={t('common:loading')} />;
+    // Ikki ustun (kanallar | formalar) shaklida — ma'lumot kelganda siljimaydi.
+    body = (
+      <SkeletonGroup label={t('common:loading')} gap={16} className="ls-columns">
+        <SkeletonSection className="settings-card" rows={1} rowHeight={58} />
+        <SkeletonSection className="settings-card" rows={3} rowHeight={61} />
+      </SkeletonGroup>
+    );
   } else if (sources.isError) {
     body = (
       <ErrorState
@@ -199,7 +216,7 @@ export default function LeadSourcesPage() {
     const channels = sources.data.filter((s) => s.type === 'CHANNEL');
     const forms = sources.data.filter((s) => s.type !== 'CHANNEL');
     body = (
-      <div className="ls-columns" data-single={channels.length === 0 || undefined}>
+      <div className="ls-columns ui-reveal" data-single={channels.length === 0 || undefined}>
         {channels.length > 0 && (
           <section className="ls-section settings-card" aria-labelledby="ls-channels-title">
             <header className="settings-card__head">
@@ -296,9 +313,11 @@ export default function LeadSourcesPage() {
       </SettingsSlot>
       {canReadSettings && <LeadToggles canEdit={canManage} />}
       {body}
-      {editing && (
+      {editingShown && (
         <LeadSourceEditor
-          source={editing.source}
+          key={editingShown.source?.id ?? 'new'}
+          open={editingOpen}
+          source={editingShown.source}
           segment={segment}
           onClose={() => setEditing(null)}
         />

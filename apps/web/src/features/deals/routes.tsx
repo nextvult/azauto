@@ -13,6 +13,8 @@ export const dealsRoutes: RouteObject[] = [
       title: 'nav:deals',
       namespaces: ['deals', 'dealsUnsorted'],
       nav: { group: 'sales', order: 30, icon: 'deals', badgeKey: 'dealsUnsorted' },
+      prefetch: (qc) =>
+        import('@/features/deals/board/queries').then((m) => m.prefetchDealsBoard(qc)),
     }),
   },
 ];

@@ -5,6 +5,8 @@ import type { StaffUser } from '../schemas';
 import { useStaffForm, type StaffFormResult } from '../useStaffForm';
 
 export type UserFormDialogProps = {
+  /** `false` — yopilmoqda (chiqish animatsiyasi); standart `true`. */
+  open?: boolean;
   /** `null` — yangi xodim. */
   user: StaffUser | null;
   onClose: () => void;
@@ -12,7 +14,7 @@ export type UserFormDialogProps = {
 };
 
 /** Manba 4.11: «Yangi xodim» / «Tahrirlash: login» oynasi. */
-export function UserFormDialog({ user, onClose, onDone }: UserFormDialogProps) {
+export function UserFormDialog({ open = true, user, onClose, onDone }: UserFormDialogProps) {
   const { t } = useTranslation(['users', 'common']);
   const f = useStaffForm({ user, onDone });
   const { register } = f.form;
@@ -20,7 +22,7 @@ export function UserFormDialog({ user, onClose, onDone }: UserFormDialogProps) {
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       dismissOnOverlay={false}
       title={user ? t('form.editTitle', { login: user.login }) : t('form.createTitle')}

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useLocale } from '@/app/preferences';
-import { Button, ErrorState, Spinner } from '@/ui';
+import { Button, ErrorState, Skeleton, SkeletonGroup } from '@/ui';
 import { useClientTasks } from '../queries';
 import type { TaskCardData } from '../types';
 import { CompleteTaskDialog } from './CompleteTaskDialog';
@@ -37,7 +37,17 @@ export function ClientTasksPanel({ clientId, dealId }: ClientTasksPanelProps) {
   const due = useMemo(() => ({ now: new Date(), timeZone, locale }), [timeZone, locale]);
   const deal = dealId ?? undefined;
 
-  if (tasks.isPending) return <Spinner label={t('clientPanel.loading')} size="sm" />;
+  if (tasks.isPending) {
+    // Panel qatori shaklida (asosiy vazifa + tugma): karta ochilganda siljish bo'lmasin.
+    return (
+      <SkeletonGroup label={t('clientPanel.loading')} className="client-tasks">
+        <div className="client-tasks__row">
+          <Skeleton shape="block" width="60%" height={36} />
+          <Skeleton shape="block" width={120} height={36} />
+        </div>
+      </SkeletonGroup>
+    );
+  }
   if (tasks.isError) {
     return (
       <ErrorState

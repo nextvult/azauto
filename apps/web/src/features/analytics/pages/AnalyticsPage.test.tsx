@@ -89,6 +89,22 @@ describe('Analitika sahifalari', () => {
     }
   });
 
+  it("voronka sahifasi: manbalar boshida 6 ta, «Yana N ta manba» yoyadi va yig'adi", async () => {
+    const { user } = setup(AnalyticsFunnelPage, '/analytics/funnel');
+    const more = await screen.findByRole('button', { name: /^Yana \d+ ta manba$/ });
+    const list = document.getElementById('an-sources-list')!;
+    expect(list.children).toHaveLength(6);
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    expect(more).toHaveAttribute('aria-controls', 'an-sources-list');
+    const extra = Number(/\d+/.exec(more.textContent ?? '')![0]);
+    await user.click(more);
+    expect(list.children).toHaveLength(6 + extra);
+    const less = screen.getByRole('button', { name: 'Yig‘ish' });
+    expect(less).toHaveAttribute('aria-expanded', 'true');
+    await user.click(less);
+    expect(list.children).toHaveLength(6);
+  });
+
   it("xodimlar sahifasi: xodim tanlansa jadval qisqaradi, bo'lim almashadi", async () => {
     const { user } = setup(AnalyticsStaffPage, '/analytics/staff');
     const table = await screen.findByRole('table');

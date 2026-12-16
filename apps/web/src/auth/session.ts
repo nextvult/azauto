@@ -11,7 +11,7 @@ import {
   type AuthUser,
 } from './authStore';
 import { broadcastLogout, listenAuthBroadcast, startAuthBroadcast } from './broadcast';
-import { refreshAccessToken } from './refresh';
+import { refreshAccessToken, setRefreshUserChangedHandler, USER_CHANGED_CODE } from './refresh';
 
 export type SessionEndKind = 'logout' | 'force';
 
@@ -236,6 +236,11 @@ export function forceLogout(code?: string): void {
   endSession('force');
   navigate(to);
 }
+
+// Audit X-7: refresh boshqa xodim tokenini qaytarsa (boshqa tabda boshqa xodim kirgan) — bu tab
+// chiqadi: store, query keshi, qoralamalar `onSessionEnd` orqali tozalanadi, login sahifasida
+// «sessiya almashtirildi» xabari. Sahifa yangilansa yangi xodim bilan ochiladi.
+setRefreshUserChangedHandler(() => forceLogout(USER_CHANGED_CODE));
 
 // --- Parol almashtirish (F.4.10) ---
 

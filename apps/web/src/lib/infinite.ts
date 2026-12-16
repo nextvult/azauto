@@ -1,4 +1,5 @@
 import {
+  infiniteQueryOptions,
   keepPreviousData,
   useInfiniteQuery,
   type InfiniteData,
@@ -26,11 +27,18 @@ export type InfiniteListOptions<T> = {
   segment?: Segment;
 };
 
-/** F.5.4: kursorli ro'yxat. Filtr o'zgarsa key o'zgaradi va ro'yxat boshidan boshlanadi. */
-export function useInfiniteList<T>(
-  o: InfiniteListOptions<T>,
-): UseInfiniteQueryResult<InfiniteData<Page<T>>, ApiError> {
-  return useInfiniteQuery<Page<T>, ApiError, InfiniteData<Page<T>>, QueryKey, string | undefined>({
+/**
+ * Kursorli ro'yxat query sozlamalari (hook va `queryClient.prefetchInfiniteQuery` uchun bitta manba):
+ * oldindan yuklash (`handle.prefetch`) va sahifa bir xil `queryFn`/kalit bilan ishlaydi.
+ */
+export function infiniteListOptions<T>(o: InfiniteListOptions<T>) {
+  return infiniteQueryOptions<
+    Page<T>,
+    ApiError,
+    InfiniteData<Page<T>>,
+    QueryKey,
+    string | undefined
+  >({
     queryKey: o.queryKey,
     queryFn: ({ pageParam, signal }) =>
       api.get<Page<T>>(o.path, {
@@ -46,6 +54,13 @@ export function useInfiniteList<T>(
     enabled: o.enabled,
     staleTime: o.staleTime,
   });
+}
+
+/** F.5.4: kursorli ro'yxat. Filtr o'zgarsa key o'zgaradi va ro'yxat boshidan boshlanadi. */
+export function useInfiniteList<T>(
+  o: InfiniteListOptions<T>,
+): UseInfiniteQueryResult<InfiniteData<Page<T>>, ApiError> {
+  return useInfiniteQuery(infiniteListOptions(o));
 }
 
 /** Sahifalarni tekislaydi; takroriy `id` (socket tufayli joy almashgan yozuv) — birinchisi qoladi. */

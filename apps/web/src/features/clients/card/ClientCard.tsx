@@ -11,11 +11,12 @@ import { useDocumentTitleOverride } from '@/app/useDocumentMeta';
 import { usePermission } from '@/auth/usePermission';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { registerRealtimeHandlers } from '@/realtime/registry';
-import { Banner, Button, EmptyState, ErrorState, Spinner, Tabs, toast, type TabItem } from '@/ui';
+import { Banner, Button, EmptyState, ErrorState, Tabs, toast, type TabItem } from '@/ui';
 import { ClientsIcon } from '../icons';
 import { channelIcon, initials } from '../iconUtils';
 import type { ClientCard as ClientCardData } from '../types';
 import { ConflictDialog, PendingChangesBanner, SaveStatus } from './components/AutosaveUi';
+import { CardSkeleton } from './components/CardSkeleton';
 import { ComplaintsTab } from './components/ComplaintsTab';
 import { DealBlock } from './components/DealBlock';
 import { ExtraTab } from './components/ExtraTab';
@@ -131,7 +132,7 @@ export function ClientCard({ clientId, onClose, tab, onTabChange }: ClientCardPr
   if (gone?.reason === 'moved' && gone.to) {
     return <CardState title={t('state.moved', { segment: t(`segment.${gone.to}`) })} />;
   }
-  if (query.isPending) return <Spinner label={t('state.loading')} />;
+  if (query.isPending) return <CardSkeleton clientId={clientId} tab={tab} />;
   if (query.isError) {
     const e = query.error;
     // Buzuq id (`/clients/abc`) — backend 400 VALIDATION_ERROR qaytaradi: foydalanuvchi uchun bu ham «topilmadi».
@@ -436,7 +437,7 @@ function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: 
                 <p>{t(wholesale ? 'column.infoHintShop' : 'column.infoHint')}</p>
               </div>
             </div>
-            <div className="client-card__info-scroll">
+            <div className="client-card__info-scroll ui-reveal">
               <DealBlock card={card} />
               <Tabs items={tabs} value={current} onChange={setTab} label={t('tab.label')}>
                 {panel(current)}

@@ -11,6 +11,8 @@ export const notificationsRoutes: RouteObject[] = [
     path: 'notifications',
     ...page(() => import('@/features/notifications/pages/NotificationsPage'), {
       title: 'notifications:title',
+      prefetch: (qc) =>
+        import('@/features/notifications/queries').then((m) => m.prefetchNotifications(qc)),
     }),
   },
 ];

@@ -7,7 +7,6 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { errorMessage, isApiError, mapFieldErrors } from '@/api/errors';
 import { useLocale, useTheme } from '@/app/preferences';
-import { HOME_PATH } from '@/app/router';
 import { Banner, Button, Field, Input } from '@/ui';
 import { useLoginMutation } from '../api';
 import { BrandMark } from '../BrandMark';
@@ -78,7 +77,8 @@ export default function LoginPage(): ReactNode {
     setFormError(null);
     try {
       await mutation.mutateAsync(values);
-      void navigate(HOME_PATH, { replace: true });
+      // `/` — `HomeRedirect` rolga mos bosh sahifani tanlaydi (ruxsat/segment bo'yicha).
+      void navigate('/', { replace: true });
     } catch (e) {
       if (mapFieldErrors(e, setError)) return;
       // F.4.8: `429` — daqiqa `Retry-After` dan (matnda), tugmada teskari sanoq.

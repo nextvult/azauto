@@ -1123,3 +1123,10 @@ a.chat-name:hover {
   font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
+
+/* Yuklanish skeleti (ChatSkeleton): `.chat-scroll` chetlari bilan, pufakchalar tepadan. */
+.chat-skeleton__history {
+  align-content: start;
+  overflow: hidden;
+  padding: 14px 24px 18px;
+}

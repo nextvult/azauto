@@ -1,11 +1,20 @@
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import type { Segment } from '@azauto/shared';
+import {
+  useQuery,
+  type QueryClient,
+  type QueryKey,
+  type UseQueryResult,
+} from '@tanstack/react-query';
 import { api } from '@/api/client';
 import type { ApiError } from '@/api/errors';
-import { useSegment } from '@/app/segmentStore';
-import { useInfiniteList } from '@/lib/infinite';
+import { cleanParams } from '@/api/keys';
+import { getCurrentSegment, useSegment } from '@/app/segmentStore';
+import { useAuthStore } from '@/auth/authStore';
+import { useInfiniteList, type Page } from '@/lib/infinite';
 import { conversationKeys } from '../keys';
 import type { Conversation, ConversationCounts, InboxFilters } from '../types';
 import { flattenConversations, type ConversationPages } from './cache';
+import { parseFilters, toRequestFilters } from './filters';
 import { useMemo } from 'react';
 
 /** A.5.2: inbox sahifasi 50 ta (2.5.2). */
@@ -29,6 +38,52 @@ export function useConversationList(filters: InboxFilters) {
     [query.data],
   );
   return { query, items, segment };
+}
+
+/** Standart (URL'siz) inbox so'rov filtri — sahifa birinchi ochilganda aynan shu. */
+export function defaultInboxFilters(): InboxFilters {
+  return toRequestFilters(parseFilters(new URLSearchParams()), {
+    term: '',
+    searchEnabled: false,
+    canFilterOwner: false,
+  });
+}
+
+/**
+ * `useSegment()` ning React'siz nusxasi (oldindan yuklash uchun): admin — tanlangani, boshqalar —
+ * `user.segment`. Sessiya yo'q bo'lsa `null` (oldindan yuklanmaydi).
+ */
+function activeSegment(): Segment | null {
+  const user = useAuthStore.getState().user;
+  if (!user) return null;
+  return getCurrentSegment() ?? user.segment ?? 'RETAIL';
+}
+
+/**
+ * Menyu bandiga hover/oldindan yuklash: `/inbox` birinchi sahifasi (kalit, sahifa hajmi va so'rov
+ * `useConversationList` → `useInfiniteList` bilan bir xil).
+ */
+export function prefetchInbox(qc: QueryClient): Promise<void> {
+  const segment = activeSegment();
+  if (!segment) return Promise.resolve();
+  const filters = defaultInboxFilters();
+  return qc.prefetchInfiniteQuery<
+    Page<Conversation>,
+    ApiError,
+    Page<Conversation>,
+    QueryKey,
+    string | undefined
+  >({
+    queryKey: conversationKeys.list(segment, filters),
+    queryFn: ({ pageParam, signal }) =>
+      api.get<Page<Conversation>>('/conversations', {
+        query: { ...cleanParams(filters), cursor: pageParam, limit: INBOX_PAGE_SIZE },
+        signal,
+      }),
+    initialPageParam: undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    staleTime: LIST_STALE_MS,
+  });
 }
 
 /** `GET /conversations/counts` (2.5.4): «Javobsiz N», «Yangi kelganlar N», menyu belgisi. */

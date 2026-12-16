@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { usePermission } from '@/auth/usePermission';
 import { Button, Checkbox, Dialog, Field, Input, Select } from '@/ui';
 import { money, parseAmount } from '../format';
 import { DlIcon } from '../icons';
@@ -71,6 +72,7 @@ function AddDeliveryForm({
   onSubmit: (v: NewDelivery) => void;
 }) {
   const { t } = useTranslation('delivery');
+  const canPrices = usePermission('settings.manage'); // zona narxi faqat adminga
   const [courierId, setCourierId] = useState(couriers[0]?.id ?? '');
   const [zone, setZone] = useState<DeliveryZone>('near');
   const [address, setAddress] = useState(order.address);
@@ -116,7 +118,9 @@ function AddDeliveryForm({
             onChange={(e) => setZone(e.target.value as DeliveryZone)}
             options={zones.map((z) => ({
               value: z.id,
-              label: t('addDialog.zoneOption', { label: z.label, price: money(z.price) }),
+              label: canPrices
+                ? t('addDialog.zoneOption', { label: z.label, price: money(z.price) })
+                : z.label,
             }))}
           />
         </Field>

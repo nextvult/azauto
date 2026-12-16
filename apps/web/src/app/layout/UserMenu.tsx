@@ -8,7 +8,7 @@ import { useSegmentSwitch } from '@/app/segmentStore';
 import { useAuth } from '@/auth/useAuth';
 import { useEscStack } from '@/lib/hotkeys';
 import { requestNotificationPermission, SystemMenuSection } from '@/pwa';
-import { Button, Checkbox } from '@/ui';
+import { Button, Checkbox, usePresence } from '@/ui';
 
 // Xodim menyusi (manba 3.2, F.12.6): ism va rol; Mening akkauntim; Ko'rinish (Savdo turi — faqat
 // `segment.switch`, Til, Qorong'i fon, Ovozli bildirishnoma); Chiqish.
@@ -30,6 +30,8 @@ export function UserMenu(props: {
   const theme = useTheme();
   const sound = useSound();
   const [open, setOpen] = useState(false);
+  // Yopilganda panel EXIT_MS so'nib ketadi (ui/presence.ts).
+  const { mounted, closing } = usePresence(open);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -74,8 +76,15 @@ export function UserMenu(props: {
         )}
         <ShellIcon name="chevronDown" className="user-menu__chevron" />
       </Button>
-      {open && (
-        <div id={panelId} className="user-menu__panel" role="group" aria-label={t('userMenu.open')}>
+      {mounted && (
+        <div
+          id={panelId}
+          className="user-menu__panel"
+          role="group"
+          aria-label={t('userMenu.open')}
+          data-state={closing ? 'closed' : undefined}
+          inert={closing}
+        >
           <div className="user-menu__who">
             <span className="shell-avatar shell-avatar--lg" aria-hidden="true">
               {avatar}

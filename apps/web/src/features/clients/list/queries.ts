@@ -6,12 +6,14 @@ import {
   useQuery,
   useQueryClient,
   type QueryClient,
+  type QueryKey,
   type UseQueryResult,
 } from '@tanstack/react-query';
 import { api } from '@/api/client';
 import type { ApiError } from '@/api/errors';
-import { useSegment } from '@/app/segmentStore';
-import { useFlatItems, useInfiniteList } from '@/lib/infinite';
+import { cleanParams } from '@/api/keys';
+import { getActiveSegment, useSegment } from '@/app/segmentStore';
+import { useFlatItems, useInfiniteList, type Page } from '@/lib/infinite';
 import {
   clientKeys,
   clientStaffKeys,
@@ -19,6 +21,7 @@ import {
   type ClientCountsFilters,
   type ClientListFilters,
 } from '../keys';
+import { parseClientsUrl } from './filters';
 import type { AssignResult, ClientCard, ClientCounts, ClientListItem, TrashResult } from '../types';
 
 /** 1.13.1 / F.5.4: mijozlar ro'yxati 20 tadan. */
@@ -41,6 +44,38 @@ export function useClientsList(filters: ClientListFilters) {
   });
   const items = useFlatItems(query.data);
   return { query, items };
+}
+
+/** Standart (URL'siz) `/clients` ro'yxat filtri — sahifa birinchi ochilganda aynan shu. */
+export function defaultClientListFilters(): ClientListFilters {
+  return { tab: parseClientsUrl(new URLSearchParams()).tab, q: undefined, ownerId: undefined };
+}
+
+/**
+ * Menyu bandiga hover/oldindan yuklash: `/clients` birinchi sahifasi (kalit, sahifa hajmi va so'rov
+ * `useClientsList` → `useInfiniteList` bilan bir xil).
+ */
+export function prefetchClientsList(qc: QueryClient): Promise<void> {
+  const segment = getActiveSegment();
+  if (!segment) return Promise.resolve();
+  const filters = defaultClientListFilters();
+  return qc.prefetchInfiniteQuery<
+    Page<ClientListItem>,
+    ApiError,
+    Page<ClientListItem>,
+    QueryKey,
+    string | undefined
+  >({
+    queryKey: clientKeys.list(segment, filters),
+    queryFn: ({ pageParam, signal }) =>
+      api.get<Page<ClientListItem>>('/clients', {
+        query: { ...cleanParams(filters), cursor: pageParam, limit: CLIENTS_PAGE_SIZE },
+        signal,
+      }),
+    initialPageParam: undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    staleTime: CLIENTS_STALE_MS,
+  });
 }
 
 export function useClientCounts(

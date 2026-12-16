@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PAYROLL_DEMO } from './demo';
 import { payrollKeys } from './keys';
 import type { PayrollData } from './types';
@@ -13,6 +13,8 @@ export function usePayrollMonth(ym: string) {
     queryFn: (): Promise<PayrollData | null> =>
       Promise.resolve(ym === PAYROLL_DEMO.month ? structuredClone(PAYROLL_DEMO) : null),
     staleTime: Infinity,
+    // Oy almashganda eski oy ko'rinib turadi (`Refreshing`), bo'sh skelet emas.
+    placeholderData: keepPreviousData,
   });
 }
 

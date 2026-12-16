@@ -59,11 +59,15 @@
   --z-dialog: 300;
   --z-toast: 400;
 
-  /* Harakat (≤ 200 ms; prefers-reduced-motion base.css'da o'chiriladi) */
+  /* Harakat (≤ 200 ms; prefers-reduced-motion base.css'da o'chiriladi). Faqat opacity/transform.
+     fast — hover, chiqish (ui/presence.ts EXIT_MS bilan teng); oddiy — menyu, tab; slow — oyna,
+     mazmun paydo bo'lishi. --ease — kirish (sekinlashadi), --ease-exit — chiqish (tezlashadi). */
   --duration-fast: 120ms;
   --duration: 160ms;
   --duration-slow: 200ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --stagger-step: 24ms; /* ro'yxat qatorlari orasidagi kechikish (10 tagacha) */
 
   /* Xavfsiz hududlar (F.14.4, viewport-fit=cover) */
   --safe-top: env(safe-area-inset-top, 0px);

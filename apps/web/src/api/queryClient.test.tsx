@@ -59,10 +59,10 @@ function observe(
 }
 
 describe('createQueryClient: standart qiymatlar (F.5.1)', () => {
-  it('T13: staleTime 30 s, gcTime 5 daqiqa, focus/reconnect da qayta olish', () => {
+  it('T13: staleTime 30 s, gcTime 30 daqiqa, focus/reconnect da qayta olish', () => {
     const o = createQueryClient().getDefaultOptions();
     expect(o.queries?.staleTime).toBe(30_000);
-    expect(o.queries?.gcTime).toBe(5 * 60_000);
+    expect(o.queries?.gcTime).toBe(30 * 60_000);
     expect(o.queries?.refetchOnWindowFocus).toBe(true);
     expect(o.queries?.refetchOnReconnect).toBe(true);
     expect(o.mutations?.retry).toBe(0);

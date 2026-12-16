@@ -1,7 +1,2 @@
-import { MyPayView } from '../components/MyPayView';
-import { PayrollLayout } from '../components/PayrollLayout';
-
-/** Oylik va davomat › Mening oyligim (`/payroll/my`): xodimning o'z hisobi — namuna. */
-export default function MyPayPage() {
-  return <PayrollLayout>{(data) => <MyPayView data={data} />}</PayrollLayout>;
-}
+// Marshrut moduli: «Oylik va davomat» bo'limining umumiy komponenti (tab almashganda qayta mount yo'q).
+export { default } from './PayrollSection';

@@ -8,7 +8,7 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query';
 import { errorMessage, isApiError, type ApiError } from '@/api/errors';
-import { useSegment } from '@/app/segmentStore';
+import { getActiveSegment, useSegment } from '@/app/segmentStore';
 import { usePermission } from '@/auth/usePermission';
 import { toast } from '@/ui';
 import { tasksApi } from './api';
@@ -35,19 +35,41 @@ import type {
   TaskOwnerOption,
   TaskSaveResult,
 } from './types';
-import type { TaskBulkBody, TaskCompleteBody, TaskCreateBody, TaskPatchBody } from '@azauto/shared';
+import type {
+  Segment,
+  TaskBulkBody,
+  TaskCompleteBody,
+  TaskCreateBody,
+  TaskPatchBody,
+} from '@azauto/shared';
 
 /** Ro'yxat tez-tez o'zgaradi, lekin jonli yangilanish socket orqali: F.5.1 standarti (30 s). */
 export const BOARD_PAGE_SIZE = 20;
 export const DONE_PAGE_SIZE = 50;
 
+function boardQuery(segment: Segment, filters: TaskFilters) {
+  return {
+    queryKey: taskKeys.board(segment, filters),
+    queryFn: ({ signal }: { signal: AbortSignal }) => tasksApi.board(filters, signal),
+  };
+}
+
 export function useTaskBoard(filters: TaskFilters): UseQueryResult<TaskBoard, ApiError> {
   const segment = useSegment();
   return useQuery<TaskBoard, ApiError>({
-    queryKey: taskKeys.board(segment, filters),
-    queryFn: ({ signal }) => tasksApi.board(filters, signal),
+    ...boardQuery(segment, filters),
     placeholderData: keepPreviousData,
   });
+}
+
+/**
+ * `/tasks` doskasini oldindan yuklash (menyu bandiga hover/idle): sahifa standart filtr bilan
+ * (`{}` — URL'da filtr yo'q) AYNAN shu kalitni ishlatadi, shuning uchun ochilganda darhol chiziladi.
+ */
+export function prefetchTasksBoard(qc: QueryClient): Promise<void> {
+  const segment = getActiveSegment();
+  if (!segment) return Promise.resolve();
+  return qc.prefetchQuery(boardQuery(segment, {}));
 }
 
 export function useTaskCounts(

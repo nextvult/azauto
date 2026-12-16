@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { errorMessage } from '@/api/errors';
-import { Button, Checkbox, ErrorState, Spinner, Tabs, toast } from '@/ui';
+import { Button, Checkbox, ErrorState, Reveal, SkeletonList, Tabs, toast } from '@/ui';
 import { dayIndex, hhmm, initials, zonedParts } from '../format';
 import { DashIcon, type DashIconName } from '../icons';
 import { useCompleteTask } from '../queries';
@@ -209,11 +209,8 @@ export function MyTasks({ board, doneToday, clock, meName, onNewTask }: MyTasksP
 
   let body;
   if (board.isPending) {
-    body = (
-      <div className="db-center">
-        <Spinner label={t('tasks.title')} />
-      </div>
-    );
+    // Vazifa qatori tuzilishida (67 px) — ro'yxat kelganda siljish yo'q.
+    body = <SkeletonList rows={3} rowHeight={67} label={t('tasks.title')} />;
   } else if (board.error || !cols) {
     body = <ErrorState message={errorMessage(board.error)} onRetry={() => void board.refetch()} />;
   } else if (tab === 'upcoming') {
@@ -310,7 +307,9 @@ export function MyTasks({ board, doneToday, clock, meName, onNewTask }: MyTasksP
           </Button>
         </div>
       </div>
-      <div className="db-tasks__body">{body}</div>
+      <div className="db-tasks__body">
+        <Reveal key={board.isPending ? 'pending' : tab}>{body}</Reveal>
+      </div>
       <div className="db-card__foot">
         <span className="db-faint">{t('tasks.doneToday', { count: doneToday.length })}</span>
         <Link className="db-link" to="/tasks">

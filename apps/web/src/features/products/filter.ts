@@ -35,12 +35,21 @@ export function usd(n: number): string {
   return `$${n.toFixed(1)}`;
 }
 
+/**
+ * CSV katagi. Formula in'eksiyasidan himoya (OWASP «CSV Injection»): `=`, `+`, `-`, `@`, tab yoki CR
+ * bilan boshlanadigan MATN oldiga `'` qo'yiladi — Excel/LibreOffice uni formula deb bajarmaydi
+ * (raqamlar — o'zimiz hisoblagan son — tegilmaydi: manfiy son formula emas). Ajratuvchi (`;`),
+ * vergul, qo'shtirnoq yoki yangi qator bo'lsa katak qo'shtirnoqqa olinadi, ichidagi `"` ikkilanadi.
+ */
+export function csvCell(v: string | number): string {
+  let s = String(v);
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[;,"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
 /** CSV (eksport): `;` ajratuvchi, Excel uchun BOM. */
 export function toCsv(rows: readonly Product[], header: readonly string[]): string {
-  const esc = (v: string | number) => {
-    const s = String(v);
-    return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
+  const esc = csvCell;
   const lines = rows.map((p) =>
     [
       p.code,

@@ -5,7 +5,7 @@ import { errorMessage } from '@/api/errors';
 import { useLocale } from '@/app/preferences';
 import { formatDate } from '@/lib/format';
 import { NEXT_PAGE_ONCE } from '@/lib/infinite';
-import { Button, EmptyState, ErrorState, Spinner } from '@/ui';
+import { Button, EmptyState, ErrorState, SkeletonList } from '@/ui';
 import { nowMs } from '../presence/clock';
 import type { Conversation } from '../types';
 import { ConversationItem } from './ConversationItem';
@@ -109,7 +109,13 @@ export function ConversationList({
     [virtualizer],
   );
 
-  if (query.isPending) return <Spinner label={t('list.loading')} />;
+  if (query.isPending) {
+    return (
+      <div className="conv-list conv-list--skeleton">
+        <SkeletonList rows={12} rowHeight={ROW_ESTIMATE} label={t('list.loading')} />
+      </div>
+    );
+  }
   if (query.isError && items.length === 0) {
     return (
       <ErrorState

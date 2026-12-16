@@ -17,11 +17,17 @@ export function createAuthHandlers(user: AuthUser = makeUser()) {
       if (!parsed.success) return apiError(400, 'VALIDATION_ERROR', { fields: {} });
       const { login: _l, extension: _e, phone: _p, ...short } = user;
       return HttpResponse.json(
-        loginResponse.parse({ accessToken: makeAccessToken(), expiresIn: 900, user: short }),
+        loginResponse.parse({
+          accessToken: makeAccessToken({ sub: user.id }),
+          expiresIn: 900,
+          user: short,
+        }),
       );
     }),
     http.post(`${API}/auth/refresh`, () =>
-      HttpResponse.json(tokenResponse.parse({ accessToken: makeAccessToken(), expiresIn: 900 })),
+      HttpResponse.json(
+        tokenResponse.parse({ accessToken: makeAccessToken({ sub: user.id }), expiresIn: 900 }),
+      ),
     ),
     http.post(`${API}/auth/logout`, () => new HttpResponse(null, { status: 204 })),
     http.get(`${API}/auth/me`, ({ request }) =>
@@ -41,7 +47,7 @@ export function createAuthHandlers(user: AuthUser = makeUser()) {
       if (parsed.data.newPassword !== parsed.data.newPasswordConfirm)
         return apiError(400, 'AUTH_PASSWORDS_MISMATCH');
       return HttpResponse.json(
-        tokenResponse.parse({ accessToken: makeAccessToken(), expiresIn: 900 }),
+        tokenResponse.parse({ accessToken: makeAccessToken({ sub: user.id }), expiresIn: 900 }),
       );
     }),
   ];

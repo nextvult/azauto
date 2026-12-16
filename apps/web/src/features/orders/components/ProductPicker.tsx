@@ -15,6 +15,7 @@ import {
 } from '../icons';
 import type { Catalog, OrderMode, Product } from '../types';
 import { Stepper } from './Stepper';
+import '../picker.css';
 
 export type ProductPickerProps = {
   mode: OrderMode;

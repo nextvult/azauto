@@ -3,7 +3,17 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, isApiError, validationErrorFromZod } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
-import { Banner, Button, Dialog, Field, Input, Select, Textarea, toast } from '@/ui';
+import {
+  Banner,
+  Button,
+  Dialog,
+  Field,
+  Input,
+  Select,
+  Textarea,
+  toast,
+  usePresenceValue,
+} from '@/ui';
 import { settingDefault } from '@azauto/shared';
 import { isStaleError, useCompleteTask } from '../queries';
 import type { TaskCompleteResult } from '../types';
@@ -20,12 +30,14 @@ export type CompleteTaskDialogProps = {
 };
 
 /** «✓ Bajarildi» — natija oynasi (3.8.1): natija (majburiy), izoh va keyingi sana. */
-export function CompleteTaskDialog({ open, onClose, task, onDone }: CompleteTaskDialogProps) {
-  if (!open) return null;
-  return <CompleteBody onClose={onClose} task={task} onDone={onDone} />;
+export function CompleteTaskDialog(props: CompleteTaskDialogProps) {
+  // Yopilganda chiqish animatsiyasi davomida oxirgi vazifa bilan qoladi.
+  const { value, open } = usePresenceValue(props.open ? props : null);
+  if (!value) return null;
+  return <CompleteBody {...value} open={open} />;
 }
 
-function CompleteBody({ onClose, task, onDone }: Omit<CompleteTaskDialogProps, 'open'>) {
+function CompleteBody({ open, onClose, task, onDone }: CompleteTaskDialogProps) {
   const { t } = useTranslation('tasks');
   const formId = useId();
   const settings = usePublicSettingsQuery();
@@ -88,7 +100,7 @@ function CompleteBody({ onClose, task, onDone }: Omit<CompleteTaskDialogProps, '
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       title={t('complete.title')}
       dismissOnOverlay={false}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
-import { Badge, Button, EmptyState, ErrorState, Field, Select, Spinner, toast } from '@/ui';
+import { Badge, Button, EmptyState, ErrorState, Field, Select, SkeletonList, toast } from '@/ui';
 import type { ClientCard, ClientProductRequest } from '../../types';
 import { useCardFormat } from '../format';
 import {
@@ -82,7 +82,7 @@ export function RequestsTab({ card }: { card: ClientCard }) {
     <div className="client-card__requests">
       <Button onClick={() => setAdding(true)}>{t('request.add')}</Button>
       {query.isPending ? (
-        <Spinner />
+        <SkeletonList rows={3} avatar={false} rowHeight={60} />
       ) : query.isError ? (
         <ErrorState
           message={errorMessage(query.error)}
@@ -92,7 +92,7 @@ export function RequestsTab({ card }: { card: ClientCard }) {
       ) : query.data.length === 0 ? (
         <EmptyState title={t('request.empty')} />
       ) : (
-        <ul className="client-card__records">
+        <ul className="client-card__records ui-stagger">
           {query.data.map((r) => (
             <li key={r.id}>
               <Badge tone={r.status === 'PENDING' ? 'warning' : 'success'}>

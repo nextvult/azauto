@@ -23,8 +23,10 @@ const resultRows = () =>
 describe("CatalogPage (namuna ma'lumot)", () => {
   it("maketdagi boshlang'ich holat: «Cobalt» bo'yicha 3 natija; tafsilot bu sahifada yo'q", async () => {
     setup();
-    expect(await screen.findByText("Namuna ma'lumot")).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: 'Raqam yoki mashina' })).toHaveValue('Cobalt');
+    expect(screen.getByText("Namuna ma'lumot")).toBeInTheDocument();
+    expect(await screen.findByRole('textbox', { name: 'Raqam yoki mashina' })).toHaveValue(
+      'Cobalt',
+    );
     expect(resultRows()).toHaveLength(3);
     expect(screen.queryByText('Chevrolet Cobalt / Gentra / Nexia 3')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Tovar bazasi' })).toHaveAttribute('href', '/products');
@@ -68,7 +70,8 @@ describe("CatalogPage (namuna ma'lumot)", () => {
 
   it("«Kolodka qo'shish» oynasi validatsiya qiladi va kartochkani qo'shadi", async () => {
     const { user } = setup();
-    await user.click(await screen.findByRole('button', { name: "Kolodka qo'shish" }));
+    await screen.findByRole('textbox', { name: 'Raqam yoki mashina' });
+    await user.click(screen.getByRole('button', { name: "Kolodka qo'shish" }));
     const dialog = screen.getByRole('dialog', { name: "Kolodka qo'shish" });
     await user.click(within(dialog).getByRole('button', { name: 'Saqlash' }));
     expect(within(dialog).getAllByText("To'ldiring").length).toBeGreaterThan(0);

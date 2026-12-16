@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getCurrentSegment } from '@/app/segmentStore';
-import { API, apiErrorOf, http, HttpResponse, makeAdmin, server } from '@/test';
+import { API, apiErrorOf, delay, http, HttpResponse, makeAdmin, server } from '@/test';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { getBadge } from './badges';
 import { NotificationsPanel } from './components/NotificationsPanel';
@@ -355,5 +355,22 @@ describe('/notifications sahifasi', () => {
     renderWithProviders(<NotificationsPage />, { route: '/notifications' });
     expect(await screen.findByRole('button', { name: /o.qildi/i })).toBeInTheDocument();
     expect(await screen.findByText('Sahifadagi')).toBeInTheDocument();
+  });
+});
+
+describe('NotificationsPanel: silliqlik', () => {
+  it("ro'yxat yuklanguncha qator skeleti (spinner emas), keyin bildirishnomalar", async () => {
+    const { user } = setup([makeNotification()]);
+    server.use(
+      http.get(`${API}/notifications`, async () => {
+        await delay(50);
+        return HttpResponse.json({ items: [], nextCursor: null });
+      }),
+    );
+    const panel = await openPanel(user, 1);
+    const skeleton = await within(panel).findByRole('status', { name: 'Yuklanmoqda…' });
+    expect(skeleton).toHaveAttribute('aria-busy', 'true');
+    expect(within(panel).queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(await within(panel).findByText("Bildirishnoma yo'q")).toBeInTheDocument();
   });
 });

@@ -154,6 +154,12 @@ export function installPolyfills(): void {
     BroadcastChannel: MockBroadcastChannel,
   });
   if (!Element.prototype.scrollIntoView) Element.prototype.scrollIntoView = () => {};
+  // jsdom «Not implemented: window.scrollTo» (Shell'dagi `ScrollRestoration`) — jim no-op.
+  Object.defineProperty(window, 'scrollTo', {
+    configurable: true,
+    writable: true,
+    value: () => {},
+  });
 }
 
 export function resetPolyfills(): void {

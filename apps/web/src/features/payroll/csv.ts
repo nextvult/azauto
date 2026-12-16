@@ -1,7 +1,17 @@
+/**
+ * Bitta katak (backend `csvCell` bilan bir xil). Formula in'eksiyasidan himoya: `=`, `@`, tab, CR
+ * yoki `+`/`-` (son emas) bilan boshlansa oldiga `'` qo'yiladi — Excel uni formula deb ishlatmaydi
+ * (manfiy son `-12.50` o'zgarmaydi). Qo'shtirnoq, vergul, nuqtali vergul, yangi qator — qo'shtirnoqda.
+ */
+export function csvCell(v: string): string {
+  let s = v;
+  if (/^[=@\t\r]/.test(s) || /^[+-](?![\d\s])/.test(s)) s = `'${s}`;
+  return /[",\r\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
 /** CSV (Excel uchun BOM bilan) yaratib yuklab berish — namuna ma'lumotdan, brauzerda. */
 export function toCsv(rows: readonly (readonly string[])[]): string {
-  const cell = (v: string) => (/[",\n;]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-  return rows.map((r) => r.map(cell).join(',')).join('\r\n');
+  return rows.map((r) => r.map(csvCell).join(',')).join('\r\n');
 }
 
 export function downloadCsv(filename: string, rows: readonly (readonly string[])[]): void {

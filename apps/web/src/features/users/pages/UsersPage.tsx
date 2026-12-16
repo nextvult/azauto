@@ -1,4 +1,5 @@
 import { ROLES, type Role } from '@azauto/shared';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { Can } from '@/auth/Can';
@@ -11,9 +12,12 @@ import {
   Field,
   Input,
   Select,
-  Spinner,
+  Refreshing,
+  Reveal,
+  SkeletonTable,
   Table,
   toast,
+  usePresenceValue,
   type TableColumn,
 } from '@/ui';
 import { DeleteUserDialog } from '../components/DeleteUserDialog';
@@ -33,6 +37,9 @@ function displayPhone(phone: string): string {
 }
 
 /** F.8.1 `/settings/users` — «Xodimlar va loginlar» (manba 4.11, `users.manage`). */
+/** Jadval qatori balandligi (avatar + ism/login) — skelet qatori shunga teng. */
+const USER_ROW_PX = 49;
+
 export default function UsersPage() {
   const { t } = useTranslation(['users', 'shell', 'common']);
   const { user: me } = useAuth();
@@ -145,7 +152,11 @@ export default function UsersPage() {
   ];
 
   function renderList() {
-    if (list.isPending) return <Spinner label={t('list.loading')} />;
+    if (list.isPending) {
+      return (
+        <SkeletonTable rows={8} columns={7} rowHeight={USER_ROW_PX} label={t('list.loading')} />
+      );
+    }
     if (list.isError && !list.data) {
       return (
         <ErrorState
@@ -173,15 +184,16 @@ export default function UsersPage() {
       );
     }
     return (
-      <>
-        <div className="users-scroll">
+      // Qidiruv/rol/holat almashganda eski ro'yxat qoladi (`keepPreviousData`), ustida yengil belgi.
+      <Refreshing busy={list.isPlaceholderData}>
+        <Reveal className="users-scroll">
           <Table
             aria-label={t('list.caption')}
             columns={columns}
             rows={p.users}
             rowKey={(u) => u.id}
           />
-        </div>
+        </Reveal>
         {list.isFetchNextPageError && (
           <ErrorState message={errorMessage(list.error)} requestId={list.error?.requestId} />
         )}
@@ -193,12 +205,19 @@ export default function UsersPage() {
             </Button>
           </div>
         )}
-      </>
+      </Refreshing>
     );
   }
 
-  const d = p.dialog;
-  const du = p.dialogUser;
+  // Yopilgan oyna chiqish animatsiyasi davomida oxirgi holat bilan chiziladi (`open={false}`).
+  const live = useMemo(
+    () => (p.dialog ? { d: p.dialog, du: p.dialogUser } : null),
+    [p.dialog, p.dialogUser],
+  );
+  const shown = usePresenceValue(live);
+  const d = shown.value?.d;
+  const du = shown.value?.du;
+  const open = shown.open;
 
   return (
     <div className="users-page settings-stack">
@@ -256,6 +275,7 @@ export default function UsersPage() {
 
       {d?.kind === 'create' && (
         <UserFormDialog
+          open={open}
           user={null}
           onClose={p.close}
           onDone={() => {
@@ -267,6 +287,7 @@ export default function UsersPage() {
       {d?.kind === 'edit' && du && (
         <UserFormDialog
           key={du.id}
+          open={open}
           user={du}
           onClose={p.close}
           onDone={() => {
@@ -277,6 +298,7 @@ export default function UsersPage() {
       )}
       {d?.kind === 'delete' && du && (
         <DeleteUserDialog
+          open={open}
           user={du}
           onClose={p.close}
           onDeleted={() => {
@@ -285,7 +307,9 @@ export default function UsersPage() {
           }}
         />
       )}
-      {d?.kind === 'sessions' && du && <UserSessionsDialog user={du} onClose={p.close} />}
+      {d?.kind === 'sessions' && du && (
+        <UserSessionsDialog open={open} user={du} onClose={p.close} />
+      )}
     </div>
   );
 }

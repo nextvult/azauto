@@ -26,9 +26,9 @@ import {
   Field,
   Input,
   Select,
-  Spinner,
   Textarea,
   toast,
+  usePresenceValue,
 } from '@/ui';
 import { defaultDueAt, presetDueAt } from '../due';
 import { useCreateTask, usePatchTask, useTask, useTaskOwners } from '../queries';
@@ -39,6 +39,7 @@ import { CompleteTaskDialog } from './CompleteTaskDialog';
 import { autoLineText } from './format';
 import { IconCheck, IconClock, IconList, IconMessage, IconRobot } from './icons';
 import { canOwnTasks } from './ownerOptions';
+import { TaskFormSkeleton } from './TasksSkeletons';
 import '../tasks.css';
 
 export type TaskDialogProps = {
@@ -57,16 +58,19 @@ export type TaskDialogProps = {
  * feature'lar (mijoz kartasi, doska, chat) shu komponentni to'g'ridan-to'g'ri ochadi.
  */
 export function TaskDialog(props: TaskDialogProps) {
-  if (!props.open) return null;
-  return <TaskDialogOpen {...props} />;
+  // Yopilganda oyna darhol yo'qolmaydi: chiqish animatsiyasi davomida oxirgi mazmun bilan qoladi.
+  const { value, open } = usePresenceValue(props.open ? props : null);
+  if (!value) return null;
+  return <TaskDialogOpen {...value} open={open} />;
 }
 
-function TaskDialogOpen({ onClose, taskId, defaults, onSaved }: TaskDialogProps) {
+function TaskDialogOpen({ open, onClose, taskId, defaults, onSaved }: TaskDialogProps) {
   const { t } = useTranslation('tasks');
   const detail = useTask(taskId);
   return (
     <TaskForm
       title={taskId ? t('dialog.editTitle') : t('dialog.createTitle')}
+      open={open}
       taskId={taskId}
       task={detail.data ?? null}
       loadError={taskId && detail.isError ? detail.error : null}
@@ -92,6 +96,8 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 type FormProps = {
+  /** `false` — oyna yopilmoqda (chiqish animatsiyasi). */
+  open: boolean;
   title: string;
   taskId: string | undefined;
   /** Tahrirda yuklangan vazifa; yuklanguncha `null` (oyna bir xil qoladi, qayta chizilmaydi). */
@@ -106,6 +112,7 @@ type FormProps = {
 };
 
 function TaskForm({
+  open,
   title,
   taskId,
   task,
@@ -295,7 +302,7 @@ function TaskForm({
   return (
     <>
       <Dialog
-        open
+        open={open}
         onClose={onClose}
         title={title}
         description={taskId ? undefined : t('dialog.description')}
@@ -327,7 +334,7 @@ function TaskForm({
       >
         {pending ? (
           loading ? (
-            <Spinner label={t('common:loading')} />
+            <TaskFormSkeleton />
           ) : (
             <ErrorState
               message={errorMessage(loadError)}

@@ -5,6 +5,8 @@ import { useDeleteUser } from '../queries';
 import type { StaffUser } from '../schemas';
 
 export type DeleteUserDialogProps = {
+  /** `false` — yopilmoqda (chiqish animatsiyasi); standart `true`. */
+  open?: boolean;
   user: StaffUser;
   onClose: () => void;
   onDeleted: () => void;
@@ -14,13 +16,13 @@ export type DeleteUserDialogProps = {
  * Manba 4.11: «Butunlay o'chirish» tasdiq so'raydi. Cheklovlar (o'zini o'chirish
  * `USER_SELF_PROTECTION`, oxirgi admin `USER_LAST_ADMIN`) serverda — xato kodi matni oynada.
  */
-export function DeleteUserDialog({ user, onClose, onDeleted }: DeleteUserDialogProps) {
+export function DeleteUserDialog({ open = true, user, onClose, onDeleted }: DeleteUserDialogProps) {
   const { t } = useTranslation(['users', 'common']);
   const del = useDeleteUser();
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       title={t('delete.title')}
       footer={

@@ -1,5 +1,5 @@
 import { screen, waitFor, act } from '@testing-library/react';
-import { Outlet, type RouteObject } from 'react-router';
+import { Navigate, Outlet, type RouteObject } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RequireAnonymous } from '@/app/guards/RequireAuth';
 import { useAuthStore } from '@/auth/authStore';
@@ -29,6 +29,8 @@ function tree(page: RouteObject[] = [{ path: 'login', element: <LoginPage /> }])
       ),
       children: page,
     },
+    // Ilovadagi `HomeRedirect` o'rnida: `/` → rolga mos bosh sahifa.
+    { path: '/', element: <Navigate to="/dashboard" replace /> },
     { path: '/dashboard', element: <p>{HOME}</p> },
   ];
 }

@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
-import { EmptyState, ErrorState, Spinner } from '@/ui';
+import { EmptyState, ErrorState, SkeletonList, Spinner } from '@/ui';
 import { NEXT_PAGE_ONCE } from '@/lib/infinite';
 import { useNotificationsList } from '../queries';
 import type { NotificationItem } from '../types';
@@ -13,6 +13,8 @@ import { NotificationRow } from './NotificationRow';
 /** F.14.2: oxirgi 5 qator ko'ringanda keyingi sahifa. */
 const PREFETCH_ROWS = 5;
 const ESTIMATED_ROW_PX = 88;
+/** Odatiy (bir qatorli) bildirishnoma qatori balandligi — skelet qatori shunga teng. */
+const SKELETON_ROW_PX = 64;
 
 /**
  * Kursorli ro'yxat (F.5.4), virtual (F.14.2: 50 dan ko'p bo'lishi mumkin). Eng yangisi tepada
@@ -45,7 +47,14 @@ export function NotificationsList(props: {
     if (lastIndex >= items.length - PREFETCH_ROWS) void fetchNextPage(NEXT_PAGE_ONCE);
   }, [lastIndex, items.length, hasNextPage, isFetchingNextPage, isError, fetchNextPage]);
 
-  if (query.isPending) return <Spinner />;
+  if (query.isPending) {
+    // Ro'yxat qobig'i (`notif-list` balandligi) bilan: ma'lumot kelganda panel/sahifa siljimaydi.
+    return (
+      <div className="notif-list" data-skeleton="">
+        <SkeletonList rows={6} rowHeight={SKELETON_ROW_PX} label={t('common:loading')} />
+      </div>
+    );
+  }
   if (query.isError && items.length === 0) {
     return (
       <ErrorState

@@ -2,7 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useParams } from 'react-router';
-import { Badge, EmptyState, ErrorState, PageHeader, Spinner, toast } from '@/ui';
+import { Badge, EmptyState, ErrorState, PageHeader, Reveal, toast } from '@/ui';
+import { CatalogItemSkeleton } from '../components/CatalogSkeleton';
 import { DetailSection } from '../components/DetailSection';
 import { PadDialog } from '../components/PadDialog';
 import { PageTabs } from '../components/PageTabs';
@@ -18,9 +19,41 @@ import '../catalog.css';
  */
 export default function CatalogItemPage() {
   const { data, isPending, isError, refetch } = useCatalogData();
-  if (isPending) return <Spinner />;
-  if (isError) return <ErrorState onRetry={() => void refetch()} />;
+  if (isPending || isError) {
+    // Sarlavha, «Natijalarga» va tablar joyida; tafsilot o'rnida skelet (yoki xato).
+    return (
+      <div className="ct-page">
+        <ItemHeader item={undefined} />
+        <PageTabs />
+        {isPending ? <CatalogItemSkeleton /> : <ErrorState onRetry={() => void refetch()} />}
+      </div>
+    );
+  }
   return <ItemView data={data} />;
+}
+
+function ItemHeader({ item }: { item: CatalogItem | undefined }) {
+  const { t } = useTranslation('catalog');
+  const { search } = useLocation();
+  return (
+    <PageHeader
+      icon={<Ico name="katalog" />}
+      title={
+        <>
+          {item ? `${item.code} · ${item.name}` : t('detailPage.title')}{' '}
+          <span className="ct-demo" title={t('demoHint')}>
+            <Badge tone="warning">{t('demo')}</Badge>
+          </span>
+        </>
+      }
+      description={t('detailPage.description')}
+      actions={
+        <Link to={`/catalog${search}`} className="ui-button ct-back" data-variant="secondary">
+          {t('detailPage.back')}
+        </Link>
+      }
+    />
+  );
 }
 
 function ItemView({ data }: { data: CatalogData }) {
@@ -28,7 +61,9 @@ function ItemView({ data }: { data: CatalogData }) {
   const { itemId } = useParams<{ itemId: string }>();
   const { search } = useLocation();
   const queryClient = useQueryClient();
-  const [editing, setEditing] = useState<CatalogItem | null>(null);
+  // Tahrirlanadigan — doim shu sahifadagi kolodka; alohida `open` — yopilish animatsiyasida oyna
+  // sarlavhasi «qo'shish» ga almashib ketmasin.
+  const [editing, setEditing] = useState(false);
   const item = data.items.find((i) => i.id === itemId);
   const back = `/catalog${search}`;
 
@@ -36,32 +71,18 @@ function ItemView({ data }: { data: CatalogData }) {
     queryClient.setQueryData<CatalogData>(catalogKeys.data(), (old) =>
       old ? { ...old, items: old.items.map((i) => (i.id === next.id ? next : i)) } : old,
     );
-    setEditing(null);
+    setEditing(false);
     toast.success(t('form.saved', { code: next.code }));
   };
 
   return (
     <div className="ct-page">
-      <PageHeader
-        icon={<Ico name="katalog" />}
-        title={
-          <>
-            {item ? `${item.code} · ${item.name}` : t('detailPage.title')}{' '}
-            <span className="ct-demo" title={t('demoHint')}>
-              <Badge tone="warning">{t('demo')}</Badge>
-            </span>
-          </>
-        }
-        description={t('detailPage.description')}
-        actions={
-          <Link to={back} className="ui-button ct-back" data-variant="secondary">
-            {t('detailPage.back')}
-          </Link>
-        }
-      />
+      <ItemHeader item={item} />
       <PageTabs />
       {item ? (
-        <DetailSection item={item} onEdit={setEditing} />
+        <Reveal>
+          <DetailSection item={item} onEdit={() => setEditing(true)} />
+        </Reveal>
       ) : (
         <EmptyState
           title={t('detailPage.notFound')}
@@ -69,10 +90,10 @@ function ItemView({ data }: { data: CatalogData }) {
         />
       )}
       <PadDialog
-        open={editing !== null}
-        item={editing}
+        open={editing}
+        item={item ?? null}
         existingCodes={data.items.map((i) => i.code)}
-        onClose={() => setEditing(null)}
+        onClose={() => setEditing(false)}
         onSave={save}
       />
     </div>

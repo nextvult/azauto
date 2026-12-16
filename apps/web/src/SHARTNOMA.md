@@ -460,6 +460,15 @@ Marshrut `handle.nav.badgeKey` (masalan `tasksOverdue`, `conversationsUnread`, `
 
 **Byudjet (`pnpm --filter @azauto/web size`, `scripts/bundle-size.mjs`).** Faqat JS emas, CSS ham: kirish HTML'i yuklaydigan boshlang'ich JS (ilova ≤ 200 KB, ochiq forma ≤ 100 KB gzip) va boshlang'ich CSS (ilova ≤ 12 KB, ochiq forma ≤ 8 KB); har lazy (marshrut) CSS ≤ 4 KB. Oshsa ro'yxat chiqadi va exit 1. `--verbose` — har chunk, `--dist=<papka>` — boshqa yig'ilma.
 
+## Harakat va yuklanish holatlari (silliqlik, 2026-12-16)
+- **Sahifa birinchi yuklanishi:** `isPending` → mazmunga mos skelet (`SkeletonTable`/`SkeletonList`/`SkeletonCards`/`SkeletonPage` yoki `SkeletonGroup` + `Skeleton`), balandligi haqiqiy mazmunga teng (CLS≈0). Markaziy `Spinner` faqat tugma ichida. Skelet 120 ms kechikib chiqadi.
+- **Mazmun kelganda:** `<Reveal>` (opacity + 8 px, 200 ms, faqat mount'da); qisqa ro'yxatda `<Reveal as="ul" stagger>` (10 tagacha). Virtual ro'yxatga stagger qo'yilmaydi.
+- **Filtr/tab/sahifa almashganda:** ro'yxat query'sida `placeholderData: keepPreviousData` + `<Refreshing busy={q.isPlaceholderData}>`. `isFetching` bo'yicha spinner/xiralashtirish YO'Q (jonli yangilanish, oynaga qaytish). Detal (`:id`) query'ga `keepPreviousData` qo'yilmaydi.
+- **Oyna/menyu/toast:** `<Dialog open={x}>` doim chizilsin (`{x && <Dialog/>}` emas) — chiqish animatsiyasi `usePresence` bilan; o'z panelingiz uchun `usePresence(open)` → `data-state="closed"` + `inert`. Testda va reduced-motion'da chiqish darhol.
+- **Tokenlar:** `--duration-fast|--duration|--duration-slow`, `--ease` (kirish), `--ease-exit` (chiqish), `--stagger-step`. Faqat `opacity`/`transform`.
+- **Marshrut:** Shell o'tishda eski sahifani qoldiradi + tepada chiziq; yangi sahifa fade bilan kiradi; menyu bandlari hover/focus/touch va bo'sh vaqtda oldindan yuklanadi (`app/layout/navPreload.ts`, ixtiyoriy `handle.prefetch(qc)`).
+- **CSS:** `ui/base.css` — ochiq forma ham yuklaydigan asos; `ui/widgets.css` — faqat ilova (Dialog, Menu, Tabs, Table, Badge, Toast, Skeleton, sahifa bloklari, harakat).
+
 ## Feature qo'shish tartibi (F7 va keyingilar)
 
 1. **Papka:** `src/features/<nom>/` — `routes.tsx`, `keys.ts`, `api.ts`/`queries.ts`, `types.ts`, `pages/`, kerak bo'lsa `realtime.ts`, `index.ts`, `testing/`. Boshqa feature'ni import qilmaydi. Javob sxemalari shared'da yo'q bo'lsa `types.ts` da vaqtincha (BACKENDGA-SOROVLAR №1).

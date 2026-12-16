@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, Navigate, Outlet, useMatches } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useIsMobile } from '@/lib/useIsMobile';
-import { Spinner } from '@/ui';
 import { SettingsIcon } from '../icons';
 import { sectionIcon } from '../sectionIcons';
 import {
@@ -13,6 +12,7 @@ import {
   type SettingsSection,
 } from '../sections';
 import { SectionLinks, SectionSearch } from './SectionLinks';
+import { SettingsLayoutSkeleton } from './SettingsSkeletons';
 import '../settings.css';
 
 /**
@@ -74,7 +74,8 @@ export default function SettingsLayout() {
 
   const navOpen = navOpenAt === pathname;
 
-  if (!ready) return <Spinner label={t('common:loading')} />;
+  // Bo'lim nomlari namespace'lari yuklanguncha — layout shaklidagi skelet (markaziy spinner emas).
+  if (!ready) return <SettingsLayoutSkeleton withNav={!isMobile || !isIndex} />;
 
   const section = currentSection(redirectTo ?? pathname);
   const found = searchSections(sections, query, (k) => t(k));
@@ -137,7 +138,9 @@ export default function SettingsLayout() {
             </div>
           </nav>
         )}
-        <div className="settings-layout__content">
+        {/* Bo'lim almashganda chap menyu joyida qoladi, faqat o'ng mazmun yumshoq paydo bo'ladi
+            (kalit — bo'lim yo'li: bo'lim ichidagi o'tishlarda qayta animatsiya yo'q). */}
+        <div className="settings-layout__content ui-reveal" key={section?.path ?? pathname}>
           {section && intro && (
             <div className="settings-head">
               <span className="settings-head__icon">

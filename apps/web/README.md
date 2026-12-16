@@ -78,17 +78,24 @@ add_header Cross-Origin-Opener-Policy "same-origin" always;
 ```
 
 ```nginx
+# /etc/nginx/snippets/azauto-app-frame.conf — asosiy ilova boshqa saytga iframe qilinmaydi (clickjacking).
+# Alohida fayl: nginx'da `location` ichida bitta `add_header` bo'lsa ham server darajasidagilar meros
+# QOLMAYDI, shuning uchun /f/ dan boshqa HAR `location` shu faylni ham `include` qiladi (audit X-1).
+add_header X-Frame-Options "DENY" always;
+add_header Content-Security-Policy "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" always;
+```
+
+```nginx
 server {
   include snippets/azauto-security.conf;
-  # Asosiy ilova boshqa saytga iframe qilinmaydi (clickjacking).
-  add_header X-Frame-Options "DENY" always;
-  add_header Content-Security-Policy "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" always;
+  include snippets/azauto-app-frame.conf;
 
   # Ochiq forma (F.8.4, 1.11.3): mijoz saytiga iframe bilan qo'yilishi mumkin — har qanday sayt.
-  # Forma tokensiz va holatsiz, shuning uchun clickjacking xavfi yo'q.
+  # Forma tokensiz va holatsiz, shuning uchun clickjacking xavfi yo'q. Bu yerda app-frame YO'Q.
   location ^~ /f/ {
     include snippets/azauto-security.conf;
     add_header Content-Security-Policy "frame-ancestors *; object-src 'none'; base-uri 'self'" always;
+    add_header Cache-Control "no-cache" always;
     try_files /form.html =404;
   }
 
@@ -96,11 +103,34 @@ server {
   location ~* \.map$ { return 404; }
 
   # Service worker va HTML har doim yangisi (yangi versiya F.13.4); xeshli fayllar uzoq keshlanadi.
-  location = /sw.js { include snippets/azauto-security.conf; add_header Cache-Control "no-cache" always; }
-  location /assets/ { include snippets/azauto-security.conf; add_header Cache-Control "public, max-age=31536000, immutable" always; }
-  location / { try_files $uri /index.html; }
+  # Har birida IKKALA snippet: o'z `add_header` i bor `location` server darajasidagini meros olmaydi.
+  location = /sw.js {
+    include snippets/azauto-security.conf;
+    include snippets/azauto-app-frame.conf;
+    add_header Cache-Control "no-cache" always;
+  }
+  location /assets/ {
+    include snippets/azauto-security.conf;
+    include snippets/azauto-app-frame.conf;
+    add_header Cache-Control "public, max-age=31536000, immutable" always;
+  }
+  # SPA yo'llari (`/clients`, `/deals`…) `try_files` orqali shu yerga ichki yo'naltiriladi.
+  location = /index.html {
+    include snippets/azauto-security.conf;
+    include snippets/azauto-app-frame.conf;
+    add_header Cache-Control "no-cache" always;
+  }
+  location / {
+    include snippets/azauto-security.conf;
+    include snippets/azauto-app-frame.conf;
+    add_header Cache-Control "no-cache" always;
+    try_files $uri /index.html;
+  }
 }
 ```
+
+Tekshirish: `curl -sI https://<domen>/clients | grep -i -E 'x-frame|frame-ancestors'` — ikkalasi
+bo'lishi shart; `/f/<slug>` da esa `frame-ancestors *`.
 
 - CSP sarlavhasi meta bilan birga ishlaydi (ikkalasi ham bajariladi — eng qattig'i amal qiladi),
   shuning uchun sarlavhada faqat meta'da yo'q direktivalar.
@@ -124,19 +154,9 @@ add_header X-Robots-Tag "noindex, nofollow" always;
 Kesh: xeshli fayllar (`/assets/*`) — `public, max-age=31536000, immutable`; HTML va service worker
 har doim tekshiriladi (yangi versiya darhol, F.13.4):
 
-```nginx
-location = /index.html { include snippets/azauto-security.conf; add_header Cache-Control "no-cache" always; }
-location ^~ /f/ {
-  # ... yuqoridagi frame-ancestors qoidasi bilan birga:
-  add_header Cache-Control "no-cache" always;
-  try_files /form.html =404;
-}
-location / {
-  include snippets/azauto-security.conf;  # ichki add_header yuqoridagilarni meros olmaydi
-  add_header Cache-Control "no-cache" always;
-  try_files $uri /index.html;
-}
-```
+Bu qoidalar yuqoridagi `server` namunasida bor (`/sw.js`, `/assets/`, `/index.html`, `/`, `/f/`). Kesh uchun
+`location` qo'shsangiz, unga ham ikkala snippet `include` qilinadi — aks holda clickjacking himoyasi
+shu yo'lda o'chadi.
 
 `no-cache` — «saqlash mumkin, lekin har safar serverdan tekshir» (ETag/304), `no-store` emas.
 `favicon.ico`, `apple-touch-icon.png`, `robots.txt`, `manifest.webmanifest` xeshsiz — qisqa kesh yoki

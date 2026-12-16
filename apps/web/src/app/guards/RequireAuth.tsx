@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router';
-import { HOME_PATH } from '@/app/router';
+import { useHomePath } from '@/app/router';
 import { useAuthStore } from '@/auth/authStore';
 import { getLoginRedirect } from '@/auth/session';
 
@@ -15,9 +15,14 @@ export function RequireAuth({ children }: { children: ReactNode }): ReactNode {
   return children;
 }
 
-/** F.4.8: allaqachon kirgan xodim `/login` ochsa — bosh sahifaga. */
+/** F.4.8: allaqachon kirgan xodim `/login` ochsa — bosh sahifaga (rolga ochiq birinchi sahifa). */
 export function RequireAnonymous({ children }: { children: ReactNode }): ReactNode {
   const status = useAuthStore((s) => s.status);
-  if (status === 'authenticated') return <Navigate to={HOME_PATH} replace />;
+  if (status === 'authenticated') return <HomeRedirect />;
   return children;
+}
+
+/** `/` va kirgan xodim `/login` ochganda — o'ziga ochiq bosh sahifaga (`homePathFor`). */
+export function HomeRedirect(): ReactNode {
+  return <Navigate to={useHomePath()} replace />;
 }

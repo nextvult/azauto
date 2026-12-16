@@ -8,7 +8,16 @@ import { useLocale } from '@/app/preferences';
 import { usePermission } from '@/auth/usePermission';
 import { formatDate } from '@/lib/format';
 import { useInfiniteScroll } from '@/lib/infinite';
-import { Button, EmptyState, ErrorState, Spinner, Table, type TableColumn } from '@/ui';
+import {
+  Button,
+  EmptyState,
+  ErrorState,
+  Refreshing,
+  Reveal,
+  SkeletonTable,
+  Table,
+  type TableColumn,
+} from '@/ui';
 import { InterventionFilters } from '../components/InterventionFilters';
 import { AuditIcon } from '../icons';
 import '../audit.css';
@@ -197,7 +206,7 @@ export default function InterventionsPage() {
         canReset={filtered}
       />
       {query.isPending || (settings.status === 'pending' && !query.data) ? (
-        <Spinner label={t('loading')} />
+        <SkeletonTable rows={6} columns={7} rowHeight={80} header label={t('loading')} />
       ) : firstLoadFailed ? (
         <ErrorState
           message={errorMessage(query.error)}
@@ -205,8 +214,9 @@ export default function InterventionsPage() {
           onRetry={() => void query.refetch()}
         />
       ) : (
-        <>
-          <div className="audit-scroll">
+        // Filtr almashganda eski jadval qoladi (`keepPreviousData`), ustida yengil belgi.
+        <Refreshing busy={query.isPlaceholderData}>
+          <Reveal className="audit-scroll">
             <Table
               columns={columns}
               rows={items}
@@ -226,7 +236,7 @@ export default function InterventionsPage() {
                 />
               }
             />
-          </div>
+          </Reveal>
           {query.isError && (
             <ErrorState
               message={errorMessage(query.error)}
@@ -244,7 +254,7 @@ export default function InterventionsPage() {
               </Button>
             </div>
           )}
-        </>
+        </Refreshing>
       )}
     </section>
   );

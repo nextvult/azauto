@@ -19,17 +19,17 @@ function Stat({
   small?: boolean;
 }) {
   return (
-    <div className="pr-stat">
-      <div className="pr-stat__name">
-        <span className="pr-stat__icon">
+    <div className="pd-stat">
+      <div className="pd-stat__name">
+        <span className="pd-stat__icon">
           <Ico name={icon} />
         </span>
         {label}
       </div>
-      <div className="pr-stat__value" data-small={small || undefined}>
+      <div className="pd-stat__value" data-small={small || undefined}>
         {value}
       </div>
-      <div className="pr-stat__sub">{sub}</div>
+      <div className="pd-stat__sub">{sub}</div>
     </div>
   );
 }
@@ -40,7 +40,7 @@ export function StatCards({ data }: { data: ProductsData }) {
   // Maket: «7,4 %» (o'nlik vergul — uz va ru).
   const percent = ((data.outOfStock / data.total) * 100).toFixed(1).replace('.', ',');
   return (
-    <div className="pr-stats">
+    <div className="pd-stats">
       <Stat
         icon="quti"
         label={t('stats.total')}
@@ -70,7 +70,7 @@ export function StatCards({ data }: { data: ProductsData }) {
         value={data.lastSync}
         small
         sub={
-          <span className="pr-dot">
+          <span className="pd-dot">
             <Badge tone={data.syncOn ? 'success' : 'warning'}>
               {t(data.syncOn ? 'stats.syncOn' : 'stats.syncOff')}
             </Badge>

@@ -9,7 +9,7 @@ import type { RouteHandle } from '@/app/router';
 import { useSegment } from '@/app/segmentStore';
 import { useAuthStore } from '@/auth/authStore';
 import { useIsMobile } from '@/lib/useIsMobile';
-import { Spinner } from '@/ui';
+import { SkeletonPage } from '@/ui';
 import { consumeKeepRoute, isKeepRoutePending } from './keepRoute';
 
 // F.7.3: ruxsat yo'q bo'lsa «Ruxsat yo'q» sahifasi KO'RSATILADI, URL o'zgarmaydi (redirect yo'q):
@@ -52,7 +52,7 @@ function listPathOf(matches: ReturnType<typeof useMatches>): string | undefined 
  * bilan bir marta chizilib, ro'yxatga qaytish (`SegmentListRedirect`, effekt va lazy chunk)
  * kelguncha boshqa segment yozuvini so'rab yuborardi (`GET /conversations/:id` → 404). Sahifa qaysi
  * segmentda ochilganini eslaymiz: segment almashsa va qolish istisnosi (`keepRoute`) bo'lmasa,
- * yo'naltirish tugaguncha sahifa o'rnida spinner turadi.
+ * yo'naltirish tugaguncha sahifa o'rnida skelet turadi.
  */
 function useStaleSegmentPage(listPath: string | undefined, segment: Segment): boolean {
   const { pathname } = useLocation();
@@ -73,7 +73,7 @@ export function RouteGuards({ children }: { children: ReactNode }): ReactNode {
   const matches = useMatches();
   const ctx = useAccessContext();
   const stale = useStaleSegmentPage(listPathOf(matches), ctx.segment);
-  if (stale) return <Spinner />;
+  if (stale) return <SkeletonPage />;
   const handles = matches.map((m) => m.handle as RouteHandle | undefined);
   return renderResult(checkAccessAll(handles, ctx), children);
 }

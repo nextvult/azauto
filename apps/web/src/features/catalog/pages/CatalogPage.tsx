@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
-import { Badge, Button, ErrorState, PageHeader, Spinner, toast } from '@/ui';
+import { Badge, Button, ErrorState, PageHeader, Refreshing, Reveal, toast } from '@/ui';
+import { CatalogSkeleton } from '../components/CatalogSkeleton';
 import { PadDialog } from '../components/PadDialog';
 import { PageTabs } from '../components/PageTabs';
 import { ResultsSection } from '../components/ResultsSection';
@@ -21,24 +22,79 @@ import '../catalog.css';
  */
 export default function CatalogPage() {
   const { data, isPending, isError, refetch } = useCatalogData();
-  if (isPending) return <Spinner />;
-  if (isError) return <ErrorState onRetry={() => void refetch()} />;
-  return <Catalog data={data} />;
+  const [adding, setAdding] = useState(false);
+  // Sarlavha va tablar ma'lumotni kutmaydi: joyida turadi, faqat pastki qism skeletdan almashadi.
+  return (
+    <div className="ct-page">
+      <CatalogHeader onAdd={data ? () => setAdding(true) : undefined} />
+      <PageTabs />
+      {isPending ? (
+        <CatalogSkeleton />
+      ) : isError ? (
+        <ErrorState onRetry={() => void refetch()} />
+      ) : (
+        <Catalog data={data} adding={adding} onAdding={setAdding} />
+      )}
+    </div>
+  );
 }
 
-function Catalog({ data }: { data: CatalogData }) {
+function CatalogHeader({ onAdd }: { onAdd: (() => void) | undefined }) {
+  const { t } = useTranslation('catalog');
+  return (
+    <PageHeader
+      icon={<Ico name="katalog" />}
+      title={
+        <>
+          {t('page.title')}{' '}
+          <span className="ct-demo" title={t('demoHint')}>
+            <Badge tone="warning">{t('demo')}</Badge>
+          </span>
+        </>
+      }
+      description={t('page.description')}
+      actions={
+        <>
+          <Button onClick={() => toast.info(t('page.allDataToast'))}>
+            <Ico name="baza" />
+            {t('page.allData')}
+          </Button>
+          <Button onClick={() => toast.info(t('page.oeNumbersToast'))}>
+            <Ico name="havola" />
+            {t('page.oeNumbers')}
+          </Button>
+          <Button onClick={onAdd} disabled={!onAdd}>
+            <Ico name="plus" />
+            {t('page.add')}
+          </Button>
+        </>
+      }
+    />
+  );
+}
+
+function Catalog({
+  data,
+  adding,
+  onAdding: setAdding,
+}: {
+  data: CatalogData;
+  adding: boolean;
+  onAdding: (v: boolean) => void;
+}) {
   const { t } = useTranslation('catalog');
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { search } = useLocation();
   const { mode, setMode, query, setQuery, vehicle, setVehicle } = useCatalogSearch(data);
-  const [adding, setAdding] = useState(false);
+  // Yozish qotmasin: maydon darhol yangilanadi, natijalar keyinroq (past ustuvorlikda) hisoblanadi.
+  const deferredQuery = useDeferredValue(query);
 
   const items = useMemo(
-    () => filterCatalog(data.items, mode, query, vehicle),
-    [data.items, mode, query, vehicle],
+    () => filterCatalog(data.items, mode, deferredQuery, vehicle),
+    [data.items, mode, deferredQuery, vehicle],
   );
-  const oeLink = findOeLink(data.oeLinks, query);
+  const oeLink = findOeLink(data.oeLinks, deferredQuery);
 
   const open = (id: string, s = search) => void navigate(`/catalog/item/${id}${s}`);
 
@@ -52,36 +108,7 @@ function Catalog({ data }: { data: CatalogData }) {
   };
 
   return (
-    <div className="ct-page">
-      <PageHeader
-        icon={<Ico name="katalog" />}
-        title={
-          <>
-            {t('page.title')}{' '}
-            <span className="ct-demo" title={t('demoHint')}>
-              <Badge tone="warning">{t('demo')}</Badge>
-            </span>
-          </>
-        }
-        description={t('page.description')}
-        actions={
-          <>
-            <Button onClick={() => toast.info(t('page.allDataToast'))}>
-              <Ico name="baza" />
-              {t('page.allData')}
-            </Button>
-            <Button onClick={() => toast.info(t('page.oeNumbersToast'))}>
-              <Ico name="havola" />
-              {t('page.oeNumbers')}
-            </Button>
-            <Button onClick={() => setAdding(true)}>
-              <Ico name="plus" />
-              {t('page.add')}
-            </Button>
-          </>
-        }
-      />
-      <PageTabs />
+    <Reveal>
       <SearchSection
         data={data}
         mode={mode}
@@ -91,13 +118,15 @@ function Catalog({ data }: { data: CatalogData }) {
         vehicle={vehicle}
         onVehicle={setVehicle}
       />
-      <ResultsSection
-        data={data}
-        items={items}
-        selectedId={null}
-        onSelect={(id) => open(id)}
-        oeLink={oeLink}
-      />
+      <Refreshing busy={deferredQuery !== query}>
+        <ResultsSection
+          data={data}
+          items={items}
+          selectedId={null}
+          onSelect={(id) => open(id)}
+          oeLink={oeLink}
+        />
+      </Refreshing>
       <PadDialog
         open={adding}
         item={null}
@@ -105,6 +134,6 @@ function Catalog({ data }: { data: CatalogData }) {
         onClose={() => setAdding(false)}
         onSave={add}
       />
-    </div>
+    </Reveal>
   );
 }

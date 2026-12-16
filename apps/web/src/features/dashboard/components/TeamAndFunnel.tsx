@@ -139,15 +139,21 @@ export type FunnelStage = { id: string; name: string; count: number };
 export function Funnel({
   stages,
   conversion,
+  wide = false,
 }: {
   stages: FunnelStage[] | undefined;
   conversion: DashboardDemo['conversion'];
+  /** Jamoa jadvali yo'q (ruxsat) — voronka butun qatorni egallaydi. */
+  wide?: boolean;
 }) {
   const { t } = useTranslation('dashboard');
   const total = stages?.reduce((a, s) => a + s.count, 0) ?? 0;
   const max = Math.max(1, ...(stages ?? []).map((s) => s.count));
   return (
-    <section className="db-card db-span-4" aria-labelledby="db-funnel-title">
+    <section
+      className={wide ? 'db-card db-span-12' : 'db-card db-span-4'}
+      aria-labelledby="db-funnel-title"
+    >
       <div className="db-card__head">
         <span className="db-card__icon">
           <DashIcon name="deals" />

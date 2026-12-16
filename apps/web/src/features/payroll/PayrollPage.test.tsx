@@ -25,17 +25,24 @@ describe('/payroll — Oylik va davomat (maket 17, namuna)', () => {
     expect(totalUsd(dil, PAYROLL_DEMO.rate)).toBe(509.39);
   });
 
-  it("oylik jadvali: qator tanlash kartani almashtiradi, jarima qo'shish jamini o'zgartiradi", async () => {
-    const { user } = renderPage();
+  it("oylik jadvali: qator bosilsa hisob o'ng panelda (?xodim=), jarima jamini o'zgartiradi", async () => {
+    const { user, router } = renderRoutes([{ path: '/payroll', element: <PayrollPage /> }], {
+      route: '/payroll',
+      user: makeAdmin(),
+    });
     const table = await screen.findByRole('table', { name: tp('table.title') });
     expect(within(table).getAllByRole('row').length).toBeGreaterThan(8);
-    expect(screen.getByRole('heading', { name: /Dilnoza Yusupova/ })).toBeInTheDocument();
+    // Panel boshida yopiq: sahifa bir ekranga sig'adi.
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     await user.click(within(table).getByRole('button', { name: /Sardor Aliyev/ }));
-    expect(screen.getByRole('heading', { name: /Sardor Aliyev/ })).toBeInTheDocument();
+    const drawer = screen.getByRole('dialog', { name: /Sardor Aliyev/ });
+    expect(router.state.location.search).toBe('?xodim=sardor');
 
-    await user.click(screen.getByRole('button', { name: tp('detail.fine') }));
-    const dlg = screen.getByRole('dialog');
+    await user.click(within(drawer).getByRole('button', { name: tp('detail.fine') }));
+    const dlg = screen.getByRole('dialog', {
+      name: tp('action.fine.title', { name: 'Sardor Aliyev' }),
+    });
     await user.click(within(dlg).getByRole('button', { name: tp('action.fine.submit') }));
     expect(within(dlg).getByText(tp('action.required'))).toBeInTheDocument();
     await user.type(
@@ -44,8 +51,26 @@ describe('/payroll — Oylik va davomat (maket 17, namuna)', () => {
     );
     await user.type(within(dlg).getByLabelText(new RegExp(`^${esc(tp('action.sumUsd'))}`)), '10');
     await user.click(within(dlg).getByRole('button', { name: tp('action.fine.submit') }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('dialog', { name: tp('action.fine.title', { name: 'Sardor Aliyev' }) }),
+    ).not.toBeInTheDocument();
     expect(within(table).getByText(usd(670.04 - 10))).toBeInTheDocument();
+
+    // Esc — panel yopiladi, URL'dan `xodim` olinadi (ochilish tarixga yozilgan: orqaga qaytadi).
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('?xodim= bilan ochilgan havola panelni darhol ochadi; yopish URL ni almashtiradi', async () => {
+    const { user, router } = renderRoutes([{ path: '/payroll', element: <PayrollPage /> }], {
+      route: '/payroll?xodim=dilnoza',
+      user: makeAdmin(),
+    });
+    const drawer = await screen.findByRole('dialog', { name: /Dilnoza Yusupova/ });
+    await user.click(within(drawer).getByRole('button', { name: i18n.t('common:close') }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
   });
 
   it("davomat (/payroll/attendance): chip filtri va qo'lda belgilash oynasi", async () => {

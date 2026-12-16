@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { usePermission } from '@/auth/usePermission';
 import { Button, Select } from '@/ui';
 import { money } from '../format';
 import { DlIcon } from '../icons';
@@ -38,6 +39,9 @@ export function DeliveriesPanel({
   onAcceptCash,
 }: DeliveriesPanelProps) {
   const { t } = useTranslation('delivery');
+  // Kuryer haqi (zona narxi) faqat adminga (manba). Zona narxlari Sozlamalarda — `settings.manage`.
+  const canPrices = usePermission('settings.manage');
+  const cols = canPrices ? 6 : 5;
   const [period, setPeriod] = useState<Period>('today');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [courierId, setCourierId] = useState('');
@@ -101,10 +105,12 @@ export function DeliveriesPanel({
             </>
           )}
         </td>
-        <td className={d.fee === 0 ? 'dl-num dl-muted' : 'dl-num'}>
-          {money(d.fee)}
-          {d.status === 'returned' && <div className="dl-sub dl-nowrap">{t('halfFee')}</div>}
-        </td>
+        {canPrices && (
+          <td className={d.fee === 0 ? 'dl-num dl-muted' : 'dl-num'}>
+            {money(d.fee)}
+            {d.status === 'returned' && <div className="dl-sub dl-nowrap">{t('halfFee')}</div>}
+          </td>
+        )}
         <td>
           <div className="dl-state">
             <span className="ui-badge dl-dot" data-tone={STATUS_TONE[d.status]}>
@@ -223,7 +229,9 @@ export function DeliveriesPanel({
               {t('list.add')}
             </Button>
           }
-          footer={<span className="dl-foot-note">{t('list.footer')}</span>}
+          {...(canPrices
+            ? { footer: <span className="dl-foot-note">{t('list.footer')}</span> }
+            : {})}
         >
           <div className="dl-legend">
             <span className="dl-legend__name">
@@ -255,16 +263,18 @@ export function DeliveriesPanel({
                   <th scope="col" className="dl-num dl-tip" title={t('cols.collectTip')}>
                     {t('cols.collect')}
                   </th>
-                  <th scope="col" className="dl-num dl-tip" title={t('cols.feeTip')}>
-                    {t('cols.fee')}
-                  </th>
+                  {canPrices && (
+                    <th scope="col" className="dl-num dl-tip" title={t('cols.feeTip')}>
+                      {t('cols.fee')}
+                    </th>
+                  )}
                   <th scope="col">{t('cols.status')}</th>
                 </tr>
               </thead>
               <tbody>
                 {visible.length === 0 && (
                   <tr className="dl-group-row">
-                    <td colSpan={6}>
+                    <td colSpan={cols}>
                       <div className="dl-empty" role="status">
                         <span className="dl-empty__icon">
                           <DlIcon name="courier" />
@@ -283,7 +293,7 @@ export function DeliveriesPanel({
                     <Fragment key={g.key}>
                       {status === 'all' && (
                         <tr className="dl-group-row">
-                          <td colSpan={6}>
+                          <td colSpan={cols}>
                             <div className="dl-group">
                               <DlIcon name={g.icon} />
                               {t(`group.${g.key}`)}
@@ -329,6 +339,7 @@ function CourierList({
   onAcceptCash: (c: Courier) => void;
 }) {
   const { t } = useTranslation('delivery');
+  const canPrices = usePermission('settings.manage');
   return (
     <div className="dl-couriers">
       {couriers.map((c) => {
@@ -360,10 +371,12 @@ function CourierList({
                 <b>{delivered}</b>
                 <span>{t('couriers.delivered')}</span>
               </div>
-              <div>
-                <b>{money(fee)}</b>
-                <span>{t('couriers.fee')}</span>
-              </div>
+              {canPrices && (
+                <div>
+                  <b>{money(fee)}</b>
+                  <span>{t('couriers.fee')}</span>
+                </div>
+              )}
             </div>
             <div className="dl-cash">
               <div>

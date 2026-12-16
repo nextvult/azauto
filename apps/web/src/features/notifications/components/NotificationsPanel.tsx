@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useEscStack } from '@/lib/hotkeys';
 import { PushPrompt } from '@/pwa';
-import { Badge, Button } from '@/ui';
+import { Badge, Button, usePresence } from '@/ui';
 import { useBadgeCount } from '../badges';
 import { useOpenNotification, useRegisterNotificationOpener } from '../open';
 import { useMarkAllNotificationsRead } from '../queries';
@@ -63,6 +63,8 @@ export function NotificationsPanel(): ReactNode {
   const { t } = useTranslation('notifications');
   const unread = useBadgeCount('notificationsUnread');
   const [open, setOpen] = useState(false);
+  // Yopilganda panel qisqa so'nib yo'qoladi (`data-state="closed"`, `inert`).
+  const { mounted, closing } = usePresence(open);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -103,8 +105,15 @@ export function NotificationsPanel(): ReactNode {
           </span>
         )}
       </Button>
-      {open && (
-        <div id={panelId} className="notif-panel" role="dialog" aria-label={t('title')}>
+      {mounted && (
+        <div
+          id={panelId}
+          className="notif-panel"
+          role="dialog"
+          aria-label={t('title')}
+          data-state={closing ? 'closed' : 'open'}
+          inert={closing || undefined}
+        >
           <NotificationsContent onOpened={() => setOpen(false)} />
           {/* `/notifications` sahifasiga yagona yo'l (menyu punkti yo'q, router.tsx). */}
           <footer className="notif-panel__footer">

@@ -4,9 +4,12 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  queryOptions,
   type InfiniteData,
+  type QueryClient,
 } from '@tanstack/react-query';
-import { useSegment } from '@/app/segmentStore';
+import type { Segment } from '@azauto/shared';
+import { getActiveSegment, useSegment } from '@/app/segmentStore';
 import type { ApiError } from '@/api/errors';
 import { errorMessage, isApiError } from '@/api/errors';
 import { toast } from '@/ui';
@@ -29,21 +32,41 @@ import {
   snapshotBoard,
   type CacheSnapshot,
 } from './cache';
+import { filtersFromSearch } from './filters';
 
 /** F.5.1: `deals/board` 15 s (socket bilan yangilanadi). */
 export const BOARD_STALE_TIME_MS = 15_000;
 /** F.5.1: `GET /users` 60 s. */
 const OWNERS_STALE_TIME_MS = 60_000;
 
-export function useBoardQuery(filters: BoardFilters) {
-  const segment = useSegment();
-  return useQuery<BoardResponse, ApiError>({
+/** Doska so'rovi (sahifa va oldindan yuklash AYNAN shu kalit/funksiyani ishlatadi). */
+export function boardQueryOptions(segment: Segment, filters: BoardFilters) {
+  return queryOptions<BoardResponse, ApiError>({
     queryKey: dealKeys.board(segment, filters),
     queryFn: ({ signal }) => fetchBoard(filters, signal),
     staleTime: BOARD_STALE_TIME_MS,
+  });
+}
+
+export function useBoardQuery(filters: BoardFilters) {
+  const segment = useSegment();
+  return useQuery({
+    ...boardQueryOptions(segment, filters),
     // Filtr o'zgarganda doska «yo'qolib qolmasin» (F.5.3).
     placeholderData: keepPreviousData,
   });
+}
+
+/**
+ * Menyu bandiga hover/oldindan yuklash: `/deals` ochilganda ishlatiladigan standart (filtrsiz) doska.
+ * Segment hali tanlanmagan bo'lsa hech narsa qilmaydi.
+ */
+export function prefetchDealsBoard(qc: QueryClient): Promise<void> {
+  const segment = getActiveSegment();
+  if (!segment) return Promise.resolve();
+  return qc.prefetchQuery(
+    boardQueryOptions(segment, filtersFromSearch(new URLSearchParams(), false)),
+  );
 }
 
 type ColumnData = InfiniteData<DealCardPage, string | undefined>;

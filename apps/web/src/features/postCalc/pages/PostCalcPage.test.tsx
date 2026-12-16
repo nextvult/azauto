@@ -50,4 +50,13 @@ describe('PostCalcPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Natijani nusxalash' }));
     expect(await screen.findByText("Og'irlikni kiriting")).toBeInTheDocument();
   });
+
+  it("«Tariflarni o'zgartirish» — tarif bo'limi hali yo'q: o'chiq tugma, izohi bilan", async () => {
+    setup();
+    await screen.findByRole('heading', { name: "1. Og'irlik" });
+    const btn = screen.getByRole('button', { name: "Tariflarni o'zgartirish" });
+    expect(btn).toBeDisabled();
+    expect(btn).toHaveAttribute('title', "Tariflar sozlamasi tez orada qo'shiladi");
+    expect(screen.queryByRole('link', { name: "Tariflarni o'zgartirish" })).not.toBeInTheDocument();
+  });
 });

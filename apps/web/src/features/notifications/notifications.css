@@ -72,6 +72,21 @@
   color: var(--color-text);
   box-shadow: var(--shadow-pop);
   overflow: hidden;
+  transform-origin: top right;
+  animation: notif-panel-in var(--duration) var(--ease);
+}
+.notif-panel[data-state='closed'] {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  transition:
+    opacity var(--duration-fast) var(--ease-exit),
+    transform var(--duration-fast) var(--ease-exit);
+}
+@keyframes notif-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
 }
 
 .notif-panel__header {

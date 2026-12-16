@@ -3,14 +3,19 @@ import { errorMessage } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useLocale } from '@/app/preferences';
 import { formatDate } from '@/lib/format';
-import { Banner, Button, Dialog, EmptyState, ErrorState, Spinner, Table, toast } from '@/ui';
+import { Banner, Button, Dialog, EmptyState, ErrorState, SkeletonTable, Table, toast } from '@/ui';
 import { useRevokeUserSessions, useUserSessions } from '../queries';
 import type { StaffSession, StaffUser } from '../schemas';
 
-export type UserSessionsDialogProps = { user: StaffUser; onClose: () => void };
+export type UserSessionsDialogProps = {
+  user: StaffUser;
+  onClose: () => void;
+  /** `false` — yopilmoqda (chiqish animatsiyasi); standart `true`. */
+  open?: boolean;
+};
 
 /** F.8.1: boshqa xodim sessiyalari (`sessions.manage`): ro'yxat va hammasini yopish. */
-export function UserSessionsDialog({ user, onClose }: UserSessionsDialogProps) {
+export function UserSessionsDialog({ user, onClose, open = true }: UserSessionsDialogProps) {
   const { t } = useTranslation(['users', 'common']);
   const { locale } = useLocale();
   const settings = usePublicSettingsQuery();
@@ -48,7 +53,7 @@ export function UserSessionsDialog({ user, onClose }: UserSessionsDialogProps) {
 
   return (
     <Dialog
-      open
+      open={open}
       onClose={onClose}
       title={t('sessions.title', { name: user.name })}
       footer={
@@ -76,7 +81,7 @@ export function UserSessionsDialog({ user, onClose }: UserSessionsDialogProps) {
         </Banner>
       )}
       {sessions.isPending ? (
-        <Spinner label={t('sessions.loading')} />
+        <SkeletonTable rows={3} columns={4} label={t('sessions.loading')} />
       ) : sessions.isError ? (
         <ErrorState
           message={errorMessage(sessions.error)}

@@ -2,7 +2,17 @@ import { isApiError, errorMessage } from '@/api/errors';
 import { useSegment } from '@/app/segmentStore';
 import { useSearchTerm } from '@/lib/useSearchQuery';
 import { uuid } from '@/lib/uuid';
-import { Button, Dialog, Field, Input, Select, Spinner, Textarea, toast } from '@/ui';
+import {
+  Button,
+  Dialog,
+  Field,
+  Input,
+  Refreshing,
+  Select,
+  SkeletonText,
+  Textarea,
+  toast,
+} from '@/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useClientSearch, useForwardMessage, useForwardTarget } from '../queries';
@@ -133,19 +143,21 @@ export function ForwardDialog(p: Props) {
             <Field label={t('chat:forward.search')}>
               <Input type="search" value={raw} onChange={(e) => setRaw(e.target.value)} />
             </Field>
-            {search.isFetching && <Spinner size="sm" />}
-            <ul className="chat-pick" aria-label={t('chat:forward.results')}>
-              {(search.data ?? []).map((c) => (
-                <li key={c.id}>
-                  <Button variant="ghost" onClick={() => setToId(c.id)}>
-                    {c.name ?? `#${c.number ?? ''}`}
-                  </Button>
-                </li>
-              ))}
-            </ul>
+            {/* Qidiruv paytida natijalar joyida (ustida chiziq) — ro'yxat pastga sakramaydi. */}
+            <Refreshing busy={search.isFetching}>
+              <ul className="chat-pick" aria-label={t('chat:forward.results')}>
+                {(search.data ?? []).map((c) => (
+                  <li key={c.id}>
+                    <Button variant="ghost" onClick={() => setToId(c.id)}>
+                      {c.name ?? `#${c.number ?? ''}`}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </Refreshing>
           </>
         ) : dest.isPending ? (
-          <Spinner />
+          <SkeletonText lines={2} />
         ) : dest.isError ? (
           <p role="alert">{errorMessage(dest.error)}</p>
         ) : (

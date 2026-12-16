@@ -9,7 +9,18 @@ import { usePermission } from '@/auth/usePermission';
 import { formatDate } from '@/lib/format';
 import { useInfiniteScroll } from '@/lib/infinite';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
-import { Button, Dialog, EmptyState, ErrorState, Spinner, Table, type TableColumn } from '@/ui';
+import {
+  Button,
+  Dialog,
+  EmptyState,
+  ErrorState,
+  Refreshing,
+  Reveal,
+  SkeletonTable,
+  Table,
+  type TableColumn,
+  usePresenceValue,
+} from '@/ui';
 import { AuditDetail } from '../components/AuditDetail';
 import { hasDetail } from '../detail';
 import { AuditFilters } from '../components/AuditFilters';
@@ -84,7 +95,9 @@ export default function AuditPage() {
 
   /** Tafsilot oynasi (Dialog): qator ichida ochilmaydi — jadval qatori balandligi o'zgarmaydi. */
   const [detailId, setDetailId] = useState<string | null>(null);
+  // Yopilayotgan oyna (chiqish animatsiyasi) oxirgi yozuvni ko'rsatib turadi.
   const detailEntry = detailId ? items.find((e) => e.id === detailId) : undefined;
+  const { value: shownEntry, open: detailOpen } = usePresenceValue(detailEntry ?? null);
   const actionLabel = (e: AuditEntry) =>
     isKnownAction(e.action) ? t(`actions.${e.action}`) : e.action;
 
@@ -173,7 +186,7 @@ export default function AuditPage() {
       />
 
       {query.isPending || (settings.status === 'pending' && !query.data) ? (
-        <Spinner label={t('loading')} />
+        <SkeletonTable rows={8} columns={5} rowHeight={75} header label={t('loading')} />
       ) : firstLoadFailed ? (
         <ErrorState
           message={errorMessage(query.error)}
@@ -181,8 +194,9 @@ export default function AuditPage() {
           onRetry={() => void query.refetch()}
         />
       ) : (
-        <>
-          <div className="audit-scroll">
+        // Filtr almashganda eski jadval qoladi (`keepPreviousData`), ustida yengil belgi.
+        <Refreshing busy={query.isPlaceholderData}>
+          <Reveal className="audit-scroll">
             <Table
               columns={columns}
               rows={items}
@@ -202,7 +216,7 @@ export default function AuditPage() {
                 />
               }
             />
-          </div>
+          </Reveal>
           {query.isError && (
             <ErrorState
               message={errorMessage(query.error)}
@@ -220,21 +234,21 @@ export default function AuditPage() {
               </Button>
             </div>
           )}
-        </>
+        </Refreshing>
       )}
       <Dialog
-        open={detailEntry !== undefined}
+        open={detailOpen}
         onClose={() => setDetailId(null)}
         size="lg"
         title={t('detail.title')}
         description={
-          detailEntry
-            ? `${actionLabel(detailEntry)} · ${formatDate(detailEntry.createdAt, { locale, timeZone, style: 'datetime' })}`
+          shownEntry
+            ? `${actionLabel(shownEntry)} · ${formatDate(shownEntry.createdAt, { locale, timeZone, style: 'datetime' })}`
             : undefined
         }
         footer={<Button onClick={() => setDetailId(null)}>{t('detail.hide')}</Button>}
       >
-        {detailEntry && <AuditDetail entry={detailEntry} />}
+        {shownEntry && <AuditDetail entry={shownEntry} />}
       </Dialog>
     </section>
   );

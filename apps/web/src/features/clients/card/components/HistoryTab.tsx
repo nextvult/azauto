@@ -5,7 +5,7 @@ import { errorMessage } from '@/api/errors';
 import { useCustomFieldsQuery, usePublicSettingsQuery } from '@/app/bootQueries';
 import { usePermission } from '@/auth/usePermission';
 import { useInfiniteScroll } from '@/lib/infinite';
-import { Button, EmptyState, ErrorState, Spinner } from '@/ui';
+import { Button, EmptyState, ErrorState, SkeletonList } from '@/ui';
 import type { ClientEvent } from '../../types';
 import { useCardFormat } from '../format';
 import { useCardStaffQuery, useClientEvents } from '../queries';
@@ -130,7 +130,7 @@ export function HistoryTab({ clientId }: { clientId: string }) {
     return names.get(e.actorId) ?? t('history.actor.user');
   };
 
-  if (query.isPending) return <Spinner />;
+  if (query.isPending) return <SkeletonList rows={5} avatar={false} rowHeight={52} />;
   if (query.isError && !items.length) {
     return (
       <ErrorState

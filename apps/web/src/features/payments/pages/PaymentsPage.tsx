@@ -1,7 +1,18 @@
 import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { Badge, Button, ErrorState, Input, PageHeader, Select, Spinner, toast } from '@/ui';
+import {
+  Badge,
+  Button,
+  ErrorState,
+  Input,
+  PageHeader,
+  Reveal,
+  Select,
+  Skeleton,
+  SkeletonGroup,
+  toast,
+} from '@/ui';
 import { FindReceiptDialog } from '../components/FindReceiptDialog';
 import { ReceiptDetail } from '../components/ReceiptDetail';
 import { StatusBadge } from '../components/StatusBadge';
@@ -31,9 +42,36 @@ import '../payments.css';
 export default function PaymentsPage() {
   const { t } = useTranslation('payments');
   const query = usePaymentsDemo();
-  if (query.isPending) return <Spinner label={t('common:loading')} />;
+  if (query.isPending) return <PaymentsSkeleton label={t('common:loading')} />;
   if (query.isError) return <ErrorState onRetry={() => void query.refetch()} />;
   return <PaymentsView demo={query.data} />;
+}
+
+/**
+ * Ma'lumot kelguncha: sarlavha darhol (matni tayyor), qolgani haqiqiy bloklar klasslari va
+ * balandliklari bilan — almashganda siljish yo'q.
+ */
+function PaymentsSkeleton({ label }: { label: string }) {
+  const { t } = useTranslation('payments');
+  const gap = { marginBottom: 16 };
+  return (
+    <div className="pay-page">
+      <PageHeader icon={<IconPayment />} title={t('title')} description={t('description')} />
+      <SkeletonGroup label={label} gap={0} style={{ display: 'block' }}>
+        <div className="pay-stats">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} shape="block" height={122} />
+          ))}
+        </div>
+        <Skeleton shape="block" height={58} style={gap} />
+        <Skeleton shape="block" height={103} style={gap} />
+        <div className="pay-main">
+          <Skeleton shape="block" height={620} />
+          <Skeleton shape="block" height={620} />
+        </div>
+      </SkeletonGroup>
+    </div>
+  );
 }
 
 function PaymentsView({ demo }: { demo: PaymentsDemo }) {
@@ -103,260 +141,264 @@ function PaymentsView({ demo }: { demo: PaymentsDemo }) {
         }
       />
 
-      <div className="pay-stats">
-        <Stat
-          icon={<IconReceipt />}
-          name={t('stats.today')}
-          value={String(stats.today)}
-          unit={t('pcs')}
-        >
-          {t('stats.yesterday', { count: stats.yesterday })}
-        </Stat>
-        <Stat
-          icon={<IconMoney />}
-          name={t('stats.total')}
-          value={formatSum(stats.total)}
-          unit={t('currency')}
-        >
-          {t('stats.totalConfirmed', { sum: formatSum(stats.totalConfirmed) })}
-        </Stat>
-        <Stat
-          icon={<IconClock />}
-          name={t('stats.pending')}
-          value={String(stats.pending)}
-          unit={t('pcs')}
-        >
-          {t('stats.pendingSum', { sum: formatSum(stats.pendingSum) })}
-        </Stat>
-        <Stat
-          icon={<IconWarning />}
-          name={t('stats.unlinked')}
-          value={String(stats.unlinked)}
-          unit={t('pcs')}
-        >
-          {t('stats.unlinkedHint')}
-        </Stat>
-      </div>
-
-      <div className="pay-help">
-        <IconInfo />
-        <span>
-          <b>{t('help.title')}</b> {t('help.text')}
-        </span>
-      </div>
-
-      <div className="pay-filters" role="search">
-        <span className="pay-filters__label">
-          <IconFilter />
-          {t('filter.label')}
-        </span>
-        <label className="pay-search">
-          <IconSearch />
-          <Input
-            type="search"
-            value={filters.q}
-            placeholder={t('filter.search')}
-            aria-label={t('filter.search')}
-            onChange={(e) => set({ q: e.target.value })}
-          />
-        </label>
-        <div className="pay-dates">
-          <Input
-            value={filters.from}
-            aria-label={t('filter.dateFrom')}
-            onChange={(e) => set({ from: e.target.value })}
-          />
-          <span aria-hidden="true">—</span>
-          <Input
-            value={filters.to}
-            aria-label={t('filter.dateTo')}
-            onChange={(e) => set({ to: e.target.value })}
-          />
+      <Reveal>
+        <div className="pay-stats">
+          <Stat
+            icon={<IconReceipt />}
+            name={t('stats.today')}
+            value={String(stats.today)}
+            unit={t('pcs')}
+          >
+            {t('stats.yesterday', { count: stats.yesterday })}
+          </Stat>
+          <Stat
+            icon={<IconMoney />}
+            name={t('stats.total')}
+            value={formatSum(stats.total)}
+            unit={t('currency')}
+          >
+            {t('stats.totalConfirmed', { sum: formatSum(stats.totalConfirmed) })}
+          </Stat>
+          <Stat
+            icon={<IconClock />}
+            name={t('stats.pending')}
+            value={String(stats.pending)}
+            unit={t('pcs')}
+          >
+            {t('stats.pendingSum', { sum: formatSum(stats.pendingSum) })}
+          </Stat>
+          <Stat
+            icon={<IconWarning />}
+            name={t('stats.unlinked')}
+            value={String(stats.unlinked)}
+            unit={t('pcs')}
+          >
+            {t('stats.unlinkedHint')}
+          </Stat>
         </div>
-        <Select
-          className="pay-source"
-          aria-label={t('filter.source')}
-          value={filters.source}
-          placeholder={t('filter.allSources')}
-          options={sources}
-          onChange={(e) => set({ source: e.target.value as PaymentSource | '' })}
-        />
-        <div className="pay-status-row">
-          <span id="pay-status-label">{t('filter.statusLabel')}</span>
-          <div className="pay-chips" role="group" aria-labelledby="pay-status-label">
-            {chips.map((s) => (
-              <button
-                key={s || 'all'}
-                type="button"
-                className="pay-chip"
-                aria-pressed={filters.status === s}
-                onClick={() => set({ status: s })}
-              >
-                {s ? t(`status.${s}`) : t('filter.all')}{' '}
-                <span className="pay-chip__count">{counts[s]}</span>
-              </button>
-            ))}
+
+        <div className="pay-help">
+          <IconInfo />
+          <span>
+            <b>{t('help.title')}</b> {t('help.text')}
+          </span>
+        </div>
+
+        <div className="pay-filters" role="search">
+          <span className="pay-filters__label">
+            <IconFilter />
+            {t('filter.label')}
+          </span>
+          <label className="pay-search">
+            <IconSearch />
+            <Input
+              type="search"
+              value={filters.q}
+              placeholder={t('filter.search')}
+              aria-label={t('filter.search')}
+              onChange={(e) => set({ q: e.target.value })}
+            />
+          </label>
+          <div className="pay-dates">
+            <Input
+              value={filters.from}
+              aria-label={t('filter.dateFrom')}
+              onChange={(e) => set({ from: e.target.value })}
+            />
+            <span aria-hidden="true">—</span>
+            <Input
+              value={filters.to}
+              aria-label={t('filter.dateTo')}
+              onChange={(e) => set({ to: e.target.value })}
+            />
           </div>
-        </div>
-      </div>
-
-      <div className="pay-main">
-        <section className="pay-section" aria-labelledby="pay-list-title">
-          <div className="pay-section__head">
-            <span className="pay-section__icon" aria-hidden="true">
-              <IconReceipt />
-            </span>
-            <div className="pay-section__name">
-              <h3 id="pay-list-title">
-                {t('list.title')} <Badge>{visible.length}</Badge>
-              </h3>
-              <div className="pay-section__hint">{t('list.hint')}</div>
+          <Select
+            className="pay-source"
+            aria-label={t('filter.source')}
+            value={filters.source}
+            placeholder={t('filter.allSources')}
+            options={sources}
+            onChange={(e) => set({ source: e.target.value as PaymentSource | '' })}
+          />
+          <div className="pay-status-row">
+            <span id="pay-status-label">{t('filter.statusLabel')}</span>
+            <div className="pay-chips" role="group" aria-labelledby="pay-status-label">
+              {chips.map((s) => (
+                <button
+                  key={s || 'all'}
+                  type="button"
+                  className="pay-chip"
+                  aria-pressed={filters.status === s}
+                  onClick={() => set({ status: s })}
+                >
+                  {s ? t(`status.${s}`) : t('filter.all')}{' '}
+                  <span className="pay-chip__count">{counts[s]}</span>
+                </button>
+              ))}
             </div>
           </div>
-          <div className="pay-table-wrap">
-            <table className="ui-table pay-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t('list.colReceipt')}</th>
-                  <th scope="col">{t('list.colAmount')}</th>
-                  <th scope="col" className="pay-wide">
-                    {t('list.colPayer')}
-                  </th>
-                  <th scope="col">{t('list.colClient')}</th>
-                  <th scope="col">{t('list.colStatus')}</th>
-                  <th scope="col">
-                    <span className="ui-visually-hidden">{t('list.colActions')}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.length === 0 && (
-                  <tr className="pay-empty-row">
-                    <td colSpan={6}>
-                      <div className="pay-empty pay-empty--sm" role="status">
-                        <div className="pay-empty__icon" aria-hidden="true">
-                          <IconReceipt />
-                        </div>
-                        <h3>{t('list.emptyTitle')}</h3>
-                        <p>{t('list.emptyText')}</p>
-                      </div>
-                    </td>
+        </div>
+
+        <div className="pay-main">
+          <section className="pay-section" aria-labelledby="pay-list-title">
+            <div className="pay-section__head">
+              <span className="pay-section__icon" aria-hidden="true">
+                <IconReceipt />
+              </span>
+              <div className="pay-section__name">
+                <h3 id="pay-list-title">
+                  {t('list.title')} <Badge>{visible.length}</Badge>
+                </h3>
+                <div className="pay-section__hint">{t('list.hint')}</div>
+              </div>
+            </div>
+            <div className="pay-table-wrap">
+              <table className="ui-table pay-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('list.colReceipt')}</th>
+                    <th scope="col">{t('list.colAmount')}</th>
+                    <th scope="col" className="pay-wide">
+                      {t('list.colPayer')}
+                    </th>
+                    <th scope="col">{t('list.colClient')}</th>
+                    <th scope="col">{t('list.colStatus')}</th>
+                    <th scope="col">
+                      <span className="ui-visually-hidden">{t('list.colActions')}</span>
+                    </th>
                   </tr>
-                )}
-                {visible.map((r) => (
-                  <tr
-                    key={r.id}
-                    className="pay-row"
-                    data-selected={selected?.id === r.id || undefined}
-                    aria-current={selected?.id === r.id || undefined}
-                    tabIndex={0}
-                    onClick={(e) => {
-                      if ((e.target as HTMLElement).closest('button, a, select')) return;
-                      setSelectedId(r.id);
-                    }}
-                    onKeyDown={(e) => onRowKey(e, r.id)}
-                  >
-                    <td>
-                      <span className="pay-thumb">
-                        <ReceiptThumb />
-                      </span>
-                    </td>
-                    <td className="pay-sum">
-                      <b className="ui-num">{formatSum(r.amount)}</b> <small>{t('currency')}</small>
-                      <div className="pay-small pay-muted">
-                        {r.service} · {r.source === 'chat' ? t('source.chat') : t('source.online')}
-                      </div>
-                    </td>
-                    <td className="pay-wide">
-                      <div>{r.payer}</div>
-                      <div className="pay-small pay-muted ui-num">{r.card}</div>
-                    </td>
-                    <td>
-                      <div className="pay-client-cell">
-                        <span className="pay-avatar" aria-hidden="true">
-                          {r.initials}
+                </thead>
+                <tbody>
+                  {visible.length === 0 && (
+                    <tr className="pay-empty-row">
+                      <td colSpan={6}>
+                        <div className="pay-empty pay-empty--sm" role="status">
+                          <div className="pay-empty__icon" aria-hidden="true">
+                            <IconReceipt />
+                          </div>
+                          <h3>{t('list.emptyTitle')}</h3>
+                          <p>{t('list.emptyText')}</p>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                  {visible.map((r) => (
+                    <tr
+                      key={r.id}
+                      className="pay-row"
+                      data-selected={selected?.id === r.id || undefined}
+                      aria-current={selected?.id === r.id || undefined}
+                      tabIndex={0}
+                      onClick={(e) => {
+                        if ((e.target as HTMLElement).closest('button, a, select')) return;
+                        setSelectedId(r.id);
+                      }}
+                      onKeyDown={(e) => onRowKey(e, r.id)}
+                    >
+                      <td>
+                        <span className="pay-thumb">
+                          <ReceiptThumb />
                         </span>
-                        <div>
-                          <button
-                            type="button"
-                            className="pay-client"
-                            title={t('list.clientFilter', { name: r.client })}
-                            onClick={() => showClient(r.client)}
-                          >
-                            {r.client}
-                          </button>
-                          <div className="pay-small pay-muted ui-num">
-                            {t('when', { day: r.day, time: r.time })}
+                      </td>
+                      <td className="pay-sum">
+                        <b className="ui-num">{formatSum(r.amount)}</b>{' '}
+                        <small>{t('currency')}</small>
+                        <div className="pay-small pay-muted">
+                          {r.service} ·{' '}
+                          {r.source === 'chat' ? t('source.chat') : t('source.online')}
+                        </div>
+                      </td>
+                      <td className="pay-wide">
+                        <div>{r.payer}</div>
+                        <div className="pay-small pay-muted ui-num">{r.card}</div>
+                      </td>
+                      <td>
+                        <div className="pay-client-cell">
+                          <span className="pay-avatar" aria-hidden="true">
+                            {r.initials}
+                          </span>
+                          <div>
+                            <button
+                              type="button"
+                              className="pay-client"
+                              title={t('list.clientFilter', { name: r.client })}
+                              onClick={() => showClient(r.client)}
+                            >
+                              {r.client}
+                            </button>
+                            <div className="pay-small pay-muted ui-num">
+                              {t('when', { day: r.day, time: r.time })}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </td>
-                    <td>
-                      <StatusBadge status={r.status} />
-                      <div className="pay-small pay-order">
-                        {r.order ? (
-                          <Link to="/orders" className="pay-order__link">
-                            {r.order}
-                          </Link>
+                      </td>
+                      <td>
+                        <StatusBadge status={r.status} />
+                        <div className="pay-small pay-order">
+                          {r.order ? (
+                            <Link to="/orders" className="pay-order__link">
+                              {r.order}
+                            </Link>
+                          ) : (
+                            <span className="pay-muted">{t('list.unlinked')}</span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="pay-actions">
+                        {r.status === 'confirmed' ? (
+                          <Button
+                            size="sm"
+                            aria-label={`${t('action.cancelShort')}: ${r.client}`}
+                            onClick={() => unconfirm(r)}
+                          >
+                            {t('action.cancelShort')}
+                          </Button>
+                        ) : r.status === 'failed' ? (
+                          <span className="pay-muted pay-small">—</span>
                         ) : (
-                          <span className="pay-muted">{t('list.unlinked')}</span>
+                          <Button
+                            size="sm"
+                            variant="soft"
+                            aria-label={`${t('action.confirm')}: ${r.client}`}
+                            onClick={() => confirm(r)}
+                          >
+                            {t('action.confirm')}
+                          </Button>
                         )}
-                      </div>
-                    </td>
-                    <td className="pay-actions">
-                      {r.status === 'confirmed' ? (
-                        <Button
-                          size="sm"
-                          aria-label={`${t('action.cancelShort')}: ${r.client}`}
-                          onClick={() => unconfirm(r)}
-                        >
-                          {t('action.cancelShort')}
-                        </Button>
-                      ) : r.status === 'failed' ? (
-                        <span className="pay-muted pay-small">—</span>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="soft"
-                          aria-label={`${t('action.confirm')}: ${r.client}`}
-                          onClick={() => confirm(r)}
-                        >
-                          {t('action.confirm')}
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="pay-section__foot">
-            <div className="pay-legend" aria-label={t('list.legend')}>
-              <span className="pay-legend__item" data-tone="success">
-                {t('list.legendConfirmed')}
-              </span>
-              <span className="pay-legend__item" data-tone="muted">
-                {t('list.legendCheck')}
-              </span>
-              <span className="pay-legend__item" data-tone="danger">
-                {t('list.legendBad')}
-              </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <span className="pay-count">{t('list.shown', { count: visible.length })}</span>
-          </div>
-        </section>
+            <div className="pay-section__foot">
+              <div className="pay-legend" aria-label={t('list.legend')}>
+                <span className="pay-legend__item" data-tone="success">
+                  {t('list.legendConfirmed')}
+                </span>
+                <span className="pay-legend__item" data-tone="muted">
+                  {t('list.legendCheck')}
+                </span>
+                <span className="pay-legend__item" data-tone="danger">
+                  {t('list.legendBad')}
+                </span>
+              </div>
+              <span className="pay-count">{t('list.shown', { count: visible.length })}</span>
+            </div>
+          </section>
 
-        {selected && (
-          <ReceiptDetail
-            receipt={selected}
-            orders={demo.orders}
-            onConfirm={() => confirm(selected)}
-            onUnconfirm={() => unconfirm(selected)}
-            onLink={(order) => link(selected, order)}
-            onClient={showClient}
-          />
-        )}
-      </div>
+          {selected && (
+            <ReceiptDetail
+              receipt={selected}
+              orders={demo.orders}
+              onConfirm={() => confirm(selected)}
+              onUnconfirm={() => unconfirm(selected)}
+              onLink={(order) => link(selected, order)}
+              onClient={showClient}
+            />
+          )}
+        </div>
+      </Reveal>
 
       <FindReceiptDialog
         open={findOpen}

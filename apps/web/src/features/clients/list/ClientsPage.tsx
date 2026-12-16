@@ -23,7 +23,8 @@ import {
   Input,
   PageHeader,
   Select,
-  Spinner,
+  Refreshing,
+  Skeleton,
   Tabs,
   toast,
 } from '@/ui';
@@ -34,7 +35,12 @@ import type { ClientListItem } from '../types';
 import '../clients.css';
 import { AssignDialog } from './AssignDialog';
 import { useClientsBulkActions } from './bulkActions';
-import { ClientsTable, type ClientsColumns, type ClientsRowStatus } from './ClientsTable';
+import {
+  ClientsTable,
+  ClientsTableSkeleton,
+  type ClientsColumns,
+  type ClientsRowStatus,
+} from './ClientsTable';
 import { saveBlob } from './download';
 import { parseClientsUrl, serializeClientsUrl, type ClientsUrlState } from './filters';
 import { NewClientDialog } from './NewClientDialog';
@@ -407,7 +413,14 @@ export default function ClientsPage() {
           )}
         </header>
         {query.isPending ? (
-          <Spinner label={t('loading')} />
+          <>
+            <ClientsTableSkeleton columns={columns} selectable={selectable} />
+            {(columns === 'full' || columns === 'mobile') && (
+              <footer className="clients-section__foot" aria-hidden="true">
+                <Skeleton width={180} height={13} />
+              </footer>
+            )}
+          </>
         ) : firstLoadFailed ? (
           <ErrorState
             message={errorMessage(query.error)}
@@ -428,23 +441,26 @@ export default function ClientsPage() {
           />
         ) : (
           <>
-            <ClientsTable
-              items={items}
-              total={total}
-              columns={columns}
-              status={rowStatus}
-              locale={locale}
-              timeZone={timeZone}
-              selected={selectedIds}
-              selectable={selectable}
-              onToggle={onToggle}
-              onToggleAll={onToggleAll}
-              onOpen={onOpen}
-              onPrefetch={onPrefetch}
-              hasNextPage={query.hasNextPage}
-              isFetchingNextPage={query.isFetchingNextPage}
-              fetchNextPage={query.fetchNextPage}
-            />
+            {/* Tab/qidiruv almashganda eski ro'yxat joyida, ustida ingichka chiziq (placeholderData). */}
+            <Refreshing busy={query.isPlaceholderData} className="ui-reveal">
+              <ClientsTable
+                items={items}
+                total={total}
+                columns={columns}
+                status={rowStatus}
+                locale={locale}
+                timeZone={timeZone}
+                selected={selectedIds}
+                selectable={selectable}
+                onToggle={onToggle}
+                onToggleAll={onToggleAll}
+                onOpen={onOpen}
+                onPrefetch={onPrefetch}
+                hasNextPage={query.hasNextPage}
+                isFetchingNextPage={query.isFetchingNextPage}
+                fetchNextPage={query.fetchNextPage}
+              />
+            </Refreshing>
             {query.isError && (
               <Banner
                 tone="danger"

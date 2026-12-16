@@ -6,7 +6,8 @@ import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useSegment } from '@/app/segmentStore';
 import { usePermission } from '@/auth/usePermission';
 import { NEXT_PAGE_ONCE, useInfiniteScroll } from '@/lib/infinite';
-import { Button, Checkbox, EmptyState, ErrorState, PageHeader, Spinner } from '@/ui';
+import { Button, Checkbox, EmptyState, ErrorState, PageHeader } from '@/ui';
+import { UnsortedSkeleton } from '../components/UnsortedSkeleton';
 import { SpamDialog } from '../../actions/DealDialogs';
 import { IncomingIcon } from '../../icons';
 import type { DealCard } from '../../types';
@@ -27,7 +28,6 @@ export default function UnsortedPage() {
   // Namespace lazy (F.12.1): yuklanguncha xom kalit («dealsUnsorted:title») ko'rinmasin.
   // `deals` — qator «Spam» oynasi uchun (oldindan yuklanadi, xom kalit ko'rinmasin).
   const { t, ready } = useTranslation(['dealsUnsorted', 'deals']);
-  const { t: tc } = useTranslation('common');
   // Doskadagi kabi tab yonida sanoq (menyu sanog'i bilan bitta kesh, qo'shimcha so'rov yo'q).
   const unsortedCount = useUnsortedCount();
   const segment = useSegment();
@@ -86,7 +86,13 @@ export default function UnsortedPage() {
 
   const firstLoadFailed = query.isError && items.length === 0;
 
-  if (!ready) return <Spinner label={tc('loading')} />;
+  if (!ready) {
+    return (
+      <div className="unsorted-panel">
+        <UnsortedSkeleton selectable={canAssign} />
+      </div>
+    );
+  }
 
   return (
     <section aria-label={t('title')} className="unsorted-page">
@@ -119,7 +125,7 @@ export default function UnsortedPage() {
           </div>
         )}
         {query.isPending ? (
-          <Spinner label={t('loading')} />
+          <UnsortedSkeleton selectable={canAssign} />
         ) : firstLoadFailed ? (
           <ErrorState
             message={errorMessage(query.error)}

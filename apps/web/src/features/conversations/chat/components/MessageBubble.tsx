@@ -8,6 +8,7 @@ import { channelIcon } from '../../iconNames';
 import { Icon, type IconName } from '../../icons';
 import type { MessageFile } from '../../types';
 import type { ChatMessage } from '../types';
+import { safeFileUrl } from '@/lib/safeUrl';
 import { bubbleKind, formatBytes, messageSnippet, toMessageFile } from '../utils';
 
 // Xabar pufagi (manba 2.2): kiruvchi / chiquvchi / ichki izoh / admin izohi / tizim qatori,
@@ -35,10 +36,19 @@ function FileView({ file, locale }: { file: MessageFile; locale: string }) {
   if (file.status === 'PENDING') return <p className="chat-file-state">{t('file.pending')}</p>;
   if (file.status === 'FAILED') return <p className="chat-file-state">{t('file.failed')}</p>;
   if (!file.url) return <p className="chat-file-state">{t('file.loadingLink')}</p>;
-  const imageSrc = safeImageUrl(file.previewUrl) ?? safeImageUrl(file.url);
+  const url = safeFileUrl(file.url);
+  // Xavfsiz bo'lmagan sxema (`javascript:` va h.k.): havola/media chiqmaydi, faqat nom.
+  if (!url) {
+    return (
+      <p className="chat-file-state">
+        {file.name} · {formatBytes(file.size, locale)}
+      </p>
+    );
+  }
+  const imageSrc = safeImageUrl(file.previewUrl) ?? url;
   if (file.mime.startsWith('image/') && imageSrc) {
     return (
-      <a className="chat-image-link" href={file.url} target="_blank" rel="noreferrer">
+      <a className="chat-image-link" href={url} target="_blank" rel="noreferrer">
         <img className="chat-image" src={imageSrc} alt={file.name} loading="lazy" />
         <span className="chat-image-name" aria-hidden>
           {file.name} · {formatBytes(file.size, locale)}
@@ -47,13 +57,13 @@ function FileView({ file, locale }: { file: MessageFile; locale: string }) {
     );
   }
   if (file.mime.startsWith('video/')) {
-    return <video className="chat-media" src={file.url} controls preload="metadata" />;
+    return <video className="chat-media" src={url} controls preload="metadata" />;
   }
   if (file.mime.startsWith('audio/')) {
-    return <audio src={file.url} controls preload="metadata" aria-label={file.name} />;
+    return <audio src={url} controls preload="metadata" aria-label={file.name} />;
   }
   return (
-    <a className="chat-file" href={file.url} download={file.name}>
+    <a className="chat-file" href={url} download={file.name}>
       <Icon name="file" />
       {file.name} · {formatBytes(file.size, locale)}
     </a>

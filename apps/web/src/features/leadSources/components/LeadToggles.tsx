@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
-import { Checkbox, ErrorState, Spinner, toast } from '@/ui';
+import { Checkbox, ErrorState, SkeletonGroup, SkeletonSection, toast } from '@/ui';
 import { LEAD_SETTING_KEYS, type LeadSettingKey } from '../api';
 import { LsIcon } from '../icons';
 import { useLeadSettings, usePatchLeadSetting } from '../queries';
@@ -19,7 +19,13 @@ export function LeadToggles({ canEdit }: { canEdit: boolean }) {
   const settings = useLeadSettings(true);
   const patch = usePatchLeadSetting();
 
-  if (settings.isPending) return <Spinner label={t('common:loading')} />;
+  if (settings.isPending) {
+    return (
+      <SkeletonGroup label={t('common:loading')} gap={16}>
+        <SkeletonSection className="settings-card" rows={2} rowHeight={76} />
+      </SkeletonGroup>
+    );
+  }
   if (settings.isError) {
     return (
       <ErrorState

@@ -1,7 +1,2 @@
-import { CoachSection } from '../components/Blocks';
-import { ControlLayout } from '../components/ControlLayout';
-
-/** `/control/coach` — Suhbat murabbiyi (namuna; AI baholash backendda yo'q). */
-export default function ControlCoachPage() {
-  return <ControlLayout>{({ coach }) => <CoachSection coach={coach} />}</ControlLayout>;
-}
+// Marshrut moduli: Xodim nazorati bo'limining umumiy komponenti (tab almashganda qayta mount yo'q).
+export { default } from './ControlSection';

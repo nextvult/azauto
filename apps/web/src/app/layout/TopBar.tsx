@@ -15,22 +15,13 @@ import { NotificationsSlot } from '@/app/layout/featureSlots';
 import { ShellIcon } from '@/app/layout/icons';
 import { AttendanceControl, OrderButton, SystemStatusButton } from '@/app/layout/TopBarActions';
 import { UserMenu } from '@/app/layout/UserMenu';
-import {
-  NAV_PARENT_OWN_HEADING,
-  type NavItem,
-  navParentOf,
-  navParentRootOf,
-  type RouteHandle,
-  routeTitleOf,
-  useNavItems,
-} from '@/app/router';
+import { pageCrumbsOf, type RouteHandle, topbarHeadingOf, useNavItems } from '@/app/router';
 import { useMenuCollapsed } from '@/app/preferences';
 import { useSegment } from '@/app/segmentStore';
 import { useDocumentMeta } from '@/app/useDocumentMeta';
-import { useNetworkStage } from '@/api/networkActivity';
 import { useHotkey } from '@/lib/hotkeys';
 import { useIsMobile } from '@/lib/useIsMobile';
-import { Button, Input, Spinner } from '@/ui';
+import { Button, Input } from '@/ui';
 
 /** Maket ≤1100 px: qidiruv maydoni yashirinadi, o'rnida ikonka tugmasi (bosilsa panel ustida ochiladi). */
 const NARROW_QUERY = '(max-width: 1100px)';
@@ -80,14 +71,13 @@ type Crumbs = {
   title: string | null;
   group: string | null;
   section: string | null;
-  /** `<h1>`: odatda sahifa nomi; tab-sahifada (`NAV_PARENTS`) — ota sahifa nomi (maket «Katalog»). */
+  /** `<h1>`: menyu sahifasida o'z nomi; ichki va tab-sahifada — ota sahifa nomi (`pageCrumbsOf`). */
   heading: string | null;
 };
 
 /**
- * Eng chuqur `title` (F.12.6) va joriy sahifa tegishli menyu punkti (eng uzun mos yo'l): undan
- * guruh va bo'lim nomi. Ichki sahifada (`/settings/company`, `/clients/:id`) menyu punkti marshrut
- * zanjirida bo'lmasligi mumkin, shuning uchun yo'l bo'yicha topiladi.
+ * Eng chuqur `title` (F.12.6); guruh, ota va `<h1>` — yo'l bo'yicha `pageCrumbsOf` (`app/router.tsx`,
+ * umumiy qoida va testlari o'sha yerda).
  */
 function useCrumbs(): Crumbs {
   const matches = useMatches();
@@ -98,43 +88,7 @@ function useCrumbs(): Crumbs {
     const h = m.handle as RouteHandle | undefined;
     if (h?.title) title = h.title;
   }
-  let best: NavItem | null = null;
-  // Tab-sahifa (Tovar bazasi) yo'li ota punktdan: «Savdo › Katalog › Tovar bazasi» (maket).
-  const parent = navParentOf(pathname);
-  if (parent) best = items.find((i) => i.path === parent) ?? null;
-  for (const i of best ? [] : items) {
-    const p = i.path.replace(/\/+$/, '');
-    if (pathname !== p && !pathname.startsWith(`${p}/`)) continue;
-    if (!best || p.length > best.path.length) best = i;
-  }
-  return {
-    title,
-    group: best?.handle.nav?.group ?? null,
-    // Tab-sahifada ota sahifa sarlavhasi («Katalog»), oddiy ichki sahifada menyu nomi.
-    section: best
-      ? ((parent ? best.handle.title : undefined) ??
-        best.handle.nav?.label ??
-        best.handle.title ??
-        null)
-      : null,
-    heading: headingOf(pathname, parent ? (best?.handle.title ?? null) : null, title),
-  };
-}
-
-/**
- * `<h1>`: oddiy sahifada o'z nomi; tab-sahifada (`NAV_PARENTS`) — ota sahifa nomi (maket: Tovar
- * bazasi → «Katalog»), `NAV_PARENT_OWN_HEADING` dagilarida esa o'sha ildiz sahifa nomi (Nazorat va
- * uning ichki sahifalari → «Nazorat», «Analitika» emas).
- */
-function headingOf(
-  pathname: string,
-  parentTitle: string | null,
-  title: string | null,
-): string | null {
-  const root = navParentRootOf(pathname);
-  if (!root || !parentTitle) return title;
-  if (NAV_PARENT_OWN_HEADING.has(root)) return routeTitleOf(root) ?? title;
-  return parentTitle;
+  return { title, ...pageCrumbsOf(pathname, items, title) };
 }
 
 /** «guruh › bo'lim › sahifa» (maketdagidek: guruh va sahifa nomi bir xil bo'lsa ham ikkalasi). */
@@ -161,7 +115,6 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
   const { data: publicSettings } = usePublicSettingsQuery();
   const companyName = publicSettings?.['company.name'];
   const segment = useSegment();
-  const stage = useNetworkStage();
   const searchRef = useRef<HTMLInputElement>(null);
   // Qidiruv mantiqi (natijalar, ↑/↓, Enter) F4/F10 da; hozir maydon, Ctrl+K va Esc (F.12.4).
   const [query, setQuery] = useState('');
@@ -194,7 +147,9 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
   };
 
   const pageTitle = title ? t(title) : '';
-  const headingText = heading ? t(heading) : '';
+  // Telefonda yo'l satri yo'q — h1 sahifaning o'z nomi (`topbarHeadingOf`).
+  const h1Key = topbarHeadingOf({ heading }, title, isMobile);
+  const headingText = h1Key ? t(h1Key) : '';
   // Manba 3.2: «guruh › sahifa · Dona/Optom savdo».
   const trade = t('shell:segment.trade', { segment: t(`shell:segment.${segment}`) });
   const crumbs = joinCrumbs([
@@ -217,8 +172,8 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
       <div className="topbar__title">
         <div className="topbar__heading">
           <h1>{headingText}</h1>
-          {/* F.10 «Sekin aloqa (1)»: so'rov 0,3 s dan uzoq bo'lsa sarlavha yonida aylanuvchi belgi. */}
-          {stage !== 'idle' && <Spinner label={t('shell:topbar.loading')} />}
+          {/* F.10 «Sekin aloqa (1)» belgisi olib tashlandi (silliqlik): sahifa o'tishini tepadagi chiziq,
+              uzoq so'rovni pastki «Ma'lumot yuklanmoqda…» (F.5.6) ko'rsatadi — uchinchi belgi takror edi. */}
         </div>
         {!isMobile && (
           <nav aria-label={t('shell:topbar.breadcrumb')} className="topbar__crumbs">

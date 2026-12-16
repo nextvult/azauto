@@ -20,6 +20,8 @@ export const conversationsRoutes: RouteObject[] = [
     ...page(() => import('@/features/conversations/list/ConversationsPage'), {
       title: 'nav:inbox',
       nav: { group: 'main', order: 20, icon: 'inbox', badgeKey: 'conversationsUnread' },
+      prefetch: (qc) =>
+        import('@/features/conversations/list/queries').then((m) => m.prefetchInbox(qc)),
     }),
     children: [
       {

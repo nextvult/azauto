@@ -12,7 +12,7 @@ import { useSegment } from '@/app/segmentStore';
 import { errorMessage } from '@/api/errors';
 import { usePermissions } from '@/auth/usePermission';
 import { useIsMobile } from '@/lib/useIsMobile';
-import { Button, EmptyState, ErrorState, PageHeader, Spinner, toast } from '@/ui';
+import { Button, EmptyState, ErrorState, PageHeader, Refreshing, toast } from '@/ui';
 import {
   AmountDialog,
   LoseDialog,
@@ -27,6 +27,7 @@ import { DealsViewSwitch } from '../unsorted/components/DealsViewSwitch';
 import type { BoardColumnBlock, DealCard } from '../types';
 import { BoardActionsProvider, type BoardActions, type DealActionKind } from './BoardContext';
 import { BoardColumn } from './BoardColumn';
+import { BoardSkeleton } from './BoardSkeleton';
 import { BoardToolbar } from './BoardToolbar';
 import { filtersFromSearch } from './filters';
 import { useBoardQuery, useStageMove } from './queries';
@@ -48,7 +49,6 @@ const DEFAULT_TIME_ZONE = 'UTC';
 export default function BoardPage() {
   // Namespace'lar lazy (F.12.1): `deals` yuklanguncha xom kalit ko'rinmasin.
   const { t, ready } = useTranslation('deals');
-  const { t: tc } = useTranslation('common');
   const { locale } = useLocale();
   const segment = useSegment();
   const isMobile = useIsMobile();
@@ -112,7 +112,7 @@ export default function BoardPage() {
 
   let body;
   if (board.isPending || stagesQuery.isPending) {
-    body = <Spinner label={t('loading')} />;
+    body = <BoardSkeleton stages={stagesQuery.data} stageName={stageName} />;
   } else if (board.isError || stagesQuery.isError) {
     const err = board.error ?? stagesQuery.error;
     body = (
@@ -135,62 +135,46 @@ export default function BoardPage() {
         ]
       : [];
     body = (
-      <>
-        <div className="deal-board" data-mobile={isMobile || undefined}>
-          {stages.map((s) => {
-            const block = blockOf.get(s.id);
-            if (!block) return null;
-            return (
-              <BoardColumn
-                key={`${s.id}|${filtersHash}`}
-                column={s.id}
-                title={stageName(s)}
-                color={s.color}
-                filters={filters}
-                block={block}
-                boardUpdatedAt={board.dataUpdatedAt}
-                dropProps={dnd.columnProps(s.id, true)}
-                isOver={dnd.overColumn === s.id}
-                stale={board.isPlaceholderData}
-              />
-            );
-          })}
-          {closed.map(([id, block, title]) =>
-            block ? (
-              <BoardColumn
-                key={`${id}|${filtersHash}`}
-                column={id}
-                title={title}
-                filters={filters}
-                block={block}
-                boardUpdatedAt={board.dataUpdatedAt}
-                dropProps={{}}
-                isOver={false}
-                stale={board.isPlaceholderData}
-              />
-            ) : null,
-          )}
-        </div>
-        <div className="deal-legend">
-          <p className="deal-legend__items" aria-hidden="true">
-            <span className="deal-legend__item">
-              <span className="deal-card-reply" />
-              {t('card.needsReply')}
-            </span>
-            {Legend && <Legend />}
-          </p>
-          <p className="deal-legend__hint">
-            <InfoIcon />
-            <span>
-              {t('legend.hintPre')} <b>{t('legend.hintTarget')}</b> {t('legend.hintPost')}
-            </span>
-          </p>
-        </div>
-      </>
+      // Birinchi chizilishda yumshoq paydo bo'ladi; filtr almashganda eski doska joyida, ustida chiziq.
+      <Refreshing busy={board.isPlaceholderData} className="deal-board ui-reveal">
+        {stages.map((s) => {
+          const block = blockOf.get(s.id);
+          if (!block) return null;
+          return (
+            <BoardColumn
+              key={`${s.id}|${filtersHash}`}
+              column={s.id}
+              title={stageName(s)}
+              color={s.color}
+              filters={filters}
+              block={block}
+              boardUpdatedAt={board.dataUpdatedAt}
+              dropProps={dnd.columnProps(s.id, true)}
+              isOver={dnd.overColumn === s.id}
+              stale={board.isPlaceholderData}
+            />
+          );
+        })}
+        {closed.map(([id, block, title]) =>
+          block ? (
+            <BoardColumn
+              key={`${id}|${filtersHash}`}
+              column={id}
+              title={title}
+              filters={filters}
+              block={block}
+              boardUpdatedAt={board.dataUpdatedAt}
+              dropProps={{}}
+              isOver={false}
+              stale={board.isPlaceholderData}
+            />
+          ) : null,
+        )}
+      </Refreshing>
     );
   }
 
-  if (!ready) return <Spinner label={tc('loading')} />;
+  if (!ready) return <BoardSkeleton />;
 
   return (
     <BoardActionsProvider value={actions}>
@@ -219,6 +203,23 @@ export default function BoardPage() {
           closed={data?.closed}
         />
         {body}
+        {!board.isError && !stagesQuery.isError && (stagesQuery.isPending || stages.length > 0) && (
+          <div className="deal-legend">
+            <p className="deal-legend__items" aria-hidden="true">
+              <span className="deal-legend__item">
+                <span className="deal-card-reply" />
+                {t('card.needsReply')}
+              </span>
+              {Legend && <Legend />}
+            </p>
+            <p className="deal-legend__hint">
+              <InfoIcon />
+              <span>
+                {t('legend.hintPre')} <b>{t('legend.hintTarget')}</b> {t('legend.hintPost')}
+              </span>
+            </p>
+          </div>
+        )}
       </div>
       {ActionDialog && dialog && (
         <ActionDialog card={dialog.card} onClose={() => setDialog(null)} />

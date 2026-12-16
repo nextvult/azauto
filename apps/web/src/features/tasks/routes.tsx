@@ -13,6 +13,7 @@ export const tasksRoutes: RouteObject[] = [
     ...page(() => import('@/features/tasks/pages/TasksPage'), {
       title: 'nav:tasks',
       nav: { group: 'main', order: 80, icon: 'tasks', badgeKey: 'tasksOverdue' },
+      prefetch: (qc) => import('@/features/tasks/queries').then((m) => m.prefetchTasksBoard(qc)),
     }),
   },
   {

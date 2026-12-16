@@ -4,7 +4,8 @@ import { useLocale } from '@/app/preferences';
 import { errorMessage } from '@/api/errors';
 import { formatMoney, formatNumber } from '@/lib/format';
 import { NEXT_PAGE_ONCE } from '@/lib/infinite';
-import { Button, ErrorState, Spinner } from '@/ui';
+import { Button, ErrorState } from '@/ui';
+import { CardListSkeleton } from './BoardSkeleton';
 import { ChevronRightIcon } from '../icons';
 import type { BoardColumnBlock, BoardFilters } from '../types';
 import { flattenCards } from './cache';
@@ -56,7 +57,7 @@ function OldList({ column, title, filters }: Omit<ListProps, 'block' | 'boardUpd
   const { t } = useTranslation('deals');
   const q = useOldColumnPages(column, filters);
   const cards = useMemo(() => flattenCards(q.data?.pages), [q.data]);
-  if (q.isPending) return <Spinner size="sm" label={t('column.loading')} />;
+  if (q.isPending) return <CardListSkeleton label={t('column.loading')} />;
   if (q.isError)
     return <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />;
   return (

@@ -10,7 +10,7 @@ export const deliveryRoutes: RouteObject[] = [
     path: 'delivery',
     ...page(() => import('@/features/delivery/pages/DeliveryPage'), {
       title: 'delivery:title',
-      permission: 'orders.deliver',
+      permission: 'orders.create',
       nav: { group: 'sales', order: 75, icon: 'delivery', label: 'nav:delivery' },
       namespaces: ['delivery'],
     }),

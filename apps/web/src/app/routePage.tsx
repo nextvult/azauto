@@ -1,4 +1,5 @@
 import type { Permission, Segment } from '@azauto/shared';
+import type { QueryClient } from '@tanstack/react-query';
 import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
 import { ChunkLoadError } from '@/app/chunkLoadError';
@@ -61,6 +62,13 @@ export type RouteHandle = {
   namespaces?: string[];
   /** Sahifa chunk'ini oldindan yuklash (menyu hover/focus, F.14.1). `page()` o'zi qo'yadi. */
   preload?: () => Promise<unknown>;
+  /**
+   * Sahifaning asosiy so'rovini oldindan keshga olish (menyu hover/focus/touchstart,
+   * `app/layout/navPreload.ts`). Faqat menyuda KO'RINGAN punktga chaqiriladi — menyu ruxsat bo'yicha
+   * filtrlangani uchun ruxsatsiz rolga so'rov ketmaydi. Shakl:
+   * `prefetch: (qc) => import('@/features/x/queries').then((m) => m.prefetchX(qc))`.
+   */
+  prefetch?: (qc: QueryClient) => Promise<unknown>;
 };
 
 type PageModule = { default: ComponentType };

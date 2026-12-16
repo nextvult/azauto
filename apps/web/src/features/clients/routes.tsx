@@ -13,6 +13,8 @@ export const clientsRoutes: RouteObject[] = [
       title: 'nav:clients',
       nav: { group: 'main', order: 90, icon: 'clients' },
       namespaces: ['clients'],
+      prefetch: (qc) =>
+        import('@/features/clients/list/queries').then((m) => m.prefetchClientsList(qc)),
     }),
   },
   {

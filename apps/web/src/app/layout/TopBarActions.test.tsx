@@ -1,7 +1,8 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createSettingsHandlers, makeAdmin, makeCompanySettings, makeUser, server } from '@/test';
 import { navParentOf } from '@/app/router';
+import { forceLogout } from '@/auth/session';
 import { i18n } from '@/i18n';
 import { renderApp } from '@/test/renderWithProviders';
 
@@ -19,7 +20,7 @@ describe('Yuqori panel: maket tugmalari', () => {
   });
 
   it('davomat: Keldim → «Ishdaman · HH:MM | Ketdim» → tasdiq → Qaytib keldim', async () => {
-    const { user } = renderApp({ route: '/settings', user: makeAdmin() });
+    const { user } = renderApp({ route: '/tasks', user: makeUser() });
     const group = await screen.findByRole('group', { name: 'Davomat' });
     await user.click(within(group).getByRole('button', { name: 'Keldim' }));
     expect(group).toHaveTextContent(/Ishdaman · \d\d:\d\d/);
@@ -31,10 +32,32 @@ describe('Yuqori panel: maket tugmalari', () => {
     expect(within(group).getByRole('button', { name: 'Ketdim' })).toBeInTheDocument();
   });
 
+  it('davomat holati sessiya tugaganda tozalanadi (boshqa xodim kirsa eski holat ko`rinmaydi)', async () => {
+    // Oldingi testdan qolgan holat ham shu yo'l bilan tozalanadi (store modul darajasida).
+    renderApp({ route: '/tasks', user: makeUser() }).unmount();
+    act(() => forceLogout());
+    const first = renderApp({ route: '/tasks', user: makeUser() });
+    const group = await screen.findByRole('group', { name: 'Davomat' });
+    await first.user.click(within(group).getByRole('button', { name: 'Keldim' }));
+    expect(group).toHaveTextContent(/Ishdaman/);
+    act(() => forceLogout());
+    first.unmount();
+    renderApp({ route: '/tasks', user: makeUser() });
+    const again = await screen.findByRole('group', { name: 'Davomat' });
+    expect(within(again).getByRole('button', { name: 'Keldim' })).toBeInTheDocument();
+    expect(again).not.toHaveTextContent(/Ishdaman/);
+  });
+
   it('tizim holati belgisi (`analytics.read`) tizim holati sahifasini ochadi', async () => {
     const { user, router } = renderApp({ route: '/settings', user: makeAdmin() });
     await user.click(await screen.findByRole('button', { name: 'Tizim holati' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/control/system'));
+  });
+
+  it('adminda davomat bloki yo`q (manba 01 § 2: admin davomat belgilamaydi)', async () => {
+    renderApp({ route: '/tasks', user: makeAdmin() });
+    await menu();
+    expect(screen.queryByRole('group', { name: 'Davomat' })).not.toBeInTheDocument();
   });
 
   it("operatorda tizim holati belgisi yo'q", async () => {

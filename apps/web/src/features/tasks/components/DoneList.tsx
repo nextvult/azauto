@@ -2,13 +2,14 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage, isApiError } from '@/api/errors';
 import { useSegment } from '@/app/segmentStore';
 import { NEXT_PAGE_ONCE, useFlatItems, useInfiniteList, useInfiniteScroll } from '@/lib/infinite';
-import { Button, EmptyState, ErrorState, Spinner } from '@/ui';
+import { Button, EmptyState, ErrorState, Refreshing, Reveal } from '@/ui';
 import type { DueContext } from '../due';
 import { taskKeys } from '../keys';
 import { DONE_PAGE_SIZE } from '../queries';
 import { DONE_PATH } from '../api';
 import type { TaskCardData, TaskFilters } from '../types';
 import { TaskCard } from './TaskCard';
+import { TaskDoneSkeleton } from './TasksSkeletons';
 
 /** «✓ Bajarilganlar» (3.6.5): yangisi tepada, pastga yetganda keyingi sahifa (F.5.4). */
 export function DoneList({
@@ -35,7 +36,7 @@ export function DoneList({
     fetchNextPage: query.fetchNextPage,
   });
 
-  if (query.isPending) return <Spinner label={t('common:loading')} />;
+  if (query.isPending) return <TaskDoneSkeleton />;
   if (query.isError && !query.data) {
     return (
       <ErrorState
@@ -47,30 +48,33 @@ export function DoneList({
   }
   if (items.length === 0) return <EmptyState title={t('done.empty')} />;
   return (
-    <div className="tasks-column tasks-done">
-      <ul className="tasks-column__list" aria-label={t('filters.done')}>
-        {items.map((task) => (
-          <li key={task.id}>
-            <TaskCard task={task} due={due} variant="done" onEdit={onEdit} />
-          </li>
-        ))}
-      </ul>
-      {query.isError && (
-        <p className="tasks-column__error" role="alert">
-          {errorMessage(query.error)}
-        </p>
-      )}
-      {query.hasNextPage && (
-        <div ref={sentinel} className="tasks-column__more">
-          <Button
-            variant="ghost"
-            loading={query.isFetchingNextPage}
-            onClick={() => void query.fetchNextPage(NEXT_PAGE_ONCE)}
-          >
-            {t('done.more')}
-          </Button>
-        </div>
-      )}
-    </div>
+    // Qidiruv/mas'ul almashganda eski ro'yxat qoladi (`keepPreviousData`), ustida yengil belgi.
+    <Refreshing busy={query.isPlaceholderData}>
+      <Reveal className="tasks-column tasks-done">
+        <ul className="tasks-column__list" aria-label={t('filters.done')}>
+          {items.map((task) => (
+            <li key={task.id}>
+              <TaskCard task={task} due={due} variant="done" onEdit={onEdit} />
+            </li>
+          ))}
+        </ul>
+        {query.isError && (
+          <p className="tasks-column__error" role="alert">
+            {errorMessage(query.error)}
+          </p>
+        )}
+        {query.hasNextPage && (
+          <div ref={sentinel} className="tasks-column__more">
+            <Button
+              variant="ghost"
+              loading={query.isFetchingNextPage}
+              onClick={() => void query.fetchNextPage(NEXT_PAGE_ONCE)}
+            >
+              {t('done.more')}
+            </Button>
+          </div>
+        )}
+      </Reveal>
+    </Refreshing>
   );
 }

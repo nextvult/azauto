@@ -10,6 +10,7 @@ export const postCalcRoutes: RouteObject[] = [
     path: 'post',
     ...page(() => import('@/features/postCalc/pages/PostCalcPage'), {
       title: 'postCalc:title',
+      segments: ['RETAIL'],
       nav: { group: 'sales', order: 70, icon: 'postCalc', label: 'nav:postCalc' },
       namespaces: ['postCalc'],
     }),

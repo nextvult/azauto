@@ -2,11 +2,22 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { usePermission } from '@/auth/usePermission';
-import { Badge, Button, ErrorState, Input, PageHeader, PageTabs, Select, Spinner } from '@/ui';
+import {
+  Badge,
+  Button,
+  ErrorState,
+  Input,
+  PageHeader,
+  PageTabs,
+  Refreshing,
+  Reveal,
+  Select,
+} from '@/ui';
 import { DEMO_CONTROL, type ControlPeriod, type ControlReport } from '../demo';
 import { dayLabel } from '../helpers';
 import { CtIcon } from '../icons';
 import { useControlReport } from '../queries';
+import { ControlSkeleton, type ControlSkeletonVariant } from './ControlSkeleton';
 import { IncomingCallDemo } from './Overlays';
 import { Segment } from './Segment';
 import '../control.css';
@@ -70,9 +81,12 @@ function useControlFilter() {
  */
 export function ControlLayout({
   filters = true,
+  skeleton,
   children,
 }: {
   filters?: boolean;
+  /** Hisobot kelguncha qaysi joylashuv skeleti chizilsin (sahifa bloklariga mos). */
+  skeleton: ControlSkeletonVariant;
   children: (view: ControlView) => ReactNode;
 }) {
   const { t } = useTranslation('control');
@@ -109,13 +123,13 @@ export function ControlLayout({
   const tab = (path: string) => `/control${path}${search}`;
 
   return (
-    <div className="ct-page">
+    <div className="cn-page">
       <PageHeader
         icon={<CtIcon name="eye" />}
         title={
           <>
             {t('heading')}{' '}
-            <span className="ct-demo" title={t('demoHint')}>
+            <span className="cn-demo" title={t('demoHint')}>
               <Badge tone="warning">{t('demoBadge')}</Badge>
             </span>
           </>
@@ -127,7 +141,7 @@ export function ControlLayout({
               <CtIcon name="shield" />
               {t('actions.system')}
               {view && view.warnCount > 0 && (
-                <span className="ct-btn-badge">
+                <span className="cn-btn-badge">
                   <Badge tone="warning" label={t('actions.systemCount', { count: view.warnCount })}>
                     {view.warnCount}
                   </Badge>
@@ -195,13 +209,13 @@ export function ControlLayout({
       />
 
       {filters && (
-        <div className="ct-filters" role="group" aria-label={t('filters.label')}>
-          <span className="ct-filters__label">
+        <div className="cn-filters" role="group" aria-label={t('filters.label')}>
+          <span className="cn-filters__label">
             <CtIcon name="filter" />
             {t('filters.label')}
           </span>
-          <span className="ct-filters__group">
-            <span className="ct-filters__name" aria-hidden="true">
+          <span className="cn-filters__group">
+            <span className="cn-filters__name" aria-hidden="true">
               {t('filters.period')}
             </span>
             <Segment
@@ -211,13 +225,13 @@ export function ControlLayout({
               onChange={setPeriod}
             />
           </span>
-          <span className="ct-filters__group">
-            <span className="ct-filters__name" aria-hidden="true">
+          <span className="cn-filters__group">
+            <span className="cn-filters__name" aria-hidden="true">
               {t('filters.date')}
             </span>
             <Input
               type="date"
-              className="ct-input-sm ct-filters__date"
+              className="cn-input-sm cn-filters__date"
               value={date}
               aria-label={t('filters.date')}
               onChange={(e) => {
@@ -225,13 +239,13 @@ export function ControlLayout({
               }}
             />
           </span>
-          <span className="ct-filters__sep" aria-hidden="true" />
-          <span className="ct-filters__group">
-            <span className="ct-filters__name" aria-hidden="true">
+          <span className="cn-filters__sep" aria-hidden="true" />
+          <span className="cn-filters__group">
+            <span className="cn-filters__name" aria-hidden="true">
               {t('filters.staff')}
             </span>
             <Select
-              className="ct-input-sm ct-filters__select"
+              className="cn-input-sm cn-filters__select"
               aria-label={t('filters.staff')}
               value={staffId}
               onChange={(e) => setStaff(e.target.value)}
@@ -242,7 +256,7 @@ export function ControlLayout({
             />
           </span>
           {data && (
-            <span className="ct-filters__time">
+            <span className="cn-filters__time">
               <CtIcon name="clock" />
               {t('filters.asOf', {
                 date: dayLabel(t, date),
@@ -255,14 +269,15 @@ export function ControlLayout({
       )}
 
       {report.isPending ? (
-        <div className="ct-loading">
-          <Spinner />
-        </div>
+        <ControlSkeleton variant={skeleton} />
       ) : report.isError || !view ? (
         <ErrorState onRetry={() => void report.refetch()} />
       ) : (
         <>
-          {children(view)}
+          {/* Filtr almashganda eski raqamlar ko'rinib turadi, ustida yengil «yangilanmoqda» belgisi. */}
+          <Refreshing busy={report.isPlaceholderData}>
+            <Reveal key={skeleton}>{children(view)}</Reveal>
+          </Refreshing>
           {callOpen && (
             <IncomingCallDemo call={view.data.incomingCall} onClose={() => setCallOpen(false)} />
           )}

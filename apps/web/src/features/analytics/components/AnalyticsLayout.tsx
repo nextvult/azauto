@@ -1,12 +1,23 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
-import { Badge, ErrorState, Input, PageHeader, PageTabs, Select, Spinner, toast } from '@/ui';
+import {
+  Badge,
+  ErrorState,
+  Input,
+  PageHeader,
+  PageTabs,
+  Refreshing,
+  Reveal,
+  Select,
+  toast,
+} from '@/ui';
 import type { AnalyticsReport } from '../demo';
 import { isValidRange, PERIODS, rangeLabel } from '../helpers';
 import { AnIcon } from '../icons';
 import { useAnalyticsReport } from '../queries';
 import { SEGMENTS, useAnalyticsFilter, type AnalyticsFilter } from '../useAnalyticsFilter';
+import { AnalyticsSkeleton, type AnalyticsSkeletonVariant } from './AnalyticsSkeleton';
 import { Segment } from './Segment';
 import '../analytics.css';
 
@@ -23,7 +34,14 @@ export type AnalyticsView = {
  * Analitika ichki sahifalarining umumiy qobig'i: sarlavha, «Analitika | Xodim nazorati»
  * tablari, ichki sahifa tablari va filtr (URL query'da — sahifadan sahifaga o'tganda saqlanadi).
  */
-export function AnalyticsLayout({ children }: { children: (view: AnalyticsView) => ReactNode }) {
+export function AnalyticsLayout({
+  skeleton,
+  children,
+}: {
+  /** Hisobot kelguncha qaysi joylashuv skeleti chizilsin (sahifa bloklariga mos). */
+  skeleton: AnalyticsSkeletonVariant;
+  children: (view: AnalyticsView) => ReactNode;
+}) {
   const { t } = useTranslation('analytics');
   const { search } = useLocation();
   const { filter, setPeriod, setRange, setStaff, setSegment } = useAnalyticsFilter();
@@ -181,13 +199,15 @@ export function AnalyticsLayout({ children }: { children: (view: AnalyticsView) 
       </div>
 
       {report.isPending ? (
-        <div className="an-loading">
-          <Spinner />
-        </div>
+        <AnalyticsSkeleton variant={skeleton} />
       ) : report.isError || !data ? (
         <ErrorState onRetry={() => void report.refetch()} />
       ) : (
-        children({ data, filter, range, context })
+        // Filtr almashganda eski raqamlar ko'rinib turadi, ustida yengil «yangilanmoqda» belgisi.
+        <Refreshing busy={report.isPlaceholderData}>
+          {/* Kalit — ichki ko'rinish: tab almashganda yangi mazmun yumshoq kiradi, filtrda esa yo'q. */}
+          <Reveal key={skeleton}>{children({ data, filter, range, context })}</Reveal>
+        </Refreshing>
       )}
     </div>
   );

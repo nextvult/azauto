@@ -3,9 +3,10 @@ import { type FormEvent, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
-import { Banner, Button, Dialog, ErrorState, Spinner } from '@/ui';
+import { Banner, Button, Dialog, ErrorState } from '@/ui';
 import type { SettingCodec } from '../form';
 import { SettingsIcon } from '../icons';
+import { SettingsPageSkeleton } from './SettingsSkeletons';
 import { useSettingsQuery } from '../queries';
 import { useSettingsForm, type SettingsFormApi } from '../useSettingsForm';
 
@@ -19,10 +20,9 @@ type Props = {
  * «Faqat ko'rish» rejimi va «Saqlash» tugmasi (F.11.1: sozlamalarda avtosaqlash yo'q).
  */
 export function SettingsForm({ codecs, children }: Props) {
-  const { t } = useTranslation('settings');
   const query = useSettingsQuery();
 
-  if (query.isPending) return <Spinner label={t('common:loading')} />;
+  if (query.isPending) return <SettingsPageSkeleton />;
   if (query.isError) {
     return (
       <ErrorState
@@ -61,7 +61,8 @@ function LoadedForm({
   return (
     <form
       ref={formRef}
-      className="settings-stack"
+      // Skeletdan keyin yumshoq paydo bo'lish (faqat mount'da; saqlash/refetch'da takrorlanmaydi).
+      className="settings-stack ui-reveal"
       noValidate
       onSubmit={(e) => void submit(e)}
       aria-busy={saving || undefined}

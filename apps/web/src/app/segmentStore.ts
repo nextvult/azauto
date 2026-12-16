@@ -56,6 +56,16 @@ export function getCurrentSegment(): Segment | undefined {
   );
 }
 
+/**
+ * `useSegment()` ning React'siz nusxasi (oldindan yuklash, socket ishlovchilari): admin — tanlangani,
+ * boshqalar — `user.segment`. Sessiya (xodim) yo'q bo'lsa `null`.
+ */
+export function getActiveSegment(): Segment | null {
+  const user = useAuthStore.getState().user;
+  if (!user) return null;
+  return getCurrentSegment() ?? user.segment ?? DEFAULT_SEGMENT;
+}
+
 /** Joriy segment: admin — tanlangani; boshqalar — `user.segment` (F.9.1). */
 export function useSegment(): Segment {
   return useSegmentSwitch().segment;

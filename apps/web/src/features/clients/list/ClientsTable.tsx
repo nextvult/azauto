@@ -2,7 +2,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { memo, useEffect, useRef, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { Badge, Checkbox, VisuallyHidden } from '@/ui';
+import { Badge, Checkbox, Skeleton, SkeletonGroup, VisuallyHidden } from '@/ui';
 import { formatMoney } from '@/lib/format';
 import { safeImageUrl } from '@/lib/safeUrl';
 import { ClientsIcon } from '../icons';
@@ -84,50 +84,13 @@ export function ClientsTable(p: ClientsTableProps) {
         data-columns={columns}
       >
         <div role="rowgroup">
-          <div
-            className="clients-row clients-row--header"
-            role="row"
-            aria-rowindex={1}
-            data-columns={columns}
-          >
-            <span role="columnheader">
-              {p.selectable && (
-                <Checkbox
-                  aria-label={t('columns.selectAll')}
-                  checked={allSelected}
-                  ref={(el) => {
-                    if (el) el.indeterminate = someSelected;
-                  }}
-                  onChange={(e) => p.onToggleAll(e.currentTarget.checked)}
-                  disabled={p.items.length === 0}
-                />
-              )}
-            </span>
-            <span role="columnheader">{t('columns.client')}</span>
-            {columns === 'full' && (
-              <>
-                <span role="columnheader">{t('columns.vehicle')}</span>
-                <span role="columnheader">{t('columns.channel')}</span>
-                <span role="columnheader">{t('columns.owner')}</span>
-                <span role="columnheader" className="clients-num">
-                  {t('columns.purchases')}
-                </span>
-              </>
-            )}
-            {columns === 'requests' && (
-              <>
-                <span role="columnheader">{t('columns.requestText')}</span>
-                <span role="columnheader">{t('columns.owner')}</span>
-              </>
-            )}
-            {columns === 'complaints' && (
-              <span role="columnheader">{t('columns.complaintText')}</span>
-            )}
-            <span role="columnheader">{t('columns.lastContact')}</span>
-            {(columns === 'requests' || columns === 'complaints') && (
-              <span role="columnheader">{t('columns.status')}</span>
-            )}
-          </div>
+          <HeaderRow
+            columns={columns}
+            selectable={p.selectable}
+            allSelected={allSelected}
+            someSelected={someSelected}
+            onToggleAll={p.items.length === 0 ? undefined : p.onToggleAll}
+          />
         </div>
         <div ref={scrollRef} className="clients-scroll" data-testid="clients-scroll">
           <div
@@ -166,6 +129,130 @@ export function ClientsTable(p: ClientsTableProps) {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+type HeaderRowProps = {
+  columns: ClientsColumns;
+  selectable: boolean;
+  allSelected: boolean;
+  someSelected: boolean;
+  /** Berilmasa — «Hammasini tanlash» band (bo'sh ro'yxat yoki yuklanish). */
+  onToggleAll: ((checked: boolean) => void) | undefined;
+};
+
+function HeaderRow({
+  columns,
+  selectable,
+  allSelected,
+  someSelected,
+  onToggleAll,
+}: HeaderRowProps) {
+  const { t } = useTranslation('clients');
+  return (
+    <div
+      className="clients-row clients-row--header"
+      role="row"
+      aria-rowindex={1}
+      data-columns={columns}
+    >
+      <span role="columnheader">
+        {selectable && (
+          <Checkbox
+            aria-label={t('columns.selectAll')}
+            checked={allSelected}
+            ref={(el) => {
+              if (el) el.indeterminate = someSelected;
+            }}
+            onChange={(e) => onToggleAll?.(e.currentTarget.checked)}
+            disabled={!onToggleAll}
+          />
+        )}
+      </span>
+      <span role="columnheader">{t('columns.client')}</span>
+      {columns === 'full' && (
+        <>
+          <span role="columnheader">{t('columns.vehicle')}</span>
+          <span role="columnheader">{t('columns.channel')}</span>
+          <span role="columnheader">{t('columns.owner')}</span>
+          <span role="columnheader" className="clients-num">
+            {t('columns.purchases')}
+          </span>
+        </>
+      )}
+      {columns === 'requests' && (
+        <>
+          <span role="columnheader">{t('columns.requestText')}</span>
+          <span role="columnheader">{t('columns.owner')}</span>
+        </>
+      )}
+      {columns === 'complaints' && <span role="columnheader">{t('columns.complaintText')}</span>}
+      <span role="columnheader">{t('columns.lastContact')}</span>
+      {(columns === 'requests' || columns === 'complaints') && (
+        <span role="columnheader">{t('columns.status')}</span>
+      )}
+    </div>
+  );
+}
+
+/** Skelet qatorlari soni: jadval o'ramining eng katta balandligini to'ldiradi (ortig'i yashirin). */
+const SKELETON_ROWS = 12;
+
+/**
+ * Ro'yxat yuklanayotganda: haqiqiy sarlavha qatori va 52px li qator skeletlari (o'sha grid
+ * ustunlarida). Ma'lumot kelganda jadval o'lchami o'zgarmaydi (CLS ≈ 0).
+ */
+export function ClientsTableSkeleton({
+  columns,
+  selectable,
+}: {
+  columns: ClientsColumns;
+  selectable: boolean;
+}) {
+  const cells =
+    columns === 'full' ? 5 : columns === 'requests' ? 4 : columns === 'complaints' ? 3 : 1;
+  return (
+    <div className="clients-table-wrap">
+      <SkeletonGroup
+        className="clients-table"
+        gap={0}
+        // `.clients-table[data-columns]` eng kichik kengligi (guruh data-atribut uzatmaydi).
+        style={{ display: 'flex', minWidth: columns === 'mobile' ? undefined : 880 }}
+      >
+        <div aria-hidden="true">
+          <HeaderRow
+            columns={columns}
+            selectable={selectable}
+            allSelected={false}
+            someSelected={false}
+            onToggleAll={undefined}
+          />
+        </div>
+        <div className="clients-scroll clients-scroll--skeleton">
+          {Array.from({ length: SKELETON_ROWS }, (_, i) => (
+            <div key={i} className="clients-row clients-row--skeleton" data-columns={columns}>
+              <span />
+              <span className="clients-cell-client">
+                <Skeleton shape="circle" width={32} />
+                <span className="clients-cell-client__text">
+                  <Skeleton
+                    width={i % 3 === 1 ? '55%' : 160}
+                    height={13}
+                    style={{ maxWidth: '100%' }}
+                  />
+                  <Skeleton width={110} height={11} style={{ marginTop: 6 }} />
+                </span>
+              </span>
+              {Array.from({ length: cells }, (_, c) => (
+                <span key={c}>
+                  <Skeleton width={(i + c) % 2 ? '35%' : '55%'} height={13} />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </SkeletonGroup>
     </div>
   );
 }

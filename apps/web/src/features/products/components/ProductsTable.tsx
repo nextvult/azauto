@@ -9,7 +9,7 @@ export function StockMark({ stock }: { stock: number }) {
   const level = stockLevel(stock);
   if (level === 'ok') return <span>{stock}</span>;
   return (
-    <span className="pr-dot">
+    <span className="pd-dot">
       <Badge tone={level === 'out' ? 'danger' : 'warning'}>{stock}</Badge>
     </span>
   );
@@ -39,20 +39,20 @@ export function ProductsTable({ data, rows, selected, onOpen, page, onPage }: Pr
     }
   };
   return (
-    <section className="pr-section" aria-labelledby="pr-list-title">
-      <div className="pr-section__head">
-        <span className="pr-section__icon">
+    <section className="pd-section" aria-labelledby="pd-list-title">
+      <div className="pd-section__head">
+        <span className="pd-section__icon">
           <Ico name="quti" />
         </span>
-        <div className="pr-section__title">
-          <h3 id="pr-list-title">
+        <div className="pd-section__title">
+          <h3 id="pd-list-title">
             {t('list.title')} <Badge>{money(data.total)}</Badge>
           </h3>
           <p>{t('list.description')}</p>
         </div>
       </div>
-      <div className="pr-table-wrap">
-        <table className="pr-table">
+      <div className="pd-table-wrap">
+        <table className="pd-table">
           <caption className="ui-visually-hidden">{t('list.caption')}</caption>
           <thead>
             <tr>
@@ -60,13 +60,13 @@ export function ProductsTable({ data, rows, selected, onOpen, page, onPage }: Pr
               <th scope="col">{t('list.name')}</th>
               <th scope="col">{t('list.brand')}</th>
               <th scope="col">{t('list.fits')}</th>
-              <th scope="col" className="pr-num">
+              <th scope="col" className="pd-num">
                 {t('list.stock')}
               </th>
-              <th scope="col" className="pr-num">
+              <th scope="col" className="pd-num">
                 {t('list.price')}
               </th>
-              <th scope="col" className="pr-num">
+              <th scope="col" className="pd-num">
                 {t('list.wholesale')}
               </th>
               <th scope="col">{t('list.catalogNo')}</th>
@@ -77,7 +77,7 @@ export function ProductsTable({ data, rows, selected, onOpen, page, onPage }: Pr
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={9}>
-                  <div className="pr-empty" role="status">
+                  <div className="pd-empty" role="status">
                     <h3>{t('list.emptyTitle')}</h3>
                     <p>{t('list.emptyText')}</p>
                   </div>
@@ -87,23 +87,23 @@ export function ProductsTable({ data, rows, selected, onOpen, page, onPage }: Pr
               rows.map((p) => (
                 <tr
                   key={p.code}
-                  className="pr-row"
+                  className="pd-row"
                   tabIndex={0}
                   aria-selected={p.code === selected}
                   onClick={() => onOpen(p)}
                   onKeyDown={(e) => onKey(e, p)}
                 >
-                  <td className="pr-narrow">
-                    <span className="pr-code">{p.code}</span>
+                  <td className="pd-narrow">
+                    <span className="pd-code">{p.code}</span>
                   </td>
-                  <td className="pr-name">{p.name}</td>
+                  <td className="pd-name">{p.name}</td>
                   <td>{p.brand}</td>
-                  <td className="pr-muted pr-fits">{p.fits}</td>
-                  <td className="pr-num">
+                  <td className="pd-muted pd-fits">{p.fits}</td>
+                  <td className="pd-num">
                     <StockMark stock={p.stock} />
                   </td>
-                  <td className="pr-num">{money(p.price)}</td>
-                  <td className="pr-num">{usd(p.wholesaleUsd)}</td>
+                  <td className="pd-num">{money(p.price)}</td>
+                  <td className="pd-num">{usd(p.wholesaleUsd)}</td>
                   <td>
                     {p.catalogNo ? (
                       <Badge>
@@ -114,25 +114,25 @@ export function ProductsTable({ data, rows, selected, onOpen, page, onPage }: Pr
                       <Badge variant="outline">{t('list.notLinked')}</Badge>
                     )}
                   </td>
-                  <td className="pr-muted pr-narrow">{p.updated}</td>
+                  <td className="pd-muted pd-narrow">{p.updated}</td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
       </div>
-      <div className="pr-section__foot">
-        <div className="pr-foot-left">
+      <div className="pd-section__foot">
+        <div className="pd-foot-left">
           <span>{t('list.count', { shown: rows.length, total: money(data.total) })}</span>
-          <span className="pr-legend">
+          <span className="pd-legend">
             <span data-tone="danger">{t('list.legendOut')}</span>
             <span data-tone="warning">{t('list.legendLow')}</span>
           </span>
         </div>
-        <nav className="pr-pages" aria-label={t('list.pages')}>
+        <nav className="pd-pages" aria-label={t('list.pages')}>
           {pageButtons(data.pageCount).map((n, i) =>
             n === null ? (
-              <span key={`gap-${i}`} className="pr-gap" aria-hidden="true">
+              <span key={`gap-${i}`} className="pd-gap" aria-hidden="true">
                 …
               </span>
             ) : (

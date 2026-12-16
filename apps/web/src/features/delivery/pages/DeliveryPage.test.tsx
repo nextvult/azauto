@@ -1,12 +1,17 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { makeAdmin } from '@/test';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { renderRoutes } from '@/test/renderWithProviders';
 import DeliveryPage from './DeliveryPage';
 import DeliveryWorksPage from './DeliveryWorksPage';
 
-function setup() {
-  return renderWithProviders(<DeliveryPage />, { route: '/delivery', path: '/delivery' });
+function setup(admin = true) {
+  return renderWithProviders(<DeliveryPage />, {
+    route: '/delivery',
+    path: '/delivery',
+    ...(admin ? { user: makeAdmin() } : { permissions: ['orders.create'] }),
+  });
 }
 
 const table = () => screen.getAllByRole('table')[0]!;
@@ -70,7 +75,7 @@ describe('DeliveryPage', () => {
         { path: '/delivery', element: <DeliveryPage /> },
         { path: '/delivery/works', element: <DeliveryWorksPage /> },
       ],
-      { route: '/delivery' },
+      { route: '/delivery', user: makeAdmin() },
     );
     await screen.findByText('Z1296');
     const nav = screen.getByRole('navigation', { name: "Sahifa bo'limi" });
@@ -104,5 +109,36 @@ describe('DeliveryPage', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Ishni saqlash' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(screen.getByText('Rustam')).toBeInTheDocument();
+  });
+});
+
+describe("Kuryer va usta — rol bo'yicha (operator: orders.create, orders.deliver yo'q)", () => {
+  it("«Usta ishlari» tabi va kuryer haqi (zona narxi) ko'rinmaydi", async () => {
+    setup(false);
+    await screen.findByText('Z1296');
+    const nav = screen.getByRole('navigation', { name: "Sahifa bo'limi" });
+    expect(within(nav).queryByRole('link', { name: /Usta ishlari/ })).not.toBeInTheDocument();
+    expect(within(table()).queryByRole('columnheader', { name: 'Haqi' })).not.toBeInTheDocument();
+    expect(screen.queryByText('haq')).not.toBeInTheDocument();
+  });
+
+  it('admin: «Usta ishlari» tabi va «Haqi» ustuni bor', async () => {
+    setup(true);
+    await screen.findByText('Z1296');
+    const nav = screen.getByRole('navigation', { name: "Sahifa bo'limi" });
+    expect(within(nav).getByRole('link', { name: /Usta ishlari/ })).toBeInTheDocument();
+    expect(within(table()).getByRole('columnheader', { name: 'Haqi' })).toBeInTheDocument();
+  });
+});
+
+describe('Kuryer va usta — yuklanish', () => {
+  it("ma'lumot kelguncha sarlavha va tablar joyida, mazmun o'rnida skelet (spinner emas)", async () => {
+    setup();
+    const skeleton = screen.getByRole('status', { name: 'Kuryer va usta' });
+    expect(skeleton).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: "Sahifa bo'limi" })).toBeInTheDocument();
+    expect(await screen.findByText('Z1296')).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Kuryer va usta' })).not.toBeInTheDocument();
   });
 });

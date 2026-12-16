@@ -568,8 +568,3 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-/* Sahifa havola-tablari (`ui/PageTabs`) ostidagi oraliq — maket `.tabs-sahifa` (16 px); ui da bo'lsa olib tashlanadi. */
-.ct-page > .ui-page-tabs {
-  margin-bottom: 16px;
-}

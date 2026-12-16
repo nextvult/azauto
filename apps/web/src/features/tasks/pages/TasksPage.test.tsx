@@ -2,7 +2,20 @@ import type { Permission } from '@azauto/shared';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { uuid } from '@/lib/uuid';
-import { API, apiErrorOf, http, HttpResponse, server, setViewportWidth } from '@/test';
+import { setSession } from '@/auth/authStore';
+import {
+  API,
+  apiErrorOf,
+  createTestQueryClient,
+  delay,
+  http,
+  HttpResponse,
+  makeAccessToken,
+  makeUser,
+  server,
+  setViewportWidth,
+} from '@/test';
+import { prefetchTasksBoard } from '../queries';
 import { renderRoutes } from '@/test/renderWithProviders';
 import {
   NOW,
@@ -550,5 +563,35 @@ describe('TasksPage: ichki sahifalar (havola-tablar)', () => {
     setup(ROUTE, []);
     await screen.findByRole('region', { name: 'Bugun' });
     expect(screen.queryByRole('link', { name: "Xodimlar bo'yicha" })).not.toBeInTheDocument();
+  });
+});
+
+describe('TasksPage: silliq yuklanish', () => {
+  it('yuklanayotganda ustunlar shaklidagi skelet (spinner emas), keyin doska', async () => {
+    server.use(
+      http.get(`${API}/tasks/board`, async () => {
+        await delay(50);
+        return HttpResponse.json(makeBoard());
+      }),
+      http.get(`${API}/tasks/counts`, () => HttpResponse.json(makeCounts())),
+    );
+    setup();
+    const skeleton = await screen.findByRole('status', { name: 'Yuklanmoqda…' });
+    expect(skeleton).toHaveAttribute('aria-busy', 'true');
+    // Skelet haqiqiy ustun klasslari bilan: ramka va balandlik bir xil (CLS ≈ 0).
+    expect(skeleton.querySelectorAll('.tasks-column')).toHaveLength(3);
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: "Muddati o'tgan" })).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Yuklanmoqda…' })).not.toBeInTheDocument();
+  });
+
+  it('prefetchTasksBoard sahifa bilan AYNAN bir kalitni to‘ldiradi: ochilganda skelet yo‘q', async () => {
+    stateful(makeBoard());
+    const queryClient = createTestQueryClient();
+    setSession({ accessToken: makeAccessToken(), user: makeUser() });
+    await prefetchTasksBoard(queryClient);
+    renderRoutes([{ path: ROUTE, element: <TasksPage /> }], { route: ROUTE, queryClient });
+    expect(screen.getByRole('region', { name: "Muddati o'tgan" })).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Yuklanmoqda…' })).not.toBeInTheDocument();
   });
 });

@@ -13,7 +13,8 @@ import {
   Field,
   Input,
   Select,
-  Spinner,
+  SkeletonGroup,
+  SkeletonSection,
   toast,
   VisuallyHidden,
 } from '@/ui';
@@ -131,7 +132,9 @@ export default function PipelineSettingsPage() {
       </SettingsSlot>
 
       {query.isPending ? (
-        <Spinner label={t('loading')} />
+        <SkeletonGroup label={t('loading')} gap={16} className="settings-stack">
+          <SkeletonSection className="settings-card" rows={7} rowHeight={64} />
+        </SkeletonGroup>
       ) : query.isError ? (
         <ErrorState
           message={errorMessage(query.error)}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { Can } from '@/auth/Can';
-import { Badge, Button, Dialog, EmptyState, ErrorState, Spinner, toast } from '@/ui';
+import { Badge, Button, Dialog, EmptyState, ErrorState, SkeletonList, toast } from '@/ui';
 import { Icon } from '../icons';
 import type { QuickReply } from '../types';
 import './quickReplies.css';
@@ -138,7 +138,9 @@ export default function QuickRepliesPage() {
       </header>
 
       {list.isPending ? (
-        <Spinner label={t('quickReplies.loading')} />
+        <div className="quick-replies__card">
+          <SkeletonList rows={4} avatar={false} rowHeight={64} label={t('quickReplies.loading')} />
+        </div>
       ) : list.isError ? (
         <ErrorState
           message={errorMessage(list.error)}
@@ -146,7 +148,7 @@ export default function QuickRepliesPage() {
           onRetry={() => void list.refetch()}
         />
       ) : (
-        <div className="quick-replies__card">
+        <div className="quick-replies__card ui-reveal">
           <div className="quick-replies__card-head">
             <h3>
               <Icon name="reply" />

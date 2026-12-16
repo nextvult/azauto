@@ -10,13 +10,13 @@ function setup() {
 const rows = () =>
   within(screen.getByRole('table', { name: 'Tovarlar' }))
     .getAllByRole('row')
-    .filter((r) => r.classList.contains('pr-row'));
+    .filter((r) => r.classList.contains('pd-row'));
 
 describe("ProductsPage (namuna ma'lumot)", () => {
   it("ko'rsatkichlar va 16 tovar", async () => {
     setup();
-    expect(await screen.findByText("Namuna ma'lumot")).toBeInTheDocument();
-    expect(screen.getByText('jami tovarning 7,4 %')).toBeInTheDocument();
+    expect(screen.getByText("Namuna ma'lumot")).toBeInTheDocument();
+    expect(await screen.findByText('jami tovarning 7,4 %')).toBeInTheDocument();
     expect(rows()).toHaveLength(16);
     expect(screen.getByText('16 / 4 218 tovar')).toBeInTheDocument();
   });
@@ -48,7 +48,8 @@ describe("ProductsPage (namuna ma'lumot)", () => {
 
   it("import oynasi: ustun takrorlansa xato, to'g'ri bo'lsa import qiladi", async () => {
     const { user } = setup();
-    await user.click(await screen.findByRole('button', { name: 'Import' }));
+    await screen.findByRole('table', { name: 'Tovarlar' });
+    await user.click(screen.getByRole('button', { name: 'Import' }));
     const dialog = screen.getByRole('dialog', { name: 'Tovarlarni import qilish' });
     await user.selectOptions(
       within(dialog).getByRole('combobox', { name: 'Наименование ustuni uchun maydon' }),

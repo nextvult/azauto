@@ -1,8 +1,18 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 import { useLocale } from '@/app/preferences';
-import { Badge, Button, ErrorState, Input, PageHeader, Spinner, VisuallyHidden, toast } from '@/ui';
+import {
+  Badge,
+  Button,
+  ErrorState,
+  Input,
+  PageHeader,
+  Reveal,
+  Skeleton,
+  SkeletonGroup,
+  VisuallyHidden,
+  toast,
+} from '@/ui';
 import { findTariff, formatSum, formatWeight, parseWeight, stepWeight } from '../calc';
 import {
   IconBox,
@@ -35,10 +45,11 @@ export default function PostCalcPage() {
         actions={
           <>
             <Badge variant="outline">{t('demoBadge')}</Badge>
-            <Link className="ui-button" data-variant="secondary" to="/settings">
+            {/* Sozlamalarda tariflar bo'limi hali yo'q (backend moduli kelganda havola bo'ladi). */}
+            <Button disabled title={t('editTariffsSoon')}>
               <IconSettings />
               {t('editTariffs')}
-            </Link>
+            </Button>
           </>
         }
       />
@@ -47,7 +58,7 @@ export default function PostCalcPage() {
       ) : query.isError ? (
         <ErrorState message={t('loadError')} onRetry={() => void query.refetch()} />
       ) : (
-        <Spinner label={t('common:loading')} />
+        <PostCalcSkeleton />
       )}
     </div>
   );
@@ -81,7 +92,7 @@ function Calculator({ data }: { data: PostCalcData }) {
   };
 
   return (
-    <>
+    <Reveal>
       <div className="pc-top">
         <section className="pc-section" aria-labelledby="pc-weight-title">
           <SectionHead
@@ -155,7 +166,10 @@ function Calculator({ data }: { data: PostCalcData }) {
           <div className="pc-section__body">
             <div className="pc-price-label">{t('price.label')}</div>
             <div className="pc-price" aria-live="polite">
-              <span>{tariff ? formatSum(tariff.price) : '—'}</span>
+              {/* Narx almashganda yangi qiymat yumshoq kiradi (kalit — qiymat). */}
+              <span key={tariff?.price ?? '—'} className="pc-price__value ui-reveal">
+                {tariff ? formatSum(tariff.price) : '—'}
+              </span>
               <small>{t('price.currency')}</small>
             </div>
             <dl className="pc-rows">
@@ -224,7 +238,48 @@ function Calculator({ data }: { data: PostCalcData }) {
           </table>
         </div>
       </section>
-    </>
+    </Reveal>
+  );
+}
+
+/**
+ * Tariflar kelguncha: ikki yuqori bo'lim (og'irlik, narx; 384 px) va tariflar jadvali (388 px) —
+ * haqiqiy bloklar balandligida, mazmun kelganda siljish yo'q.
+ */
+function PostCalcSkeleton() {
+  const head = (
+    <div className="pc-section__head">
+      <Skeleton shape="block" width={30} height={30} />
+      <div style={{ display: 'grid', gap: 6, flex: 1 }}>
+        <Skeleton width={120} height={14} />
+        <Skeleton width="60%" height={10} />
+      </div>
+    </div>
+  );
+  return (
+    <SkeletonGroup gap={0}>
+      <div className="pc-top">
+        {[0, 1].map((i) => (
+          <div key={i} className="pc-section" style={{ minHeight: 384 }}>
+            {head}
+            <div className="pc-section__body" style={{ display: 'grid', gap: 14 }}>
+              <Skeleton width="70%" height={44} />
+              <Skeleton width="90%" height={12} />
+              <Skeleton width="80%" height={12} />
+              <Skeleton width="60%" height={12} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="pc-section" style={{ minHeight: 388 }}>
+        {head}
+        <div className="pc-section__body" style={{ display: 'grid', gap: 16 }}>
+          {Array.from({ length: 7 }, (_, i) => (
+            <Skeleton key={i} width={i % 2 ? '85%' : '95%'} />
+          ))}
+        </div>
+      </div>
+    </SkeletonGroup>
   );
 }
 

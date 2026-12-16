@@ -181,7 +181,7 @@ export const DELIVERY_DEMO: DeliveryDemo = {
     order: 'Z1298',
     client: 'Rustam Ergashev',
     address: 'Chilonzor 9-kvartal, 14-uy',
-    phone: '+998 90 123 45 67',
+    phone: '+998 90 000 00 15',
   },
   masters: [
     {

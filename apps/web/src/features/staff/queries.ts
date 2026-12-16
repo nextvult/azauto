@@ -7,11 +7,12 @@ import { staffKeys } from './keys';
 import type { StaffMember } from './types';
 
 /** Jamoa: haqiqiy `GET /users` (ruxsat `users.read`). F.5.1: 60 s. */
-export function useStaffTeam() {
+export function useStaffTeam(enabled = true) {
   return useQuery<StaffMember[], ApiError>({
     queryKey: staffKeys.team,
     queryFn: ({ signal }) => listAllStaff(signal),
     staleTime: 60_000,
+    enabled,
   });
 }
 

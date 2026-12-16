@@ -18,7 +18,7 @@ export function Segment<V extends string>({
 }: SegmentProps<V>) {
   return (
     <div
-      className={small ? 'ct-segment ct-segment--sm' : 'ct-segment'}
+      className={small ? 'cn-segment cn-segment--sm' : 'cn-segment'}
       role="group"
       aria-label={label}
     >

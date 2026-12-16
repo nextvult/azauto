@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
-import { Banner, Button, Dialog, toast } from '@/ui';
+import { Banner, Button, Dialog, toast, usePresenceValue } from '@/ui';
 import { useDeleteLeadSource } from '../queries';
 import type { LeadSource } from '../schemas';
 
@@ -13,6 +13,8 @@ export function DeleteSourceDialog({
   source: LeadSource | null;
   onClose: () => void;
 }) {
+  // Yopilayotganda (chiqish animatsiyasi) matn oxirgi manba bilan qoladi.
+  const { value: shown, open } = usePresenceValue(source);
   const { t } = useTranslation('leadSources');
   const remove = useDeleteLeadSource();
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +38,7 @@ export function DeleteSourceDialog({
 
   return (
     <Dialog
-      open={source !== null}
+      open={open}
       onClose={close}
       title={t('delete.title')}
       footer={
@@ -53,7 +55,7 @@ export function DeleteSourceDialog({
           {error}
         </Banner>
       )}
-      <p>{source ? t('delete.confirm', { name: source.name }) : null}</p>
+      <p>{shown ? t('delete.confirm', { name: shown.name }) : null}</p>
     </Dialog>
   );
 }

@@ -23,7 +23,7 @@ function Presence({ row }: { row: Row }) {
         ? t('staff.absent')
         : t('staff.working');
   return (
-    <span className="ct-dot">
+    <span className="cn-dot">
       <Badge tone={tone}>{label}</Badge>
     </span>
   );
@@ -35,7 +35,7 @@ export function StaffTodaySection({ rows }: { rows: readonly Row[] }) {
   const { locale } = useLocale();
   const navigate = useNavigate();
   const level = (n: number, danger: boolean) =>
-    danger ? 'ct-num ct-red' : n > 0 ? 'ct-num ct-bold' : 'ct-num ct-zero';
+    danger ? 'cn-num cn-red' : n > 0 ? 'cn-num cn-bold' : 'cn-num cn-zero';
 
   return (
     <Section
@@ -43,35 +43,35 @@ export function StaffTodaySection({ rows }: { rows: readonly Row[] }) {
       title={t('staff.title')}
       count={<Badge>{rows.length}</Badge>}
       description={t('staff.description')}
-      footer={<span className="ct-faint">{t('staff.hint')}</span>}
+      footer={<span className="cn-faint">{t('staff.hint')}</span>}
     >
-      <div className="ct-table-wrap" role="region" aria-label={t('staff.title')} tabIndex={0}>
-        <table className="ui-table ct-table">
+      <div className="cn-table-wrap" role="region" aria-label={t('staff.title')} tabIndex={0}>
+        <table className="ui-table cn-table">
           <thead>
             <tr>
               <th scope="col">{t('staff.colStaff')}</th>
               <th scope="col" title={t('staff.colTodayTip')}>
                 {t('staff.colToday')}
               </th>
-              <th scope="col" className="ct-num" title={t('staff.colRepliesTip')}>
+              <th scope="col" className="cn-num" title={t('staff.colRepliesTip')}>
                 {t('staff.colReplies')}
               </th>
-              <th scope="col" className="ct-num" title={t('staff.colAvgTip')}>
+              <th scope="col" className="cn-num" title={t('staff.colAvgTip')}>
                 {t('staff.colAvg')}
               </th>
-              <th scope="col" className="ct-num" title={t('staff.colSlowTip')}>
+              <th scope="col" className="cn-num" title={t('staff.colSlowTip')}>
                 {t('staff.colSlow')}
               </th>
-              <th scope="col" className="ct-num" title={t('staff.colCallsTip')}>
+              <th scope="col" className="cn-num" title={t('staff.colCallsTip')}>
                 {t('staff.colCalls')}
               </th>
-              <th scope="col" className="ct-num" title={t('staff.colClientsTip')}>
+              <th scope="col" className="cn-num" title={t('staff.colClientsTip')}>
                 {t('staff.colClients')}
               </th>
-              <th scope="col" className="ct-num" title={t('staff.colOverdueTip')}>
+              <th scope="col" className="cn-num" title={t('staff.colOverdueTip')}>
                 {t('staff.colOverdue')}
               </th>
-              <th scope="col" className="ct-num" title={t('staff.colSalesTip')}>
+              <th scope="col" className="cn-num" title={t('staff.colSalesTip')}>
                 {t('staff.colSales')}
               </th>
             </tr>
@@ -79,7 +79,7 @@ export function StaffTodaySection({ rows }: { rows: readonly Row[] }) {
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={9} className="ct-empty-cell">
+                <td colSpan={9} className="cn-empty-cell">
                   {t('staff.empty')}
                 </td>
               </tr>
@@ -87,14 +87,14 @@ export function StaffTodaySection({ rows }: { rows: readonly Row[] }) {
               rows.map((r) => (
                 <tr key={r.id} data-clickable="" onClick={() => void navigate('/payroll')}>
                   <td>
-                    <div className="ct-person">
-                      <span className="ct-avatar" data-online={r.online} aria-hidden="true">
+                    <div className="cn-person">
+                      <span className="cn-avatar" data-online={r.online} aria-hidden="true">
                         {initials(r.name)}
                       </span>
                       <div>
                         <Link
                           to="/payroll"
-                          className="ct-person__name"
+                          className="cn-person__name"
                           onClick={(e) => e.stopPropagation()}
                         >
                           {r.name}
@@ -108,19 +108,19 @@ export function StaffTodaySection({ rows }: { rows: readonly Row[] }) {
                     </div>
                   </td>
                   <td>
-                    <div className="ct-presence">
+                    <div className="cn-presence">
                       <Presence row={r} />
                       <span>{pick(r.note, locale)}</span>
                     </div>
                   </td>
-                  <td className="ct-num">{num(r.replies, locale)}</td>
+                  <td className="cn-num">{num(r.replies, locale)}</td>
                   <td
                     className={
                       r.avgReplyMin === null
-                        ? 'ct-num ct-zero'
+                        ? 'cn-num cn-zero'
                         : r.avgReplyMin > AVG_LIMIT_MIN
-                          ? 'ct-num ct-red'
-                          : 'ct-num'
+                          ? 'cn-num cn-red'
+                          : 'cn-num'
                     }
                   >
                     {r.avgReplyMin === null
@@ -130,16 +130,16 @@ export function StaffTodaySection({ rows }: { rows: readonly Row[] }) {
                   <td className={level(r.slowReplies, r.slowReplies >= SLOW_LIMIT)}>
                     {num(r.slowReplies, locale)}
                   </td>
-                  <td className="ct-num">
+                  <td className="cn-num">
                     {num(r.calls, locale)}
-                    {r.calls > 0 && <span className="ct-sub">{minutesLabel(t, r.callMin)}</span>}
+                    {r.calls > 0 && <span className="cn-sub">{minutesLabel(t, r.callMin)}</span>}
                   </td>
-                  <td className="ct-num">{num(r.clients, locale)}</td>
+                  <td className="cn-num">{num(r.clients, locale)}</td>
                   <td className={level(r.overdue, false)}>{num(r.overdue, locale)}</td>
-                  <td className="ct-num">
+                  <td className="cn-num">
                     {r.sales > 0 ? num(r.sales, locale) : '—'}
                     {r.salesMln !== null && (
-                      <span className="ct-sub">
+                      <span className="cn-sub">
                         {t('staff.mln', { value: num(r.salesMln, locale) })}
                       </span>
                     )}

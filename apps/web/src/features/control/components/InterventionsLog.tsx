@@ -5,7 +5,7 @@ import { Link, useNavigate } from 'react-router';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useLocale } from '@/app/preferences';
 import { formatDate } from '@/lib/format';
-import { Badge, ErrorState, Spinner } from '@/ui';
+import { Badge, ErrorState, SkeletonTable } from '@/ui';
 import { secondsLabel } from '../helpers';
 import { CtIcon } from '../icons';
 import { INTERVENTIONS_LIMIT, useLatestInterventions, type InterventionRow } from '../queries';
@@ -46,16 +46,19 @@ export function InterventionsLog() {
       description={t('log.description', { count: INTERVENTIONS_LIMIT })}
     >
       {query.isPending ? (
-        <div className="ct-loading">
-          <Spinner />
-        </div>
+        <SkeletonTable rows={5} columns={6} />
       ) : query.isError ? (
         <ErrorState onRetry={() => void query.refetch()} />
       ) : items.length === 0 ? (
-        <p className="ct-empty">{t('log.empty')}</p>
+        <p className="cn-empty">{t('log.empty')}</p>
       ) : (
-        <div className="ct-table-wrap" role="region" aria-label={t('log.title')} tabIndex={0}>
-          <table className="ui-table ct-table">
+        <div
+          className="cn-table-wrap ui-reveal"
+          role="region"
+          aria-label={t('log.title')}
+          tabIndex={0}
+        >
+          <table className="ui-table cn-table">
             <thead>
               <tr>
                 <th scope="col">{t('log.colTime')}</th>
@@ -84,7 +87,7 @@ export function InterventionsLog() {
                     data-clickable=""
                     onClick={() => void navigate(`/clients/${e.client.id}`)}
                   >
-                    <td className="ct-num">{when(e.createdAt)}</td>
+                    <td className="cn-num">{when(e.createdAt)}</td>
                     <td>{e.user.name ?? t('log.unknown')}</td>
                     <td>
                       <Badge>
@@ -95,7 +98,7 @@ export function InterventionsLog() {
                     <td>
                       <Link
                         to={`/clients/${e.client.id}`}
-                        className="ct-link"
+                        className="cn-link"
                         aria-label={t('log.openClient', { name: clientName })}
                         onClick={(ev) => ev.stopPropagation()}
                       >
@@ -103,11 +106,11 @@ export function InterventionsLog() {
                       </Link>
                     </td>
                     <td>{e.owner.name ?? t('log.unknown')}</td>
-                    <td className="ct-reason">
+                    <td className="cn-reason">
                       {e.reasonCode ? (
                         reasonLabel(e.reasonCode)
                       ) : (
-                        <span className="ct-zero">{t('log.noReason')}</span>
+                        <span className="cn-zero">{t('log.noReason')}</span>
                       )}
                     </td>
                     <td>{content(e)}</td>

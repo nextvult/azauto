@@ -32,7 +32,8 @@ function refreshOk() {
     http.post(`${API}/auth/refresh`, async () => {
       state.calls++;
       await new Promise((r) => setTimeout(r, 10)); // parallel 401'lar shu orada kelsin
-      state.token = makeAccessToken();
+      // Shu xodimning yangi tokeni (`sub` = joriy `user.id`, audit X-7 tekshiruvi).
+      state.token = makeAccessToken({ sub: useAuthStore.getState().user?.id });
       return HttpResponse.json({ accessToken: state.token, expiresIn: 900 });
     }),
   );
@@ -220,6 +221,32 @@ describe('F.4.3 401 va single-flight refresh', () => {
     );
     await expect(api.get('/items')).rejects.toMatchObject({ status: 426, code: 'CLIENT_OUTDATED' });
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('X-7: refresh BOSHQA xodim tokenini qaytarsa — token saqlanmaydi, sessiya tugaydi, kesh tozalanadi', async () => {
+    const old = loginAs();
+    const qc = createTestQueryClient();
+    qc.setQueryData(['clients'], [1, 2, 3]);
+    const off = onSessionEnd(() => qc.clear());
+    const otherToken = makeAccessToken({ sub: makeUser().id });
+    server.use(
+      http.post(`${API}/auth/refresh`, () =>
+        HttpResponse.json({ accessToken: otherToken, expiresIn: 900 }),
+      ),
+      http.get(`${API}/items`, () => apiError(401, 'AUTH_TOKEN_EXPIRED')),
+    );
+
+    await expect(api.get('/items')).rejects.toMatchObject({
+      status: 401,
+      code: 'AUTH_SESSION_REPLACED',
+    });
+    expect(getAccessToken()).not.toBe(otherToken);
+    expect(getAccessToken()).not.toBe(old);
+    expect(useAuthStore.getState()).toMatchObject({ status: 'anonymous', user: null });
+    expect(qc.getQueryData(['clients'])).toBeUndefined();
+    expect(ended).toEqual(['force']);
+    expect(navigate).toHaveBeenCalledWith('/login?reason=replaced', { replace: true });
+    off();
   });
 
   it('T6: AUTH_SESSION_REPLACED → refresh urinilmaydi, /login?reason=replaced', async () => {

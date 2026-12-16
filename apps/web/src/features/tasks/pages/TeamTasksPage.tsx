@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { usePermission } from '@/auth/usePermission';
-import { EmptyState, PageHeader, Spinner } from '@/ui';
+import { EmptyState, PageHeader, Reveal } from '@/ui';
 import { IconList } from '../components/icons';
 import { OverdueByOwner } from '../components/OverdueByOwner';
+import { TaskTeamSkeleton } from '../components/TasksSkeletons';
 import { TasksTabs } from '../components/TasksTabs';
 import { useTaskCounts, useTaskOwners } from '../queries';
 import '../tasks.css';
@@ -20,9 +21,14 @@ export default function TeamTasksPage() {
 
   let content;
   if (!owners.canPick) content = <EmptyState title={t('team.noAccess')} />;
-  else if (owners.query.isPending) content = <Spinner label={t('common:loading')} />;
+  else if (owners.query.isPending) content = <TaskTeamSkeleton />;
   else if (list.length === 0) content = <EmptyState title={t('team.empty')} />;
-  else content = <OverdueByOwner owners={list} />;
+  else
+    content = (
+      <Reveal>
+        <OverdueByOwner owners={list} />
+      </Reveal>
+    );
 
   return (
     <section className="tasks-page" aria-label={t('pages.team')}>

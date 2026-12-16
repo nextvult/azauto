@@ -3,6 +3,7 @@
   "description": "Posilka og'irligini kiriting — pochta narxi hisoblanadi.",
   "demoBadge": "Namuna ma'lumot",
   "editTariffs": "Tariflarni o'zgartirish",
+  "editTariffsSoon": "Tariflar sozlamasi tez orada qo'shiladi",
   "loadError": "Tariflarni yuklab bo'lmadi",
   "weight": {
     "title": "1. Og'irlik",

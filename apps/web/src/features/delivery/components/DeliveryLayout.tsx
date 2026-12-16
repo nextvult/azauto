@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, ErrorState, PageHeader, PageTabs, Spinner, toast } from '@/ui';
+import { usePermission } from '@/auth/usePermission';
+import { Badge, Button, ErrorState, PageHeader, PageTabs, toast } from '@/ui';
 import { DlIcon } from '../icons';
+import { DeliverySkeleton } from './DeliverySkeleton';
 import { useDeliveryDemo } from '../queries';
 import type { DeliveryDemo } from '../types';
 import '../delivery.css';
@@ -10,8 +12,17 @@ import '../delivery.css';
  * «Kuryer va usta» ichki sahifalarining qobig'i: sarlavha, namuna belgisi va sahifa tablari
  * (Yetkazishlar `/delivery` | Usta ishlari `/delivery/works`, sanoqlari bilan).
  */
-export function DeliveryLayout({ children }: { children: (data: DeliveryDemo) => ReactNode }) {
+export function DeliveryLayout({
+  works = false,
+  children,
+}: {
+  /** Ochiq ichki sahifa (skelet tuzilishi uchun). */
+  works?: boolean;
+  children: (data: DeliveryDemo) => ReactNode;
+}) {
   const { t } = useTranslation('delivery');
+  // «Usta ishlari» marshruti `orders.deliver` talab qiladi: ruxsatsiz rolga tab ko'rinmaydi.
+  const canWorks = usePermission('orders.deliver');
   const query = useDeliveryDemo();
   const data = query.data;
   const onWay = data?.deliveries.filter((d) => d.status === 'onWay').length;
@@ -42,17 +53,21 @@ export function DeliveryLayout({ children }: { children: (data: DeliveryDemo) =>
               icon: <DlIcon name="courier" />,
               ...(onWay !== undefined ? { count: onWay, countTone: 'attention' as const } : {}),
             },
-            {
-              to: '/delivery/works',
-              label: t('tabs.works'),
-              icon: <DlIcon name="master" />,
-              ...(pending !== undefined ? { count: pending } : {}),
-            },
+            ...(canWorks
+              ? [
+                  {
+                    to: '/delivery/works',
+                    label: t('tabs.works'),
+                    icon: <DlIcon name="master" />,
+                    ...(pending !== undefined ? { count: pending } : {}),
+                  },
+                ]
+              : []),
           ]}
         />
       </div>
       {query.isPending ? (
-        <Spinner label={t('title')} />
+        <DeliverySkeleton works={works} label={t('title')} />
       ) : query.isError ? (
         <ErrorState onRetry={() => void query.refetch()} />
       ) : (

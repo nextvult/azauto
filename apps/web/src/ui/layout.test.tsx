@@ -33,6 +33,33 @@ describe('ui: sahifa bloklari', () => {
     expect(screen.getByText('3')).toHaveAttribute('data-tone', 'attention');
   });
 
+  it('PageTabs: tab bosilib sahifa (va tablar) qayta mount bo`lsa fokus o`sha tabga qaytadi', async () => {
+    const tabs = (
+      <PageTabs
+        label="Analitika bo'limlari"
+        items={[
+          { to: '/a', label: 'Savdo' },
+          { to: '/b', label: 'Voronka' },
+        ]}
+      />
+    );
+    // Har marshrut o'z PageTabs nusxasini chizadi (alohida sahifa) — o'tishda qayta mount.
+    const router = createMemoryRouter(
+      [
+        { path: '/a', element: <section key="a">{tabs}</section> },
+        { path: '/b', element: <div key="b">{tabs}</div> },
+      ],
+      { initialEntries: ['/a'] },
+    );
+    render(<RouterProvider router={router} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('link', { name: 'Voronka' }));
+    expect(router.state.location.pathname).toBe('/b');
+    const link = screen.getByRole('link', { name: 'Voronka' });
+    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(link).toHaveFocus();
+  });
+
   it('Section: h3, izoh, amallar, oyoq; StatCard qiymat va birlik', () => {
     render(
       <>

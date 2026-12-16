@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation, useNavigate } from 'react-router';
-import { Badge, Button, ErrorState, PageHeader, Spinner, toast } from '@/ui';
+import { Badge, Button, ErrorState, PageHeader, Reveal, SkeletonTable, toast } from '@/ui';
 import { CourierDialog } from '../components/CourierDialog';
 import { OrderDrawer } from '../components/OrderDrawer';
 import { OrdersTable } from '../components/OrdersTable';
@@ -126,21 +126,23 @@ export default function OrdersPage({ children }: OrdersPageProps) {
           </div>
         </header>
         {orders.isPending ? (
-          <div className="or-section__state">
-            <Spinner label={t('common:loading')} />
-          </div>
+          // Jadval tuzilishida (sarlavha 39 px, qator 59 px) — ma'lumot kelganda siljish yo'q.
+          <SkeletonTable rows={14} columns={7} rowHeight={59} label={t('common:loading')} />
         ) : orders.isError ? (
           <div className="or-section__state">
             <ErrorState message={t('list.error')} onRetry={() => void orders.refetch()} />
           </div>
         ) : (
-          <OrdersTable
-            rows={rows}
-            rate={DEMO_RATE}
-            selectedId={selectedId}
-            onOpen={openOrder}
-            onOpenClient={openClient}
-          />
+          // Filtr almashganda ro'yxat yumshoq almashadi (sanoq chiplari joyida).
+          <Reveal key={filter}>
+            <OrdersTable
+              rows={rows}
+              rate={DEMO_RATE}
+              selectedId={selectedId}
+              onOpen={openOrder}
+              onOpenClient={openClient}
+            />
+          </Reveal>
         )}
         <footer className="or-section__foot">
           <span>{t('list.shown', { count: rows.length })}</span>

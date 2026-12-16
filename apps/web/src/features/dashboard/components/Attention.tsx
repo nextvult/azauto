@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { Button } from '@/ui';
+import { Button, SkeletonList } from '@/ui';
 import type { DashboardDemo } from '../demo';
 import { hhmm, zonedParts } from '../format';
 import { channelIcon } from '../channel';
@@ -95,6 +95,7 @@ export function Attention({
         </Link>
       </GroupHead>
       <div className="db-list">
+        {!unsorted && <SkeletonList rows={3} rowHeight={39} label={t('attention.unsorted')} />}
         {unsorted?.length === 0 && (
           <p className="db-row db-row--empty">{t('attention.unsortedEmpty')}</p>
         )}
@@ -134,6 +135,7 @@ export function Attention({
         </Link>
       </GroupHead>
       <div className="db-list">
+        {!complaints && <SkeletonList rows={2} rowHeight={39} label={t('attention.complaints')} />}
         {complaints?.length === 0 && (
           <p className="db-row db-row--empty">{t('attention.complaintsEmpty')}</p>
         )}

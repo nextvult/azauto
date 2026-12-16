@@ -55,7 +55,7 @@ function setup(
 describe('Xodim nazorati sahifalari', () => {
   it("umumiy: ko'rsatkichlar, haqiqiy muddati o'tgan vazifalar va bo'lim havolalari", async () => {
     setup([entry(), entry()]);
-    expect(await screen.findByText('7', { selector: '.ct-stat__value' })).toBeInTheDocument();
+    expect(await screen.findByText('7', { selector: '.cn-stat__value' })).toBeInTheDocument();
     expect(screen.getByText("Namuna ma'lumot")).toBeInTheDocument();
     // Bo'limlar alohida sahifalarda.
     expect(screen.queryByRole('heading', { name: 'Suhbat murabbiyi' })).not.toBeInTheDocument();
@@ -94,7 +94,7 @@ describe('Xodim nazorati sahifalari', () => {
 
   it("ruxsat bo'lmasa jurnal so'ralmaydi va tabi yo'q", async () => {
     const { seen } = setup([], []);
-    await screen.findByText('7', { selector: '.ct-stat__value' });
+    await screen.findByText('7', { selector: '.cn-stat__value' });
     expect(screen.queryByRole('link', { name: /Aralashuvlar jurnali/ })).not.toBeInTheDocument();
     expect(seen).toHaveLength(0);
   });
@@ -148,7 +148,7 @@ describe('Xodim nazorati sahifalari', () => {
 
   it("qo'ng'iroq namunasi: javob berish — taymer, tugatish — yopiladi", async () => {
     const { user } = setup();
-    await screen.findByText('7', { selector: '.ct-stat__value' });
+    await screen.findByText('7', { selector: '.cn-stat__value' });
     await user.click(screen.getByRole('button', { name: "Qo'ng'iroq namunasi" }));
     const call = screen.getByRole('dialog', { name: "Kiruvchi qo'ng'iroq" });
     expect(within(call).getByText('Rustam Ergashev')).toBeInTheDocument();

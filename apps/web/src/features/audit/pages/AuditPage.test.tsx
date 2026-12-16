@@ -197,7 +197,7 @@ describe('AuditPage', () => {
     expect(await cell('Tizimga kirdi')).toBeInTheDocument();
   });
 
-  it("yuklanayotganda spinner ko'rinadi", async () => {
+  it("yuklanayotganda jadval skeleti ko'rinadi (spinner emas)", async () => {
     server.use(
       http.get(`${API}/audit`, async () => {
         await new Promise((r) => setTimeout(r, 50));
@@ -206,10 +206,11 @@ describe('AuditPage', () => {
       http.get(`${API}/users`, () => HttpResponse.json({ items: [], nextCursor: null })),
     );
     setup();
-    expect(
-      await screen.findByRole('progressbar', { name: 'Jurnal yuklanmoqda…' }),
-    ).toBeInTheDocument();
+    const skeleton = await screen.findByRole('status', { name: 'Jurnal yuklanmoqda…' });
+    expect(skeleton).toHaveAttribute('aria-busy', 'true');
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
     expect(await screen.findByText("Jurnal hozircha bo'sh")).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Jurnal yuklanmoqda…' })).not.toBeInTheDocument();
   });
 
   it("noma'lum harakat/obyekt kodi xom ko'rsatiladi, actorId yo'q xodim va tizim yozuvi", async () => {

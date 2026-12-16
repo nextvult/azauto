@@ -6,6 +6,7 @@ import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { usePermission } from '@/auth/usePermission';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { useSearchTerm } from '@/lib/useSearchQuery';
+import { Refreshing, Skeleton } from '@/ui';
 import { Icon } from '../icons';
 import { onConversationRemoved } from '../realtime';
 import './conversations.css';
@@ -129,6 +130,16 @@ export default function ConversationsPage() {
             counts={counts.data}
             owners={canReadAll ? (owners.data ?? []) : null}
           />
+          {/* Sanoq kelguncha «Yangi kelganlar» joyi band: ro'yxat keyin pastga sakramaydi. */}
+          {plain && counts.isPending && (
+            <div className="conversations__new" aria-hidden="true">
+              <Skeleton shape="circle" width={28} />
+              <span className="conversations__new-text">
+                <Skeleton width={120} height={16} />
+                <Skeleton width={170} height={14} style={{ marginTop: 5 }} />
+              </span>
+            </div>
+          )}
           {plain && !!counts.data?.unsorted && (
             <Link className="conversations__new" to="/deals/unsorted">
               <span className="conversations__new-icon" aria-hidden>
@@ -142,14 +153,17 @@ export default function ConversationsPage() {
               <Icon name="chevronRight" className="conversations__new-chev" />
             </Link>
           )}
-          <ConversationList
-            list={list}
-            needsReplyTotal={plain ? (counts.data?.needsReply ?? null) : null}
-            selectedId={id}
-            hrefFor={hrefFor}
-            filtered={hasActiveFilters(state)}
-            timeZone={timeZone}
-          />
+          {/* Filtr/qidiruv almashganda eski ro'yxat joyida, ustida ingichka chiziq (placeholderData). */}
+          <Refreshing busy={list.query.isPlaceholderData} className="conversations__list-wrap">
+            <ConversationList
+              list={list}
+              needsReplyTotal={plain ? (counts.data?.needsReply ?? null) : null}
+              selectedId={id}
+              hrefFor={hrefFor}
+              filtered={hasActiveFilters(state)}
+              timeZone={timeZone}
+            />
+          </Refreshing>
         </section>
       )}
       {showChat && (

@@ -1,7 +1,18 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePermission } from '@/auth/usePermission';
-import { Badge, Button, EmptyState, PageHeader, PageTabs, Select, Spinner } from '@/ui';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  PageHeader,
+  PageTabs,
+  Refreshing,
+  Reveal,
+  Select,
+  Skeleton,
+  SkeletonGroup,
+} from '@/ui';
 import { PAYROLL_DEMO, PAYROLL_MONTHS } from '../demo';
 import { CHRONO, usePayrollMonthParam } from '../monthParam';
 import { monthName } from '../format';
@@ -15,17 +26,21 @@ import '../payroll.css';
  * bo'limi bilan bitta qator), namuna belgisi va oy tanlash. `monthPicker={false}` — oyga bog'liq
  * bo'lmagan sahifa (Yopilgan oylar).
  */
+export type PayrollTab = 'payroll' | 'attendance' | 'my' | 'closed';
+
 export function PayrollLayout({
-  monthPicker = true,
+  tab,
   children,
 }: {
-  monthPicker?: boolean;
+  /** Ochiq ichki sahifa: skelet tuzilishi; «Yopilgan oylar» oyga bog'liq emas (oy tanlash yo'q). */
+  tab: PayrollTab;
   children: (data: PayrollData) => ReactNode;
 }) {
+  const monthPicker = tab !== 'closed';
   const { t } = useTranslation('payroll');
   const [selected, setMonth] = usePayrollMonthParam();
   const month = monthPicker ? selected : PAYROLL_DEMO.month;
-  const { data, isPending } = usePayrollMonth(month);
+  const { data, isPending, isPlaceholderData } = usePayrollMonth(month);
   const tabs = usePayrollTabs(month);
 
   const months = PAYROLL_MONTHS.map((m, i) =>
@@ -86,7 +101,7 @@ export function PayrollLayout({
       </div>
 
       {isPending ? (
-        <Spinner label={t('loading')} />
+        <PayrollSkeleton tab={tab} label={t('loading')} />
       ) : !data ? (
         <div className="pr-empty-box">
           <EmptyState
@@ -100,7 +115,11 @@ export function PayrollLayout({
           />
         </div>
       ) : (
-        children(data)
+        // Oy almashganda eski hisob ko'rinib turadi (yengil «yangilanmoqda»), tab almashganda
+        // mazmun yumshoq paydo bo'ladi.
+        <Refreshing busy={isPlaceholderData}>
+          <Reveal key={tab}>{children(data)}</Reveal>
+        </Refreshing>
       )}
     </div>
   );
@@ -132,4 +151,35 @@ function usePayrollTabs(month: string) {
       ? [{ to: '/payroll/closed', label: t('tabs.closed'), icon: <Ico name="arxiv" /> }]
       : []),
   ];
+}
+
+/** Ma'lumot kelguncha: haqiqiy bloklar klasslari va balandliklari (almashganda siljish yo'q). */
+function PayrollSkeleton({ tab, label }: { tab: PayrollTab; label: string }) {
+  const gap = { marginBottom: 'var(--space-4)' };
+  return (
+    <SkeletonGroup label={label} gap={0} style={{ display: 'block' }}>
+      {tab === 'payroll' && (
+        <>
+          <Skeleton shape="block" height={138} style={gap} />
+          <Skeleton shape="block" height={670} />
+        </>
+      )}
+      {tab === 'attendance' && (
+        <>
+          <Skeleton shape="block" height={50} style={gap} />
+          <Skeleton shape="block" height={586} />
+        </>
+      )}
+      {tab === 'my' && (
+        <>
+          <Skeleton shape="block" height={39} style={gap} />
+          <div className="pr-my">
+            <Skeleton shape="block" height={640} />
+            <Skeleton shape="block" height={640} />
+          </div>
+        </>
+      )}
+      {tab === 'closed' && <Skeleton shape="block" height={154} />}
+    </SkeletonGroup>
+  );
 }

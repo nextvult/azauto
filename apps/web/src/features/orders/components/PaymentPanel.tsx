@@ -17,6 +17,7 @@ import {
   IconWarning,
 } from '../icons';
 import type { OrderMode } from '../types';
+import '../payment.css';
 
 const FIELD_ICON: Record<PaymentField, ComponentType> = {
   usd: IconCash,
