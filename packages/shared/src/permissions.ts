@@ -58,6 +58,10 @@ export const PERMISSIONS = [
   'attendance.self',
   'attendance.manage',
   'analytics.read',
+  // --- 5-modul (5.20, S.5.2) ---
+  'payroll.readOwn',
+  'schedule.read',
+  'schedule.manage',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -76,6 +80,9 @@ const STAFF: Permission[] = [
   'attendance.self',
   'ai.use',
   'stt.transcribe',
+  // --- 5-modul (5.20) ---
+  'payroll.readOwn',
+  'schedule.read',
 ];
 
 export const ROLE_PERMISSIONS: Readonly<Record<Role, ReadonlySet<Permission>>> = {

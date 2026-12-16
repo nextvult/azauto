@@ -56,6 +56,14 @@ import {
   pushRouter,
   tasksRouter,
 } from './modules/tasks/tasks.routes.js';
+// --- 5-modul ---
+import { trackActivity } from './modules/staff/activity.js';
+import {
+  attendanceRouter,
+  daysOffRouter,
+  payrollRouter,
+  schedulesRouter,
+} from './modules/staff/staff.routes.js';
 
 export interface AppOptions {
   appVersion?: string;
@@ -106,6 +114,8 @@ export function createApp(opts: AppOptions = {}): Express {
       exempt: ['/health'],
     }),
   );
+  // --- 5-modul --- faollik (5.7.3): javob ketgach Redis'ga, routerlardan oldin ulanadi.
+  api.use(trackActivity);
   api.use('/health', healthRouter);
   api.use('/auth', authRouter);
   api.use('/users', usersRouter);
@@ -151,6 +161,11 @@ export function createApp(opts: AppOptions = {}): Express {
   api.use('/price-lists', priceListsRouter);
   api.use('/cross-sell-rules', crossSellRulesRouter);
   api.use('/postal', postalRouter);
+  // --- 5-modul --- (5.18)
+  api.use('/schedules', schedulesRouter);
+  api.use('/days-off', daysOffRouter);
+  api.use('/attendance', attendanceRouter);
+  api.use('/payroll', payrollRouter);
 
   app.use('/api/v1', api);
   app.use(notFound);

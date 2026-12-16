@@ -22,7 +22,8 @@
     "perf:crm": "tsx scripts/perf-crm.ts",
     "perf:conversations": "tsx scripts/perf-conversations.ts",
     "perf:tasks": "tsx scripts/perf-tasks.ts",
-    "perf:sales": "tsx scripts/perf-sales.ts"
+    "perf:sales": "tsx scripts/perf-sales.ts",
+    "perf:staff": "tsx scripts/perf-staff.ts"
   },
   "dependencies": {
     "@azauto/shared": "workspace:*",

@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { DEFAULT_INTERVENTION_REASONS } from './messages.js';
 import { LOCALES, SEGMENTS, type Segment } from './roles.js';
 import { RESERVED_PAYMENT_CODES } from './sales.js';
+// --- 5-modul ---
+import { staffSettings } from './staff.js';
 
 /**
  * Sozlamalar registri (0.7.1). Har kalit: Zod sxema, standart qiymat, scope turi,
@@ -631,6 +633,8 @@ export const SETTINGS_REGISTRY = {
   ...messagesSettings,
   ...tasksSettings,
   ...salesSettings,
+  // --- 5-modul ---
+  ...staffSettings,
 };
 
 /** Kalitning standart qiymati (segment bo'yicha farqli standart hisobga olinadi). */

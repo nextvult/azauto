@@ -125,6 +125,26 @@ export const ERROR_CODES = {
   CONFLICT: { status: 409, message: "Yozuv boshqa xodim tomonidan o'zgartirildi" },
   RATE_LIMITED: { status: 429, message: "Juda ko'p so'rov" },
   INTERNAL: { status: 500, message: 'Ichki xato' },
+  // --- 5-modul (5.23) ---
+  SCHEDULE_INVALID: { status: 400, message: "Ish jadvali noto'g'ri" },
+  SCHEDULE_USER_INVALID: { status: 400, message: "Bu xodimga jadval qo'yib bo'lmaydi" },
+  DAY_OFF_DATE_INVALID: { status: 400, message: "Bu sanani dam olish qilib bo'lmaydi" },
+  DAY_OFF_NOT_FOUND: { status: 404, message: 'Dam olish kuni topilmadi' },
+  ATTENDANCE_NOT_TRACKED: { status: 400, message: 'Bu xodim davomati kuzatilmaydi' },
+  ATTENDANCE_ZONE_NOT_CONFIGURED: { status: 409, message: 'Davomat zonasi sozlanmagan' },
+  ATTENDANCE_ALREADY_IN: { status: 409, message: 'Bugun allaqachon «keldim» bosilgan' },
+  ATTENDANCE_NOT_IN: { status: 409, message: 'Avval «Ishga keldim» bosing' },
+  ATTENDANCE_NOT_IN_ZONE: { status: 409, message: "Do'kon internetida emassiz" },
+  ATTENDANCE_TOO_FAR: { status: 409, message: "Siz do'kondan uzoqdasiz" },
+  ATTENDANCE_MARK_INVALID: { status: 400, message: "Davomat belgisi noto'g'ri" },
+  ATTENDANCE_MARK_NOT_FOUND: { status: 404, message: 'Davomat belgisi topilmadi' },
+  ZONE_NETWORK_INVALID: { status: 400, message: 'IP manzil aniqlanmadi' },
+  ZONE_LOCATION_NOT_FOUND: { status: 404, message: 'Joy topilmadi' },
+  PAYROLL_MONTH_INVALID: { status: 400, message: "Oy noto'g'ri" },
+  PAYROLL_MONTH_NOT_STARTED: { status: 409, message: 'Bu oy hali boshlanmagan' },
+  PAYROLL_USER_INVALID: { status: 400, message: "Bu xodimga oylik amali qilib bo'lmaydi" },
+  PAYROLL_FINE_NOT_FOUND: { status: 404, message: 'Jarima topilmadi' },
+  PAYROLL_CLOSURE_NOT_FOUND: { status: 404, message: 'Yopilgan oy topilmadi' },
 } as const satisfies Record<string, { status: number; message: string }>;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

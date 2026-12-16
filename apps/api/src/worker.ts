@@ -9,6 +9,9 @@ import { logger } from './lib/logger.js';
 import { prisma } from './lib/prisma.js';
 import { closeQueues, createWorker, QUEUES } from './lib/queue.js';
 import { closeAllRedis } from './lib/redis.js';
+// --- 5-modul ---
+import { scheduleStaff, startStaffWorkers } from './jobs/staff.js';
+import { scheduleCache } from './modules/staff/schedule.cache.js';
 import { useSocketEmitter } from './lib/socket.js';
 import { registerListeners } from './modules/listeners.js';
 import { settingsStore } from './modules/settings/settings.service.js';
@@ -31,6 +34,8 @@ const workers = [
   ...startConversationWorkers(),
   ...startTaskWorkers(),
   ...startSalesWorkers(),
+  // --- 5-modul ---
+  ...startStaffWorkers(),
 ];
 for (const w of workers) {
   w.on('failed', (job, err) =>
@@ -41,6 +46,9 @@ await scheduleMaintenance();
 await scheduleCrm();
 await scheduleConversations();
 await scheduleTasks();
+// --- 5-modul ---
+await scheduleCache.subscribe();
+await scheduleStaff();
 logger.info('worker ishga tushdi');
 
 let stopping = false;
@@ -52,6 +60,7 @@ async function shutdown(signal: string) {
   force.unref();
   await closeQueues();
   await settingsStore.unsubscribe();
+  await scheduleCache.unsubscribe(); // --- 5-modul ---
   await closeAllRedis();
   await prisma.$disconnect();
   process.exit(0);

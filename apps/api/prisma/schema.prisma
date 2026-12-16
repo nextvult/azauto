@@ -1539,3 +1539,186 @@ model CrossSellOffer {
 
   @@index([clientId, ruleId, createdAt(sort: Desc)])
 }
+
+// --- 5-modul (Xodimlar: jadval, davomat, oylik). tz/07-modul-5-xodimlar.md, 5.22 ---
+
+enum AttendanceKind {
+  IN
+  OUT
+}
+
+enum AttendanceMethod {
+  AUTO_NETWORK
+  AUTO_LEARNED
+  AUTO_GPS
+  AUTO_ANY
+  AUTO_CLOSE
+  MANUAL_NETWORK
+  MANUAL_GPS
+  BOT_GPS
+  ADMIN
+}
+
+enum ActivityKind {
+  REQUEST
+  GPS
+  MESSAGE
+  CALL
+  EXTERNAL
+}
+
+enum ZoneReason {
+  CONFIGURED_NETWORK
+  LEARNED_NETWORK
+  GPS
+  NO_ZONE
+  EXTERNAL
+}
+
+enum DayOffSource {
+  SELF
+  BOT
+  ADMIN
+}
+
+enum LearnReason {
+  TWO_COMPUTERS
+  GPS_CONFIRMED
+}
+
+/// 5.3: ish jadvali versiyalari. Kun `D` uchun versiya = `validFrom ≤ D` bo'lgan eng oxirgisi.
+model WorkScheduleVersion {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  userId           String   @db.Uuid
+  validFrom        DateTime @db.Date
+  active           Boolean  @default(true)
+  startTime        String
+  endTime          String
+  dailyNormMinutes Int?
+  salaryUzs        Decimal  @default(0) @db.Decimal(14, 2)
+  weeklyDaysOff    Int[]    @default([])
+  createdById      String?  @db.Uuid
+  createdAt        DateTime @default(now()) @db.Timestamptz
+  version          Int      @default(0)
+
+  @@unique([userId, validFrom])
+}
+
+/// 5.4.2: aniq sanadagi dam olish kuni. Bitta xodimga bir sanada bitta faol qator.
+model DayOff {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  userId        String       @db.Uuid
+  date          DateTime     @db.Date
+  source        DayOffSource
+  createdById   String?      @db.Uuid
+  createdAt     DateTime     @default(now()) @db.Timestamptz
+  cancelledAt   DateTime?    @db.Timestamptz
+  cancelledById String?      @db.Uuid
+
+  @@unique([userId, date], map: "DayOff_active_key", where: raw("(\"cancelledAt\" IS NULL)"))
+  @@index([userId, date])
+  @@index([date])
+}
+
+/// 5.8: davomat belgilari (keldi/ketdi). Faollikdan alohida (5.7.7).
+model AttendanceMark {
+  id           String           @id @default(uuid(7)) @db.Uuid
+  userId       String           @db.Uuid
+  date         DateTime         @db.Date
+  at           DateTime         @db.Timestamptz
+  kind         AttendanceKind
+  method       AttendanceMethod
+  deviceType   DeviceType?
+  ip           String?
+  lat          Decimal?         @db.Decimal(9, 6)
+  lng          Decimal?         @db.Decimal(9, 6)
+  accuracyM    Int?
+  distanceM    Int?
+  locationId   String?
+  locationName String?
+  comment      String?
+  createdById  String?          @db.Uuid
+  createdAt    DateTime         @default(now()) @db.Timestamptz
+  deletedAt    DateTime?        @db.Timestamptz
+  deletedById  String?          @db.Uuid
+
+  @@index([userId, date, at])
+  @@index([date])
+}
+
+/// 5.7.4: daqiqalik faollik (`bit(1440)`, 0-bit = 00:00). Faqat raw SQL bilan o'qiladi va yoziladi.
+model ActivityBucket {
+  userId     String                   @db.Uuid
+  date       DateTime                 @db.Date
+  kind       ActivityKind
+  sourceKey  String
+  deviceType DeviceType?
+  minutes    Unsupported("bit(1440)")
+  inZone     Boolean?
+  zoneReason ZoneReason?
+  frozen     Boolean                  @default(false)
+  updatedAt  DateTime                 @default(now()) @updatedAt @db.Timestamptz
+
+  @@id([userId, date, kind, sourceKey])
+  @@index([date, kind])
+}
+
+/// 5.8.2: shu kun uchun o'rganilgan ofis IP manzili (aniq IP).
+model LearnedOfficeNetwork {
+  date      DateTime    @db.Date
+  ip        String
+  reason    LearnReason
+  learnedAt DateTime    @default(now()) @db.Timestamptz
+
+  @@id([date, ip])
+}
+
+/// 5.13.2: foyda summasi (xodim va oy uchun bitta qator).
+model PayrollAdjustment {
+  userId      String   @db.Uuid
+  month       DateTime @db.Date
+  profitUsd   Decimal  @default(0) @db.Decimal(14, 2)
+  updatedById String?  @db.Uuid
+  updatedAt   DateTime @default(now()) @updatedAt @db.Timestamptz
+  version     Int      @default(0)
+
+  @@id([userId, month])
+}
+
+/// 5.13.1: qo'lda jarima (dollarda).
+model PayrollFine {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  userId      String    @db.Uuid
+  month       DateTime  @db.Date
+  amountUsd   Decimal   @db.Decimal(14, 2)
+  reason      String?
+  createdById String    @db.Uuid
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+  deletedAt   DateTime? @db.Timestamptz
+  deletedById String?   @db.Uuid
+
+  @@index([userId, month])
+}
+
+/// 5.14: oyni yopish (versiyali snapshot). Amaldagi yopish bitta: qisman noyob indeks.
+model PayrollClosure {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  userId       String    @db.Uuid
+  month        DateTime  @db.Date
+  version      Int
+  totalUsd     Decimal   @db.Decimal(14, 2)
+  totalUzs     Decimal   @db.Decimal(14, 2)
+  rate         Decimal   @db.Decimal(14, 4)
+  rateSource   String
+  snapshot     Json
+  closedById   String    @db.Uuid
+  closedAt     DateTime  @default(now()) @db.Timestamptz
+  supersededAt DateTime? @db.Timestamptz
+  deletedAt    DateTime? @db.Timestamptz
+  deletedById  String?   @db.Uuid
+  deleteReason String?
+
+  @@unique([userId, month, version])
+  @@unique([userId, month], map: "PayrollClosure_active_key", where: raw("((\"supersededAt\" IS NULL) AND (\"deletedAt\" IS NULL))"))
+  @@index([month])
+}
