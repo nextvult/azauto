@@ -36,21 +36,20 @@ export function MoveSegmentAction({
   );
   const enabled = settings?.['company.segments']?.includes(target) ?? false;
   const [open, setOpen] = useState(false);
-  const move = useMoveSegmentMutation(card.id);
+  // Hook darajasidagi `onSuccess`: hodisa javobdan oldin kelib karta «o'tkazildi» holatiga o'tsa
+  // ham (bu komponent o'chadi) xabar chiqadi va ro'yxatga qaytiladi.
+  const move = useMoveSegmentMutation(card.id, (to) => {
+    setOpen(false);
+    toast.success(t(`move.done.${to}`));
+    onMoved(to);
+  });
   if (!allowed || !enabled) return null;
 
   const close = () => {
     setOpen(false);
     move.reset();
   };
-  const confirm = () =>
-    move.mutate(target, {
-      onSuccess: () => {
-        setOpen(false);
-        toast.success(t(`move.done.${target}`));
-        onMoved(target);
-      },
-    });
+  const confirm = () => move.mutate(target);
   const takenId = move.error?.code === 'CLIENT_PHONE_TAKEN' ? detailClientId(move.error) : null;
 
   return (

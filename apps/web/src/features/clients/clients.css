@@ -65,6 +65,9 @@
 }
 .clients-tabs__title {
   display: inline-flex;
+  /* Doim alohida qatorda: sanoqlar (badge) yoki shrift yuklanganda tablar sarlavha yoniga sig'ib-
+     sig'may qolib, pastdagi filtr va jadval sakramasin (jonli sinov Y1: CLS 0.11). */
+  flex-basis: 100%;
   align-items: center;
   gap: 6px;
   color: var(--color-text-secondary);
@@ -82,6 +85,13 @@
   padding: 4px;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+/* Kompyuterda (sichqoncha) yashirin gorizontal aylantirish o'rniga keyingi qatorga o'tadi: 1024px da
+   oxirgi tablar ko'rinmay qolardi (jonli sinov Y1). Telefonda — barmoq bilan suriladigan bitta qator. */
+@media (min-width: 681px) {
+  .clients-tabs .ui-tabs [role='tablist'] {
+    flex-wrap: wrap;
+  }
 }
 /* ---------- Filtr paneli (maket `.filtr-panel`) ---------- */
 .clients-filters {
@@ -209,7 +219,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  font-size: 15px;
+  font-size: var(--font-size-h3);
   font-weight: var(--font-weight-bold);
 }
 .clients-section__title p {
@@ -314,6 +324,7 @@
   font-weight: var(--font-weight-normal);
 }
 .clients-scroll {
+  position: relative;
   overflow-y: auto;
   overflow-x: hidden;
   height: max(260px, calc(100vh - 470px));
@@ -351,8 +362,8 @@
   width: 32px;
   height: 32px;
   border-radius: var(--radius-full);
-  background: var(--color-surface-3);
-  color: var(--color-text-secondary);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
   font-size: 12px;
   font-weight: var(--font-weight-heading);
   line-height: 1;
@@ -441,8 +452,15 @@
   white-space: nowrap;
 }
 .clients-footer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
   display: flex;
   justify-content: center;
+  align-items: center;
+  /* «Yana yuklash» tugmasi va spinner almashganda balandlik o'zgarmasin (aylantirishda sakrash yo'q). */
+  min-height: calc(var(--control-height-sm) + 2 * var(--space-2));
   padding: var(--space-2) var(--space-3);
 }
 
@@ -491,4 +509,11 @@
 }
 .clients-trash__name {
   font-weight: var(--font-weight-bold);
+}
+/* Sanoq nishoni 3 xonagacha bir xil kenglikda (sanoq kelguncha ham): tablar eniga sakramaydi. */
+.clients-tabs .ui-tab-badge {
+  min-width: calc(3ch + 12px);
+}
+.clients-tab-pending {
+  display: inline-block;
 }

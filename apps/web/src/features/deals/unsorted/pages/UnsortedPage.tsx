@@ -12,6 +12,7 @@ import { DealsViewSwitch } from '../components/DealsViewSwitch';
 import { UnsortedList, VIRTUALIZE_AFTER } from '../components/UnsortedList';
 import { UnsortedRow } from '../components/UnsortedRow';
 import { useAcceptDeal, useUnsortedList } from '../queries';
+import { useUnsortedCount } from '../unsortedCount';
 import { useNow } from '../wait';
 import '../unsorted.css';
 
@@ -23,6 +24,8 @@ export default function UnsortedPage() {
   // Namespace lazy (F.12.1): yuklanguncha xom kalit («dealsUnsorted:title») ko'rinmasin.
   const { t, ready } = useTranslation('dealsUnsorted');
   const { t: tc } = useTranslation('common');
+  // Doskadagi kabi tab yonida sanoq (menyu sanog'i bilan bitta kesh, qo'shimcha so'rov yo'q).
+  const unsortedCount = useUnsortedCount();
   const segment = useSegment();
   const canAssign = usePermission('clients.assign');
   const now = useNow();
@@ -79,7 +82,13 @@ export default function UnsortedPage() {
   return (
     <section aria-label={t('title')} className="unsorted-page">
       <header className="unsorted-page__header">
-        <DealsViewSwitch current="unsorted" />
+        <DealsViewSwitch
+          current="unsorted"
+          unsortedCount={unsortedCount}
+          unsortedLabel={
+            unsortedCount === undefined ? undefined : `${t('switch.unsorted')}: ${unsortedCount}`
+          }
+        />
       </header>
       <p className="unsorted-page__description">{t('description')}</p>
 

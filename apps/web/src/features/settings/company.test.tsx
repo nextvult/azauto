@@ -86,6 +86,23 @@ describe('F.8.1 /settings/company', () => {
     ]);
   });
 
+  it("logotip: `javascript:`/`data:` havola — xato, so'rov yo'q (faqat http(s))", async () => {
+    const { user, backend } = setup();
+    const logo = await screen.findByLabelText('Logotip havolasi');
+    for (const bad of ['javascript:alert(1)', 'data:image/png;base64,AAAA']) {
+      await user.clear(logo);
+      await user.type(logo, bad);
+      await user.click(screen.getByRole('button', { name: 'Saqlash' }));
+      expect(await screen.findByText(/Havola noto'g'ri/)).toBeInTheDocument();
+    }
+    expect(backend.patches).toHaveLength(0);
+    await user.clear(logo);
+    await user.type(logo, 'https://x.uz/l.png');
+    await user.click(screen.getByRole('button', { name: 'Saqlash' }));
+    await screen.findByText('Sozlamalar saqlandi');
+    expect(backend.patches).toHaveLength(1);
+  });
+
   it("F.9.4: Optom o'chirilsa segmentlar [RETAIL]; ikkalasi o'chsa — xato, so'rov yo'q", async () => {
     const { user, backend } = setup();
     expect(await screen.findByText(/Optom o'chirilsa/)).toBeInTheDocument();

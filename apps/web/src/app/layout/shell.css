@@ -5,6 +5,18 @@
  * DIQQAT: `.shell`, `.shell__main`, `.shell__content`, `.sidebar` sinflariga feature CSS'lari tayanadi
  * (masalan `features/conversations`: `.shell:has(.conversations)` — ekran balandligiga sig'ish).
  */
+
+/*
+ * Tema almashayotgan bir kadr (`app/preferences.ts` → `applyTheme`): hamma rang bir zumda
+ * almashsin — `transition` li elementlar yangi temaga kechikib «oqib» o'tmasin.
+ * (Bu fayl qobiq va AuthLayout ikkalasida yuklanadi.)
+ */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
 .shell {
   /* Panel kengligi: --sidebar-w (240 + 8 tashqi chet) dan chet ayriladi */
   --shell-gap: var(--space-2);
@@ -76,6 +88,12 @@
   height: calc(100dvh - 2 * var(--shell-gap));
   margin: var(--shell-gap) 0 var(--shell-gap) var(--shell-gap);
   overflow: hidden;
+  /* brend va xodim panellaridagi (side-bg-2) kichik izoh matni: kontrast ≥5:1 (WCAG AA) */
+  --sidebar-muted-on-panel: color-mix(
+    in srgb,
+    var(--color-side-text-3) 80%,
+    var(--color-side-text-2)
+  );
   background: var(--color-side-bg);
   color: var(--color-side-text);
   border: 1px solid var(--color-side-border);
@@ -149,7 +167,8 @@
   margin-top: 1px;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
-  color: var(--color-side-text-3);
+  /* `--color-side-bg-2` ustida `side-text-3` 4,47:1 edi (AA < 4,5) — biroz yorug'roq: ≥5:1 */
+  color: var(--sidebar-muted-on-panel);
 }
 
 .sidebar__nav {
@@ -286,7 +305,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: var(--font-size-xs);
-  color: var(--color-side-text-3);
+  color: var(--sidebar-muted-on-panel);
 }
 .sidebar .sidebar__toggle,
 .sidebar .sidebar__close {
@@ -600,7 +619,6 @@
 }
 .user-menu__check .ui-checkbox-label {
   flex: 1;
-  flex-direction: row-reverse;
   justify-content: space-between;
   gap: var(--space-3);
   min-height: 32px;

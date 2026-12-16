@@ -49,17 +49,49 @@ function onConnect(): void {
   for (const clientId of refs.keys()) s.emit('conversation.join', { clientId }, joinAck(clientId));
 }
 
+/**
+ * Sahifa tark etilsa (URL yozildi, yangilandi, boshqa saytga o'tildi) brauzer uni orqaga/oldinga
+ * keshida (bfcache) ochiq socket bilan saqlab qolishi mumkin: server `disconnect` ni ko'rmaydi va
+ * boshqa xodimlarda «… ham shu mijozni ochgan» 45 s gacha qoladi (jonli sinov). Shuning uchun
+ * `pagehide` da chiqamiz, keshdan qaytganda (`pageshow`, `persisted`) qayta qo'shilamiz.
+ */
+function onPageHide(): void {
+  const s = connected();
+  if (!s) return;
+  for (const clientId of refs.keys()) s.emit('conversation.leave', { clientId });
+}
+
+/** Keshdan qaytgandan keyin qayta qo'shilish kechiktiriladi: brauzer keshdagi socketni shu paytda
+ * uzishi mumkin — o'lik socket orqali yuborilgan `join` serverda 45 s lik «ochgan» izini qoldirardi. */
+export const PAGESHOW_REJOIN_MS = 1_500;
+let pageShowTimer: ReturnType<typeof setTimeout> | null = null;
+
+function onPageShow(e: PageTransitionEvent): void {
+  if (!e.persisted) return;
+  if (pageShowTimer) clearTimeout(pageShowTimer);
+  pageShowTimer = setTimeout(() => {
+    pageShowTimer = null;
+    onConnect();
+  }, PAGESHOW_REJOIN_MS);
+}
+
 function bind(): void {
   const s = current();
   if (bound === s) return;
   bound?.off('connect', onConnect);
   bound = s;
   bound?.on('connect', onConnect);
+  window.addEventListener('pagehide', onPageHide);
+  window.addEventListener('pageshow', onPageShow);
 }
 
 function unbind(): void {
   bound?.off('connect', onConnect);
   bound = null;
+  window.removeEventListener('pagehide', onPageHide);
+  window.removeEventListener('pageshow', onPageShow);
+  if (pageShowTimer) clearTimeout(pageShowTimer);
+  pageShowTimer = null;
 }
 
 function joinAck(clientId: string): Ack {

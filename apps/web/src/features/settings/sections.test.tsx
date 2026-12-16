@@ -1,10 +1,10 @@
 import type { Permission } from '@azauto/shared';
 import { screen, waitFor, within } from '@testing-library/react';
 import { Outlet, type RouteObject } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { RouteGuards } from '@/app/guards/RouteGuards';
 import type { RouteHandle } from '@/app/router';
-import { makeAdmin, makeUser, server } from '@/test';
+import { makeAdmin, makeUser, server, setViewportWidth } from '@/test';
 import { renderRoutes } from '@/test/renderWithProviders';
 import { settingsChildRoutes, settingsRoutes } from './routes';
 import {
@@ -100,7 +100,34 @@ describe("sections.ts — bo'limlar jadvali", () => {
   });
 });
 
-describe("F.8.1 /settings — ro'yxat sahifasi", () => {
+describe("F.8.1 /settings — kompyuterda (maket: chap bo'limlar + birinchi bo'lim)", () => {
+  it("birinchi ruxsatli bo'limga `replace`; chap menyu bor, «Orqaga» yo'q", async () => {
+    const { router } = renderAt('/settings');
+    expect(await screen.findByLabelText('Kompaniya nomi')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/settings/company');
+    expect(router.state.historyAction).toBe('REPLACE');
+    const nav = screen.getByRole('navigation', { name: "Sozlamalar bo'limlari" });
+    expect(within(nav).getByRole('link', { name: 'Kompaniya' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    // Qidiruv chap menyuda saqlanadi
+    expect(within(nav).getByLabelText('Sozlama qidirish')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Orqaga' })).not.toBeInTheDocument();
+    // Chap menyu guruhlari landmark emas (axe `landmark-unique`)
+    expect(within(nav).getByRole('group', { name: 'Umumiy' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Umumiy' })).not.toBeInTheDocument();
+  });
+
+  it("faqat `audit.read` — o'sha yagona bo'lim ochiladi", async () => {
+    const { router } = renderAt('/settings', ['settings.read', 'audit.read']);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/audit'));
+  });
+});
+
+describe("F.8.1 /settings — telefonda ro'yxat sahifasi", () => {
+  beforeEach(() => setViewportWidth(390));
+
   it("admin: hamma bo'lim guruhlar bilan, sarlavha va izoh", async () => {
     renderAt('/settings');
     expect(await screen.findByText("O'zgarishlar serverga saqlanadi")).toBeInTheDocument();
@@ -169,7 +196,8 @@ describe("F.8.1 /settings — ro'yxat sahifasi", () => {
 });
 
 describe('SettingsLayout — ichki sahifa', () => {
-  it("orqaga, bo'lim nomi, ichki navigatsiya; boshqa bo'limga o'tish", async () => {
+  it("telefonda: orqaga, bo'lim nomi, ichki navigatsiya; boshqa bo'limga o'tish", async () => {
+    setViewportWidth(390);
     const { user, router } = renderAt('/settings/company');
     expect(await screen.findByRole('link', { name: 'Orqaga' })).toBeInTheDocument();
     expect(await screen.findByLabelText('Kompaniya nomi')).toBeInTheDocument();

@@ -2,7 +2,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
-import { useCustomFieldsQuery } from '@/app/bootQueries';
+import { useCustomFieldsQuery, usePublicSettingsQuery } from '@/app/bootQueries';
 import { usePermission } from '@/auth/usePermission';
 import { useInfiniteScroll } from '@/lib/infinite';
 import { Button, EmptyState, ErrorState, Spinner } from '@/ui';
@@ -58,7 +58,18 @@ function EventRow({ event, actor }: { event: ClientEvent; actor: string }) {
   const { t } = useTranslation('clientCard');
   const fmt = useCardFormat();
   const { data: defs } = useCustomFieldsQuery();
+  const { data: settings } = usePublicSettingsQuery();
   const lines = linesOf(event);
+  // Kodlar o'rniga ko'rinadigan nom (jonli sinov Y1: «Manba: — → INSTAGRAM», «Til: uz → ru»).
+  const value = (l: Line, v: unknown): string => {
+    if (typeof v === 'string' && v !== '' && !l.key) {
+      if (l.field === 'sourceCode') {
+        return settings?.['clients.sources']?.find((s) => s.code === v)?.name ?? v;
+      }
+      if (l.field === 'locale') return t(`locale.${v}`, { defaultValue: v });
+    }
+    return show(v);
+  };
   const label = (l: Line): string => {
     if (l.field === 'customFields' && l.key) {
       return defs?.find((d) => d.id === l.key)?.name ?? t('history.field.customFields');
@@ -78,7 +89,7 @@ function EventRow({ event, actor }: { event: ClientEvent; actor: string }) {
         <ul>
           {lines.map((l) => (
             <li key={`${l.field}.${l.key ?? ''}`}>
-              {label(l)}: {show(l.change.before)} → {show(l.change.after)}
+              {label(l)}: {value(l, l.change.before)} → {value(l, l.change.after)}
             </li>
           ))}
         </ul>

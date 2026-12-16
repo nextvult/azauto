@@ -12,6 +12,7 @@ export const clientsRoutes: RouteObject[] = [
     ...page(() => import('@/features/clients/list/ClientsPage'), {
       title: 'nav:clients',
       nav: { group: 'sales', order: 90, icon: 'clients' },
+      namespaces: ['clients'],
     }),
   },
   {
@@ -27,6 +28,7 @@ export const clientsRoutes: RouteObject[] = [
     ...page(() => import('@/features/clients/card/ClientCardPage'), {
       title: 'nav:clients',
       listPath: '/clients',
+      namespaces: ['clients', 'clientCard'],
     }),
   },
 ];

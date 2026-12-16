@@ -119,62 +119,84 @@ export function ForwardDialog(p: Props) {
         </>
       }
     >
-      {p.message && <blockquote>{messageSnippet(p.message) ?? ''}</blockquote>}
-      {error && <p role="alert">{error}</p>}
-      {!toId ? (
-        <>
-          <Field label={t('chat:forward.search')}>
-            <Input type="search" value={raw} onChange={(e) => setRaw(e.target.value)} />
-          </Field>
-          {search.isFetching && <Spinner size="sm" />}
-          <ul className="chat-pick" aria-label={t('chat:forward.results')}>
-            {(search.data ?? []).map((c) => (
-              <li key={c.id}>
-                <Button variant="ghost" onClick={() => setToId(c.id)}>
-                  {c.name ?? `#${c.number ?? ''}`}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : dest.isPending ? (
-        <Spinner />
-      ) : dest.isError ? (
-        <p role="alert">{errorMessage(dest.error)}</p>
-      ) : (
-        <>
-          <p>{dest.data.client.name}</p>
-          {compose && compose.targets.length === 0 ? (
-            <p>{t('chat:target.none')}</p>
-          ) : (
-            <Field label={t('chat:target.label')}>
-              <Select
-                value={target?.key ?? ''}
-                onChange={(e) => setTargetKey(e.target.value)}
-                options={(compose?.targets ?? []).map((x) => ({
-                  value: x.key,
-                  label: `${t(`chat:channel.${x.channel}`, x.channel)} · ${x.accountName} → ${x.address}`,
-                }))}
-              />
+      <div className="chat-forward">
+        {p.message && (
+          <blockquote className="chat-forward-quote">{messageSnippet(p.message) ?? ''}</blockquote>
+        )}
+        {error && (
+          <p role="alert" className="chat-forward-error">
+            {error}
+          </p>
+        )}
+        {!toId ? (
+          <>
+            <Field label={t('chat:forward.search')}>
+              <Input type="search" value={raw} onChange={(e) => setRaw(e.target.value)} />
             </Field>
-          )}
-          {needReason && (
-            <>
-              <Field label={t('chat:reason.label')} required>
+            {search.isFetching && <Spinner size="sm" />}
+            <ul className="chat-pick" aria-label={t('chat:forward.results')}>
+              {(search.data ?? []).map((c) => (
+                <li key={c.id}>
+                  <Button variant="ghost" onClick={() => setToId(c.id)}>
+                    {c.name ?? `#${c.number ?? ''}`}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : dest.isPending ? (
+          <Spinner />
+        ) : dest.isError ? (
+          <p role="alert">{errorMessage(dest.error)}</p>
+        ) : (
+          <>
+            <div className="chat-forward-to">
+              <span className="chat-forward-name">{dest.data.client.name}</span>
+              <Button
+                variant="ghost"
+                data-size="sm"
+                onClick={() => {
+                  setToId(null);
+                  setTargetKey('');
+                  setAskReason(false);
+                  setError(null);
+                }}
+              >
+                {t('chat:forward.change')}
+              </Button>
+            </div>
+            {compose && compose.targets.length === 0 ? (
+              <p className="chat-forward-error">{t('chat:target.none')}</p>
+            ) : (
+              <Field label={t('chat:target.label')}>
                 <Select
-                  value={reasonCode}
-                  onChange={(e) => setReasonCode(e.target.value)}
-                  placeholder={t('chat:reason.placeholder')}
-                  options={reasons.map((r) => ({ value: r.code, label: label(r) }))}
+                  value={target?.key ?? ''}
+                  onChange={(e) => setTargetKey(e.target.value)}
+                  options={(compose?.targets ?? []).map((x) => ({
+                    value: x.key,
+                    label: `${t(`chat:channel.${x.channel}`, x.channel)} · ${x.accountName} → ${x.address}`,
+                  }))}
                 />
               </Field>
-              <Field label={t('chat:reason.comment')} required={!!reason?.requiresComment}>
-                <Textarea value={comment} onChange={(e) => setComment(e.target.value)} />
-              </Field>
-            </>
-          )}
-        </>
-      )}
+            )}
+            {needReason && (
+              <>
+                <Field label={t('chat:reason.label')} required>
+                  <Select
+                    value={reasonCode}
+                    onChange={(e) => setReasonCode(e.target.value)}
+                    placeholder={t('chat:reason.placeholder')}
+                    options={reasons.map((r) => ({ value: r.code, label: label(r) }))}
+                  />
+                </Field>
+                <Field label={t('chat:reason.comment')} required={!!reason?.requiresComment}>
+                  <Textarea value={comment} onChange={(e) => setComment(e.target.value)} />
+                </Field>
+              </>
+            )}
+          </>
+        )}
+      </div>
     </Dialog>
   );
 }

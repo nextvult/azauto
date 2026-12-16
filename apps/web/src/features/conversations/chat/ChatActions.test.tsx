@@ -319,7 +319,7 @@ describe('Pufak turlari (manba 2.2)', () => {
       'https://maps.google.com/?q=41.3,69.2',
     );
     expect(screen.getByText(/Sardor \+998901234567/)).toBeInTheDocument();
-    expect(screen.getByText("🗑 Mijoz bu xabarni o'chirdi")).toBeInTheDocument();
+    expect(screen.getByText("Mijoz bu xabarni o'chirdi")).toBeInTheDocument();
     expect(screen.getByText("(mijoz o'chirdi)")).toBeInTheDocument();
     expect(screen.getByTitle('Tahrirlangan')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /hisob\.pdf · 2 KB/ })).toHaveAttribute(

@@ -1,5 +1,5 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { useLocale } from '@/app/preferences';
@@ -32,6 +32,12 @@ function timeLabel(at: string, opts: { locale: string; timeZone: string; today: 
   return formatDate(at, { ...opts, style: sameDay ? 'time' : 'date' });
 }
 
+/**
+ * Ro'yxat qayerda turgani (filtr bo'yicha). Telefonda chat ochilganda ro'yxat yopiladi (F.14.4);
+ * «Orqaga» bosilganda u yana tepadan boshlanardi — xodim joyini yo'qotardi (jonli sinov).
+ */
+let savedScroll: { key: string; top: number } = { key: '', top: 0 };
+
 /** Kursorli virtual ro'yxat (F.5.4, F.14.2). */
 export function ConversationList({
   list,
@@ -44,10 +50,14 @@ export function ConversationList({
   const { locale } = useLocale();
   const { query, items } = list;
   const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollKey = hrefFor('');
+  const [initialOffset] = useState(() => (savedScroll.key === scrollKey ? savedScroll.top : 0));
 
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual: memo'lanmaydigan hook (rasmiy naqsh).
   const virtualizer = useVirtualizer({
     count: items.length,
     getScrollElement: () => scrollRef.current,
+    initialOffset,
     estimateSize: () => ROW_ESTIMATE,
     getItemKey: (i) => items[i]?.clientId ?? i,
     overscan: 8,
@@ -92,7 +102,14 @@ export function ConversationList({
   const timeOpts = { locale, timeZone, today };
 
   return (
-    <div ref={scrollRef} className="conv-list" data-testid="conversation-scroll">
+    <div
+      ref={scrollRef}
+      className="conv-list"
+      data-testid="conversation-scroll"
+      onScroll={(e) => {
+        savedScroll = { key: scrollKey, top: e.currentTarget.scrollTop };
+      }}
+    >
       <div
         role="list"
         aria-label={t('list.label')}

@@ -5,7 +5,7 @@ import {
   type InfiniteData,
   type QueryKey,
 } from '@tanstack/react-query';
-import { useMemo, useState, type DragEvent, type ReactNode } from 'react';
+import { memo, useMemo, useState, type DragEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, type ApiError } from '@/api/errors';
 import { useSegment } from '@/app/segmentStore';
@@ -62,7 +62,7 @@ const COLUMN_ICON: Record<ColumnId, () => ReactNode> = {
  * Doska ustuni (F.5.4): birinchi sahifa `board` javobidan; «Yana ko'rsatish» bosilganda shu
  * ustun uchun kursorli query yoqiladi va boshlang'ich ma'lumot sifatida `board` dagi sahifa olinadi.
  */
-export function TaskColumn({
+export const TaskColumn = memo(function TaskColumn({
   column,
   data,
   filters,
@@ -185,4 +185,4 @@ export function TaskColumn({
       )}
     </section>
   );
-}
+});

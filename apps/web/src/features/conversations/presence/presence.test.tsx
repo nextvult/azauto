@@ -7,7 +7,12 @@ import { renderWithProviders } from '@/test/renderWithProviders';
 import { registerConversationsRealtime } from '../realtime';
 import { resetConversationsState } from '../testing/reset';
 import type { Presence } from '../types';
-import { PING_INTERVAL_MS, TYPING_IDLE_MS, TYPING_THROTTLE_MS } from './channel';
+import {
+  PAGESHOW_REJOIN_MS,
+  PING_INTERVAL_MS,
+  TYPING_IDLE_MS,
+  TYPING_THROTTLE_MS,
+} from './channel';
 import { PresenceBadge } from './PresenceBadge';
 import { usePresence } from './usePresence';
 
@@ -134,6 +139,32 @@ describe('usePresence — join/leave/ping (F.6.3, 2.14.1)', () => {
     await joined(socket, id);
     act(() => socket.simulateReconnect());
     await waitFor(() => expect(emittedOf(socket, 'conversation.join')).toHaveLength(2));
+  });
+
+  it('sahifa tark etilsa (`pagehide`, bfcache) `leave`; keshdan qaytganda kechikib qayta `join`', async () => {
+    const id = uuid();
+    const { socket } = view([id]);
+    await joined(socket, id);
+    vi.useFakeTimers();
+    act(() => {
+      window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    });
+    expect(emittedOf(socket, 'conversation.leave')).toEqual([{ clientId: id }]);
+    act(() => {
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    });
+    // Brauzer keshdagi socketni shu paytda uzishi mumkin — darhol yuborilmaydi.
+    expect(emittedOf(socket, 'conversation.join')).toHaveLength(1);
+    act(() => {
+      vi.advanceTimersByTime(PAGESHOW_REJOIN_MS);
+    });
+    expect(emittedOf(socket, 'conversation.join')).toHaveLength(2);
+    // Oddiy yuklanish (`persisted: false`) qayta qo'shmaydi.
+    act(() => {
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false }));
+      vi.advanceTimersByTime(PAGESHOW_REJOIN_MS);
+    });
+    expect(emittedOf(socket, 'conversation.join')).toHaveLength(2);
   });
 
   it("`join` ack'dagi snapshot ko'rsatiladi", async () => {

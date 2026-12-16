@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Button, Checkbox, Spinner, VisuallyHidden } from '@/ui';
 import { formatDate, formatMoney } from '@/lib/format';
+import { safeImageUrl } from '@/lib/safeUrl';
 import { ClientsIcon } from '../icons';
 import { channelIcon, initials } from '../iconUtils';
 import type { ClientListItem } from '../types';
@@ -140,7 +141,13 @@ export function ClientsTable(p: ClientsTableProps) {
           </div>
           {p.hasNextPage && (
             // A11y: `role="table"` ichida tugma faqat katakda bo'lishi mumkin (aria-required-children).
-            <div className="clients-footer" role="row">
+            // Ro'yxat ostida `transform` bilan turadi (qatorlar kabi): keyingi sahifa kelib ro'yxat
+            // uzayganda pastga surilishi layout shift hisoblanmaydi (aylantirishda CLS, jonli sinov Y1).
+            <div
+              className="clients-footer"
+              role="row"
+              style={{ transform: `translateY(${virtualizer.getTotalSize()}px)` }}
+            >
               <div role="cell">
                 {p.isFetchingNextPage ? (
                   <Spinner label={t('loadingMore')} />
@@ -187,6 +194,8 @@ const ClientRow = memo(function ClientRow({
   onPrefetch,
 }: RowProps) {
   const { t } = useTranslation('clients');
+  // Serverdan kelgan URL: xavfli sxema (`javascript:` va h.k.) bo'lsa bosh harflar chiziladi.
+  const avatar = safeImageUrl(item.avatarUrl);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -249,8 +258,8 @@ const ClientRow = memo(function ClientRow({
       </span>
       <span role="cell" className="clients-cell-client">
         <span className="clients-avatar" aria-hidden="true">
-          {item.avatarUrl ? (
-            <img src={item.avatarUrl} alt="" loading="lazy" width={32} height={32} />
+          {avatar ? (
+            <img src={avatar} alt="" loading="lazy" width={32} height={32} />
           ) : (
             initials(item.name)
           )}

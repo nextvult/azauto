@@ -27,6 +27,11 @@ function manualChunks(id: string): string | undefined {
   // yuklanishga tushadi. Bu fayllar zod'ni import qilmaydi (bog'liqliklari bo'lakka tortilmaydi).
   if (/[\\/]packages[\\/]shared[\\/]src[\\/](roles|permissions)\.ts$/.test(id))
     return 'shared-core';
+  // Ochiq forma ishlatadigan yengil `@/ui` o'ramlari bitta bo'lakda (har komponent alohida mayda fayl
+  // bo'lib ketmasin — har so'rov qimmat). Qolgani (Menu, Dialog, Table, toast…) faqat ilovaga kerak:
+  // `treeshake` dagi yon ta'sirsizlik tufayli forma ularni yuklamaydi (F.14.1).
+  if (/[\\/]src[\\/]ui[\\/](Spinner|Button|inputs|Field|icons|Banner|misc)\.tsx$/.test(id))
+    return 'ui-core';
   if (!id.includes('node_modules')) return undefined;
   // `react-router` alohida: ochiq forma (F.14.1) react'ni oladi, router'ni emas.
   if (/[\\/]node_modules[\\/]react-router[\\/]/.test(id)) return 'router';
@@ -84,7 +89,7 @@ function cspMeta(): Plugin {
 function pwa(mode: string): PluginOption {
   const env = loadEnv(mode, import.meta.dirname, 'VITE_');
   const tokens = readFileSync(new URL('./src/ui/tokens.css', import.meta.url), 'utf8');
-  const bg = readTokenColor(tokens, '--color-bg', '#121417');
+  const bg = readTokenColor(tokens, '--color-bg', '#080c14');
   return VitePWA({
     strategies: 'injectManifest',
     srcDir: 'src/pwa',
@@ -146,7 +151,15 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => ({
       // `SEGMENTS`/`LOCALES` kabi import butun barrelni (zod sxemalari, ~30 KB gzip) boshlang'ich
       // yuklanishga tortmasin: faqat kerakli modul olinadi.
       treeshake: {
-        moduleSideEffects: [{ test: /[\\/]packages[\\/]shared[\\/]src[\\/]/, sideEffects: false }],
+        moduleSideEffects: [
+          { test: /[\\/]packages[\\/]shared[\\/]src[\\/]/, sideEffects: false },
+          // `@/ui` barrel'i (CSS'ni import qiladigan `index.ts` dan tashqari) yon ta'sirsiz: ochiq forma
+          // faqat ishlatgan o'ramlarini oladi, Menu/Dialog/Table/toast/hotkeys esa ilova bo'lagida qoladi.
+          {
+            test: /[\\/]src[\\/](ui[\\/](?!index\.)[^\\/]+|lib[\\/]hotkeys)\.tsx?$/,
+            sideEffects: false,
+          },
+        ],
       },
     },
   },

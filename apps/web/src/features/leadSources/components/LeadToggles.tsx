@@ -56,6 +56,7 @@ export function LeadToggles({ canEdit }: { canEdit: boolean }) {
             </div>
             <div className="settings-row__control">
               <Checkbox
+                appearance="switch"
                 id={id}
                 aria-describedby={`${id}-hint`}
                 checked={current.value}

@@ -4,8 +4,8 @@
  */
 
 .chat {
-  /* Chiquvchi xabar foni: urg'u rangining och tusi (alohida token yo'q — `--color-accent-soft`). */
-  --chat-out-bg: var(--color-accent-soft);
+  /* Chiquvchi xabar foni — maxsus token. */
+  --chat-out-bg: var(--color-msg-out);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -39,8 +39,8 @@
   width: 32px;
   height: 32px;
   border-radius: var(--radius-full);
-  background: var(--color-surface-3);
-  color: var(--color-text-secondary);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
   font-size: 12px;
   font-weight: var(--font-weight-heading);
   line-height: 1;
@@ -57,7 +57,7 @@
 }
 .chat-title {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--font-size-h3);
   font-weight: var(--font-weight-heading);
   line-height: var(--line-height-tight);
   overflow-wrap: anywhere;
@@ -93,6 +93,12 @@
   position: relative;
   flex: 1;
   min-height: 0;
+}
+.chat-history[data-state] {
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: var(--space-4);
 }
 .chat-scroll {
   height: 100%;
@@ -223,6 +229,19 @@
 .chat-file-state {
   color: var(--color-text-muted);
 }
+/* Tizim hodisasi va o'chirilgan xabar: matn oldida kichik ikonka (emoji o'rniga). */
+.chat-event,
+.chat-deleted {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chat .chat-event .cv-ico,
+.chat .chat-deleted .cv-ico {
+  width: 14px;
+  height: 14px;
+  color: var(--color-text-muted);
+}
 .chat-author {
   margin-bottom: 2px;
   font-size: var(--font-size-xs);
@@ -250,6 +269,10 @@
   margin: 0 0 var(--space-3);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-secondary);
+}
+/* Aralashuv oynasi: «Sabab» va «Izoh» maydonlari orasida bo'shliq (yorliq select'ga yopishmasin). */
+.chat-reason-note ~ .ui-field + .ui-field {
+  margin-top: var(--space-3);
 }
 /* Javob iqtiboslari (maket `sh-iqtibos`) */
 .chat-bubble .chat-quote {
@@ -789,4 +812,54 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+
+/* «Boshqa mijozga yuborish» oynasi: iqtibos, qidiruv natijalari ustunda, tanlangan mijoz + «O'zgartirish». */
+.chat-forward {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.chat-forward-quote {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+.chat-forward-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+.chat-forward .chat-pick {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 0;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+.chat-forward .chat-pick .ui-button {
+  width: 100%;
+  justify-content: flex-start;
+}
+.chat-forward-to {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-sm);
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+.chat-forward-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
 }

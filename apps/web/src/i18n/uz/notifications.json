@@ -1,7 +1,7 @@
 {
   "title": "Bildirishnomalar",
   "bell": "Bildirishnomalar",
-  "bellUnread": "Bildirishnomalar: {{count}} ta o'qilmagan",
+  "bellUnread": "Bildirishnomalar: {{shown}} ta o'qilmagan",
   "viewAll": "Hammasi",
   "markAllRead": "Hammasini o'qildi",
   "open": "Ochish",

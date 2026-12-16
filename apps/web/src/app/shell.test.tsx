@@ -2,9 +2,10 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { createMemoryRouter, type RouteObject } from 'react-router';
+import { createMemoryRouter, Link, Outlet, type RouteObject } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { setQueryClient } from '@/api/queryClient';
+import { setReloadPage } from '@/app/layout/useBanners';
 import { AppRouterGate, SessionEffects } from '@/app/providers';
 import {
   filterNavItems,
@@ -74,7 +75,7 @@ describe('T10: boot', () => {
     // F.4.2: marshrutlar chizilmaydi — faqat yuklanish ko'rsatkichi.
     expect(screen.getByRole('progressbar', { name: 'Yuklanmoqda…' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Kirish' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Tizimga kirish' })).not.toBeInTheDocument();
 
     releaseRefresh();
     await act(() => bootDone);
@@ -90,7 +91,7 @@ describe('T10: boot', () => {
     const { router, socket } = renderBootingApp('/deals');
     await act(() => boot());
 
-    expect(await screen.findByRole('heading', { name: 'Kirish' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Tizimga kirish' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/login');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(socket.connected).toBe(false);
@@ -127,7 +128,7 @@ describe('T6: login sahifasi sababi (ko`rinish qismi)', () => {
 
   it('kirmagan xodim himoyalangan sahifadan /login ga', async () => {
     const { router } = renderApp({ route: '/deals', user: null });
-    expect(await screen.findByRole('heading', { name: 'Kirish' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Tizimga kirish' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/login');
   });
 });
@@ -278,8 +279,18 @@ describe('Shell: yuqori panel va xodim menyusi', () => {
     await user.click(await screen.findByRole('button', { name: /^Xodim/ }));
     const dark = screen.getByRole('checkbox', { name: "Qorong'i fon" });
     expect(dark).toBeChecked();
+    // Bir kadrga `data-theme-switching` (rang transition'lari o'chadi) — keyingi kadrda olinadi
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      frames.push(cb);
+      return frames.length;
+    });
     await user.click(dark);
     expect(document.documentElement.dataset.theme).toBe('light');
+    expect(document.documentElement).toHaveAttribute('data-theme-switching');
+    raf.mockRestore();
+    for (const cb of frames.splice(0)) cb(0);
+    expect(document.documentElement).not.toHaveAttribute('data-theme-switching');
     expect(storage.get('theme')).toBe('light');
   });
 
@@ -510,6 +521,57 @@ describe('RouteErrorBoundary', () => {
       expect(spy).toHaveBeenCalledWith(['nav', 'deals', 'dealsUnsorted']);
     } finally {
       spy.mockRestore();
+    }
+  });
+
+  it("sahifa chunk'i yuklanmasa: qobiq joyida, xato sahifasi; qayta urinish sahifani qayta yuklaydi", async () => {
+    // Jonli sinov: `lazy` rad etilganda router butun daraxtni kesib, bo'sh ekran qolardi.
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const reload = vi.fn();
+    setReloadPage(reload);
+    try {
+      const r = createMemoryRouter(
+        [
+          {
+            id: 'root',
+            errorElement: <RouteErrorBoundary />,
+            children: [
+              {
+                path: '/',
+                element: (
+                  <div>
+                    <p>QOBIQ</p>
+                    <Link to="/a">bor</Link>
+                    <Outlet />
+                  </div>
+                ),
+                children: [
+                  {
+                    path: 'a',
+                    ...page(() =>
+                      Promise.reject(new TypeError('Failed to fetch dynamically imported module')),
+                    ),
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+        { initialEntries: ['/'] },
+      );
+      const { RouterProvider } = await import('react-router/dom');
+      render(
+        <TestI18n>
+          <RouterProvider router={r} />
+        </TestI18n>,
+      );
+      await userEvent.click(await screen.findByRole('link', { name: 'bor' }));
+      expect(await screen.findByText('Nimadir xato ketdi')).toBeInTheDocument();
+      expect(screen.getByText('QOBIQ')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Qayta urinish' }));
+      await waitFor(() => expect(reload).toHaveBeenCalledOnce());
+    } finally {
+      setReloadPage(null);
     }
   });
 });

@@ -67,22 +67,31 @@ function insertSorted(items: DealCard[], card: DealCard, hasMore: boolean): Deal
   return [...items.slice(0, idx), card, ...items.slice(idx)];
 }
 
+/**
+ * Kartochka bir nechta keshda bo'lishi mumkin (masalan filtrsiz doska nofaol qolib, filtrli doska
+ * yangilangan). Eng yangi `version` li nusxa qaytariladi: eski nofaol kesh 409 `CONFLICT` ga olib
+ * kelmasin. Teng bo'lsa — birinchi topilgani (doska, keyin ustun sahifalari).
+ */
 export function findCard(qc: QueryClient, s: Segment, dealId: string): CardLocation | null {
+  let best: CardLocation | null = null;
+  const consider = (loc: CardLocation) => {
+    if (!best || loc.card.version > best.card.version) best = loc;
+  };
   for (const [, data] of qc.getQueriesData<BoardResponse>({ queryKey: dealKeys.boards(s) })) {
     if (!data) continue;
     for (const [column, block] of blocksOf(data)) {
       const card = block.items.find((c) => c.dealId === dealId);
-      if (card) return { card, column, old: false };
+      if (card) consider({ card, column, old: false });
     }
   }
   for (const [key, data] of qc.getQueriesData<StageData>({ queryKey: dealKeys.stages(s) })) {
     if (!data) continue;
     for (const page of data.pages) {
       const card = page.items.find((c) => c.dealId === dealId);
-      if (card) return { card, ...stageKeyParts(key) };
+      if (card) consider({ card, ...stageKeyParts(key) });
     }
   }
-  return null;
+  return best;
 }
 
 /** Kartochka maydonlarini hamma keshda yangilash (version, primaryTask, needsReply…). */

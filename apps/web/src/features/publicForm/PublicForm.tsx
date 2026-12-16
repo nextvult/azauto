@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isApiError } from '@/api/errors';
 import { Banner, Button, ErrorState, Field, Input, Spinner, Textarea } from '@/ui';
+import { Icon } from '@/ui/icons';
 import { submitPublicForm } from './api';
 import {
   buildBody,
@@ -165,6 +166,7 @@ function FormView({
         {header}
         <h1 className="pf-title">{form.title}</h1>
         <p className="pf-success" role="status">
+          <Icon name="success" className="pf-success__icon" />
           {t('success')}
         </p>
       </div>

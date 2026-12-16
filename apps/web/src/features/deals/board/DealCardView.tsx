@@ -113,13 +113,11 @@ export const DealCardView = memo(function DealCardView({ card, column }: DealCar
         <Link to={`/clients/${card.clientId}`} className="deal-card-name">
           {card.clientName}
         </Link>
-        <div className="deal-card-menu">
-          <Menu
-            trigger={<DotsIcon />}
-            label={t('card.actionsFor', { name: card.clientName })}
-            items={items}
-          />
-        </div>
+        <Menu
+          trigger={<DotsIcon />}
+          label={t('card.actionsFor', { name: card.clientName })}
+          items={items}
+        />
       </header>
       {card.lastInboundText && <p className="deal-card-text">{card.lastInboundText}</p>}
       <div className="deal-card-mid">
@@ -128,9 +126,7 @@ export const DealCardView = memo(function DealCardView({ card, column }: DealCar
             <MoneyText value={formatMoney(card.amount, { locale, currency: actions.currency })} />
           </p>
         )}
-        <div className="deal-card-slot">
-          <PrimaryTask card={card} />
-        </div>
+        <PrimaryTask card={card} />
       </div>
       <div className="deal-card-meta">
         {(channelName || lastAtShort) && <ChannelIcon channel={card.channel} />}

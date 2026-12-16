@@ -5,7 +5,7 @@ import { formatDate } from '@/lib/format';
 import { safeImageUrl } from '@/lib/safeUrl';
 import { Button, Menu, type MenuItem } from '@/ui';
 import { channelIcon } from '../../iconNames';
-import { Icon } from '../../icons';
+import { Icon, type IconName } from '../../icons';
 import type { MessageFile } from '../../types';
 import type { ChatMessage } from '../types';
 import { bubbleKind, formatBytes, messageSnippet, toMessageFile } from '../utils';
@@ -57,6 +57,18 @@ function FileView({ file, locale }: { file: MessageFile; locale: string }) {
   );
 }
 
+/** Tizim hodisasi belgisi (emoji o'rniga ikonka, maket qoidasi). */
+const EVENT_ICON: Partial<Record<string, IconName>> = {
+  INTERVENTION: 'reply',
+  SEGMENT_MOVED: 'user',
+  INVOICE_REFUNDED: 'back',
+  FORM_SUBMITTED: 'file',
+  COMPLAINT_CREATED: 'alert',
+  PRODUCT_REQUEST_CREATED: 'search',
+  TASK_COMPLETED: 'check',
+  INVOICE_PAID: 'checks',
+};
+
 function Body({ m, locale }: { m: ChatMessage; locale: string }) {
   const { t } = useTranslation('chat');
   const payload = m.payload;
@@ -67,9 +79,13 @@ function Body({ m, locale }: { m: ChatMessage; locale: string }) {
     const fields = Array.isArray(params.fields)
       ? (params.fields as Array<{ label: string; value: string }>)
       : [];
+    const icon = EVENT_ICON[code];
     return (
       <>
-        <p>{t(`event.${code}`, { ...params, defaultValue: m.text ?? code })}</p>
+        <p className="chat-event">
+          {icon && <Icon name={icon} />}
+          {t(`event.${code}`, { ...params, defaultValue: m.text ?? code })}
+        </p>
         {fields.map((f) => (
           <p key={f.label}>
             {f.label}: {f.value}
@@ -79,7 +95,12 @@ function Body({ m, locale }: { m: ChatMessage; locale: string }) {
     );
   }
   if (m.clientDeleted && m.text === null && !m.file) {
-    return <p className="chat-deleted">{t('clientDeletedHidden')}</p>;
+    return (
+      <p className="chat-deleted">
+        <Icon name="close" />
+        {t('clientDeletedHidden')}
+      </p>
+    );
   }
   const parts = [];
   if (m.type === 'LOCATION' && typeof payload.lat === 'number' && typeof payload.lng === 'number') {
@@ -92,7 +113,7 @@ function Body({ m, locale }: { m: ChatMessage; locale: string }) {
         target="_blank"
         rel="noreferrer"
       >
-        📍 {label} · {t('location.open')}
+        {label} · {t('location.open')}
       </a>,
     );
   }

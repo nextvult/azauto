@@ -1,6 +1,7 @@
 import type { Permission, Segment } from '@azauto/shared';
 import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
+import { ChunkLoadError } from '@/app/chunkLoadError';
 import { RouteErrorBoundary } from '@/app/pages/RouteErrorBoundary';
 import { loadNamespaces } from '@/i18n';
 
@@ -76,12 +77,24 @@ export function page(
     // Funksiya shakli: obyekt shaklidagi `lazy` ni router yuklagach o'zgartiradi (`lazy.Component =
     // undefined`), statik jadval bir nechta router (testlar) orasida buzilmasin.
     lazy: async () => {
-      const [mod] = await Promise.all([
-        load(),
-        // Til fayli yuklanmasa ham sahifa ochilaversin (kalit o'rnida zaxira matn).
-        ns.length ? loadNamespaces(ns).catch(() => undefined) : undefined,
-      ]);
-      return { Component: mod.default };
+      try {
+        const [mod] = await Promise.all([
+          load(),
+          // Til fayli yuklanmasa ham sahifa ochilaversin (kalit o'rnida zaxira matn).
+          ns.length ? loadNamespaces(ns).catch(() => undefined) : undefined,
+        ]);
+        return { Component: mod.default };
+      } catch (error) {
+        // `lazy` rad etilsa router marshrutni «hali yuklanmagan» deb qoldiradi va daraxtni ildizgacha
+        // kesadi: Shell ham yo'qolib, bo'sh ekran qoladi (jonli sinov, chunk yuklanmaganda).
+        // Shuning uchun xato sahifa komponentidan otiladi — `errorElement` uni Shell ichida chizadi.
+        const failure = new ChunkLoadError(error);
+        return {
+          Component: function ChunkFailed(): never {
+            throw failure;
+          },
+        };
+      }
     },
     handle: { ...handle, preload: load } satisfies RouteHandle,
     errorElement: <RouteErrorBoundary />,

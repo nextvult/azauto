@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { TestI18n } from '@/test';
-import { Banner, Button, Dialog, Field, Input, Toaster, toast } from '@/ui';
+import { Banner, Button, Checkbox, Dialog, Field, Input, Toaster, toast } from '@/ui';
 
 const wrap = (ui: React.ReactNode) => render(<TestI18n>{ui}</TestI18n>);
 
@@ -191,5 +191,27 @@ describe('ui o’ramlari (F.1.2)', () => {
     expect(screen.getAllByRole('button', { name: 'Yopish' })).toHaveLength(1);
     await userEvent.click(screen.getByRole('button', { name: 'Yopish' }));
     expect(onClose).toHaveBeenCalled();
+  });
+  it('Checkbox appearance="switch": rol checkbox, nom label’dan, bosilganda almashadi', async () => {
+    function Demo() {
+      const [on, setOn] = useState(false);
+      return (
+        <Checkbox
+          appearance="switch"
+          label="Qorong‘i fon"
+          checked={on}
+          onChange={() => setOn((v) => !v)}
+        />
+      );
+    }
+    const { container } = wrap(<Demo />);
+    const box = screen.getByRole('checkbox', { name: 'Qorong‘i fon' });
+    expect(box).not.toBeChecked();
+    expect(container.querySelector('.ui-switch-track')).toHaveAttribute('aria-hidden', 'true');
+    await userEvent.click(screen.getByText('Qorong‘i fon'));
+    expect(box).toBeChecked();
+    box.focus();
+    await userEvent.keyboard(' ');
+    expect(box).not.toBeChecked();
   });
 });

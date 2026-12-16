@@ -45,6 +45,10 @@
   align-items: center;
   gap: var(--space-3);
 }
+/* Xato sahifasida belgi bitta — sahifaning o'zinikidan (ErrorState belgisi takror bo'lardi). */
+.status-page .ui-error .ui-error-icon {
+  display: none;
+}
 .status-page .ui-error p {
   color: var(--color-text);
   font-weight: var(--font-weight-medium);

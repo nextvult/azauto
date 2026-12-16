@@ -37,7 +37,7 @@
     "done": "Mas'ul o'zgartirildi"
   },
   "clientTaken": "Mijozni {{name}} oldi. Xabar yuborilmadi — matn maydonda qoldi.",
-  "clientDeletedHidden": "🗑 Mijoz bu xabarni o'chirdi",
+  "clientDeletedHidden": "Mijoz bu xabarni o'chirdi",
   "clientDeletedMark": "(mijoz o'chirdi)",
   "edited": "Tahrirlangan",
   "ownerAtSend": "mas'ul: {{name}}",
@@ -84,14 +84,14 @@
     "UNCONFIRMED": "Yetkazilgani tasdiqlanmadi"
   },
   "event": {
-    "INTERVENTION": "↪ Mas'ul bo'lmagan xodim yozdi",
-    "FORM_SUBMITTED": "📝 Yangi ariza: {{leadSourceName}}",
-    "COMPLAINT_CREATED": "⚠ Shikoyat yaratildi",
-    "PRODUCT_REQUEST_CREATED": "📦 Mahsulot so'rovi yaratildi",
-    "SEGMENT_MOVED": "↔ Mijoz boshqa segmentga o'tkazildi",
-    "TASK_COMPLETED": "✅ Vazifa bajarildi",
-    "INVOICE_PAID": "💳 Hisob to'landi",
-    "INVOICE_REFUNDED": "↩ To'lov qaytarildi"
+    "INTERVENTION": "Mas'ul bo'lmagan xodim yozdi",
+    "FORM_SUBMITTED": "Yangi ariza: {{leadSourceName}}",
+    "COMPLAINT_CREATED": "Shikoyat yaratildi",
+    "PRODUCT_REQUEST_CREATED": "Mahsulot so'rovi yaratildi",
+    "SEGMENT_MOVED": "Mijoz boshqa segmentga o'tkazildi",
+    "TASK_COMPLETED": "Vazifa bajarildi",
+    "INVOICE_PAID": "Hisob to'landi",
+    "INVOICE_REFUNDED": "To'lov qaytarildi"
   },
   "call": {
     "in": "Kiruvchi qo'ng'iroq",
@@ -188,6 +188,7 @@
     "search": "Mijozni qidirish",
     "results": "Topilgan mijozlar",
     "submit": "Yuborish",
-    "done": "Xabar yuborildi"
+    "done": "Xabar yuborildi",
+    "change": "O'zgartirish"
   }
 }

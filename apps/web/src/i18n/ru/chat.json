@@ -37,7 +37,7 @@
     "done": "Ответственный изменён"
   },
   "clientTaken": "Клиента взял(а) {{name}}. Сообщение не отправлено — текст остался в поле.",
-  "clientDeletedHidden": "🗑 Клиент удалил это сообщение",
+  "clientDeletedHidden": "Клиент удалил это сообщение",
   "clientDeletedMark": "(удалено клиентом)",
   "edited": "Изменено",
   "ownerAtSend": "ответственный: {{name}}",
@@ -84,14 +84,14 @@
     "UNCONFIRMED": "Доставка не подтверждена"
   },
   "event": {
-    "INTERVENTION": "↪ Написал сотрудник, не являющийся ответственным",
-    "FORM_SUBMITTED": "📝 Новая заявка: {{leadSourceName}}",
-    "COMPLAINT_CREATED": "⚠ Создана жалоба",
-    "PRODUCT_REQUEST_CREATED": "📦 Создан запрос товара",
-    "SEGMENT_MOVED": "↔ Клиент переведён в другой сегмент",
-    "TASK_COMPLETED": "✅ Задача выполнена",
-    "INVOICE_PAID": "💳 Счёт оплачен",
-    "INVOICE_REFUNDED": "↩ Оплата возвращена"
+    "INTERVENTION": "Написал сотрудник, не являющийся ответственным",
+    "FORM_SUBMITTED": "Новая заявка: {{leadSourceName}}",
+    "COMPLAINT_CREATED": "Создана жалоба",
+    "PRODUCT_REQUEST_CREATED": "Создан запрос товара",
+    "SEGMENT_MOVED": "Клиент переведён в другой сегмент",
+    "TASK_COMPLETED": "Задача выполнена",
+    "INVOICE_PAID": "Счёт оплачен",
+    "INVOICE_REFUNDED": "Оплата возвращена"
   },
   "call": {
     "in": "Входящий звонок",
@@ -188,6 +188,7 @@
     "search": "Поиск клиента",
     "results": "Найденные клиенты",
     "submit": "Отправить",
-    "done": "Сообщение отправлено"
+    "done": "Сообщение отправлено",
+    "change": "Изменить"
   }
 }

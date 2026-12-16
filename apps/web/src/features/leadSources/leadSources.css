@@ -57,57 +57,7 @@
 .ls-toggles__item .settings-row__name {
   cursor: pointer;
 }
-/*
- * Maket «tumbler» ko'rinishi: element o'sha `input[type=checkbox]` (rol, nom, klaviatura o'zgarmaydi),
- * faqat ko'rinishi switch. Fokus halqasi umumiy `:focus-visible` dan.
- */
-.ls-toggles__item .ui-checkbox {
-  position: relative;
-  width: 36px;
-  height: 20px;
-  margin: 0;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-full);
-  background: var(--color-surface-3);
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease),
-    border-color var(--duration-fast) var(--ease);
-}
-.ls-toggles__item .ui-checkbox::before {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--color-text-muted);
-  box-shadow: var(--shadow-sm);
-  transition:
-    transform var(--duration-fast) var(--ease),
-    background-color var(--duration-fast) var(--ease);
-}
-.ls-toggles__item .ui-checkbox:checked {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-}
-.ls-toggles__item .ui-checkbox:checked::before {
-  background: var(--color-on-accent);
-  transform: translateX(16px);
-}
-.ls-toggles__item .ui-checkbox:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ls-toggles__item .ui-checkbox,
-  .ls-toggles__item .ui-checkbox::before {
-    transition: none;
-  }
-}
+/* Tumbler — umumiy `ui` Checkbox `appearance="switch"` (base.css); mahalliy uslub kerak emas. */
 
 /* ---------- Konstruktor: chapda sozlamalar, o'ngda oldindan ko'rish ---------- */
 .ls-editor {

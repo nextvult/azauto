@@ -1,9 +1,9 @@
-// F.16.9: boshlang'ich JS byudjeti (gzip). `pnpm build` dan keyin `pnpm size`.
+// F.16.9: boshlang'ich JS va CSS byudjeti (gzip). `pnpm build` dan keyin `pnpm size`.
 // Har kirish HTML'i (`dist/index.html`, `dist/form.html`) yuklaydigan JS: `<script src>` va
 // `modulepreload` + ularning STATIK importlari (rekursiv; `import()` — lazy, hisobga kirmaydi).
 // Byudjetdan oshsa ro'yxatni chiqaradi va exit 1. `--verbose` — har chunk hajmi, `--dist=<papka>` —
 // boshqa yig'ilma papkasi.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, posix, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
@@ -15,9 +15,11 @@ const verbose = process.argv.includes('--verbose');
 
 /** Kirish → byudjet (KB, gzip). */
 const BUDGETS = [
-  { html: 'index.html', label: 'Asosiy ilova', budgetKb: 200 },
-  { html: 'form.html', label: 'Ochiq forma (/f/:slug)', budgetKb: 100 },
+  { html: 'index.html', label: 'Asosiy ilova', budgetKb: 200, cssBudgetKb: 12 },
+  { html: 'form.html', label: 'Ochiq forma (/f/:slug)', budgetKb: 100, cssBudgetKb: 8 },
 ];
+/** Har bir lazy (marshrut) CSS fayli, gzip — dizayn CSS'i bir sahifada haddan oshmasin. */
+const ROUTE_CSS_BUDGET_KB = 4;
 
 const KB = 1024;
 const gzCache = new Map();
@@ -60,13 +62,22 @@ function initialJs(htmlName) {
   return [...seen];
 }
 
+/** Kirish HTML'idagi `<link rel="stylesheet">` lar — chizishni to'sib turadigan boshlang'ich CSS. */
+function initialCss(htmlName) {
+  const html = readFileSync(join(dist, htmlName), 'utf8');
+  const out = [];
+  for (const m of html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+\.css)"/g))
+    out.push(toFile(m[1]));
+  return out.filter((f) => existsSync(f));
+}
+
 if (!existsSync(join(dist, 'index.html'))) {
   console.error("dist/ yo'q — avval `pnpm build` (yoki `vite build`).");
   process.exit(1);
 }
 
 let failed = false;
-for (const { html, label, budgetKb } of BUDGETS) {
+for (const { html, label, budgetKb, cssBudgetKb } of BUDGETS) {
   if (!existsSync(join(dist, html))) continue;
   const files = initialJs(html)
     .map((f) => ({ name: posix.basename(f), gz: gz(f) }))
@@ -79,5 +90,32 @@ for (const { html, label, budgetKb } of BUDGETS) {
   );
   if (verbose || !ok)
     for (const f of files) console.log(`      ${(f.gz / KB).toFixed(1).padStart(6)} KB  ${f.name}`);
+  const css = initialCss(html).map((f) => ({ name: posix.basename(f), gz: gz(f) }));
+  const cssTotal = css.reduce((s, f) => s + f.gz, 0);
+  const cssOk = cssTotal <= cssBudgetKb * KB;
+  if (!cssOk) failed = true;
+  console.log(
+    `${cssOk ? 'OK ' : 'OSHDI'} ${label} CSS: ${(cssTotal / KB).toFixed(1)} KB gzip / ${cssBudgetKb} KB (${css.length} ta)`,
+  );
+  if (verbose || !cssOk)
+    for (const f of css) console.log(`      ${(f.gz / KB).toFixed(1).padStart(6)} KB  ${f.name}`);
 }
+
+// Lazy CSS: boshlang'ich HTML'da yo'q, marshrut ochilganda yuklanadi.
+const initial = new Set(
+  BUDGETS.flatMap(({ html }) => (existsSync(join(dist, html)) ? initialCss(html) : [])),
+);
+const assets = join(dist, 'assets');
+const lazyCss = (existsSync(assets) ? readdirSync(assets) : [])
+  .filter((n) => n.endsWith('.css') && !initial.has(join(assets, n)))
+  .map((n) => ({ name: n, gz: gz(join(assets, n)) }))
+  .sort((a, b) => b.gz - a.gz);
+const over = lazyCss.filter((f) => f.gz > ROUTE_CSS_BUDGET_KB * KB);
+if (over.length) failed = true;
+const biggest = lazyCss[0];
+console.log(
+  `${over.length ? 'OSHDI' : 'OK '} Marshrut CSS: eng kattasi ${biggest ? `${(biggest.gz / KB).toFixed(1)} KB (${biggest.name})` : '—'} / ${ROUTE_CSS_BUDGET_KB} KB, jami ${lazyCss.length} ta, ${(lazyCss.reduce((s, f) => s + f.gz, 0) / KB).toFixed(1)} KB`,
+);
+for (const f of verbose ? lazyCss : over)
+  console.log(`      ${(f.gz / KB).toFixed(1).padStart(6)} KB  ${f.name}`);
 process.exit(failed ? 1 : 0);

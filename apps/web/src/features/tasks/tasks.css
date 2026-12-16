@@ -211,7 +211,7 @@
 }
 .tasks-column__head h2 {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--font-size-h3);
   font-weight: var(--font-weight-bold);
 }
 /* Maket `.bolim-ikon`: hamma guruhda bir xil neytral (rang qoidasi). */
@@ -416,8 +416,8 @@
   width: 26px;
   height: 26px;
   border-radius: var(--radius-full);
-  background: var(--color-surface-3);
-  color: var(--color-text-secondary);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
   font-size: 10.5px;
   font-weight: var(--font-weight-heading);
   letter-spacing: 0.01em;
@@ -696,10 +696,14 @@
 }
 .deal-main-task {
   display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
 }
 .deal-main-task .ui-button {
   position: relative;
   display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
   gap: 4px;
   min-height: 22px;
@@ -725,6 +729,13 @@
 }
 .deal-main-task__warn {
   display: inline-flex;
+}
+/* Tor kartochkada yorliq sig'masa — ellipsis (konteynerdan toshmaydi). */
+.deal-main-task .ui-button > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .deal-main-task .ui-button:hover {
   background: var(--color-border);

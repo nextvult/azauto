@@ -198,6 +198,7 @@ export default function LoginPage(): ReactNode {
               <Input
                 {...register('login')}
                 autoComplete="username"
+                placeholder={t('account:login.loginPlaceholder')}
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
@@ -214,6 +215,7 @@ export default function LoginPage(): ReactNode {
                   {...control}
                   {...register('password')}
                   autoComplete="current-password"
+                  placeholder={t('account:login.passwordPlaceholder')}
                 />
               )}
             </Field>

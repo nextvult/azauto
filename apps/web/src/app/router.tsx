@@ -6,6 +6,7 @@ import { RequireAnonymous, RequireAuth } from '@/app/guards/RequireAuth';
 import { StatusLayout } from '@/app/guards/StatusLayout';
 import { AuthLayout } from '@/app/layout/AuthLayout';
 import { Shell } from '@/app/layout/Shell';
+import { BootScreen } from '@/app/pages/BootScreen';
 import { ForbiddenPage } from '@/app/pages/ForbiddenPage';
 import { NotFoundPage } from '@/app/pages/NotFoundPage';
 import { RouteErrorBoundary } from '@/app/pages/RouteErrorBoundary';
@@ -212,6 +213,7 @@ const featureRoutes: RouteObject[] = [
     ...page(() => import('@/features/clients/list/ClientsPage'), {
       title: 'nav:clients',
       nav: { group: 'sales', order: 90, icon: 'clients' },
+      namespaces: ['clients'],
     }),
   },
   {
@@ -226,6 +228,7 @@ const featureRoutes: RouteObject[] = [
     ...page(() => import('@/features/clients/card/ClientCardPage'), {
       title: 'nav:clients',
       listPath: '/clients',
+      namespaces: ['clients', 'clientCard'],
     }),
   },
   // features/notifications (menyu punkti yo'q: TopBar qo'ng'irog'i → «Hammasi»)
@@ -249,6 +252,8 @@ export const routes: RouteObject[] = [
   {
     id: 'root',
     errorElement: <RouteErrorBoundary />,
+    // Birinchi sahifa chunk'i yuklanguncha (lazy marshrut) — boot ekrani bilan bir xil ko'rsatkich.
+    hydrateFallbackElement: <BootScreen />,
     children: [
       {
         element: (

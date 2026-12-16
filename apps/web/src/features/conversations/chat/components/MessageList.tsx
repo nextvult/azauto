@@ -89,9 +89,16 @@ export function MessageList(p: Props) {
     const el = scrollRef.current;
     if (!el) return;
     const top = el.scrollTop - rowsTop(el);
-    const first = virtualizer.getVirtualItems().find((v) => v.end > top);
+    // `getVirtualItems()` emas: React `onScroll` virtualizer'ning o'z `scroll` tinglovchisidan
+    // oldin ishlaydi, ya'ni katta sakrashda u hali ESKI joydagi qatorlarni beradi va yakor
+    // o'lchanmagan (taxminiy) qatorlar orqali hisoblanib, xabar o'nlab px siljirdi.
+    // Faqat xabar qatori: sana ajratkichining kaliti (`day:…`) eski sahifa shu kunniki bo'lsa
+    // eng tepaga ko'chadi — unga yakorlansa, ko'rinib turgan xabar butun sahifaga pastga ketardi.
+    const first = virtualizer.measurementsCache.find(
+      (v) => v.end > top && rows[v.index]?.kind === 'message',
+    );
     anchor.current = first ? { key: String(first.key), offset: top - first.start } : null;
-  }, [virtualizer, rowsTop]);
+  }, [virtualizer, rowsTop, rows]);
 
   useLayoutEffect(() => {
     const el = scrollRef.current;
@@ -114,6 +121,11 @@ export function MessageList(p: Props) {
       const item = idx >= 0 ? virtualizer.measurementsCache[idx] : undefined;
       if (a && item) el.scrollTop = rowsTop(el) + item.start + a.offset;
       else if (stillThere) el.scrollTop += total - before.total;
+      // Virtualizer o'z joyini `scroll` hodisasidan biladi (keyingi kadrda). Ungacha eski joyni
+      // (sahifa tepasi) bilib turadi va shu kadrda o'lchangan yangi qatorlarni «pastda» deb
+      // hisoblab, ularning taxmin↔haqiqiy farqini to'g'irlamaydi — ko'rinib turgan xabar
+      // shuncha px siljirdi. Shuning uchun yangi joy darhol aytiladi.
+      virtualizer.scrollOffset = el.scrollTop;
     }
     // Pastga yangi xabar(lar) qo'shildi.
     if (last && last.id !== before.last) {
@@ -169,14 +181,24 @@ export function MessageList(p: Props) {
     [rows, virtualizer, t],
   );
 
-  if (q.isPending) return <Spinner label={t('loading')} />;
+  // Yuklanish/xato holati ham tarix o'rnini (`flex: 1`) egallaydi: aks holda yozish maydoni avval
+  // tepada chizilib, tarix kelgach pastga sakrardi (jonli o'lchov: CLS 0,07).
+  if (q.isPending) {
+    return (
+      <div className="chat-history" data-state="loading">
+        <Spinner label={t('loading')} />
+      </div>
+    );
+  }
   if (q.isError && !q.data) {
     return (
-      <ErrorState
-        message={errorMessage(q.error)}
-        requestId={q.error.requestId}
-        onRetry={() => void q.refetch()}
-      />
+      <div className="chat-history" data-state="error">
+        <ErrorState
+          message={errorMessage(q.error)}
+          requestId={q.error.requestId}
+          onRetry={() => void q.refetch()}
+        />
+      </div>
     );
   }
 

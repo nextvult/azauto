@@ -2,6 +2,8 @@
   "login": {
     "loginLabel": "Login",
     "passwordLabel": "Parol",
+    "loginPlaceholder": "masalan, jasur.karimov",
+    "passwordPlaceholder": "Parolingiz",
     "submit": "Kirish",
     "showPassword": "Parolni ko'rsatish",
     "hidePassword": "Parolni yashirish",

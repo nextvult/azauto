@@ -2,6 +2,8 @@
   "login": {
     "loginLabel": "Логин",
     "passwordLabel": "Пароль",
+    "loginPlaceholder": "например, jasur.karimov",
+    "passwordPlaceholder": "Ваш пароль",
     "submit": "Войти",
     "showPassword": "Показать пароль",
     "hidePassword": "Скрыть пароль",

@@ -21,9 +21,23 @@ function readPrefs(): PrefsState {
 
 const usePrefsStore = create<PrefsState>(() => readPrefs());
 
-/** `<html data-theme>`: CSS o'zgaruvchilari shunga qarab almashadi (F.12.2). */
+/**
+ * `<html data-theme>`: CSS o'zgaruvchilari shunga qarab almashadi (F.12.2).
+ *
+ * Almashtirishda bir kadrga `data-theme-switching` qo'yiladi: shu paytda `transition: none`
+ * (`shell.css`). Aks holda rang `transition` li ~50 ta element yangi temaga ~120 ms kechikib
+ * «oqib» o'tardi (jonli o'lchov) — butun ekran bir kadrda almashadi.
+ */
 function applyTheme(theme: Theme): void {
-  document.documentElement.dataset.theme = theme;
+  const root = document.documentElement;
+  if (root.dataset.theme === theme) return;
+  root.dataset.themeSwitching = '';
+  root.dataset.theme = theme;
+  // Uslublar shu yerda (transition'siz) hisoblanib bo'lsin, keyin bayroq olinadi
+  void document.body?.offsetHeight;
+  requestAnimationFrame(() => {
+    delete root.dataset.themeSwitching;
+  });
 }
 
 /**

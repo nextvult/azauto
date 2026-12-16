@@ -67,8 +67,8 @@
   width: 40px;
   height: 40px;
   border-radius: var(--radius-full);
-  background: var(--color-surface-3);
-  color: var(--color-text-secondary);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-heading);
   line-height: 1;
@@ -240,6 +240,17 @@
 }
 .client-card__center > .client-card__slot[data-slot='tasks'] {
   flex: none;
+  /* Vazifa qatori ustun chetiga yopishib qolmasin (chat sarlavhasi bilan bir xil ichki chekka). */
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  /* Skelet → spinner → vazifa qatori almashganda chat sakramasin: bir qator tugma balandligi. */
+  min-height: calc(var(--control-height-sm) + 2 * var(--space-2) + 1px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.client-card__center > .client-card__slot[data-slot='tasks']:empty {
+  display: none;
 }
 .client-card__center > .client-card__slot[data-slot='chat'] {
   flex: 1 1 0;
@@ -393,11 +404,15 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  gap: 14px;
+  /* 6 ta tab (Tarix, So'rovlar) 344px ustunga sig'maydi; yashirin gorizontal aylantirish o'rniga
+     ikkinchi qatorga o'tadi — hamma tab ko'rinib turadi (jonli sinov Y1). */
+  flex-wrap: wrap;
+  gap: 0 14px;
   padding: 0 16px;
   background: var(--color-surface);
 }
 .client-card__info .ui-tabs [role='tab'] {
+  min-height: max(36px, var(--touch-target));
   font-size: var(--font-size-control);
 }
 .client-card__info .ui-tabs [role='tabpanel'] {
@@ -515,8 +530,8 @@
   width: 20px;
   height: 20px;
   border-radius: var(--radius-full);
-  background: var(--color-surface-3);
-  color: var(--color-text-secondary);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
   font-size: 9px;
   font-weight: var(--font-weight-heading);
 }
@@ -809,7 +824,7 @@
     display: none;
   }
   .client-card__info .ui-tabs [role='tablist'] {
-    gap: 10px;
+    gap: 0 10px;
     padding: 0 12px;
   }
   .client-card__info .ui-tabs [role='tabpanel'],
@@ -853,7 +868,7 @@
     font-size: 12px;
   }
   .client-card__title h2 {
-    font-size: 15px;
+    font-size: var(--font-size-h3);
   }
   .client-card__meta-wide {
     display: none;

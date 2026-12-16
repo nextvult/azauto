@@ -223,7 +223,7 @@ describe('F.4.5: ?reason= ogohlantirishi', () => {
 
   it("noma'lum sabab — ogohlantirish yo'q", async () => {
     renderLogin('/login?reason=boshqa');
-    expect(await screen.findByRole('heading', { name: 'Kirish' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Tizimga kirish' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
@@ -231,8 +231,10 @@ describe('F.4.5: ?reason= ogohlantirishi', () => {
 describe('marshrut (routes.tsx)', () => {
   it('authRoutes: lazy sahifa /login da ochiladi', async () => {
     renderRoutes(tree(authRoutes), { route: '/login', user: null });
-    expect(await screen.findByRole('heading', { name: 'Kirish' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Login')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Tizimga kirish' })).toBeInTheDocument();
+    // maketdagi namuna matnlari (placeholder), yorliq o'rnini bosmaydi
+    expect(screen.getByLabelText('Login')).toHaveAttribute('placeholder', 'masalan, jasur.karimov');
+    expect(screen.getByLabelText('Parol')).toHaveAttribute('placeholder', 'Parolingiz');
   });
 
   it('ruxsat: allaqachon kirgan xodim /login dan bosh sahifaga', async () => {

@@ -63,7 +63,9 @@ type DialogKind = 'new' | 'assign' | 'trash' | 'merge' | null;
 
 /** F.8.1 / F.8.7 `/clients` — Mijozlar ro'yxati, tablar, qidiruv va ommaviy amallar. */
 export default function ClientsPage() {
-  const { t } = useTranslation('clients');
+  // Til fayli kelguncha sahifa kutadi (Shell Suspense): aks holda tablar avval xom kalit
+  // (`tabs.REQUESTS_RESOLVED`) bilan keng chizilib, keyin qisqarib sakraydi (CLS, Yakun-4).
+  const { t } = useTranslation('clients', { useSuspense: true });
   const { locale } = useLocale();
   const segment = useSegment();
   const navigate = useNavigate();
@@ -189,8 +191,11 @@ export default function ClientsPage() {
       value: tab,
       label: t(`tabs.${tab}`),
       // Maket: kutilayotgan so'rov va ochiq shikoyat sanog'i diqqat rangida.
+      // Sanoq kelguncha bo'sh joy band qilinadi (tab kengligi keyin sakramasin, CLS).
       badge:
-        n === undefined ? undefined : ATTENTION_TABS.has(tab) && n > 0 ? (
+        n === undefined ? (
+          <span className="clients-tab-pending" aria-hidden="true" />
+        ) : ATTENTION_TABS.has(tab) && n > 0 ? (
           <span className="clients-tab-attention">{formatNumber(n, locale)}</span>
         ) : (
           formatNumber(n, locale)

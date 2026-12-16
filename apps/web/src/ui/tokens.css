@@ -119,6 +119,8 @@
   --color-table-head: #172131;
   --color-border: #263349;
   --color-border-strong: #36475f;
+  /* Kiritish maydoni chegarasi: sirtda ≥ 3:1 (WCAG 1.4.11; maketdagi #36475f — 1.88:1) */
+  --color-border-control: #5b6a80;
   --color-text: #e8ecf3;
   --color-text-secondary: #b3becd;
   --color-text-muted: #8d9aad;
@@ -188,6 +190,8 @@
   --color-table-head: #f2f5f9;
   --color-border: #dce2eb;
   --color-border-strong: #c3ccd9;
+  /* Kiritish maydoni chegarasi: oq sirtda 3.2:1 (WCAG 1.4.11; maketdagi #c3ccd9 — 1.62:1) */
+  --color-border-control: #8490a3;
   --color-text: #0e1a2b;
   --color-text-secondary: #3b4a60;
   --color-text-muted: #56657c;

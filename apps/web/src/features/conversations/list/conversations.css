@@ -118,7 +118,7 @@
 }
 .conversations__title {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--font-size-h3);
   font-weight: var(--font-weight-heading);
   line-height: var(--line-height-tight);
 }
@@ -322,8 +322,8 @@
   width: 40px;
   height: 40px;
   border-radius: var(--radius-full);
-  background: var(--color-surface-3);
-  color: var(--color-text-secondary);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
   font-size: 14px;
   font-weight: var(--font-weight-heading);
   line-height: 1;
@@ -428,8 +428,8 @@
   width: 18px;
   height: 18px;
   border-radius: var(--radius-full);
-  background: var(--color-surface-3);
-  color: var(--color-text-secondary);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
   font-size: 8px;
   font-weight: 700;
   line-height: 1;

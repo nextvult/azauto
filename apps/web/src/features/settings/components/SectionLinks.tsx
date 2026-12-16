@@ -23,6 +23,9 @@ export function SectionLinks({
       {groupSections(sections).map(({ group, sections: list }) => (
         <section
           key={group}
+          // Chap menyudagi guruh — landmark emas (`group`): sahifadagi bir xil nomli kartochka bilan
+          // `landmark-unique` to'qnashmasin (axe; masalan «Umumiy» — Lid manbalari).
+          role={variant === 'nav' ? 'group' : undefined}
           aria-label={t(`groups.${group}`)}
           className={`settings-group settings-group--${variant}`}
         >

@@ -191,7 +191,7 @@ describe('ChatPane — tarix (2.6.2, F.5.4)', () => {
     expect(within(bubble('a5')).getByText(/yetib bormagan bo'lishi mumkin/)).toBeInTheDocument();
     expect(bubble('a5')).toHaveAttribute('data-kind', 'out');
     expect(bubble('izoh')).toHaveAttribute('data-kind', 'note');
-    expect(screen.getByText('📝 Yangi ariza: Sayt')).toBeInTheDocument();
+    expect(screen.getByText('Yangi ariza: Sayt')).toBeInTheDocument();
     expect(screen.getByText('Ism: Ali')).toBeInTheDocument();
   });
 
@@ -583,6 +583,8 @@ describe('ChatPane — ichki izoh, @mention, javob, tayyor javob (2.9, 2.12)', (
     );
     await user.click(await screen.findByRole('menuitem', { name: 'Javob berish' }));
     expect(screen.getByText(/↩ Ali Valiyev: Narxi qancha\?/)).toBeInTheDocument();
+    // Jonli sinov: menyu yopilgach fokus `body`da qolardi — darhol yozish mumkin bo'lsin.
+    await waitFor(() => expect(input()).toHaveFocus());
     await user.type(input(), '100 ming{Enter}');
     await waitFor(() => expect(state.sent).toHaveLength(1));
     expect(state.sent[0]!.body.replyToId).toBe(q.id);
@@ -608,7 +610,7 @@ describe('ChatPane — ichki izoh, @mention, javob, tayyor javob (2.9, 2.12)', (
     await screen.findByText("Hali xabar yo'q");
 
     await user.type(input(), '/sa');
-    await screen.findByRole('option', { name: '/salom — Salomlashish' });
+    await screen.findByRole('option', { name: '/salom Salomlashish' });
     await user.keyboard('{Enter}');
     await waitFor(() => expect(input().value).toBe('Assalomu alaykum, Ali!'));
     expect(rendered).toHaveBeenCalledWith({ clientId: CLIENT_ID });
@@ -663,6 +665,22 @@ describe("ChatPane — qoralama va o'qildi (2.13, 2.5.5)", () => {
     expect(input().selectionEnd).toBe('Telefondan'.length);
     await new Promise((r) => setTimeout(r, 1300));
     expect(state.drafts).toHaveLength(0);
+  });
+
+  it("«/» bilan boshlangan qoralama: ro'yxat maydon fokuslanmaguncha ochilmaydi", async () => {
+    setupChat({
+      detail: makeDetail({
+        draft: { mode: 'MESSAGE', text: '/sal', replyToId: null, fileIds: [], targetKey: null },
+      }),
+    });
+    const { user } = renderChat();
+    await screen.findByText("Hali xabar yo'q");
+    expect(input().value).toBe('/sal');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    await user.click(input());
+    expect(await screen.findByRole('listbox')).toBeInTheDocument();
+    await user.tab();
+    await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
   });
 
   it('T5: chiqishdan keyin (sessiya tugagan) chat yopilsa qoralama yuborilmaydi', async () => {

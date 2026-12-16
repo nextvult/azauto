@@ -143,6 +143,7 @@ export function UserMenu(props: {
             <div className="user-menu__check">
               <ShellIcon name="moon" />
               <Checkbox
+                appearance="switch"
                 label={t('userMenu.dark')}
                 checked={theme.theme === 'dark'}
                 onChange={() => theme.toggle()}
@@ -151,6 +152,7 @@ export function UserMenu(props: {
             <div className="user-menu__check">
               <ShellIcon name="sound" />
               <Checkbox
+                appearance="switch"
                 label={t('userMenu.sound')}
                 checked={sound.enabled}
                 onChange={() => {

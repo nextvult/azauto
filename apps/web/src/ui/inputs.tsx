@@ -40,8 +40,22 @@ export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> 
   ref?: Ref<HTMLInputElement>;
   /** Berilsa — label bilan o'ralgan (`getByLabelText` ishlaydi). */
   label?: string;
+  /**
+   * `switch` — maketdagi almashtirgich ko'rinishi (yoqish/o'chirish sozlamalari). Ichida baribir
+   * `<input type="checkbox">` (rol `checkbox`, klaviatura va testlar o'zgarmaydi), u faqat vizual yashirin.
+   */
+  appearance?: 'checkbox' | 'switch';
 };
-export function Checkbox({ label, ...rest }: CheckboxProps) {
+export function Checkbox({ label, appearance = 'checkbox', ...rest }: CheckboxProps) {
+  if (appearance === 'switch') {
+    return (
+      <label className="ui-checkbox-label" data-appearance="switch">
+        {label !== undefined && <span>{label}</span>}
+        <input {...rest} type="checkbox" className="ui-switch-input" />
+        <span className="ui-switch-track" aria-hidden="true" />
+      </label>
+    );
+  }
   const box = <input {...rest} type="checkbox" className="ui-checkbox" />;
   if (label === undefined) return box;
   return (

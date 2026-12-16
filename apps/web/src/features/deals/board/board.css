@@ -357,13 +357,13 @@
   box-shadow: var(--focus-ring);
 }
 
-/* Kartochka menyusi: kichik ikonka-tugma (maket `.sv-k-menyu`). */
-.deal-card-menu {
+/* Kartochka menyusi: kichik ikonka-tugma (maket `.sv-k-menyu`). O'ram div yo'q (DOM ixcham). */
+.deal-card-head > .ui-menu {
   flex: none;
   margin-left: auto;
   margin-right: -4px;
 }
-.deal-card-menu .ui-menu > button {
+.deal-card-head > .ui-menu > button {
   width: 24px;
   min-width: 24px;
   min-height: 24px;
@@ -375,12 +375,12 @@
   box-shadow: none;
   opacity: 0.75;
 }
-.deal-card:hover .deal-card-menu .ui-menu > button,
-.deal-card-menu .ui-menu > button[aria-expanded='true'],
-.deal-card-menu .ui-menu > button:focus-visible {
+.deal-card:hover .deal-card-head > .ui-menu > button,
+.deal-card-head > .ui-menu > button[aria-expanded='true'],
+.deal-card-head > .ui-menu > button:focus-visible {
   opacity: 1;
 }
-.deal-card-menu .ui-menu > button:hover {
+.deal-card-head > .ui-menu > button:hover {
   background: var(--color-surface-3);
   color: var(--color-text);
 }
@@ -413,14 +413,10 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.deal-card-slot {
-  display: flex;
-  justify-content: flex-end;
+/* Asosiy vazifa (slot) — o'ram div'siz, o'ngga suriladi. */
+.deal-card-mid > :not(.deal-card-amount) {
   min-width: 0;
   margin-left: auto;
-}
-.deal-card-slot:empty {
-  display: none;
 }
 .deal-money-unit {
   color: var(--color-text-secondary);
@@ -562,7 +558,7 @@
   }
 
   /* Telefonda menyu doim ko'rinadi (hover yo'q) va barmoq uchun kattaroq. */
-  .deal-card-menu .ui-menu > button {
+  .deal-card-head > .ui-menu > button {
     width: 32px;
     min-width: 32px;
     height: 32px;

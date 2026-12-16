@@ -117,6 +117,18 @@ describe("ClientsPage — ro'yxat, tablar, qidiruv", () => {
     expect(within(owner).queryByRole('option', { name: WHOLESALE.name })).toBeNull();
   });
 
+  it('xavfli avatar URL (javascript:) chizilmaydi — bosh harflar; https rasm chiziladi', async () => {
+    const bad = makeClientListItem({ name: 'Ali Valiyev', avatarUrl: 'javascript:alert(1)' });
+    const good = makeClientListItem({ name: 'Vali', avatarUrl: 'https://cdn.example.uz/a.png' });
+    setup({ items: [bad, good] });
+    expect(await screen.findByText('Ali Valiyev')).toBeInTheDocument();
+    const imgs = [...document.querySelectorAll('.clients-avatar img')].map((i) =>
+      i.getAttribute('src'),
+    );
+    expect(imgs).toEqual(['https://cdn.example.uz/a.png']);
+    expect(document.querySelector('.clients-avatar')?.textContent).toBe('AV');
+  });
+
   it("operatorda «Mas'ul» filtri yo'q va URL'dagi `owner` so'rovga qo'shilmaydi (1.5)", async () => {
     const { list } = setup({ route: `/clients?owner=${OWNER.id}`, items: [makeClientListItem()] });
     await waitFor(() => expect(list.length).toBeGreaterThan(0));

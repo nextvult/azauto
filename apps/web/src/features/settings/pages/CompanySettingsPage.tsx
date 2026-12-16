@@ -6,7 +6,7 @@ import { SettingsCard } from '../components/SettingsCard';
 import { ResetToDefault, SettingsForm } from '../components/SettingsForm';
 import {
   errorAt,
-  nullableTextCodec,
+  httpUrlCodec,
   objectCodec,
   scalarCodec,
   segmentSetCodec,
@@ -17,7 +17,7 @@ import type { SettingsFormApi } from '../useSettingsForm';
 // F.8.1 `/settings/company`: nom, logotip, vaqt zonasi, ish vaqti, segmentlar, til, valyuta (0.7.3).
 const COMPANY_CODECS: readonly SettingCodec[] = [
   scalarCodec('company.name'),
-  nullableTextCodec('company.logoUrl'),
+  httpUrlCodec('company.logoUrl'),
   scalarCodec('company.timezone'),
   objectCodec('company.workHours'),
   segmentSetCodec('company.segments'),

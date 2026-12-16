@@ -78,7 +78,9 @@ export function NotificationsPanel(): ReactNode {
     return () => document.removeEventListener('pointerdown', onPointerDown);
   }, [open]);
 
-  const label = unread ? t('bellUnread', { count: unread }) : t('bell');
+  // Ko'rinadigan sanoq («99+») tugma nomida ham bo'lsin (axe `label-content-name-mismatch`).
+  const shown = unread ? (unread > 99 ? '99+' : String(unread)) : null;
+  const label = unread ? t('bellUnread', { count: unread, shown }) : t('bell');
 
   return (
     <div className="notif-bell" ref={rootRef}>
@@ -97,7 +99,7 @@ export function NotificationsPanel(): ReactNode {
         </span>
         {unread && (
           <span className="notif-bell__count" aria-hidden="true">
-            <Badge tone="danger">{unread > 99 ? '99+' : String(unread)}</Badge>
+            <Badge tone="danger">{shown}</Badge>
           </span>
         )}
       </Button>

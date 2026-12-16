@@ -40,6 +40,7 @@
   white-space: nowrap;
 }
 .quick-reply-name {
+  overflow-wrap: anywhere;
   font-weight: var(--font-weight-medium);
   color: var(--color-text);
 }
@@ -62,6 +63,21 @@
 }
 .quick-replies .ui-table td .ui-badge + .ui-badge {
   margin-left: 4px;
+}
+/* Telefon: matn, segment va kanallar ustuni yashiriladi (oynada ko'rinadi) — tahrirlash/o'chirish
+   tugmalari jadvalni yonga aylantirmasdan ko'rinadi; tugmalar 2×2 joylashadi. */
+@media (max-width: 680px) {
+  .quick-replies .ui-table :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(5)) {
+    display: none;
+  }
+  .quick-replies .ui-table :is(th, td) {
+    padding-inline: var(--space-2);
+  }
+  .quick-reply-actions {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: end;
+  }
 }
 
 /* Shablon oynasi: o'zgaruvchilar — maket `soz-ozgaruvchi` */

@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Link, Outlet, useMatches } from 'react-router';
+import { Link, Navigate, Outlet, useMatches } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { Spinner } from '@/ui';
 import { SettingsIcon } from '../icons';
 import { sectionIcon } from '../sectionIcons';
 import {
+  groupSections,
   searchSections,
   SETTINGS_SECTIONS,
   useVisibleSections,
@@ -31,9 +32,13 @@ function currentSection(pathname: string): SettingsSection | undefined {
 }
 
 /**
- * Sozlamalar layouti (manba 4, maket «Sozlamalar»): tepada «O'zgarishlar serverga saqlanadi»;
- * ichki sahifada — «Orqaga» (`/settings`), chapda yopishqoq bo'limlar menyusi (qidiruv bilan;
- * telefonda yig'iladigan blok) va o'ngda bo'lim sarlavhasi (ikonka, nom, izoh) + `<Outlet/>`.
+ * Sozlamalar layouti (manba 4, maket «Sozlamalar» `m-sozlamalar.png`): tepada «O'zgarishlar serverga
+ * saqlanadi»; chapda yopishqoq bo'limlar menyusi (qidiruv bilan; telefonda yig'iladigan blok) va o'ngda
+ * bo'lim sarlavhasi (ikonka, izoh) + `<Outlet/>`.
+ *
+ * Maketda alohida bosh sahifa yo'q: kompyuterda `/settings` → chap menyu + o'ngda birinchi ruxsatli
+ * bo'lim (URL shu bo'limga `replace`). «Orqaga» faqat telefonda (kompyuterda chap menyu bor);
+ * telefonda `/settings` — bo'limlar ro'yxati sahifasi (qidiruv bilan).
  * Sahifa nomi `<h1>` sifatida Shell'ning yuqori panelida (`handle.title`) — bu yerda takrorlanmaydi. Ruxsat tekshiruvi `RouteGuards` da.
  */
 export default function SettingsLayout() {
@@ -44,12 +49,15 @@ export default function SettingsLayout() {
   const pathname = leaf?.pathname.replace(/\/+$/, '') ?? '';
   const isIndex = pathname === '/settings';
   const isMobile = useIsMobile();
-  const showNav = !isIndex && sections.length > 0;
+  // Kompyuterda bosh sahifa o'rniga birinchi ruxsatli bo'lim (menyudagi tartib bo'yicha)
+  const firstPath = groupSections(sections)[0]?.sections[0]?.path;
+  const redirectTo = isIndex && !isMobile ? firstPath : undefined;
+  const showNav = (!isIndex || redirectTo !== undefined) && sections.length > 0;
   const [query, setQuery] = useState('');
 
   if (!ready) return <Spinner label={t('common:loading')} />;
 
-  const section = isIndex ? undefined : currentSection(pathname);
+  const section = currentSection(redirectTo ?? pathname);
   const found = searchSections(sections, query, (k) => t(k));
   const intro =
     section && section.introKey !== null ? t(section.introKey ?? section.descriptionKey) : null;
@@ -68,9 +76,9 @@ export default function SettingsLayout() {
   );
 
   return (
-    <div className="settings-layout" data-index={isIndex || undefined}>
+    <div className="settings-layout" data-index={(isIndex && !redirectTo) || undefined}>
       <header className="settings-layout__header">
-        {isIndex ? (
+        {isIndex || !isMobile ? (
           <span className="settings-layout__icon">
             <SettingsIcon name="gear" />
           </span>
@@ -111,7 +119,7 @@ export default function SettingsLayout() {
               <p className="settings-head__intro">{intro}</p>
             </div>
           )}
-          <Outlet />
+          {redirectTo ? <Navigate to={redirectTo} replace /> : <Outlet />}
         </div>
       </div>
     </div>

@@ -42,8 +42,19 @@
   margin: 0;
 }
 .pf-success {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
   font-size: var(--font-size-lg);
   margin: 0;
+}
+/* Maket: muvaffaqiyat belgisi — ikonka (emoji emas), `--color-success`. */
+.pf-success__icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  margin-top: 0.1em;
+  color: var(--color-success);
 }
 /* Bot tuzog'i: ekrandan tashqarida (display:none ba'zi botlarni aldamaydi). */
 .pf-hp {

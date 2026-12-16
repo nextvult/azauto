@@ -15,7 +15,7 @@
   "topbar": {
     "breadcrumb": "Расположение",
     "searchLabel": "Поиск",
-    "searchPlaceholder": "Поиск клиента, телефона или заказа",
+    "searchPlaceholder": "Клиент, телефон, заказ",
     "loading": "Загрузка"
   },
   "userMenu": {

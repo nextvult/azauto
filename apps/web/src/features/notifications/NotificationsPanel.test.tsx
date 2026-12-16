@@ -46,7 +46,9 @@ function setup(
 
 const bell = (count?: number) =>
   screen.findByRole('button', {
-    name: count ? `Bildirishnomalar: ${count} ta o'qilmagan` : 'Bildirishnomalar',
+    name: count
+      ? `Bildirishnomalar: ${count > 99 ? '99+' : count} ta o'qilmagan`
+      : 'Bildirishnomalar',
   });
 
 async function openPanel(user: ReturnType<typeof setup>['user'], count?: number) {

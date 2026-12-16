@@ -54,7 +54,7 @@ describe('PublicForm (F.8.4)', () => {
     await user.click(screen.getByRole('button', { name: 'Yuborish' }));
 
     expect(
-      await screen.findByText("✅ Rahmat! Arizangiz qabul qilindi. Tez orada qo'ng'iroq qilamiz."),
+      await screen.findByText("Rahmat! Arizangiz qabul qilindi. Tez orada qo'ng'iroq qilamiz."),
     ).toBeInTheDocument();
     expect(submitted).toHaveLength(1);
     expect(submitted[0]!.body).toEqual({
@@ -121,7 +121,7 @@ describe('PublicForm (F.8.4)', () => {
       button.click();
     });
     const success = await screen.findByText(
-      "✅ Rahmat! Arizangiz qabul qilindi. Tez orada qo'ng'iroq qilamiz.",
+      "Rahmat! Arizangiz qabul qilindi. Tez orada qo'ng'iroq qilamiz.",
     );
     expect(submitted).toHaveLength(1);
     await waitFor(() => expect(success.parentElement).toHaveFocus());

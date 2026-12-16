@@ -114,11 +114,16 @@ export function useStarMutation(clientId: string) {
 }
 
 /** Segmentga ko'chirish (1.14.5) — optimistic emas (F.5.5): ikkala segment ro'yxatlari bekor. */
-export function useMoveSegmentMutation(clientId: string) {
+/**
+ * `onMoved` — hook darajasida: o'tkazgan xodimning o'zida `client.segment_moved` hodisasi javobdan
+ * oldin kelib karta yopilsa ham (komponent o'chadi) chaqiriladi (jonli sinov Y1).
+ */
+export function useMoveSegmentMutation(clientId: string, onMoved?: (to: Segment) => void) {
   const qc = useQueryClient();
   const segment = useSegment();
   return useMutation<MoveSegmentResult, ApiError, Segment>({
     mutationFn: (to) => cardApi.moveSegment(clientId, to),
+    onSuccess: (_r, to) => onMoved?.(to),
     onSettled: (_r, _e, to) =>
       Promise.all(
         [segment, to].flatMap((s) => [

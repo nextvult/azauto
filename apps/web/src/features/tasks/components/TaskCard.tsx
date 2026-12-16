@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Badge, Button, Menu, VisuallyHidden, type MenuItem } from '@/ui';
@@ -45,7 +46,7 @@ function initials(name: string): string {
  * Vazifa qatori (maket «Vazifalar» `.vz-qator`): chapda «bajarildi» katakchasi, o'rtada matn va
  * mijoz · tur · belgilar, o'ngda muddat, mas'ul va amallar (ko'chirish, tahrirlash, slotlar).
  */
-export function TaskCard({
+export const TaskCard = memo(function TaskCard({
   task,
   due,
   variant = 'open',
@@ -196,4 +197,4 @@ export function TaskCard({
       </div>
     </article>
   );
-}
+});

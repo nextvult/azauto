@@ -82,26 +82,46 @@ export default function TasksPage() {
     [board.data, timeZone, locale],
   );
 
-  const moveTo = (task: TaskCardData, dueAt: string) => {
-    move.mutate({ id: task.id, version: task.version, dueAt });
-  };
+  // Kartochka va ustunlarga barqaror (memo'langan) funksiyalar: oyna ochilganda yoki filtr
+  // panelida yozilganda butun doska qayta chizilmasin (jonli o'lchov: CPU 6× da ~300 ms).
+  const { mutate: moveMutate } = move;
+  const moveTo = useCallback(
+    (task: TaskCardData, dueAt: string) => {
+      moveMutate({ id: task.id, version: task.version, dueAt });
+    },
+    [moveMutate],
+  );
 
-  const onMove = (task: TaskCardData, preset: DuePreset | 'custom') => {
-    if (preset === 'custom') {
-      setDialog({ kind: 'edit', taskId: task.id });
-      return;
-    }
-    moveTo(task, presetDueAt(preset, { now: new Date(), timeZone, defaultTime }));
-  };
+  const onMove = useCallback(
+    (task: TaskCardData, preset: DuePreset | 'custom') => {
+      if (preset === 'custom') {
+        setDialog({ kind: 'edit', taskId: task.id });
+        return;
+      }
+      moveTo(task, presetDueAt(preset, { now: new Date(), timeZone, defaultTime }));
+    },
+    [moveTo, timeZone, defaultTime],
+  );
 
   /** Ustunga tashlash: «bugun» → bugun, «keyingi kunlar» → ertaga (standart vaqtda). */
-  const onDropTask = (taskId: string, column: ColumnId) => {
-    const b: TaskBoard | undefined = board.data;
-    const task = b && TASK_COLUMNS.flatMap((c) => b.columns[c].items).find((x) => x.id === taskId);
-    if (!task || !DROP_TARGETS[column]) return;
-    const preset: DuePreset = column === 'today' ? 'today' : 'tomorrow';
-    moveTo(task, presetDueAt(preset, { now: new Date(), timeZone, defaultTime }));
-  };
+  const boardData: TaskBoard | undefined = board.data;
+  const onDropTask = useCallback(
+    (taskId: string, column: ColumnId) => {
+      const b = boardData;
+      const task =
+        b && TASK_COLUMNS.flatMap((c) => b.columns[c].items).find((x) => x.id === taskId);
+      if (!task || !DROP_TARGETS[column]) return;
+      const preset: DuePreset = column === 'today' ? 'today' : 'tomorrow';
+      moveTo(task, presetDueAt(preset, { now: new Date(), timeZone, defaultTime }));
+    },
+    [boardData, moveTo, timeZone, defaultTime],
+  );
+
+  const onComplete = useCallback((task: TaskCardData) => setDialog({ kind: 'complete', task }), []);
+  const onEdit = useCallback(
+    (task: TaskCardData) => setDialog({ kind: 'edit', taskId: task.id }),
+    [],
+  );
 
   const ownerOptions = (owners.query.data ?? []).map((o) => ({ value: o.id, label: o.name }));
   const c = counts.data;
@@ -208,14 +228,7 @@ export default function TasksPage() {
 
   let content;
   if (state.view === 'done') {
-    content = (
-      <DoneList
-        key={filterKey}
-        filters={filters}
-        due={due}
-        onEdit={(task) => setDialog({ kind: 'edit', taskId: task.id })}
-      />
-    );
+    content = <DoneList key={filterKey} filters={filters} due={due} onEdit={onEdit} />;
   } else if (board.isPending) {
     content = <Spinner label={t('common:loading')} />;
   } else if (board.isError && !board.data) {
@@ -253,8 +266,8 @@ export default function TasksPage() {
               due={due}
               dnd={!isMobile}
               droppable={DROP_TARGETS[col]}
-              onComplete={(task) => setDialog({ kind: 'complete', task })}
-              onEdit={(task) => setDialog({ kind: 'edit', taskId: task.id })}
+              onComplete={onComplete}
+              onEdit={onEdit}
               onMove={onMove}
               onDropTask={onDropTask}
             />

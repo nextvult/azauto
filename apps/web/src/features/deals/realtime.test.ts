@@ -286,3 +286,16 @@ describe('cache.moveCard', () => {
     expect(col(S1).count).toBe(0);
   });
 });
+
+describe('cache.findCard', () => {
+  it('bir nechta doska keshida — eng yangi version qaytadi (nofaol filtrsiz doska eskirgan)', () => {
+    // Jonli sinov (Y1): filtrsiz doska nofaol qolib eski version bilan turardi, filtrli doska
+    // summa o'zgargach yangilandi; «Sotildi» eski version yuborib 409 olardi.
+    const fresh = { ...a, version: a.version + 2 };
+    qc.setQueryData<BoardResponse>(
+      dealKeys.board('RETAIL', { q: 'A' }),
+      makeBoard([makeStageColumn(S1, [fresh]), makeStageColumn(S2, []), makeStageColumn(S3, [])]),
+    );
+    expect(findCard(qc, 'RETAIL', a.dealId)!.card.version).toBe(a.version + 2);
+  });
+});

@@ -10,38 +10,52 @@
       i18n ishlamaydi (ilova yuklanmagan), shuning uchun ikkala til ham shu yerda; kompaniya nomi yo'q.
       Aloqa tiklanganda (`online`) sahifa o'zi qayta yuklanadi.
     -->
+    <script>
+      // Ilova temasi (`azauto.theme`, src/lib/storage.ts): standart — qorong'i, xuddi index.html dagidek.
+      try {
+        if (JSON.parse(localStorage.getItem('azauto.theme') || 'null') === 'light')
+          document.documentElement.setAttribute('data-theme', 'light');
+      } catch (e) {}
+    </script>
     <style>
+      /* Ilova CSS'i yuklanmaydi (oflayn) — ranglar src/ui/tokens.css qiymatlarining nusxasi. */
       :root {
-        color-scheme: light dark;
-        --bg: #f5f6f8;
-        --surface: #ffffff;
-        --border: #d6dae0;
-        --text: #1b1e23;
-        --muted: #5f6873;
-        --accent: #2463d6;
+        color-scheme: dark;
+        --bg: #080c14;
+        --surface: #111824;
+        --surface-3: #1c2738;
+        --border: #263349;
+        --text: #e8ecf3;
+        --muted: #8d9aad;
+        --accent: #97afdc;
+        --shadow: 0 1px 2px rgb(0 0 0 / 35%);
         font-family:
+          Inter,
+          'Segoe UI',
           system-ui,
           -apple-system,
-          'Segoe UI',
           Roboto,
+          'Noto Sans',
           sans-serif;
+        font-size: 14px;
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #121417;
-          --surface: #1b1e23;
-          --border: #343a42;
-          --text: #e6e8eb;
-          --muted: #9aa1ab;
-          --accent: #7aaaff;
-        }
+      :root[data-theme='light'] {
+        color-scheme: light;
+        --bg: #edf0f5;
+        --surface: #ffffff;
+        --surface-3: #ebeff5;
+        --border: #dce2eb;
+        --text: #0e1a2b;
+        --muted: #56657c;
+        --accent: #173d7a;
+        --shadow: 0 1px 2px rgb(16 24 40 / 5%), 0 1px 3px rgb(16 24 40 / 4%);
       }
       body {
         margin: 0;
         min-height: 100dvh;
         display: grid;
         place-items: center;
-        padding: 1.5rem;
+        padding: 24px;
         box-sizing: border-box;
         background: var(--bg);
         color: var(--text);
@@ -49,36 +63,38 @@
       }
       main {
         width: 100%;
-        max-width: 26rem;
-        padding: 2rem 1.5rem;
+        max-width: 420px;
+        padding: 32px 20px;
         box-sizing: border-box;
         text-align: center;
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: 12px;
+        box-shadow: var(--shadow);
       }
       .icon {
         display: grid;
         place-items: center;
-        width: 56px;
-        height: 56px;
-        margin: 0 auto 1rem;
-        border-radius: 50%;
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 10px;
+        border-radius: 14px;
         color: var(--accent);
-        background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+        background: var(--surface-3);
       }
       p {
-        margin: 0.5rem 0 0;
+        margin: 6px 0 0;
         overflow-wrap: anywhere;
       }
       p strong {
         display: block;
-        font-size: 1.125rem;
+        font-size: 16px;
+        font-weight: 650;
       }
       p + p {
-        padding-top: 0.75rem;
+        padding-top: 12px;
         border-top: 1px solid var(--border);
-        margin-top: 0.75rem;
+        margin-top: 12px;
       }
       p span {
         color: var(--muted);
@@ -89,8 +105,8 @@
     <main>
       <div class="icon" aria-hidden="true">
         <svg
-          width="28"
-          height="28"
+          width="24"
+          height="24"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"

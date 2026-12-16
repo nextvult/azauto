@@ -1,6 +1,5 @@
 import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { RouterProvider } from 'react-router/dom';
 import { authKeys } from '@/api/keys';
 import { getQueryClient } from '@/api/queryClient';
@@ -12,6 +11,7 @@ import {
 } from '@/app/bootQueries';
 import { FEATURE_WIRING } from '@/app/featureWiring';
 import { useFeatureRealtime } from '@/app/realtimeFeatures';
+import { BootScreen } from '@/app/pages/BootScreen';
 import { getAppRouter, type AppRouter } from '@/app/router';
 import { getCurrentSegment, useSegment } from '@/app/segmentStore';
 import { useAuthStore } from '@/auth/authStore';
@@ -21,7 +21,7 @@ import { i18n, resolveInitialLocale } from '@/i18n';
 import { handleAutosaveSessionEnd, setAutosaveUser } from '@/lib/autosave';
 import { storage } from '@/lib/storage';
 import { connectSocket, disconnectSocket, emitSegment } from '@/realtime/socket';
-import { Spinner, Toaster } from '@/ui';
+import { Toaster } from '@/ui';
 
 /**
  * F.4.4.4 + F.12.1 + F.16.13 tartibi: brauzerda saqlangan tanlov → `user.locale` →
@@ -117,14 +117,7 @@ function FeatureRealtimeEffects(): null {
 /** F.4.2: `booting` paytida marshrutlar render qilinmaydi — faqat yuklanish ko'rsatkichi. */
 function AppRouterGate(props: { router?: AppRouter }): ReactNode {
   const status = useAuthStore((s) => s.status);
-  const { t } = useTranslation('common');
-  if (status === 'booting') {
-    return (
-      <div className="boot-screen">
-        <Spinner label={t('loading')} />
-      </div>
-    );
-  }
+  if (status === 'booting') return <BootScreen />;
   return <RouterProvider router={props.router ?? getAppRouter()} />;
 }
 

@@ -20,6 +20,11 @@ export type SettingCodec = {
   toValue(form: unknown): unknown;
   /** Qiymat ichidagi xato yo'li → forma maydoni. */
   fieldPath(issuePath: IssuePath): string;
+  /**
+   * Registr sxemasidan TASHQARI qo'shimcha tekshiruv (sxemadan o'tgan qiymatga): xato bo'lsa
+   * `settings:validation.<kalit>`, bo'lmasa `null`.
+   */
+  check?(value: unknown): string | null;
 };
 
 export type SettingValues = Partial<Record<SettingKey, unknown>>;
@@ -51,6 +56,19 @@ export function nullableTextCodec(key: SettingKey): SettingCodec {
       return s === '' ? null : s;
     },
     fieldPath: () => key,
+  };
+}
+
+/**
+ * Rasm havolasi (`company.logoUrl`): bo'sh → `null`, aks holda faqat `http(s)://`. Registr sxemasi
+ * (`z.url()`) `javascript:`/`data:` ni ham o'tkazadi — jonli sinov; ko'rsatishda `safeImageUrl`
+ * baribir to'sadi, lekin bunday qiymat saqlanib, logotip jim yo'qolmasin.
+ */
+export function httpUrlCodec(key: SettingKey): SettingCodec {
+  return {
+    ...nullableTextCodec(key),
+    check: (value) =>
+      value === null || (typeof value === 'string' && /^https?:\/\//i.test(value)) ? null : 'url',
   };
 }
 
@@ -251,6 +269,12 @@ export function createSettingsResolver(
       const schema = SETTINGS_REGISTRY[c.key].schema;
       const r = schema.safeParse(c.toValue(getPath(values, c.path)));
       if (r.success) {
+        const extra = c.check?.(r.data) ?? null;
+        if (extra) {
+          failed = true;
+          setPath(errors, c.path, { type: 'invalid_format', message: v(extra) });
+          continue;
+        }
         out[c.key] = r.data;
         continue;
       }

@@ -5,6 +5,7 @@ import { Button, Menu, toast } from '@/ui';
 import type { Deal, DealCard } from '../types';
 import { useDealQuery } from './dealQuery';
 import { LoseDialog, SpamDialog, WinDialog, type DealDialogProps } from './DealDialogs';
+import '../deals.css';
 
 // Doskadan tashqaridagi yopish amallari (vazifa kartochkasi «❌ Sotilmadi», chat sarlavhasi):
 // faqat `dealId` ma'lum — `version` uchun murojaat `GET /deals/:id` dan olinadi, keyin doskadagi
@@ -68,15 +69,18 @@ export function DealQuickActions({ dealId, clientName }: { dealId: string; clien
   const [kind, setKind] = useState<DealActionKind | null>(null);
   return (
     <>
-      <Menu
-        trigger={t('actions.menu')}
-        label={t('actions.menuFor', { name: clientName })}
-        items={(['win', 'lose', 'spam'] as const).map((k) => ({
-          key: k,
-          label: t(`actions.${k}`),
-          onSelect: () => setKind(k),
-        }))}
-      />
+      {/* Matnli tugma: chat sarlavhasidagi ikonka-menyu kengligi (28px) unga tegmasin. */}
+      <span className="deal-quick-actions">
+        <Menu
+          trigger={t('actions.menu')}
+          label={t('actions.menuFor', { name: clientName })}
+          items={(['win', 'lose', 'spam'] as const).map((k) => ({
+            key: k,
+            label: t(`actions.${k}`),
+            onSelect: () => setKind(k),
+          }))}
+        />
+      </span>
       {kind && (
         <DealActionDialog
           kind={kind}

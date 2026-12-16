@@ -280,6 +280,19 @@ describe('1.14.6 tarix — faqat `clients.history` bilan (manba 6.9)', () => {
     expect(screen.queryByText(new RegExp(def.id))).not.toBeInTheDocument();
   });
 
+  it("til kodi o'rniga nomi ko'rsatiladi (uz → ru emas)", async () => {
+    const events = [
+      makeClientEvent({
+        type: 'client.updated',
+        data: { changes: { locale: { before: 'uz', after: 'ru' } } },
+      }),
+    ];
+    const { user } = renderCard({ store: { events }, permissions: ['clients.history'] });
+    await nameInput();
+    await user.click(screen.getByRole('tab', { name: 'Tarix' }));
+    expect(await screen.findByText("Til: O'zbekcha → Ruscha")).toBeInTheDocument();
+  });
+
   it("bo'sh tarix", async () => {
     const { user } = renderCard({ permissions: ['clients.history'] });
     await nameInput();

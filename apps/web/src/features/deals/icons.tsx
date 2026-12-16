@@ -26,9 +26,8 @@ function Svg({ children, className, ...rest }: IconProps & { children: ReactNode
 
 export const DotsIcon = (p: IconProps) => (
   <Svg {...p}>
-    <circle cx="5" cy="12" r="1" fill="currentColor" />
-    <circle cx="12" cy="12" r="1" fill="currentColor" />
-    <circle cx="19" cy="12" r="1" fill="currentColor" />
+    {/* Bitta path (uch nuqta): doskada har kartochkada chiziladi — DOM ixcham bo'lsin. */}
+    <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={2.4} />
   </Svg>
 );
 

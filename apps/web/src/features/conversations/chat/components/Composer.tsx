@@ -125,6 +125,9 @@ export function Composer({ ref, ...p }: Props) {
   const [templateId, setTemplateId] = useState<string | null>(initial.templateId);
   const [caret, setCaret] = useState(initial.text.length);
   const [popup, setPopup] = useState<Popup>(null);
+  // «/» va «@» ro'yxatlari faqat maydon fokusda bo'lsa: «/» bilan boshlangan qoralama tiklanganda
+  // ro'yxat chat ochilishi bilan (fokussiz) ochilib qolardi.
+  const [focused, setFocused] = useState(false);
   const [dismissed, setDismissed] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -183,6 +186,15 @@ export function Composer({ ref, ...p }: Props) {
     if (el) el.setSelectionRange(el.value.length, el.value.length);
   }, []);
 
+  // Pufak menyusidan «Javob berish» tanlanganda darhol yozish mumkin bo'lsin: fokus maydonga
+  // (menyu yopilgach u yo'qolib, `body`da qolardi). Ochilishda tiklangan iqtibos fokus olmaydi.
+  const replyId = p.replyTo?.id ?? null;
+  const prevReplyId = useRef(replyId);
+  useEffect(() => {
+    if (replyId && replyId !== prevReplyId.current) inputRef.current?.focus();
+    prevReplyId.current = replyId;
+  }, [replyId]);
+
   useImperativeHandle(
     ref,
     () => ({
@@ -210,8 +222,8 @@ export function Composer({ ref, ...p }: Props) {
   // --- Tayyor javoblar («/», 2.12) va @mention (2.9.3) ---
   const qrQuery = quickReplyQuery(text);
   const mention = mode === 'MESSAGE' ? null : mentionQuery(text, caret);
-  const quickOpen = qrQuery !== null && dismissed !== text;
-  const mentionOpen = !quickOpen && mention !== null && canStaff && dismissed !== text;
+  const quickOpen = focused && qrQuery !== null && dismissed !== text;
+  const mentionOpen = focused && !quickOpen && mention !== null && canStaff && dismissed !== text;
 
   const quick = useQuickReplies(segment, quickOpen);
   const staff = useStaffBasic(mentionOpen);
@@ -493,7 +505,7 @@ export function Composer({ ref, ...p }: Props) {
                   key={x.id}
                   role="option"
                   aria-selected={i === active}
-                  aria-label={`/${x.command} — ${x.name}`}
+                  aria-label={`/${x.command} ${x.name}`}
                   onMouseDown={(e) => {
                     e.preventDefault();
                     pickQuick(i);
@@ -566,6 +578,8 @@ export function Composer({ ref, ...p }: Props) {
           rows={2}
           onChange={onChange}
           onKeyDown={onKeyDown}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           onSelect={(e) => setCaret(e.currentTarget.selectionStart ?? 0)}
           onPaste={onPaste}
         />

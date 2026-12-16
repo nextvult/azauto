@@ -159,10 +159,23 @@
 }
 
 /* Ikki ustunli forma (maket «Yangi murojaat»): telefonda bitta ustun. */
+/* Chat sarlavhasidagi «Murojaat» menyusi (DealQuickActions): matnli tugma, kengligi matnga qarab.
+   Ikki marta sinf — chat.css dagi `.chat-header-actions .ui-menu > button { width: 28px }` dan ustun. */
+.deal-quick-actions {
+  display: contents;
+}
+.deal-quick-actions.deal-quick-actions .ui-menu > button {
+  width: auto;
+  padding: 0 var(--space-2);
+  white-space: nowrap;
+}
+
 .deal-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px var(--space-4);
+  /* Qo'shni maydonda xato matni chiqsa, bu maydonning input'i cho'zilib ketmasin. */
+  align-items: start;
 }
 
 @media (prefers-reduced-motion: reduce) {
