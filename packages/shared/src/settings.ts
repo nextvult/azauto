@@ -448,22 +448,6 @@ const paymentMethod = z
     error: 'RESERVED_CODE',
     path: ['code'],
   });
-const postalTariffs = z
-  .object({
-    brackets: z
-      .array(
-        z
-          .object({ upToGrams: z.number().int().min(1).max(1_000_000), priceUzs: moneyString })
-          .strict(),
-      )
-      .max(50)
-      .refine((b) => b.every((x, i) => i === 0 || x.upToGrams > b[i - 1]!.upToGrams), {
-        error: 'BRACKETS_ORDER',
-      }),
-    extraPerKgUzs: moneyString.nullable(),
-  })
-  .strict();
-
 /** 4-modul sozlamalari (4.21, S.6). */
 export const salesSettings = {
   'orders.numberPrefix': define({
@@ -611,16 +595,6 @@ export const salesSettings = {
       })
       .strict(),
     default: { percent: '1', minUzs: '1000' },
-  }),
-  'postal.tariffs': define({
-    scope: 'GLOBAL',
-    public: true,
-    section: 'postal',
-    schema: postalTariffs,
-    default: {
-      brackets: [] as Array<{ upToGrams: number; priceUzs: string }>,
-      extraPerKgUzs: null as string | null,
-    },
   }),
 };
 

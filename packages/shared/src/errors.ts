@@ -116,8 +116,6 @@ export const ERROR_CODES = {
   PRICELIST_EMPTY: { status: 400, message: 'Prays-listga tovar tushmadi' },
   PRICELIST_NOT_READY: { status: 409, message: 'Prays-list hali tayyor emas' },
   CROSS_SELL_RULE_INVALID: { status: 400, message: "Qo'shib sotish qoidasi noto'g'ri" },
-  POSTAL_TARIFFS_EMPTY: { status: 409, message: 'Pochta tariflari kiritilmagan' },
-  POSTAL_WEIGHT_TOO_HIGH: { status: 400, message: "Og'irlik tariflardan katta" },
   VALIDATION_ERROR: { status: 400, message: "Ma'lumot noto'g'ri" },
   PAYLOAD_TOO_LARGE: { status: 413, message: "So'rov juda katta" },
   FORBIDDEN: { status: 403, message: "Ruxsat yo'q" },
