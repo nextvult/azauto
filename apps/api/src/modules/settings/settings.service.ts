@@ -288,6 +288,10 @@ export async function updateSettings(
 /** DELETE: standart qiymatga qaytarish. */
 export async function resetSetting(key: string, scope: SettingScope, meta: RequestMeta) {
   const k = assertKey(key);
+  // --- 7-modul (7.7.7): `apiWritable: false` kalit standartga ham API orqali qaytarilmaydi ---
+  if ((SETTINGS_REGISTRY[k] as SettingDefinition).apiWritable === false) {
+    throw validationError({ key: ['NOT_WRITABLE'] });
+  }
   assertScope(k, scope, 'scope');
   await transaction(async (tx) => {
     const existing = await tx.setting.findUnique({ where: { key_scope: { key: k, scope } } });

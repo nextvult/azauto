@@ -1,7 +1,11 @@
+import { existsSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Worker } from 'bullmq';
 import { prisma } from '../../lib/prisma.js';
 import { listCleanupJobs } from '../../lib/registries.js';
+import { workDir } from '../../lib/storage.js';
 import { createUser } from '../../../test/helpers.js';
 import { startM7TestWorkers } from '../../../test/m7.js';
 import { seedSales } from '../../../test/sales.js';
@@ -93,5 +97,39 @@ describe('tozalash', () => {
       ['7.printFiles', 1, null],
       ['7.records', 2, null],
     ]);
+  });
+
+  it('tasdiqlanmay qolgan import muddatdan keyin bekor bo‘ladi va fayli o‘chadi; yangisi tegilmaydi', async () => {
+    const u = await createUser({ role: 'ADMIN' });
+    await mkdir(workDir('imports'), { recursive: true });
+    const mk = async (ageDays: number) => {
+      const j = await prisma.dataJob.create({
+        data: {
+          kind: 'IMPORT',
+          entity: 'CLIENTS',
+          segment: 'RETAIL',
+          phase: 'VALIDATE',
+          status: 'AWAITING_CONFIRM',
+          requestedById: u.id,
+          createdAt: new Date(Date.now() - ageDays * DAY),
+          sourceFile: `imports/t-${ageDays}.csv`,
+        },
+      });
+      await writeFile(join(workDir('imports'), `t-${ageDays}.csv`), 'name,phone\n');
+      return j.id;
+    };
+    const oldId = await mk(8);
+    const newId = await mk(1);
+    await runCleanup7();
+    expect(await prisma.dataJob.findUniqueOrThrow({ where: { id: oldId } })).toMatchObject({
+      status: 'CANCELLED',
+      sourceFile: null,
+    });
+    expect(existsSync(join(workDir('imports'), 't-8.csv'))).toBe(false);
+    expect(await prisma.dataJob.findUniqueOrThrow({ where: { id: newId } })).toMatchObject({
+      status: 'AWAITING_CONFIRM',
+      sourceFile: 'imports/t-1.csv',
+    });
+    expect(existsSync(join(workDir('imports'), 't-1.csv'))).toBe(true);
   });
 });

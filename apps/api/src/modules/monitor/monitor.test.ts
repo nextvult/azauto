@@ -200,6 +200,10 @@ describe('tizim holati: ogohlantirish', () => {
       .send({ items: [{ key: 'monitor.ignored', scope: 'GLOBAL', value: ['test.ign'] }] });
     expect(direct.status).toBe(400);
     expect(JSON.stringify(direct.body)).toContain('NOT_WRITABLE');
+    // `DELETE /settings/:key` (standartga qaytarish) ham kuzatmaslik ro'yxatini tozalay olmaydi.
+    const reset = await api().delete('/api/v1/settings/monitor.ignored').set(bearer(a.accessToken));
+    expect(reset.status).toBe(400);
+    expect(JSON.stringify(reset.body)).toContain('NOT_WRITABLE');
 
     const spy = vi.spyOn(domainEvents, 'emit');
     const ok = await put(a.accessToken, { key: 'test.ign', ignored: true });

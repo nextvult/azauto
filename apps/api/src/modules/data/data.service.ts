@@ -110,8 +110,9 @@ export function listEntities(actor: Actor) {
 export function templateCsv(actor: Actor, entity: string): string {
   const h = requireEntity(entity);
   requirePerm(actor, h.importPermission);
-  const cols = h.columns as Array<{ key: string; sample?: string }>;
-  return CSV_BOM + csvLine(cols.map((c) => c.key)) + csvLine(cols.map((c) => c.sample ?? ''));
+  return (
+    CSV_BOM + csvLine(h.columns.map((c) => c.key)) + csvLine(h.columns.map((c) => c.sample ?? ''))
+  );
 }
 
 /** Biror ob'ektga import ruxsati bormi (fayl qabul qilishdan oldin 403). */

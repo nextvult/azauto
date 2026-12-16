@@ -107,6 +107,9 @@ describe('global qidiruv', () => {
     });
     r = await search(a.accessToken, '#123');
     expect(r.body.orders[0].number).toBe(123);
+    // Noldan boshlangan raqam hech bir buyurtmaga mos emas (`0` hammasini qaytarmaydi).
+    expect((await search(a.accessToken, 'Z0')).body.orders).toEqual([]);
+    expect((await search(a.accessToken, '0123')).body.orders).toEqual([]);
     r = await search(a.accessToken, 'ali');
     expect(r.body.clients).toHaveLength(8);
     expect(r.body.orders).toEqual([]);

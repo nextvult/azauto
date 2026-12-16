@@ -336,6 +336,10 @@ describe('import: ruxsat va chegaralar', () => {
     expect(t.text.replace(BOM, '').split('\r\n')[0]).toBe(
       'name,phone,region,source,owner,telegram,vehicle_model,vehicle_year',
     );
+    // Bitta namuna qator (7.9.8): telefon `+998…` formulaga aylanmaydi.
+    expect(t.text.replace(BOM, '').split('\r\n')[1]).toBe(
+      'Ali Valiyev,+998901234567,,,,@username,,',
+    );
     const id = await importAll(a.accessToken, 'name,phone\r\nZ,+998901180001\r\n');
     const wm = await createAndLogin('WHOLESALE_MANAGER');
     expect((await api().get(`/api/v1/data/jobs/${id}`).set(bearer(wm.accessToken))).status).toBe(

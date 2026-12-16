@@ -81,6 +81,8 @@ export async function searchOrdersByNumberPrefix(
   sellerId: string | null,
   limit = 4,
 ): Promise<OrderHit[]> {
+  // Buyurtma raqami noldan boshlanmaydi: `0…` prefiksiga mos raqam yo'q (aks holda `0` hammasini olardi).
+  if (digits.startsWith('0')) return [];
   const d = Number(digits);
   const ranges: Prisma.Sql[] = [Prisma.sql`o.number = ${d}`];
   let lo = d;

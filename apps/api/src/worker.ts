@@ -7,6 +7,8 @@ import { scheduleTasks, startTaskWorkers } from './jobs/tasks.js';
 // --- 7-modul ---
 import { scheduleModule7, startHeartbeat, startModule7Workers } from './jobs/module7.js';
 import { closePdfBrowser } from './lib/pdf.js';
+import { getHeapStatistics } from 'node:v8';
+import { env } from './config/env.js';
 import { domainEvents, type DomainEventJobData } from './lib/domainEvents.js';
 import { logger } from './lib/logger.js';
 import { prisma } from './lib/prisma.js';
@@ -50,6 +52,16 @@ await scheduleTasks();
 await scheduleModule7();
 const stopHeartbeat = startHeartbeat();
 logger.info('worker ishga tushdi');
+// --- 7-modul: heap chegarasi `scripts/worker.mjs` orqali (`WORKER_MAX_OLD_SPACE_MB`) ---
+{
+  const heapMb = Math.round(getHeapStatistics().heap_size_limit / 1048576);
+  if (heapMb < env.WORKER_MAX_OLD_SPACE_MB || heapMb > env.WORKER_MAX_OLD_SPACE_MB + 256) {
+    logger.warn(
+      { heapMb, expectedMb: env.WORKER_MAX_OLD_SPACE_MB },
+      "worker heap chegarasi WORKER_MAX_OLD_SPACE_MB'ga mos emas: `node scripts/worker.mjs` bilan ishga tushiring",
+    );
+  }
+}
 
 let stopping = false;
 async function shutdown(signal: string) {
