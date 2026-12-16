@@ -71,6 +71,8 @@ model User {
   deletedAt    DateTime? @db.Timestamptz
   version      Int       @default(0)
   sessions     Session[]
+  /// 4-modul: `Order.sellerId` (4.2.5)
+  ordersSold   Order[]   @relation("OrderSeller")
 
   @@unique([login], map: "User_login_active_key", where: raw("\"deletedAt\" IS NULL"))
   @@unique([extension], map: "User_extension_active_key", where: raw("\"deletedAt\" IS NULL"))
@@ -280,6 +282,8 @@ model Client {
   messages             Message[]
   /// 3-modul (FK `ON DELETE RESTRICT`, 3.26 izohi)
   tasks                Task[]
+  /// 4-modul (FK `ON DELETE RESTRICT`, 4.22 izohi)
+  orders               Order[]
 
   @@index([segment, ownerId])
   @@index([segment, lastMessageAt(sort: Desc)])
@@ -330,6 +334,8 @@ model ClientVehicle {
   client          Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
   model           String
   vehicleModelId  String?  @db.Uuid
+  /// 4-modul: buyurtmadagi mashina (mashina o'chirilsa `NULL`)
+  orders          Order[]
   year            Int?
   vehicleTypeCode String?
   mileageKm       Int?
@@ -536,6 +542,8 @@ model Deal {
   createdAt              DateTime       @default(now()) @db.Timestamptz
   updatedAt              DateTime       @updatedAt @db.Timestamptz
   version                Int            @default(0)
+  /// 4-modul: buyurtmalar (4.8.1, 4-qadam)
+  orders                 Order[]
 
   @@unique([clientId], map: "Deal_clientId_active_key", where: raw("status = ANY (ARRAY['UNSORTED'::\"DealStatus\", 'OPEN'::\"DealStatus\", 'SPAM'::\"DealStatus\"])"))
   @@index([segment, status, stageId, lastActivityAt(sort: Desc)])
@@ -1024,4 +1032,510 @@ model PushSubscription {
 
   @@index([userId])
   @@index([sessionId])
+}
+
+// ---------------------------------------------------------------------------
+// 4-modul (Sotuv). tz/06-modul-4-sotuv.md, 4.22. CHECK cheklovlari va trigram/qisman indekslar
+// migratsiyada qo'lda SQL bilan (Prisma CHECK'ni bilmaydi, keyingi `migrate dev` ularni o'chirmaydi).
+// ---------------------------------------------------------------------------
+
+enum Currency {
+  UZS
+  USD
+}
+
+enum ProductSource {
+  MANUAL
+  CSV
+  ONE_C
+}
+
+enum StockMovementType {
+  SALE
+  RESERVE
+  RELEASE
+  ADJUSTMENT
+  IMPORT
+  SYNC
+}
+
+/// `SETTING` bazada saqlanmaydi: yozuv yo'q bo'lsa `fx` qaytaradi (4.4.2)
+enum RateSource {
+  ONE_C
+  MANUAL
+}
+
+enum OrderKind {
+  STANDARD
+  MANUAL
+  EXTERNAL
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  DELIVERED
+  CANCELLED
+}
+
+enum WholesaleStage {
+  LIST_RECEIVED
+  PICKING
+  READY
+  SHIPPED
+  PAID
+}
+
+enum PaymentSource {
+  MANUAL
+  ONLINE
+  SETTLEMENT
+}
+
+enum PaymentLineStatus {
+  PLANNED
+  ACCEPTED
+  VOIDED
+}
+
+enum InvoiceStatus {
+  NEW
+  PENDING
+  PAID
+  CANCELLED
+}
+
+enum ReceiptStatus {
+  NEW
+  CONFIRMED
+}
+
+enum ReceiptMatch {
+  MATCHED
+  MISMATCH
+  NO_ORDER
+}
+
+enum MatchedBy {
+  AUTO
+  MANUAL
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  DONE
+  FAILED
+}
+
+enum PriceListFormat {
+  PDF
+  XLSX
+  CSV
+}
+
+enum PriceListKind {
+  GENERATED
+  UPLOADED
+}
+
+model Brand {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  /// `trim` va katta harf (4.5.1)
+  name      String    @unique
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now()) @db.Timestamptz
+  products  Product[]
+}
+
+model ProductCategory {
+  id       String    @id @default(uuid(7)) @db.Uuid
+  name     String    @unique
+  position Int       @default(0)
+  isActive Boolean   @default(true)
+  products Product[]
+}
+
+model Warehouse {
+  id                 String         @id @default(uuid(7)) @db.Uuid
+  code               String         @unique
+  name               String
+  position           Int            @default(0)
+  isActive           Boolean        @default(true)
+  isDefaultRetail    Boolean        @default(false)
+  isDefaultWholesale Boolean        @default(false)
+  stocks             ProductStock[]
+  orders             Order[]
+
+  /// 4.5.1: har segment uchun aynan bitta standart ombor
+  @@unique([isDefaultRetail], map: "Warehouse_default_retail_key", where: raw("\"isDefaultRetail\""))
+  @@unique([isDefaultWholesale], map: "Warehouse_default_wholesale_key", where: raw("\"isDefaultWholesale\""))
+}
+
+model Product {
+  id                String           @id @default(uuid(7)) @db.Uuid
+  code              String
+  catalogNumber     String?
+  name              String
+  fullName          String?
+  brandId           String?          @db.Uuid
+  brand             Brand?           @relation(fields: [brandId], references: [id])
+  categoryId        String?          @db.Uuid
+  category          ProductCategory? @relation(fields: [categoryId], references: [id])
+  quality           String?
+  unit              String           @default("dona")
+  manufacturer      String?
+  model             String?
+  color             String?
+  characteristics   String?
+  description       String?
+  imageUrl          String?
+  retailPrice       Decimal?         @db.Decimal(14, 2)
+  retailSalePrice   Decimal?         @db.Decimal(14, 2)
+  wholesalePriceUsd Decimal?         @db.Decimal(14, 2)
+  costPrice         Decimal?         @db.Decimal(14, 2)
+  costCurrency      Currency         @default(UZS)
+  /// Σ `ProductStock.quantity` — faqat qoldiq servisi yangilaydi (4.5.2.3)
+  stockTotal        Decimal          @default(0) @db.Decimal(14, 3)
+  reservedTotal     Decimal          @default(0) @db.Decimal(14, 3)
+  isHidden          Boolean          @default(false)
+  source            ProductSource    @default(MANUAL)
+  externalId        String?
+  searchText        String           @default("")
+  codeKey           String           @default("")
+  catalogNormalized String?
+  createdAt         DateTime         @default(now()) @db.Timestamptz
+  updatedAt         DateTime         @updatedAt @db.Timestamptz
+  deletedAt         DateTime?        @db.Timestamptz
+  version           Int              @default(0)
+  prices            ProductPrice[]
+  stocks            ProductStock[]
+  fits              ProductFit[]
+
+  @@unique([source, externalId])
+  /// Tovar kodi o'chirilmaganlar orasida noyob (4.5.2)
+  @@unique([code], map: "Product_code_active_key", where: raw("\"deletedAt\" IS NULL"))
+  @@index([brandId])
+  @@index([categoryId])
+  @@index([quality])
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([codeKey(ops: raw("gin_trgm_ops"))], type: Gin)
+  /// 8-modul kross-katalog aniq/prefiks solishtiradi (4.5.2). Migratsiyada `text_pattern_ops`
+  /// bilan yaratilgan (sxemada `ops` yozilsa Prisma har safar qayta yaratishni taklif qiladi).
+  @@index([catalogNormalized], map: "Product_catalogNormalized_idx")
+  /// Ro'yxat (4.5.5): faqat ko'rinadigan tovarlar, nom bo'yicha
+  @@index([name, id], map: "Product_visible_name_idx", where: raw("((NOT \"isHidden\") AND (\"deletedAt\" IS NULL))"))
+}
+
+model ProductPrice {
+  productId     String   @db.Uuid
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  priceTypeCode String
+  amount        Decimal  @db.Decimal(14, 2)
+  currency      Currency
+
+  @@id([productId, priceTypeCode])
+}
+
+model ProductStock {
+  productId   String    @db.Uuid
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  warehouseId String    @db.Uuid
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  quantity    Decimal   @default(0) @db.Decimal(14, 3)
+  reserved    Decimal   @default(0) @db.Decimal(14, 3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz
+
+  @@id([productId, warehouseId])
+  @@index([warehouseId])
+}
+
+model ProductFit {
+  id             String  @id @default(uuid(7)) @db.Uuid
+  productId      String  @db.Uuid
+  product        Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  vehicleModelId String? @db.Uuid
+  rawName        String
+
+  @@index([vehicleModelId, productId])
+  @@index([productId])
+}
+
+model StockMovement {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  productId     String            @db.Uuid
+  warehouseId   String            @db.Uuid
+  type          StockMovementType
+  quantityDelta Decimal           @default(0) @db.Decimal(14, 3)
+  reservedDelta Decimal           @default(0) @db.Decimal(14, 3)
+  orderId       String?           @db.Uuid
+  actorId       String?           @db.Uuid
+  note          String?
+  createdAt     DateTime          @default(now()) @db.Timestamptz
+
+  @@index([productId, createdAt(sort: Desc)])
+  @@index([orderId])
+}
+
+model ExchangeRate {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  rate        Decimal    @db.Decimal(14, 4)
+  source      RateSource
+  effectiveAt DateTime   @default(now()) @db.Timestamptz
+  createdById String?    @db.Uuid
+  createdAt   DateTime   @default(now()) @db.Timestamptz
+
+  @@index([effectiveAt(sort: Desc)])
+}
+
+model Order {
+  id                      String          @id @default(uuid(7)) @db.Uuid
+  number                  Int             @unique @default(autoincrement())
+  segment                 Segment
+  kind                    OrderKind       @default(STANDARD)
+  status                  OrderStatus     @default(NEW)
+  wholesaleStage          WholesaleStage?
+  wholesaleStageChangedAt DateTime?       @db.Timestamptz
+  clientId                String          @db.Uuid
+  client                  Client          @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  clientHidden            Boolean         @default(false)
+  dealId                  String?         @db.Uuid
+  deal                    Deal?           @relation(fields: [dealId], references: [id], onDelete: Restrict)
+  vehicleId               String?         @db.Uuid
+  vehicle                 ClientVehicle?  @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  sellerId                String?         @db.Uuid
+  seller                  User?           @relation("OrderSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  createdById             String?         @db.Uuid
+  warehouseId             String?         @db.Uuid
+  warehouse               Warehouse?      @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  rate                    Decimal         @db.Decimal(14, 4)
+  rateSource              String
+  totalUzs                Decimal         @db.Decimal(14, 2)
+  paidUzs                 Decimal         @default(0) @db.Decimal(14, 2)
+  acceptedUzs             Decimal         @default(0) @db.Decimal(14, 2)
+  itemsQuantity           Decimal         @default(0) @db.Decimal(14, 3)
+  itemsSummary            String          @default("")
+  note                    String?
+  quoteId                 String?         @db.Uuid
+  idempotencyKey          String?
+  requestHash             String?
+  externalKey             String?         @unique
+  externalNumber          String?
+  /// `ONE_C` | `SHOP` (`kind = EXTERNAL`)
+  externalSource          String?
+  /// 8-modul sinov do'koni: analitika, oylik va xaridlar hisobiga kirmaydi
+  isTest                  Boolean         @default(false)
+  postSaleTaskId          String?         @db.Uuid
+  confirmedAt             DateTime?       @db.Timestamptz
+  deliveredAt             DateTime?       @db.Timestamptz
+  deliveredById           String?         @db.Uuid
+  cancelledAt             DateTime?       @db.Timestamptz
+  cancelledById           String?         @db.Uuid
+  cancelReason            String?
+  createdAt               DateTime        @default(now()) @db.Timestamptz
+  updatedAt               DateTime        @updatedAt @db.Timestamptz
+  version                 Int             @default(0)
+  items                   OrderItem[]
+  payments                OrderPayment[]
+  invoices                Invoice[]
+
+  @@unique([createdById, idempotencyKey])
+  @@index([segment, clientHidden, status, createdAt(sort: Desc)])
+  @@index([segment, sellerId, createdAt(sort: Desc)])
+  @@index([clientId, createdAt(sort: Desc)])
+  @@index([segment, wholesaleStage, wholesaleStageChangedAt(sort: Desc)])
+  @@index([sellerId, status, createdAt])
+}
+
+model OrderItem {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  orderId       String   @db.Uuid
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  position      Int
+  productId     String   @db.Uuid
+  productCode   String
+  catalogNumber String?
+  name          String
+  brandId       String?  @db.Uuid
+  brandName     String?
+  categoryId    String?  @db.Uuid
+  unit          String
+  quantity      Decimal  @db.Decimal(14, 3)
+  unitPriceUzs  Decimal  @db.Decimal(14, 2)
+  listPriceUzs  Decimal  @db.Decimal(14, 2)
+  /// RETAIL | RETAIL_SALE | WHOLESALE | PRICE_TYPE:<kod> | EXTERNAL
+  priceSource   String
+  priceOriginal Decimal  @db.Decimal(14, 2)
+  priceCurrency Currency
+  lineTotalUzs  Decimal  @db.Decimal(14, 2)
+  unitCostUzs   Decimal? @db.Decimal(14, 2)
+
+  @@index([orderId])
+  @@index([productId])
+  @@index([categoryId])
+}
+
+model OrderPayment {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  orderId     String            @db.Uuid
+  order       Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  method      String
+  methodName  String
+  currency    Currency
+  amount      Decimal           @db.Decimal(14, 2)
+  amountUzs   Decimal           @db.Decimal(14, 2)
+  firmCode    String?
+  source      PaymentSource
+  status      PaymentLineStatus
+  invoiceId   String?           @unique @db.Uuid
+  createdById String?           @db.Uuid
+  createdAt   DateTime          @default(now()) @db.Timestamptz
+  acceptedAt  DateTime?         @db.Timestamptz
+  voidedAt    DateTime?         @db.Timestamptz
+
+  @@index([orderId, status])
+  @@index([method, acceptedAt])
+}
+
+model Quote {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  clientId    String      @db.Uuid
+  segment     Segment
+  createdById String      @db.Uuid
+  rate        Decimal     @db.Decimal(14, 4)
+  totalUzs    Decimal     @db.Decimal(14, 2)
+  lastOrderId String?     @db.Uuid
+  createdAt   DateTime    @default(now()) @db.Timestamptz
+  deletedAt   DateTime?   @db.Timestamptz
+  items       QuoteItem[]
+
+  @@index([clientId, createdAt(sort: Desc)])
+}
+
+model QuoteItem {
+  id           String  @id @default(uuid(7)) @db.Uuid
+  quoteId      String  @db.Uuid
+  quote        Quote   @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  position     Int
+  productId    String  @db.Uuid
+  name         String
+  brandName    String?
+  quantity     Decimal @db.Decimal(14, 3)
+  unitPriceUzs Decimal @db.Decimal(14, 2)
+  lineTotalUzs Decimal @db.Decimal(14, 2)
+
+  @@index([quoteId])
+}
+
+model Invoice {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  number       Int           @unique @default(autoincrement())
+  groupId      String        @db.Uuid
+  orderId      String        @db.Uuid
+  order        Order         @relation(fields: [orderId], references: [id])
+  clientId     String        @db.Uuid
+  provider     String
+  amountUzs    Decimal       @db.Decimal(14, 2)
+  status       InvoiceStatus @default(NEW)
+  paymentUrl   String
+  providerTxId String?
+  cancelReason String?
+  createdById  String?       @db.Uuid
+  createdAt    DateTime      @default(now()) @db.Timestamptz
+  pendingAt    DateTime?     @db.Timestamptz
+  paidAt       DateTime?     @db.Timestamptz
+  cancelledAt  DateTime?     @db.Timestamptz
+  version      Int           @default(0)
+
+  @@unique([provider, providerTxId])
+  @@index([orderId])
+  @@index([groupId])
+  @@index([status, paidAt(sort: Desc)])
+  @@index([clientId])
+}
+
+model PaymentReceipt {
+  id            String        @id @default(uuid(7)) @db.Uuid
+  clientId      String        @db.Uuid
+  segment       Segment
+  messageId     String?       @unique @db.Uuid
+  fileId        String?       @db.Uuid
+  amount        Decimal       @db.Decimal(14, 2)
+  currency      Currency
+  paidAt        DateTime?     @db.Timestamptz
+  payerName     String?
+  payeeName     String?
+  cardLast4     String?
+  service       String?
+  isSuccessful  Boolean
+  raw           Json
+  orderId       String?       @db.Uuid
+  matchStatus   ReceiptMatch
+  matchedBy     MatchedBy?
+  status        ReceiptStatus @default(NEW)
+  confirmedById String?       @db.Uuid
+  confirmedAt   DateTime?     @db.Timestamptz
+  searchText    String        @default("")
+  createdAt     DateTime      @default(now()) @db.Timestamptz
+  version       Int           @default(0)
+
+  /// 4.11.3: bitta buyurtmaga bitta avtomatik bog'langan chek
+  @@unique([orderId], map: "PaymentReceipt_order_auto_key", where: raw("\"matchedBy\" = 'AUTO'::\"MatchedBy\""))
+  @@index([segment, createdAt(sort: Desc)])
+  @@index([segment, amount])
+  @@index([clientId, status])
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin)
+}
+
+model PriceListFile {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  kind        PriceListKind
+  segment     Segment
+  clientId    String?         @db.Uuid
+  format      PriceListFormat
+  params      Json?
+  status      JobStatus       @default(QUEUED)
+  itemCount   Int?
+  fileId      String?         @db.Uuid
+  error       String?
+  isCurrent   Boolean         @default(false)
+  createdById String          @db.Uuid
+  createdAt   DateTime        @default(now()) @db.Timestamptz
+  finishedAt  DateTime?       @db.Timestamptz
+
+  @@index([clientId, createdAt(sort: Desc)])
+  @@index([kind, segment, isCurrent])
+}
+
+model ClientExternalBalance {
+  clientId   String   @id @db.Uuid
+  balanceUzs Decimal  @db.Decimal(14, 2)
+  balanceUsd Decimal? @db.Decimal(14, 2)
+  syncedAt   DateTime @db.Timestamptz
+}
+
+model CrossSellRule {
+  id                String  @id @default(uuid(7)) @db.Uuid
+  name              String
+  segment           Segment
+  offerCategoryId   String  @db.Uuid
+  packQuantity      Decimal @default(1) @db.Decimal(14, 3)
+  maxOffers         Int     @default(2)
+  cooldownDays      Int     @default(30)
+  requireVehicleFit Boolean @default(true)
+  requireInStock    Boolean @default(true)
+  messageTemplate   Json
+  isActive          Boolean @default(true)
+  position          Int     @default(0)
+}
+
+model CrossSellOffer {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  ruleId    String   @db.Uuid
+  clientId  String   @db.Uuid
+  productId String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@index([clientId, ruleId, createdAt(sort: Desc)])
 }
