@@ -465,7 +465,7 @@ Har qabul qiluvchi uchun **alohida qator** (fan-out on write). Shuning uchun o'q
 Turlar registri (`packages/shared/notifications/types.ts`), ro'yxatdan o'tkazish `registerNotificationType({ code, audience, push, retention, sound? })` (S.2.8): har tur uchun `audience` (`CLIENT` | `TARGETED`), `push` (yuboriladimi), `retention` (`SHORT` | `LONG`), `sound` (frontend signali: `message` / `alert` / `form`, manba 01, 3.4).
 `push = true` (shu modul turlaridan): `NEW_MESSAGE`, `MISSED_CALL`, `FORM_SUBMITTED` (manba 01, 5.4). Qolganlari faqat ilova ichida.
 
-Boshqa modullar o'z turlarini ishga tushishda `registerNotificationType` bilan qo'shadi, shuning uchun 3-modul migratsiyasi o'zgarmaydi (S.10, 18-qaror): `AUTOMATION_RULE_FAILING` (6); `MONITOR_ALERT`, `DATA_JOB_FINISHED` (7); `DELIVERY_DELIVERED`, `DELIVERY_DELIVERED_SHORT`, `DELIVERY_RETURNED`, `COURIER_INACTIVE`, `MASTER_WORK_PENDING`, `SHOP_ORDER_CREATED`, `SHOP_ORDER_CANCELLED` (8); `COACH_DAILY_REPORT` (9). Ularning auditoriyasi, push, saqlash va ovozi — S.4.3. 2-modul `notify` chaqirmaydi: 2-modul hodisalari bo'yicha bildirishnomani shu modul yaratadi (3.14).
+Boshqa modullar o'z turlarini ishga tushishda `registerNotificationType` bilan qo'shadi, shuning uchun 3-modul migratsiyasi o'zgarmaydi (S.10, 18-qaror): `AUTOMATION_RULE_FAILING` (6); `MONITOR_ALERT`, `DATA_JOB_FINISHED` (7); `SHOP_ORDER_CREATED`, `SHOP_ORDER_CANCELLED` (8); `COACH_DAILY_REPORT` (9). Ularning auditoriyasi, push, saqlash va ovozi — S.4.3. 2-modul `notify` chaqirmaydi: 2-modul hodisalari bo'yicha bildirishnomani shu modul yaratadi (3.14).
 
 ### 3.16.3. Kimga boradi — `resolveRecipients`
 **`CLIENT` auditoriya** (manba 01, 5.4 va 3.4):
@@ -578,7 +578,7 @@ isUserExternalConnected(userId): Promise<boolean>                               
 - Matn kod va parametr bilan beriladi; adapter xodimning `locale`ida yasaydi.
 - Tugmalar (`buttons`) ham kod bilan beriladi: matn va tugma yozuvlarini adapter xodim tilida yasaydi.
 - `dedupeKey` bo'yicha takrorni adapter Redis'da 24 soat saqlaydi («har mijoz uchun kuniga bir marta» kabi qoidalar uchun).
-- 5, 6, 7 va 8-modullar shu interfeysni chaqiradi. 1-modul chaqirmaydi, u hodisa beradi: taqsimlash «📥 Sizga N ta…» xabarini shu modul `client.assigned` tinglovchisida yuboradi (3.14). «Telegram'ni ulamagan operatorlar» ro'yxati (manba 02, 8.5) `isUserExternalConnected` orqali.
+- 5, 6 va 7-modullar shu interfeysni chaqiradi. 1-modul chaqirmaydi, u hodisa beradi: taqsimlash «📥 Sizga N ta…» xabarini shu modul `client.assigned` tinglovchisida yuboradi (3.14). «Telegram'ni ulamagan operatorlar» ro'yxati (manba 02, 8.5) `isUserExternalConnected` orqali.
 
 ## 3.19. Menyu sanoqlari (badges)
 
@@ -631,7 +631,6 @@ Hammasi BullMQ `repeat` va noyob `jobId` bilan, bir vaqtda ikki marta bajarilmay
 | `DELETE /api/v1/push/subscriptions` | kirgan (o'ziniki) | 204 |
 | `GET /api/v1/badges` | kirgan | 200 |
 
-`MASTER` va `COURIER` CRM'ga kira olmaydi (0.6.3), shuning uchun «kirgan» degani CRM rollaridan biri.
 
 ## 3.22. Hodisalar
 
@@ -675,7 +674,7 @@ Hammasi BullMQ `repeat` va noyob `jobId` bilan, bir vaqtda ikki marta bajarilmay
 | `getOverdueCountsByOwner`, `getTaskCounts` | 7-modul |
 | `notify`, `markClientNotificationsRead`, `registerNotificationType` | 4, 5, 6, 7, 8, 9-modullar (2-modul `notify` chaqirmaydi) |
 | `sendPush` / `registerPushSender('FCM', …)` | 6, 7, 9-modullar / 9-modul |
-| `notifyUserExternal`, `notifyUsersExternal`, `isUserExternalConnected` / `registerExternalNotifier` | 5, 6, 7, 8-modullar / 9-modul (Telegram adapteri) |
+| `notifyUserExternal`, `notifyUsersExternal`, `isUserExternalConnected` / `registerExternalNotifier` | 5, 6, 7-modullar / 9-modul (Telegram adapteri) |
 | `registerBadgeProvider` | shu modul o'zi (uchala kalit, 3.19.1) |
 
 ### 3.23.2. Bu modul boshqalardan kutadi
@@ -930,6 +929,9 @@ Umumiy qoida: manbada qanday bo'lsa, shunday; mo'rt joylar to'g'ri loyihalashtir
 38. Bildirishnoma ID'si (UUID v7) Node'da yasaladi (`lib/uuid.ts`): PostgreSQL 17 da `uuidv7()` yo'q.
 39. Push xatosida `failCount` bitta xabar uchun bir marta oshadi (faqat oxirgi urinishda), aks holda 3 ta qayta urinish obunani muddatidan oldin o'chirardi.
 40. Baza ulanishi `TimeZone=UTC` bilan ochiladi (`lib/prisma.ts`): server zonasi boshqa bo'lsa vaqtlar siljimaydi.
+
+### Loyiha egasi qarori (16.12.2026)
+41. **16.12.2026, loyiha egasi qarori:** kuryer va usta (rollar, yetkazish, usta ishlari, ularning Telegram xabarlari) loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shu sababli 8-modulning `DELIVERY_DELIVERED`, `DELIVERY_DELIVERED_SHORT`, `DELIVERY_RETURNED`, `COURIER_INACTIVE`, `MASTER_WORK_PENDING` bildirishnoma turlari olib tashlandi; 8-modul (mobil do'kon) `notifyUserExternal` ni chaqirmaydi.
 
 **Ochiq qolgan mayda narsalar** (tekshiruvda topilgan, hozir tuzatilmagan):
 - `once()` idempotentligi atomar emas: jarayon o'rtada tushsa bildirishnoma sanog'i bittaga oshishi mumkin;
