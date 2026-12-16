@@ -35,15 +35,15 @@ import { restoreBackup, RestoreError, verifyBackup } from './restore.js';
 import { DirRemoteStore, setRemoteStore } from './s3.js';
 
 /**
- * 7-modul: zaxira (7.8, 7.19 «Zaxira»). Xavfsizlik: `pg_dump` faqat o'z test bazamiz
- * (`azauto_m7_test`), tiklash faqat shu test yaratgan `azauto_m7_tmp_*` bazalarga; fayllar
+ * 7-modul: zaxira (7.8, 7.19 «Zaxira»). Xavfsizlik: `pg_dump` faqat test bazasi (`*_test`,
+ * masalan `azauto_test`), tiklash faqat shu test yaratgan `azauto_m7_tmp_*` bazalarga; fayllar
  * faqat `/tmp/azauto-m7-*` ichida.
  */
 
 const TMP_PREFIX = 'azauto_m7_tmp_';
 const testDb = parseDbUrl(env.DATABASE_URL).database;
-if (!testDb.startsWith('azauto_m7') || !testDb.endsWith('_test')) {
-  throw new Error(`Zaxira testi faqat azauto_m7*_test bazasida: ${testDb}`);
+if (!testDb.startsWith('azauto') || !testDb.endsWith('_test')) {
+  throw new Error(`Zaxira testi faqat azauto*_test bazasida: ${testDb}`);
 }
 
 let workers: Worker[] = [];
