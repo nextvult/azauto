@@ -22,7 +22,15 @@
     "perf:crm": "tsx scripts/perf-crm.ts",
     "perf:conversations": "tsx scripts/perf-conversations.ts",
     "perf:tasks": "tsx scripts/perf-tasks.ts",
-    "perf:sales": "tsx scripts/perf-sales.ts"
+    "perf:sales": "tsx scripts/perf-sales.ts",
+    "perf:analytics": "tsx scripts/perf-analytics.ts",
+    "analytics:rebuild": "tsx src/cli/analytics-rebuild.ts",
+    "backup:run": "tsx src/cli/backup.ts run",
+    "backup:list": "tsx src/cli/backup.ts list",
+    "backup:restore": "tsx src/cli/backup.ts restore",
+    "backup:restore-files": "tsx src/cli/backup.ts restore-files",
+    "backup:verify": "tsx src/cli/backup.ts verify",
+    "backup:decrypt": "tsx src/cli/backup.ts decrypt"
   },
   "dependencies": {
     "@azauto/shared": "workspace:*",

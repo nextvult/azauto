@@ -10,6 +10,8 @@ import { resolveSegment } from './modules/auth/segment.js';
 import { authenticateAccessToken } from './modules/auth/session.service.js';
 import { registerListeners } from './modules/listeners.js';
 import { settingsStore } from './modules/settings/settings.service.js';
+// --- 7-modul ---
+import { startWatchdog } from './modules/monitor/monitor.service.js';
 
 registerListeners();
 await settingsStore.subscribe();
@@ -36,6 +38,9 @@ initSocket(server, {
   },
 });
 
+// --- 7-modul (7.7.4): worker o'lganini API sezadi ---
+const stopWatchdog = startWatchdog();
+
 server.listen(env.PORT, () => {
   logger.info({ port: env.PORT, version: env.APP_VERSION }, 'API ishga tushdi');
 });
@@ -47,6 +52,7 @@ async function shutdown(signal: string) {
   logger.info({ signal }, "API to'xtatilmoqda");
   const force = setTimeout(() => process.exit(1), 10_000);
   force.unref();
+  stopWatchdog();
   await closeSocket(); // http serverni ham yopadi
   await settingsStore.unsubscribe();
   await closeQueues();

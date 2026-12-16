@@ -32,6 +32,9 @@ describe('ruxsatlar (0.3)', () => {
         'postal.calculate',
         'settings.readPublic',
         'users.readBasic',
+        // 7-modul (7.14)
+        'dashboard.read',
+        'search.global',
       ].sort(),
     );
     // S.5.2 (1-modul): segment almashtirish yo'nalishi rolga qarab farq qiladi; 4.20: optom

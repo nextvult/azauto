@@ -24,6 +24,13 @@ export const QUEUES = {
   push: 'push',
   // 4-modul (4.13.3): prays-list tayyorlash.
   sales: 'sales',
+  // --- 7-modul (7.12) ---
+  analytics: 'analytics',
+  monitor: 'monitor',
+  backup: 'backup',
+  data: 'data',
+  print: 'print',
+  cleanup: 'cleanup',
 } as const;
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
 

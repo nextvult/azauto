@@ -69,6 +69,26 @@ const envSchema = z.object({
   // 4-modul (4.13.3, 7.10.3): PDF dvigateli (Playwright + Chromium). Bo'lmasa Playwright o'zi
   // o'rnatgan Chromium ishlatiladi (`playwright install chromium`).
   PDF_CHROMIUM_PATH: z.string().min(1).optional(),
+  // --- 7-modul (7.8.2, 7.7.6, S.7): zaxira va tizim holati ---
+  BACKUP_ENABLED: bool.default(false),
+  BACKUP_INTERVAL_MINUTES: z.coerce.number().int().min(5).default(60),
+  BACKUP_LOCAL_DIR: z.string().min(1).optional(),
+  BACKUP_LOCAL_KEEP: z.coerce.number().int().min(1).default(24),
+  BACKUP_PRE_RESTORE_KEEP: z.coerce.number().int().min(1).default(10),
+  BACKUP_ENCRYPTION_PASSPHRASE: z.string().min(16, { error: 'kamida 16 belgi' }).optional(),
+  BACKUP_S3_ENDPOINT: z.url().optional(),
+  BACKUP_S3_REGION: z.string().min(1).optional(),
+  BACKUP_S3_BUCKET: z.string().min(1).optional(),
+  BACKUP_S3_ACCESS_KEY: z.string().min(1).optional(),
+  BACKUP_S3_SECRET_KEY: z.string().min(1).optional(),
+  BACKUP_S3_PREFIX: z.string().default(''),
+  BACKUP_REMOTE_KEEP_DAYS: z.coerce.number().int().min(3).default(30),
+  BACKUP_FILES_MAX_MB: z.coerce.number().int().min(1).default(300),
+  /** `pg_dump`, `pg_restore`, `psql` papkasi (bo'lmasa PATH'dan). Server asosiy versiyasi bilan bir xil. */
+  BACKUP_PG_BIN_DIR: z.string().min(1).optional(),
+  EXTERNAL_CHECKS_ENABLED: bool.optional(),
+  /** 7.12: worker jarayoni qaysi 7-modul navbatlarini oladi (`all` yoki vergul bilan ro'yxat). */
+  WORKER_QUEUES: z.string().default('all'),
 });
 
 function base64UrlBytes(s: string): number {

@@ -549,6 +549,8 @@ model Deal {
   @@index([segment, status, stageId, lastActivityAt(sort: Desc)])
   @@index([clientId, createdAt(sort: Desc)])
   @@index([segment, status], map: "Deal_segment_status_no_task_idx", where: raw("\"primaryTaskId\" IS NULL"))
+  /// 7-modul (7.17): kunni qayta hisoblash, ish stoli «bugun yangi»
+  @@index([segment, createdAt])
 }
 
 // =====================================================================
@@ -1345,6 +1347,9 @@ model Order {
   @@index([clientId, createdAt(sort: Desc)])
   @@index([segment, wholesaleStage, wholesaleStageChangedAt(sort: Desc)])
   @@index([sellerId, status, createdAt])
+  /// 7-modul (7.17): kun hisobi va o'zgarishlar oqimi (`rollup:scan`)
+  @@index([segment, createdAt])
+  @@index([updatedAt])
 }
 
 model OrderItem {
@@ -1538,4 +1543,234 @@ model CrossSellOffer {
   createdAt DateTime @default(now()) @db.Timestamptz
 
   @@index([clientId, ruleId, createdAt(sort: Desc)])
+}
+
+// =====================================================================
+// --- 7-modul --- (Analitika, tizim holati, zaxira, import/eksport, chop etish).
+// tz/09-modul-7-analitika.md, 7.17; shartnoma S.8. Agregat (rollup) jadvallar boshqa modul
+// jadvallariga FK bermaydi: ular `modules/analytics/sources/*.ts` dan faqat o'qib to'ldiriladi.
+// =====================================================================
+
+enum MonitorStatus {
+  OK
+  WARN
+  CRIT
+  OFF
+}
+
+enum BackupKind {
+  SCHEDULED
+  MANUAL
+  PRE_RESTORE
+  PRE_DEPLOY
+  VERIFY
+}
+
+enum BackupStatus {
+  RUNNING
+  OK
+  FAILED
+}
+
+enum RemoteStatus {
+  NOT_CONFIGURED
+  PENDING
+  OK
+  FAILED
+}
+
+enum DataJobKind {
+  IMPORT
+  EXPORT
+}
+
+enum DataJobPhase {
+  VALIDATE
+  APPLY
+  EXPORT
+}
+
+enum DataJobStatus {
+  QUEUED
+  RUNNING
+  AWAITING_CONFIRM
+  DONE
+  FAILED
+  CANCELLED
+}
+
+enum PrintJobStatus {
+  PENDING
+  RUNNING
+  DONE
+  FAILED
+}
+
+/// «Iflos» kunlar: `DEAL_DAY:{segment}:{kun}`, `ORDER_DAY:{segment}:{kun}` (7.4.4)
+model AnDirty {
+  key       String   @id
+  kind      String
+  segment   Segment
+  day       DateTime @db.Date
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@index([createdAt])
+}
+
+/// Murojaatlar ochilgan kun bo'yicha (kohorta, 7.4.1)
+model AnDealDay {
+  segment   Segment
+  day       DateTime @db.Date
+  /// `User.id` yoki `NONE`
+  ownerKey  String
+  sourceKey String
+  /// stageId | UNSORTED | WON | LOST | SPAM
+  bucket    String
+  reasonKey String   @default("")
+  deals     Int
+
+  @@id([segment, day, ownerKey, sourceKey, bucket, reasonKey])
+  @@index([segment, day])
+}
+
+model AnOrderDay {
+  segment      Segment
+  day          DateTime @db.Date
+  sellerKey    String
+  sourceKey    String
+  orders       Int
+  totalUzs     Decimal  @db.Decimal(16, 2)
+  paidUzs      Decimal  @db.Decimal(16, 2)
+  shortfallUzs Decimal  @db.Decimal(16, 2)
+
+  @@id([segment, day, sellerKey, sourceKey])
+  @@index([segment, day])
+}
+
+model AnPaymentDay {
+  segment    Segment
+  day        DateTime @db.Date
+  sellerKey  String
+  methodCode String
+  firmName   String   @default("")
+  amountUzs  Decimal  @db.Decimal(16, 2)
+  payments   Int
+
+  @@id([segment, day, sellerKey, methodCode, firmName])
+  @@index([segment, day])
+}
+
+/// Birinchi javob faktlari: murojaat uchun bitta qator (7.4.5)
+model AnFirstResponse {
+  dealId      String    @id @db.Uuid
+  segment     Segment
+  createdDay  DateTime  @db.Date
+  inboundAt   DateTime? @db.Timestamptz
+  respondedAt DateTime? @db.Timestamptz
+  responderId String?   @db.Uuid
+  seconds     Int?
+  checkedAt   DateTime  @default(now()) @db.Timestamptz
+
+  @@index([segment, createdDay, responderId])
+}
+
+/// `scan.watermark`, `flush.lastAt`
+model AnState {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @db.Timestamptz
+}
+
+model MonitorState {
+  key         String
+  subject     String        @default("")
+  group       String
+  status      MonitorStatus
+  code        String
+  params      Json?
+  since       DateTime      @db.Timestamptz
+  checkedAt   DateTime      @db.Timestamptz
+  lastAlertAt DateTime?     @db.Timestamptz
+
+  @@id([key, subject])
+}
+
+model BackupRun {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  kind          BackupKind
+  status        BackupStatus
+  startedAt     DateTime     @default(now()) @db.Timestamptz
+  finishedAt    DateTime?    @db.Timestamptz
+  requestedById String?      @db.Uuid
+  fileName      String?
+  dbBytes       BigInt?
+  sha256        String?
+  encrypted     Boolean      @default(false)
+  remoteStatus  RemoteStatus @default(NOT_CONFIGURED)
+  remoteKey     String?
+  filesUploaded Int          @default(0)
+  filesSkipped  Int          @default(0)
+  filesErrors   Int          @default(0)
+  error         String?
+
+  @@index([startedAt(sort: Desc)])
+  @@index([status, kind, finishedAt(sort: Desc)])
+}
+
+model DataJob {
+  id              String        @id @default(uuid(7)) @db.Uuid
+  kind            DataJobKind
+  entity          String
+  segment         Segment
+  phase           DataJobPhase
+  status          DataJobStatus @default(QUEUED)
+  options         Json?
+  /// `FILES_DIR` ichidagi nisbiy yo'l
+  sourceFile      String?
+  resultFile      String?
+  errorsFile      String?
+  totalRows       Int?
+  processed       Int           @default(0)
+  created         Int           @default(0)
+  updated         Int           @default(0)
+  skipped         Int           @default(0)
+  failed          Int           @default(0)
+  warnings        Json?
+  error           String?
+  cancelRequested Boolean       @default(false)
+  requestedById   String        @db.Uuid
+  createdAt       DateTime      @default(now()) @db.Timestamptz
+  startedAt       DateTime?     @db.Timestamptz
+  finishedAt      DateTime?     @db.Timestamptz
+  expiresAt       DateTime?     @db.Timestamptz
+
+  @@index([requestedById, createdAt(sort: Desc)])
+  @@index([status, expiresAt])
+}
+
+model PrintJob {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  type          String
+  params        Json
+  locale        Locale         @default(uz)
+  status        PrintJobStatus @default(PENDING)
+  file          String?
+  error         String?
+  requestedById String         @db.Uuid
+  createdAt     DateTime       @default(now()) @db.Timestamptz
+  finishedAt    DateTime?      @db.Timestamptz
+  expiresAt     DateTime?      @db.Timestamptz
+
+  @@index([requestedById, createdAt(sort: Desc)])
+  @@index([expiresAt])
+}
+
+model CleanupRun {
+  id      String   @id @default(uuid(7)) @db.Uuid
+  key     String
+  ranAt   DateTime @default(now()) @db.Timestamptz
+  deleted Int      @default(0)
+  error   String?
+
+  @@index([key, ranAt(sort: Desc)])
 }
