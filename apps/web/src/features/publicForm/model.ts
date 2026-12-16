@@ -3,6 +3,7 @@
 // barrel'i esa butun Zod sxemalarini tortadi. Qoidalar backend bilan bir xil (izohlarda manzil).
 
 import type { Locale } from '@azauto/shared';
+import { safeImageUrl } from '@/lib/safeUrl';
 
 /** Yashirin bot tuzog'i maydoni (1.11.3: `HONEYPOT_FIELD`). Har doim yuboriladi, odamda bo'sh. */
 export const HONEYPOT = 'website';
@@ -56,7 +57,7 @@ export function parsePublicForm(v: unknown): PublicFormView | null {
     description: isStr(o.description) ? o.description : '',
     buttonText: o.buttonText,
     fields: o.fields,
-    logoUrl: isStrOrNull(o.logoUrl) && o.logoUrl ? o.logoUrl : null,
+    logoUrl: safeImageUrl(o.logoUrl),
     companyName: isStrOrNull(o.companyName) && o.companyName ? o.companyName : null,
   };
 }

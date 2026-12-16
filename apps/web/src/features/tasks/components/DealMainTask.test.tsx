@@ -17,20 +17,20 @@ const clientId = uuid();
 const dealId = uuid();
 
 describe('DealMainTask: doska kartochkasidagi asosiy vazifa (3.11)', () => {
-  it("T58: vazifa bor — «⏰ bugun 15:00»; muddati o'tgan bo'lsa belgilanadi", () => {
+  it("T58: vazifa bor — soat belgisi bilan «bugun 15:00»; muddati o'tgan bo'lsa belgilanadi", () => {
     const { container } = renderWithProviders(
       <DealMainTask
         primaryTask={{ dueAt: '2026-12-14T10:00:00.000Z', isOverdue: true }}
         clientId={clientId}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Asosiy vazifa: ⏰ bugun 15:00' })).toHaveTextContent(
-      '⏰ bugun 15:00',
+    expect(screen.getByRole('button', { name: 'Asosiy vazifa: bugun 15:00' })).toHaveTextContent(
+      'bugun 15:00',
     );
     expect(container.querySelector('.deal-main-task')).toHaveAttribute('data-overdue', 'true');
   });
 
-  it("T59: vazifa yo'q — «⚠ Vazifa yo'q»; bosilsa yaratish oynasi (mijoz va murojaat bilan)", async () => {
+  it("T59: vazifa yo'q — ogohlantirish belgisi bilan «Vazifa yo'q»; bosilsa yaratish oynasi (mijoz va murojaat bilan)", async () => {
     let body: { clientId?: string; dealId?: string } = {};
     server.use(
       http.post(`${API}/tasks`, async ({ request }) => {
@@ -42,7 +42,7 @@ describe('DealMainTask: doska kartochkasidagi asosiy vazifa (3.11)', () => {
       <DealMainTask primaryTask={null} clientId={clientId} dealId={dealId} />,
     );
     expect(container.querySelector('.deal-main-task')).toHaveAttribute('data-empty', 'true');
-    await user.click(screen.getByRole('button', { name: "Vazifa qo'yish" }));
+    await user.click(screen.getByRole('button', { name: "Vazifa yo'q — Vazifa qo'yish" }));
     const d = await screen.findByRole('dialog', { name: 'Yangi vazifa' });
     await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -85,8 +85,23 @@ describe('DealMainTask: doska kartochkasidagi asosiy vazifa (3.11)', () => {
     expect(await screen.findByLabelText('Nima qilish kerak')).toHaveValue('Bevosita');
   });
 
-  it("T62: ixcham ko'rinishda vazifa yo'q — faqat ⚠ belgisi", () => {
+  it("T62: ixcham (doska kartochkasi) — vazifa yo'q: belgi `aria-hidden` span ichida va «Vazifa yo'q»", () => {
     renderWithProviders(<DealMainTask primaryTask={null} clientId={clientId} compact />);
-    expect(screen.getByRole('button', { name: "Vazifa qo'yish" })).toHaveTextContent('⚠');
+    const button = screen.getByRole('button', { name: "Vazifa yo'q — Vazifa qo'yish" });
+    expect(button).toHaveTextContent("Vazifa yo'q");
+    expect(button.querySelector('span[aria-hidden="true"] svg')).not.toBeNull();
+  });
+
+  it("T62b: ixcham — bugungi vazifa faqat vaqt bilan, nomda to'liq muddat", () => {
+    renderWithProviders(
+      <DealMainTask
+        primaryTask={{ dueAt: '2026-12-14T10:00:00.000Z', isOverdue: false }}
+        clientId={clientId}
+        compact
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Asosiy vazifa: bugun 15:00' })).toHaveTextContent(
+      /^15:00$/,
+    );
   });
 });

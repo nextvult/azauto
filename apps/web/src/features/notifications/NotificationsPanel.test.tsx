@@ -107,6 +107,17 @@ describe('NotificationsPanel (manba 3.5, 3.16.5)', () => {
     expect(within(button).getByText('99+')).toBeInTheDocument();
   });
 
+  it("o'qilmagan yo'q — qo'ng'iroq baribir ko'rinadigan belgiga ega (bo'sh tugma emas)", async () => {
+    setup([], { notificationsUnread: 0 });
+    const button = await bell();
+    // Bo'sh `<span data-icon>` bilan tugma ko'rinmay qolgan edi (jonli sinov): endi maketdagi SVG belgi.
+    const icon = button.querySelector('[data-icon="bell"]');
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+    expect(icon?.querySelector('svg path')).not.toBeNull();
+    expect(button.textContent?.trim()).toBe('');
+    expect(button.querySelector('.ui-badge')).toBeNull();
+  });
+
   it("bo'sh — «Bildirishnoma yo'q»", async () => {
     const { user } = setup([], { notificationsUnread: 0 });
     const dialog = await openPanel(user);
@@ -123,6 +134,16 @@ describe('NotificationsPanel (manba 3.5, 3.16.5)', () => {
     const dialog = await openPanel(user);
     expect(await within(dialog).findByRole('alert')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Qayta urinish' })).toBeInTheDocument();
+  });
+
+  it("«Hammasi» havolasi — `/notifications` sahifasiga o'tadi va panel yopiladi", async () => {
+    const { user, router } = setup();
+    const panel = await openPanel(user, 1);
+    const all = within(panel).getByRole('link', { name: 'Hammasi' });
+    expect(all).toHaveAttribute('href', '/notifications');
+    await user.click(all);
+    expect(router.state.location.pathname).toBe('/notifications');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it("F.5.5: «Ochish» — darhol o'qilgan (optimistic), mijoz kartasiga o'tadi", async () => {

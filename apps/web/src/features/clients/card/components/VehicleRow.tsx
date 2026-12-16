@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { Button, Dialog, Field, Input, Select, toast } from '@/ui';
+import { ClientsIcon } from '../../icons';
 import type { ClientVehicle } from '../../types';
 import { cardApi } from '../api';
 import { refetchClientCard, useDeleteVehicleMutation, useInvalidateCard } from '../queries';
@@ -81,35 +82,45 @@ export function VehicleRow({ clientId, vehicle }: { clientId: string; vehicle: C
 
   return (
     <section className="client-card__vehicle" aria-label={title}>
+      <div className="client-card__vehicle-head" aria-hidden="true">
+        <span className="client-card__vehicle-icon">
+          <ClientsIcon name="car" />
+        </span>
+        <span className="client-card__vehicle-title">{title}</span>
+      </div>
       {pending.fields && (
         <PendingChangesBanner onApply={pending.apply} onDiscard={pending.discard} />
       )}
-      {TEXT_FIELDS.map((f) => (
-        <Field key={f} label={t(`vehicle.field.${f}`)} error={error(f)} required={f === 'model'}>
-          <Input
-            inputMode={f === 'year' || f === 'mileageKm' ? 'numeric' : undefined}
-            value={form.value(f)}
-            onChange={(e) => form.set(f, e.target.value)}
+      <div className="client-card__rows">
+        {TEXT_FIELDS.map((f) => (
+          <Field key={f} label={t(`vehicle.field.${f}`)} error={error(f)} required={f === 'model'}>
+            <Input
+              inputMode={f === 'year' || f === 'mileageKm' ? 'numeric' : undefined}
+              value={form.value(f)}
+              onChange={(e) => form.set(f, e.target.value)}
+            />
+          </Field>
+        ))}
+        <Field label={t('vehicle.field.vehicleTypeCode')} error={error('vehicleTypeCode')}>
+          <Select
+            value={form.value('vehicleTypeCode')}
+            placeholder={t('field.notSelected')}
+            options={types}
+            onChange={(e) => form.set('vehicleTypeCode', e.target.value, { immediate: true })}
           />
         </Field>
-      ))}
-      <Field label={t('vehicle.field.vehicleTypeCode')} error={error('vehicleTypeCode')}>
-        <Select
-          value={form.value('vehicleTypeCode')}
-          placeholder={t('field.notSelected')}
-          options={types}
-          onChange={(e) => form.set('vehicleTypeCode', e.target.value, { immediate: true })}
+      </div>
+      <div className="client-card__vehicle-foot">
+        <SaveStatus
+          status={form.status}
+          serverError={form.serverError}
+          onRetry={form.flush}
+          label={t('status.vehicleLabel', { model: title })}
         />
-      </Field>
-      <SaveStatus
-        status={form.status}
-        serverError={form.serverError}
-        onRetry={form.flush}
-        label={t('status.vehicleLabel', { model: title })}
-      />
-      <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-        {t('vehicle.delete')}
-      </Button>
+        <Button variant="ghost" data-size="sm" onClick={() => setConfirmDelete(true)}>
+          {t('vehicle.delete')}
+        </Button>
+      </div>
       <Dialog
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}

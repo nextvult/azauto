@@ -11,6 +11,7 @@ import {
   type FormDraft,
   type MapTarget,
 } from '../formModel';
+import { LsIcon } from '../icons';
 
 type Props = {
   form: FormDraft;
@@ -41,7 +42,7 @@ export function FormFieldsEditor({ form, onChange, mapTargets, error }: Props) {
         const n = i + 1;
         return (
           <fieldset key={f.uid} className="ls-field-row">
-            <legend>{t('fields.row', { n })}</legend>
+            <legend className="ls-field-row__legend">{t('fields.row', { n })}</legend>
             <Field label={t('fields.label')} required error={error(`form.fields.${i}.label`)}>
               <Input
                 value={f.label}
@@ -82,29 +83,36 @@ export function FormFieldsEditor({ form, onChange, mapTargets, error }: Props) {
               checked={f.required}
               onChange={(e) => set(i, { required: e.target.checked })}
             />
-            <div className="ls-field-row__actions">
+            <div className="ls-field-row__actions settings-icon-actions">
               <Button
                 variant="ghost"
+                data-size="sm"
+                data-icon-only=""
                 aria-label={t('fields.upLabel', { n })}
                 disabled={i === 0}
                 onClick={() => onChange(moveField(form, i, -1))}
               >
-                {t('fields.up')}
+                <LsIcon name="up" />
               </Button>
               <Button
                 variant="ghost"
+                data-size="sm"
+                data-icon-only=""
                 aria-label={t('fields.downLabel', { n })}
                 disabled={i === last}
                 onClick={() => onChange(moveField(form, i, 1))}
               >
-                {t('fields.down')}
+                <LsIcon name="down" />
               </Button>
               <Button
                 variant="ghost"
+                data-size="sm"
+                data-icon-only=""
+                className="settings-danger-icon"
                 aria-label={t('fields.removeLabel', { n })}
                 onClick={() => onChange(removeField(form, i))}
               >
-                {t('fields.remove')}
+                <LsIcon name="close" />
               </Button>
             </div>
           </fieldset>
@@ -116,6 +124,8 @@ export function FormFieldsEditor({ form, onChange, mapTargets, error }: Props) {
         </p>
       )}
       <Button
+        data-size="sm"
+        className="ls-fields__add"
         onClick={() => onChange(addField(form))}
         disabled={form.fields.length >= LIMITS.maxFields}
       >

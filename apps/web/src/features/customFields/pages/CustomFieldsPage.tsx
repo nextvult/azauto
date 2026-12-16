@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage, isApiError } from '@/api/errors';
 import { useCustomFieldsQuery, usePublicSettingsQuery } from '@/app/bootQueries';
 import { useSegment } from '@/app/segmentStore';
+import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import { Banner, Button, Dialog, ErrorState, Spinner, toast } from '@/ui';
 import { CardPreview } from '../components/CardPreview';
 import { FieldRowEditor } from '../components/FieldRowEditor';
+import { CfIcon } from '../icons';
 import {
   isDirty,
   LIMITS,
@@ -54,6 +56,10 @@ export default function CustomFieldsPage() {
   const [serverErrors, setServerErrors] = useState<RowErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<FieldRow | null>(null);
+  useUnsavedChangesGuard(
+    edited !== null && query.data !== undefined && !save.isPending && isDirty(edited, query.data),
+    t('unsavedLeave'),
+  );
 
   if (query.isPending) return <Spinner label={t('common:loading')} />;
   if (query.isError) {
@@ -116,18 +122,36 @@ export default function CustomFieldsPage() {
   };
 
   return (
-    <div className="cf-page">
-      <header className="cf-page__head">
-        <p className="cf-hint">{t('intro')}</p>
-      </header>
+    <div className="cf-page settings-stack">
+      {formError && (
+        <Banner tone="danger" role="alert">
+          {formError}
+        </Banner>
+      )}
       <div className="cf-layout">
-        <div className="cf-main">
-          {formError && (
-            <Banner tone="danger" role="alert">
-              {formError}
-            </Banner>
+        <section className="settings-card cf-main" aria-labelledby="cf-list-title">
+          <header className="settings-card__head">
+            <div className="settings-card__heading">
+              <h2 id="cf-list-title" className="settings-card__title">
+                <CfIcon name="tag" />
+                {t('listTitle')}
+              </h2>
+            </div>
+          </header>
+          {rows.length > 0 && (
+            <div
+              className="cf-row cf-row--head"
+              data-segment={showSegment || undefined}
+              aria-hidden="true"
+            >
+              <span>№</span>
+              <span>{t('row.name')}</span>
+              <span>{t('row.type')}</span>
+              {showSegment && <span>{t('row.segment')}</span>}
+              <span />
+            </div>
           )}
-          {rows.length === 0 && <p className="cf-hint">{t('empty')}</p>}
+          {rows.length === 0 && <p className="cf-hint cf-empty">{t('empty')}</p>}
           {rows.map((row, i) => (
             <FieldRowEditor
               key={row.uid}
@@ -144,6 +168,7 @@ export default function CustomFieldsPage() {
           ))}
           <div className="cf-toolbar">
             <Button
+              data-size="sm"
               onClick={() => change([...rows, newRow()])}
               disabled={rows.length >= LIMITS.fields}
             >
@@ -152,11 +177,13 @@ export default function CustomFieldsPage() {
           </div>
           {ideas.length > 0 && (
             <div className="cf-ideas" role="group" aria-label={t('ideas.title')}>
-              <span className="cf-hint">{t('ideas.title')}</span>
+              <span className="cf-ideas__title">{t('ideas.title')}</span>
               {ideas.map((idea) => (
                 <Button
                   key={idea.key}
                   variant="ghost"
+                  data-size="sm"
+                  className="cf-chip"
                   disabled={rows.length >= LIMITS.fields}
                   onClick={() =>
                     change([...rows, newRow({ name: t(`ideas.${idea.key}`), type: idea.type })])
@@ -167,14 +194,21 @@ export default function CustomFieldsPage() {
               ))}
             </div>
           )}
-          <div className="cf-toolbar">
-            <Button variant="primary" loading={save.isPending} disabled={!dirty} onClick={onSave}>
-              {t('common:save')}
-            </Button>
-            {dirty && <span className="cf-hint">{t('unsaved')}</span>}
-          </div>
-        </div>
+        </section>
         <CardPreview rows={rows} segment={segment} />
+      </div>
+      <div className="settings-savebar">
+        <span className="settings-savebar__text">
+          {dirty && (
+            <>
+              <CfIcon name="history" />
+              {t('unsaved')}
+            </>
+          )}
+        </span>
+        <Button variant="primary" loading={save.isPending} disabled={!dirty} onClick={onSave}>
+          {t('common:save')}
+        </Button>
       </div>
 
       <Dialog

@@ -1,5 +1,5 @@
 import { settingDefault, TASK_COLUMNS, type TaskColumn as ColumnId } from '@azauto/shared';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { errorMessage, isApiError } from '@/api/errors';
@@ -11,6 +11,15 @@ import { useSearchTerm } from '@/lib/useSearchQuery';
 import { Button, ErrorState, Field, Input, Select, Spinner, Tabs } from '@/ui';
 import { CompleteTaskDialog } from '../components/CompleteTaskDialog';
 import { DoneList } from '../components/DoneList';
+import {
+  IconCheck,
+  IconFilter,
+  IconList,
+  IconPlus,
+  IconRepeat,
+  IconRobot,
+  IconSearch,
+} from '../components/icons';
 import { TaskColumn } from '../components/TaskColumn';
 import { TaskDialog } from '../components/TaskDialog';
 import { presetDueAt, type DuePreset } from '../due';
@@ -97,6 +106,25 @@ export default function TasksPage() {
   const ownerOptions = (owners.query.data ?? []).map((o) => ({ value: o.id, label: o.name }));
   const c = counts.data;
 
+  /** Ko'rinish chipi (maket `.chip`): faol holat `aria-pressed`, son alohida belgida. */
+  const chip = (
+    key: string,
+    pressed: boolean,
+    onClick: () => void,
+    icon: ReactNode,
+    text: string,
+    n?: number,
+  ) => (
+    <button key={key} type="button" className="tasks-chip" aria-pressed={pressed} onClick={onClick}>
+      {icon}
+      {text}
+      {/* Bo'shliq — nom «Avtomatik 3» bo'lsin («Avtomatik3» emas); flex ichida ko'rinmaydi. */}
+      {n !== undefined && ' '}
+      {n !== undefined && <span className="tasks-chip__count">{n}</span>}
+    </button>
+  );
+
+  const isBoard = state.view === 'board';
   const filtersBar = (
     <form
       role="search"
@@ -104,57 +132,75 @@ export default function TasksPage() {
       className="tasks-toolbar"
       onSubmit={(e) => e.preventDefault()}
     >
-      <Field label={t('filters.search')}>
-        <Input
-          type="search"
-          value={rawQ}
-          onChange={(e) => {
-            setRawQ(e.target.value);
-            update({ q: e.target.value });
-          }}
-        />
-      </Field>
-      {readsAll && owners.canPick && (
-        <Field label={t('filters.owner')}>
-          <Select
-            options={ownerOptions}
-            placeholder={t('filters.allOwners')}
-            value={state.owner ?? ''}
-            onChange={(e) => update({ owner: e.target.value || undefined })}
+      <span className="tasks-toolbar__icon" aria-hidden="true">
+        <IconFilter />
+      </span>
+      <div className="tasks-toolbar__search">
+        <IconSearch />
+        <Field label={t('filters.search')}>
+          <Input
+            type="search"
+            placeholder={t('filters.search')}
+            value={rawQ}
+            onChange={(e) => {
+              setRawQ(e.target.value);
+              update({ q: e.target.value });
+            }}
           />
         </Field>
-      )}
-      <div className="tasks-toolbar__chips" role="group" aria-label={t('filters.view')}>
-        <Button
-          variant={state.view === 'board' && !state.only ? 'primary' : 'secondary'}
-          aria-pressed={state.view === 'board' && !state.only}
-          onClick={() => update({ view: 'board', only: undefined })}
-        >
-          {t('filters.all')}
-        </Button>
-        <Button
-          variant={state.view === 'board' && state.only === 'AUTO' ? 'primary' : 'secondary'}
-          aria-pressed={state.view === 'board' && state.only === 'AUTO'}
-          onClick={() => update({ view: 'board', only: 'AUTO' })}
-        >
-          {t('filters.auto', { n: c?.auto ?? 0 })}
-        </Button>
-        <Button
-          variant={state.view === 'board' && state.only === 'RECONTACT' ? 'primary' : 'secondary'}
-          aria-pressed={state.view === 'board' && state.only === 'RECONTACT'}
-          onClick={() => update({ view: 'board', only: 'RECONTACT' })}
-        >
-          {t('filters.recontact', { n: c?.recontact ?? 0 })}
-        </Button>
-        <Button
-          variant={state.view === 'done' ? 'primary' : 'secondary'}
-          aria-pressed={state.view === 'done'}
-          onClick={() => update({ view: 'done', only: undefined })}
-        >
-          {t('filters.doneCount', { n: c?.done ?? 0 })}
-        </Button>
       </div>
-      <Button variant="primary" onClick={() => setDialog({ kind: 'create' })}>
+      {readsAll && owners.canPick && (
+        <div className="tasks-toolbar__owner">
+          <Field label={t('filters.owner')}>
+            <Select
+              options={ownerOptions}
+              placeholder={t('filters.allOwners')}
+              value={state.owner ?? ''}
+              onChange={(e) => update({ owner: e.target.value || undefined })}
+            />
+          </Field>
+        </div>
+      )}
+      <span className="tasks-toolbar__sep" aria-hidden="true" />
+      <div className="tasks-toolbar__chips" role="group" aria-label={t('filters.view')}>
+        {chip(
+          'all',
+          isBoard && !state.only,
+          () => update({ view: 'board', only: undefined }),
+          <IconList />,
+          t('filters.all'),
+        )}
+        {chip(
+          'auto',
+          isBoard && state.only === 'AUTO',
+          () => update({ view: 'board', only: 'AUTO' }),
+          <IconRobot />,
+          t('filters.auto'),
+          c?.auto ?? 0,
+        )}
+        {chip(
+          'recontact',
+          isBoard && state.only === 'RECONTACT',
+          () => update({ view: 'board', only: 'RECONTACT' }),
+          <IconRepeat />,
+          t('filters.recontact'),
+          c?.recontact ?? 0,
+        )}
+        {chip(
+          'done',
+          state.view === 'done',
+          () => update({ view: 'done', only: undefined }),
+          <IconCheck />,
+          t('filters.doneCount'),
+          c?.done ?? 0,
+        )}
+      </div>
+      <Button
+        variant="primary"
+        className="tasks-toolbar__new"
+        onClick={() => setDialog({ kind: 'create' })}
+      >
+        <IconPlus />
         {t('page.new')}
       </Button>
     </form>
@@ -220,7 +266,7 @@ export default function TasksPage() {
 
   return (
     // Sahifa sarlavhasi (h1) Shell'ning yuqori panelida (`handle.title`), bu yerda takrorlanmaydi.
-    <section aria-label={t('title')}>
+    <section className="tasks-page" aria-label={t('title')}>
       {filtersBar}
       {content}
       <TaskDialog

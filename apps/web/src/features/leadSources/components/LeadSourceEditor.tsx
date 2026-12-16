@@ -172,6 +172,7 @@ export function LeadSourceEditor({ source, segment, onClose }: Props) {
       open
       onClose={onClose}
       dismissOnOverlay={false}
+      size={draft.form ? 'lg' : 'md'}
       title={source ? t('editor.editTitle', { name: source.name }) : t('editor.createTitle')}
       footer={
         <>
@@ -190,7 +191,7 @@ export function LeadSourceEditor({ source, segment, onClose }: Props) {
             </Banner>
           )}
           <fieldset className="ls-editor__group">
-            <legend>{t('editor.main')}</legend>
+            <legend className="ls-editor__legend">{t('editor.main')}</legend>
             <Field label={t('editor.name')} required error={error('name')}>
               <Input
                 value={draft.name}
@@ -229,7 +230,7 @@ export function LeadSourceEditor({ source, segment, onClose }: Props) {
           {draft.form && (
             <>
               <fieldset className="ls-editor__group">
-                <legend>{t('editor.fieldsTitle')}</legend>
+                <legend className="ls-editor__legend">{t('editor.fieldsTitle')}</legend>
                 <FormFieldsEditor
                   form={draft.form}
                   onChange={changeForm}
@@ -238,7 +239,7 @@ export function LeadSourceEditor({ source, segment, onClose }: Props) {
                 />
               </fieldset>
               <fieldset className="ls-editor__group">
-                <legend>{t('editor.appearance')}</legend>
+                <legend className="ls-editor__legend">{t('editor.appearance')}</legend>
                 <Field label={t('editor.formTitle')} required error={error('form.title')}>
                   <Input
                     value={draft.form.title}

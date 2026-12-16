@@ -110,6 +110,16 @@ describe('ConversationsPage — ro`yxat (F.8.2)', () => {
     expect(rowB.getByText("Mas'ulsiz")).toBeInTheDocument();
   });
 
+  it('avatar: xavfli sxemali URL `<img>` ga berilmaydi (bosh harflar), https — rasm', async () => {
+    const bad = makeConversation({ name: 'Vali Xss', avatarUrl: "javascript:window.__xss='a'" });
+    const ok = makeConversation({ name: 'Ali Rasm', avatarUrl: 'https://cdn.example.uz/a.png' });
+    setup({ pages: [[bad, ok]] });
+    const badRow = await screen.findByRole('link', { name: /Vali Xss/ });
+    expect(badRow.querySelector('img')).toBeNull();
+    const okRow = screen.getByRole('link', { name: /Ali Rasm/ });
+    expect(okRow.querySelector('img')).toHaveAttribute('src', 'https://cdn.example.uz/a.png');
+  });
+
   it("preview 70 belgigacha qirqiladi; matnsiz xabar turi bilan ko'rsatiladi", async () => {
     const long = makeConversation({
       name: 'Uzun',
@@ -247,10 +257,13 @@ describe('ConversationsPage — realtime (F.6.2)', () => {
   it("conversation.updated: o'qilmagan soni oshadi, qator tepaga ko'tariladi, sonlar 2 s dan keyin qayta olinadi", async () => {
     const a = makeConversation({ name: 'Ali' });
     const b = makeConversation({ name: 'Vali' });
-    const { socket, counts } = setup({ pages: [[b, a]] });
+    const { socket, counts, queryClient } = setup({ pages: [[b, a]] });
     await screen.findByText('Ali');
     await screen.findByRole('tab', { name: /Javobsiz/ });
     const before = counts.seen.length;
+    // Menyu sanog'i (`GET /badges`): server `badges.changed` yubormaydi — shu hodisadan keyin eskiradi.
+    const badgesKey = [...conversationKeys.navBadges, 'RETAIL'];
+    queryClient.setQueryData(badgesKey, { conversationsUnread: 1 });
 
     act(() => {
       socket.serverEmit('conversation.updated', {
@@ -266,6 +279,7 @@ describe('ConversationsPage — realtime (F.6.2)', () => {
     expect(within(rowOf('Ali')).getByText('4')).toBeInTheDocument();
     expect(counts.seen.length).toBe(before);
     await waitFor(() => expect(counts.seen.length).toBe(before + 1), { timeout: 4000 });
+    expect(queryClient.getQueryState(badgesKey)?.isInvalidated).toBe(true);
   });
 
   it("conversation.updated: operator uchun boshqa xodimning suhbati ro'yxatdan ketadi, admin uchun qoladi", async () => {

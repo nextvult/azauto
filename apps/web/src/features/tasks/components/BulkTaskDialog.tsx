@@ -1,14 +1,16 @@
 import { settingDefault, taskBulkBody } from '@azauto/shared';
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { errorMessage, validationErrorFromZod } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { usePermission } from '@/auth/usePermission';
 import { Banner, Button, Dialog, Field, Input, Textarea, toast } from '@/ui';
 import { defaultDueAt } from '../due';
-import { useBulkTask } from '../queries';
+import { useBulkTask, useClientName } from '../queries';
 import type { TaskBulkResult } from '../types';
 import { fromInputValue, toInputValue } from '../zoned';
+import { IconInfo } from './icons';
 import '../tasks.css';
 
 export type BulkTaskDialogProps = {
@@ -24,6 +26,20 @@ export function BulkTaskDialog(props: BulkTaskDialogProps) {
   const allowed = usePermission('tasks.bulk');
   if (!props.open || !allowed) return null;
   return <BulkBody {...props} />;
+}
+
+/** Nomi so'raladigan o'tkazib yuborilganlar soni (ko'pi bo'lsa qolgani — havola). */
+const NAME_LOOKUPS = 50;
+
+/** O'tkazib yuborilgan mijoz: javobda faqat `clientId` — nomi alohida so'raladi, havola kartaga. */
+function SkippedClient({ clientId, lookup }: { clientId: string; lookup: boolean }) {
+  const { t } = useTranslation('tasks');
+  // «topilmadi» va boshqa bo'lim mijozini so'rash befoyda (404/403): faqat havola.
+  const q = useClientName(clientId, lookup);
+  const label = q.data?.name
+    ? `#${q.data.number} ${q.data.name}`
+    : t('bulk.clientFallback', { id: clientId.slice(-6) });
+  return <Link to={`/clients/${clientId}`}>{label}</Link>;
 }
 
 function BulkBody({ onClose, clientIds, onDone }: BulkTaskDialogProps) {
@@ -84,7 +100,9 @@ function BulkBody({ onClose, clientIds, onDone }: BulkTaskDialogProps) {
           </Button>
         ) : (
           <>
-            <Button onClick={onClose}>{t('common:cancel')}</Button>
+            <Button variant="ghost" onClick={onClose}>
+              {t('common:cancel')}
+            </Button>
             <Button type="submit" form={formId} variant="primary" loading={bulk.isPending}>
               {t('bulk.submit')}
             </Button>
@@ -97,11 +115,19 @@ function BulkBody({ onClose, clientIds, onDone }: BulkTaskDialogProps) {
           <Banner tone="info">
             {t('bulk.done', { created: result.created, updated: result.updated })}
           </Banner>
-          <p>{t('bulk.skippedTitle', { n: result.skipped.length })}</p>
-          <ul>
-            {result.skipped.map((s) => (
+          <p className="task-bulk__skipped-title">
+            {t('bulk.skippedTitle', { n: result.skipped.length })}
+          </p>
+          <ul className="task-bulk__skipped">
+            {result.skipped.map((s, i) => (
               <li key={s.clientId}>
-                <code>{s.clientId}</code> — {t(`bulk.reason.${s.reason}`)}
+                <SkippedClient
+                  clientId={s.clientId}
+                  lookup={
+                    i < NAME_LOOKUPS && s.reason !== 'NOT_FOUND' && s.reason !== 'OTHER_SEGMENT'
+                  }
+                />{' '}
+                — {t(`bulk.reason.${s.reason}`)}
               </li>
             ))}
           </ul>
@@ -117,7 +143,10 @@ function BulkBody({ onClose, clientIds, onDone }: BulkTaskDialogProps) {
           }}
         >
           {serverError && <Banner tone="danger">{serverError}</Banner>}
-          <p className="task-dialog-note">{t('bulk.info', { n: unique.length })}</p>
+          <p className="task-dialog-note">
+            <IconInfo />
+            <span>{t('bulk.info', { n: unique.length })}</span>
+          </p>
           <Field label={t('bulk.text')} error={errors.text} required>
             <Textarea
               rows={3}

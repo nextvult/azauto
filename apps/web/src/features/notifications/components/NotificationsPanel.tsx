@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { useEscStack } from '@/lib/hotkeys';
 import { PushPrompt } from '@/pwa';
 import { Badge, Button } from '@/ui';
@@ -7,6 +8,7 @@ import { useBadgeCount } from '../badges';
 import { useOpenNotification, useRegisterNotificationOpener } from '../open';
 import { useMarkAllNotificationsRead } from '../queries';
 import type { NotificationItem } from '../types';
+import { IconBell, IconCheckDouble } from './icons';
 import { NotificationsList } from './NotificationsList';
 import '../notifications.css';
 
@@ -32,12 +34,17 @@ export function NotificationsContent(props: {
     <>
       <header className="notif-panel__header">
         {!props.hideTitle && <h2>{t('title')}</h2>}
+        {unread ? (
+          <span className="notif-panel__new">{t('newCount', { count: unread })}</span>
+        ) : null}
         <Button
           variant="ghost"
+          className="notif-panel__mark"
           loading={markAll.isPending}
           disabled={!unread}
           onClick={() => markAll.mutate()}
         >
+          <IconCheckDouble />
           {t('markAllRead')}
         </Button>
       </header>
@@ -47,7 +54,7 @@ export function NotificationsContent(props: {
 }
 
 /**
- * Yuqori paneldagi qo'ng'iroq 🔔 (manba 3.2, 3.5; F.12.6 `TopBar.slots.notifications`): o'qilmaganlar
+ * Yuqori paneldagi qo'ng'iroq (manba 3.2, 3.5; F.12.6 `TopBar.slots.notifications`): o'qilmaganlar
  * soni (99 dan oshsa «99+»), bosilsa bildirishnomalar oynasi. Doim chizilgani uchun ekran
  * bildirishnomasidan «Ochish» va Web Push taklifi ham shu yerda ulanadi (ovoz yoqilganda ekran
  * bildirishnomasi ruxsati — xodim menyusida, `UserMenu`).
@@ -77,15 +84,19 @@ export function NotificationsPanel(): ReactNode {
     <div className="notif-bell" ref={rootRef}>
       <Button
         variant="ghost"
+        className="notif-bell__button"
         aria-label={label}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="notif-bell__icon" aria-hidden="true" data-icon="bell" />
+        {/* Maketdagi qo'ng'iroq belgisi (inline SVG): sanoq 0 bo'lsa ham tugma ko'rinib turadi. */}
+        <span className="notif-bell__icon" aria-hidden="true" data-icon="bell">
+          <IconBell />
+        </span>
         {unread && (
-          <span aria-hidden="true">
+          <span className="notif-bell__count" aria-hidden="true">
             <Badge tone="danger">{unread > 99 ? '99+' : String(unread)}</Badge>
           </span>
         )}
@@ -93,6 +104,12 @@ export function NotificationsPanel(): ReactNode {
       {open && (
         <div id={panelId} className="notif-panel" role="dialog" aria-label={t('title')}>
           <NotificationsContent onOpened={() => setOpen(false)} />
+          {/* `/notifications` sahifasiga yagona yo'l (menyu punkti yo'q, router.tsx). */}
+          <footer className="notif-panel__footer">
+            <Link to="/notifications" className="notif-panel__all" onClick={() => setOpen(false)}>
+              {t('viewAll')}
+            </Link>
+          </footer>
         </div>
       )}
       <PushPrompt />

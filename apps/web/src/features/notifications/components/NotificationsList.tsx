@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { EmptyState, ErrorState, Spinner } from '@/ui';
+import { NEXT_PAGE_ONCE } from '@/lib/infinite';
 import { useNotificationsList } from '../queries';
 import type { NotificationItem } from '../types';
 import { NotificationRow } from './NotificationRow';
@@ -41,7 +42,7 @@ export function NotificationsList(props: {
   const { hasNextPage, isFetchingNextPage, fetchNextPage, isError } = query;
   useEffect(() => {
     if (!hasNextPage || isFetchingNextPage || isError) return;
-    if (lastIndex >= items.length - PREFETCH_ROWS) void fetchNextPage();
+    if (lastIndex >= items.length - PREFETCH_ROWS) void fetchNextPage(NEXT_PAGE_ONCE);
   }, [lastIndex, items.length, hasNextPage, isFetchingNextPage, isError, fetchNextPage]);
 
   if (query.isPending) return <Spinner />;

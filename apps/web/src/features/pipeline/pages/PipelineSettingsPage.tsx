@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, isApiError } from '@/api/errors';
 import { usePipelineStagesQuery, type PipelineStage } from '@/app/bootQueries';
+import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import {
   Banner,
   Button,
@@ -16,6 +17,7 @@ import {
   VisuallyHidden,
 } from '@/ui';
 import { SegmentTabs } from '../components/SegmentTabs';
+import { PipelineIcon } from '../icons';
 import { useSaveStages } from '../queries';
 import {
   fromStages,
@@ -25,6 +27,7 @@ import {
   newRow,
   STAGE_NAME_MAX,
   STAGE_ROLE_OPTIONS,
+  stageDisplayName,
   toBody,
   updateRow,
   usedRoles,
@@ -46,7 +49,7 @@ function detailsOf(e: unknown): Record<string, unknown> {
 
 /** F.8.1 `/settings/pipeline` — Voronka bosqichlari (`settings.manage`), manba 4.1. */
 export default function PipelineSettingsPage() {
-  const { t } = useTranslation('pipeline');
+  const { t, i18n } = useTranslation('pipeline');
   const { segment, canSwitch, setSegment } = useSettingsSegment();
   const query = usePipelineStagesQuery(segment);
   const save = useSaveStages(segment);
@@ -60,6 +63,7 @@ export default function PipelineSettingsPage() {
   const rows = draft ?? (stages ? fromStages(stages) : []);
   const dirty = draft !== null && stages !== undefined && isDirty(draft, stages);
   const errors = validateRows(rows);
+  useUnsavedChangesGuard(dirty && !save.isPending, t('unsaved.leave'));
 
   const edit = (fn: (rows: StageRow[]) => StageRow[]) => {
     if (!stages) return;
@@ -114,10 +118,12 @@ export default function PipelineSettingsPage() {
   const blockedId = failure?.kind === 'notEmpty' ? failure.stage?.id : undefined;
 
   return (
-    <section className="pipeline-page" aria-label={t('title')}>
-      <p>{t('description')}</p>
-
-      {canSwitch && <SegmentTabs value={segment} onChange={switchSegment} />}
+    <section className="pipeline-page settings-stack" aria-label={t('title')}>
+      {canSwitch && (
+        <div className="pipeline-segment">
+          <SegmentTabs value={segment} onChange={switchSegment} />
+        </div>
+      )}
 
       {query.isPending ? (
         <Spinner label={t('loading')} />
@@ -133,170 +139,226 @@ export default function PipelineSettingsPage() {
             <Banner tone="danger" role="alert">
               {failure.kind === 'notEmpty'
                 ? t('errors.notEmpty', {
-                    name: failure.stage?.nameUz ?? t('errors.unknownStage'),
+                    name: failure.stage
+                      ? stageDisplayName(failure.stage, i18n.language)
+                      : t('errors.unknownStage'),
                     count: failure.count ?? 0,
                   })
                 : failure.message}
             </Banner>
           )}
 
-          <ol className="pipeline-stages" aria-label={t('list.label')}>
-            {rows.map((row, i) => {
-              const rowErrors = showErrors ? errors.get(row.key) : undefined;
-              const n = i + 1;
-              const taken = usedRoles(rows, row.key);
-              const nameError = rowErrors?.nameUz
-                ? t(
-                    rowErrors.nameUz === 'required'
-                      ? 'validation.nameRequired'
-                      : 'validation.nameTooLong',
-                    {
-                      max: STAGE_NAME_MAX,
-                    },
-                  )
-                : undefined;
-              const ruError = rowErrors?.nameRu
-                ? t('validation.nameTooLong', { max: STAGE_NAME_MAX })
-                : undefined;
-              return (
-                <li key={row.key} className="pipeline-stage" data-blocked={row.id === blockedId}>
-                  <span className="pipeline-stage__index" aria-hidden>
-                    {n}
-                  </span>
-                  <Field
-                    label={
-                      <>
-                        {t('row.color')}
-                        <VisuallyHidden> {n}</VisuallyHidden>
-                      </>
-                    }
+          <section className="settings-card" aria-labelledby="pipeline-stages-title">
+            <header className="settings-card__head">
+              <div className="settings-card__heading">
+                <h2 id="pipeline-stages-title" className="settings-card__title">
+                  <PipelineIcon name="pipeline" />
+                  {t('list.title')}
+                </h2>
+                <p className="settings-card__hint">{t('row.nameRuHint')}</p>
+              </div>
+            </header>
+            <div className="pipeline-stage pipeline-stage--head" aria-hidden="true">
+              <span>№</span>
+              <span>{t('row.color')}</span>
+              <span>{t('row.nameUz')}</span>
+              <span>{t('row.nameRu')}</span>
+              <span>{t('row.role')}</span>
+              <span />
+            </div>
+            <ol className="pipeline-stages" aria-label={t('list.label')}>
+              {rows.map((row, i) => {
+                const rowErrors = showErrors ? errors.get(row.key) : undefined;
+                const n = i + 1;
+                const taken = usedRoles(rows, row.key);
+                const nameError = rowErrors?.nameUz
+                  ? t(
+                      rowErrors.nameUz === 'required'
+                        ? 'validation.nameRequired'
+                        : 'validation.nameTooLong',
+                      {
+                        max: STAGE_NAME_MAX,
+                      },
+                    )
+                  : undefined;
+                const ruError = rowErrors?.nameRu
+                  ? t('validation.nameTooLong', { max: STAGE_NAME_MAX })
+                  : undefined;
+                return (
+                  <li
+                    key={row.key}
+                    className="pipeline-stage"
+                    data-blocked={row.id === blockedId}
+                    data-new={row.id === undefined || undefined}
                   >
-                    <Input
-                      type="color"
-                      className="pipeline-stage__color"
-                      value={row.color}
-                      onChange={(e) =>
-                        edit((r) => updateRow(r, row.key, { color: e.target.value }))
+                    <span className="pipeline-stage__index" aria-hidden>
+                      {n}
+                    </span>
+                    <Field
+                      label={
+                        <>
+                          {t('row.color')}
+                          <VisuallyHidden> {n}</VisuallyHidden>
+                        </>
                       }
-                    />
-                  </Field>
-                  <Field
-                    required
-                    error={nameError}
-                    label={
-                      <>
-                        {t('row.nameUz')}
-                        <VisuallyHidden> {n}</VisuallyHidden>
-                      </>
-                    }
-                  >
-                    <Input
-                      value={row.nameUz}
-                      maxLength={STAGE_NAME_MAX}
-                      onChange={(e) =>
-                        edit((r) => updateRow(r, row.key, { nameUz: e.target.value }))
-                      }
-                    />
-                  </Field>
-                  <Field
-                    error={ruError}
-                    hint={t('row.nameRuHint')}
-                    label={
-                      <>
-                        {t('row.nameRu')}
-                        <VisuallyHidden> {n}</VisuallyHidden>
-                      </>
-                    }
-                  >
-                    <Input
-                      value={row.nameRu}
-                      maxLength={STAGE_NAME_MAX}
-                      onChange={(e) =>
-                        edit((r) => updateRow(r, row.key, { nameRu: e.target.value }))
-                      }
-                    />
-                  </Field>
-                  <Field
-                    label={
-                      <>
-                        {t('row.role')}
-                        <VisuallyHidden> {n}</VisuallyHidden>
-                      </>
-                    }
-                  >
-                    <Select
-                      value={row.role ?? ''}
-                      placeholder={t('role.none')}
-                      options={STAGE_ROLE_OPTIONS.map((role) => ({
-                        value: role,
-                        label: t(`role.${role}`),
-                        disabled: taken.has(role),
-                      }))}
-                      onChange={(e) =>
-                        edit((r) =>
-                          updateRow(r, row.key, {
-                            role: (e.target.value || null) as StageRole | null,
-                          }),
-                        )
-                      }
-                    />
-                  </Field>
-                  <div className="pipeline-stage__actions">
-                    <Button
-                      variant="ghost"
-                      disabled={i === 0}
-                      aria-label={t('row.moveUp', { n })}
-                      onClick={() => edit((r) => moveRow(r, i, -1))}
                     >
-                      ↑
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      disabled={i === rows.length - 1}
-                      aria-label={t('row.moveDown', { n })}
-                      onClick={() => edit((r) => moveRow(r, i, 1))}
+                      <Input
+                        type="color"
+                        className="pipeline-stage__color"
+                        value={row.color}
+                        onChange={(e) =>
+                          edit((r) => updateRow(r, row.key, { color: e.target.value }))
+                        }
+                      />
+                    </Field>
+                    <Field
+                      required
+                      error={nameError}
+                      label={
+                        <>
+                          {t('row.nameUz')}
+                          <VisuallyHidden> {n}</VisuallyHidden>
+                        </>
+                      }
                     >
-                      ↓
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      disabled={rows.length <= 1}
-                      aria-label={t('row.remove', { n })}
-                      onClick={() => edit((r) => r.filter((x) => x.key !== row.key))}
+                      <Input
+                        value={row.nameUz}
+                        maxLength={STAGE_NAME_MAX}
+                        onChange={(e) =>
+                          edit((r) => updateRow(r, row.key, { nameUz: e.target.value }))
+                        }
+                      />
+                    </Field>
+                    <Field
+                      error={ruError}
+                      hint={t('row.nameRuHint')}
+                      label={
+                        <>
+                          {t('row.nameRu')}
+                          <VisuallyHidden> {n}</VisuallyHidden>
+                        </>
+                      }
                     >
-                      ✕
-                    </Button>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-          {rows.length <= 1 && <p>{t('list.minOne')}</p>}
+                      <Input
+                        value={row.nameRu}
+                        maxLength={STAGE_NAME_MAX}
+                        onChange={(e) =>
+                          edit((r) => updateRow(r, row.key, { nameRu: e.target.value }))
+                        }
+                      />
+                    </Field>
+                    <Field
+                      label={
+                        <>
+                          {t('row.role')}
+                          <VisuallyHidden> {n}</VisuallyHidden>
+                        </>
+                      }
+                    >
+                      <Select
+                        value={row.role ?? ''}
+                        placeholder={t('role.none')}
+                        options={STAGE_ROLE_OPTIONS.map((role) => ({
+                          value: role,
+                          label: t(`role.${role}`),
+                          disabled: taken.has(role),
+                        }))}
+                        onChange={(e) =>
+                          edit((r) =>
+                            updateRow(r, row.key, {
+                              role: (e.target.value || null) as StageRole | null,
+                            }),
+                          )
+                        }
+                      />
+                    </Field>
+                    <div className="pipeline-stage__actions settings-icon-actions">
+                      <Button
+                        variant="ghost"
+                        data-size="sm"
+                        data-icon-only=""
+                        disabled={i === 0}
+                        aria-label={t('row.moveUp', { n })}
+                        onClick={() => edit((r) => moveRow(r, i, -1))}
+                      >
+                        <PipelineIcon name="up" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        data-size="sm"
+                        data-icon-only=""
+                        disabled={i === rows.length - 1}
+                        aria-label={t('row.moveDown', { n })}
+                        onClick={() => edit((r) => moveRow(r, i, 1))}
+                      >
+                        <PipelineIcon name="down" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        data-size="sm"
+                        data-icon-only=""
+                        className="settings-danger-icon"
+                        disabled={rows.length <= 1}
+                        aria-label={t('row.remove', { n })}
+                        onClick={() => edit((r) => r.filter((x) => x.key !== row.key))}
+                      >
+                        <PipelineIcon name="close" />
+                      </Button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
 
-          <div className="pipeline-actions">
-            <Button
-              disabled={rows.length >= MAX_STAGES}
-              onClick={() => edit((r) => [...r, newRow(t('row.newName'))])}
-            >
-              {t('actions.add')}
+            <div className="pipeline-system">
+              <h3>{t('system.title')}</h3>
+              <ul>
+                <li>
+                  <PipelineIcon name="lock" />
+                  <span className="pipeline-system__dot" data-kind="won" aria-hidden="true" />
+                  <span>
+                    <strong>{t('system.won')}</strong>: {t('system.wonHint')}
+                  </span>
+                </li>
+                <li>
+                  <PipelineIcon name="lock" />
+                  <span className="pipeline-system__dot" data-kind="lost" aria-hidden="true" />
+                  <span>
+                    <strong>{t('system.lost')}</strong>: {t('system.lostHint')}
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="settings-card__foot">
+              <Button
+                data-size="sm"
+                disabled={rows.length >= MAX_STAGES}
+                onClick={() => edit((r) => [...r, newRow(t('row.newName'))])}
+              >
+                <PipelineIcon name="plus" />
+                {t('actions.add')}
+              </Button>
+              {rows.length <= 1 && <p className="settings-hint">{t('list.minOne')}</p>}
+            </div>
+          </section>
+
+          <div className="settings-savebar">
+            <span className="settings-savebar__text">
+              {dirty && (
+                <>
+                  <PipelineIcon name="history" />
+                  {t('unsaved.title')}
+                </>
+              )}
+            </span>
+            <Button disabled={!dirty || save.isPending} onClick={discard}>
+              {t('actions.cancel')}
             </Button>
             <Button variant="primary" loading={save.isPending} disabled={!dirty} onClick={submit}>
               {t('actions.save')}
             </Button>
-            <Button disabled={!dirty || save.isPending} onClick={discard}>
-              {t('actions.cancel')}
-            </Button>
           </div>
-
-          <h3>{t('system.title')}</h3>
-          <ul className="pipeline-system">
-            <li>
-              <strong>{t('system.won')}</strong>: {t('system.wonHint')}
-            </li>
-            <li>
-              <strong>{t('system.lost')}</strong>: {t('system.lostHint')}
-            </li>
-          </ul>
         </>
       )}
 

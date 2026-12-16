@@ -98,7 +98,10 @@ export function useClientForm(card: ClientCard, defs: readonly CustomField[]) {
     (field: keyof ClientFormValues, value: unknown) => normalizeClientField(field, value, defsById),
     [defsById],
   );
-  const lastSaved = useRef<{ fields: Set<string>; at: number } | null>(null);
+  // Yo'ldagi va yaqinda tugagan saqlashlar. Socket aks-sadosi ko'pincha PATCH javobidan OLDIN keladi
+  // (server tranzaksiya ichida e'lon qiladi), shuning uchun maydonlar so'rov yuborilishidan oldin
+  // yoziladi; `at` — javob kelgan vaqt (yo'lda bo'lsa `null`).
+  const recentSaves = useRef<Array<{ fields: Set<string>; at: number | null }>>([]);
 
   const form = useAutosaveForm<ClientFormValues>({
     entity: CLIENT_ENTITY,
@@ -108,11 +111,20 @@ export function useClientForm(card: ClientCard, defs: readonly CustomField[]) {
     normalize,
     validate: (patch) => validateClientPatch(patch, defsById),
     save: async (patch, version, o) => {
-      const next = await cardApi.patch(card.id, { ...toClientPatch(patch), version }, o);
-      lastSaved.current = {
+      const entry = {
         fields: new Set(Object.keys(patch).map(serverFieldOf)),
-        at: Date.now(),
+        at: null as number | null,
       };
+      recentSaves.current.push(entry);
+      let next: ClientCard;
+      try {
+        next = await cardApi.patch(card.id, { ...toClientPatch(patch), version }, o);
+      } catch (err) {
+        // Muvaffaqiyatsiz saqlashning aks-sadosi bo'lmaydi.
+        recentSaves.current = recentSaves.current.filter((e) => e !== entry);
+        throw err;
+      }
+      entry.at = Date.now();
       qc.setQueryData(clientKeys.detail(card.id), next);
       // Ro'yxat qatori (ism, telefon…) ham eskirdi; faol bo'lmasa faqat belgilanadi (F.5.2.1).
       void qc.invalidateQueries({ queryKey: clientKeys.all(next.segment) });
@@ -126,9 +138,10 @@ export function useClientForm(card: ClientCard, defs: readonly CustomField[]) {
 
   /** `client.updated` hodisasi o'zimiz hozir saqlagan maydonlar haqidami (F.6.2.2)? Hodisa ushlagichida chaqiriladi. */
   const isOwnEcho = useCallback((fields: readonly string[]) => {
-    const last = lastSaved.current;
-    if (!last || Date.now() - last.at > ECHO_WINDOW_MS) return false;
-    return fields.length > 0 && fields.every((f) => last.fields.has(f));
+    const now = Date.now();
+    const live = recentSaves.current.filter((e) => e.at === null || now - e.at <= ECHO_WINDOW_MS);
+    recentSaves.current = live;
+    return fields.length > 0 && fields.every((f) => live.some((e) => e.fields.has(f)));
   }, []);
 
   return { form, isOwnEcho };

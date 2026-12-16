@@ -1,7 +1,9 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { Badge } from '@/ui';
+import { safeImageUrl } from '@/lib/safeUrl';
+import { channelIcon, initials } from '../iconNames';
+import { Icon } from '../icons';
 import { PresenceBadge } from '../presence/PresenceBadge';
 import { useActivePresence } from '../presence/usePresence';
 import { truncatePreview } from './preview';
@@ -19,7 +21,11 @@ export type ConversationItemProps = {
   total: number;
 };
 
-/** Inbox qatori (F.8.2): mijoz, kanal, oxirgi xabar, vaqt, o'qilmaganlar, mas'ul, «kim ochgan». */
+/**
+ * Inbox qatori (F.8.2, maket 03 `sh-qator`): avatar + kanal belgisi, ism, «Muhim», vaqt; oxirgi
+ * xabar, «kim ochgan», o'qilmaganlar soni va mas'ul. «Javob kerak» — chapdagi urg'u chizig'i
+ * (matni ekran o'qish moslamasi uchun yashirin), mas'ul — bosh harflari (to'liq ismi `title`da).
+ */
 export const ConversationItem = memo(function ConversationItem({
   row,
   to,
@@ -31,6 +37,7 @@ export const ConversationItem = memo(function ConversationItem({
   const { t } = useTranslation('conversations');
   const presence = useActivePresence(row.clientId, row.presence);
 
+  const avatar = safeImageUrl(row.avatarUrl);
   const name =
     row.name?.trim() ||
     (row.clientNumber !== null
@@ -43,6 +50,9 @@ export const ConversationItem = memo(function ConversationItem({
       ? t(`messageTypes.${last.type}`)
       : t('item.noMessages');
   const preview = last.direction === 'OUT' ? `${t('item.you')} ${text}` : text;
+  const channelName = row.channel ? t(`channels.${row.channel}`) : null;
+  const owner = row.ownerName ? t('item.owner', { name: row.ownerName }) : t('item.unassigned');
+  const unread = row.unreadCount > 0 ? t('item.unread', { count: row.unreadCount }) : null;
 
   return (
     <div
@@ -50,42 +60,59 @@ export const ConversationItem = memo(function ConversationItem({
       className="conv-item"
       data-selected={selected || undefined}
       data-unread={row.unreadCount > 0 || undefined}
+      data-waiting={row.needsReply || undefined}
       aria-posinset={position}
       aria-setsize={total}
     >
       <Link to={to} className="conv-item__link" aria-current={selected ? 'page' : undefined}>
-        <span className="conv-item__avatar" aria-hidden>
-          {row.avatarUrl ? (
-            <img src={row.avatarUrl} alt="" width={40} height={40} loading="lazy" />
-          ) : (
-            [...name][0]?.toUpperCase()
+        <span className="conv-item__pic">
+          <span className="conv-item__avatar" aria-hidden>
+            {avatar ? (
+              <img src={avatar} alt="" width={40} height={40} loading="lazy" />
+            ) : (
+              initials(name)
+            )}
+          </span>
+          {channelName && (
+            <span className="conv-item__channel" title={channelName}>
+              <Icon name={channelIcon(row.channel)} />
+              <span className="ui-visually-hidden">{channelName}</span>
+            </span>
           )}
         </span>
         <span className="conv-item__main">
           <span className="conv-item__top">
             <span className="conv-item__name">{name}</span>
-            {row.starred && <span className="conv-item__star">{t('item.starred')}</span>}
-            {row.channel && (
-              <Badge tone="info" label={t(`channels.${row.channel}`)}>
-                {t(`channels.${row.channel}`)}
-              </Badge>
+            {row.starred && (
+              <span className="conv-item__star" title={t('item.starred')}>
+                <Icon name="star" filled />
+                <span className="ui-visually-hidden">{t('item.starred')}</span>
+              </span>
             )}
             <time className="conv-item__time" dateTime={last.at}>
               {time}
             </time>
           </span>
-          <span className="conv-item__preview">{preview}</span>
           <span className="conv-item__meta">
-            {row.needsReply && <Badge tone="warning">{t('item.needsReply')}</Badge>}
-            {row.unreadCount > 0 && (
-              <Badge tone="danger" label={t('item.unread', { count: row.unreadCount })}>
-                {row.unreadCount}
-              </Badge>
-            )}
-            <span className="conv-item__owner">
-              {row.ownerName ? t('item.owner', { name: row.ownerName }) : t('item.unassigned')}
-            </span>
+            <span className="conv-item__preview">{preview}</span>
+            {row.needsReply && <span className="ui-visually-hidden">{t('item.needsReply')}</span>}
             <PresenceBadge viewers={presence.viewers} typers={presence.typers} />
+            {unread && (
+              <span className="conv-item__unread" title={unread}>
+                <span aria-hidden>{row.unreadCount}</span>
+                <span className="ui-visually-hidden">{unread}</span>
+              </span>
+            )}
+            <span
+              className="conv-item__owner"
+              data-empty={row.ownerName ? undefined : true}
+              title={owner}
+            >
+              <span className="conv-item__owner-av" aria-hidden>
+                {row.ownerName ? initials(row.ownerName) : <Icon name="user" />}
+              </span>
+              <span className="ui-visually-hidden">{owner}</span>
+            </span>
           </span>
         </span>
       </Link>

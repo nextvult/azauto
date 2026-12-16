@@ -11,6 +11,7 @@ export const dealsRoutes: RouteObject[] = [
     path: 'deals',
     ...page(() => import('@/features/deals/board/BoardPage'), {
       title: 'nav:deals',
+      namespaces: ['deals', 'dealsUnsorted'],
       nav: { group: 'sales', order: 30, icon: 'deals' },
     }),
   },

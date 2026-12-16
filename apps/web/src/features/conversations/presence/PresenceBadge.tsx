@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Icon } from '../icons';
 import type { PresenceEntry } from '../types';
 
 export type PresenceBadgeProps = {
@@ -26,23 +27,24 @@ export function PresenceBadge({ viewers, typers, variant = 'compact' }: Presence
   const { t } = useTranslation('conversations');
   const fallback = t('presence.someone');
   const full = variant === 'full';
-  if (typers.length > 0) {
-    return (
-      <span className="presence-badge" data-kind="typing" data-variant={variant} role="status">
-        {t(full ? 'presence.typingFull' : 'presence.typing', {
-          names: joinNames(typers, fallback),
-        })}
-      </span>
-    );
-  }
-  if (viewers.length > 0) {
-    return (
-      <span className="presence-badge" data-kind="viewing" data-variant={variant} role="status">
-        {t(full ? 'presence.viewingFull' : 'presence.viewing', {
-          names: joinNames(viewers, fallback),
-        })}
-      </span>
-    );
-  }
-  return null;
+  const typing = typers.length > 0;
+  if (!typing && viewers.length === 0) return null;
+  const text = typing
+    ? t(full ? 'presence.typingFull' : 'presence.typing', { names: joinNames(typers, fallback) })
+    : t(full ? 'presence.viewingFull' : 'presence.viewing', {
+        names: joinNames(viewers, fallback),
+      });
+  // Ixcham (ro'yxat qatori, maket `sh-kim`): faqat ikonka, matn `title`da va ekran o'qish moslamasi uchun.
+  return (
+    <span
+      className="presence-badge"
+      data-kind={typing ? 'typing' : 'viewing'}
+      data-variant={variant}
+      role="status"
+      title={full ? undefined : text}
+    >
+      <Icon name={typing ? 'pencil' : 'eye'} />
+      {full ? <span>{text}</span> : <span className="ui-visually-hidden">{text}</span>}
+    </span>
+  );
 }

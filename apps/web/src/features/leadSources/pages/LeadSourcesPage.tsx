@@ -19,7 +19,9 @@ import {
 import { DeleteSourceDialog } from '../components/DeleteSourceDialog';
 import { LeadSourceEditor } from '../components/LeadSourceEditor';
 import { LeadToggles } from '../components/LeadToggles';
+import { PauseSourceDialog } from '../components/PauseSourceDialog';
 import { copyText, publicFormUrl } from '../formUrl';
+import { LsIcon } from '../icons';
 import { useLeadOwners, useLeadSources, useUpdateLeadSource } from '../queries';
 import type { LeadSource } from '../schemas';
 import { stageLabel } from '../stageLabel';
@@ -29,8 +31,8 @@ type Editing = { source?: LeadSource } | null;
 
 /**
  * `/settings/lead-sources` (F.8.1, manba 4.9): umumiy tumblerlar, kanallar va formalar ro'yxati
- * (nomi, turi, arizalar soni, oxirgi ariza, qayerga/kimga tushadi), 🔗 nusxalash, ochish ↗,
- * ▶/❚❚, ✎ tahrirlash (forma konstruktori), o'chirish. Ruxsat — marshrutda (`settings.manage`).
+ * (nomi, turi, arizalar soni, oxirgi ariza, qayerga/kimga tushadi), havolani nusxalash, ochish,
+ * yoqish/to'xtatish (to'xtatish — tasdiq bilan), tahrirlash (forma konstruktori), o'chirish. Ruxsat — marshrutda (`settings.manage`).
  */
 export default function LeadSourcesPage() {
   const { t, i18n } = useTranslation('leadSources');
@@ -46,6 +48,7 @@ export default function LeadSourcesPage() {
   const toggle = useUpdateLeadSource();
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<LeadSource | null>(null);
+  const [pausing, setPausing] = useState<LeadSource | null>(null);
 
   const timeZone = settings.data?.['company.timezone'] ?? settingDefault('company.timezone');
   const lang = i18n.language;
@@ -70,12 +73,12 @@ export default function LeadSourcesPage() {
     else toast.error(t('actions.copyFailed', { url }));
   };
 
-  const setActive = (s: LeadSource, isActive: boolean) =>
+  // Yoqish — darhol; to'xtatish — tasdiq oynasi orqali (tasodifiy bosish manbani o'chirmasin).
+  const resume = (s: LeadSource) =>
     toggle.mutate(
-      { id: s.id, patch: { isActive } },
+      { id: s.id, patch: { isActive: true } },
       {
-        onSuccess: (row) =>
-          toast.success(t(isActive ? 'actions.resumed' : 'actions.paused', { name: row.name })),
+        onSuccess: (row) => toast.success(t('actions.resumed', { name: row.name })),
         onError: (err) => toast.error(errorMessage(err)),
       },
     );
@@ -119,24 +122,28 @@ export default function LeadSourcesPage() {
         const busy = toggle.isPending && toggle.variables.id === s.id;
         const hasLink = s.type === 'FORM';
         return (
-          <div className="ls-actions">
+          <div className="ls-actions settings-icon-actions">
             {hasLink && (
               <>
                 <Button
                   variant="ghost"
+                  data-size="sm"
+                  data-icon-only=""
+                  title={t('actions.copy')}
                   aria-label={t('actions.copyLabel', { name: s.name })}
                   onClick={() => void copy(s)}
                 >
-                  {t('actions.copy')}
+                  <LsIcon name="link" />
                 </Button>
                 <a
                   className="ls-link"
                   href={publicFormUrl(s.slug)}
                   target="_blank"
                   rel="noopener noreferrer"
+                  title={t('actions.open')}
                   aria-label={t('actions.openLabel', { name: s.name })}
                 >
-                  {t('actions.open')}
+                  <LsIcon name="external" />
                 </a>
               </>
             )}
@@ -144,27 +151,37 @@ export default function LeadSourcesPage() {
               <>
                 <Button
                   variant="ghost"
+                  data-size="sm"
+                  data-icon-only=""
                   loading={busy}
+                  title={t(s.isActive ? 'actions.pause' : 'actions.resume')}
                   aria-label={t(s.isActive ? 'actions.pauseLabel' : 'actions.resumeLabel', {
                     name: s.name,
                   })}
-                  onClick={() => setActive(s, !s.isActive)}
+                  onClick={() => (s.isActive ? setPausing(s) : resume(s))}
                 >
-                  {t(s.isActive ? 'actions.pause' : 'actions.resume')}
+                  {!busy && <LsIcon name={s.isActive ? 'pause' : 'play'} />}
                 </Button>
                 <Button
                   variant="ghost"
+                  data-size="sm"
+                  data-icon-only=""
+                  title={t('actions.edit')}
                   aria-label={t('actions.editLabel', { name: s.name })}
                   onClick={() => setEditing({ source: s })}
                 >
-                  {t('actions.edit')}
+                  <LsIcon name="pencil" />
                 </Button>
                 <Button
                   variant="ghost"
+                  data-size="sm"
+                  data-icon-only=""
+                  className="settings-danger-icon"
+                  title={t('actions.delete')}
                   aria-label={t('actions.deleteLabel', { name: s.name })}
                   onClick={() => setDeleting(s)}
                 >
-                  {t('actions.delete')}
+                  <LsIcon name="trash" />
                 </Button>
               </>
             )}
@@ -191,33 +208,48 @@ export default function LeadSourcesPage() {
     body = (
       <>
         {channels.length > 0 && (
-          <section className="ls-section" aria-labelledby="ls-channels-title">
-            <h2 id="ls-channels-title">{t('channels.title')}</h2>
-            <div className="ls-table">
-              <Table columns={columns} rows={channels} rowKey={(s) => s.id} />
-            </div>
+          <section className="ls-section settings-card" aria-labelledby="ls-channels-title">
+            <header className="settings-card__head">
+              <div className="settings-card__heading">
+                <h2 id="ls-channels-title" className="settings-card__title">
+                  <LsIcon name="chat" />
+                  {t('channels.title')}
+                </h2>
+              </div>
+            </header>
+            <Table
+              columns={columns}
+              rows={channels}
+              rowKey={(s) => s.id}
+              aria-label={t('channels.title')}
+            />
           </section>
         )}
-        <section className="ls-section" aria-labelledby="ls-forms-title">
-          <div className="ls-section__head">
-            <h2 id="ls-forms-title">{t('forms.title')}</h2>
+        <section className="ls-section settings-card" aria-labelledby="ls-forms-title">
+          <header className="settings-card__head">
+            <div className="settings-card__heading">
+              <h2 id="ls-forms-title" className="settings-card__title">
+                <LsIcon name="file" />
+                {t('forms.title')}
+              </h2>
+            </div>
             {canManage && (
-              <Button variant="primary" onClick={() => setEditing({})}>
-                {t('forms.add')}
-              </Button>
+              <div className="settings-card__actions">
+                <Button variant="primary" data-size="sm" onClick={() => setEditing({})}>
+                  {t('forms.add')}
+                </Button>
+              </div>
             )}
-          </div>
+          </header>
           {forms.length === 0 ? (
             <EmptyState title={t('forms.empty')} description={t('forms.emptyHint')} />
           ) : (
-            <div className="ls-table">
-              <Table
-                columns={columns}
-                rows={forms}
-                rowKey={(s) => s.id}
-                caption={t('forms.title')}
-              />
-            </div>
+            <Table
+              columns={columns}
+              rows={forms}
+              rowKey={(s) => s.id}
+              aria-label={t('forms.title')}
+            />
           )}
         </section>
       </>
@@ -225,10 +257,7 @@ export default function LeadSourcesPage() {
   }
 
   return (
-    <div className="ls-page">
-      <header className="ls-page__head">
-        <p className="ls-hint">{t('intro')}</p>
-      </header>
+    <div className="ls-page settings-stack">
       {canReadSettings && <LeadToggles canEdit={canManage} />}
       {body}
       {editing && (
@@ -239,6 +268,7 @@ export default function LeadSourcesPage() {
         />
       )}
       <DeleteSourceDialog source={deleting} onClose={() => setDeleting(null)} />
+      <PauseSourceDialog source={pausing} onClose={() => setPausing(null)} />
     </div>
   );
 }

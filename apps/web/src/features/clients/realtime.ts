@@ -2,10 +2,7 @@
 // Karta (`detail`) keshi — `card/realtime.ts` (F4-Karta): `client.assigned` da `detail` bekor
 // qilish va `client.merged` da ikkinchi kartani o'chirish o'sha yerda; bu yerda takrorlanmaydi.
 import { SEGMENTS, type Segment } from '@azauto/shared';
-import { useAuthStore } from '@/auth/authStore';
-import { i18n } from '@/i18n';
 import { registerRealtimeHandlers, type RealtimeContext } from '@/realtime/registry';
-import { toast } from '@/ui';
 import { clientKeys } from './keys';
 
 /**
@@ -44,13 +41,10 @@ export function registerClientsRealtime(): () => void {
       if (fields.some((f) => LIST_FIELDS.has(f))) invalidateLists(ctx, segmentsOf(segment));
     },
 
-    'client.assigned': ({ clientIds, to, segment }, ctx) => {
-      invalidateLists(ctx, segmentsOf(segment));
-      const me = useAuthStore.getState().user?.id;
-      if (to && me && to === me) {
-        toast.info(i18n.t('clients:realtime.assignedToMe', { count: clientIds.length }));
-      }
-    },
+    // Yangi mas'ulga xabar — faqat bildirishnoma toasti (`DEAL_ASSIGNED`, mijoz nomi bilan): server
+    // uni xuddi shu shartda (`to` bor va `to !== actorId`) yaratadi, shuning uchun bu yerda alohida
+    // «Sizga N ta mijoz biriktirildi» toasti ikkinchi marta chiqardi.
+    'client.assigned': ({ segment }, ctx) => invalidateLists(ctx, segmentsOf(segment)),
 
     'client.segment_moved': ({ from, to }, ctx) => invalidateLists(ctx, [from, to]),
 

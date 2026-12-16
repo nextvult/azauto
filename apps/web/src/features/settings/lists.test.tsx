@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { API, apiErrorOf, http, makeAdmin, makeUser, server } from '@/test';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -105,8 +105,10 @@ describe('F.8.1 /settings/lists', () => {
     await user.type(code, 'INSTAGRAM');
     await user.click(screen.getByRole('button', { name: 'Saqlash' }));
 
-    expect(await screen.findByText('Takrorlanmasin')).toBeInTheDocument();
+    const alert = await screen.findByText('Takrorlanmasin');
     expect(backend.patches).toHaveLength(0);
+    // Xato ko'rinmay qolmasin: fokus ro'yxat darajasidagi xatoga o'tadi.
+    await waitFor(() => expect(alert).toHaveFocus());
   });
 
   it("validatsiya: kod formati, MERGED, bo'sh nom — qatordagi maydonda, so'rov yo'q", async () => {

@@ -220,7 +220,8 @@ export function issueMessage(issue: IssueLike, formPath: string): string {
       if (issue.format === 'url') return v('url');
       return v(FORMAT_BY_FIELD[field] ?? 'format');
     case 'invalid_type':
-      return issue.expected === 'number' || issue.expected === 'int' ? v('number') : v('required');
+      if (issue.expected === 'int') return v('integer');
+      return issue.expected === 'number' ? v('number') : v('required');
     case 'invalid_value':
       return v('choice');
     default:

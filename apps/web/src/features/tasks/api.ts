@@ -74,6 +74,10 @@ export const tasksApi = {
     return out;
   },
 
+  /** Ommaviy natijadagi o'tkazib yuborilgan mijoz nomi (javobda faqat `clientId` bor). */
+  clientName: (id: string, signal?: AbortSignal) =>
+    api.get<Pick<ClientOption, 'id' | 'number' | 'name'>>(`/clients/${id}`, { signal }),
+
   searchClients: (q: string, signal?: AbortSignal) =>
     api.get<Page<ClientOption>>('/clients', { query: { q, limit: 10 }, signal }),
 };

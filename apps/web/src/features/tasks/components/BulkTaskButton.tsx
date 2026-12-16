@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/ui';
+import '../tasks.css';
 import { BulkTaskDialog } from './BulkTaskDialog';
+import { IconList } from './icons';
 
 export type BulkTaskButtonProps = {
   clientIds: readonly string[];
@@ -28,7 +30,8 @@ export function BulkTaskButton({ clientIds, onDone }: BulkTaskButtonProps) {
   };
   return (
     <>
-      <Button variant="secondary" onClick={() => setOpen(true)}>
+      <Button variant="secondary" className="task-bulk__button" onClick={() => setOpen(true)}>
+        <IconList />
         {t('bulk.button')}
       </Button>
       <BulkTaskDialog

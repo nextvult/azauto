@@ -258,6 +258,42 @@ describe('TaskDialog: tahrirlash', () => {
     expect(bodies[1]!.text).toBe('Mening matnim');
   });
 
+  it("T46b: oyna ochiqligida vazifa boshqa joyda o'zgarsa (socket refetch) — eski version ketadi, 409 bilan ogohlantiriladi", async () => {
+    let gets = 0;
+    const bodies: Array<{ version: number; text?: string }> = [];
+    server.use(
+      http.get(`${API}/tasks/${task.id}`, () => {
+        gets += 1;
+        return HttpResponse.json(gets === 1 ? task : { ...task, text: 'Boshqa tab', version: 4 });
+      }),
+      http.patch(`${API}/tasks/${task.id}`, async ({ request }) => {
+        const b = (await request.json()) as (typeof bodies)[number];
+        bodies.push(b);
+        return b.version === 4
+          ? HttpResponse.json({ ...task, text: 'Mening matnim', version: 5 })
+          : apiErrorOf('CONFLICT');
+      }),
+    );
+    const { user, onClose, queryClient } = setup({ taskId: task.id });
+    const d = await dialog();
+    const text = await within(d).findByLabelText('Nima qilish kerak');
+    await user.clear(text);
+    await user.type(text, 'Mening matnim');
+    // Boshqa tab saqladi: `task.updated` → `['tasks']` bekor qilinadi, oyna yangi versiyani oladi.
+    await queryClient.invalidateQueries({ queryKey: ['tasks'] });
+    await waitFor(() => expect(gets).toBeGreaterThanOrEqual(2));
+    expect(within(d).getByLabelText('Nima qilish kerak')).toHaveValue('Mening matnim');
+
+    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    expect(await within(d).findByRole('status')).toHaveTextContent(/boshqa xodim tomonidan/);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(bodies[0]!.version).toBe(3);
+
+    await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(bodies.map((b) => b.version)).toEqual([3, 4]);
+  });
+
   it("T47: TASK_NOT_OPEN — xato banner'i, oyna ochiq", async () => {
     server.use(
       getTask(),
@@ -289,7 +325,7 @@ describe('TaskDialog: tahrirlash', () => {
     expect(within(d).getByText('Kelishdik')).toBeInTheDocument();
     expect(within(d).getByLabelText('Nima qilish kerak')).toBeDisabled();
     expect(within(d).queryByRole('button', { name: 'Saqlash' })).not.toBeInTheDocument();
-    expect(within(d).queryByRole('button', { name: '✓ Bajarildi' })).not.toBeInTheDocument();
+    expect(within(d).queryByRole('button', { name: 'Bajarildi' })).not.toBeInTheDocument();
   });
 
   it("T49: avtomatik vazifa — kod matni tarjimada, tayyor xabar ko'rinadi", async () => {
@@ -333,7 +369,7 @@ describe('TaskDialog: tahrirlash', () => {
     );
     const { user, onClose, onSaved } = setup({ taskId: task.id });
     const d = await dialog();
-    await user.click(await within(d).findByRole('button', { name: '✓ Bajarildi' }));
+    await user.click(await within(d).findByRole('button', { name: 'Bajarildi' }));
     const result = await screen.findByRole('dialog', { name: 'Vazifa natijasi' });
     await user.selectOptions(within(result).getByLabelText('Natija'), 'Masala hal qilindi');
     await user.click(within(result).getByRole('button', { name: 'Bajarildi' }));

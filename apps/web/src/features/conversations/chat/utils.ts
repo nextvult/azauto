@@ -97,11 +97,24 @@ export function formatBytes(n: number, locale: string): string {
   return `${Math.max(1, Math.round(n / 1024))} KB`;
 }
 
-/** Kursor oldidagi `@so'z` (izoh rejimida `@mention` menyusi uchun). */
+/** `@` dan keyingi so'rovning eng katta uzunligi va so'z soni (ism-familiya yozib topish uchun). */
+const MENTION_MAX_CHARS = 30;
+const MENTION_MAX_WORDS = 3;
+
+/**
+ * Kursor oldidagi `@so'z` (izoh rejimida `@mention` menyusi uchun). So'rov bo'sh joyni ham o'z ichiga
+ * oladi («@T3 Op»), lekin ko'pi bilan 30 belgi va 3 so'z; qator uzilishi so'rovni tugatadi.
+ */
 export function mentionQuery(text: string, caret: number): { query: string; start: number } | null {
-  const m = /(^|\s)@([\p{L}\p{N}_]*)$/u.exec(text.slice(0, caret));
-  if (!m) return null;
-  return { query: m[2] ?? '', start: caret - (m[2]?.length ?? 0) - 1 };
+  const before = text.slice(0, caret);
+  const at = before.lastIndexOf('@');
+  if (at < 0) return null;
+  if (at > 0 && !/\s/u.test(before.charAt(at - 1))) return null;
+  const query = before.slice(at + 1);
+  if (query.length > MENTION_MAX_CHARS) return null;
+  if (!/^[\p{L}\p{N}_ ]*$/u.test(query)) return null;
+  if (query.split(' ').filter(Boolean).length > MENTION_MAX_WORDS) return null;
+  return { query, start: at };
 }
 
 /** Matnda hali turgan `@Ism` lar → id'lar (2.9.3: so'rovda `mentions: uuid[]`). */

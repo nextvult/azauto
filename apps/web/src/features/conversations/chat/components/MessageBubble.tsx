@@ -2,7 +2,10 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { formatDate } from '@/lib/format';
+import { safeImageUrl } from '@/lib/safeUrl';
 import { Button, Menu, type MenuItem } from '@/ui';
+import { channelIcon } from '../../iconNames';
+import { Icon } from '../../icons';
 import type { MessageFile } from '../../types';
 import type { ChatMessage } from '../types';
 import { bubbleKind, formatBytes, messageSnippet, toMessageFile } from '../utils';
@@ -32,15 +35,11 @@ function FileView({ file, locale }: { file: MessageFile; locale: string }) {
   if (file.status === 'PENDING') return <p className="chat-file-state">{t('file.pending')}</p>;
   if (file.status === 'FAILED') return <p className="chat-file-state">{t('file.failed')}</p>;
   if (!file.url) return <p className="chat-file-state">{t('file.loadingLink')}</p>;
-  if (file.mime.startsWith('image/')) {
+  const imageSrc = safeImageUrl(file.previewUrl) ?? safeImageUrl(file.url);
+  if (file.mime.startsWith('image/') && imageSrc) {
     return (
       <a href={file.url} target="_blank" rel="noreferrer">
-        <img
-          className="chat-image"
-          src={file.previewUrl ?? file.url}
-          alt={file.name}
-          loading="lazy"
-        />
+        <img className="chat-image" src={imageSrc} alt={file.name} loading="lazy" />
       </a>
     );
   }
@@ -52,6 +51,7 @@ function FileView({ file, locale }: { file: MessageFile; locale: string }) {
   }
   return (
     <a className="chat-file" href={file.url} download={file.name}>
+      <Icon name="file" />
       {file.name} · {formatBytes(file.size, locale)}
     </a>
   );
@@ -99,8 +99,11 @@ function Body({ m, locale }: { m: ChatMessage; locale: string }) {
   if (m.type === 'CONTACT' && typeof payload.name === 'string') {
     const phones = Array.isArray(payload.phones) ? (payload.phones as string[]).join(', ') : '';
     parts.push(
-      <p key="contact">
-        👤 {payload.name} {phones}
+      <p key="contact" className="chat-call">
+        <Icon name="user" />
+        <span>
+          {payload.name} {phones}
+        </span>
       </p>,
     );
   }
@@ -108,9 +111,12 @@ function Body({ m, locale }: { m: ChatMessage; locale: string }) {
     const result = typeof payload.result === 'string' ? payload.result : '';
     const sec = typeof payload.durationSec === 'number' ? payload.durationSec : null;
     parts.push(
-      <p key="call">
-        📞 {t(`call.${m.direction === 'IN' ? 'in' : 'out'}`)} · {t(`callResult.${result}`, result)}
-        {sec !== null && ` · ${t('call.duration', { min: Math.floor(sec / 60), sec: sec % 60 })}`}
+      <p key="call" className="chat-call">
+        <Icon name="phone" />
+        <span>
+          {t(`call.${m.direction === 'IN' ? 'in' : 'out'}`)} · {t(`callResult.${result}`, result)}
+          {sec !== null && ` · ${t('call.duration', { min: Math.floor(sec / 60), sec: sec % 60 })}`}
+        </span>
       </p>,
     );
   }
@@ -136,7 +142,7 @@ function Body({ m, locale }: { m: ChatMessage; locale: string }) {
 function authorLabel(m: ChatMessage, t: TFunction<'chat'>): string | null {
   switch (m.authorType) {
     case 'USER':
-      return `👤 ${m.author?.name ?? ''}`;
+      return m.author?.name ?? null;
     case 'AI':
       return `🤖 ${t('author.ai')}`;
     case 'AUTO':
@@ -148,54 +154,65 @@ function authorLabel(m: ChatMessage, t: TFunction<'chat'>): string | null {
   }
 }
 
-function Status({
-  m,
-  now,
-  uncertainMs,
-  onRetry,
-}: {
-  m: ChatMessage;
-  now: number;
-  uncertainMs: number;
-  onRetry: () => void;
-}) {
+/**
+ * Holat (2.3.5, maket `msg-meta`): ✓/✓✓ — ikonka (matni `title`da va ekran o'qish moslamasi uchun);
+ * «uzoq navbatda» — ogohlantirish matni bilan. Yuborilmagan xabar — alohida `FailedRow`.
+ */
+function Status({ m, now, uncertainMs }: { m: ChatMessage; now: number; uncertainMs: number }) {
   const { t } = useTranslation('chat');
-  const retry = (
-    <Button variant="ghost" onClick={onRetry}>
-      {t('status.retry')}
-    </Button>
+  const quiet = (icon: 'clock' | 'check' | 'checks', text: string, kind: string) => (
+    <span className="chat-status" data-status={kind} title={text}>
+      <Icon name={icon} />
+      <span className="ui-visually-hidden">{text}</span>
+    </span>
   );
   if (m.local) {
-    if (m.local.status === 'sending') return <span>⏳ {t('status.sending')}</span>;
-    return (
-      <span className="chat-failed" role="alert">
-        ✖ {t('status.failed')}
-        {m.local.error && `: ${m.local.error}`} {retry}
-      </span>
-    );
+    return m.local.status === 'sending' ? quiet('clock', t('status.sending'), 'sending') : null;
   }
   if (m.direction !== 'OUT' || !m.status) return null;
   switch (m.status) {
     case 'QUEUED':
       return now - new Date(m.occurredAt).getTime() > uncertainMs ? (
-        <span>⚠ {t('status.uncertain')}</span>
+        <span className="chat-status" data-status="uncertain">
+          <Icon name="alert" />
+          {t('status.uncertain')}
+        </span>
       ) : (
-        <span>⏳ {t('status.sending')}</span>
+        quiet('clock', t('status.sending'), 'sending')
       );
     case 'SENT':
-      return <span>✓ {t('status.sent')}</span>;
+      return quiet('check', t('status.sent'), 'sent');
     case 'DELIVERED':
-      return <span>✓✓ {t('status.delivered')}</span>;
+      return quiet('checks', t('status.delivered'), 'delivered');
     case 'READ':
-      return <span>✓✓ {t('status.read')}</span>;
+      return quiet('checks', t('status.read'), 'read');
     case 'FAILED':
-      return (
-        <span className="chat-failed" role="alert">
-          ✖ {t('status.failed')}
-          {m.failReason && `: ${t(`failReason.${m.failReason}`, m.failReason)}`} {retry}
-        </span>
-      );
+      return null;
   }
+}
+
+/** «Yuborilmadi · Qayta yuborish» — pufak ichida bitta qator (maket `sh-xato-qator`). */
+function FailedRow({ m, onRetry }: { m: ChatMessage; onRetry: () => void }) {
+  const { t } = useTranslation('chat');
+  const failed = m.local ? m.local.status === 'failed' : m.status === 'FAILED';
+  if (!failed) return null;
+  const reason = m.local
+    ? m.local.error
+    : m.failReason
+      ? t(`failReason.${m.failReason}`, m.failReason)
+      : null;
+  return (
+    <p className="chat-failed" role="alert">
+      <Icon name="alert" />
+      <span>
+        {t('status.failed')}
+        {reason && `: ${reason}`}
+      </span>
+      <Button variant="ghost" data-size="sm" className="chat-retry" onClick={onRetry}>
+        {t('status.retry')}
+      </Button>
+    </p>
+  );
 }
 
 function BubbleImpl(p: Props) {
@@ -221,15 +238,30 @@ function BubbleImpl(p: Props) {
     });
   }
 
+  const failed = m.local ? m.local.status === 'failed' : m.status === 'FAILED';
+  const channelName = m.channel ? t(`channel.${m.channel}`, m.channel) : null;
+
   return (
     <article
       className="chat-bubble"
       data-kind={kind}
       data-highlighted={p.highlighted || undefined}
+      data-failed={failed || undefined}
       aria-label={snippet ?? undefined}
     >
-      {kind === 'note' && <p className="chat-note-label">🔒 {t('note.label')}</p>}
-      {kind === 'admin-note' && <p className="chat-note-label">🔒 {t('note.adminLabel')}</p>}
+      {kind === 'note' && (
+        <p className="chat-note-label">
+          <Icon name="lock" />
+          {t('note.label')}
+        </p>
+      )}
+      {kind === 'admin-note' && (
+        <p className="chat-note-label">
+          <Icon name="lock" />
+          {t('note.adminLabel')}
+        </p>
+      )}
+      {author && kind !== 'system' && <p className="chat-author">{author}</p>}
       {m.replyTo && (
         <Button
           variant="ghost"
@@ -248,15 +280,26 @@ function BubbleImpl(p: Props) {
           ))}
         </ul>
       )}
+      {kind !== 'system' && <FailedRow m={m} onRetry={() => p.onRetry(m)} />}
       {kind !== 'system' && (
         <footer className="chat-meta">
-          {author && <span>{author}</span>}
           <time dateTime={m.occurredAt}>{time}</time>
-          {m.channel && <span>{t(`channel.${m.channel}`, m.channel)}</span>}
-          {m.direction === 'OUT' && m.address && <span>→ {m.address}</span>}
-          <Status m={m} now={p.now} uncertainMs={p.uncertainMs} onRetry={() => p.onRetry(m)} />
+          {channelName && (
+            <span className="chat-channel" title={channelName}>
+              <Icon name={channelIcon(m.channel)} />
+              <span className="ui-visually-hidden">{channelName}</span>
+            </span>
+          )}
+          {m.direction === 'OUT' && m.address && (
+            <span className="chat-address">→ {m.address}</span>
+          )}
+          <Status m={m} now={p.now} uncertainMs={p.uncertainMs} />
           {m.ownerAtSend && <span>↪ {t('ownerAtSend', { name: m.ownerAtSend.name ?? '' })}</span>}
-          {items.length > 0 && <Menu trigger="⋯" label={t('action.menu')} items={items} />}
+          {items.length > 0 && (
+            <span className="chat-bubble-actions">
+              <Menu trigger={<Icon name="more" />} label={t('action.menu')} items={items} />
+            </span>
+          )}
         </footer>
       )}
     </article>

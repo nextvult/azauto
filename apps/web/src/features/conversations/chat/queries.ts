@@ -9,6 +9,7 @@ import {
 import { useCallback, useEffect, useRef } from 'react';
 import type { ApiError } from '@/api/errors';
 import { userKeys } from '@/api/keys';
+import { useAuthStore } from '@/auth/authStore';
 import { conversationKeys } from '../keys';
 import type { Message } from '../types';
 import * as chatApi from './api';
@@ -278,7 +279,10 @@ export function useDraftSaver(clientId: string) {
       timer.current = null;
       const d = pending.current;
       pending.current = null;
-      if (d) chatApi.putDraft(clientId, d, { keepalive }).catch(() => undefined);
+      // Sessiya tugagan bo'lsa (chiqish → chat yopildi) yuborilmaydi: tokensiz so'rov 401 va
+      // ortiqcha refresh urinishi bo'lardi, matn esa chiqib ketgan xodimniki (T5).
+      if (d && useAuthStore.getState().status === 'authenticated')
+        chatApi.putDraft(clientId, d, { keepalive }).catch(() => undefined);
     },
     [clientId],
   );

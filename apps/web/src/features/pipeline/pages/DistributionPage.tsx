@@ -16,6 +16,7 @@ import {
   type TableColumn,
 } from '@/ui';
 import { SegmentTabs } from '../components/SegmentTabs';
+import { PipelineIcon } from '../icons';
 import { useDistribution, useSaveDistribution, type DistributionChange } from '../queries';
 import type { DistributionMember } from '../types';
 import { useSettingsSegment } from '../useSettingsSegment';
@@ -65,10 +66,12 @@ export default function DistributionPage() {
   ];
 
   return (
-    <section className="pipeline-page" aria-label={t('distribution.title')}>
-      <p>{t('distribution.description')}</p>
-
-      {canSwitch && <SegmentTabs value={segment} onChange={setSegment} />}
+    <section className="pipeline-page settings-stack" aria-label={t('distribution.title')}>
+      {canSwitch && (
+        <div className="pipeline-segment">
+          <SegmentTabs value={segment} onChange={setSegment} />
+        </div>
+      )}
 
       {query.isPending ? (
         <Spinner label={t('loading')} />
@@ -81,44 +84,70 @@ export default function DistributionPage() {
       ) : (
         data && (
           <>
-            <div className="distribution-card">
-              <Field label={t('distribution.mode')} hint={t(`distribution.modeHint.${data.mode}`)}>
-                <Select
-                  value={data.mode}
-                  options={DISTRIBUTION_MODES.map((m) => ({
-                    value: m,
-                    label: t(`distribution.modes.${m}`),
-                  }))}
-                  onChange={(e) => change({ mode: e.target.value as DistributionPutBody['mode'] })}
-                />
-              </Field>
-              {data.mode === 'ROUND_ROBIN' && lastAssigned && (
-                <p>
-                  {t('distribution.lastAssigned', {
-                    name: lastAssigned.name ?? t('members.unknown'),
-                  })}
-                </p>
-              )}
-            </div>
+            <section className="settings-card">
+              <header className="settings-card__head">
+                <div className="settings-card__heading">
+                  <h2 className="settings-card__title">
+                    <PipelineIcon name="sort" />
+                    {t('distribution.mode')}
+                  </h2>
+                </div>
+              </header>
+              <div className="distribution-mode">
+                <Field
+                  label={t('distribution.mode')}
+                  hint={t(`distribution.modeHint.${data.mode}`)}
+                >
+                  <Select
+                    value={data.mode}
+                    options={DISTRIBUTION_MODES.map((m) => ({
+                      value: m,
+                      label: t(`distribution.modes.${m}`),
+                    }))}
+                    onChange={(e) =>
+                      change({ mode: e.target.value as DistributionPutBody['mode'] })
+                    }
+                  />
+                </Field>
+                {data.mode === 'ROUND_ROBIN' && lastAssigned && (
+                  <p className="settings-hint">
+                    {t('distribution.lastAssigned', {
+                      name: lastAssigned.name ?? t('members.unknown'),
+                    })}
+                  </p>
+                )}
+              </div>
+            </section>
 
-            <h3>{t('members.title')}</h3>
-            {data.mode === 'FIRST_REPLY' && <p>{t('members.firstReplyNote')}</p>}
-            <Table
-              columns={columns}
-              rows={data.members}
-              rowKey={(m) => m.userId}
-              caption={t('members.title')}
-              empty={
-                <EmptyState
-                  title={t('members.empty')}
-                  action={
-                    canManageUsers ? (
-                      <Link to="/settings/users">{t('members.openUsers')}</Link>
-                    ) : undefined
-                  }
-                />
-              }
-            />
+            <section className="settings-card" aria-labelledby="distribution-members-title">
+              <header className="settings-card__head">
+                <div className="settings-card__heading">
+                  <h2 id="distribution-members-title" className="settings-card__title">
+                    <PipelineIcon name="users" />
+                    {t('members.title')}
+                  </h2>
+                </div>
+              </header>
+              {data.mode === 'FIRST_REPLY' && (
+                <p className="distribution-note">{t('members.firstReplyNote')}</p>
+              )}
+              <Table
+                columns={columns}
+                rows={data.members}
+                rowKey={(m) => m.userId}
+                aria-label={t('members.title')}
+                empty={
+                  <EmptyState
+                    title={t('members.empty')}
+                    action={
+                      canManageUsers ? (
+                        <Link to="/settings/users">{t('members.openUsers')}</Link>
+                      ) : undefined
+                    }
+                  />
+                }
+              />
+            </section>
           </>
         )
       )}

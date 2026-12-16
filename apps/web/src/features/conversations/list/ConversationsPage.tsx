@@ -6,6 +6,7 @@ import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { usePermission } from '@/auth/usePermission';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { useSearchTerm } from '@/lib/useSearchQuery';
+import { Icon } from '../icons';
 import { onConversationRemoved } from '../realtime';
 import './conversations.css';
 import {
@@ -94,6 +95,23 @@ export default function ConversationsPage() {
     <div className="conversations" data-has-chat={id ? 'true' : 'false'}>
       {showList && (
         <section className="conversations__list" aria-label={t('title')}>
+          <header className="conversations__head">
+            <span className="conversations__head-icon" aria-hidden>
+              <Icon name="chat" />
+            </span>
+            <h2 className="conversations__title">{t('title')}</h2>
+            {!!counts.data?.unread && (
+              <span
+                className="conversations__count"
+                title={t('item.unread', { count: counts.data.unread })}
+              >
+                <span aria-hidden>{counts.data.unread}</span>
+                <span className="ui-visually-hidden">
+                  {t('item.unread', { count: counts.data.unread })}
+                </span>
+              </span>
+            )}
+          </header>
           <InboxFilters
             state={state}
             search={search}
@@ -115,8 +133,9 @@ export default function ConversationsPage() {
       {showChat && (
         <section className="conversations__chat">
           {isMobile && id && (
-            <Link className="conversations__back" to={`/inbox${query}`}>
-              {t('page.back')}
+            <Link className="conversations__back" to={`/inbox${query}`} title={t('page.back')}>
+              <Icon name="back" />
+              <span className="ui-visually-hidden">{t('page.back')}</span>
             </Link>
           )}
           <Outlet />

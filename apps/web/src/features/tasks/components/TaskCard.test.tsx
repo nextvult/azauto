@@ -22,7 +22,7 @@ describe('TaskCard', () => {
     expect(screen.queryByRole('button', { name: '❌ Sotilmadi' })).not.toBeInTheDocument();
   });
 
-  it("T66: sudrash faqat yoqilganda; ochilgan sana kun/oy hh:mm ko'rinishida (til bo'yicha Intl); muddati o'tgan belgi", () => {
+  it("T66: sudrash faqat yoqilganda; ochilgan sana «dd.mm hh:mm» (Chrome ICU'da uz sana qoidasi yo'q); muddati o'tgan belgi", () => {
     const task = makeTaskCard({
       dueAt: '2026-12-20T05:00:00.000Z',
       isOverdue: true,
@@ -35,7 +35,7 @@ describe('TaskCard', () => {
     const card = screen.getByRole('article');
     expect(card).toHaveAttribute('draggable', 'true');
     expect(card).toHaveAttribute('data-overdue', 'true');
-    expect(within(card).getByText('⏰ 20/12 10:00')).toBeInTheDocument();
+    expect(within(card).getByText('20.12 10:00')).toBeInTheDocument();
     expect(within(card).getByText('Qayta aloqa')).toBeInTheDocument();
     expect(within(card).getByText('Tayyor xabar bor')).toBeInTheDocument();
     dnd.unmount();

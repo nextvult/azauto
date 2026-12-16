@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Field, Input } from '@/ui';
+import { SettingsCard } from '../components/SettingsCard';
 import { SettingsForm } from '../components/SettingsForm';
 import { errorAt, objectCodec, scalarCodec, type SettingCodec } from '../form';
 import type { SettingsFormApi } from '../useSettingsForm';
@@ -19,8 +20,7 @@ function SecurityFields({ api }: { api: SettingsFormApi }) {
 
   return (
     <>
-      <section aria-labelledby="settings-security-login">
-        <h2 id="settings-security-login">{t('security.loginTitle')}</h2>
+      <SettingsCard id="settings-security-login" title={t('security.loginTitle')}>
         <Field
           label={t('security.maxAttempts')}
           hint={t('security.maxAttemptsHint')}
@@ -43,10 +43,9 @@ function SecurityFields({ api }: { api: SettingsFormApi }) {
             inputMode="numeric"
           />
         </Field>
-      </section>
+      </SettingsCard>
 
-      <section aria-labelledby="settings-security-session">
-        <h2 id="settings-security-session">{t('security.sessionTitle')}</h2>
+      <SettingsCard id="settings-security-session" title={t('security.sessionTitle')}>
         <Field
           label={t('security.sessionDays')}
           hint={t('security.sessionDaysHint')}
@@ -54,7 +53,7 @@ function SecurityFields({ api }: { api: SettingsFormApi }) {
         >
           <Input {...register('security.sessionDays', num)} type="number" inputMode="numeric" />
         </Field>
-      </section>
+      </SettingsCard>
     </>
   );
 }

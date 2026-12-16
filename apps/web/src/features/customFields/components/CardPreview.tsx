@@ -1,5 +1,6 @@
 import type { Segment } from '@azauto/shared';
 import { useTranslation } from 'react-i18next';
+import { CfIcon } from '../icons';
 import { namedRows, type FieldRow } from '../model';
 
 /**
@@ -11,8 +12,13 @@ export function CardPreview({ rows, segment }: { rows: readonly FieldRow[]; segm
   const { t } = useTranslation('customFields');
   const visible = namedRows(rows).filter((r) => r.segment === null || r.segment === segment);
   return (
-    <section className="cf-preview" aria-label={t('preview.title')}>
-      <p className="cf-preview__caption">{t('preview.title')}</p>
+    <section className="cf-preview settings-card" aria-label={t('preview.title')}>
+      <div className="settings-card__head">
+        <p className="cf-preview__caption settings-card__title">
+          <CfIcon name="eye" />
+          {t('preview.title')}
+        </p>
+      </div>
       <div className="cf-preview__card">
         {visible.length === 0 ? (
           <p className="cf-hint">{t('preview.empty')}</p>

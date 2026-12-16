@@ -1,10 +1,14 @@
 import type { Segment } from '@azauto/shared';
 import { createElement, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { errorMessage, isApiError } from '@/api/errors';
 import { Can } from '@/auth/Can';
-import { Button, Menu, toast } from '@/ui';
+import { usePermission } from '@/auth/usePermission';
+import { useIsMobile } from '@/lib/useIsMobile';
+import { Button, Menu, toast, type MenuItem } from '@/ui';
+import { initials } from '../../iconNames';
+import { Icon } from '../../icons';
 import { useAcceptDeal, useMarkUnread } from '../queries';
 import { useChatDealActions } from '../slots';
 import type { ConversationDetail } from '../types';
@@ -29,6 +33,11 @@ export function ChatHeader({ detail, segment, onClose, dealActions, embedded = f
   const accept = useAcceptDeal(client.id, segment);
   const unread = useMarkUnread(client.id, segment);
   const [assignOpen, setAssignOpen] = useState(false);
+  // Telefonda sarlavha bitta qatorda qoladi: «Karta» va «Mas'ulni o'zgartirish» «⋯» menyusiga o'tadi,
+  // ✕ o'rniga chapdagi «orqaga» ishlatiladi.
+  const isMobile = useIsMobile();
+  const canAssign = usePermission('clients.assign');
+  const navigate = useNavigate();
   const name = client.name ?? (client.number !== null ? `#${client.number}` : '');
   // Ulangan slot (deals) — faqat ochiq murojaatda; `dealActions` berilsa o'sha.
   const DealActions = useChatDealActions();
@@ -58,8 +67,29 @@ export function ChatHeader({ detail, segment, onClose, dealActions, embedded = f
     });
   };
 
+  const menuItems: MenuItem[] = [];
+  if (isMobile && !embedded) {
+    menuItems.push({
+      key: 'card',
+      label: t('card'),
+      onSelect: () => void navigate(`/clients/${client.id}`),
+    });
+  }
+  if (isMobile && canAssign) {
+    menuItems.push({
+      key: 'assign',
+      label: t('assign.button'),
+      onSelect: () => setAssignOpen(true),
+    });
+  }
+  menuItems.push({ key: 'unread', label: t('unread'), onSelect: onUnread });
+
+  // Maket 03 `sh-chat-bosh`: avatar, ism va mas'ul; o'ngda ixcham amallar.
   return (
     <header className="chat-header">
+      <span className="chat-avatar" aria-hidden>
+        {initials(name)}
+      </span>
       <div className="chat-header-main">
         <h2 className="chat-title">{name}</h2>
         <p className="chat-owner">
@@ -68,27 +98,39 @@ export function ChatHeader({ detail, segment, onClose, dealActions, embedded = f
       </div>
       <div className="chat-header-actions">
         {activeDeal?.status === 'UNSORTED' && !owner && (
-          <Button variant="primary" loading={accept.isPending} onClick={onAccept}>
+          <Button variant="primary" data-size="sm" loading={accept.isPending} onClick={onAccept}>
             {t('accept.button')}
           </Button>
         )}
         {actions}
-        {!embedded && (
-          <Link className="ui-button" to={`/clients/${client.id}`}>
+        {!embedded && !isMobile && (
+          <Link
+            className="ui-button"
+            data-variant="ghost"
+            data-size="sm"
+            to={`/clients/${client.id}`}
+          >
+            <Icon name="user" />
             {t('card')}
           </Link>
         )}
-        <Can permission="clients.assign">
-          <Button onClick={() => setAssignOpen(true)}>{t('assign.button')}</Button>
-        </Can>
-        <Menu
-          trigger="⋯"
-          label={t('more')}
-          items={[{ key: 'unread', label: t('unread'), onSelect: onUnread }]}
-        />
-        {!embedded && (
-          <Button variant="ghost" aria-label={t('close')} onClick={onClose}>
-            ✕
+        {!isMobile && (
+          <Can permission="clients.assign">
+            <Button variant="ghost" data-size="sm" onClick={() => setAssignOpen(true)}>
+              {t('assign.button')}
+            </Button>
+          </Can>
+        )}
+        <Menu trigger={<Icon name="more" />} label={t('more')} items={menuItems} />
+        {!embedded && !isMobile && (
+          <Button
+            variant="ghost"
+            data-size="sm"
+            data-icon-only
+            aria-label={t('close')}
+            onClick={onClose}
+          >
+            <Icon name="close" />
           </Button>
         )}
       </div>

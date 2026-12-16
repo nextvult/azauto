@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { errorMessage, isApiError } from '@/api/errors';
 import { useSegment } from '@/app/segmentStore';
-import { useFlatItems, useInfiniteList, useInfiniteScroll } from '@/lib/infinite';
+import { NEXT_PAGE_ONCE, useFlatItems, useInfiniteList, useInfiniteScroll } from '@/lib/infinite';
 import { Button, EmptyState, ErrorState, Spinner } from '@/ui';
 import type { DueContext } from '../due';
 import { taskKeys } from '../keys';
@@ -47,7 +47,7 @@ export function DoneList({
   }
   if (items.length === 0) return <EmptyState title={t('done.empty')} />;
   return (
-    <>
+    <div className="tasks-column tasks-done">
       <ul className="tasks-column__list" aria-label={t('filters.done')}>
         {items.map((task) => (
           <li key={task.id}>
@@ -55,14 +55,22 @@ export function DoneList({
           </li>
         ))}
       </ul>
-      {query.isError && <p role="alert">{errorMessage(query.error)}</p>}
+      {query.isError && (
+        <p className="tasks-column__error" role="alert">
+          {errorMessage(query.error)}
+        </p>
+      )}
       {query.hasNextPage && (
-        <div ref={sentinel}>
-          <Button loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+        <div ref={sentinel} className="tasks-column__more">
+          <Button
+            variant="ghost"
+            loading={query.isFetchingNextPage}
+            onClick={() => void query.fetchNextPage(NEXT_PAGE_ONCE)}
+          >
             {t('done.more')}
           </Button>
         </div>
       )}
-    </>
+    </div>
   );
 }

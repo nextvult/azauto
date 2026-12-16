@@ -7,6 +7,7 @@ import type { z } from 'zod';
 import { errorMessage, isApiError, mapFieldErrors } from '@/api/errors';
 import { Banner, Button, Field, toast } from '@/ui';
 import { useChangePasswordMutation } from './api';
+import { Icon } from './icons';
 import { PasswordInput } from './PasswordInput';
 
 /**
@@ -115,6 +116,7 @@ export function ChangePasswordForm(): ReactNode {
       <Field
         label={t('account:password.new')}
         error={fieldError('newPassword', errors.newPassword)}
+        hint={t('account:password.hint', { min: PASSWORD_MIN })}
         required
       >
         {(control) => (
@@ -134,6 +136,10 @@ export function ChangePasswordForm(): ReactNode {
           />
         )}
       </Field>
+      <p className="account-note">
+        <Icon name="info" size={15} />
+        <span>{t('account:password.note')}</span>
+      </p>
       <Button type="submit" variant="primary" loading={mutation.isPending}>
         {t('account:password.submit')}
       </Button>

@@ -10,6 +10,9 @@ import { page } from '@/app/router';
 export const authRoutes: RouteObject[] = [
   {
     path: 'login',
-    ...page(() => import('@/features/auth/pages/LoginPage'), { title: 'auth:login.title' }),
+    ...page(() => import('@/features/auth/pages/LoginPage'), {
+      title: 'auth:login.title',
+      namespaces: ['account'],
+    }),
   },
 ];

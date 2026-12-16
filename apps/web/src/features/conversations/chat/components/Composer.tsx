@@ -17,6 +17,8 @@ import { usePermission } from '@/auth/usePermission';
 import { useEscStack } from '@/lib/hotkeys';
 import { uuid } from '@/lib/uuid';
 import { Banner, Button, Input, Select, Spinner, Textarea, toast } from '@/ui';
+import { channelIcon } from '../../iconNames';
+import { Icon } from '../../icons';
 import { clearLocalDraft, getLocalDraft, setLocalDraft, type ReplyRef } from '../draftStore';
 import {
   useDraftSaver,
@@ -135,17 +137,28 @@ export function Composer({ ref, ...p }: Props) {
     mode === 'MESSAGE' ? (compose.targets.find((x) => x.key === targetKey) ?? null) : null;
 
   // --- Qoralama: xotiradagi nusxa darhol, server 1 s dan keyin (2.13.2) ---
-  const first = useRef(true);
+  // Oxirgi saqlangan (yoki saqlashga qo'yilgan) qoralama izi: o'zgarmagan qiymat qayta yuborilmaydi
+  // (dev StrictMode'da effekt ikki marta ishlaydi).
+  const savedSig = useRef<string | null>(null);
   const skipSave = useRef(false);
   const doneFiles = files.filter((f) => f.status === 'done' && f.file).map((f) => f.file!);
   const doneIds = doneFiles.map((f) => f.id).join(',');
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
+    const draft = {
+      mode,
+      text,
+      replyToId: p.replyTo?.id ?? null,
+      fileIds: doneIds ? doneIds.split(',') : [],
+      targetKey,
+    };
+    const sig = JSON.stringify(draft);
+    if (savedSig.current === null) {
+      savedSig.current = sig;
       return;
     }
     if (skipSave.current) {
       skipSave.current = false;
+      savedSig.current = sig;
       return;
     }
     setLocalDraft(p.clientId, {
@@ -157,16 +170,18 @@ export function Composer({ ref, ...p }: Props) {
       mentions,
       templateId,
     });
-    scheduleDraft({
-      mode,
-      text,
-      replyToId: p.replyTo?.id ?? null,
-      fileIds: doneIds ? doneIds.split(',') : [],
-      targetKey,
-    });
+    if (sig === savedSig.current) return;
+    savedSig.current = sig;
+    scheduleDraft(draft);
     // `doneFiles` — `doneIds` bilan ifodalangan.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, text, targetKey, p.replyTo, doneIds, mentions, templateId, p.clientId, scheduleDraft]);
+
+  // Tiklangan qoralamada kursor matn oxirida turadi (textarea `value` bilan boshida qoladi).
+  useEffect(() => {
+    const el = inputRef.current;
+    if (el) el.setSelectionRange(el.value.length, el.value.length);
+  }, []);
 
   useImperativeHandle(
     ref,
@@ -217,7 +232,10 @@ export function Composer({ ref, ...p }: Props) {
       )
     : [];
 
-  const popupKind = quickOpen ? 'quick' : mentionOpen ? 'mention' : null;
+  // Ism-familiya yozilganda mos xodim qolmasa ro'yxat yopiladi (bo'sh «@» da — «xodim yo'q» yozuvi).
+  const mentionVisible =
+    mentionOpen && (mentionItems.length > 0 || mentionQ === '' || staff.isPending);
+  const popupKind = quickOpen ? 'quick' : mentionVisible ? 'mention' : null;
   const popupCount = popupKind === 'quick' ? quickItems.length : mentionItems.length;
   const active = popup && popup.kind === popupKind ? Math.min(popup.active, popupCount - 1) : 0;
   const closePopup = () => setDismissed(text);
@@ -246,6 +264,7 @@ export function Composer({ ref, ...p }: Props) {
     const insert = `@${u.name} `;
     const next = before + insert + after;
     setText(next);
+    setDismissed(next);
     setCaret(before.length + insert.length);
     setMentions((m) => (m.some((x) => x.id === u.id) ? m : [...m, { id: u.id, name: u.name }]));
     inputRef.current?.focus();
@@ -270,18 +289,23 @@ export function Composer({ ref, ...p }: Props) {
       room--;
       const localId = uuid();
       setFiles((cur) => [...cur, { localId, name: f.name, size: f.size, status: 'uploading' }]);
-      upload.mutate(f, {
-        onSuccess: (up) =>
+      // `mutateAsync`: `mutate(…, { onSuccess })` chaqiruv callback'lari faqat OXIRGI chaqiruvda
+      // ishlaydi (TanStack Query) — bir nechta fayl tanlansa, oldingilari «yuklanmoqda»da qolib,
+      // yuborish tugmasi abadiy bloklanardi.
+      upload
+        .mutateAsync(f)
+        .then((up) =>
           setFiles((cur) =>
             cur.map((a) => (a.localId === localId ? { ...a, status: 'done', file: up } : a)),
           ),
-        onError: (e) =>
+        )
+        .catch((e: unknown) =>
           setFiles((cur) =>
             cur.map((a) =>
               a.localId === localId ? { ...a, status: 'error', error: errorMessage(e) } : a,
             ),
           ),
-      });
+        );
     }
   };
 
@@ -376,6 +400,8 @@ export function Composer({ ref, ...p }: Props) {
         ? t('send.to', { channel: t(`channel.${target.channel}`, target.channel) })
         : t('send.message');
 
+  // Maket 03 `sh-yozish`: tepada bitta kontekst chizig'i (qayerga ketadi / javob), pastda ramkali
+  // maydon — ichida matn va asboblar qatori (fayl, «/», rejim, yuborish).
   return (
     <div
       className="chat-composer"
@@ -386,28 +412,36 @@ export function Composer({ ref, ...p }: Props) {
       {mode === 'MESSAGE' && (
         <div className="chat-target">
           {compose.targets.length === 0 ? (
-            <p>{t('target.none')}</p>
+            <p className="chat-context">
+              <Icon name="alert" />
+              {t('target.none')}
+            </p>
           ) : (
             <>
-              {target && (
-                <p>
-                  {t('target.goesTo', {
-                    channel: t(`channel.${target.channel}`, target.channel),
-                    address: target.address,
-                  })}
-                  {target.isNewChat && ` · ${t('target.newChat')}`}
-                </p>
-              )}
-              {compose.targets.length > 1 && (
-                <Select
-                  aria-label={t('target.label')}
-                  value={targetKey ?? ''}
-                  onChange={(e) => setTargetKey(e.target.value)}
-                  options={compose.targets.map((x) => ({
-                    value: x.key,
-                    label: `${t(`channel.${x.channel}`, x.channel)} · ${x.accountName} → ${x.address}`,
-                  }))}
-                />
+              {(target || compose.targets.length > 1) && (
+                <div className="chat-context">
+                  <Icon name={channelIcon(target?.channel)} />
+                  {target && (
+                    <p>
+                      {t('target.goesTo', {
+                        channel: t(`channel.${target.channel}`, target.channel),
+                        address: target.address,
+                      })}
+                      {target.isNewChat && ` · ${t('target.newChat')}`}
+                    </p>
+                  )}
+                  {compose.targets.length > 1 && (
+                    <Select
+                      aria-label={t('target.label')}
+                      value={targetKey ?? ''}
+                      onChange={(e) => setTargetKey(e.target.value)}
+                      options={compose.targets.map((x) => ({
+                        value: x.key,
+                        label: `${t(`channel.${x.channel}`, x.channel)} · ${x.accountName} → ${x.address}`,
+                      }))}
+                    />
+                  )}
+                </div>
               )}
               {target?.window.state === 'CLOSED' && (
                 <Banner tone="warning">{t('target.windowClosed')}</Banner>
@@ -415,11 +449,6 @@ export function Composer({ ref, ...p }: Props) {
             </>
           )}
         </div>
-      )}
-      {mode !== 'MESSAGE' && (
-        <p className="chat-note-label">
-          🔒 {t(mode === 'NOTE' ? 'note.label' : 'note.adminLabel')}
-        </p>
       )}
 
       {p.replyTo && (
@@ -431,142 +460,193 @@ export function Composer({ ref, ...p }: Props) {
           </span>
           <Button
             variant="ghost"
+            data-size="sm"
+            data-icon-only
             aria-label={t('reply.cancel')}
             onClick={() => p.onReplyChange(null)}
           >
-            ✕
+            <Icon name="close" />
           </Button>
         </div>
       )}
 
-      {files.length > 0 && (
-        <ul className="chat-attachments" aria-label={t('file.list')}>
-          {files.map((a) => (
-            <li key={a.localId}>
-              {a.status === 'done' && a.file?.previewUrl && (
-                <img className="chat-thumb" src={a.file.previewUrl} alt={a.name} />
-              )}
-              <span>
-                {a.name} · {formatBytes(a.size, locale)}
-              </span>
-              {a.status === 'uploading' && (
-                <Spinner size="sm" label={t('file.uploading', { name: a.name })} />
-              )}
-              {a.status === 'error' && <span role="alert">{a.error}</span>}
-              <Button
-                variant="ghost"
-                aria-label={t('file.remove', { name: a.name })}
-                onClick={() => setFiles((cur) => cur.filter((x) => x.localId !== a.localId))}
-              >
-                ✕
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="chat-box">
+        {popupKind && (
+          <ul
+            className="chat-popup"
+            role="listbox"
+            aria-label={t(popupKind === 'quick' ? 'quickReply.list' : 'mention.list')}
+          >
+            {popupKind === 'quick' && quick.isPending && (
+              <li>
+                <Spinner size="sm" />
+              </li>
+            )}
+            {popupCount === 0 && !(popupKind === 'quick' && quick.isPending) && (
+              <li className="chat-popup-empty">
+                {t(popupKind === 'quick' ? 'quickReply.empty' : 'mention.empty')}
+              </li>
+            )}
+            {popupKind === 'quick' &&
+              quickItems.map((x, i) => (
+                <li
+                  key={x.id}
+                  role="option"
+                  aria-selected={i === active}
+                  aria-label={`/${x.command} — ${x.name}`}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    pickQuick(i);
+                  }}
+                >
+                  <code>/{x.command}</code>
+                  <span>{x.name}</span>
+                </li>
+              ))}
+            {popupKind === 'mention' &&
+              mentionItems.map((u, i) => (
+                <li
+                  key={u.id}
+                  role="option"
+                  aria-selected={i === active}
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    pickMention(i);
+                  }}
+                >
+                  @{u.name}
+                </li>
+              ))}
+          </ul>
+        )}
 
-      {popupKind && (
-        <ul
-          className="chat-popup"
-          role="listbox"
-          aria-label={t(popupKind === 'quick' ? 'quickReply.list' : 'mention.list')}
-        >
-          {popupKind === 'quick' && quick.isPending && (
-            <li>
-              <Spinner size="sm" />
-            </li>
-          )}
-          {popupCount === 0 && !(popupKind === 'quick' && quick.isPending) && (
-            <li>{t(popupKind === 'quick' ? 'quickReply.empty' : 'mention.empty')}</li>
-          )}
-          {popupKind === 'quick' &&
-            quickItems.map((x, i) => (
-              <li
-                key={x.id}
-                role="option"
-                aria-selected={i === active}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  pickQuick(i);
-                }}
-              >
-                /{x.command} — {x.name}
+        {mode !== 'MESSAGE' && (
+          <p className="chat-note-label">
+            <Icon name="lock" />
+            {t(mode === 'NOTE' ? 'note.label' : 'note.adminLabel')}
+          </p>
+        )}
+
+        {files.length > 0 && (
+          <ul className="chat-attachments" aria-label={t('file.list')}>
+            {files.map((a) => (
+              <li key={a.localId} data-status={a.status}>
+                {a.status === 'done' && a.file?.previewUrl ? (
+                  <img className="chat-thumb" src={a.file.previewUrl} alt={a.name} />
+                ) : (
+                  <Icon name="file" />
+                )}
+                <span className="chat-attachment-name">
+                  {a.name} · {formatBytes(a.size, locale)}
+                </span>
+                {a.status === 'uploading' && (
+                  <Spinner size="sm" label={t('file.uploading', { name: a.name })} />
+                )}
+                {a.status === 'error' && <span role="alert">{a.error}</span>}
+                <Button
+                  variant="ghost"
+                  data-size="sm"
+                  data-icon-only
+                  aria-label={t('file.remove', { name: a.name })}
+                  onClick={() => setFiles((cur) => cur.filter((x) => x.localId !== a.localId))}
+                >
+                  <Icon name="close" />
+                </Button>
               </li>
             ))}
-          {popupKind === 'mention' &&
-            mentionItems.map((u, i) => (
-              <li
-                key={u.id}
-                role="option"
-                aria-selected={i === active}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  pickMention(i);
-                }}
-              >
-                @{u.name}
-              </li>
-            ))}
-        </ul>
-      )}
+          </ul>
+        )}
 
-      <Textarea
-        ref={inputRef}
-        className="chat-input"
-        aria-label={t('input')}
-        placeholder={placeholder}
-        value={text}
-        rows={2}
-        onChange={onChange}
-        onKeyDown={onKeyDown}
-        onSelect={(e) => setCaret(e.currentTarget.selectionStart ?? 0)}
-        onPaste={onPaste}
-      />
-
-      <div className="chat-toolbar">
-        <div role="group" aria-label={t('mode.label')} className="chat-modes">
-          <Button aria-pressed={mode === 'MESSAGE'} onClick={() => setMode('MESSAGE')}>
-            {t('mode.MESSAGE')}
-          </Button>
-          <Button aria-pressed={mode === 'NOTE'} onClick={() => setMode('NOTE')}>
-            🔒 {t('mode.NOTE')}
-          </Button>
-          {canAdminNotes && (
-            <Button aria-pressed={mode === 'ADMIN_NOTE'} onClick={() => setMode('ADMIN_NOTE')}>
-              🔒 {t('mode.ADMIN_NOTE')}
-            </Button>
-          )}
-        </div>
-        <Button
-          variant="ghost"
-          aria-label={t('file.attach')}
-          onClick={() => fileRef.current?.click()}
-        >
-          📎
-        </Button>
-        <Input
-          ref={fileRef}
-          type="file"
-          multiple
-          hidden
-          aria-label={t('file.input')}
-          onChange={onFileInput}
+        <Textarea
+          ref={inputRef}
+          className="chat-input"
+          aria-label={t('input')}
+          placeholder={placeholder}
+          value={text}
+          rows={2}
+          onChange={onChange}
+          onKeyDown={onKeyDown}
+          onSelect={(e) => setCaret(e.currentTarget.selectionStart ?? 0)}
+          onPaste={onPaste}
         />
-        <Button
-          variant="ghost"
-          aria-label={t('quickReply.open')}
-          onClick={() => {
-            setText('/');
-            setCaret(1);
-            setDismissed(null);
-            inputRef.current?.focus();
-          }}
-        >
-          /
-        </Button>
-        <Button variant="primary" disabled={!canSend} onClick={submit}>
-          {sendLabel}
-        </Button>
+
+        <div className="chat-toolbar">
+          <Button
+            variant="ghost"
+            data-size="sm"
+            data-icon-only
+            aria-label={t('file.attach')}
+            title={t('file.attach')}
+            onClick={() => fileRef.current?.click()}
+          >
+            <Icon name="attach" />
+          </Button>
+          <Input
+            ref={fileRef}
+            type="file"
+            multiple
+            hidden
+            aria-label={t('file.input')}
+            onChange={onFileInput}
+          />
+          <Button
+            variant="ghost"
+            data-size="sm"
+            data-icon-only
+            className="chat-slash"
+            aria-label={t('quickReply.open')}
+            title={t('quickReply.open')}
+            data-active={popupKind === 'quick' || undefined}
+            onClick={() => {
+              setText('/');
+              setCaret(1);
+              setDismissed(null);
+              inputRef.current?.focus();
+            }}
+          >
+            /
+          </Button>
+          <div role="group" aria-label={t('mode.label')} className="chat-modes">
+            <button
+              type="button"
+              aria-pressed={mode === 'MESSAGE'}
+              className="chat-mode"
+              onClick={() => setMode('MESSAGE')}
+            >
+              {t('mode.MESSAGE')}
+            </button>
+            <button
+              type="button"
+              aria-pressed={mode === 'NOTE'}
+              className="chat-mode"
+              onClick={() => setMode('NOTE')}
+            >
+              <Icon name="lock" />
+              {t('mode.NOTE')}
+            </button>
+            {canAdminNotes && (
+              <button
+                type="button"
+                aria-pressed={mode === 'ADMIN_NOTE'}
+                className="chat-mode"
+                onClick={() => setMode('ADMIN_NOTE')}
+              >
+                <Icon name="lock" />
+                {t('mode.ADMIN_NOTE')}
+              </button>
+            )}
+          </div>
+          <Button
+            variant="primary"
+            data-size="sm"
+            className="chat-send"
+            disabled={!canSend}
+            onClick={submit}
+          >
+            <Icon name="send" />
+            <span className="chat-send-label">{sendLabel}</span>
+          </Button>
+        </div>
       </div>
     </div>
   );

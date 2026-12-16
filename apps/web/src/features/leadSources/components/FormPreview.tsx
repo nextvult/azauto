@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { FormDraft } from '../formModel';
+import { LsIcon } from '../icons';
 
 /**
  * Oldindan ko'rish (F.8.1 «forma konstruktori»): mijoz ko'radigan ochiq forma (`/f/:slug`)ning
@@ -10,7 +11,10 @@ export function FormPreview({ form }: { form: FormDraft }) {
   const { t } = useTranslation('leadSources');
   return (
     <section className="ls-preview" aria-label={t('preview.title')}>
-      <p className="ls-preview__caption">{t('preview.title')}</p>
+      <p className="ls-preview__caption">
+        <LsIcon name="eye" />
+        {t('preview.title')}
+      </p>
       <div className="ls-preview__card">
         <p className="ls-preview__title">{form.title}</p>
         {form.description && <p className="ls-preview__description">{form.description}</p>}

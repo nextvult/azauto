@@ -283,16 +283,53 @@ describe('LeadSourcesPage', () => {
     expect(await screen.findByText('«Sayt» saqlandi')).toBeInTheDocument();
   });
 
-  it("▶/❚❚: to'xtatish PATCH { isActive: false }", async () => {
+  it("to'xtatish: tasdiq oynasi (nomi bilan) → PATCH { isActive: false }; bekor qilsa so'rov yo'q", async () => {
     const source = makeLeadSource({ name: 'Sayt' });
     server.use(...leadSourcesHandlers([source]));
     const bodies = captureBody<LeadSourcePatchBody>('patch', `/lead-sources/${source.id}`, (b) =>
       HttpResponse.json({ ...source, ...b }),
     );
     const { user } = setup();
-    await user.click(await screen.findByRole('button', { name: "«Sayt» ni to'xtatish" }));
+    const pauseBtn = await screen.findByRole('button', { name: "«Sayt» ni to'xtatish" });
+    await user.click(pauseBtn);
+    let dialog = await screen.findByRole('dialog', { name: "Manbani to'xtatish" });
+    expect(within(dialog).getByText(/«Sayt» to'xtatilsinmi\?/)).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: 'Bekor qilish' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(bodies).toEqual([]);
+
+    await user.click(pauseBtn);
+    dialog = await screen.findByRole('dialog', { name: "Manbani to'xtatish" });
+    await user.click(within(dialog).getByRole('button', { name: "To'xtatish" }));
     await waitFor(() => expect(bodies).toEqual([{ isActive: false }]));
     expect(await screen.findByText("«Sayt» to'xtatildi")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it("to'xtatishda server xatosi — oynada ko'rinadi, oyna ochiq qoladi", async () => {
+    const source = makeLeadSource({ name: 'Sayt' });
+    server.use(
+      ...leadSourcesHandlers([source]),
+      http.patch(`${API}/lead-sources/${source.id}`, () => apiErrorOf('LEAD_SOURCE_NOT_FOUND')),
+    );
+    const { user } = setup();
+    await user.click(await screen.findByRole('button', { name: "«Sayt» ni to'xtatish" }));
+    const dialog = await screen.findByRole('dialog', { name: "Manbani to'xtatish" });
+    await user.click(within(dialog).getByRole('button', { name: "To'xtatish" }));
+    expect(await within(dialog).findByText('Lid manbasi topilmadi.')).toBeVisible();
+  });
+
+  it('yoqish — tasdiqsiz, darhol PATCH { isActive: true }', async () => {
+    const source = makeLeadSource({ name: 'Sayt', isActive: false });
+    server.use(...leadSourcesHandlers([source]));
+    const bodies = captureBody<LeadSourcePatchBody>('patch', `/lead-sources/${source.id}`, (b) =>
+      HttpResponse.json({ ...source, ...b }),
+    );
+    const { user } = setup();
+    await user.click(await screen.findByRole('button', { name: '«Sayt» ni yoqish' }));
+    await waitFor(() => expect(bodies).toEqual([{ isActive: true }]));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByText('«Sayt» yoqildi')).toBeInTheDocument();
   });
 
   it('havolani nusxalash va ochish: /f/:slug joriy saytda', async () => {

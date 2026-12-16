@@ -1,8 +1,9 @@
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
 import { useFieldArray } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Button, Checkbox, EmptyState, Field, Input } from '@/ui';
 import { errorAt } from '../form';
+import { SettingsIcon } from '../icons';
 import type { SettingsFormApi } from '../useSettingsForm';
 
 export type ListColumn = {
@@ -37,23 +38,66 @@ export function ListEditor({ api, path, title, description, columns, newRow, max
   const { fields, append, remove, move } = useFieldArray({ control, name: path });
   const listError = errorAt(formState.errors, path);
 
+  const textCols = columns.filter((c) => c.kind !== 'checkbox').length;
+  const checkCols = columns.length - textCols;
+  // № | matn ustunlari | belgilash katakchalari | amallar (kompyuterda; telefonda CSS bitta ustun qiladi)
+  const gridColumns = [
+    '24px',
+    `repeat(${textCols}, minmax(100px, 1fr))`,
+    ...Array.from({ length: checkCols }, () => 'minmax(90px, 0.8fr)'),
+    ...(api.canManage ? ['auto'] : []),
+  ].join(' ');
+  const add =
+    api.canManage && fields.length < max ? (
+      <Button
+        data-size="sm"
+        onClick={() => append(newRow())}
+        aria-label={t('lists.addTo', { list: title })}
+      >
+        <SettingsIcon name="plus" />
+        {t('common:add')}
+      </Button>
+    ) : null;
+
   return (
-    <section aria-labelledby={headingId} className="settings-list">
-      <h2 id={headingId}>{title}</h2>
-      {description && <p className="settings-hint">{description}</p>}
-      {listError && <p role="alert">{listError}</p>}
+    <section aria-labelledby={headingId} className="settings-card settings-list">
+      <header className="settings-card__head">
+        <div className="settings-card__heading">
+          <h2 id={headingId} className="settings-card__title">
+            {title}
+          </h2>
+          {description && <p className="settings-card__hint">{description}</p>}
+        </div>
+        {add && <div className="settings-card__actions">{add}</div>}
+      </header>
+      {listError && (
+        <p role="alert" className="settings-error settings-list__error">
+          {listError}
+        </p>
+      )}
       {fields.length === 0 ? (
         <EmptyState title={t('lists.empty')} />
       ) : (
-        <ol aria-label={title}>
+        <ol
+          aria-label={title}
+          className="settings-list__rows"
+          style={{ '--list-cols': gridColumns } as CSSProperties}
+        >
           {fields.map((row, i) => {
             const n = i + 1;
             return (
-              <li key={row.id} aria-label={t('lists.row', { n })}>
+              <li key={row.id} aria-label={t('lists.row', { n })} className="settings-list__row">
+                <span className="settings-list__n" aria-hidden="true">
+                  {n}
+                </span>
                 {columns.map((col) => {
                   const name = `${path}.${i}.${col.name}`;
                   if (col.kind === 'checkbox') {
-                    return <Checkbox key={col.name} {...register(name)} label={col.label} />;
+                    return (
+                      <span key={col.name} className="settings-list__check">
+                        <Checkbox {...register(name)} label={col.label} />
+                      </span>
+                    );
                   }
                   return (
                     <Field
@@ -73,26 +117,33 @@ export function ListEditor({ api, path, title, description, columns, newRow, max
                   <div className="settings-list__row-actions">
                     <Button
                       variant="ghost"
+                      data-size="sm"
+                      data-icon-only=""
                       onClick={() => move(i, i - 1)}
                       disabled={i === 0}
                       aria-label={t('lists.moveUp', { n })}
                     >
-                      {t('lists.upSymbol')}
+                      <SettingsIcon name="up" />
                     </Button>
                     <Button
                       variant="ghost"
+                      data-size="sm"
+                      data-icon-only=""
                       onClick={() => move(i, i + 1)}
                       disabled={i === fields.length - 1}
                       aria-label={t('lists.moveDown', { n })}
                     >
-                      {t('lists.downSymbol')}
+                      <SettingsIcon name="down" />
                     </Button>
                     <Button
-                      variant="danger"
+                      variant="ghost"
+                      data-size="sm"
+                      data-icon-only=""
+                      className="settings-danger-icon"
                       onClick={() => remove(i)}
                       aria-label={t('lists.remove', { n })}
                     >
-                      {t('common:delete')}
+                      <SettingsIcon name="close" />
                     </Button>
                   </div>
                 )}
@@ -100,11 +151,6 @@ export function ListEditor({ api, path, title, description, columns, newRow, max
             );
           })}
         </ol>
-      )}
-      {api.canManage && fields.length < max && (
-        <Button onClick={() => append(newRow())} aria-label={t('lists.addTo', { list: title })}>
-          {t('common:add')}
-        </Button>
       )}
     </section>
   );

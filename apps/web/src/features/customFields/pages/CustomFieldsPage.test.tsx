@@ -116,7 +116,11 @@ describe('CustomFieldsPage', () => {
         'listitem',
       ),
     ).toHaveLength(3);
-    await user.click(within(row).getByRole('button', { name: "«Krossover» variantini o'chirish" }));
+    await user.click(
+      within(row).getByRole('button', {
+        name: "«Mashina turi» maydonidagi «Krossover» variantini o'chirish",
+      }),
+    );
     // Tez qo'shish g'oyasi va nomsiz qator (tanadan tashlanadi).
     await user.click(screen.getByRole('button', { name: "+ Tug'ilgan kun" }));
     await user.click(screen.getByRole('button', { name: "+ Maydon qo'shish" }));

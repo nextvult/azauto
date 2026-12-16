@@ -37,6 +37,7 @@ import { fromInputValue, toInputValue } from '../zoned';
 import { ClientPicker } from './ClientPicker';
 import { CompleteTaskDialog } from './CompleteTaskDialog';
 import { autoLineText } from './format';
+import { IconCheck, IconMessage, IconRobot } from './icons';
 import { canOwnTasks } from './ownerOptions';
 import '../tasks.css';
 
@@ -70,7 +71,7 @@ function TaskDialogOpen({ onClose, taskId, defaults, onSaved }: TaskDialogProps)
       task={detail.data ?? null}
       loadError={taskId && detail.isError ? detail.error : null}
       loading={!!taskId && detail.isPending}
-      refetch={() => void detail.refetch()}
+      refetch={async () => (await detail.refetch()).data}
       defaults={defaults}
       onClose={onClose}
       onSaved={onSaved}
@@ -94,7 +95,8 @@ type FormProps = {
   task: TaskDetail | null;
   loading: boolean;
   loadError: unknown;
-  refetch: () => void;
+  /** Vazifani qayta so'raydi va yangi holatini qaytaradi (409 dan keyin yangi tahrir asosi). */
+  refetch: () => Promise<TaskDetail | undefined>;
   defaults: TaskDialogProps['defaults'];
   onClose: () => void;
   onSaved: TaskDialogProps['onSaved'];
@@ -111,7 +113,6 @@ function TaskForm({
   onClose,
   onSaved,
 }: FormProps) {
-  const version = task?.version;
   const { t } = useTranslation('tasks');
   const formId = useId();
   const { locale } = useLocale();
@@ -152,9 +153,14 @@ function TaskForm({
   // Tahrirda vazifa yuklangach forma to'ldiriladi (faqat birinchi marta: keyingi `refetch`
   // lar — socket yoki 409 — foydalanuvchi kiritganini bosib ketmaydi, F.6.2.6).
   const filledFor = useRef<string | null>(task?.id ?? null);
+  // Tahrir asosi (A.5.4 optimistik qulf): forma to'ldirilgan paytdagi vazifa. Socket orqali kelgan
+  // yangi versiya bu yerga YOZILMAYDI — aks holda boshqa tabdagi o'zgarish 409 siz jimgina bosib
+  // ketiladi. Asos faqat 409 dan keyin (xodim ogohlantirishni ko'rgach) yangilanadi.
+  const [base, setBase] = useState<TaskDetail | null>(task);
   useEffect(() => {
     if (task && filledFor.current !== task.id) {
       filledFor.current = task.id;
+      setBase(task);
       reset(valuesOf(task));
     }
     // valuesOf har chizishda yangilanadi; faqat vazifa kelganda ishlaydi.
@@ -185,12 +191,14 @@ function TaskForm({
   const onApiError = (e: unknown) => {
     if (isApiError(e) && e.status === 409 && e.code === 'CONFLICT') {
       // F.11.5: forma yopilmaydi, kiritilgan qiymat saqlanadi; yangi versiya olinadi va qayta saqlanadi.
-      refetch();
+      void refetch().then((fresh) => {
+        if (fresh) setBase(fresh);
+      });
       setNotice({ tone: 'warning', text: errorMessage(e) });
       return;
     }
     if (isApiError(e) && e.code === 'TASK_NOT_OPEN') {
-      refetch();
+      void refetch();
       setNotice({ tone: 'danger', text: errorMessage(e) });
       return;
     }
@@ -211,12 +219,13 @@ function TaskForm({
     }
     const text = v.text.trim();
     if (editing) {
-      if (!task) return;
-      const body: Record<string, unknown> = { version: version ?? task.version };
-      if (v.type !== task.type) body.type = v.type;
-      if (dueAt !== new Date(task.dueAt).toISOString()) body.dueAt = dueAt;
-      if (text !== (task.text ?? '')) body.text = text;
-      if (v.ownerId && v.ownerId !== task.owner?.id) body.ownerId = v.ownerId;
+      const from = base ?? task;
+      if (!task || !from) return;
+      const body: Record<string, unknown> = { version: from.version };
+      if (v.type !== from.type) body.type = v.type;
+      if (dueAt !== new Date(from.dueAt).toISOString()) body.dueAt = dueAt;
+      if (text !== (from.text ?? '')) body.text = text;
+      if (v.ownerId && v.ownerId !== from.owner?.id) body.ownerId = v.ownerId;
       if (Object.keys(body).length === 1) {
         onClose();
         return;
@@ -271,9 +280,14 @@ function TaskForm({
             <Button onClick={onClose}>{t('common:close')}</Button>
           ) : (
             <>
-              <Button onClick={onClose}>{readOnly ? t('common:close') : t('common:cancel')}</Button>
+              <Button variant="ghost" onClick={onClose}>
+                {readOnly ? t('common:close') : t('common:cancel')}
+              </Button>
               {editing && !readOnly && (
-                <Button onClick={() => setCompleting(true)}>{t('dialog.complete')}</Button>
+                <Button className="task-dialog__complete" onClick={() => setCompleting(true)}>
+                  <IconCheck />
+                  {t('dialog.complete')}
+                </Button>
               )}
               {!readOnly && (
                 <Button type="submit" form={formId} variant="primary" loading={busy}>
@@ -291,7 +305,7 @@ function TaskForm({
             <ErrorState
               message={errorMessage(loadError)}
               requestId={isApiError(loadError) ? loadError.requestId : undefined}
-              onRetry={refetch}
+              onRetry={() => void refetch()}
             />
           )
         ) : (
@@ -307,13 +321,14 @@ function TaskForm({
               </Banner>
             )}
             {task ? (
-              <p className="task-dialog-note">
+              <div className="task-dialog-client">
+                <span className="task-dialog-client__label">{t('dialog.client')}</span>
                 <Link to={`/clients/${task.client.id}`}>
                   {task.client.name
                     ? `#${task.client.number ?? ''} ${task.client.name}`.trim()
                     : t('dialog.openClient')}
                 </Link>
-              </p>
+              </div>
             ) : presetClientId ? null : (
               <ClientPicker
                 value={client}
@@ -326,26 +341,31 @@ function TaskForm({
             )}
             {task && task.autoLines.length > 0 && (
               <p className="task-dialog-note">
-                {task.autoLines.map((l) => autoLineText(l, t)).join(' · ')}
+                <IconRobot />
+                <span>{task.autoLines.map((l) => autoLineText(l, t)).join(' · ')}</span>
               </p>
             )}
             {task?.preparedMessage && (
               <p className="task-dialog-note">
-                <strong>{t('dialog.preparedMessage')}</strong> {task.preparedMessage}
+                <IconMessage />
+                <span>
+                  <strong>{t('dialog.preparedMessage')}</strong> {task.preparedMessage}
+                </span>
               </p>
             )}
-            <div className="task-dialog-form__row">
-              <Field label={t('dialog.type')} error={fieldError('type')} required>
-                <Select
-                  disabled={readOnly}
-                  options={TASK_TYPES.map((v: TaskType) => ({ value: v, label: t(`types.${v}`) }))}
-                  {...register('type')}
-                />
-              </Field>
-              <Field label={t('dialog.dueAt')} error={fieldError('dueAt')} required>
-                <Input type="datetime-local" disabled={readOnly} {...register('dueAt')} />
-              </Field>
-            </div>
+            <Field label={t('dialog.type')} error={fieldError('type')} required>
+              <Select
+                disabled={readOnly}
+                options={TASK_TYPES.map((v: TaskType) => ({ value: v, label: t(`types.${v}`) }))}
+                {...register('type')}
+              />
+            </Field>
+            <Field label={t('dialog.text')} error={fieldError('text')}>
+              <Textarea rows={3} maxLength={2000} disabled={readOnly} {...register('text')} />
+            </Field>
+            <Field label={t('dialog.dueAt')} error={fieldError('dueAt')} required>
+              <Input type="datetime-local" disabled={readOnly} {...register('dueAt')} />
+            </Field>
             {owners.canPick && (
               <Field label={t('dialog.owner')} error={fieldError('ownerId')}>
                 <Select
@@ -356,11 +376,8 @@ function TaskForm({
                 />
               </Field>
             )}
-            <Field label={t('dialog.text')} error={fieldError('text')}>
-              <Textarea rows={3} maxLength={2000} disabled={readOnly} {...register('text')} />
-            </Field>
             {readOnly && task?.status === 'DONE' && (
-              <div className="task-dialog-note">
+              <div className="task-dialog-note task-dialog-note--result">
                 {task.result && (
                   <p>
                     <strong>{t('dialog.result')}:</strong> {t(`results.${task.result}`)}
@@ -385,7 +402,7 @@ function TaskForm({
         <CompleteTaskDialog
           open={completing}
           onClose={() => setCompleting(false)}
-          task={{ id: task.id, version: version ?? task.version }}
+          task={{ id: task.id, version: task.version }}
           onDone={(r) => {
             onSaved?.(r.task);
             onClose();

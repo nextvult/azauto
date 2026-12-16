@@ -1,7 +1,7 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useInfiniteScroll } from '@/lib/infinite';
+import { NEXT_PAGE_ONCE, useInfiniteScroll } from '@/lib/infinite';
 import { Button } from '@/ui';
 import type { DealCard } from '../types';
 import { DealCardView } from './DealCardView';
@@ -19,7 +19,7 @@ export type CardListProps = {
   label: string;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
-  fetchNextPage: () => unknown;
+  fetchNextPage: (opts?: { cancelRefetch?: boolean }) => unknown;
 };
 
 function LoadMore(p: Pick<CardListProps, 'hasNextPage' | 'isFetchingNextPage' | 'fetchNextPage'>) {
@@ -29,14 +29,18 @@ function LoadMore(p: Pick<CardListProps, 'hasNextPage' | 'isFetchingNextPage' | 
   return (
     <div className="deal-list-more">
       <span ref={sentinel} aria-hidden="true" />
-      <Button variant="ghost" loading={p.isFetchingNextPage} onClick={() => void p.fetchNextPage()}>
+      <Button
+        variant="ghost"
+        loading={p.isFetchingNextPage}
+        onClick={() => void p.fetchNextPage(NEXT_PAGE_ONCE)}
+      >
         {t('column.loadMore')}
       </Button>
     </div>
   );
 }
 
-function PlainList({ cards, column, label }: CardListProps) {
+function PlainList({ cards, column, label }: Pick<CardListProps, 'cards' | 'column' | 'label'>) {
   return (
     <ul className="deal-list" aria-label={label}>
       {cards.map((c, i) => (
@@ -52,9 +56,8 @@ function PlainList({ cards, column, label }: CardListProps) {
  * Virtual ro'yxat (`@tanstack/react-virtual`, balandlik o'zgaruvchan — `measureElement`).
  * Ekran o'qish moslamasi uchun har qatorda `aria-posinset`/`aria-setsize` (to'liq son).
  */
-function VirtualList(p: CardListProps) {
-  const { cards, column, label, hasNextPage, isFetchingNextPage, fetchNextPage } = p;
-  const scrollRef = useRef<HTMLDivElement>(null);
+function VirtualList(p: CardListProps & { scrollRef: RefObject<HTMLDivElement | null> }) {
+  const { cards, column, label, hasNextPage, isFetchingNextPage, fetchNextPage, scrollRef } = p;
   // Virtualizer funksiyalari memo qilinmaydi — bu komponent React Compiler'siz ishlaydi (kutilgan).
   // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
@@ -70,46 +73,54 @@ function VirtualList(p: CardListProps) {
 
   useEffect(() => {
     if (lastIndex >= cards.length - PREFETCH_ROWS && hasNextPage && !isFetchingNextPage) {
-      void fetchNextPage();
+      void fetchNextPage(NEXT_PAGE_ONCE);
     }
   }, [lastIndex, cards.length, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
-    <div ref={scrollRef} className="deal-list-scroll">
-      <ul
-        className="deal-list deal-list-virtual"
-        aria-label={label}
-        style={{ height: virtualizer.getTotalSize() }}
-      >
-        {virtualItems.map((v) => {
-          const c = cards[v.index]!;
-          return (
-            <li
-              key={v.key}
-              data-index={v.index}
-              ref={virtualizer.measureElement}
-              aria-posinset={v.index + 1}
-              aria-setsize={cards.length}
-              style={{ transform: `translateY(${v.start}px)` }}
-            >
-              <DealCardView card={c} column={column} />
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+    <ul
+      className="deal-list deal-list-virtual"
+      aria-label={label}
+      style={{ height: virtualizer.getTotalSize() }}
+    >
+      {virtualItems.map((v) => {
+        const c = cards[v.index]!;
+        return (
+          <li
+            key={v.key}
+            data-index={v.index}
+            ref={virtualizer.measureElement}
+            aria-posinset={v.index + 1}
+            aria-setsize={cards.length}
+            style={{ transform: `translateY(${v.start}px)` }}
+          >
+            <DealCardView card={c} column={column} />
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
+/**
+ * Ro'yxat va «Yana yuklash» bitta aylanadigan konteynerda: sentinel ro'yxat OXIRIDA turadi va
+ * faqat ustun ichida pastga aylantirilganda ko'rinadi (aks holda balandligi cheklangan ustunda u
+ * doim ko'rinib, keyingi sahifa darhol so'ralardi).
+ */
 export function CardList(p: CardListProps) {
+  const scrollRef = useRef<HTMLDivElement>(null);
   return (
-    <>
-      {p.cards.length > VIRTUAL_THRESHOLD ? <VirtualList {...p} /> : <PlainList {...p} />}
+    <div ref={scrollRef} className="deal-list-scroll">
+      {p.cards.length > VIRTUAL_THRESHOLD ? (
+        <VirtualList {...p} scrollRef={scrollRef} />
+      ) : (
+        <PlainList cards={p.cards} column={p.column} label={p.label} />
+      )}
       <LoadMore
         hasNextPage={p.hasNextPage}
         isFetchingNextPage={p.isFetchingNextPage}
         fetchNextPage={p.fetchNextPage}
       />
-    </>
+    </div>
   );
 }

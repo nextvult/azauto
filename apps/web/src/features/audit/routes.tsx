@@ -13,4 +13,12 @@ export const auditRoutes: RouteObject[] = [
       permission: 'audit.read',
     }),
   },
+  // Aralashuvlar jurnali (manba 01-4.8; TZ 2.8.7) — texnik auditdan alohida sahifa.
+  {
+    path: 'settings/interventions',
+    ...page(() => import('@/features/audit/pages/InterventionsPage'), {
+      title: 'interventions:title',
+      permission: 'interventions.read',
+    }),
+  },
 ];

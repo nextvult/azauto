@@ -1,0 +1,164 @@
+/*
+ * Xodimlar va loginlar — maket «Xodimlar va loginlar» (`m-soz-xodimlar.png`): filtrlar qatori va
+ * «Yangi xodim», jadval kartochkasi (avatar + ism, login mono, rol/holat badge, ikonka tugmalar).
+ * Faqat tokenlar.
+ */
+
+.users-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.users-filters {
+  display: grid;
+  flex: 1 1 520px;
+  grid-template-columns: minmax(180px, 1.4fr) minmax(140px, 1fr) minmax(120px, 0.8fr);
+  gap: var(--space-3);
+  min-width: 0;
+}
+.users-filters > * {
+  min-width: 0;
+}
+.users-filters .ui-field {
+  grid-template-columns: minmax(0, 1fr);
+}
+.users-filters select,
+.users-filters input {
+  max-width: 100%;
+}
+.users-search {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.users-search__icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.users-search input {
+  width: 100%;
+  padding-left: 34px;
+}
+
+/* Keng jadval telefonda sahifani emas, o'zini suradi (F.14.4). */
+.users-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.users-scroll .ui-table td {
+  white-space: nowrap;
+}
+.users-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.users-person__name {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+.users-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-heading);
+  letter-spacing: 0.02em;
+}
+.users-login {
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+}
+.users-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.users-ext .ui-icon {
+  width: 13px;
+  height: 13px;
+  color: var(--color-text-muted);
+}
+/* Holat badge'i oldida nuqta (maket .badge-nuqta) */
+.users-status .ui-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.users-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.users-actions .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+.users-delete:hover:not(:disabled) {
+  color: var(--color-danger);
+}
+.users-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@media (max-width: 680px) {
+  .users-filters {
+    flex-basis: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .users-filters > :first-child {
+    grid-column: 1 / -1;
+  }
+  .users-toolbar > .ui-button {
+    width: 100%;
+  }
+}
+
+/* «Yangi xodim» / tahrirlash oynasi: maydonlar ikki ustunda, parol to'liq qatorda */
+.users-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-3) var(--space-4);
+  min-width: 0;
+}
+.users-form > .ui-banner,
+.users-form__password,
+.users-form > .ui-checkbox-label {
+  grid-column: 1 / -1;
+}
+.users-form__password {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.users-form__password-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+@media (max-width: 680px) {
+  .users-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

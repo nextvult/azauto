@@ -73,8 +73,13 @@ describe('BulkTaskDialog: ommaviy vazifa (3.9)', () => {
       { clientId: ids[0]!, reason: 'NO_OPEN_DEAL' },
       { clientId: ids[1]!, reason: 'OTHER_SEGMENT' },
     ];
+    const looked: string[] = [];
     server.use(
       http.post(`${API}/tasks/bulk`, () => HttpResponse.json({ created: 1, updated: 0, skipped })),
+      http.get(`${API}/clients/:id`, ({ params }) => {
+        looked.push(String(params.id));
+        return HttpResponse.json({ id: params.id, number: 7, name: 'Aziz' });
+      }),
     );
     const { user, onClose } = setup();
     const d = await screen.findByRole('dialog');
@@ -83,6 +88,13 @@ describe('BulkTaskDialog: ommaviy vazifa (3.9)', () => {
     expect(await within(d).findByText("O'tkazib yuborilgan mijozlar: 2")).toBeInTheDocument();
     expect(within(d).getByText(/ochiq murojaati yo'q/)).toBeInTheDocument();
     expect(within(d).getByText(/boshqa bo'limdagi mijoz/)).toBeInTheDocument();
+    // Xom UUID emas: nomi (so'rab olinadi) yoki qisqa belgi, ikkalasi ham kartaga havola.
+    const named = await within(d).findByRole('link', { name: '#7 Aziz' });
+    expect(named).toHaveAttribute('href', `/clients/${ids[0]}`);
+    const other = within(d).getByRole('link', { name: `Mijoz …${ids[1]!.slice(-6)}` });
+    expect(other).toHaveAttribute('href', `/clients/${ids[1]}`);
+    expect(looked).toEqual([ids[0]]);
+    expect(within(d).queryByText(ids[0]!)).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
     await user.click(within(d).getAllByRole('button', { name: 'Yopish' }).at(-1)!);
     expect(onClose).toHaveBeenCalled();

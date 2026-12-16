@@ -2,12 +2,14 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { memo, useEffect, useRef, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { Button, Checkbox, Spinner } from '@/ui';
+import { Button, Checkbox, Spinner, VisuallyHidden } from '@/ui';
 import { formatDate, formatMoney } from '@/lib/format';
+import { ClientsIcon } from '../icons';
+import { channelIcon, initials } from '../iconUtils';
 import type { ClientListItem } from '../types';
 
 /** Qator taxminiy balandligi; haqiqiysi `measureElement` bilan o'lchanadi (F.14.2). */
-const ROW_ESTIMATE_PX = 56;
+const ROW_ESTIMATE_PX = 52;
 const OVERSCAN = 10;
 /** F.14.2: oxirgi 5 qator ko'ringanda keyingi sahifa. */
 const NEXT_PAGE_THRESHOLD = 5;
@@ -61,86 +63,96 @@ export function ClientsTable(p: ClientsTableProps) {
   const someSelected = !allSelected && p.items.some((i) => p.selected.has(i.id));
 
   return (
-    <div
-      className="clients-table"
-      role="table"
-      aria-label={t('title')}
-      aria-rowcount={(p.total ?? p.items.length) + 1}
-      aria-multiselectable={p.selectable || undefined}
-    >
-      <div role="rowgroup">
-        <div
-          className="clients-row clients-row--header"
-          role="row"
-          aria-rowindex={1}
-          data-columns={columns}
-        >
-          <span role="columnheader">
-            {p.selectable && (
-              <Checkbox
-                aria-label={t('columns.selectAll')}
-                checked={allSelected}
-                ref={(el) => {
-                  if (el) el.indeterminate = someSelected;
-                }}
-                onChange={(e) => p.onToggleAll(e.currentTarget.checked)}
-                disabled={p.items.length === 0}
-              />
-            )}
-          </span>
-          <span role="columnheader">{t('columns.client')}</span>
-          {!p.mobile && <span role="columnheader">{t('columns.vehicle')}</span>}
-          {!p.mobile && <span role="columnheader">{t('columns.channel')}</span>}
-          {!p.mobile && <span role="columnheader">{t('columns.owner')}</span>}
-          {!p.mobile && <span role="columnheader">{t('columns.purchases')}</span>}
-          <span role="columnheader">{t('columns.lastContact')}</span>
-        </div>
-      </div>
-      <div ref={scrollRef} className="clients-scroll" data-testid="clients-scroll">
-        <div
-          role="rowgroup"
-          className="clients-scroll__inner"
-          style={{ height: virtualizer.getTotalSize() }}
-        >
-          {virtualRows.map((v) => {
-            const item = p.items[v.index];
-            if (!item) return null;
-            return (
-              <div
-                key={v.key}
-                data-index={v.index}
-                ref={virtualizer.measureElement}
-                className="clients-scroll__row"
-                style={{ transform: `translateY(${v.start}px)` }}
-              >
-                <ClientRow
-                  item={item}
-                  rowIndex={v.index + 2}
-                  columns={columns}
-                  showText={p.showText}
-                  locale={p.locale}
-                  timeZone={p.timeZone}
-                  selectable={p.selectable}
-                  checked={p.selected.has(item.id)}
-                  onToggle={p.onToggle}
-                  onOpen={p.onOpen}
-                  onPrefetch={p.onPrefetch}
+    // Tor ekranda (yoki 200% zoom) jadval sahifani kengaytirmaydi — o'z o'ramida gorizontal aylanadi.
+    <div className="clients-table-wrap">
+      <div
+        className="clients-table"
+        role="table"
+        aria-label={t('title')}
+        aria-rowcount={(p.total ?? p.items.length) + 1}
+        data-columns={columns}
+      >
+        <div role="rowgroup">
+          <div
+            className="clients-row clients-row--header"
+            role="row"
+            aria-rowindex={1}
+            data-columns={columns}
+          >
+            <span role="columnheader">
+              {p.selectable && (
+                <Checkbox
+                  aria-label={t('columns.selectAll')}
+                  checked={allSelected}
+                  ref={(el) => {
+                    if (el) el.indeterminate = someSelected;
+                  }}
+                  onChange={(e) => p.onToggleAll(e.currentTarget.checked)}
+                  disabled={p.items.length === 0}
                 />
-              </div>
-            );
-          })}
-        </div>
-        {p.hasNextPage && (
-          <div className="clients-footer">
-            {p.isFetchingNextPage ? (
-              <Spinner label={t('loadingMore')} />
-            ) : (
-              <Button variant="ghost" onClick={() => void p.fetchNextPage()}>
-                {t('loadMore')}
-              </Button>
+              )}
+            </span>
+            <span role="columnheader">{t('columns.client')}</span>
+            {!p.mobile && <span role="columnheader">{t('columns.vehicle')}</span>}
+            {!p.mobile && <span role="columnheader">{t('columns.channel')}</span>}
+            {!p.mobile && <span role="columnheader">{t('columns.owner')}</span>}
+            {!p.mobile && (
+              <span role="columnheader" className="clients-num">
+                {t('columns.purchases')}
+              </span>
             )}
+            <span role="columnheader">{t('columns.lastContact')}</span>
           </div>
-        )}
+        </div>
+        <div ref={scrollRef} className="clients-scroll" data-testid="clients-scroll">
+          <div
+            role="rowgroup"
+            className="clients-scroll__inner"
+            style={{ height: virtualizer.getTotalSize() }}
+          >
+            {virtualRows.map((v) => {
+              const item = p.items[v.index];
+              if (!item) return null;
+              return (
+                <div
+                  key={v.key}
+                  data-index={v.index}
+                  ref={virtualizer.measureElement}
+                  className="clients-scroll__row"
+                  style={{ transform: `translateY(${v.start}px)` }}
+                >
+                  <ClientRow
+                    item={item}
+                    rowIndex={v.index + 2}
+                    columns={columns}
+                    showText={p.showText}
+                    locale={p.locale}
+                    timeZone={p.timeZone}
+                    selectable={p.selectable}
+                    checked={p.selected.has(item.id)}
+                    onToggle={p.onToggle}
+                    onOpen={p.onOpen}
+                    onPrefetch={p.onPrefetch}
+                  />
+                </div>
+              );
+            })}
+          </div>
+          {p.hasNextPage && (
+            // A11y: `role="table"` ichida tugma faqat katakda bo'lishi mumkin (aria-required-children).
+            <div className="clients-footer" role="row">
+              <div role="cell">
+                {p.isFetchingNextPage ? (
+                  <Spinner label={t('loadingMore')} />
+                ) : (
+                  <Button variant="secondary" data-size="sm" onClick={() => void p.fetchNextPage()}>
+                    {t('loadMore')}
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -211,6 +223,7 @@ const ClientRow = memo(function ClientRow({
   const lastContact = item.lastMessageAt
     ? formatDate(item.lastMessageAt, { locale, timeZone, style: 'datetime' })
     : '—';
+  const noPurchases = Number(item.purchasesSumUzs) === 0;
 
   return (
     <div
@@ -235,31 +248,60 @@ const ClientRow = memo(function ClientRow({
         )}
       </span>
       <span role="cell" className="clients-cell-client">
-        <span className="clients-avatar" aria-hidden>
+        <span className="clients-avatar" aria-hidden="true">
           {item.avatarUrl ? (
             <img src={item.avatarUrl} alt="" loading="lazy" width={32} height={32} />
           ) : (
-            (item.name.trim()[0] ?? '?').toUpperCase()
+            initials(item.name)
           )}
         </span>
         <span className="clients-cell-client__text">
-          <span>
+          <span className="clients-cell-client__name">
             <Link to={`/clients/${item.id}`}>{item.name}</Link>
             {item.starred && (
-              <span role="img" aria-label={t('row.starred')}>
-                {' ★'}
+              <span role="img" aria-label={t('row.starred')} className="clients-star">
+                <ClientsIcon name="star" size="sm" />
               </span>
             )}
+            <span className="clients-id">{t('merge.number', { number: item.number })}</span>
           </span>
           <span className="clients-muted">{phoneLine}</span>
           {showText && item.text && <span className="clients-muted">{item.text}</span>}
           {mobile && vehicle && <span className="clients-muted">{vehicle}</span>}
         </span>
       </span>
-      {!mobile && <span role="cell">{vehicle ?? '—'}</span>}
-      {!mobile && <span role="cell">{item.channel ? t(`channels.${item.channel}`) : '—'}</span>}
-      {!mobile && <span role="cell">{item.ownerName ?? '—'}</span>}
-      {!mobile && <span role="cell">{formatMoney(item.purchasesSumUzs, { locale })}</span>}
+      {!mobile && <span role="cell">{vehicle ?? <span className="clients-faint">—</span>}</span>}
+      {!mobile && (
+        <span role="cell">
+          {item.channel ? (
+            <span className="clients-channel" title={t(`channels.${item.channel}`)}>
+              <ClientsIcon name={channelIcon(item.channel)} size="sm" />
+              <VisuallyHidden>{t(`channels.${item.channel}`)}</VisuallyHidden>
+            </span>
+          ) : (
+            <span className="clients-faint">—</span>
+          )}
+        </span>
+      )}
+      {!mobile && (
+        <span role="cell">
+          {item.ownerName ? (
+            <span className="clients-owner">
+              <span className="clients-avatar" data-size="xs" aria-hidden="true">
+                {initials(item.ownerName)}
+              </span>
+              <span className="clients-owner__name">{item.ownerName}</span>
+            </span>
+          ) : (
+            <span className="clients-faint">—</span>
+          )}
+        </span>
+      )}
+      {!mobile && (
+        <span role="cell" className="clients-num" data-empty={noPurchases || undefined}>
+          {formatMoney(item.purchasesSumUzs, { locale })}
+        </span>
+      )}
       <span role="cell" className="clients-muted">
         {item.lastMessageAt ? (
           <time dateTime={item.lastMessageAt}>{lastContact}</time>

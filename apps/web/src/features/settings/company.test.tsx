@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { API, apiErrorOf, http, makeAdmin, makeUser, server } from '@/test';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import CompanySettingsPage from './pages/CompanySettingsPage';
+import { settingsPageKeys } from './keys';
 import { createSettingsBackend } from './test-utils';
 
 function setup(
@@ -166,6 +167,60 @@ describe('F.8.1 /settings/company', () => {
     expect(input).toHaveValue('Meniki');
     await waitFor(() => expect(backend.getCount).toBeGreaterThanOrEqual(2));
     expect(input).toHaveValue('Meniki');
+  });
+
+  it('F.11.5: boshqa tab shu kalitni saqlasa (jonli yangilanish) — 409, jim ustidan yozilmaydi', async () => {
+    const backend = createSettingsBackend({ 'company.name': 'Asl' }, { strictVersions: true });
+    server.use(...backend.handlers);
+    const { user, queryClient } = renderWithProviders(<CompanySettingsPage />, {
+      user: makeAdmin(),
+    });
+    const input = await nameInput();
+    await user.clear(input);
+    await user.type(input, 'Tab1');
+    // Ikkinchi tab saqladi: `settings.updated` → kesh yangilanadi (yangi version keladi).
+    backend.external('company.name', 'Tab2');
+    backend.external('company.logoUrl', 'https://x.uz/tab2.png');
+    await queryClient.invalidateQueries({ queryKey: settingsPageKeys.all });
+    await waitFor(() =>
+      expect(screen.getByLabelText('Logotip havolasi')).toHaveValue('https://x.uz/tab2.png'),
+    );
+    expect(input).toHaveValue('Tab1');
+
+    await user.click(screen.getByRole('button', { name: 'Saqlash' }));
+    expect(await screen.findByText(/boshqa xodim tomonidan o'zgartirildi/)).toBeInTheDocument();
+    expect(backend.patches[0]).toEqual([
+      { key: 'company.name', scope: 'GLOBAL', value: 'Tab1', version: 1 },
+    ]);
+    expect(input).toHaveValue('Tab1');
+
+    // Xabarni ko'rgach qayta saqlash — eng so'nggi version bilan o'tadi.
+    await user.click(screen.getByRole('button', { name: 'Saqlash' }));
+    await screen.findByText('Sozlamalar saqlandi');
+    expect(backend.patches[1]).toEqual([
+      { key: 'company.name', scope: 'GLOBAL', value: 'Tab1', version: 2 },
+    ]);
+  });
+
+  it("F.11.5: boshqa tab BOSHQA kalitni saqlasa — ziddiyat yo'q, uning qiymati saqlanib qoladi", async () => {
+    const backend = createSettingsBackend({}, { strictVersions: true });
+    server.use(...backend.handlers);
+    const { user, queryClient } = renderWithProviders(<CompanySettingsPage />, {
+      user: makeAdmin(),
+    });
+    const input = await nameInput();
+    await user.clear(input);
+    await user.type(input, 'Tab1');
+    backend.external('company.logoUrl', 'https://x.uz/tab2.png');
+    await queryClient.invalidateQueries({ queryKey: settingsPageKeys.all });
+    await waitFor(() =>
+      expect(screen.getByLabelText('Logotip havolasi')).toHaveValue('https://x.uz/tab2.png'),
+    );
+    await user.click(screen.getByRole('button', { name: 'Saqlash' }));
+    await screen.findByText('Sozlamalar saqlandi');
+    expect(backend.patches).toEqual([
+      [{ key: 'company.name', scope: 'GLOBAL', value: 'Tab1', version: 0 }],
+    ]);
   });
 
   it("403: yuklashda «Ruxsat yo'q» va qayta urinish", async () => {

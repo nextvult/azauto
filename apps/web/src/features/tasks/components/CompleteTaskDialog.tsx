@@ -8,6 +8,7 @@ import { settingDefault } from '@azauto/shared';
 import { isStaleError, useCompleteTask } from '../queries';
 import type { TaskCompleteResult } from '../types';
 import { fromInputValue } from '../zoned';
+import { IconCheck } from './icons';
 import '../tasks.css';
 
 export type CompleteTaskDialogProps = {
@@ -93,8 +94,11 @@ function CompleteBody({ onClose, task, onDone }: Omit<CompleteTaskDialogProps, '
       dismissOnOverlay={false}
       footer={
         <>
-          <Button onClick={onClose}>{t('common:cancel')}</Button>
+          <Button variant="ghost" onClick={onClose}>
+            {t('common:cancel')}
+          </Button>
           <Button type="submit" form={formId} variant="primary" loading={complete.isPending}>
+            <IconCheck />
             {t('complete.submit')}
           </Button>
         </>

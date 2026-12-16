@@ -3,10 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/app/preferences';
 import { errorMessage } from '@/api/errors';
 import { formatMoney, formatNumber } from '@/lib/format';
+import { NEXT_PAGE_ONCE } from '@/lib/infinite';
 import { Button, ErrorState, Spinner } from '@/ui';
+import { ChevronRightIcon } from '../icons';
 import type { BoardColumnBlock, BoardFilters } from '../types';
 import { flattenCards } from './cache';
 import { CardList } from './CardList';
+import { MoneyText } from './MoneyText';
 import { useColumnPages, useOldColumnPages } from './queries';
 
 /** Backend maydoni `sumUzs` — API shartnomasi bo'yicha so'mda (1.6.1). */
@@ -30,7 +33,7 @@ function ExpandedList({ column, title, filters, block, boardUpdatedAt }: ListPro
     // Foydalanuvchi «Yana» ni bosgani uchun ochildi: birinchi keyingi sahifa darhol so'raladi.
     if (requested.current || !hasNextPage) return;
     requested.current = true;
-    void fetchNextPage();
+    void fetchNextPage(NEXT_PAGE_ONCE);
   }, [hasNextPage, fetchNextPage]);
   return (
     <>
@@ -73,6 +76,12 @@ export type BoardColumnProps = ListProps & {
   color?: string;
   dropProps: object;
   isOver: boolean;
+  /**
+   * Doska eski filtr natijasini ko'rsatib turibdi (`placeholderData`, yangi javob kelmagan).
+   * Bu paytda ustun ochilmaydi: aks holda eski kursor yangi filtr bilan so'ralib, eski
+   * kartochkalar `initialData` sifatida ustunda qotib qolardi.
+   */
+  stale?: boolean;
 };
 
 export function BoardColumn(p: BoardColumnProps) {
@@ -88,18 +97,23 @@ export function BoardColumn(p: BoardColumnProps) {
       className="deal-column"
       aria-label={title}
       data-over={p.isOver || undefined}
+      data-closed={column === 'WON' ? 'won' : column === 'LOST' ? 'lost' : undefined}
       style={style}
       {...p.dropProps}
     >
       <header className="deal-column-head">
-        <h2>{title}</h2>
-        <p className="deal-column-stats">
-          <span aria-label={t('column.countLabel', { count: block.count })}>
+        <div className="deal-column-title">
+          <span className="deal-column-dot" aria-hidden="true" />
+          <h2>{title}</h2>
+          <span
+            className="deal-column-count"
+            aria-label={t('column.countLabel', { count: block.count })}
+          >
             {formatNumber(block.count, locale)}
           </span>
-          <span aria-label={t('column.sumLabel')}>
-            {formatMoney(block.sumUzs, { locale, currency: SUM_CURRENCY })}
-          </span>
+        </div>
+        <p className="deal-column-sum" aria-label={t('column.sumLabel')}>
+          <MoneyText value={formatMoney(block.sumUzs, { locale, currency: SUM_CURRENCY })} />
         </p>
       </header>
       {expanded ? (
@@ -109,9 +123,11 @@ export function BoardColumn(p: BoardColumnProps) {
           cards={block.items}
           column={column}
           label={title}
-          hasNextPage={block.nextCursor !== null}
+          hasNextPage={!p.stale && block.nextCursor !== null}
           isFetchingNextPage={false}
-          fetchNextPage={() => setExpanded(true)}
+          fetchNextPage={() => {
+            if (!p.stale) setExpanded(true);
+          }}
         />
       )}
       {block.items.length === 0 && block.oldCount === 0 && (
@@ -121,7 +137,13 @@ export function BoardColumn(p: BoardColumnProps) {
         (showOld ? (
           <OldList column={column} title={title} filters={p.filters} />
         ) : (
-          <Button variant="ghost" onClick={() => setShowOld(true)}>
+          <Button
+            variant="ghost"
+            className="deal-column-old"
+            disabled={p.stale}
+            onClick={() => setShowOld(true)}
+          >
+            <ChevronRightIcon />
             {t('column.old', { count: block.oldCount })}
           </Button>
         ))}

@@ -9,6 +9,7 @@ import { useClientTasks } from '../queries';
 import type { TaskCardData } from '../types';
 import { CompleteTaskDialog } from './CompleteTaskDialog';
 import { DealMainTask } from './DealMainTask';
+import { IconPlus } from './icons';
 import { TaskCard } from './TaskCard';
 import { TaskDialog } from './TaskDialog';
 import '../tasks.css';
@@ -20,7 +21,7 @@ export type ClientTasksPanelProps = {
 };
 
 /**
- * Mijoz kartasidagi vazifa qatori (manba 6.8, 3.11): asosiy vazifa («⏰ …» yoki «⚠ Vazifa yo'q»),
+ * Mijoz kartasidagi vazifa qatori (manba 6.8, 3.11): asosiy vazifa (muddat yoki «Vazifa yo'q»),
  * «+ Vazifa» va qolgan ochiq vazifalar (`GET /clients/:id/tasks`). Yaratishda mijoz va murojaat
  * oldindan beriladi (`TaskDialog.defaults`).
  */
@@ -61,7 +62,12 @@ export function ClientTasksPanel({ clientId, dealId }: ClientTasksPanelProps) {
           dealId={deal}
         />
         {primary && (
-          <Button variant="secondary" onClick={() => setCreating(true)}>
+          <Button
+            variant="secondary"
+            className="client-tasks__new"
+            onClick={() => setCreating(true)}
+          >
+            <IconPlus />
             {t('page.new')}
           </Button>
         )}

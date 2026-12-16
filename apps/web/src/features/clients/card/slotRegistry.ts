@@ -1,5 +1,5 @@
 import type { Segment } from '@azauto/shared';
-import type { ComponentType } from 'react';
+import { useSyncExternalStore, type ComponentType } from 'react';
 
 // Karta ichidagi nomlangan joylar (slot): keyingi modullar o'z komponentini shu yerga ulaydi.
 // Feature'lar bir-birini import qilmaydi (F.3.1), shuning uchun ulash app qatlamida:
@@ -63,4 +63,10 @@ export const getSlot = (name: ClientCardSlotName): ClientCardSlotComponent | und
 export function resetForTests(): void {
   slots.clear();
   emit();
+}
+
+/** Slot ulanganmi (masalan o'ng ustun faqat `orders` ulanganda chiziladi). */
+export function useHasClientCardSlot(name: ClientCardSlotName): boolean {
+  useSyncExternalStore(subscribeSlots, slotsVersion, slotsVersion);
+  return getSlot(name) !== undefined;
 }

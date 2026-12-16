@@ -33,7 +33,7 @@ export function UserFormDialog({ user, onClose, onDone }: UserFormDialogProps) {
         </>
       }
     >
-      <form id={formId} noValidate onSubmit={(e) => void f.onSubmit(e)}>
+      <form id={formId} className="users-form" noValidate onSubmit={(e) => void f.onSubmit(e)}>
         {f.rootError && (
           <Banner tone="danger" role="alert">
             {f.rootError}
@@ -69,22 +69,32 @@ export function UserFormDialog({ user, onClose, onDone }: UserFormDialogProps) {
             {...register('locale')}
           />
         </Field>
-        <Field
-          label={t('form.password')}
-          error={f.fieldError('password')}
-          hint={user ? t('form.passwordHintEdit') : t('form.passwordHint', { min: PASSWORD_MIN })}
-          required={!user}
-        >
-          <Input
-            type={f.passwordVisible ? 'text' : 'password'}
-            autoComplete="new-password"
-            {...register('password')}
-          />
-        </Field>
-        <Button onClick={f.togglePasswordVisible} aria-pressed={f.passwordVisible}>
-          {f.passwordVisible ? t('form.hidePassword') : t('form.showPassword')}
-        </Button>
-        <Button onClick={f.fillGeneratedPassword}>{t('form.generatePassword')}</Button>
+        <div className="users-form__password">
+          <Field
+            label={t('form.password')}
+            error={f.fieldError('password')}
+            hint={user ? t('form.passwordHintEdit') : t('form.passwordHint', { min: PASSWORD_MIN })}
+            required={!user}
+          >
+            <Input
+              type={f.passwordVisible ? 'text' : 'password'}
+              autoComplete="new-password"
+              {...register('password')}
+            />
+          </Field>
+          <div className="users-form__password-actions">
+            <Button
+              data-size="sm"
+              onClick={f.togglePasswordVisible}
+              aria-pressed={f.passwordVisible}
+            >
+              {f.passwordVisible ? t('form.hidePassword') : t('form.showPassword')}
+            </Button>
+            <Button data-size="sm" onClick={f.fillGeneratedPassword}>
+              {t('form.generatePassword')}
+            </Button>
+          </div>
+        </div>
         {user && <Checkbox label={t('form.isActive')} {...register('isActive')} />}
       </form>
     </Dialog>

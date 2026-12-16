@@ -3,9 +3,21 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/useAuth';
 import { InstallSection } from '@/pwa';
 import { Button, Dialog } from '@/ui';
+import { Icon } from './icons';
 import { ChangePasswordForm } from './ChangePasswordForm';
 import { SessionsSection } from './SessionsSection';
 import './auth.css';
+
+/** Avatar: ismning bosh harflari (maksimum 2). */
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return (
+    parts
+      .slice(0, 2)
+      .map((p) => Array.from(p)[0]?.toUpperCase() ?? '')
+      .join('') || '?'
+  );
+}
 
 export type AccountDialogProps = { open: boolean; onClose: () => void };
 
@@ -16,7 +28,7 @@ export type AccountDialogProps = { open: boolean; onClose: () => void };
  * Shell ochadi: `UserMenu` → `onOpenAccount` (lazy import, default eksport).
  */
 export function AccountDialog({ open, onClose }: AccountDialogProps): ReactNode {
-  const { t } = useTranslation('account');
+  const { t } = useTranslation(['account', 'shell']);
   const { user, logout } = useAuth();
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -39,27 +51,40 @@ export function AccountDialog({ open, onClose }: AccountDialogProps): ReactNode 
       title={t('dialog.title')}
       footer={
         <>
-          <Button variant="danger" loading={loggingOut} onClick={() => void onLogout()}>
+          <Button
+            variant="ghost"
+            className="account-logout"
+            loading={loggingOut}
+            onClick={() => void onLogout()}
+          >
+            <Icon name="logout" />
             {t('dialog.logout')}
           </Button>
         </>
       }
     >
       <div className="account-dialog">
-        <section aria-labelledby="account-profile-title">
-          <h3 id="account-profile-title">{t('dialog.profile')}</h3>
-          <dl>
-            <dt>{t('dialog.name')}</dt>
-            <dd>{user.name}</dd>
-            <dt>{t('dialog.login')}</dt>
-            <dd>{user.login}</dd>
-            {user.extension && (
-              <>
-                <dt>{t('dialog.extension')}</dt>
-                <dd>{user.extension}</dd>
-              </>
-            )}
-          </dl>
+        <section className="account-profile" aria-labelledby="account-profile-title">
+          <h3 id="account-profile-title" className="ui-visually-hidden">
+            {t('dialog.profile')}
+          </h3>
+          <span className="account-avatar" aria-hidden="true">
+            {initials(user.name)}
+          </span>
+          <div className="account-profile__text">
+            <strong>{user.name}</strong>
+            <span>
+              {t('dialog.login')}: <span className="account-profile__login">{user.login}</span>
+              {' · '}
+              {t(`shell:roles.${user.role}`, { defaultValue: user.role })}
+            </span>
+          </div>
+          {user.extension && (
+            <div className="account-profile__ext">
+              <span>{t('dialog.extension')}</span>
+              <strong>{user.extension}</strong>
+            </div>
+          )}
         </section>
         <ChangePasswordForm />
         <SessionsSection enabled={open} />

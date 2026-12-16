@@ -1,6 +1,6 @@
 import { CLIENT_TABS, settingDefault, type ClientTab } from '@azauto/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { errorMessage, isApiError } from '@/api/errors';
@@ -14,6 +14,7 @@ import { formatNumber } from '@/lib/format';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { useSearchTerm } from '@/lib/useSearchQuery';
 import {
+  Badge,
   Banner,
   Button,
   EmptyState,
@@ -25,6 +26,7 @@ import {
   Tabs,
   toast,
 } from '@/ui';
+import { ClientsIcon } from '../icons';
 import type { ClientListFilters } from '../keys';
 import { MergeDialog } from '../merge/MergeDialog';
 import type { ClientListItem } from '../types';
@@ -52,6 +54,8 @@ const TEXT_TABS: ReadonlySet<ClientTab> = new Set([
   'COMPLAINTS_OPEN',
   'COMPLAINTS_RESOLVED',
 ]);
+/** Sanog'i diqqat rangida ko'rinadigan tablar (maket: «Tovar so'rovlari», «Shikoyatlar»). */
+const ATTENTION_TABS: ReadonlySet<ClientTab> = new Set(['REQUESTS_PENDING', 'COMPLAINTS_OPEN']);
 const EMPTY_SELECTION: ReadonlyMap<string, ClientListItem> = new Map();
 const EXPORT_FILENAME = 'clients.csv';
 
@@ -65,6 +69,7 @@ export default function ClientsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const mobile = useIsMobile();
+  const sectionTitleId = useId();
   const settings = usePublicSettingsQuery();
   const timeZone = settings.data?.['company.timezone'] ?? settingDefault('company.timezone');
 
@@ -178,11 +183,20 @@ export default function ClientsPage() {
     });
 
   // --- Ko'rinish ---
-  const tabItems = CLIENT_TABS.map((tab) => ({
-    value: tab,
-    label: t(`tabs.${tab}`),
-    badge: counts.data ? formatNumber(counts.data[tab], locale) : undefined,
-  }));
+  const tabItems = CLIENT_TABS.map((tab) => {
+    const n = counts.data?.[tab];
+    return {
+      value: tab,
+      label: t(`tabs.${tab}`),
+      // Maket: kutilayotgan so'rov va ochiq shikoyat sanog'i diqqat rangida.
+      badge:
+        n === undefined ? undefined : ATTENTION_TABS.has(tab) && n > 0 ? (
+          <span className="clients-tab-attention">{formatNumber(n, locale)}</span>
+        ) : (
+          formatNumber(n, locale)
+        ),
+    };
+  });
   const ownerOptions = [
     { value: '', label: t('owner.all') },
     ...(staff.data ?? [])
@@ -191,130 +205,196 @@ export default function ClientsPage() {
   ];
   const filtered = Boolean(q || ownerId);
   const firstLoadFailed = query.isError && items.length === 0;
+  const total = counts.data?.[url.tab];
 
   return (
     <section className="clients-page" aria-label={t('title')}>
-      <div className="clients-header">
-        <div className="clients-toolbar">
-          <Button variant="primary" onClick={() => setDialog('new')}>
-            {t('toolbar.new')}
-          </Button>
-          <Can permission="clients.export">
-            <Button variant="secondary" loading={exporter.isPending} onClick={exportCsv}>
-              {t('toolbar.export')}
-            </Button>
-          </Can>
+      <div className="clients-head">
+        <span className="clients-head__icon" aria-hidden="true">
+          <ClientsIcon name="users" size="lg" />
+        </span>
+        <div className="clients-head__text">
+          <h2>{t('title')}</h2>
+          <p>{t('header.description')}</p>
+        </div>
+        <div className="clients-head__actions">
           <Can permission="clients.trash">
-            <Link className="ui-button" data-variant="ghost" to="/clients/trash">
+            <Link className="ui-button" data-variant="secondary" to="/clients/trash">
+              <ClientsIcon name="cart" />
               {t('toolbar.trash')}
             </Link>
           </Can>
+          <Can permission="clients.export">
+            <Button variant="secondary" loading={exporter.isPending} onClick={exportCsv}>
+              {!exporter.isPending && <ClientsIcon name="download" />}
+              {t('toolbar.export')}
+            </Button>
+          </Can>
+          <Button variant="primary" onClick={() => setDialog('new')}>
+            <ClientsIcon name="userPlus" />
+            {t('toolbar.new')}
+          </Button>
         </div>
       </div>
 
-      <Tabs
-        items={tabItems}
-        value={url.tab}
-        onChange={(tab) => update({ tab })}
-        label={t('tabsLabel')}
-      />
+      <div className="clients-tabs">
+        <span className="clients-tabs__title" aria-hidden="true">
+          <ClientsIcon name="users" />
+          {t('tabsTitle')}
+        </span>
+        <Tabs
+          items={tabItems}
+          value={url.tab}
+          onChange={(tab) => update({ tab })}
+          label={t('tabsLabel')}
+          variant="pills"
+        />
+      </div>
 
-      <div className="clients-toolbar">
-        <Field label={t('search.label')} hint={t('search.hint')}>
-          <Input
-            type="search"
-            value={searchInput}
-            placeholder={t('search.placeholder')}
-            onChange={(e) => setSearchInput(e.currentTarget.value)}
-          />
-        </Field>
-        {canReadAll && canReadUsers && (
-          <Field label={t('owner.label')}>
-            <Select
-              value={ownerId ?? ''}
-              options={ownerOptions}
-              onChange={(e) => update({ ownerId: e.currentTarget.value || undefined })}
-            />
+      <div className="clients-filters">
+        <span className="clients-filters__label" aria-hidden="true">
+          <ClientsIcon name="filter" />
+          {t('filter.label')}
+        </span>
+        <div className="clients-filters__search">
+          <Field label={t('search.label')} hint={t('search.hint')}>
+            {(control) => (
+              <span className="clients-search">
+                <ClientsIcon name="search" />
+                <Input
+                  {...control}
+                  type="search"
+                  value={searchInput}
+                  placeholder={t('search.placeholder')}
+                  onChange={(e) => setSearchInput(e.currentTarget.value)}
+                />
+              </span>
+            )}
           </Field>
+        </div>
+        {canReadAll && canReadUsers && (
+          <div className="clients-filters__owner">
+            <Field label={t('owner.label')}>
+              <Select
+                value={ownerId ?? ''}
+                options={ownerOptions}
+                onChange={(e) => update({ ownerId: e.currentTarget.value || undefined })}
+              />
+            </Field>
+          </div>
         )}
       </div>
 
       {selectable && selected.size > 0 && (
         <div className="clients-bulk" role="region" aria-label={t('bulk.label')}>
-          <span role="status">{t('bulk.selected', { count: selected.size })}</span>
-          <Can permission="clients.assign">
-            <Button variant="secondary" onClick={() => openBulk('assign')}>
-              {t('bulk.assign')}
+          <span role="status" className="clients-bulk__count">
+            {t('bulk.selected', { count: selected.size })}
+          </span>
+          <span className="clients-bulk__actions">
+            <Can permission="clients.assign">
+              <Button variant="ghost" data-size="sm" onClick={() => openBulk('assign')}>
+                <ClientsIcon name="user" />
+                {t('bulk.assign')}
+              </Button>
+            </Can>
+            <Can permission="clients.merge">
+              <Button variant="ghost" data-size="sm" onClick={openMerge}>
+                <ClientsIcon name="link" />
+                {t('bulk.merge')}
+              </Button>
+            </Can>
+            {extraActions.map(({ key, Component }) => (
+              <Component key={key} clientIds={ids} onDone={clearSelection} />
+            ))}
+            <Can permission="clients.trash">
+              <Button variant="danger" data-size="sm" onClick={() => openBulk('trash')}>
+                <ClientsIcon name="cart" />
+                {t('bulk.trash')}
+              </Button>
+            </Can>
+            <Button
+              variant="ghost"
+              data-size="sm"
+              data-icon-only=""
+              aria-label={t('bulk.clear')}
+              onClick={clearSelection}
+            >
+              <ClientsIcon name="close" />
             </Button>
-          </Can>
-          <Can permission="clients.merge">
-            <Button variant="secondary" onClick={openMerge}>
-              {t('bulk.merge')}
-            </Button>
-          </Can>
-          {extraActions.map(({ key, Component }) => (
-            <Component key={key} clientIds={ids} onDone={clearSelection} />
-          ))}
-          <Can permission="clients.trash">
-            <Button variant="danger" onClick={() => openBulk('trash')}>
-              {t('bulk.trash')}
-            </Button>
-          </Can>
-          <Button variant="ghost" aria-label={t('bulk.clear')} onClick={clearSelection}>
-            ✕
-          </Button>
+          </span>
         </div>
       )}
 
-      {query.isPending ? (
-        <Spinner label={t('loading')} />
-      ) : firstLoadFailed ? (
-        <ErrorState
-          message={errorMessage(query.error)}
-          requestId={isApiError(query.error) ? query.error.requestId : undefined}
-          onRetry={() => void query.refetch()}
-        />
-      ) : items.length === 0 ? (
-        <EmptyState
-          title={filtered ? t('empty.filtered') : t('empty.title')}
-          action={
-            filtered ? undefined : (
-              <Button variant="secondary" onClick={() => setDialog('new')}>
-                {t('toolbar.new')}
-              </Button>
-            )
-          }
-        />
-      ) : (
-        <>
-          <ClientsTable
-            items={items}
-            total={counts.data?.[url.tab]}
-            showText={TEXT_TABS.has(url.tab)}
-            mobile={mobile}
-            locale={locale}
-            timeZone={timeZone}
-            selected={selectedIds}
-            selectable={selectable}
-            onToggle={onToggle}
-            onToggleAll={onToggleAll}
-            onOpen={onOpen}
-            onPrefetch={onPrefetch}
-            hasNextPage={query.hasNextPage}
-            isFetchingNextPage={query.isFetchingNextPage}
-            fetchNextPage={query.fetchNextPage}
+      <section className="clients-section" aria-labelledby={sectionTitleId}>
+        <header className="clients-section__head">
+          <span className="clients-section__icon" aria-hidden="true">
+            <ClientsIcon name="users" />
+          </span>
+          <div className="clients-section__title">
+            <h3 id={sectionTitleId}>
+              {t(`tabs.${url.tab}`)}
+              {total !== undefined && <Badge>{formatNumber(total, locale)}</Badge>}
+            </h3>
+            <p>{t('section.sorted')}</p>
+          </div>
+        </header>
+        {query.isPending ? (
+          <Spinner label={t('loading')} />
+        ) : firstLoadFailed ? (
+          <ErrorState
+            message={errorMessage(query.error)}
+            requestId={isApiError(query.error) ? query.error.requestId : undefined}
+            onRetry={() => void query.refetch()}
           />
-          {query.isError && (
-            <Banner
-              tone="danger"
-              role="alert"
-              action={{ label: t('common:retry'), onClick: () => void query.fetchNextPage() }}
-            >
-              {errorMessage(query.error)}
-            </Banner>
-          )}
-        </>
-      )}
+        ) : items.length === 0 ? (
+          <EmptyState
+            title={filtered ? t('empty.filtered') : t('empty.title')}
+            action={
+              filtered ? undefined : (
+                <Button variant="secondary" onClick={() => setDialog('new')}>
+                  <ClientsIcon name="userPlus" />
+                  {t('toolbar.new')}
+                </Button>
+              )
+            }
+          />
+        ) : (
+          <>
+            <ClientsTable
+              items={items}
+              total={total}
+              showText={TEXT_TABS.has(url.tab)}
+              mobile={mobile}
+              locale={locale}
+              timeZone={timeZone}
+              selected={selectedIds}
+              selectable={selectable}
+              onToggle={onToggle}
+              onToggleAll={onToggleAll}
+              onOpen={onOpen}
+              onPrefetch={onPrefetch}
+              hasNextPage={query.hasNextPage}
+              isFetchingNextPage={query.isFetchingNextPage}
+              fetchNextPage={query.fetchNextPage}
+            />
+            {query.isError && (
+              <Banner
+                tone="danger"
+                role="alert"
+                action={{ label: t('common:retry'), onClick: () => void query.fetchNextPage() }}
+              >
+                {errorMessage(query.error)}
+              </Banner>
+            )}
+            <footer className="clients-section__foot">
+              {t('section.shown', {
+                count: items.length,
+                total: formatNumber(total ?? items.length, locale),
+              })}
+            </footer>
+          </>
+        )}
+      </section>
 
       <NewClientDialog
         open={dialog === 'new'}

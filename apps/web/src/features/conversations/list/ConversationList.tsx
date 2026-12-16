@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { useLocale } from '@/app/preferences';
 import { formatDate } from '@/lib/format';
+import { NEXT_PAGE_ONCE } from '@/lib/infinite';
 import { Button, EmptyState, ErrorState, Spinner } from '@/ui';
 import { nowMs } from '../presence/clock';
 import type { Conversation } from '../types';
@@ -11,7 +12,7 @@ import { ConversationItem } from './ConversationItem';
 import type { useConversationList } from './queries';
 
 /** Qator balandligi taxmini (px); haqiqiysi `measureElement` bilan o'lchanadi (F.14.2). */
-const ROW_ESTIMATE = 84;
+const ROW_ESTIMATE = 64;
 /** F.14.2: oxirgi 5 qator ko'ringanda keyingi sahifa. */
 const PREFETCH_ROWS = 5;
 
@@ -62,7 +63,7 @@ export function ConversationList({
       hasNextPage &&
       !isFetchingNextPage
     ) {
-      void fetchNextPage();
+      void fetchNextPage(NEXT_PAGE_ONCE);
     }
   }, [lastVisible, items.length, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
@@ -129,7 +130,7 @@ export function ConversationList({
       )}
       {hasNextPage && (
         <div className="conv-list__more">
-          <Button loading={isFetchingNextPage} onClick={() => void fetchNextPage()}>
+          <Button loading={isFetchingNextPage} onClick={() => void fetchNextPage(NEXT_PAGE_ONCE)}>
             {t('list.loadMore')}
           </Button>
         </div>

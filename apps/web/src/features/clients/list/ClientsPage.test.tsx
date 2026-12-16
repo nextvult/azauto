@@ -373,7 +373,7 @@ describe('ClientsPage — ommaviy amallar', () => {
       items: [makeClientListItem({ name: 'Ali' })],
     });
     await screen.findByRole('link', { name: 'Ali' });
-    await user.click(screen.getByRole('button', { name: '↓ Excel' }));
+    await user.click(screen.getByRole('button', { name: 'Excel' }));
     await waitFor(() => expect(saveBlob).toHaveBeenCalledTimes(1));
     const p = seen[0]!.searchParams;
     expect([p.get('tab'), p.get('q'), p.get('ownerId')]).toEqual(['BOUGHT', 'ali', OWNER.id]);
@@ -386,7 +386,7 @@ describe('ClientsPage — ommaviy amallar', () => {
     server.use(http.get(`${API}/clients/export.csv`, () => apiErrorOf('FORBIDDEN')));
     const { user } = setup({ admin: true, items: [makeClientListItem({ name: 'Ali' })] });
     await screen.findByRole('link', { name: 'Ali' });
-    await user.click(screen.getByRole('button', { name: '↓ Excel' }));
+    await user.click(screen.getByRole('button', { name: 'Excel' }));
     expect(await screen.findAllByText(/Ruxsat yo'q/)).not.toHaveLength(0);
     expect(saveBlob).not.toHaveBeenCalled();
   });
@@ -394,7 +394,7 @@ describe('ClientsPage — ommaviy amallar', () => {
   it("ruxsatsiz amallar ko'rinmaydi: operatorda eksport, savat, tayinlash yo'q", async () => {
     const { user } = setup({ items: [makeClientListItem({ name: 'Ali' })] });
     await screen.findByRole('link', { name: 'Ali' });
-    expect(screen.queryByRole('button', { name: '↓ Excel' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Excel' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Savat' })).toBeNull();
     await user.click(screen.getByRole('checkbox', { name: 'Ali — tanlash' }));
     expect(screen.getByRole('button', { name: 'Birlashtirish' })).toBeInTheDocument();
@@ -411,7 +411,7 @@ describe('ClientsPage — ommaviy amallar', () => {
   it('admin: eksport va savat havolasi bor', async () => {
     setup({ admin: true, items: [makeClientListItem({ name: 'Ali' })] });
     await screen.findByRole('link', { name: 'Ali' });
-    expect(screen.getByRole('button', { name: '↓ Excel' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Excel' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Savat' })).toHaveAttribute('href', '/clients/trash');
   });
 });
@@ -420,7 +420,7 @@ describe('ClientsPage — yangi mijoz (1.13.3)', () => {
   async function openForm(o: Setup = {}) {
     const r = setup({ items: [makeClientListItem({ name: 'Ali' })], ...o });
     await screen.findByRole('link', { name: 'Ali' });
-    await r.user.click(screen.getByRole('button', { name: '+ Yangi mijoz' }));
+    await r.user.click(screen.getByRole('button', { name: 'Yangi mijoz' }));
     const dialog = screen.getByRole('dialog', { name: 'Yangi mijoz' });
     return { ...r, dialog };
   }

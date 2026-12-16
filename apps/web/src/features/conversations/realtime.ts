@@ -55,6 +55,8 @@ function scheduleCounts(ctx: RealtimeContext, segment: Segment): void {
     setTimeout(() => {
       countsTimers.delete(segment);
       void ctx.queryClient.invalidateQueries({ queryKey: conversationKeys.counts(segment) });
+      // Menyudagi «Suhbatlar» sanog'i (`conversationsUnread`) ham shu o'zgarishdan keyin eskiradi.
+      void ctx.queryClient.invalidateQueries({ queryKey: conversationKeys.navBadges });
     }, COUNTS_REFETCH_DELAY_MS),
   );
 }

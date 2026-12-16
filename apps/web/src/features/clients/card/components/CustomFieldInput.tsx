@@ -46,10 +46,11 @@ export function CustomFieldInput({ def, value, onChange, error }: CustomFieldInp
     case 'DATE':
       return (
         <Field label={def.name} error={error}>
+          {/* Debounce bilan: sana klaviaturadan yozilganda yil har raqamda o'zgaradi (0002, 0020…). */}
           <Input
             type="date"
             value={asText(value)}
-            onChange={(e) => onChange(e.target.value, true)}
+            onChange={(e) => onChange(e.target.value, false)}
           />
         </Field>
       );

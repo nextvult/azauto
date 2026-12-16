@@ -248,6 +248,24 @@ describe("1.10 qo'shimcha maydonlar — tur bo'yicha input (F.8.3)", () => {
     );
   });
 
+  it('sana klaviaturadan yozilsa (yil 0002→0020→2026) — bitta PATCH, oraliq qiymatlar ketmaydi', async () => {
+    const { store } = renderCard({ defs });
+    await nameInput();
+    const input = screen.getByLabelText("Tug'ilgan kun");
+    for (const v of ['0002-03-15', '0020-03-15', '0202-03-15', '2026-03-15']) {
+      fireEvent.change(input, { target: { value: v } });
+    }
+    await waitFor(
+      () =>
+        expect(patchCalls(store, `/clients/${store.card.id}`)[0]?.body).toEqual({
+          customFields: { [date.id]: '2026-03-15' },
+          version: 1,
+        }),
+      { timeout: 2000 },
+    );
+    expect(patchCalls(store, `/clients/${store.card.id}`)).toHaveLength(1);
+  });
+
   it("1.10.3: noto'g'ri son va telefon — xato, yuborilmaydi", async () => {
     const { store, user } = renderCard({ defs });
     await nameInput();

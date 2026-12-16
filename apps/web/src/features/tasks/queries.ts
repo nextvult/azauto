@@ -110,6 +110,18 @@ export function useClientSearch(term: string, enabled: boolean) {
   });
 }
 
+/** Mijoz nomi (ommaviy natija): topilmasa/ruxsat bo'lmasa xato — qayta urinilmaydi. */
+export function useClientName(clientId: string, enabled: boolean) {
+  const segment = useSegment();
+  return useQuery<Pick<ClientOption, 'id' | 'number' | 'name'>, ApiError>({
+    queryKey: taskKeys.clientName(segment, clientId),
+    queryFn: ({ signal }) => tasksApi.clientName(clientId, signal),
+    enabled,
+    retry: false,
+    staleTime: 5 * 60_000,
+  });
+}
+
 /** Vazifa o'zgargach: doska, sanoq, ro'yxat, karta, mijoz bloki — hammasi eskirgan (F.6.2). */
 function invalidateAll(qc: QueryClient): Promise<void> {
   return qc.invalidateQueries({ queryKey: taskKeys.all });

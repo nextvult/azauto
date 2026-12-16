@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, isTransientError } from '@/api/errors';
 import type { AutosaveConflict, AutosaveStatus } from '@/lib/autosave';
-import { Banner, Button, Dialog } from '@/ui';
+import { Banner, Button, Dialog, Spinner } from '@/ui';
+import { ClientsIcon } from '../../icons';
 
 // Avtosaqlash ko'rinishi (F.11): holat ko'rsatkichi, 409 tanlov oynasi, F.11.4 taklifi.
 
@@ -35,9 +36,12 @@ export function SaveStatus({ status, serverError, onRetry, label }: SaveStatusPr
       aria-label={label ?? t('status.label')}
       data-status={status}
     >
+      {status === 'saved' && <ClientsIcon name="check" size="sm" />}
+      {(status === 'error' || status === 'conflict') && <ClientsIcon name="warning" size="sm" />}
+      {(status === 'dirty' || status === 'saving') && <Spinner size="sm" decorative />}
       {text}
       {retry && (
-        <Button variant="ghost" onClick={() => void onRetry()}>
+        <Button variant="ghost" data-size="sm" onClick={() => void onRetry()}>
           {t('common:retry')}
         </Button>
       )}
@@ -86,22 +90,30 @@ export function ConflictDialog<T extends object>({
         title={t('conflict.title')}
         dismissOnOverlay={false}
       >
-        <p>{t('conflict.description')}</p>
+        <p className="client-card__conflict-intro">{t('conflict.description')}</p>
         {conflicts.map((c) => {
           const name = label(c.field);
           return (
             <section key={String(c.field)} className="client-card__conflict" aria-label={name}>
               <h3>{name}</h3>
               <dl>
-                <dt>{t('conflict.mineValue')}</dt>
-                <dd>{format(c.field, c.mine)}</dd>
-                <dt>{t('conflict.theirsValue')}</dt>
-                <dd>{format(c.field, c.theirs)}</dd>
+                <div className="client-card__conflict-value" data-side="mine">
+                  <dt>{t('conflict.mineValue')}</dt>
+                  <dd>{format(c.field, c.mine)}</dd>
+                </div>
+                <div className="client-card__conflict-value" data-side="theirs">
+                  <dt>{t('conflict.theirsValue')}</dt>
+                  <dd>{format(c.field, c.theirs)}</dd>
+                </div>
               </dl>
-              <Button variant="primary" onClick={() => onResolve(c.field, 'mine')}>
-                {t('conflict.mine')}
-              </Button>
-              <Button onClick={() => onResolve(c.field, 'theirs')}>{t('conflict.theirs')}</Button>
+              <div className="client-card__conflict-actions">
+                <Button variant="primary" data-size="sm" onClick={() => onResolve(c.field, 'mine')}>
+                  {t('conflict.mine')}
+                </Button>
+                <Button data-size="sm" onClick={() => onResolve(c.field, 'theirs')}>
+                  {t('conflict.theirs')}
+                </Button>
+              </div>
             </section>
           );
         })}

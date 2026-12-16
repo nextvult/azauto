@@ -20,4 +20,5 @@ export const taskKeys = {
   // Egasi va mijoz qidiruvi: vazifa hodisalari bilan eskirmaydi, shuning uchun `['tasks']` dan tashqarida.
   owners: (s: Segment) => ['task-owners', s] as const,
   clientSearch: (s: Segment, q: string) => ['task-client-search', s, q] as const,
+  clientName: (s: Segment, clientId: string) => ['task-client-name', s, clientId] as const,
 };

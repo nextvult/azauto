@@ -1,6 +1,7 @@
 import { useId, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, type ButtonVariant } from '@/ui';
+import '../deals.css';
 
 export type FormDialogProps = {
   title: string;

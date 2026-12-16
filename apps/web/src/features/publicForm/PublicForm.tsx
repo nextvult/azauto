@@ -42,6 +42,12 @@ export function PublicForm({ slug, locale }: Props) {
   const { t } = useTranslation('publicForm', { lng });
   const { state, retry, markNotFound } = usePublicForm(slug);
 
+  // Tab sarlavhasi forma nomidan (FormView); forma yo'q bo'lsa — «Forma topilmadi».
+  const notFoundTitle = t('notFound.title');
+  useEffect(() => {
+    if (state.status === 'notFound') document.title = notFoundTitle;
+  }, [state.status, notFoundTitle]);
+
   let content;
   if (state.status === 'loading') {
     content = <Spinner label={t('loading')} />;
@@ -81,8 +87,23 @@ function FormView({
   const [errors, setErrors] = useState<Record<string, FieldErrorCode>>({});
   const [notice, setNotice] = useState<Notice>(null);
   const [sending, setSending] = useState(false);
+  // Ikki marta tez bosish: holat (`sending`) keyingi chizishgacha eski — ref darhol to'sadi.
+  const sendingRef = useRef(false);
   const [done, setDone] = useState(false);
   const honeypot = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+  // Yuborishdagi xatodan keyin fokus birinchi xato maydonga (klaviatura/ekran o'qish moslamasi).
+  const [focusError, setFocusError] = useState(0);
+
+  useEffect(() => {
+    if (focusError === 0) return;
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [focusError]);
+
+  useEffect(() => {
+    if (done) successRef.current?.focus();
+  }, [done]);
 
   useEffect(() => {
     document.title = form.title;
@@ -101,11 +122,15 @@ function FormView({
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (sending) return;
+    if (sendingRef.current) return;
     setNotice(null);
     const found = validate(form.fields, values);
     setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    if (Object.keys(found).length > 0) {
+      setFocusError((n) => n + 1);
+      return;
+    }
+    sendingRef.current = true;
     setSending(true);
     try {
       await submitPublicForm(slug, buildBody(form.fields, values, honeypot.current?.value ?? ''));
@@ -113,6 +138,7 @@ function FormView({
     } catch (err) {
       if (isApiError(err) && err.code === 'VALIDATION_ERROR') {
         setErrors(fieldErrorsFromDetails(err.details));
+        setFocusError((n) => n + 1);
       } else if (isApiError(err) && err.status === 404) {
         onGone(); // forma shu orada to'xtatilgan yoki o'chirilgan
       } else if (isApiError(err) && err.status === 429) {
@@ -121,6 +147,7 @@ function FormView({
         setNotice('failed');
       }
     } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   };
@@ -134,8 +161,9 @@ function FormView({
 
   if (done) {
     return (
-      <div className="pf-card">
+      <div className="pf-card" ref={successRef} tabIndex={-1}>
         {header}
+        <h1 className="pf-title">{form.title}</h1>
         <p className="pf-success" role="status">
           {t('success')}
         </p>
@@ -144,7 +172,7 @@ function FormView({
   }
 
   return (
-    <form className="pf-card" onSubmit={(e) => void onSubmit(e)} noValidate>
+    <form ref={formRef} className="pf-card" onSubmit={(e) => void onSubmit(e)} noValidate>
       {header}
       <h1 className="pf-title">{form.title}</h1>
       {form.description && <p className="pf-muted">{form.description}</p>}

@@ -1,42 +1,50 @@
-/* «Yangi kelganlar» — dizaynsiz (F.1, F.16.15): faqat joylashuv, qiymatlar tokenlardan. */
-
-.unsorted-page__header {
+/*
+ * «Yangi kelganlar» — maketdagi navbat oynasi (`modal-savdo-yangi-kelganlar`) qatorlari sahifa
+ * ichidagi kartada. Sahifa tablari va kanal belgisi — `../deals.css`. Faqat tokenlar.
+ */
+.unsorted-page {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--space-3);
-  align-items: center;
-  justify-content: space-between;
+  min-width: 0;
 }
-.unsorted-page__header h2 {
+
+.unsorted-page__description {
   margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
 }
 
-.unsorted-switch {
-  display: inline-flex;
-  gap: var(--space-1);
-}
-.unsorted-switch__link {
-  padding: var(--space-2) var(--space-3);
-  min-height: var(--touch-target);
-  display: inline-flex;
-  align-items: center;
+/* Ro'yxat kartasi (maket `.modal-oyna` tanasi o'rniga sahifadagi panel). */
+.unsorted-panel {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  text-decoration: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
 }
-.unsorted-switch__link[aria-current='page'] {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-primary-text);
+.unsorted-panel > .ui-empty,
+.unsorted-panel > .ui-error,
+.unsorted-panel > .ui-spinner {
+  margin: var(--space-5);
 }
 
+/* Tanlash paneli (faqat `clients.assign`): kartaning tepa qatori. */
 .unsorted-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
   align-items: center;
-  margin-block: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) 20px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  font-size: var(--font-size-control);
+}
+.unsorted-toolbar [role='status'] {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
 }
 
 .unsorted-list {
@@ -47,10 +55,14 @@
 .unsorted-list__item {
   border-bottom: 1px solid var(--color-border);
 }
+.unsorted-list:not(.unsorted-list--virtual) > .unsorted-list__item:last-child {
+  border-bottom: 0;
+}
 /* Virtual rejim: qatorlar absolyut joylashadi, balandlikni `measureElement` o'lchaydi. */
 .unsorted-scroll {
   max-height: 70vh;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 .unsorted-list--virtual {
   position: relative;
@@ -63,60 +75,109 @@
   width: 100%;
 }
 
+/* Qator (maket `.sv-yk-qator`): kanal · matn · amal. */
 .unsorted-row {
   display: flex;
   gap: var(--space-3);
-  align-items: flex-start;
-  padding: var(--space-3) 0;
+  align-items: center;
+  padding: var(--space-3) 20px;
+  transition: background var(--duration-fast) var(--ease);
+}
+.unsorted-row:hover {
+  background: var(--color-surface-2);
+}
+.unsorted-row > .ui-checkbox {
+  flex: none;
 }
 .unsorted-row__main {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .unsorted-row__head {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 2px var(--space-2);
   align-items: center;
+  min-width: 0;
 }
-.unsorted-row__number {
+.unsorted-row__client {
+  min-width: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+.unsorted-row__number,
+.unsorted-row__channel {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.unsorted-row__channel::before,
+.unsorted-row__number::before {
+  content: '·';
+  margin-right: var(--space-1);
 }
 .unsorted-row__message {
-  margin: var(--space-1) 0;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 .unsorted-row__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: 0 var(--space-3);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+.unsorted-row__accept {
+  flex: none;
 }
 
 .unsorted-more {
-  margin-top: var(--space-4);
-  text-align: center;
+  display: flex;
+  justify-content: center;
+  padding: var(--space-3);
+  border-top: 1px solid var(--color-border);
 }
 
 .unsorted-assign {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 14px;
 }
 
-/* F.14: telefonda qator ustun bo'ladi, tugma butun kenglikda. */
+@media (prefers-reduced-motion: reduce) {
+  .unsorted-row {
+    transition: none;
+  }
+}
+
+/* F.14: telefonda qator ikki qavat: matn tepada, tugma butun kenglikda. */
 @media (max-width: 680px) {
+  .unsorted-toolbar,
+  .unsorted-row {
+    padding: var(--space-3) 14px;
+  }
   .unsorted-row {
     flex-wrap: wrap;
+    align-items: flex-start;
   }
-  .unsorted-row > .ui-button {
+  .unsorted-row__message {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  .unsorted-row > .unsorted-row__accept {
     width: 100%;
     min-height: var(--touch-target);
   }

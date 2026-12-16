@@ -1,0 +1,28 @@
+/* Mijozlar ro'yxati va kartasi uchun umumiy: ikonka va diqqat sanog'i. Faqat tokenlar. */
+
+/* ---------- Ikonka (maket `.ico`) ---------- */
+.clients-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+.clients-icon[data-size='sm'] {
+  width: 14px;
+  height: 14px;
+}
+.clients-icon[data-size='lg'] {
+  width: 21px;
+  height: 21px;
+}
+
+/* Diqqat sanog'i (maket `.tab-son.accent`): kutilayotgan so'rov, ochiq shikoyat */
+.ui-tab-badge:has(> .clients-tab-attention) {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}

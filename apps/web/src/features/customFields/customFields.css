@@ -1,53 +1,98 @@
-/* Mijoz maydonlari — dizaynsiz (F.1, F.16.15): faqat joylashuv, qiymatlar tokenlardan. */
+/*
+ * Mijoz maydonlari — maket «Mijoz maydonlari» (`m-soz-maydonlar.png`): chapda maydonlar kartochkasi
+ * (qatorlar, variant chiplari, «Tez qo'shish»), o'ngda «Kartada shunday ko'rinadi», pastda saqlash
+ * paneli. Kartochka/panel/ikonka tugmalari — sozlamalar umumiy qolipidan (`settings.css`). Faqat tokenlar.
+ */
 
-.cf-page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
 .cf-hint {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   margin: 0;
 }
+.cf-empty {
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+}
 .cf-layout {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: var(--space-5);
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  gap: var(--space-4);
   align-items: start;
 }
 .cf-main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  min-width: 0;
 }
+
+/* Maydon qatori (maket .soz-maydon-qator): № | nomi | turi | bo'lim | ↑ ↓ ✕, variantlar pastda */
 .cf-row {
+  --cf-cols: 24px minmax(0, 1fr) minmax(0, 0.8fr) calc(var(--touch-target) * 3 + 4px);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: var(--cf-cols);
+  align-items: start;
   gap: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-3);
+  min-width: 0;
   margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
 }
-.cf-row .cf-options {
-  grid-column: 1 / -1;
+.cf-row[data-segment] {
+  --cf-cols: 24px minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.8fr)
+    calc(var(--touch-target) * 3 + 4px);
+}
+.cf-row--head {
+  align-items: center;
+  padding-block: 9px;
+  background: var(--color-table-head);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+.cf-row--head > :first-child,
+.cf-row__n {
+  text-align: center;
+}
+.cf-row__n {
+  padding-top: 8px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-heading);
+  font-variant-numeric: tabular-nums;
+}
+/* Guruh nomi («Maydon N») va ustun yorliqlari — kompyuterda ekran o'quvchi uchun (ustun sarlavhasi bor) */
+.cf-row__legend,
+.cf-row > .ui-field > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .cf-row__actions {
-  grid-column: 1 / -1;
-  display: flex;
-  gap: var(--space-1);
-  justify-content: flex-end;
+  min-height: var(--control-height);
 }
+.cf-row .cf-options {
+  grid-column: 2 / -1;
+}
+
+/* Variantlar: chiplar + kiritish maydoni */
 .cf-options {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  min-width: 0;
+}
+.cf-options .ui-field {
+  max-width: 320px;
 }
 .cf-options__list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: 6px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -55,59 +100,134 @@
 .cf-options__item {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
-  border: 1px solid var(--color-border);
+  gap: 2px;
+  max-width: 100%;
+  min-height: 28px;
+  padding-left: 10px;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-full);
-  padding-left: var(--space-2);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-control);
 }
-.cf-toolbar,
+.cf-options__item > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cf-options__item .cf-options__remove {
+  width: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: var(--radius-full);
+}
+.cf-options__item .ui-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.cf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-3) var(--space-4) 0;
+}
+/* «Tez qo'shish» (maket chiplar) */
 .cf-ideas {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
   align-items: center;
+  padding: var(--space-3) var(--space-4) var(--space-4);
 }
+.cf-ideas__title {
+  flex-basis: 100%;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.cf-chip.ui-button {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+}
+
+/* «Kartada shunday ko'rinadi» */
 .cf-preview {
   position: sticky;
-  top: 0;
+  top: var(--space-4);
 }
 .cf-preview__caption {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  margin: 0 0 var(--space-2);
+  margin: 0;
 }
 .cf-preview__card {
-  background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
   padding: var(--space-4);
 }
 .cf-preview__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: minmax(90px, 0.8fr) minmax(0, 1.2fr);
+  gap: 9px var(--space-3);
   margin: 0;
+  font-size: var(--font-size-md);
 }
 .cf-preview__row {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
+  display: contents;
 }
 .cf-preview__row dt {
   color: var(--color-text-muted);
+  overflow-wrap: anywhere;
 }
 .cf-preview__row dd {
   margin: 0;
-  text-align: right;
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
 }
 
-/* F.14.4: telefonda bitta ustun, namuna pastda. */
-@media (max-width: 680px) {
-  .cf-layout,
-  .cf-row {
+@media (max-width: 1200px) {
+  .cf-layout {
     grid-template-columns: minmax(0, 1fr);
   }
   .cf-preview {
     position: static;
+  }
+}
+
+/* F.14.4: telefonda qator ustma-ust, yorliqlar ko'rinadi */
+@media (max-width: 680px) {
+  .cf-row--head {
+    display: none;
+  }
+  .cf-row,
+  .cf-row[data-segment] {
+    grid-template-columns: 20px minmax(0, 1fr);
+    padding: var(--space-3);
+  }
+  .cf-row > :not(.cf-row__n):not(.cf-row__legend) {
+    grid-column: 2;
+  }
+  .cf-row__n {
+    grid-row: 1;
+    padding-top: calc(var(--font-size-sm) * var(--line-height) + 14px);
+  }
+  .cf-row > .ui-field > label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .cf-row__actions {
+    justify-content: flex-end;
+  }
+  .cf-toolbar,
+  .cf-ideas {
+    padding-inline: var(--space-3);
+  }
+  .cf-options .ui-field {
+    max-width: none;
   }
 }

@@ -6,10 +6,14 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { errorMessage, isApiError, mapFieldErrors } from '@/api/errors';
+import { useLocale, useTheme } from '@/app/preferences';
 import { HOME_PATH } from '@/app/router';
 import { Banner, Button, Field, Input } from '@/ui';
 import { useLoginMutation } from '../api';
+import { BrandMark } from '../BrandMark';
+import { Icon } from '../icons';
 import { PasswordInput } from '../PasswordInput';
+import { useBrand } from '../useBrand';
 import { formatCountdown, useCountdown } from '../useCountdown';
 import '../auth.css';
 
@@ -34,7 +38,10 @@ const loginForm = z.object({
 type LoginForm = z.infer<typeof loginForm>;
 
 export default function LoginPage(): ReactNode {
-  const { t } = useTranslation(['account', 'auth', 'common', 'errors']);
+  const { t } = useTranslation(['account', 'auth', 'common', 'errors', 'shell']);
+  const { locale, setLocale } = useLocale();
+  const { theme, toggle: toggleTheme } = useTheme();
+  const brand = useBrand();
   const [params] = useSearchParams();
   const reason = parseReason(params.get('reason'));
   const navigate = useNavigate();
@@ -84,60 +91,150 @@ export default function LoginPage(): ReactNode {
 
   return (
     <div className="login-page">
-      {/* Brend bloki — faqat bezak (F.4.8), dizayner almashtiradi. */}
+      {/* Brend paneli (maket): faqat bezak; kompaniya nomi/logotipi sozlamadan, kodda yo'q. */}
       <aside className="login-page__brand">
-        <p>{t('account:brand.slogan')}</p>
-        <ul aria-label={t('account:brand.featuresLabel')}>
-          <li>{t('account:brand.chats')}</li>
-          <li>{t('account:brand.pipeline')}</li>
-          <li>{t('account:brand.clients')}</li>
-          <li>{t('account:brand.tasks')}</li>
-        </ul>
+        <svg
+          className="login-page__pattern"
+          aria-hidden="true"
+          focusable="false"
+          preserveAspectRatio="xMidYMid slice"
+          viewBox="0 0 600 800"
+        >
+          <defs>
+            <pattern id="login-hex" width="60" height="104" patternUnits="userSpaceOnUse">
+              <path
+                d="M30 0 L60 17.3 V52 L30 69.3 L0 52 V17.3 Z M30 69.3 V104 M0 52 L-30 69.3 M60 52 L90 69.3"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1"
+              />
+            </pattern>
+          </defs>
+          <rect width="600" height="800" fill="url(#login-hex)" />
+          <circle
+            cx="520"
+            cy="680"
+            r="190"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeDasharray="3 11"
+          />
+          <circle cx="520" cy="680" r="130" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+        <BrandMark />
+        <div className="login-page__pitch">
+          <h2>{t('account:brand.slogan')}</h2>
+          <p>{t('account:brand.description')}</p>
+          <ul aria-label={t('account:brand.featuresLabel')}>
+            <li>
+              <Icon name="chat" />
+              {t('account:brand.chats')}
+            </li>
+            <li>
+              <Icon name="kanban" />
+              {t('account:brand.pipeline')}
+            </li>
+            <li>
+              <Icon name="users" />
+              {t('account:brand.clients')}
+            </li>
+            <li>
+              <Icon name="tasks" />
+              {t('account:brand.tasks')}
+            </li>
+          </ul>
+        </div>
+        <div className="login-page__footer">{brand.name}</div>
       </aside>
 
-      <section aria-labelledby="login-title">
-        <h1 id="login-title">{t('auth:login.title')}</h1>
-        {reason && (
-          <Banner tone="warning" role="alert">
-            {t(`auth:reason.${reason}`)}
-          </Banner>
-        )}
-        <form className="login-page__form" noValidate onSubmit={(e) => void onSubmit(e)}>
-          {shownError && (
-            <Banner tone="danger" role="alert">
-              {shownError}
-            </Banner>
-          )}
-          <Field label={t('account:login.loginLabel')} error={fieldError(errors.login)} required>
-            <Input
-              {...register('login')}
-              autoComplete="username"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              autoFocus
-            />
-          </Field>
-          <Field
-            label={t('account:login.passwordLabel')}
-            error={fieldError(errors.password)}
-            required
+      <div className="login-page__side">
+        <div className="login-page__toolbar">
+          <div className="login-lang" role="group" aria-label={t('shell:userMenu.language')}>
+            {(['uz', 'ru'] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                lang={l}
+                aria-pressed={locale === l}
+                onClick={() => void setLocale(l)}
+              >
+                {t(`shell:languages.${l}`)}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="login-theme"
+            role="switch"
+            aria-checked={theme === 'dark'}
+            aria-label={t('shell:userMenu.dark')}
+            onClick={toggleTheme}
           >
-            {(control) => (
-              <PasswordInput
-                {...control}
-                {...register('password')}
-                autoComplete="current-password"
-              />
+            <Icon name="moon" size={18} />
+          </button>
+        </div>
+
+        <section className="login-page__box" aria-labelledby="login-title">
+          <div className="login-page__mobile-brand">
+            <BrandMark />
+          </div>
+          <h1 id="login-title">{t('auth:login.title')}</h1>
+          <p className="login-page__subtitle">{t('account:login.subtitle')}</p>
+          {reason && (
+            <div className="login-page__notice">
+              <Banner tone="warning" role="alert">
+                {t(`auth:reason.${reason}`)}
+              </Banner>
+            </div>
+          )}
+          <form className="login-page__form" noValidate onSubmit={(e) => void onSubmit(e)}>
+            {shownError && (
+              <Banner tone="danger" role="alert">
+                {shownError}
+              </Banner>
             )}
-          </Field>
-          <Button type="submit" variant="primary" loading={mutation.isPending} disabled={blocked}>
-            {blocked
-              ? t('account:login.retryIn', { time: formatCountdown(countdown.remaining) })
-              : t('account:login.submit')}
-          </Button>
-        </form>
-      </section>
+            <Field label={t('account:login.loginLabel')} error={fieldError(errors.login)} required>
+              <Input
+                {...register('login')}
+                autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                autoFocus
+              />
+            </Field>
+            <Field
+              label={t('account:login.passwordLabel')}
+              error={fieldError(errors.password)}
+              required
+            >
+              {(control) => (
+                <PasswordInput
+                  {...control}
+                  {...register('password')}
+                  autoComplete="current-password"
+                />
+              )}
+            </Field>
+            <Button
+              type="submit"
+              variant="primary"
+              className="login-page__submit"
+              loading={mutation.isPending}
+              disabled={blocked}
+            >
+              {blocked
+                ? t('account:login.retryIn', { time: formatCountdown(countdown.remaining) })
+                : t('account:login.submit')}
+            </Button>
+          </form>
+          <p className="login-page__help">
+            <Icon name="shield" size={14} />
+            <span>{t('account:login.help')}</span>
+          </p>
+        </section>
+      </div>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { Checkbox, ErrorState, Spinner, toast } from '@/ui';
 import { LEAD_SETTING_KEYS, type LeadSettingKey } from '../api';
+import { LsIcon } from '../icons';
 import { useLeadSettings, usePatchLeadSetting } from '../queries';
 
 const LABELS: Record<LeadSettingKey, { label: string; hint: string }> = {
@@ -30,29 +31,47 @@ export function LeadToggles({ canEdit }: { canEdit: boolean }) {
   }
 
   return (
-    <section className="ls-toggles" aria-labelledby="ls-toggles-title">
-      <h2 id="ls-toggles-title">{t('toggles.title')}</h2>
+    <section className="ls-toggles settings-card" aria-labelledby="ls-toggles-title">
+      <header className="settings-card__head">
+        <div className="settings-card__heading">
+          <h2 id="ls-toggles-title" className="settings-card__title">
+            <LsIcon name="filter" />
+            {t('toggles.title')}
+          </h2>
+        </div>
+      </header>
       {LEAD_SETTING_KEYS.map((key) => {
         const current = settings.data[key];
         const busy = patch.isPending && patch.variables.key === key;
+        const id = `ls-toggle-${key.replace('.', '-')}`;
         return (
-          <div key={key} className="ls-toggles__item">
-            <Checkbox
-              label={t(LABELS[key].label)}
-              checked={current.value}
-              disabled={!canEdit || busy}
-              aria-busy={busy || undefined}
-              onChange={(e) =>
-                patch.mutate(
-                  { key, value: e.target.checked, version: current.version },
-                  {
-                    onSuccess: () => toast.success(t('toggles.saved')),
-                    onError: (err) => toast.error(errorMessage(err)),
-                  },
-                )
-              }
-            />
-            <p className="ls-hint">{t(LABELS[key].hint)}</p>
+          <div key={key} className="settings-row ls-toggles__item">
+            <div className="settings-row__text">
+              <label htmlFor={id} className="settings-row__name">
+                {t(LABELS[key].label)}
+              </label>
+              <p id={`${id}-hint`} className="settings-row__hint">
+                {t(LABELS[key].hint)}
+              </p>
+            </div>
+            <div className="settings-row__control">
+              <Checkbox
+                id={id}
+                aria-describedby={`${id}-hint`}
+                checked={current.value}
+                disabled={!canEdit || busy}
+                aria-busy={busy || undefined}
+                onChange={(e) =>
+                  patch.mutate(
+                    { key, value: e.target.checked, version: current.version },
+                    {
+                      onSuccess: () => toast.success(t('toggles.saved')),
+                      onError: (err) => toast.error(errorMessage(err)),
+                    },
+                  )
+                }
+              />
+            </div>
           </div>
         );
       })}

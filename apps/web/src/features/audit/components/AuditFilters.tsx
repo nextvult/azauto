@@ -48,15 +48,9 @@ export function AuditFilters({
   return (
     <form
       role="search"
+      className="audit-filters"
       aria-label={t('filters.title')}
       onSubmit={(e) => e.preventDefault()}
-      style={{
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: 'var(--space-3)',
-        alignItems: 'flex-end',
-        marginBottom: 'var(--space-4)',
-      }}
     >
       {actors && (
         <Field label={t('filters.actor')}>
@@ -108,7 +102,7 @@ export function AuditFilters({
         />
       </Field>
       {canReset && (
-        <Button variant="ghost" onClick={onReset}>
+        <Button variant="ghost" className="audit-filters__reset" onClick={onReset}>
           {t('filters.reset')}
         </Button>
       )}

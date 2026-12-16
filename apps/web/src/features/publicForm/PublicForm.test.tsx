@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { apiError, apiErrorOf, http, HttpResponse, makeUser, server, TestI18n } from '@/test';
@@ -93,6 +93,8 @@ describe('PublicForm (F.8.4)', () => {
       "Bu maydonni to'ldiring",
     );
     expect(screen.getByRole('textbox', { name: /^Izoh/ })).not.toHaveAccessibleDescription();
+    // A11y: fokus birinchi xato maydonga o'tadi.
+    expect(screen.getByRole('textbox', { name: /^Ism/ })).toHaveFocus();
 
     await user.type(screen.getByRole('textbox', { name: /^Telefon/ }), '12');
     expect(screen.getByRole('textbox', { name: /^Telefon/ })).not.toHaveAccessibleDescription();
@@ -101,7 +103,28 @@ describe('PublicForm (F.8.4)', () => {
     expect(screen.getByRole('textbox', { name: /^Telefon/ })).toHaveAccessibleDescription(
       "Telefon raqami noto'g'ri",
     );
+    expect(screen.getByRole('textbox', { name: /^Telefon/ })).toHaveFocus();
     expect(submitted).toHaveLength(0);
+  });
+
+  it('ikki marta tez bosish — bitta so‘rov; muvaffaqiyatdan keyin fokus xabarda', async () => {
+    const { handlers, submitted } = publicFormHandlers();
+    server.use(...handlers);
+    const { user } = setup();
+    await user.type(await screen.findByRole('textbox', { name: /^Ism/ }), 'Ali');
+    await user.type(screen.getByRole('textbox', { name: /^Telefon/ }), '901234567');
+    const button = screen.getByRole('button', { name: 'Yuborish' });
+    // Bir xil tick ichida (React qayta chizishidan oldin) uch marta.
+    act(() => {
+      button.click();
+      button.click();
+      button.click();
+    });
+    const success = await screen.findByText(
+      "✅ Rahmat! Arizangiz qabul qilindi. Tez orada qo'ng'iroq qilamiz.",
+    );
+    expect(submitted).toHaveLength(1);
+    await waitFor(() => expect(success.parentElement).toHaveFocus());
   });
 
   it('T28: 400 — server maydon xatolari maydonlarga joylanadi', async () => {
@@ -178,6 +201,7 @@ describe('PublicForm (F.8.4)', () => {
     setup('NOT-A-SLUG');
     expect(await screen.findByRole('heading', { name: 'Forma topilmadi' })).toBeInTheDocument();
     expect(calls).toBe(0);
+    expect(document.title).toBe('Forma topilmadi');
   });
 
   it("yuklash xatosi (tarmoq/500) — qayta urinish; javob shakli noto'g'ri — topilmadi", async () => {

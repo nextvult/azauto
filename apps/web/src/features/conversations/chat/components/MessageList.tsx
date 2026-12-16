@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { formatDate } from '@/lib/format';
 import { Button, EmptyState, ErrorState, Spinner, toast } from '@/ui';
+import { Icon } from '../../icons';
 import { flattenMessages } from '../messageCache';
 import { useMessages } from '../queries';
 import type { ChatMessage } from '../types';
@@ -72,6 +73,25 @@ export function MessageList(p: Props) {
     total: 0,
     ready: false,
   });
+  const rowsRef = useRef<HTMLDivElement>(null);
+  /**
+   * Yakor (F.5.4): ko'rinadigan oyna tepasidagi qator kaliti va oyna tepasining shu qator boshidan
+   * siljishi. Eski sahifa tepaga qo'shilganda shu qator joyiga qaytariladi. Umumiy balandlik farqi
+   * yetarli emas: yangi qatorlar taxminiy o'lchamda, «Eski xabarlar» tugmasi esa oxirgi sahifada
+   * yo'qoladi — ikkalasi ham ko'rinib turgan xabarni siljitardi.
+   */
+  const anchor = useRef<{ key: string; offset: number } | null>(null);
+  const rowsTop = useCallback((el: HTMLElement) => {
+    const r = rowsRef.current;
+    return r ? r.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : 0;
+  }, []);
+  const captureAnchor = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const top = el.scrollTop - rowsTop(el);
+    const first = virtualizer.getVirtualItems().find((v) => v.end > top);
+    anchor.current = first ? { key: String(first.key), offset: top - first.start } : null;
+  }, [virtualizer, rowsTop]);
 
   useLayoutEffect(() => {
     const el = scrollRef.current;
@@ -89,7 +109,11 @@ export function MessageList(p: Props) {
     // Tepaga eski sahifa qo'shildi: ko'rinib turgan xabar joyida qoladi (F.5.4).
     if (first && before.first && first.id !== before.first && el) {
       const stillThere = messages.some((m) => m.id === before.first);
-      if (stillThere) el.scrollTop += total - before.total;
+      const a = anchor.current;
+      const idx = a ? rows.findIndex((r) => r.key === a.key) : -1;
+      const item = idx >= 0 ? virtualizer.measurementsCache[idx] : undefined;
+      if (a && item) el.scrollTop = rowsTop(el) + item.start + a.offset;
+      else if (stillThere) el.scrollTop += total - before.total;
     }
     // Pastga yangi xabar(lar) qo'shildi.
     if (last && last.id !== before.last) {
@@ -100,13 +124,14 @@ export function MessageList(p: Props) {
       else setNewCount((n) => n + added.length);
     }
     prev.current = { first: first?.id, last: last?.id, total, ready: true };
-  }, [messages, virtualizer, scrollToBottom, p]);
+  }, [messages, rows, virtualizer, scrollToBottom, rowsTop, p]);
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = q;
   const loadOlder = useCallback(() => {
     if (!hasNextPage || isFetchingNextPage) return;
+    captureAnchor();
     fetchNextPage().catch(() => undefined);
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, captureAnchor]);
 
   useEffect(() => {
     if (q.isFetchNextPageError && q.error) toast.error(errorMessage(q.error));
@@ -117,6 +142,7 @@ export function MessageList(p: Props) {
     if (!el) return;
     atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < BOTTOM_PX;
     if (atBottom.current && newCount) setNewCount(0);
+    captureAnchor();
     if (el.scrollTop < TOP_PX) loadOlder();
   };
 
@@ -175,13 +201,19 @@ export function MessageList(p: Props) {
       >
         {hasNextPage && (
           <div className="chat-older">
-            <Button variant="ghost" loading={isFetchingNextPage} onClick={loadOlder}>
+            <Button variant="ghost" data-size="sm" loading={isFetchingNextPage} onClick={loadOlder}>
+              {!isFetchingNextPage && <Icon name="up" />}
               {t('older')}
             </Button>
           </div>
         )}
         {rows.length === 0 && <EmptyState title={t('empty')} />}
-        <div role="list" className="chat-rows" style={{ height: virtualizer.getTotalSize() }}>
+        <div
+          ref={rowsRef}
+          role="list"
+          className="chat-rows"
+          style={{ height: virtualizer.getTotalSize() }}
+        >
           {items.map((vi) => {
             const r = rows[vi.index]!;
             return (
@@ -224,8 +256,9 @@ export function MessageList(p: Props) {
       </div>
       {newCount > 0 && (
         <div className="chat-new">
-          <Button variant="primary" onClick={scrollToBottom}>
-            ↓ {t('newMessages', { count: newCount })}
+          <Button data-size="sm" onClick={scrollToBottom}>
+            <Icon name="down" />
+            {t('newMessages', { count: newCount })}
           </Button>
         </div>
       )}

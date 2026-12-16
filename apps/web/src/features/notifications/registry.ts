@@ -1,6 +1,7 @@
 // Bildirishnoma turi → ovoz, push, havola (3.16.2, S.4.3). 3-modul turlari shared'dagi
 // `DEFAULT_NOTIFICATION_TYPES` dan; boshqa modullar turlari (S.4.3 jadvali) shared'da yo'q — shu yerda.
 import { DEFAULT_NOTIFICATION_TYPES, type NotificationSound } from '@azauto/shared';
+import { isInternalPath } from '@/lib/internalPath';
 import type { NotificationItem } from './types';
 
 type TypeMeta = { sound?: NotificationSound; push: boolean };
@@ -62,10 +63,6 @@ const SECTION_BY_TYPE: Record<string, string> = {
   SHOP_ORDER_CANCELLED: '/orders',
   COACH_DAILY_REPORT: '/analytics',
 };
-
-function isInternalPath(v: unknown): v is string {
-  return typeof v === 'string' && v.startsWith('/') && !v.startsWith('//');
-}
 
 /**
  * «Ochish» qayerga olib boradi (manba 3.5: mijoz kartasi). Tartib: `data.url` (ichki yo'l bo'lsa) →

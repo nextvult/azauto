@@ -3,9 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useLocale } from '@/app/preferences';
 import { formatDate, formatMoney } from '@/lib/format';
-import { Badge, Menu, type MenuItem } from '@/ui';
+import { Badge, Menu, VisuallyHidden, type MenuItem } from '@/ui';
+import { ChannelIcon, DotsIcon } from '../icons';
 import type { DealCard } from '../types';
 import { useBoardActions } from './BoardContext';
+import { MoneyText } from './MoneyText';
 import { useBoardSlots } from './slots';
 
 export type DealCardViewProps = {
@@ -83,35 +85,72 @@ export const DealCardView = memo(function DealCardView({ card, column }: DealCar
   const lastAt = card.lastInboundAt
     ? formatDate(card.lastInboundAt, { locale, timeZone: actions.timeZone, style: 'datetime' })
     : null;
+  // Kartochkada ixcham vaqt (maket): bugun — soat, boshqa kun — sana; to'liq vaqt `title` da.
+  const lastAtShort =
+    card.lastInboundAt && lastAt
+      ? isToday(card.lastInboundAt, locale, actions.timeZone)
+        ? formatDate(card.lastInboundAt, { locale, timeZone: actions.timeZone, style: 'time' })
+        : formatDate(card.lastInboundAt, { locale, timeZone: actions.timeZone, style: 'date' })
+      : null;
+  const channelName = card.channel
+    ? t(`channels.${card.channel}`, { defaultValue: card.channel })
+    : null;
 
   return (
     <article
       className="deal-card"
       aria-label={card.clientName}
       data-dragging={actions.draggingId === card.dealId || undefined}
+      data-closed={closed || undefined}
       {...actions.cardDragProps({ dealId: card.dealId, fromColumn: column }, !closed)}
     >
       <header className="deal-card-head">
+        {card.needsReply && (
+          <span className="deal-card-reply" title={t('card.needsReply')}>
+            <VisuallyHidden>{t('card.needsReply')}</VisuallyHidden>
+          </span>
+        )}
         <Link to={`/clients/${card.clientId}`} className="deal-card-name">
           {card.clientName}
         </Link>
-        <Menu trigger="⋯" label={t('card.actionsFor', { name: card.clientName })} items={items} />
+        <div className="deal-card-menu">
+          <Menu
+            trigger={<DotsIcon />}
+            label={t('card.actionsFor', { name: card.clientName })}
+            items={items}
+          />
+        </div>
       </header>
-      <p className="deal-card-meta">
-        <span>{t('card.number', { number: card.number })}</span>
-        {card.channel && (
-          <span>{t(`channels.${card.channel}`, { defaultValue: card.channel })}</span>
-        )}
-        {card.needsReply && <Badge tone="warning">{t('card.needsReply')}</Badge>}
-      </p>
-      {card.amount !== null && (
-        <p className="deal-card-amount">
-          {formatMoney(card.amount, { locale, currency: actions.currency })}
-        </p>
-      )}
       {card.lastInboundText && <p className="deal-card-text">{card.lastInboundText}</p>}
-      {lastAt && <p className="deal-card-time">{lastAt}</p>}
-      <PrimaryTask card={card} />
+      <div className="deal-card-mid">
+        {card.amount !== null && (
+          <p className="deal-card-amount">
+            <MoneyText value={formatMoney(card.amount, { locale, currency: actions.currency })} />
+          </p>
+        )}
+        <div className="deal-card-slot">
+          <PrimaryTask card={card} />
+        </div>
+      </div>
+      <div className="deal-card-meta">
+        {(channelName || lastAtShort) && <ChannelIcon channel={card.channel} />}
+        {channelName && <span className="deal-card-channel">{channelName}</span>}
+        {lastAtShort && card.lastInboundAt && (
+          <time
+            className="deal-card-time"
+            dateTime={card.lastInboundAt}
+            title={lastAt ?? undefined}
+          >
+            {channelName ? `· ${lastAtShort}` : lastAtShort}
+          </time>
+        )}
+        <span className="deal-card-number">{t('card.number', { number: card.number })}</span>
+      </div>
     </article>
   );
 });
+
+function isToday(iso: string, locale: string, timeZone: string): boolean {
+  const day = (d: string) => formatDate(d, { locale, timeZone, style: 'date' });
+  return day(iso) === day(new Date().toISOString());
+}

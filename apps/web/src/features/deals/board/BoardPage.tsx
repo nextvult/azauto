@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { hashKey } from '@tanstack/react-query';
 import {
   usePipelineStagesQuery,
@@ -22,6 +22,8 @@ import {
 } from '../actions/DealDialogs';
 import { useMarkUnread } from '../actions/mutations';
 import { QuickAddClientDialog } from '../actions/QuickAddClientDialog';
+import { UserPlusIcon } from '../icons';
+import { DealsViewSwitch } from '../unsorted/components/DealsViewSwitch';
 import type { BoardColumnBlock, DealCard } from '../types';
 import { BoardActionsProvider, type BoardActions, type DealActionKind } from './BoardContext';
 import { BoardColumn } from './BoardColumn';
@@ -29,6 +31,7 @@ import { BoardToolbar } from './BoardToolbar';
 import { filtersFromSearch } from './filters';
 import { useBoardQuery, useStageMove } from './queries';
 import { useBoardDnd } from './useBoardDnd';
+import { useBoardSlots } from './slots';
 import './board.css';
 
 const DIALOGS: Record<DealActionKind, typeof WinDialog> = {
@@ -56,6 +59,7 @@ export default function BoardPage() {
   const stagesQuery = usePipelineStagesQuery(segment);
   const settings = usePublicSettingsQuery();
   const board = useBoardQuery(filters);
+  const { Legend } = useBoardSlots();
   // `mutate` barqaror (TanStack): kontekst har renderda yangilanmasin, kartochkalar memo'si saqlansin.
   const { mutate: moveMutate } = useStageMove();
   const { mutate: markUnreadMutate } = useMarkUnread();
@@ -131,39 +135,50 @@ export default function BoardPage() {
         ]
       : [];
     body = (
-      <div className="deal-board" data-mobile={isMobile || undefined}>
-        {stages.map((s) => {
-          const block = blockOf.get(s.id);
-          if (!block) return null;
-          return (
-            <BoardColumn
-              key={`${s.id}|${filtersHash}`}
-              column={s.id}
-              title={stageName(s)}
-              color={s.color}
-              filters={filters}
-              block={block}
-              boardUpdatedAt={board.dataUpdatedAt}
-              dropProps={dnd.columnProps(s.id, true)}
-              isOver={dnd.overColumn === s.id}
-            />
-          );
-        })}
-        {closed.map(([id, block, title]) =>
-          block ? (
-            <BoardColumn
-              key={`${id}|${filtersHash}`}
-              column={id}
-              title={title}
-              filters={filters}
-              block={block}
-              boardUpdatedAt={board.dataUpdatedAt}
-              dropProps={{}}
-              isOver={false}
-            />
-          ) : null,
-        )}
-      </div>
+      <>
+        <div className="deal-board" data-mobile={isMobile || undefined}>
+          {stages.map((s) => {
+            const block = blockOf.get(s.id);
+            if (!block) return null;
+            return (
+              <BoardColumn
+                key={`${s.id}|${filtersHash}`}
+                column={s.id}
+                title={stageName(s)}
+                color={s.color}
+                filters={filters}
+                block={block}
+                boardUpdatedAt={board.dataUpdatedAt}
+                dropProps={dnd.columnProps(s.id, true)}
+                isOver={dnd.overColumn === s.id}
+                stale={board.isPlaceholderData}
+              />
+            );
+          })}
+          {closed.map(([id, block, title]) =>
+            block ? (
+              <BoardColumn
+                key={`${id}|${filtersHash}`}
+                column={id}
+                title={title}
+                filters={filters}
+                block={block}
+                boardUpdatedAt={board.dataUpdatedAt}
+                dropProps={{}}
+                isOver={false}
+                stale={board.isPlaceholderData}
+              />
+            ) : null,
+          )}
+        </div>
+        <p className="deal-legend" aria-hidden="true">
+          <span className="deal-legend__item">
+            <span className="deal-card-reply" />
+            {t('card.needsReply')}
+          </span>
+          {Legend && <Legend />}
+        </p>
+      </>
     );
   }
 
@@ -173,14 +188,17 @@ export default function BoardPage() {
     <BoardActionsProvider value={actions}>
       <div className="deal-page">
         <div className="deal-page-head">
-          {data && (
-            <Link to="/deals/unsorted" className="deal-unsorted-link">
-              {t('unsortedLink', { count: data.unsortedCount })}
-            </Link>
-          )}
-          <Button variant="primary" onClick={() => setQuickAdd(true)}>
-            {t('quickAdd.open')}
-          </Button>
+          <DealsViewSwitch
+            current="board"
+            unsortedCount={data?.unsortedCount}
+            unsortedLabel={data ? t('unsortedLink', { count: data.unsortedCount }) : undefined}
+          />
+          <div className="deal-page-actions">
+            <Button variant="primary" onClick={() => setQuickAdd(true)}>
+              <UserPlusIcon />
+              {t('quickAdd.open')}
+            </Button>
+          </div>
         </div>
         <BoardToolbar canFilterOwner={canFilterOwner} noTaskCount={data?.noTaskCount} />
         {body}

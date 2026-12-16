@@ -1,38 +1,135 @@
-/* Bildirishnomalar — minimal, faqat tokenlar (dizayn keyin, F.1.2). */
+/*
+ * Bildirishnomalar — maket `.qongiroq-tugma` va `.bild-panel` ko'rinishi. Rang, shrift, radius,
+ * soya — faqat tokenlar.
+ */
+.nt-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* ---------- Qo'ng'iroq tugmasi ---------- */
 .notif-bell {
   position: relative;
 }
+.notif-bell__button.ui-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--touch-target);
+  padding: 0;
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+.notif-bell__button.ui-button:hover {
+  background: var(--color-surface-3);
+  color: var(--color-text);
+}
+.notif-bell__icon {
+  display: flex;
+}
+.notif-bell__icon .nt-ico {
+  width: 20px;
+  height: 20px;
+}
+/* Sanoq — tugma burchagida (maket `.qongiroq-tugma .sanoq`). */
+.notif-bell__count {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: -7px;
+  display: flex;
+  pointer-events: none;
+}
+.notif-bell__count .ui-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-attention);
+  color: var(--color-on-accent);
+  box-shadow: 0 0 0 2px var(--color-bg);
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
 
+/* ---------- Ochiladigan panel ---------- */
 .notif-panel {
   position: absolute;
   inset-inline-end: 0;
   top: 100%;
   z-index: var(--z-dropdown);
-  width: 24rem;
+  width: 420px;
   max-width: calc(100vw - 2 * var(--space-3));
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
   color: var(--color-text);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
 }
 
 .notif-panel__header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
   border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
 }
-
 .notif-panel__header h2 {
   margin: 0;
-  font-size: var(--font-size-lg);
+  font-size: 15px;
+  font-weight: var(--font-weight-bold);
+}
+.notif-panel__new {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+.notif-panel__mark.ui-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+  padding: 0 var(--space-2);
+  border-color: transparent;
+  background: transparent;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+.notif-panel__mark.ui-button:not(:disabled):hover {
+  background: var(--color-surface-3);
+}
+
+.notif-panel__footer {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.notif-panel__all {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+.notif-panel__all:hover {
+  background: var(--color-surface-3);
 }
 
 .notif-list {
-  max-height: min(70vh, 36rem);
+  max-height: min(70vh, 460px);
   overflow-y: auto;
 }
 
@@ -47,16 +144,50 @@
   top: 0;
 }
 
+/* ---------- Qator (maket `.bild-qator`) ---------- */
 .notif-row {
+  position: relative;
   display: flex;
   align-items: flex-start;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  gap: var(--space-3);
+  padding: var(--space-3) 14px var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-border);
+  transition: background-color var(--duration-fast) var(--ease);
+}
+.notif-row:hover {
+  background: var(--color-surface-2);
+}
+.notif-row[data-unread] {
+  background: color-mix(in srgb, var(--color-accent-soft) 55%, var(--color-surface-raised));
+}
+.notif-row[data-unread]:hover {
+  background: var(--color-accent-soft);
+}
+/* O'qilmagan nuqtasi (maket: chap chetda urg'u rangli nuqta). */
+.notif-row[data-unread]::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 6px;
+  top: 26px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-attention);
 }
 
-.notif-row[data-unread] {
-  background: var(--color-surface);
+.notif-row__icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+}
+.notif-row__icon[data-tone='danger'] {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .notif-row__main {
@@ -66,28 +197,92 @@
 
 .notif-row__title {
   margin: 0;
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .notif-row[data-unread] .notif-row__title {
   font-weight: var(--font-weight-bold);
 }
 
-.notif-row__body,
-.notif-row__meta {
-  margin: var(--space-1) 0 0;
+/* «× n» — kichik belgi (maket `.badge`). */
+.notif-row__count {
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: 18px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+.notif-row__body {
+  margin: 2px 0 0;
+  font-size: var(--font-size-md);
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
 .notif-row__meta {
   display: flex;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+.notif-row__client {
+  font-weight: var(--font-weight-medium);
+}
+.notif-row__sep {
+  width: 3px;
+  height: 3px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
 }
 
+.notif-row__open.ui-button {
+  flex: none;
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.notif-row__open.ui-button[data-variant='secondary'] {
+  border-color: transparent;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.notif-row__open.ui-button[data-variant='ghost'] {
+  border-color: transparent;
+  background: transparent;
+}
+@media (pointer: coarse) {
+  .notif-row__open.ui-button {
+    min-height: var(--touch-target);
+  }
+}
+
+/* ---------- `/notifications` sahifasi ---------- */
 .notif-page {
-  max-width: 48rem;
+  max-width: 720px;
+  margin-inline: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.notif-page .notif-panel__header {
+  background: var(--color-surface);
 }
 
 .notif-page .notif-list {
@@ -104,10 +299,19 @@
     width: auto;
     max-width: none;
     border-radius: 0;
+    border-inline: 0;
   }
 
   .notif-list {
     max-height: calc(100dvh - 10rem - var(--safe-bottom));
+  }
+
+  .notif-row {
+    padding-inline-end: var(--space-3);
+  }
+
+  .notif-page {
+    border-radius: var(--radius-md);
   }
 }
 

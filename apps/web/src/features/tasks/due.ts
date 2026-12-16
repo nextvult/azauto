@@ -19,12 +19,18 @@ function timeOf(iso: string, { timeZone, locale }: DueContext): string {
   }).format(new Date(iso));
 }
 
-function dateOf(iso: string, { timeZone, locale }: DueContext): string {
-  return new Intl.DateTimeFormat(intlLocale(locale), {
+/**
+ * «dd.mm» (3.6.2) — tartib qismlardan yig'iladi: Chrome'ning ICU to'plamida `uz` sana qoidasi
+ * yo'q va `Intl` «12-18» (oy-kun) qaytaradi.
+ */
+function dateOf(iso: string, { timeZone }: DueContext): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
     day: '2-digit',
     month: '2-digit',
-  }).format(new Date(iso));
+  }).formatToParts(new Date(iso));
+  const part = (type: 'day' | 'month') => parts.find((p) => p.type === type)?.value ?? '';
+  return `${part('day')}.${part('month')}`;
 }
 
 export function dueLabel(iso: string, ctx: DueContext): DueLabel {

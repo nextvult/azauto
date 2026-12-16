@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog, Field, Select, Textarea } from '@/ui';
+import { Icon } from '../../icons';
 import type { InterventionReason } from '../types';
 
 // Boshqa xodim mijoziga yozish — sabab oynasi (TZ 2.8, manba 3.10). Sabab mijozga yuborilmaydi,
@@ -52,7 +53,10 @@ export function InterventionDialog(p: Props) {
         </>
       }
     >
-      <p>🔒 {t('chat:reason.staffOnly')}</p>
+      <p className="chat-reason-note">
+        <Icon name="lock" />
+        {t('chat:reason.staffOnly')}
+      </p>
       <Field label={t('chat:reason.label')} error={errors.code} required>
         <Select
           value={code}

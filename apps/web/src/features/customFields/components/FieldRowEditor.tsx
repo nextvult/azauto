@@ -1,6 +1,7 @@
 import { CUSTOM_FIELD_TYPES, type CustomFieldType, type Segment } from '@azauto/shared';
 import { useTranslation } from 'react-i18next';
 import { Button, Field, Input, Select } from '@/ui';
+import { CfIcon } from '../icons';
 import { LIMITS, type FieldRow } from '../model';
 import { OptionsEditor } from './OptionsEditor';
 
@@ -34,8 +35,11 @@ export function FieldRowEditor({
   const { t } = useTranslation('customFields');
   const n = index + 1;
   return (
-    <fieldset className="cf-row">
-      <legend>{t('row.legend', { n })}</legend>
+    <fieldset className="cf-row" data-segment={showSegment || undefined}>
+      <legend className="cf-row__legend">{t('row.legend', { n })}</legend>
+      <span className="cf-row__n" aria-hidden="true">
+        {n}
+      </span>
       <Field label={t('row.name')} error={error('name')}>
         <Input
           value={row.name}
@@ -62,34 +66,46 @@ export function FieldRowEditor({
           />
         </Field>
       )}
-      {row.type === 'SELECT' && (
-        <OptionsEditor
-          options={row.options}
-          onChange={(options) => onChange({ options })}
-          error={error('options')}
-        />
-      )}
-      <div className="cf-row__actions">
+      <div className="cf-row__actions settings-icon-actions">
         <Button
           variant="ghost"
+          data-size="sm"
+          data-icon-only=""
           aria-label={t('row.upLabel', { n })}
           disabled={isFirst}
           onClick={() => onMove(-1)}
         >
-          {t('row.up')}
+          <CfIcon name="up" />
         </Button>
         <Button
           variant="ghost"
+          data-size="sm"
+          data-icon-only=""
           aria-label={t('row.downLabel', { n })}
           disabled={isLast}
           onClick={() => onMove(1)}
         >
-          {t('row.down')}
+          <CfIcon name="down" />
         </Button>
-        <Button variant="ghost" aria-label={t('row.removeLabel', { n })} onClick={onRemove}>
-          {t('row.remove')}
+        <Button
+          variant="ghost"
+          data-size="sm"
+          data-icon-only=""
+          className="settings-danger-icon"
+          aria-label={t('row.removeLabel', { n })}
+          onClick={onRemove}
+        >
+          <CfIcon name="close" />
         </Button>
       </div>
+      {row.type === 'SELECT' && (
+        <OptionsEditor
+          options={row.options}
+          fieldName={row.name.trim() || t('row.legend', { n })}
+          onChange={(options) => onChange({ options })}
+          error={error('options')}
+        />
+      )}
     </fieldset>
   );
 }

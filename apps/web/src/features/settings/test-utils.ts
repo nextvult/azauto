@@ -37,7 +37,10 @@ function describeKey(key: SettingKey, over: SettingOverrides, versions: Map<stri
  * Holatli soxta backend: PATCH qiymatni saqlaydi va `version` ni oshiradi, DELETE standartga qaytaradi.
  * `patches`/`resets` — kelgan so'rovlar (tekshiruv uchun).
  */
-export function createSettingsBackend(initial: SettingOverrides = {}) {
+export function createSettingsBackend(
+  initial: SettingOverrides = {},
+  opts: { strictVersions?: boolean } = {},
+) {
   const state: SettingOverrides = { ...initial };
   const versions = new Map<string, number>();
   const patches: Array<SettingsPatchBody['items']> = [];
@@ -56,6 +59,19 @@ export function createSettingsBackend(initial: SettingOverrides = {}) {
     http.patch(`${API}/settings`, async ({ request }) => {
       const body = (await request.json()) as SettingsPatchBody;
       patches.push(body.items);
+      // Haqiqiy backend kabi (A.5.4): eskirgan `version` → 409, hech narsa saqlanmaydi.
+      const stale = body.items.find(
+        (i) =>
+          opts.strictVersions &&
+          i.version !== undefined &&
+          i.version !== (versions.get(i.key) ?? (Object.hasOwn(state, i.key) ? 1 : 0)),
+      );
+      if (stale) {
+        return HttpResponse.json(
+          { error: { code: 'CONFLICT', message: 'Conflict', details: { key: stale.key } } },
+          { status: 409 },
+        );
+      }
       for (const item of body.items) {
         const key = item.key as SettingKey;
         state[key] = item.value;
@@ -75,6 +91,11 @@ export function createSettingsBackend(initial: SettingOverrides = {}) {
   return {
     handlers,
     patches,
+    /** Boshqa tab/xodim saqlagani (PATCH siz): qiymat va `version` server tomonida o'zgaradi. */
+    external(key: SettingKey, value: unknown) {
+      versions.set(key, (versions.get(key) ?? (Object.hasOwn(state, key) ? 1 : 0)) + 1);
+      state[key] = value;
+    },
     resets,
     get getCount() {
       return gets;

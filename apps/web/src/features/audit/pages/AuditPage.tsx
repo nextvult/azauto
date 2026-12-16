@@ -13,6 +13,7 @@ import { Button, EmptyState, ErrorState, Spinner, Table, type TableColumn } from
 import { AuditDetail } from '../components/AuditDetail';
 import { hasDetail } from '../detail';
 import { AuditFilters } from '../components/AuditFilters';
+import '../audit.css';
 import {
   hasActiveFilters,
   parseFilters,
@@ -25,7 +26,7 @@ import { isKnownAction, isKnownEntityType, type AuditEntry } from '../types';
 
 const ENTITY_ID_DEBOUNCE_MS = 400;
 
-/** F.8.1 `/settings/audit` — Aralashuvlar / audit jurnali (`audit.read`). */
+/** F.8.1 `/settings/audit` — texnik audit jurnali (TZ 0.8, `audit.read`). Aralashuvlar jurnali — `InterventionsPage`. */
 export default function AuditPage() {
   const { t } = useTranslation('audit');
   const { locale } = useLocale();
@@ -110,7 +111,12 @@ export default function AuditPage() {
     {
       key: 'action',
       header: t('columns.action'),
-      cell: (e) => (isKnownAction(e.action) ? t(`actions.${e.action}`) : <code>{e.action}</code>),
+      cell: (e) =>
+        isKnownAction(e.action) ? (
+          t(`actions.${e.action}`)
+        ) : (
+          <code className="audit-code">{e.action}</code>
+        ),
     },
     {
       key: 'entity',
@@ -120,11 +126,7 @@ export default function AuditPage() {
           <div>
             {isKnownEntityType(e.entityType) ? t(`entities.${e.entityType}`) : e.entityType}
           </div>
-          {e.entityId && (
-            <code style={{ fontSize: 'var(--font-size-xs)', wordBreak: 'break-all' }}>
-              {e.entityId}
-            </code>
-          )}
+          {e.entityId && <code className="audit-code audit-entity-id">{e.entityId}</code>}
         </>
       ),
     },
@@ -138,6 +140,7 @@ export default function AuditPage() {
           <>
             <Button
               variant="ghost"
+              data-size="sm"
               aria-expanded={open}
               aria-label={t(open ? 'detail.hideFor' : 'detail.showFor', {
                 action: isKnownAction(e.action) ? t(`actions.${e.action}`) : e.action,
@@ -157,9 +160,7 @@ export default function AuditPage() {
   const firstLoadFailed = query.isError && items.length === 0;
 
   return (
-    <section aria-label={t('title')}>
-      <p>{t('description')}</p>
-
+    <section aria-label={t('title')} className="audit-page settings-stack">
       <AuditFilters
         value={filters}
         actors={actors}
@@ -180,25 +181,27 @@ export default function AuditPage() {
         />
       ) : (
         <>
-          <Table
-            columns={columns}
-            rows={items}
-            rowKey={(e) => e.id}
-            caption={t('title')}
-            empty={
-              <EmptyState
-                title={filtered ? t('empty.filtered') : t('empty.title')}
-                description={filtered ? t('empty.filteredHint') : undefined}
-                action={
-                  filtered ? (
-                    <Button variant="secondary" onClick={reset}>
-                      {t('filters.reset')}
-                    </Button>
-                  ) : undefined
-                }
-              />
-            }
-          />
+          <div className="audit-scroll">
+            <Table
+              columns={columns}
+              rows={items}
+              rowKey={(e) => e.id}
+              caption={t('title')}
+              empty={
+                <EmptyState
+                  title={filtered ? t('empty.filtered') : t('empty.title')}
+                  description={filtered ? t('empty.filteredHint') : undefined}
+                  action={
+                    filtered ? (
+                      <Button variant="secondary" onClick={reset}>
+                        {t('filters.reset')}
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              }
+            />
+          </div>
           {query.isError && (
             <ErrorState
               message={errorMessage(query.error)}
@@ -206,7 +209,7 @@ export default function AuditPage() {
             />
           )}
           {query.hasNextPage && (
-            <div ref={sentinelRef} style={{ marginTop: 'var(--space-4)', textAlign: 'center' }}>
+            <div ref={sentinelRef} className="audit-more">
               <Button
                 variant="secondary"
                 loading={query.isFetchingNextPage}

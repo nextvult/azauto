@@ -4,6 +4,7 @@ export { CompleteTaskDialog, type CompleteTaskDialogProps } from './components/C
 export { BulkTaskDialog, type BulkTaskDialogProps } from './components/BulkTaskDialog';
 export { BulkTaskButton, type BulkTaskButtonProps } from './components/BulkTaskButton';
 export { DealMainTask, type DealMainTaskProps } from './components/DealMainTask';
+export { DealTaskLegend } from './components/DealTaskLegend';
 export { ClientTasksPanel, type ClientTasksPanelProps } from './components/ClientTasksPanel';
 export { registerTasksRealtime } from './realtime';
 export { registerTaskCardAction, type TaskCardAction } from './slots';

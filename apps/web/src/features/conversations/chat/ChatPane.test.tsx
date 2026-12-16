@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearSession } from '@/auth/authStore';
 import { uuid } from '@/lib/uuid';
 import {
   API,
@@ -319,6 +320,26 @@ describe('ChatPane — yuborish (2.7, F.5.5)', () => {
 });
 
 describe('ChatPane — realtime (F.6.2: message.created / message.updated)', () => {
+  it("client.updated (ism): sarlavha yangi ismni ko'rsatadi, xabarlar qayta olinmaydi", async () => {
+    const { state } = setupChat({ history: [msg({ text: 'salom', occurredAt: isoAt(5) })] });
+    const { socket } = renderChat();
+    await screen.findByText('salom');
+    await socketReady(socket);
+    const old = state.detail.client.name ?? '';
+    expect(screen.getByRole('heading', { name: old })).toBeInTheDocument();
+    const before = state.messageRequests.length;
+
+    // Ismga tegmaydigan o'zgarish — e'tiborsiz.
+    state.detail = { ...state.detail, client: { ...state.detail.client, name: 'Yangi Ism' } };
+    socket.serverEmit('client.updated', { clientId: CLIENT_ID, fields: ['region'] });
+    await new Promise((res) => setTimeout(res, 20));
+    expect(screen.getByRole('heading', { name: old })).toBeInTheDocument();
+
+    socket.serverEmit('client.updated', { clientId: CLIENT_ID, fields: ['name'] });
+    expect(await screen.findByRole('heading', { name: 'Yangi Ism' })).toBeInTheDocument();
+    expect(state.messageRequests.length).toBe(before);
+  });
+
   it("o'z xabarimning socket nusxasi javobdan oldin kelsa ham bitta bo'lib qoladi", async () => {
     const socket = createMockSocket();
     const { state, toMessage } = setupChat({
@@ -458,6 +479,26 @@ describe('ChatPane — fayllar (2.11.3, 2.7.1)', () => {
     expect(state.sent[0]!.body.text).toBeUndefined();
   });
 
+  it("bir yo'la bir nechta fayl: hammasi «yuklandi» bo'ladi va bitta yuborishda ketadi", async () => {
+    // TanStack `mutate(…, { onSuccess })` callback'i faqat oxirgi chaqiruvda ishlaydi — oldingi
+    // fayllar «yuklanmoqda»da qolib, yuborish bloklanardi (brauzerda topilgan xato).
+    const { state } = setupChat({});
+    const { user } = renderChat();
+    await screen.findByText("Hali xabar yo'q");
+    await user.upload(screen.getByLabelText('Fayl tanlash'), [
+      new File(['a'], 'a.png', { type: 'image/png' }),
+      new File(['b'], 'b.png', { type: 'image/png' }),
+    ]);
+    const list = await screen.findByRole('list', { name: 'Biriktirilgan fayllar' });
+    expect(await within(list).findByRole('img', { name: 'a.png' })).toBeInTheDocument();
+    expect(await within(list).findByRole('img', { name: 'b.png' })).toBeInTheDocument();
+    expect(uploads.count).toBe(2);
+
+    await user.click(screen.getByRole('button', { name: 'Telegram orqali yuborish' }));
+    await waitFor(() => expect(state.sent).toHaveLength(1));
+    expect(state.sent[0]!.body.fileIds).toHaveLength(2);
+  });
+
   it('kanal turni qabul qilmasa — rad etiladi', async () => {
     const t = makeTarget();
     setupChat({
@@ -494,7 +535,7 @@ describe('ChatPane — ichki izoh, @mention, javob, tayyor javob (2.9, 2.12)', (
     const { user } = renderChat({ permissions: ['users.readBasic'] });
     await screen.findByText("Hali xabar yo'q");
 
-    await user.click(screen.getByRole('button', { name: '🔒 Izoh' }));
+    await user.click(screen.getByRole('button', { name: 'Izoh' }));
     expect(screen.getAllByText(/Ichki izoh — mijozga ko'rinmaydi/).length).toBeGreaterThan(0);
     await user.type(input(), 'Qarang @Az');
     const option = await screen.findByRole('option', { name: '@Aziz' });
@@ -510,11 +551,26 @@ describe('ChatPane — ichki izoh, @mention, javob, tayyor javob (2.9, 2.12)', (
     expect(body.target).toBeUndefined();
   });
 
+  it("@mention: ism-familiya (bo'sh joy bilan) yozib topiladi; mos xodim qolmasa ro'yxat yopiladi", async () => {
+    const op = { id: uuid(), name: 'T3 Operator', role: 'OPERATOR', isActive: true };
+    server.use(
+      http.get(`${API}/users`, () => HttpResponse.json({ items: [op], nextCursor: null })),
+    );
+    setupChat({});
+    const { user } = renderChat({ permissions: ['users.readBasic'] });
+    await screen.findByText("Hali xabar yo'q");
+    await user.click(screen.getByRole('button', { name: 'Izoh' }));
+    await user.type(input(), '@T3 Op');
+    expect(await screen.findByRole('option', { name: '@T3 Operator' })).toBeInTheDocument();
+    await user.type(input(), 'x');
+    await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
+  });
+
   it('admin izohi tugmasi faqat `messages.adminNotes` bilan', async () => {
     setupChat({});
     renderChat({ permissions: [] });
     await screen.findByText("Hali xabar yo'q");
-    expect(screen.queryByRole('button', { name: '🔒 Admin izohi' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Admin izohi' })).not.toBeInTheDocument();
   });
 
   it("javob berish: iqtibos ko'rinadi va `replyToId` yuboriladi", async () => {
@@ -595,6 +651,31 @@ describe("ChatPane — qoralama va o'qildi (2.13, 2.5.5)", () => {
     expect(input().value).toBe('Yarim xabar');
   });
 
+  it("tiklangan qoralamada kursor matn oxirida; o'zgarmagan qoralama qayta PUT qilinmaydi", async () => {
+    const { state } = setupChat({
+      detail: makeDetail({
+        draft: { mode: 'NOTE', text: 'Telefondan', replyToId: null, fileIds: [], targetKey: null },
+      }),
+    });
+    renderChat();
+    await screen.findByText("Hali xabar yo'q");
+    expect(input().selectionStart).toBe('Telefondan'.length);
+    expect(input().selectionEnd).toBe('Telefondan'.length);
+    await new Promise((r) => setTimeout(r, 1300));
+    expect(state.drafts).toHaveLength(0);
+  });
+
+  it('T5: chiqishdan keyin (sessiya tugagan) chat yopilsa qoralama yuborilmaydi', async () => {
+    const { state } = setupChat({});
+    const first = renderChat();
+    await screen.findByText("Hali xabar yo'q");
+    await first.user.type(input(), 'Chiqib ketgan xodim matni');
+    clearSession();
+    first.unmount();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(state.drafts).toHaveLength(0);
+  });
+
   it("serverdagi qoralama (boshqa qurilma) ochilganda maydonga qo'yiladi; 1 s dan keyin PUT", async () => {
     const { state } = setupChat({
       detail: makeDetail({
@@ -604,7 +685,7 @@ describe("ChatPane — qoralama va o'qildi (2.13, 2.5.5)", () => {
     const { user } = renderChat();
     await screen.findByText("Hali xabar yo'q");
     expect(input().value).toBe('Telefondan');
-    expect(screen.getByRole('button', { name: '🔒 Izoh' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Izoh' })).toHaveAttribute('aria-pressed', 'true');
     await user.type(input(), '!');
     await waitFor(() => expect(state.drafts).toHaveLength(1), { timeout: 2500 });
     expect(state.drafts[0]!.body).toMatchObject({ text: 'Telefondan!', mode: 'NOTE' });
@@ -669,7 +750,7 @@ describe('ChatPane — aralashuv sababi (2.8)', () => {
     const { state } = setupChat({ detail: withOwner() });
     const { user } = renderChat();
     await screen.findByText("Hali xabar yo'q");
-    await user.click(screen.getByRole('button', { name: '🔒 Izoh' }));
+    await user.click(screen.getByRole('button', { name: 'Izoh' }));
     await user.type(input(), 'ichki{Enter}');
     await waitFor(() => expect(state.sent).toHaveLength(1));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

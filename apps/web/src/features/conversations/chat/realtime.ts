@@ -33,6 +33,14 @@ const needsUrl = (m: Message) => !!m.file && !m.file.url && m.file.status === 'R
 
 export function registerChatRealtime(): () => void {
   return registerRealtimeHandlers({
+    // Mijoz ismi o'zgardi (kartada yoki boshqa xodim): ochiq chat sarlavhasi eski ismda qolmasin.
+    // `exact` — xabarlar keshi (`detail(id)` ostida) qayta olinmaydi.
+    'client.updated': ({ clientId, fields }, { queryClient }) => {
+      if (!fields.includes('name')) return;
+      const key = conversationKeys.detail(clientId);
+      if (!queryClient.getQueryData(key)) return;
+      void queryClient.invalidateQueries({ queryKey: key, exact: true });
+    },
     'message.created': (payload, { queryClient }) => {
       const msg = payload as unknown as Message;
       if (!msg.id || !cached(queryClient, msg.clientId)) return;

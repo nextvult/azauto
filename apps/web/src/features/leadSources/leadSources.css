@@ -1,10 +1,11 @@
-/* Lid manbalari va forma konstruktori — dizaynsiz (F.1, F.16.15): faqat joylashuv, qiymatlar tokenlardan. */
+/*
+ * Lid manbalari va forma konstruktori — maket «Lid manbalari» (`m-soz-manbalar.png`): «Umumiy
+ * qoidalar» (nom + izoh | belgilash qatorlari), «Kanallar» va «Formalar va reklama» kartochkalari,
+ * qatordagi ikonka tugmalari. Kartochka/qator/ikonka tugmalari — sozlamalar umumiy qolipidan
+ * (`settings.css`). Konstruktor (maketda yo'q) shu uslubda: chapda guruhlar, o'ngda oldindan ko'rish.
+ * Faqat tokenlar.
+ */
 
-.ls-page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
 .ls-hint {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
@@ -15,149 +16,261 @@
   font-size: var(--font-size-sm);
   margin: 0;
 }
-.ls-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.ls-section__head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  align-items: center;
-  justify-content: space-between;
-}
-.ls-table {
-  overflow-x: auto;
-}
 .ls-name {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 2px;
+  min-width: 0;
+}
+.ls-name > :first-child {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
 }
 .ls-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  align-items: center;
+  justify-content: flex-end;
 }
 .ls-link {
-  color: var(--color-primary);
-  min-height: var(--touch-target);
   display: inline-flex;
   align-items: center;
-  padding: 0 var(--space-2);
+  justify-content: center;
+  width: var(--touch-target);
+  min-height: var(--control-height-sm);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
 }
-.ls-toggles {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+.ls-link:hover {
+  background: var(--color-surface-3);
+  color: var(--color-text);
 }
-.ls-toggles__item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+.ls-link .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+/* Amallar ustuni toraymaydi; holat badge'i qatorda bir qatorda */
+.ls-section .ui-table td:last-child {
+  width: 1%;
+  white-space: nowrap;
+}
+.ls-toggles__item .settings-row__name {
+  cursor: pointer;
+}
+/*
+ * Maket «tumbler» ko'rinishi: element o'sha `input[type=checkbox]` (rol, nom, klaviatura o'zgarmaydi),
+ * faqat ko'rinishi switch. Fokus halqasi umumiy `:focus-visible` dan.
+ */
+.ls-toggles__item .ui-checkbox {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease);
+}
+.ls-toggles__item .ui-checkbox::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease);
+}
+.ls-toggles__item .ui-checkbox:checked {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+.ls-toggles__item .ui-checkbox:checked::before {
+  background: var(--color-on-accent);
+  transform: translateX(16px);
+}
+.ls-toggles__item .ui-checkbox:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-toggles__item .ui-checkbox,
+  .ls-toggles__item .ui-checkbox::before {
+    transition: none;
+  }
 }
 
-/* Konstruktor: chapda sozlamalar, o'ngda oldindan ko'rish. */
+/* ---------- Konstruktor: chapda sozlamalar, o'ngda oldindan ko'rish ---------- */
 .ls-editor {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-4);
   align-items: start;
 }
 .ls-editor__main {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  min-width: 0;
 }
 .ls-editor__group {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
+  min-width: 0;
   margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.ls-editor__legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 var(--space-1);
+  padding: 0;
+  color: var(--color-text);
+  font-size: calc(var(--font-size-md) + 1px);
+  font-weight: var(--font-weight-bold);
+}
+.ls-editor__legend + * {
+  clear: both;
 }
 .ls-fields {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  min-width: 0;
 }
 .ls-field-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-3);
+  min-width: 0;
   margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+.ls-field-row__legend {
+  float: left;
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-heading);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
 }
 .ls-field-row__actions {
-  display: flex;
-  gap: var(--space-1);
   justify-content: flex-end;
-  align-items: center;
+  align-self: end;
+}
+.ls-fields__add {
+  align-self: flex-start;
 }
 
+/* Oldindan ko'rish: mijoz ko'radigan ochiq forma uslubidagi kartochka */
 .ls-preview {
   position: sticky;
   top: 0;
+  min-width: 0;
 }
 .ls-preview__caption {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin: 0 0 var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+.ls-preview__caption .ui-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--color-text-muted);
 }
 .ls-preview__card {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  background: var(--color-surface-raised);
+  padding: var(--space-5) var(--space-4);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
 }
 .ls-preview__title {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
   margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-heading);
+  overflow-wrap: anywhere;
 }
 .ls-preview__description {
-  color: var(--color-text-muted);
   margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+  overflow-wrap: anywhere;
 }
 .ls-preview__field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
 }
 .ls-preview__box {
-  min-height: var(--touch-target);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   color: var(--color-text-muted);
+  font-size: var(--font-size-control);
 }
 .ls-preview__box--tall {
-  min-height: calc(var(--touch-target) * 2);
+  min-height: calc(var(--control-height) * 2);
 }
 .ls-preview__button {
-  background: var(--color-primary);
-  color: var(--color-primary-text);
-  border-radius: var(--radius-md);
   padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
-/* F.14.4: telefonda bitta ustun, oldindan ko'rish pastda. */
-@media (max-width: 680px) {
-  .ls-editor,
-  .ls-field-row {
+@media (max-width: 900px) {
+  .ls-editor {
     grid-template-columns: minmax(0, 1fr);
   }
   .ls-preview {
     position: static;
+  }
+}
+/* F.14.4: telefonda bitta ustun, oldindan ko'rish pastda. */
+@media (max-width: 680px) {
+  .ls-field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ls-editor__group {
+    padding: var(--space-3);
   }
 }

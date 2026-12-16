@@ -4,6 +4,7 @@ import { errorMessage } from '@/api/errors';
 import { usePipelineStagesQuery, usePublicSettingsQuery } from '@/app/bootQueries';
 import { usePermission } from '@/auth/usePermission';
 import { Badge, Button, Field, Select, toast, type BadgeProps } from '@/ui';
+import { ClientsIcon } from '../../icons';
 import type { ClientCard, ClientCardDeal } from '../../types';
 import { cardApi, type DealLose, type DealReopen, type DealSpam, type DealWin } from '../api';
 import { useCardFormat } from '../format';
@@ -89,35 +90,68 @@ export function DealBlock({ card }: { card: ClientCard }) {
   };
 
   const isOpen = deal && (deal.status === 'OPEN' || deal.status === 'UNSORTED');
+  // Maket `.mk-chiziq`: bosqich chizig'i — doska bosqichlari ro'yxatidan (yangi so'rov yo'q).
+  const stageIndex = deal?.stageId ? stages.findIndex((s) => s.id === deal.stageId) : -1;
+  const progress = deal?.status === 'WON' ? 'won' : deal?.status === 'LOST' ? 'lost' : undefined;
+  const firstStage = stages[0];
+  const lastStage = stages.at(-1);
 
   return (
     <section className="client-card__deal" aria-label={t('deal.title')}>
       {deal ? (
         <>
-          <header>
-            <strong>{t('deal.number', { number: deal.number })}</strong>{' '}
-            <Badge tone={TONE[deal.status]}>{t(`deal.status.${deal.status}`)}</Badge>
-            {deal.needsReply && <Badge tone="warning">{t('deal.needsReply')}</Badge>}
+          <header className="client-card__deal-head">
+            <ClientsIcon name="deal" />
+            <strong>{t('deal.number', { number: deal.number })}</strong>
+            <span className="client-card__deal-badges">
+              <Badge tone={TONE[deal.status]}>{t(`deal.status.${deal.status}`)}</Badge>
+              {deal.needsReply && <Badge tone="danger">{t('deal.needsReply')}</Badge>}
+            </span>
           </header>
           {isOpen && (
-            <Field label={t('deal.stage')}>
-              <Select
-                value={deal.status === 'UNSORTED' ? '' : (deal.stageId ?? '')}
-                placeholder={deal.status === 'UNSORTED' ? t('deal.status.UNSORTED') : undefined}
-                disabled={a.stage.isPending}
-                options={[
-                  ...stages.map((s) => ({ value: s.id, label: stageName(s) })),
-                  { value: WON, label: t('deal.status.WON') },
-                  { value: LOST, label: t('deal.status.LOST') },
-                ]}
-                onChange={(e) => onStage(e.target.value)}
-              />
-            </Field>
+            <div className="client-card__deal-stage">
+              <Field label={t('deal.stage')}>
+                <Select
+                  value={deal.status === 'UNSORTED' ? '' : (deal.stageId ?? '')}
+                  placeholder={deal.status === 'UNSORTED' ? t('deal.status.UNSORTED') : undefined}
+                  disabled={a.stage.isPending}
+                  options={[
+                    ...stages.map((s) => ({ value: s.id, label: stageName(s) })),
+                    { value: WON, label: t('deal.status.WON') },
+                    { value: LOST, label: t('deal.status.LOST') },
+                  ]}
+                  onChange={(e) => onStage(e.target.value)}
+                />
+              </Field>
+              <div className="client-card__deal-date">
+                {t('deal.openedAt')}
+                <time dateTime={deal.createdAt}>{fmt.date(deal.createdAt, 'date')}</time>
+              </div>
+            </div>
+          )}
+          {stages.length > 1 && (isOpen || progress) && (
+            <div className="client-card__progress" aria-hidden="true">
+              <div className="client-card__progress-bar" data-result={progress}>
+                {stages.map((s, i) => (
+                  <span key={s.id} data-done={progress || i <= stageIndex ? '' : undefined} />
+                ))}
+              </div>
+              {firstStage && lastStage && (
+                <div className="client-card__progress-legend">
+                  <span>{stageName(firstStage)}</span>
+                  <span>
+                    {Math.max(stageIndex + 1, 0)} / {stages.length}
+                  </span>
+                  <span>{stageName(lastStage)}</span>
+                </div>
+              )}
+            </div>
           )}
           <div className="client-card__actions">
             {deal.status === 'UNSORTED' && (
               <Button
                 variant="primary"
+                data-size="sm"
                 loading={a.accept.isPending}
                 onClick={() =>
                   a.accept.mutate(deal.id, {
@@ -130,18 +164,23 @@ export function DealBlock({ card }: { card: ClientCard }) {
               </Button>
             )}
             {isOpen && (
-              <Button variant="danger" onClick={() => setDialog({ kind: 'spam', deal })}>
+              <Button
+                variant="danger"
+                data-size="sm"
+                onClick={() => setDialog({ kind: 'spam', deal })}
+              >
                 {t('deal.spam')}
               </Button>
             )}
             {deal.status === 'SPAM' && canReopen(deal) && (
-              <Button onClick={() => setDialog({ kind: 'reopen', deal })}>
+              <Button data-size="sm" onClick={() => setDialog({ kind: 'reopen', deal })}>
                 {t('deal.reopen')}
               </Button>
             )}
             {!deal.needsReply && (
               <Button
                 variant="ghost"
+                data-size="sm"
                 loading={a.unread.isPending}
                 onClick={() => a.unread.mutate(deal.id, { onError: a.onError })}
               >
@@ -167,7 +206,11 @@ export function DealBlock({ card }: { card: ClientCard }) {
                 {d.status === 'LOST' && reasonName(d.lostReasonCode)}
                 {d.status === 'SPAM' && d.spamReason && t(`deal.spamReasons.${d.spamReason}`)}
                 {!deal && canReopen(d) && (
-                  <Button variant="ghost" onClick={() => setDialog({ kind: 'reopen', deal: d })}>
+                  <Button
+                    variant="ghost"
+                    data-size="sm"
+                    onClick={() => setDialog({ kind: 'reopen', deal: d })}
+                  >
                     {t('deal.reopen')}
                   </Button>
                 )}

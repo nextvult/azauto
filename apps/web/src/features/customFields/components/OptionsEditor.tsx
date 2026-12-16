@@ -1,16 +1,19 @@
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Field, Input } from '@/ui';
+import { CfIcon } from '../icons';
 import { addOptions, LIMITS } from '../model';
 
 type Props = {
   options: readonly string[];
+  /** Maydon nomi (bo'sh bo'lsa «Maydon N») — o'chirish tugmasi nomi maydonlar orasida takrorlanmasin. */
+  fieldName: string;
   onChange: (options: string[]) => void;
   error?: string | undefined;
 };
 
 /** «Tanlash» variantlari (manba 4.10): vergul bilan yoki Enter bosib qo'shiladi, ✕ bilan olinadi. */
-export function OptionsEditor({ options, onChange, error }: Props) {
+export function OptionsEditor({ options, fieldName, onChange, error }: Props) {
   const { t } = useTranslation('customFields');
   const [draft, setDraft] = useState('');
 
@@ -55,10 +58,13 @@ export function OptionsEditor({ options, onChange, error }: Props) {
               <span>{o}</span>
               <Button
                 variant="ghost"
-                aria-label={t('options.remove', { option: o })}
+                data-size="sm"
+                data-icon-only=""
+                className="cf-options__remove"
+                aria-label={t('options.remove', { option: o, field: fieldName })}
                 onClick={() => onChange(options.filter((x) => x !== o))}
               >
-                {t('row.remove')}
+                <CfIcon name="close" />
               </Button>
             </li>
           ))}

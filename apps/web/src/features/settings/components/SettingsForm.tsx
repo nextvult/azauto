@@ -1,9 +1,11 @@
 import type { SettingKey } from '@azauto/shared';
-import { useState, type ReactNode } from 'react';
+import { type FormEvent, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
+import { useUnsavedChangesGuard } from '@/lib/useUnsavedChangesGuard';
 import { Banner, Button, Dialog, ErrorState, Spinner } from '@/ui';
 import type { SettingCodec } from '../form';
+import { SettingsIcon } from '../icons';
 import { useSettingsQuery } from '../queries';
 import { useSettingsForm, type SettingsFormApi } from '../useSettingsForm';
 
@@ -46,9 +48,24 @@ function LoadedForm({
   const api = useSettingsForm(codecs, items);
   const { form, canManage, onSubmit, saving } = api;
   const rootError = form.formState.errors.root?.server?.message;
+  useUnsavedChangesGuard(canManage && form.formState.isDirty && !saving, t('unsavedLeave'));
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    await onSubmit(e);
+    // RHF faqat ref'li maydonga fokus beradi; ro'yxat/obyekt darajasidagi xato (`DUPLICATE`,
+    // `START_BEFORE_END`) yoki server banneri ko'rinmay qolmasin — birinchi xatoga o'tkaziladi.
+    requestAnimationFrame(() => focusFirstError(formRef.current));
+  };
 
   return (
-    <form noValidate onSubmit={(e) => void onSubmit(e)} aria-busy={saving || undefined}>
+    <form
+      ref={formRef}
+      className="settings-stack"
+      noValidate
+      onSubmit={(e) => void submit(e)}
+      aria-busy={saving || undefined}
+    >
       {!canManage && (
         <Banner tone="info" role="status">
           {t('readOnly')}
@@ -63,7 +80,16 @@ function LoadedForm({
         {children(api)}
       </fieldset>
       {canManage && (
-        <div className="settings-form__actions">
+        // Maket «Saqlash paneli»: har bo'limda bir joyda — pastda, yopishqoq, o'ngda «Saqlash».
+        <div className="settings-savebar">
+          <span className="settings-savebar__text">
+            {form.formState.isDirty && (
+              <>
+                <SettingsIcon name="history" />
+                {t('unsaved')}
+              </>
+            )}
+          </span>
           <Button
             type="submit"
             variant="primary"
@@ -76,6 +102,19 @@ function LoadedForm({
       )}
     </form>
   );
+}
+
+function focusFirstError(root: HTMLElement | null): void {
+  if (!root) return;
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active.getAttribute('aria-invalid') === 'true') return;
+  const first = root.querySelector<HTMLElement>('[aria-invalid="true"], [role="alert"]');
+  if (!first) return;
+  if (!first.matches('input, select, textarea, button') && !first.hasAttribute('tabindex')) {
+    first.tabIndex = -1;
+  }
+  first.scrollIntoView?.({ block: 'center' });
+  first.focus({ preventScroll: true });
 }
 
 /** «Standartga qaytarish» (`DELETE /settings/:key`), tasdiq oynasi bilan. Faqat o'zgartirilgan kalitda. */
@@ -98,6 +137,8 @@ export function ResetToDefault({
     <>
       <Button
         variant="ghost"
+        data-size="sm"
+        className="settings-reset"
         onClick={() => setOpen(true)}
         loading={busy}
         aria-label={t('reset.buttonFor', { name })}

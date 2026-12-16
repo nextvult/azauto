@@ -29,14 +29,17 @@ export function setupStages(names: string[], segment: Segment = 'RETAIL'): Pipel
   return stages;
 }
 
-/** `GET /deals/board`: javob funksiya bo'lsa har so'rovda chaqiriladi (URL bilan). */
-export function mockBoard(board: BoardResponse | ((url: URL) => BoardResponse | Response)): Seen {
+/** `GET /deals/board`: javob funksiya bo'lsa har so'rovda chaqiriladi (URL bilan, async ham bo'ladi). */
+export function mockBoard(
+  board:
+    BoardResponse | ((url: URL) => BoardResponse | Response | Promise<BoardResponse | Response>),
+): Seen {
   const seen: Seen = [];
   server.use(
     http.get(`${API}/deals/board`, async ({ request }) => {
       await record(seen, request);
       const url = new URL(request.url);
-      const r = typeof board === 'function' ? board(url) : board;
+      const r = typeof board === 'function' ? await board(url) : board;
       return r instanceof Response ? r : HttpResponse.json(r);
     }),
   );

@@ -1,0 +1,92 @@
+/* «Tayyor javoblar» sozlamasi (maket 20-sozlamalar, «Tayyor javoblar (/)» bo'limi). Faqat tokenlar. */
+
+.quick-replies {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.quick-replies .cv-ico {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.quick-replies__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.quick-replies__description {
+  flex: 1 1 20rem;
+  min-width: 0;
+  max-width: 720px;
+  margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+}
+.quick-replies__head > .ui-button {
+  flex: none;
+  margin-left: auto;
+}
+/* Buyruq — maket `soz-buyruq` */
+.quick-reply-command {
+  display: inline-block;
+  padding: 4px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font: 600 var(--font-size-md) / 1 var(--font-family-mono);
+  white-space: nowrap;
+}
+.quick-reply-name {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+.quick-reply-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  min-width: 8rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+.quick-reply-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.quick-replies .ui-table td .ui-badge + .ui-badge {
+  margin-left: 4px;
+}
+
+/* Shablon oynasi: o'zgaruvchilar — maket `soz-ozgaruvchi` */
+.quick-reply-variables {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+.quick-reply-variables li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.quick-reply-variables .ui-button {
+  min-height: var(--control-height-sm);
+  padding: 0 8px;
+  background: var(--color-surface-3);
+  border-color: transparent;
+}
+.quick-reply-variables code {
+  font: 500 var(--font-size-sm) / 1 var(--font-family-mono);
+  color: var(--color-text-secondary);
+}

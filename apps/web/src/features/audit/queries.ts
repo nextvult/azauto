@@ -3,7 +3,9 @@ import { api } from '@/api/client';
 import type { ApiError } from '@/api/errors';
 import type { AuditListFilters } from '@/api/keys';
 import { useFlatItems, useInfiniteList } from '@/lib/infinite';
-import { auditActorKeys, auditKeys } from './keys';
+import { useSegment } from '@/app/segmentStore';
+import type { InterventionEntry, InterventionListFilters } from './interventions';
+import { auditActorKeys, auditKeys, interventionKeys } from './keys';
 import type { AuditEntry } from './types';
 
 /** A.5.2 standarti: tarix/audit 50 (F.5.4). */
@@ -19,6 +21,22 @@ export function useAuditList(filters: AuditListFilters, enabled: boolean) {
     limit: AUDIT_PAGE_SIZE,
     enabled,
     staleTime: AUDIT_STALE_TIME_MS,
+  });
+  const items = useFlatItems(query.data);
+  return { query, items };
+}
+
+/** Aralashuvlar jurnali (TZ 2.8.7): kursor bilan, 50 tadan. */
+export function useInterventionsList(filters: InterventionListFilters, enabled: boolean) {
+  const segment = useSegment();
+  const query = useInfiniteList<InterventionEntry>({
+    queryKey: interventionKeys.list(segment, filters),
+    path: '/interventions',
+    filters,
+    limit: AUDIT_PAGE_SIZE,
+    enabled,
+    staleTime: AUDIT_STALE_TIME_MS,
+    segment,
   });
   const items = useFlatItems(query.data);
   return { query, items };

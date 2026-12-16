@@ -5,6 +5,7 @@ import {
   isDirty,
   moveRow,
   newRow,
+  stageDisplayName,
   toBody,
   updateRow,
   usedRoles,
@@ -54,5 +55,15 @@ describe('stageDraft', () => {
     const body = toBody(rows);
     expect(body.stages[2]).toEqual({ nameUz: 'Yangi', nameRu: null, color: '#888888', role: null });
     expect(body.stages[0]!.id).toBe(rows[0]!.id);
+  });
+});
+
+describe('stageDisplayName', () => {
+  it("joriy tilda; ruscha bo'sh bo'lsa o'zbekcha", () => {
+    expect(stageDisplayName({ nameUz: "Yangi so'rov", nameRu: 'Новый' }, 'ru')).toBe('Новый');
+    expect(stageDisplayName({ nameUz: "Yangi so'rov", nameRu: 'Новый' }, 'uz')).toBe(
+      "Yangi so'rov",
+    );
+    expect(stageDisplayName({ nameUz: 'Qiziqmoqda', nameRu: null }, 'ru')).toBe('Qiziqmoqda');
   });
 });

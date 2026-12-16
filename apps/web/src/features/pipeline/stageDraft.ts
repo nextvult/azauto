@@ -38,6 +38,14 @@ export function fromStages(stages: readonly PipelineStage[]): StageRow[] {
     }));
 }
 
+/** F.12.1: bosqich nomi joriy tilda; ruscha bo'sh bo'lsa o'zbekcha (1.3.4). */
+export function stageDisplayName(
+  stage: Pick<PipelineStage, 'nameUz' | 'nameRu'>,
+  lang: string,
+): string {
+  return lang.startsWith('ru') && stage.nameRu ? stage.nameRu : stage.nameUz;
+}
+
 /** Manba 4.1: «+ Bosqich qo'shish» — standart nom bilan, kulrang. */
 export function newRow(nameUz: string): StageRow {
   return { key: uuid(), nameUz, nameRu: '', color: DEFAULT_STAGE_COLOR, role: null };

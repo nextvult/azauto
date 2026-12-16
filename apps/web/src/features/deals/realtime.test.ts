@@ -18,6 +18,7 @@ import {
 } from './realtime';
 import { makeBoard, makeDealCard, makeStageColumn } from './testing/factories';
 import type { BoardResponse, DealCardPage } from './types';
+import { unsortedCountKey } from './unsorted/unsortedCount';
 
 class FakeSocket implements BindableSocket {
   private map = new Map<string, Array<(p: unknown) => void>>();
@@ -167,6 +168,33 @@ describe('boshqa deal.* hodisalari', () => {
     expect(board().unsortedCount).toBe(3);
     vi.advanceTimersByTime(COALESCE_MS);
     expect(invalidated()).toContain(JSON.stringify(dealKeys.boards('RETAIL')));
+  });
+
+  it("deal.accepted / deal.created: menyudagi «Yangi kelganlar» sanog'i (−1 darhol, keyin bekor)", () => {
+    qc.setQueryData(unsortedCountKey('RETAIL'), 5);
+    socket.serverEmit('deal.accepted', {
+      dealId: 'd',
+      clientId: 'c',
+      userId: 'u',
+      segment: 'RETAIL',
+    });
+    expect(qc.getQueryData(unsortedCountKey('RETAIL'))).toBe(4);
+    vi.advanceTimersByTime(COALESCE_MS);
+    expect(invalidated()).toContain(JSON.stringify(unsortedCountKey('RETAIL')));
+    // Navbat ro'yxatining o'zi bekor qilinmaydi (qatorni unsorted/realtime o'zi olib tashlaydi).
+    expect(invalidated()).not.toContain(JSON.stringify(dealKeys.unsortedAll('RETAIL')));
+
+    invalidate.mockClear();
+    socket.serverEmit('deal.created', {
+      dealId: 'd2',
+      clientId: 'c',
+      status: 'UNSORTED',
+      segment: 'RETAIL',
+    });
+    vi.advanceTimersByTime(COALESCE_MS);
+    // Prefiks `unsortedAll` sanoq key'ini ham qamraydi.
+    expect(invalidated()).toContain(JSON.stringify(dealKeys.unsortedAll('RETAIL')));
+    expect(unsortedCountKey('RETAIL').slice(0, 3)).toEqual([...dealKeys.unsortedAll('RETAIL')]);
   });
 
   it('deal.closed / deal.reopened: board, unsorted va detail bekor', () => {

@@ -1,75 +1,226 @@
-/* Voronka va taqsimlash sozlamalari — dizaynsiz (F.1, F.16.15): faqat joylashuv, qiymatlar tokenlardan. */
+/*
+ * Voronka va taqsimlash sozlamalari — maket «Voronka bosqichlari» / «Murojaatlarni taqsimlash».
+ * Kartochka, saqlash paneli va ikonka tugmalari — sozlamalar umumiy qolipidan (`settings.css`);
+ * bu yerda faqat shu sahifalarga xos elementlar. Faqat tokenlar.
+ */
 
-.pipeline-page {
+/* Dona | Optom (maket «Qaysi savdo uchun:») — o'ng tomonda */
+.pipeline-segment {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  justify-content: flex-end;
+  margin-top: calc(var(--space-2) * -1);
+}
+.segment-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.segment-switch__label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
 }
 
+/* ---------- Bosqichlar jadvali (maket .soz-bosqich) ---------- */
 .pipeline-stages {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
 .pipeline-stage {
   display: grid;
-  grid-template-columns: auto auto 1fr 1fr auto auto;
-  gap: var(--space-3);
-  align-items: end;
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  grid-template-columns:
+    26px 36px minmax(0, 1fr) minmax(0, 1fr) minmax(120px, 0.8fr)
+    calc(var(--touch-target) * 3 + 4px);
+  align-items: start;
+  gap: var(--space-2) var(--space-3);
+  padding: 9px var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  min-width: 0;
 }
-.pipeline-stage[data-blocked='true'] {
-  border-color: var(--color-danger);
-}
-.pipeline-stage__index {
-  min-width: var(--space-6);
+.pipeline-stage--head {
+  align-items: center;
+  padding-block: 9px;
+  background: var(--color-table-head);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
+}
+.pipeline-stage--head > :first-child {
   text-align: center;
 }
+.pipeline-stage[data-new='true'] {
+  background: color-mix(in srgb, var(--color-accent-soft) 45%, transparent);
+}
+.pipeline-stage[data-blocked='true'] {
+  background: var(--color-danger-soft);
+  box-shadow: inset 3px 0 0 var(--color-danger);
+}
+.pipeline-stage__index {
+  padding-top: 8px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-heading);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+/* Kompyuterda ustun sarlavhasi bor: maydon yorlig'i va izohi faqat ekran o'quvchi uchun */
+.pipeline-stage > .ui-field > label,
+.pipeline-stage > .ui-field > .ui-field-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Rang: maketdagi kvadrat ichidagi doira */
 .pipeline-stage__color {
-  width: var(--touch-target);
-  height: var(--touch-target);
-  padding: var(--space-1);
+  width: var(--control-height);
+  height: var(--control-height);
+  min-height: 0;
+  padding: 5px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: box-shadow var(--duration-fast) var(--ease);
+}
+.pipeline-stage__color:hover {
+  box-shadow: var(--focus-ring);
+}
+.pipeline-stage__color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.pipeline-stage__color::-webkit-color-swatch {
+  border: 0;
+  border-radius: 50%;
+}
+.pipeline-stage__color::-moz-color-swatch {
+  border: 0;
+  border-radius: 50%;
 }
 .pipeline-stage__actions {
-  display: flex;
-  gap: var(--space-1);
+  min-height: var(--control-height);
 }
 
+/* Doimiy bosqichlar (Sotildi / Olmadi): qulflangan qatorlar */
 .pipeline-system {
+  background: var(--color-surface-2);
+  border-top: 1px solid var(--color-border);
+}
+.pipeline-system h3 {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-heading);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.pipeline-system ul {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.pipeline-system li {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+}
+.pipeline-system li:last-child {
+  border-bottom: 0;
+}
+.pipeline-system li > .ui-icon {
+  width: 14px;
+  height: 14px;
   color: var(--color-text-muted);
 }
-
-.pipeline-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+.pipeline-system strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+.pipeline-system__dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-success);
+}
+.pipeline-system__dot[data-kind='lost'] {
+  background: var(--color-danger);
 }
 
-.distribution-card {
+/* ---------- Taqsimlash ---------- */
+.distribution-mode {
   display: flex;
   flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+.distribution-mode .ui-field {
+  max-width: 420px;
+}
+.distribution-note {
+  display: flex;
+  align-items: flex-start;
   gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+  background: var(--color-info-soft);
+  border-bottom: 1px solid var(--color-border);
 }
 
 @media (max-width: 680px) {
+  .pipeline-segment {
+    justify-content: flex-start;
+    margin-top: 0;
+  }
+  .pipeline-stage--head {
+    display: none;
+  }
   .pipeline-stage {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 22px 36px minmax(0, 1fr);
+    padding: var(--space-3);
   }
-  .pipeline-stage > .ui-field {
-    grid-column: 1 / -1;
+  .pipeline-stage > .ui-field:nth-of-type(n + 3),
+  .pipeline-stage__actions {
+    grid-column: 2 / -1;
   }
+  .pipeline-stage__actions {
+    justify-content: flex-end;
+  }
+  /* Telefonda ustun sarlavhasi yo'q — yorliqlar ko'rinadi (rangdan tashqari) */
+  .pipeline-stage > .ui-field:nth-of-type(n + 2) > label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .pipeline-stage__index,
+  .pipeline-stage > .ui-field:first-of-type {
+    margin-top: calc(var(--font-size-sm) * var(--line-height) + 6px);
+  }
+}
+
+/* Rejim kartochkasida sarlavha yorliq vazifasini ham bajaradi — yorliq ekran o'quvchi uchun */
+.distribution-mode .ui-field > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

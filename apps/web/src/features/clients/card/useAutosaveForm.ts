@@ -168,6 +168,21 @@ export function useAutosaveForm<T extends object>(o: AutosaveFormOptions<T>): Au
     () => effectiveDraft(draft, confirmed, values, normalize),
     [draft, confirmed, values, normalize],
   );
+  // Kesh tasdiqlagan maydon `draft`dan butunlay olib tashlanadi. Aks holda keyinroq boshqa xodim
+  // shu maydonni o'zgartirsa (socket → kesh), `effectiveDraft` endi mos kelmay eski qiymatimiz
+  // yana ko'rinib qolardi (F.6.2.6: faqat hozir tahrirlanayotgan maydon himoyalanadi).
+  // Render paytidagi holat moslashtirish (React «adjusting state on prop change» naqshi).
+  if (visible !== draft) {
+    setDraft(visible);
+    setConfirmed((c) => {
+      const next = { ...c };
+      for (const field of Object.keys(c) as Array<keyof T>) {
+        if (!Object.hasOwn(visible, field)) delete next[field];
+      }
+      return next;
+    });
+  }
+
   const value = useCallback(
     <K extends keyof T>(field: K): T[K] =>
       Object.hasOwn(visible, field) ? (visible[field] as T[K]) : values[field],

@@ -93,7 +93,7 @@ describe('TasksPage: doska', () => {
       'href',
       `/clients/${clientId}`,
     );
-    expect(within(card).getByText('⏰ bugun 10:00')).toBeInTheDocument();
+    expect(within(card).getByText('bugun 10:00')).toBeInTheDocument();
     // avtomatik: matn yo'q → autoLines kodi tarjimasi
     const today = column('Bugun');
     expect(within(today).getByText('Mijoz javob bermadi — tekshiring')).toBeInTheDocument();
@@ -103,7 +103,7 @@ describe('TasksPage: doska', () => {
     expect(
       within(column('Keyingi kunlar')).getByRole('article', { name: 'Shikoyat' }),
     ).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: '✨ Avtomatik (3)' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Avtomatik 3' })).toBeInTheDocument();
   });
 
   it("T17: bo'sh ustun, xato holati va qayta urinish", async () => {
@@ -133,17 +133,17 @@ describe('TasksPage: doska', () => {
     );
     expect(router.state.location.search).toContain('q=ali');
 
-    await user.click(screen.getByRole('button', { name: '✨ Avtomatik (2)' }));
+    await user.click(screen.getByRole('button', { name: 'Avtomatik 2' }));
     await waitFor(() =>
       expect(state.calls.some((u) => u.searchParams.get('only') === 'AUTO')).toBe(true),
     );
     expect(router.state.location.search).toContain('only=AUTO');
-    expect(screen.getByRole('button', { name: '✨ Avtomatik (2)' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Avtomatik 2' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
 
-    await user.click(screen.getByRole('button', { name: '🔁 Qayta aloqa (1)' }));
+    await user.click(screen.getByRole('button', { name: 'Qayta aloqa 1' }));
     await waitFor(() =>
       expect(state.calls.some((u) => u.searchParams.get('only') === 'RECONTACT')).toBe(true),
     );
@@ -218,7 +218,7 @@ describe('TasksPage: bajarildi (optimistic, F.5.5)', () => {
     const state = stateful(makeBoard({ today: makeColumn([task]) }));
     const utils = setup();
     const card = await screen.findByRole('article', { name: "Qo'ng'iroq" });
-    await utils.user.click(within(card).getByRole('button', { name: '✓ Bajarildi' }));
+    await utils.user.click(within(card).getByRole('button', { name: 'Bajarildi' }));
     return { ...utils, state, task };
   }
 
@@ -437,7 +437,7 @@ describe('TasksPage: bajarilganlar va mobil', () => {
     expect(await screen.findByRole('article', { name: 'Bitta' })).toBeInTheDocument();
     expect(screen.getByText('Gaplashdim')).toBeInTheDocument();
     expect(screen.getByText('Kelishildi')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '✓ Bajarildi' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Bajarildi' })).not.toBeInTheDocument();
     expect(urls[0]!.searchParams.get('limit')).toBe('50');
     await user.click(screen.getByRole('button', { name: 'Yana yuklash' }));
     expect(await screen.findByRole('article', { name: 'Ikkita' })).toBeInTheDocument();
@@ -492,7 +492,7 @@ describe('TasksPage: bajarilganlar va mobil', () => {
       await screen.findByRole('dialog', { name: 'Vazifa va keyingi aloqa' }),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Bekor qilish' }));
-    await user.click(screen.getByRole('button', { name: '+ Vazifa' }));
+    await user.click(screen.getByRole('button', { name: 'Yangi vazifa' }));
     expect(await screen.findByRole('dialog', { name: 'Yangi vazifa' })).toBeInTheDocument();
   });
 });

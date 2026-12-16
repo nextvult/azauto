@@ -12,6 +12,7 @@ import {
   useCloseSessionMutation,
   useOwnSessionsQuery,
 } from './api';
+import { Icon } from './icons';
 import { describeUserAgent } from './userAgent';
 
 /**
@@ -73,7 +74,10 @@ export function SessionsSection(props: { enabled: boolean }): ReactNode {
             const closing = closeOne.isPending && closeOne.variables === s.id;
             return (
               <li key={s.id}>
-                <div>
+                <span className="account-sessions__icon" aria-hidden="true">
+                  <Icon name={s.deviceType === 'MOBILE' ? 'phone' : 'monitor'} size={18} />
+                </span>
+                <div className="account-sessions__main">
                   <div>
                     <strong>{device}</strong> · {browser}{' '}
                     {s.current && <Badge tone="info">{t('account:sessions.current')}</Badge>}

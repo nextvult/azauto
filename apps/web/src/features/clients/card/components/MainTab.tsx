@@ -1,9 +1,21 @@
 import type { Segment } from '@azauto/shared';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePublicSettingsQuery, type CustomField } from '@/app/bootQueries';
 import { Can } from '@/auth/Can';
-import { Badge, Button, Checkbox, Field, Input, Select, type SelectOption } from '@/ui';
+import {
+  Badge,
+  Button,
+  Checkbox,
+  Field,
+  Input,
+  Select,
+  VisuallyHidden,
+  type SelectOption,
+} from '@/ui';
+import { ClientsIcon } from '../../icons';
+import { channelIcon, initials } from '../../iconUtils';
 import type { ClientCard } from '../../types';
 import { useCardFormat } from '../format';
 import { useFieldError, type ClientFormProps } from '../fieldError';
@@ -80,26 +92,48 @@ function PhonesEditor({ form, serverErrors }: ClientFormProps) {
     );
   return (
     <fieldset className="client-card__phones">
-      <legend>{t('field.phones')}</legend>
-      {list.map((phone, i) => (
-        <div key={i} className="client-card__phone">
-          <Field label={i === 0 ? t('field.phone') : t('field.extraPhone', { n: i })}>
-            <Input type="tel" value={phone} onChange={(e) => update(i, e.target.value)} />
-          </Field>
-          {phone && <a href={`tel:${phone}`}>{t('phone.call')}</a>}
-          {list.length > 1 && (
-            <Button
-              variant="ghost"
-              aria-label={t('phone.remove', { phone: phone || i + 1 })}
-              onClick={() => remove(i)}
-            >
-              ✕
-            </Button>
-          )}
-        </div>
-      ))}
+      {/* Blok sarlavhasi («Kontakt») ko'rinadi; «Telefonlar» faqat ekran o'quvchiga (takror bo'lmasin). */}
+      <legend className="ui-visually-hidden">{t('field.phones')}</legend>
+      <div className="client-card__phone-list">
+        {list.map((phone, i) => (
+          <div key={i} className="client-card__phone">
+            <Field label={i === 0 ? t('field.phone') : t('field.extraPhone', { n: i })}>
+              <Input type="tel" value={phone} onChange={(e) => update(i, e.target.value)} />
+            </Field>
+            <span className="client-card__phone-actions">
+              {phone && (
+                <a
+                  className="ui-button client-card__call"
+                  data-variant="secondary"
+                  data-size="sm"
+                  href={`tel:${phone}`}
+                >
+                  <ClientsIcon name="phone" />
+                  {t('phone.call')}
+                </a>
+              )}
+              {list.length > 1 && (
+                <Button
+                  variant="ghost"
+                  data-size="sm"
+                  data-icon-only=""
+                  aria-label={t('phone.remove', { phone: phone || i + 1 })}
+                  onClick={() => remove(i)}
+                >
+                  <ClientsIcon name="close" />
+                </Button>
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
       {list.length < MAX_PHONES && (
-        <Button variant="ghost" onClick={() => form.set('phones', [...list, ''], { local: true })}>
+        <Button
+          variant="ghost"
+          data-size="sm"
+          className="client-card__add-phone"
+          onClick={() => form.set('phones', [...list, ''], { local: true })}
+        >
           {t('phone.add')}
         </Button>
       )}
@@ -135,6 +169,7 @@ export function MainTab({ card, defs, form, serverErrors, onMoved }: MainTabProp
   const { data: settings } = usePublicSettingsQuery();
   const fieldError = useFieldError({ form, serverErrors });
   const props = { form, serverErrors };
+  const ids = useId();
 
   const regions = (settings?.['clients.regions'] ?? []).map((r) => ({ value: r, label: r }));
   const sources = (settings?.['clients.sources'] ?? []).map((s) => ({
@@ -149,82 +184,136 @@ export function MainTab({ card, defs, form, serverErrors, onMoved }: MainTabProp
 
   return (
     <div className="client-card__main">
-      <section aria-label={t('section.contact')}>
-        <TextField {...props} field="name" label={t('field.name')} required />
+      <section className="client-card__block" aria-labelledby={`${ids}-contact`}>
+        <h4 id={`${ids}-contact`} className="client-card__block-title">
+          <ClientsIcon name="phone" />
+          {t('section.contact')}
+        </h4>
+        <div className="client-card__rows">
+          <TextField {...props} field="name" label={t('field.name')} required />
+        </div>
         <PhonesEditor {...props} />
-        <TextField {...props} field="telegramUsername" label={t('field.telegram')} />
+        <div className="client-card__rows">
+          <TextField {...props} field="telegramUsername" label={t('field.telegram')} />
+        </div>
         {card.identities.length > 0 && (
           <ul className="client-card__identities" aria-label={t('field.identities')}>
-            {card.identities.map((i) => (
-              <li key={i.id}>
-                <Badge tone="info">{t(`channel.${i.channel}`)}</Badge>{' '}
-                {i.username ? `@${i.username}` : (i.displayName ?? '')}
-              </li>
-            ))}
+            {card.identities.map((i) => {
+              const handle = i.username ? `@${i.username}` : (i.displayName ?? '');
+              return (
+                <li key={i.id}>
+                  <ClientsIcon name={channelIcon(i.channel)} size="sm" />
+                  {handle ? (
+                    <>
+                      <VisuallyHidden>{t(`channel.${i.channel}`)} </VisuallyHidden>
+                      {handle}
+                    </>
+                  ) : (
+                    t(`channel.${i.channel}`)
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
 
-      <dl className="client-card__facts">
-        <dt>{t('field.owner')}</dt>
-        <dd>{card.owner?.name ?? t('owner.none')}</dd>
-        <dt>{t('field.segment')}</dt>
-        <dd>
-          <Badge>{t(`segment.${card.segment}`)}</Badge>{' '}
-          <MoveSegmentAction card={card} onMoved={onMoved} />
-        </dd>
-        {card.addresses.length > 0 && (
-          <>
-            <dt>{t('field.addresses')}</dt>
-            <dd>
-              {card.addresses.slice(0, MAP_LINKS).map((a) => (
-                <a key={a.id} href={mapUrl(a.lat, a.lng)} target="_blank" rel="noreferrer noopener">
-                  {a.label ?? `${a.lat}, ${a.lng}`}
-                </a>
-              ))}
-              {extraAddresses > 0 && (
-                <span> {t('field.moreAddresses', { n: extraAddresses })}</span>
-              )}
-            </dd>
-          </>
-        )}
-        <dt>{t('field.createdAt')}</dt>
-        <dd>{fmt.date(card.createdAt, 'date')}</dd>
-      </dl>
+      <section className="client-card__block" aria-labelledby={`${ids}-details`}>
+        <h4 id={`${ids}-details`} className="client-card__block-title">
+          <ClientsIcon name="info" />
+          {t('section.details')}
+        </h4>
+        <dl className="client-card__facts">
+          <dt>{t('field.owner')}</dt>
+          <dd>
+            {card.owner ? (
+              <>
+                <span className="client-card__mini-avatar" aria-hidden="true">
+                  {initials(card.owner.name)}
+                </span>
+                {card.owner.name}
+              </>
+            ) : (
+              t('owner.none')
+            )}
+          </dd>
+          <dt>{t('field.segment')}</dt>
+          <dd>
+            <Badge tone="info">{t(`segment.${card.segment}`)}</Badge>{' '}
+            <MoveSegmentAction card={card} onMoved={onMoved} />
+          </dd>
+          {card.addresses.length > 0 && (
+            <>
+              <dt>{t('field.addresses')}</dt>
+              <dd>
+                {card.addresses.slice(0, MAP_LINKS).map((a) => (
+                  <a
+                    key={a.id}
+                    className="client-card__address"
+                    href={mapUrl(a.lat, a.lng)}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    <ClientsIcon name="pin" size="sm" />
+                    {a.label ?? `${a.lat}, ${a.lng}`}
+                  </a>
+                ))}
+                {extraAddresses > 0 && (
+                  <Badge>{t('field.moreAddresses', { n: extraAddresses })}</Badge>
+                )}
+              </dd>
+            </>
+          )}
+          <dt>{t('field.createdAt')}</dt>
+          <dd>{fmt.date(card.createdAt, 'date')}</dd>
+        </dl>
 
-      {card.activeDeal && <DealAmountField clientId={card.id} deal={card.activeDeal} />}
-
-      <SelectField {...props} field="region" label={t('field.region')} options={regions} />
-      <SelectField {...props} field="sourceCode" label={t('field.source')} options={sources} />
-      <Field label={t('field.locale')} error={fieldError('locale')}>
-        <Select
-          value={form.value('locale')}
-          options={locales}
-          onChange={(e) => form.set('locale', e.target.value as 'uz' | 'ru', { immediate: true })}
-        />
-      </Field>
-      <Can permission="clients.block">
-        <Checkbox
-          label={t('field.isBlocked')}
-          checked={form.value('isBlocked')}
-          onChange={(e) => form.set('isBlocked', e.target.checked, { immediate: true })}
-        />
-      </Can>
+        <div className="client-card__rows">
+          {card.activeDeal && <DealAmountField clientId={card.id} deal={card.activeDeal} />}
+          <SelectField {...props} field="region" label={t('field.region')} options={regions} />
+          <SelectField {...props} field="sourceCode" label={t('field.source')} options={sources} />
+          <Field label={t('field.locale')} error={fieldError('locale')}>
+            <Select
+              value={form.value('locale')}
+              options={locales}
+              onChange={(e) =>
+                form.set('locale', e.target.value as 'uz' | 'ru', { immediate: true })
+              }
+            />
+          </Field>
+        </div>
+        <Can permission="clients.block">
+          <Checkbox
+            label={t('field.isBlocked')}
+            checked={form.value('isBlocked')}
+            onChange={(e) => form.set('isBlocked', e.target.checked, { immediate: true })}
+          />
+        </Can>
+      </section>
 
       {defs.length > 0 && (
-        <section aria-label={t('section.customFields')} className="client-card__custom">
-          {defs.map((def) => {
-            const key = `cf.${def.id}` as const;
-            return (
-              <CustomFieldInput
-                key={def.id}
-                def={def}
-                value={form.value(key)}
-                error={fieldError(key)}
-                onChange={(v, immediate) => form.set(key, v, { immediate })}
-              />
-            );
-          })}
+        <section
+          aria-labelledby={`${ids}-custom`}
+          className="client-card__block client-card__custom"
+        >
+          <h4 id={`${ids}-custom`} className="client-card__block-title">
+            <ClientsIcon name="tag" />
+            {t('section.customFields')}
+          </h4>
+          <div className="client-card__rows">
+            {defs.map((def) => {
+              const key = `cf.${def.id}` as const;
+              return (
+                <CustomFieldInput
+                  key={def.id}
+                  def={def}
+                  value={form.value(key)}
+                  error={fieldError(key)}
+                  onChange={(v, immediate) => form.set(key, v, { immediate })}
+                />
+              );
+            })}
+          </div>
         </section>
       )}
     </div>

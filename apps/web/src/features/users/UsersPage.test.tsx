@@ -135,6 +135,49 @@ describe("F.8.1 /settings/users — ro'yxat (F.5.3, F.5.4)", () => {
     expect(last.searchParams.get('isActive')).toBe('false');
   });
 
+  it("T-U3b: filtrlar URL'da — yangilanganda saqlanadi, noma'lum qiymat tashlanadi", async () => {
+    const log: URL[] = [];
+    server.use(
+      http.get(`${API}/users`, ({ request }) => {
+        log.push(new URL(request.url));
+        return HttpResponse.json({ items: [makeStaff()], nextCursor: null });
+      }),
+    );
+    const { user, router } = renderPage({
+      route: '/settings/users?q=ali&role=OPERATOR&status=inactive',
+    });
+    await screen.findByRole('table');
+    expect(screen.getByLabelText(tu('filters.search'))).toHaveValue('ali');
+    expect(screen.getByLabelText(tu('filters.role'))).toHaveValue('OPERATOR');
+    expect(screen.getByLabelText(tu('filters.status'))).toHaveValue('inactive');
+    const first = log.at(-1)!;
+    expect(first.searchParams.get('q')).toBe('ali');
+    expect(first.searchParams.get('role')).toBe('OPERATOR');
+    expect(first.searchParams.get('isActive')).toBe('false');
+
+    await user.selectOptions(screen.getByLabelText(tu('filters.status')), 'active');
+    expect(router.state.location.search).toContain('status=active');
+    await user.selectOptions(screen.getByLabelText(tu('filters.role')), '');
+    expect(router.state.location.search).not.toContain('role=');
+    await user.clear(screen.getByLabelText(tu('filters.search')));
+    await user.type(screen.getByLabelText(tu('filters.search')), 'vali');
+    await waitFor(() => expect(router.state.location.search).toContain('q=vali'));
+  });
+
+  it("T-U3c: URL'dagi noto'g'ri rol/holat so'rovga tushmaydi", async () => {
+    const log: URL[] = [];
+    server.use(
+      http.get(`${API}/users`, ({ request }) => {
+        log.push(new URL(request.url));
+        return HttpResponse.json({ items: [makeStaff()], nextCursor: null });
+      }),
+    );
+    renderPage({ route: '/settings/users?role=HACKER&status=maybe' });
+    await screen.findByRole('table');
+    expect(log.at(-1)!.searchParams.has('role')).toBe(false);
+    expect(log.at(-1)!.searchParams.has('isActive')).toBe(false);
+  });
+
   it('T-U4: keyingi sahifa — tugma va pastga yetganda (kursor bilan)', async () => {
     const p1 = [makeStaff({ name: 'Birinchi' })];
     const p2 = [makeStaff({ name: 'Ikkinchi' })];
@@ -230,6 +273,8 @@ describe('F.8.1 /settings/users — yaratish (manba 4.11)', () => {
     await waitFor(() => expect(login).toHaveAttribute('aria-invalid', 'true'));
     expect(within(d).getByText(i18n.t('errors:USER_LOGIN_TAKEN'))).toBeInTheDocument();
     expect(dialog()).toBeInTheDocument();
+    // Xabar faqat formada — global toast takrorlamaydi.
+    expect(screen.getAllByText(i18n.t('errors:USER_LOGIN_TAKEN'))).toHaveLength(1);
   });
 
   it("T-U9: mijoz validatsiyasi — so'rov ketmaydi; server VALIDATION_ERROR ham maydonga", async () => {

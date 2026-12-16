@@ -41,6 +41,7 @@ describe("sections.ts — bo'limlar jadvali", () => {
     'settings.manage',
     'users.manage',
     'audit.read',
+    'interventions.read',
     'templates.manage',
   ]);
 
@@ -76,6 +77,7 @@ describe("sections.ts — bo'limlar jadvali", () => {
       'sales',
       'clientsTeam',
       'channelsAi',
+      'system',
     ]);
   });
 
@@ -91,6 +93,7 @@ describe("sections.ts — bo'limlar jadvali", () => {
       'settings.manage',
       'users.manage',
       'audit.read',
+      'interventions.read',
       'templates.manage',
     ]);
     expect(index.nav).toMatchObject({ group: 'manage', order: 120 });
@@ -112,7 +115,16 @@ describe("F.8.1 /settings — ro'yxat sahifasi", () => {
       'href',
       '/settings/users',
     );
-    expect(within(team).getByRole('link', { name: 'Aralashuvlar jurnali' })).toBeInTheDocument();
+    // Manba 4: «Aralashuvlar jurnali» — «Mijozlar va jamoa»da; texnik audit — «Tizim»da.
+    expect(within(team).getByRole('link', { name: 'Aralashuvlar jurnali' })).toHaveAttribute(
+      'href',
+      '/settings/interventions',
+    );
+    const system = screen.getByRole('region', { name: 'Tizim' });
+    expect(within(system).getByRole('link', { name: 'Audit jurnali' })).toHaveAttribute(
+      'href',
+      '/settings/audit',
+    );
     // Ichki sahifada emas: orqaga va ichki navigatsiya yo'q.
     expect(screen.queryByRole('link', { name: 'Orqaga' })).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
@@ -130,6 +142,12 @@ describe("F.8.1 /settings — ro'yxat sahifasi", () => {
 
   it("ruxsatsiz bo'lim ko'rinmaydi (faqat `audit.read`)", async () => {
     renderAt('/settings', ['settings.read', 'audit.read']);
+    await screen.findByText("O'zgarishlar serverga saqlanadi");
+    expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Audit jurnali']);
+  });
+
+  it('faqat `interventions.read` — faqat «Aralashuvlar jurnali»', async () => {
+    renderAt('/settings', ['interventions.read']);
     await screen.findByText("O'zgarishlar serverga saqlanadi");
     expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Aralashuvlar jurnali']);
   });

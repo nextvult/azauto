@@ -5,11 +5,15 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { errorMessage, isApiError } from '@/api/errors';
 import { useCustomFieldsQuery, type CustomField } from '@/app/bootQueries';
+import { keepRouteOnNextSegmentSwitch } from '@/app/guards/keepRoute';
 import { useSegmentSwitch } from '@/app/segmentStore';
+import { useDocumentTitleOverride } from '@/app/useDocumentMeta';
 import { usePermission } from '@/auth/usePermission';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { registerRealtimeHandlers } from '@/realtime/registry';
 import { Banner, Button, EmptyState, ErrorState, Spinner, Tabs, toast, type TabItem } from '@/ui';
+import { ClientsIcon } from '../icons';
+import { channelIcon, initials } from '../iconUtils';
 import type { ClientCard as ClientCardData } from '../types';
 import { ConflictDialog, PendingChangesBanner, SaveStatus } from './components/AutosaveUi';
 import { ComplaintsTab } from './components/ComplaintsTab';
@@ -22,6 +26,7 @@ import { ShopTab } from './components/ShopTab';
 import { VehiclesTab } from './components/VehiclesTab';
 import { refetchClientCard, useClientCardQuery, useStarMutation } from './queries';
 import { serverFieldErrors } from './serverErrors';
+import { useHasClientCardSlot } from './slotRegistry';
 import { ClientCardSlot } from './slots';
 import type { ClientFormValues } from './types';
 import { CLIENT_ENTITY, useClientForm, visibleCustomFields } from './useClientForm';
@@ -81,6 +86,13 @@ export function ClientCard({ clientId, onClose }: ClientCardProps) {
   const { segment, canSwitch, setSegment } = useSegmentSwitch();
   const { data: defs = NO_DEFS } = useCustomFieldsQuery();
   const [gone, setGone] = useState<Gone | null>(null);
+  // «Optom bo'limida qidirish»: segment almashadi, lekin aynan shu karta ochiq qoladi (ro'yxatga qaytmaydi).
+  const switchHere = (to: Segment) => {
+    keepRouteOnNextSegmentSwitch();
+    setSegment(to);
+    // `detail` kaliti segmentsiz: eski segmentdagi 404 keshda qolmasin — yangi `X-Segment` bilan qayta so'raladi.
+    if (query.isError) void query.refetch();
+  };
 
   // F.6.2: kartaning o'zi uchun muhim hodisalar (kesh qoidalari — realtime.ts).
   useEffect(
@@ -116,7 +128,11 @@ export function ClientCard({ clientId, onClose }: ClientCardProps) {
   if (query.isPending) return <Spinner label={t('state.loading')} />;
   if (query.isError) {
     const e = query.error;
-    if (isApiError(e) && e.status === 404) {
+    // Buzuq id (`/clients/abc`) — backend 400 VALIDATION_ERROR qaytaradi: foydalanuvchi uchun bu ham «topilmadi».
+    if (
+      isApiError(e) &&
+      (e.status === 404 || (e.status === 400 && e.code === 'VALIDATION_ERROR'))
+    ) {
       const other: Segment = segment === 'RETAIL' ? 'WHOLESALE' : 'RETAIL';
       return (
         <CardState
@@ -124,7 +140,7 @@ export function ClientCard({ clientId, onClose }: ClientCardProps) {
           description={t('state.notFoundHint')}
           action={
             canSwitch ? (
-              <Button onClick={() => setSegment(other)}>
+              <Button onClick={() => switchHere(other)}>
                 {t('state.trySegment', { segment: t(`segment.${other}`) })}
               </Button>
             ) : undefined
@@ -149,7 +165,7 @@ export function ClientCard({ clientId, onClose }: ClientCardProps) {
         title={t('state.otherSegment', { segment: t(`segment.${card.segment}`) })}
         action={
           canSwitch ? (
-            <Button onClick={() => setSegment(card.segment)}>
+            <Button onClick={() => switchHere(card.segment)}>
               {t('state.switchSegment', { segment: t(`segment.${card.segment}`) })}
             </Button>
           ) : undefined
@@ -188,6 +204,7 @@ function CardView({ card, defs, onClose, onMoved }: CardViewProps) {
   const [infoOpen, setInfoOpen] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [external, setExternal] = useState(false);
+  const hasSide = useHasClientCardSlot('orders');
 
   // F.6.2.6: boshqa xodim o'zgartirsa tahrirlanayotgan maydon ustidan yozilmaydi — faqat xabar.
   const dirtyRef = useRef(form.isDirty);
@@ -235,7 +252,9 @@ function CardView({ card, defs, onClose, onMoved }: CardViewProps) {
     {
       value: 'complaints',
       label: t('tab.complaints'),
-      badge: card.counts.openComplaints || undefined,
+      badge: card.counts.openComplaints ? (
+        <span className="clients-tab-attention">{card.counts.openComplaints}</span>
+      ) : undefined,
     },
     {
       value: 'requests',
@@ -266,76 +285,129 @@ function CardView({ card, defs, onClose, onMoved }: CardViewProps) {
     }
   };
 
+  // Brauzer tabi: «<mijoz ismi> — <kompaniya>» (marshrut nomi «Mijozlar» o'rniga).
+  useDocumentTitleOverride(card.name);
+
   const showInfo = !isMobile || infoOpen;
   const showChat = !isMobile || !infoOpen;
+  const channels = [...new Set(card.identities.map((i) => i.channel))];
 
   return (
-    <article className="client-card" aria-label={card.name}>
+    <article className="client-card" aria-label={card.name} data-layout="full">
       <header className="client-card__header">
-        <div className="client-card__title">
+        <div className="client-card__who">
           <span className="client-card__avatar" aria-hidden="true">
-            {card.name.trim().charAt(0).toUpperCase() || '#'}
+            {initials(card.name)}
           </span>
-          <h1>{card.name}</h1>
-          <span className="client-card__muted">№{card.number}</span>
-          <Button
-            variant="ghost"
-            aria-pressed={card.starred}
-            aria-label={card.starred ? t('star.remove') : t('star.add')}
-            disabled={star.isPending}
-            onClick={() =>
-              star.mutate(!card.starred, {
-                onError: (e) => toast.error(errorMessage(e)),
-              })
-            }
-          >
-            {card.starred ? '★' : '☆'}
-          </Button>
+          <div className="client-card__who-text">
+            <div className="client-card__title">
+              {/* Sahifaning yagona `<h1>` i — TopBar'da (RouteHandle.title); bu yerda `<h2>`. */}
+              <h2>{card.name}</h2>
+              <Button
+                variant="ghost"
+                data-size="sm"
+                data-icon-only=""
+                className="client-card__star"
+                aria-pressed={card.starred}
+                aria-label={card.starred ? t('star.remove') : t('star.add')}
+                disabled={star.isPending}
+                onClick={() =>
+                  star.mutate(!card.starred, {
+                    onError: (e) => toast.error(errorMessage(e)),
+                  })
+                }
+              >
+                <ClientsIcon name="star" />
+              </Button>
+            </div>
+            <div className="client-card__meta">
+              <span className="client-card__meta-wide">{t('title')}</span>
+              <span className="client-card__number">№{card.number}</span>
+              {channels.length > 0 && (
+                <span className="client-card__channels client-card__meta-wide" aria-hidden="true">
+                  {channels.map((c) => (
+                    <span key={c} className="client-card__channel" title={t(`channel.${c}`)}>
+                      <ClientsIcon name={channelIcon(c)} size="sm" />
+                    </span>
+                  ))}
+                </span>
+              )}
+            </div>
+          </div>
         </div>
         <ClientCardSlot name="presence" {...slotProps} />
+        <SaveStatus status={form.status} serverError={form.serverError} onRetry={form.flush} />
         <div className="client-card__header-actions">
-          <Button onClick={() => setRequesting(true)}>{t('request.short')}</Button>
+          <Button data-size="sm" onClick={() => setRequesting(true)}>
+            <ClientsIcon name="search" />
+            {t('request.short')}
+          </Button>
           <ClientCardSlot name="headerActions" {...slotProps} />
           {isMobile && (
-            <Button variant="ghost" aria-expanded={infoOpen} onClick={() => setInfoOpen((v) => !v)}>
+            <Button
+              variant="ghost"
+              data-size="sm"
+              aria-expanded={infoOpen}
+              onClick={() => setInfoOpen((v) => !v)}
+            >
+              <ClientsIcon name={infoOpen ? 'chat' : 'user'} />
               {infoOpen ? t('mobile.chat') : t('mobile.info')}
             </Button>
           )}
           {onClose && (
-            <Button variant="ghost" aria-label={t('common:close')} onClick={onClose}>
-              ✕
+            <Button
+              variant="ghost"
+              data-icon-only=""
+              aria-label={t('common:close')}
+              onClick={onClose}
+            >
+              <ClientsIcon name="close" />
             </Button>
           )}
         </div>
-        <SaveStatus status={form.status} serverError={form.serverError} onRetry={form.flush} />
       </header>
 
-      {pending.fields && (
-        <PendingChangesBanner onApply={pending.apply} onDiscard={pending.discard} />
+      {(pending.fields || (external && form.isDirty) || form.conflicts.length > 0) && (
+        <div className="client-card__banners">
+          {pending.fields && (
+            <PendingChangesBanner onApply={pending.apply} onDiscard={pending.discard} />
+          )}
+          {external && form.isDirty && (
+            <Banner
+              tone="warning"
+              action={{ label: t('external.reload'), onClick: () => void reload() }}
+              onClose={() => setExternal(false)}
+            >
+              {t('external.message')}
+            </Banner>
+          )}
+          <ConflictDialog<ClientFormValues>
+            conflicts={form.conflicts}
+            label={fieldLabel}
+            format={(_f, v) => show(v, t)}
+            onResolve={form.resolveConflict}
+          />
+        </div>
       )}
-      {external && form.isDirty && (
-        <Banner
-          tone="warning"
-          action={{ label: t('external.reload'), onClick: () => void reload() }}
-          onClose={() => setExternal(false)}
-        >
-          {t('external.message')}
-        </Banner>
-      )}
-      <ConflictDialog<ClientFormValues>
-        conflicts={form.conflicts}
-        label={fieldLabel}
-        format={(_f, v) => show(v, t)}
-        onResolve={form.resolveConflict}
-      />
 
-      <div className="client-card__body">
+      <div className="client-card__body" data-side={hasSide || undefined}>
         {showInfo && (
           <div className="client-card__info">
-            <DealBlock card={card} />
-            <Tabs items={tabs} value={current} onChange={setTab} label={t('tab.label')}>
-              {panel(current)}
-            </Tabs>
+            <div className="client-card__col-head">
+              <span className="client-card__col-icon" aria-hidden="true">
+                <ClientsIcon name="user" />
+              </span>
+              <div className="client-card__col-text">
+                <h3>{t('column.info')}</h3>
+                <p>{t(wholesale ? 'column.infoHintShop' : 'column.infoHint')}</p>
+              </div>
+            </div>
+            <div className="client-card__info-scroll">
+              <DealBlock card={card} />
+              <Tabs items={tabs} value={current} onChange={setTab} label={t('tab.label')}>
+                {panel(current)}
+              </Tabs>
+            </div>
           </div>
         )}
         {showChat && (
@@ -344,7 +416,7 @@ function CardView({ card, defs, onClose, onMoved }: CardViewProps) {
             <ClientCardSlot name="chat" {...slotProps} />
           </div>
         )}
-        {!isMobile && (
+        {!isMobile && hasSide && (
           <aside className="client-card__side">
             <ClientCardSlot name="orders" {...slotProps} />
           </aside>

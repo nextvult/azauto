@@ -79,6 +79,12 @@ describe('form.ts — kodeklar', () => {
     expect(issueMessage({ code: 'invalid_type', message: '', expected: 'string' }, 'x')).toBe(
       'Majburiy maydon',
     );
+    expect(issueMessage({ code: 'invalid_type', message: '', expected: 'int' }, 'x')).toBe(
+      'Butun son kiriting',
+    );
+    expect(issueMessage({ code: 'invalid_type', message: '', expected: 'number' }, 'x')).toBe(
+      'Son kiriting',
+    );
     expect(issueMessage({ code: 'invalid_value', message: '' }, 'x')).toBe("Ro'yxatdan tanlang");
     expect(issueMessage({ code: 'unrecognized_keys', message: '' }, 'x')).toBe("Qiymat noto'g'ri");
   });

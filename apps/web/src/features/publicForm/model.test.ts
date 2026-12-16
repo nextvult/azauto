@@ -75,5 +75,10 @@ describe('publicForm model', () => {
       logoUrl: null,
       companyName: null,
     });
+    // Xavfli sxemali logotip `<img src>` ga berilmaydi.
+    expect(
+      parsePublicForm({ title: 'T', buttonText: 'B', fields: [], logoUrl: 'javascript:alert(1)' })
+        ?.logoUrl,
+    ).toBeNull();
   });
 });

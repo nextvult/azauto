@@ -63,30 +63,32 @@ export function QuickAddClientDialog({ onClose }: { onClose: () => void }) {
       rootError={errors.root?.server?.message}
     >
       {existing && (
-        <p>
+        <p className="deal-form-note">
           <Link to={`/clients/${existing}`} onClick={onClose}>
             {t('quickAdd.openExisting')}
           </Link>
         </p>
       )}
-      <Field label={t('quickAdd.name')} required error={fieldError('name')}>
-        <Input autoComplete="off" {...form.register('name')} />
-      </Field>
-      <Field label={t('quickAdd.phone')} required error={fieldError('phone')}>
-        <Input type="tel" inputMode="tel" autoComplete="off" {...form.register('phone')} />
-      </Field>
-      <Field label={t('quickAdd.vehicleModel')} error={fieldError('vehicleModel')}>
-        <Input autoComplete="off" {...form.register('vehicleModel')} />
-      </Field>
-      {vehicleTypes.length > 0 && (
-        <Field label={t('quickAdd.vehicleType')}>
-          <Select
-            {...form.register('vehicleTypeCode')}
-            placeholder={t('quickAdd.vehicleTypeNone')}
-            options={vehicleTypes.map((v) => ({ value: v.code, label: v.name }))}
-          />
+      <div className="deal-form-grid">
+        <Field label={t('quickAdd.phone')} required error={fieldError('phone')}>
+          <Input type="tel" inputMode="tel" autoComplete="off" {...form.register('phone')} />
         </Field>
-      )}
+        <Field label={t('quickAdd.name')} required error={fieldError('name')}>
+          <Input autoComplete="off" {...form.register('name')} />
+        </Field>
+        <Field label={t('quickAdd.vehicleModel')} error={fieldError('vehicleModel')}>
+          <Input autoComplete="off" {...form.register('vehicleModel')} />
+        </Field>
+        {vehicleTypes.length > 0 && (
+          <Field label={t('quickAdd.vehicleType')}>
+            <Select
+              {...form.register('vehicleTypeCode')}
+              placeholder={t('quickAdd.vehicleTypeNone')}
+              options={vehicleTypes.map((v) => ({ value: v.code, label: v.name }))}
+            />
+          </Field>
+        )}
+      </div>
     </FormDialog>
   );
 }

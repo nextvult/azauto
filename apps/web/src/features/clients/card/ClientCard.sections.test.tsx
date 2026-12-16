@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { API, apiError, delay, http, makeCompanySettings, server } from '@/test';
+import { API, apiError, delay, http, makeCompanySettings, makeCustomField, server } from '@/test';
 import {
   makeCard,
   makeCardDeal,
@@ -250,6 +250,34 @@ describe('1.14.6 tarix — faqat `clients.history` bilan (manba 6.9)', () => {
     await user.click(screen.getByRole('button', { name: 'Yana yuklash' }));
     expect(await screen.findByText('something.custom')).toBeInTheDocument();
     expect(store.calls.some((c) => c.path.includes('/events?cursor='))).toBe(true);
+  });
+
+  it("qo'shimcha maydon o'zgarishi — maydon nomi bilan, faqat o'zgargan kalit (UUID/JSON emas)", async () => {
+    const def = makeCustomField({ name: 'Byudjet', type: 'NUMBER' });
+    const other = makeCustomField({ name: 'Izoh', type: 'TEXT' });
+    const events = [
+      makeClientEvent({
+        type: 'client.updated',
+        data: {
+          changes: {
+            customFields: {
+              before: { [def.id]: 10, [other.id]: 'bir xil' },
+              after: { [def.id]: 20, [other.id]: 'bir xil' },
+            },
+          },
+        },
+      }),
+    ];
+    const { user } = renderCard({
+      store: { events },
+      defs: [def, other],
+      permissions: ['clients.history'],
+    });
+    await nameInput();
+    await user.click(screen.getByRole('tab', { name: 'Tarix' }));
+    expect(await screen.findByText('Byudjet: 10 → 20')).toBeInTheDocument();
+    expect(screen.queryByText(/Izoh:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(new RegExp(def.id))).not.toBeInTheDocument();
   });
 
   it("bo'sh tarix", async () => {

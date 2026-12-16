@@ -13,7 +13,9 @@ import {
   toast,
   type TableColumn,
 } from '@/ui';
+import { Icon } from '../icons';
 import type { QuickReply } from '../types';
+import './quickReplies.css';
 import { QuickReplyFormDialog } from './QuickReplyFormDialog';
 import { useDeleteQuickReply, useQuickRepliesQuery, useReorderQuickReplies } from './queries';
 
@@ -58,9 +60,13 @@ export default function QuickRepliesPage() {
     {
       key: 'command',
       header: t('quickReplies.columns.command'),
-      cell: (r) => <code>/{r.command}</code>,
+      cell: (r) => <code className="quick-reply-command">/{r.command}</code>,
     },
-    { key: 'name', header: t('quickReplies.columns.name'), cell: (r) => r.name },
+    {
+      key: 'name',
+      header: t('quickReplies.columns.name'),
+      cell: (r) => <span className="quick-reply-name">{r.name}</span>,
+    },
     {
       key: 'text',
       header: t('quickReplies.columns.text'),
@@ -96,40 +102,52 @@ export default function QuickRepliesPage() {
       cell: (r) => {
         const index = items.findIndex((x) => x.id === r.id);
         return (
-          <>
+          <div className="quick-reply-actions">
             <Button
               variant="ghost"
+              data-size="sm"
+              data-icon-only
               aria-label={t('quickReplies.actions.moveUpOf', { command: r.command })}
+              title={t('quickReplies.actions.moveUp')}
               disabled={index === 0}
               loading={reorder.isPending}
               onClick={() => void move(index, -1)}
             >
-              {t('quickReplies.actions.moveUp')}
+              {!reorder.isPending && <Icon name="up" />}
             </Button>
             <Button
               variant="ghost"
+              data-size="sm"
+              data-icon-only
               aria-label={t('quickReplies.actions.moveDownOf', { command: r.command })}
+              title={t('quickReplies.actions.moveDown')}
               disabled={index === items.length - 1}
               loading={reorder.isPending}
               onClick={() => void move(index, 1)}
             >
-              {t('quickReplies.actions.moveDown')}
+              {!reorder.isPending && <Icon name="chevronDown" />}
             </Button>
             <Button
               variant="ghost"
+              data-size="sm"
+              data-icon-only
               aria-label={t('quickReplies.actions.editOf', { command: r.command })}
+              title={t('quickReplies.actions.edit')}
               onClick={() => setDialog({ kind: 'form', id: r.id })}
             >
-              {t('quickReplies.actions.edit')}
+              <Icon name="pencil" />
             </Button>
             <Button
               variant="ghost"
+              data-size="sm"
+              data-icon-only
               aria-label={t('quickReplies.actions.deleteOf', { command: r.command })}
+              title={t('quickReplies.actions.delete')}
               onClick={() => setDialog({ kind: 'delete', id: r.id })}
             >
-              {t('quickReplies.actions.delete')}
+              <Icon name="close" />
             </Button>
-          </>
+          </div>
         );
       },
     },
@@ -139,11 +157,12 @@ export default function QuickRepliesPage() {
   const deleteReply = dialog?.kind === 'delete' ? byId(dialog.id) : null;
 
   return (
-    <section aria-label={t('quickReplies.title')}>
-      <header>
-        <p>{t('quickReplies.description')}</p>
+    <section className="quick-replies" aria-label={t('quickReplies.title')}>
+      <header className="quick-replies__head">
+        <p className="quick-replies__description">{t('quickReplies.description')}</p>
         <Can permission="templates.manage">
           <Button variant="primary" onClick={() => setDialog({ kind: 'form', id: null })}>
+            <Icon name="plus" />
             {t('quickReplies.add')}
           </Button>
         </Can>

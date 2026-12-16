@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useSearchTerm } from '@/lib/useSearchQuery';
-import { Checkbox, Field, Input, Select } from '@/ui';
+import { Input, Select } from '@/ui';
+import { FilterIcon, SearchIcon, WarningIcon } from '../icons';
 import { URL_PARAMS, withParam } from './filters';
 import { useOwnersQuery } from './queries';
 
@@ -33,41 +34,75 @@ export function BoardToolbar({ canFilterOwner, noTaskCount }: BoardToolbarProps)
 
   return (
     <div className="deal-toolbar" role="search">
-      <Field label={t('filters.search')}>
+      <span className="deal-toolbar-label" aria-hidden="true">
+        <FilterIcon />
+        {t('filters.title')}
+      </span>
+      <span className="deal-search">
+        <SearchIcon />
         <Input
           type="search"
+          aria-label={t('filters.search')}
           value={raw}
           placeholder={t('filters.searchPlaceholder')}
           onChange={(e) => setRaw(e.target.value)}
         />
-      </Field>
+      </span>
       {canFilterOwner && (
-        <Field label={t('filters.owner')}>
-          <Select
-            value={sp.get(URL_PARAMS.owner) ?? ''}
-            placeholder={t('filters.ownerAll')}
-            disabled={owners.isPending}
-            options={(owners.data ?? []).map((u) => ({ value: u.id, label: u.name }))}
-            onChange={(e) =>
-              setSp((cur) => withParam(cur, URL_PARAMS.owner, e.target.value), { replace: true })
-            }
-          />
-        </Field>
+        <Select
+          className="deal-owner"
+          aria-label={t('filters.owner')}
+          value={sp.get(URL_PARAMS.owner) ?? ''}
+          placeholder={t('filters.ownerAll')}
+          disabled={owners.isPending}
+          options={(owners.data ?? []).map((u) => ({ value: u.id, label: u.name }))}
+          onChange={(e) =>
+            setSp((cur) => withParam(cur, URL_PARAMS.owner, e.target.value), { replace: true })
+          }
+        />
       )}
-      <Checkbox
-        label={
-          noTaskCount === undefined
-            ? t('filters.noTask')
-            : t('filters.noTaskCount', { count: noTaskCount })
-        }
-        checked={sp.get(URL_PARAMS.noTask) === '1'}
-        onChange={(e) => toggle(URL_PARAMS.noTask, e.target.checked)}
-      />
-      <Checkbox
-        label={t('filters.includeClosed')}
-        checked={sp.get(URL_PARAMS.closed) === '1'}
-        onChange={(e) => toggle(URL_PARAMS.closed, e.target.checked)}
-      />
+      <span className="deal-toolbar-sep" aria-hidden="true" />
+      <div className="deal-chips">
+        <FilterChip
+          icon={<WarningIcon />}
+          label={
+            noTaskCount === undefined
+              ? t('filters.noTask')
+              : t('filters.noTaskCount', { count: noTaskCount })
+          }
+          checked={sp.get(URL_PARAMS.noTask) === '1'}
+          onChange={(on) => toggle(URL_PARAMS.noTask, on)}
+        />
+        <FilterChip
+          label={t('filters.includeClosed')}
+          checked={sp.get(URL_PARAMS.closed) === '1'}
+          onChange={(on) => toggle(URL_PARAMS.closed, on)}
+        />
+      </div>
     </div>
+  );
+}
+
+/**
+ * Filtr «chip»i (maket): ichida haqiqiy checkbox (ko'rinmas, lekin fokuslanadi va label bilan
+ * nomlanadi — `getByLabelText`, ekran o'qish moslamasi), tashqi ko'rinish — yoqilganda urg'uli.
+ */
+function FilterChip(p: {
+  label: string;
+  icon?: ReactNode;
+  checked: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <label className="deal-chip">
+      <input
+        type="checkbox"
+        className="deal-chip-input"
+        checked={p.checked}
+        onChange={(e) => p.onChange(e.target.checked)}
+      />
+      {p.icon}
+      <span>{p.label}</span>
+    </label>
   );
 }

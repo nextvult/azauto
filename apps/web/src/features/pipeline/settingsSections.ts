@@ -8,6 +8,7 @@ export type SettingsSection = {
   path: string;
   titleKey: string;
   descriptionKey: string;
+  introKey?: string;
   permission: Permission;
   group: 'sales';
 };
@@ -17,6 +18,7 @@ export const pipelineSettingsSections: SettingsSection[] = [
     path: '/settings/pipeline',
     titleKey: 'pipeline:title',
     descriptionKey: 'pipeline:description',
+    introKey: 'pipeline:description',
     permission: 'settings.manage',
     group: 'sales',
   },
@@ -24,6 +26,7 @@ export const pipelineSettingsSections: SettingsSection[] = [
     path: '/settings/distribution',
     titleKey: 'pipeline:distribution.title',
     descriptionKey: 'pipeline:distribution.description',
+    introKey: 'pipeline:distribution.description',
     permission: 'settings.manage',
     group: 'sales',
   },

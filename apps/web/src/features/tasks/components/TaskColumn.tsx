@@ -5,15 +5,17 @@ import {
   type InfiniteData,
   type QueryKey,
 } from '@tanstack/react-query';
-import { useMemo, useState, type DragEvent } from 'react';
+import { useMemo, useState, type DragEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, type ApiError } from '@/api/errors';
 import { useSegment } from '@/app/segmentStore';
 import { Badge, Button, EmptyState } from '@/ui';
+import { NEXT_PAGE_ONCE } from '@/lib/infinite';
 import { tasksApi } from '../api';
 import type { DueContext, DuePreset } from '../due';
 import { taskKeys } from '../keys';
 import type { TaskBoardColumn, TaskCardData, TaskColumnPage, TaskFilters } from '../types';
+import { IconCalendar, IconClock, IconWarning } from './icons';
 import { TASK_DRAG_TYPE, TaskCard } from './TaskCard';
 
 export type TaskColumnProps = {
@@ -45,6 +47,16 @@ const flatten = (data: InfiniteData<TaskColumnPage>): TaskCardData[] => {
 };
 
 const COLUMN_STALE_MS = 30_000;
+
+/** Guruh sarlavhasidagi belgi (maket: muddati o'tgan — ogohlantirish, bugun — kalendar). */
+/** Son belgisi rangi (maket: muddati o'tgan — qizil, bugun — urg'u, keyingi — neytral). */
+const COLUMN_TONE = { overdue: 'danger', today: 'info', upcoming: 'neutral' } as const;
+
+const COLUMN_ICON: Record<ColumnId, () => ReactNode> = {
+  overdue: IconWarning,
+  today: IconCalendar,
+  upcoming: IconClock,
+};
 
 /**
  * Doska ustuni (F.5.4): birinchi sahifa `board` javobidan; «Yana ko'rsatish» bosilganda shu
@@ -99,7 +111,7 @@ export function TaskColumn({
       });
       setExpanded(true);
     }
-    await query.fetchNextPage();
+    await query.fetchNextPage(NEXT_PAGE_ONCE);
   };
 
   const onDragOver = (e: DragEvent) => {
@@ -115,9 +127,11 @@ export function TaskColumn({
     onDropTask(id, column);
   };
 
+  const Icon = COLUMN_ICON[column];
   return (
     <section
       className="tasks-column"
+      data-column={column}
       aria-label={t(`columns.${column}`)}
       data-drop={over || undefined}
       onDragOver={onDragOver}
@@ -125,11 +139,18 @@ export function TaskColumn({
       onDrop={onDrop}
     >
       <header className="tasks-column__head">
+        <span className="tasks-column__icon" aria-hidden="true">
+          <Icon />
+        </span>
         <h2>{t(`columns.${column}`)}</h2>
-        <Badge label={t('columns.count', { n: data.count })}>{data.count}</Badge>
+        <Badge tone={COLUMN_TONE[column]} label={t('columns.count', { n: data.count })}>
+          {data.count}
+        </Badge>
       </header>
       {items.length === 0 ? (
-        <EmptyState title={t('columns.empty')} />
+        <div className="tasks-column__empty">
+          <EmptyState title={t('columns.empty')} />
+        </div>
       ) : (
         <ul className="tasks-column__list">
           {items.map((task) => (
@@ -146,11 +167,21 @@ export function TaskColumn({
           ))}
         </ul>
       )}
-      {query.isError && expanded && <p role="alert">{errorMessage(query.error)}</p>}
+      {query.isError && expanded && (
+        <p className="tasks-column__error" role="alert">
+          {errorMessage(query.error)}
+        </p>
+      )}
       {hasMore && (
-        <Button loading={query.isFetchingNextPage} onClick={() => void showMore()}>
-          {t('columns.more', { n: remaining })}
-        </Button>
+        <div className="tasks-column__more">
+          <Button
+            variant="ghost"
+            loading={query.isFetchingNextPage}
+            onClick={() => void showMore()}
+          >
+            {t('columns.more', { n: remaining })}
+          </Button>
+        </div>
       )}
     </section>
   );

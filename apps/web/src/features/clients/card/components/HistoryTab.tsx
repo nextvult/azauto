@@ -2,6 +2,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
+import { useCustomFieldsQuery } from '@/app/bootQueries';
 import { usePermission } from '@/auth/usePermission';
 import { useInfiniteScroll } from '@/lib/infinite';
 import { Button, EmptyState, ErrorState, Spinner } from '@/ui';
@@ -32,22 +33,52 @@ function changesOf(e: ClientEvent): Array<[string, Change]> {
   return Object.entries(changes).filter((entry): entry is [string, Change] => isRecord(entry[1]));
 }
 
+/** Ichma-ich obyektlar (`customFields`, `wholesaleProfile`): faqat o'zgargan kalitlar, alohida qator. */
+const NESTED = new Set(['customFields', 'wholesaleProfile']);
+type Line = { field: string; key?: string; change: Change };
+
+function linesOf(e: ClientEvent): Line[] {
+  const out: Line[] = [];
+  for (const [field, c] of changesOf(e)) {
+    if (!NESTED.has(field) || !(isRecord(c.before) || isRecord(c.after))) {
+      out.push({ field, change: c });
+      continue;
+    }
+    const before = isRecord(c.before) ? c.before : {};
+    const after = isRecord(c.after) ? c.after : {};
+    for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+      if (JSON.stringify(before[key]) === JSON.stringify(after[key])) continue;
+      out.push({ field, key, change: { before: before[key], after: after[key] } });
+    }
+  }
+  return out;
+}
+
 function EventRow({ event, actor }: { event: ClientEvent; actor: string }) {
   const { t } = useTranslation('clientCard');
   const fmt = useCardFormat();
-  const changes = changesOf(event);
+  const { data: defs } = useCustomFieldsQuery();
+  const lines = linesOf(event);
+  const label = (l: Line): string => {
+    if (l.field === 'customFields' && l.key) {
+      return defs?.find((d) => d.id === l.key)?.name ?? t('history.field.customFields');
+    }
+    if (l.field === 'wholesaleProfile' && l.key) {
+      return t(`shop.${l.key}`, { defaultValue: l.key });
+    }
+    return t(`history.field.${l.field}`, { defaultValue: l.field });
+  };
   return (
     <article className="client-card__event">
       <header>
         <time dateTime={event.createdAt}>{fmt.date(event.createdAt)}</time> · {actor}
       </header>
       <p>{t(`history.type.${event.type}`, { defaultValue: event.type })}</p>
-      {changes.length > 0 && (
+      {lines.length > 0 && (
         <ul>
-          {changes.map(([field, c]) => (
-            <li key={field}>
-              {t(`history.field.${field}`, { defaultValue: field })}: {show(c.before)} →{' '}
-              {show(c.after)}
+          {lines.map((l) => (
+            <li key={`${l.field}.${l.key ?? ''}`}>
+              {label(l)}: {show(l.change.before)} → {show(l.change.after)}
             </li>
           ))}
         </ul>

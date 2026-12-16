@@ -4,7 +4,7 @@ import { Tabs } from '@/ui';
 
 /**
  * F.9.5.6: Dona | Optom almashtirgichi — sozlamalar sahifasining o'zida, yuqori panel segmentidan
- * mustaqil. Segment nomlari `shell:segment.*` dan (umumiy).
+ * mustaqil. Segment nomlari `shell:segment.*` dan (umumiy). Maket: «Qaysi savdo uchun: Dona | Optom».
  */
 export function SegmentTabs({
   value,
@@ -15,11 +15,17 @@ export function SegmentTabs({
 }) {
   const { t } = useTranslation(['pipeline', 'shell']);
   return (
-    <Tabs
-      label={t('pipeline:segment.label')}
-      value={value}
-      onChange={onChange}
-      items={SEGMENTS.map((s) => ({ value: s, label: t(`shell:segment.${s}`) }))}
-    />
+    <div className="segment-switch">
+      <span className="segment-switch__label" aria-hidden="true">
+        {t('pipeline:segment.label')}
+      </span>
+      <Tabs
+        variant="pills"
+        label={t('pipeline:segment.label')}
+        value={value}
+        onChange={onChange}
+        items={SEGMENTS.map((s) => ({ value: s, label: t(`shell:segment.${s}`) }))}
+      />
+    </div>
   );
 }

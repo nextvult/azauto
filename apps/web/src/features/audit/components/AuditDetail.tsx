@@ -7,11 +7,7 @@ function Value({ value, present }: { value: unknown; present: boolean }) {
   if (!present || value === null || value === undefined) return <span aria-hidden>—</span>;
   if (typeof value === 'string') return <span>{value}</span>;
   if (typeof value === 'number' || typeof value === 'boolean') return <span>{String(value)}</span>;
-  return (
-    <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontFamily: 'var(--font-family-mono)' }}>
-      {JSON.stringify(value, null, 2)}
-    </pre>
-  );
+  return <pre className="audit-json">{JSON.stringify(value, null, 2)}</pre>;
 }
 
 export function AuditDetail({ entry }: { entry: AuditEntry }) {
@@ -19,7 +15,11 @@ export function AuditDetail({ entry }: { entry: AuditEntry }) {
   const rows = buildFieldRows(entry);
   const isChange = entry.before !== null && entry.after !== null;
   const columns: TableColumn<FieldRow>[] = [
-    { key: 'field', header: t('detail.field'), cell: (r) => <code>{r.field}</code> },
+    {
+      key: 'field',
+      header: t('detail.field'),
+      cell: (r) => <code className="audit-code">{r.field}</code>,
+    },
     ...(entry.before !== null
       ? [
           {
@@ -49,7 +49,7 @@ export function AuditDetail({ entry }: { entry: AuditEntry }) {
       : []),
   ];
   return (
-    <div style={{ marginTop: 'var(--space-2)' }}>
+    <div className="audit-detail">
       <Table
         columns={columns}
         rows={rows}
@@ -58,7 +58,7 @@ export function AuditDetail({ entry }: { entry: AuditEntry }) {
         empty={t('detail.noFields')}
       />
       {(entry.ip || entry.requestId) && (
-        <p style={{ fontSize: 'var(--font-size-xs)' }}>
+        <p className="audit-detail__meta">
           {entry.ip && <span>{t('detail.ip', { ip: entry.ip })}</span>}
           {entry.ip && entry.requestId && ' · '}
           {entry.requestId && <span>{t('detail.requestId', { id: entry.requestId })}</span>}

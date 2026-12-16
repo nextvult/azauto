@@ -49,6 +49,8 @@ export function useCreateUser() {
   const invalidate = useInvalidateUsers();
   return useMutation<StaffUser, ApiError, UserCreateBody>({
     mutationFn: createUser,
+    // Xato formada (maydon yoki banner) ko'rsatiladi — global toast takrorlamaydi.
+    meta: { silent: true },
     onSettled: invalidate,
   });
 }
@@ -72,6 +74,7 @@ export function useSaveUser() {
       if (patch) await updateUser(id, patch);
       if (password) await setUserPassword(id, password);
     },
+    meta: { silent: true },
     onSettled: invalidate,
   });
 }

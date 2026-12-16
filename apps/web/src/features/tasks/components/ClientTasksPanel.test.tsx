@@ -41,25 +41,25 @@ describe('ClientTasksPanel: mijoz kartasidagi vazifa qatori (manba 6.8)', () => 
     const { user } = renderWithProviders(<ClientTasksPanel clientId={clientId} dealId={dealId} />);
     const panel = await screen.findByRole('region', { name: 'Mijoz vazifalari' });
     expect(
-      within(panel).getByRole('button', { name: 'Asosiy vazifa: ⏰ bugun 15:00' }),
+      within(panel).getByRole('button', { name: 'Asosiy vazifa: bugun 15:00' }),
     ).toBeInTheDocument();
     // Asosiy vazifa ro'yxatda takrorlanmaydi.
     expect(within(panel).getAllByRole('listitem')).toHaveLength(1);
     expect(within(panel).getByText('Taklif yuborish')).toBeInTheDocument();
 
-    await user.click(within(panel).getByRole('button', { name: '+ Vazifa' }));
+    await user.click(within(panel).getByRole('button', { name: 'Yangi vazifa' }));
     const d = await screen.findByRole('dialog', { name: 'Yangi vazifa' });
     await user.click(within(d).getByRole('button', { name: 'Saqlash' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(body).toMatchObject({ clientId, dealId });
   });
 
-  it("vazifa yo'q — «⚠ Vazifa yo'q» (bosilsa yaratish)", async () => {
+  it("vazifa yo'q — ogohlantirish belgisi bilan «Vazifa yo'q» (bosilsa yaratish)", async () => {
     mockClientTasks({ primaryTask: null, open: [], recentDone: [] });
     renderWithProviders(<ClientTasksPanel clientId={clientId} />);
-    expect(await screen.findByRole('button', { name: "Vazifa qo'yish" })).toHaveTextContent(
-      "⚠ Vazifa yo'q",
-    );
+    const button = await screen.findByRole('button', { name: "Vazifa yo'q — Vazifa qo'yish" });
+    expect(button).toHaveTextContent("Vazifa yo'q");
+    expect(button.querySelector('span[aria-hidden="true"] svg')).not.toBeNull();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 

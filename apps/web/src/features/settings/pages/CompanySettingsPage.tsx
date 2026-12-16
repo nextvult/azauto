@@ -2,6 +2,7 @@ import { LOCALES, SEGMENTS } from '@azauto/shared';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Checkbox, Field, Input, Select } from '@/ui';
+import { SettingsCard } from '../components/SettingsCard';
 import { ResetToDefault, SettingsForm } from '../components/SettingsForm';
 import {
   errorAt,
@@ -45,104 +46,144 @@ function CompanyFields({ api }: { api: SettingsFormApi }) {
 
   return (
     <>
-      <section aria-labelledby="settings-company-main">
-        <h2 id="settings-company-main">{t('company.mainTitle')}</h2>
-        <Field label={t('company.name')} error={errorAt(errors, 'company.name')} required>
-          <Input {...register('company.name')} autoComplete="organization" />
-        </Field>
-        <ResetToDefault api={api} settingKey="company.name" name={t('company.name')} />
+      <SettingsCard id="settings-company-main" title={t('company.mainTitle')}>
+        <div className="settings-field">
+          <Field label={t('company.name')} error={errorAt(errors, 'company.name')} required>
+            <Input {...register('company.name')} autoComplete="organization" />
+          </Field>
+          <ResetToDefault api={api} settingKey="company.name" name={t('company.name')} />
+        </div>
+        <div className="settings-field">
+          <Field
+            label={t('company.logoUrl')}
+            hint={t('company.logoUrlHint')}
+            error={errorAt(errors, 'company.logoUrl')}
+          >
+            <Input {...register('company.logoUrl')} type="url" inputMode="url" />
+          </Field>
+          {typeof logoUrl === 'string' && /^https?:\/\//.test(logoUrl) && (
+            <img src={logoUrl} alt={t('company.logoPreview')} className="settings-logo" />
+          )}
+          <ResetToDefault api={api} settingKey="company.logoUrl" name={t('company.logoUrl')} />
+        </div>
+      </SettingsCard>
 
-        <Field
-          label={t('company.logoUrl')}
-          hint={t('company.logoUrlHint')}
-          error={errorAt(errors, 'company.logoUrl')}
-        >
-          <Input {...register('company.logoUrl')} type="url" inputMode="url" />
-        </Field>
-        {typeof logoUrl === 'string' && /^https?:\/\//.test(logoUrl) && (
-          <img src={logoUrl} alt={t('company.logoPreview')} className="settings-logo" />
-        )}
-        <ResetToDefault api={api} settingKey="company.logoUrl" name={t('company.logoUrl')} />
-      </section>
-
-      <section aria-labelledby="settings-company-time">
-        <h2 id="settings-company-time">{t('company.timeTitle')}</h2>
-        <Field label={t('company.timezone')} error={errorAt(errors, 'company.timezone')}>
-          <Select {...register('company.timezone')} options={zones} />
-        </Field>
-        <ResetToDefault api={api} settingKey="company.timezone" name={t('company.timezone')} />
-
-        <Field label={t('company.workStart')} error={errorAt(errors, 'company.workHours.start')}>
-          <Input {...register('company.workHours.start')} type="time" />
-        </Field>
-        <Field label={t('company.workEnd')} error={errorAt(errors, 'company.workHours.end')}>
-          <Input {...register('company.workHours.end')} type="time" />
-        </Field>
-        {errorAt(errors, 'company.workHours.root') && (
-          <p role="alert">{errorAt(errors, 'company.workHours.root')}</p>
-        )}
-        <ResetToDefault
-          api={api}
-          settingKey="company.workHours"
-          name={t('company.workHoursName')}
-        />
-      </section>
-
-      <section aria-labelledby="settings-company-segments">
-        <h2 id="settings-company-segments">{t('company.segmentsTitle')}</h2>
-        {SEGMENTS.map((s) => (
-          <Checkbox key={s} {...register(`company.segments.${s}`)} label={t(`segments.${s}`)} />
-        ))}
-        <p className="settings-hint">{t('company.segmentsHint')}</p>
-        {errorAt(errors, 'company.segments') && (
-          <p role="alert">{errorAt(errors, 'company.segments')}</p>
-        )}
-        <ResetToDefault api={api} settingKey="company.segments" name={t('company.segmentsTitle')} />
-      </section>
-
-      <section aria-labelledby="settings-company-locale">
-        <h2 id="settings-company-locale">{t('company.localeTitle')}</h2>
-        <Field
-          label={t('company.defaultLocale')}
-          hint={t('company.defaultLocaleHint')}
-          error={errorAt(errors, 'company.defaultLocale')}
-        >
-          <Select
-            {...register('company.defaultLocale')}
-            options={LOCALES.map((l) => ({ value: l, label: t(`locales.${l}`) }))}
+      <SettingsCard id="settings-company-time" title={t('company.timeTitle')}>
+        <div className="settings-field">
+          <Field label={t('company.timezone')} error={errorAt(errors, 'company.timezone')}>
+            <Select {...register('company.timezone')} options={zones} />
+          </Field>
+          <ResetToDefault api={api} settingKey="company.timezone" name={t('company.timezone')} />
+        </div>
+        <div className="settings-field">
+          <div className="settings-pair">
+            <Field
+              label={t('company.workStart')}
+              error={errorAt(errors, 'company.workHours.start')}
+            >
+              <Input {...register('company.workHours.start')} type="time" />
+            </Field>
+            <Field label={t('company.workEnd')} error={errorAt(errors, 'company.workHours.end')}>
+              <Input {...register('company.workHours.end')} type="time" />
+            </Field>
+          </div>
+          {errorAt(errors, 'company.workHours.root') && (
+            <p role="alert" className="settings-error">
+              {errorAt(errors, 'company.workHours.root')}
+            </p>
+          )}
+          <ResetToDefault
+            api={api}
+            settingKey="company.workHours"
+            name={t('company.workHoursName')}
           />
-        </Field>
-        <ResetToDefault
-          api={api}
-          settingKey="company.defaultLocale"
-          name={t('company.defaultLocale')}
-        />
+        </div>
+      </SettingsCard>
 
-        <Field label={t('company.currencyBase')} error={errorAt(errors, 'company.currency.base')}>
-          <Input {...register('company.currency.base')} maxLength={3} autoCapitalize="characters" />
-        </Field>
-        <Field
-          label={t('company.currencySecondary')}
-          error={errorAt(errors, 'company.currency.secondary')}
-        >
-          <Input
-            {...register('company.currency.secondary')}
-            maxLength={3}
-            autoCapitalize="characters"
+      <SettingsCard
+        id="settings-company-segments"
+        title={t('company.segmentsTitle')}
+        hint={t('company.segmentsHint')}
+      >
+        <div className="settings-field settings-field--full">
+          <div className="settings-checks">
+            {SEGMENTS.map((s) => (
+              <Checkbox key={s} {...register(`company.segments.${s}`)} label={t(`segments.${s}`)} />
+            ))}
+          </div>
+          {errorAt(errors, 'company.segments') && (
+            <p role="alert" className="settings-error">
+              {errorAt(errors, 'company.segments')}
+            </p>
+          )}
+          <ResetToDefault
+            api={api}
+            settingKey="company.segments"
+            name={t('company.segmentsTitle')}
           />
-        </Field>
-        <Field
-          label={t('company.fallbackRate')}
-          hint={t('company.fallbackRateHint')}
-          error={errorAt(errors, 'company.currency.fallbackRate')}
-        >
-          <Input {...register('company.currency.fallbackRate')} inputMode="decimal" />
-        </Field>
-        {errorAt(errors, 'company.currency.root') && (
-          <p role="alert">{errorAt(errors, 'company.currency.root')}</p>
-        )}
-        <ResetToDefault api={api} settingKey="company.currency" name={t('company.currencyName')} />
-      </section>
+        </div>
+      </SettingsCard>
+
+      <SettingsCard id="settings-company-locale" title={t('company.localeTitle')}>
+        <div className="settings-field">
+          <Field
+            label={t('company.defaultLocale')}
+            hint={t('company.defaultLocaleHint')}
+            error={errorAt(errors, 'company.defaultLocale')}
+          >
+            <Select
+              {...register('company.defaultLocale')}
+              options={LOCALES.map((l) => ({ value: l, label: t(`locales.${l}`) }))}
+            />
+          </Field>
+          <ResetToDefault
+            api={api}
+            settingKey="company.defaultLocale"
+            name={t('company.defaultLocale')}
+          />
+        </div>
+        <div className="settings-field">
+          <div className="settings-pair">
+            <Field
+              label={t('company.currencyBase')}
+              error={errorAt(errors, 'company.currency.base')}
+            >
+              <Input
+                {...register('company.currency.base')}
+                maxLength={3}
+                autoCapitalize="characters"
+              />
+            </Field>
+            <Field
+              label={t('company.currencySecondary')}
+              error={errorAt(errors, 'company.currency.secondary')}
+            >
+              <Input
+                {...register('company.currency.secondary')}
+                maxLength={3}
+                autoCapitalize="characters"
+              />
+            </Field>
+          </div>
+          <Field
+            label={t('company.fallbackRate')}
+            hint={t('company.fallbackRateHint')}
+            error={errorAt(errors, 'company.currency.fallbackRate')}
+          >
+            <Input {...register('company.currency.fallbackRate')} inputMode="decimal" />
+          </Field>
+          {errorAt(errors, 'company.currency.root') && (
+            <p role="alert" className="settings-error">
+              {errorAt(errors, 'company.currency.root')}
+            </p>
+          )}
+          <ResetToDefault
+            api={api}
+            settingKey="company.currency"
+            name={t('company.currencyName')}
+          />
+        </div>
+      </SettingsCard>
     </>
   );
 }

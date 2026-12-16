@@ -1,0 +1,188 @@
+/*
+ * Savdo sahifalari (doska va «Yangi kelganlar») uchun umumiy: ikonka, kanal belgisi va sahifa
+ * tablari. Hamma rang/o'lcham/soya — faqat `src/ui/tokens.css` tokenlari orqali.
+ */
+.deal-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* Kanal belgisi: neytral doira, ikonka shakli farqlaydi (maket «Rang qoidasi»). */
+.deal-channel {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+}
+.deal-channel .deal-ico {
+  width: 11px;
+  height: 11px;
+}
+.deal-channel--lg {
+  width: 30px;
+  height: 30px;
+}
+.deal-channel--lg .deal-ico {
+  width: 16px;
+  height: 16px;
+}
+
+/* Sahifa tablari «Doska | Yangi kelganlar» (maket: 1-daraja havola-tablar, qalin pastki chiziq). */
+.unsorted-switch {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-5);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.unsorted-switch::-webkit-scrollbar {
+  display: none;
+}
+.unsorted-switch__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 46px;
+  padding: 0 2px;
+  color: var(--color-text-secondary);
+  font-size: calc(var(--font-size-md) + 1px);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease);
+}
+.unsorted-switch__link .deal-ico {
+  width: 18px;
+  height: 18px;
+}
+.unsorted-switch__link:hover {
+  color: var(--color-text);
+}
+.unsorted-switch__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--color-info);
+  transform: scaleX(0);
+  transition: transform var(--duration) var(--ease);
+}
+.unsorted-switch__link[aria-current='page'] {
+  color: var(--color-text);
+}
+.unsorted-switch__link[aria-current='page']::after {
+  transform: scaleX(1);
+}
+.unsorted-switch__link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+/* Urg'uli sanoq (maket `.sanoq-accent`). */
+.unsorted-switch__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-attention);
+  color: var(--color-on-accent);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sahifa tepasi: chapda tablar, o'ngda amallar; ostida chiziq (maket `.tabs` border-bottom). */
+.deal-page-head,
+.unsorted-page__header {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.deal-page-head > .unsorted-switch,
+.unsorted-page__header > .unsorted-switch {
+  flex: 1 1 auto;
+}
+.deal-page-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  padding-bottom: var(--space-2);
+}
+.deal-page-actions .ui-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---------- Amal oynalari (Sotildi / Olmadi / Spam / Summa / Qayta ochish) ---------- */
+.deal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.deal-form-error {
+  padding: 10px var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: var(--font-size-control);
+  overflow-wrap: anywhere;
+}
+
+/* «Mavjud mijoz» havolasi (maket: «Mavjud mijoz topildi» bloki). */
+.deal-form-note {
+  margin: 0;
+  padding: 10px var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-info) 25%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--color-info-soft);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Ikki ustunli forma (maket «Yangi murojaat»): telefonda bitta ustun. */
+.deal-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px var(--space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unsorted-switch__link,
+  .unsorted-switch__link::after {
+    transition: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .deal-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .unsorted-switch {
+    gap: var(--space-4);
+  }
+  .unsorted-switch__link {
+    font-size: var(--font-size-md);
+  }
+  .unsorted-switch__link .deal-ico {
+    display: none;
+  }
+}

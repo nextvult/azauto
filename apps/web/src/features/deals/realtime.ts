@@ -4,6 +4,7 @@ import { registerRealtimeHandlers, type RealtimeContext } from '@/realtime/regis
 import { findCard, moveCard, patchCard } from './board/cache';
 import { dealKeys } from './keys';
 import type { BoardResponse, CardPrimaryTask } from './types';
+import { unsortedCountKey } from './unsorted/unsortedCount';
 
 // F.6.2: `deal.*` (va doskaga tegadigan `client.*`) hodisalari → deal keshi. Standart — bekor
 // qilish (coalesce 300 ms, `ctx.invalidate`); to'g'ridan-to'g'ri yozish faqat jadvalda
@@ -56,6 +57,11 @@ function decrementUnsortedCount(ctx: RealtimeContext, s: Segment): void {
   ctx.queryClient.setQueriesData<BoardResponse>({ queryKey: dealKeys.boards(s) }, (d) =>
     d ? { ...d, unsortedCount: Math.max(0, d.unsortedCount - 1) } : d,
   );
+  // Menyu sanog'i: darhol −1, keyin serverdan aniq son (navbat ro'yxatining o'zi qayta so'ralmaydi).
+  ctx.queryClient.setQueryData<number>(unsortedCountKey(s), (n) =>
+    n === undefined ? n : Math.max(0, n - 1),
+  );
+  ctx.invalidate(unsortedCountKey(s));
 }
 
 export function registerDealsRealtime(): () => void {

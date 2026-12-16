@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { API, apiError, http, makeAdmin, makeCompanySettings, server } from '@/test';
+import { API, HttpResponse, apiError, http, makeAdmin, makeCompanySettings, server } from '@/test';
 import { registerClientCardRealtime } from './realtime';
 import { registerClientCardSlot } from './slotRegistry';
 import { makeCard, makeCardDeal } from './testing/factories';
@@ -50,6 +50,32 @@ describe("F.8.3 holatlar: topilmadi / ruxsat yo'q / boshqa bo'lim (F.9.5.3)", ()
     ).toBeInTheDocument();
   });
 
+  it('buzuq id (400 VALIDATION_ERROR) — «Mijoz topilmadi»', async () => {
+    renderCard({
+      route: '/clients/not-a-uuid',
+      handlers: [http.get(`${API}/clients/:id`, () => apiError(400, 'VALIDATION_ERROR'))],
+    });
+    expect(await screen.findByText('Mijoz topilmadi')).toBeInTheDocument();
+  });
+
+  it("404 → «Optom bo'limida qidirish» bosilsa karta o'sha bo'limdan qayta so'raladi va ochiladi", async () => {
+    const card = makeCard({ segment: 'WHOLESALE', name: 'Optom Ali' });
+    const { user } = renderCard({
+      route: `/clients/${card.id}`,
+      user: makeAdmin(),
+      segment: 'RETAIL',
+      handlers: [
+        http.get(`${API}/clients/:id`, ({ request }) =>
+          request.headers.get('X-Segment') === 'WHOLESALE'
+            ? HttpResponse.json(card)
+            : apiError(404, 'NOT_FOUND'),
+        ),
+      ],
+    });
+    await user.click(await screen.findByRole('button', { name: "Optom bo'limida qidirish" }));
+    expect(await nameInput()).toHaveValue('Optom Ali');
+  });
+
   it("403 — «ruxsatingiz yo'q»", async () => {
     renderCard({ handlers: [http.get(`${API}/clients/:id`, () => apiError(403, 'FORBIDDEN'))] });
     expect(await screen.findByText("Bu kartani ko'rishga ruxsatingiz yo'q")).toBeInTheDocument();
@@ -70,6 +96,25 @@ describe("F.8.3 holatlar: topilmadi / ruxsat yo'q / boshqa bo'lim (F.9.5.3)", ()
 });
 
 describe('F.6.2 jonli yangilanish (realtime)', () => {
+  it("F.6.2.6: avval saqlangan maydonni keyin boshqa xodim o'zgartirsa — yangi qiymat ko'rinadi (eski qoralama qaytmaydi)", async () => {
+    unregister = registerClientCardRealtime();
+    const { store, user, socket } = renderCard();
+    const input = await nameInput();
+    await user.clear(input);
+    await user.type(input, 'Meniki');
+    await waitFor(() => expect(store.card.name).toBe('Meniki'), { timeout: 3000 });
+    await waitFor(() =>
+      expect(screen.getByRole('status', { name: 'Saqlash holati' })).toHaveAttribute(
+        'data-status',
+        'saved',
+      ),
+    );
+    // 6 s dan keyin (o'z aks-sadosi oynasidan tashqari) boshqa xodim ismni o'zgartirdi.
+    store.card = { ...store.card, name: 'Boshqaniki', version: store.card.version + 1 };
+    act(() => socket.serverEmit('client.updated', { clientId: store.card.id, fields: ['name'] }));
+    await waitFor(() => expect(input).toHaveValue('Boshqaniki'), { timeout: 3000 });
+  });
+
   it('F.6.2.6: client.updated — karta yangilanadi, tahrirlanayotgan maydon ustidan yozilmaydi', async () => {
     unregister = registerClientCardRealtime();
     const { store, user, socket } = renderCard();
@@ -99,6 +144,25 @@ describe('F.6.2 jonli yangilanish (realtime)', () => {
       }),
     );
     expect(await screen.findByText(/Boshqa xodim bu kartani o'zgartirdi/)).toBeInTheDocument();
+  });
+
+  it("o'z saqlashimizning aks-sadosi PATCH javobidan OLDIN kelsa ham banner chiqmaydi", async () => {
+    const { store, user, socket } = renderCard();
+    const input = await nameInput();
+    // Haqiqiy backendda socket hodisasi PATCH javobidan oldin keladi (tranzaksiya ichida e'lon).
+    server.use(http.patch(`${API}/clients/:id`, () => new Promise<Response>(() => undefined)));
+    await user.type(input, '!');
+    await waitFor(
+      () =>
+        expect(screen.getByRole('status', { name: 'Saqlash holati' })).toHaveAttribute(
+          'data-status',
+          'saving',
+        ),
+      { timeout: 3000 },
+    );
+    act(() => socket.serverEmit('client.updated', { clientId: store.card.id, fields: ['name'] }));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByText(/Boshqa xodim bu kartani o'zgartirdi/)).not.toBeInTheDocument();
   });
 
   it("client.segment_moved — «boshqa bo'limga o'tkazildi»", async () => {

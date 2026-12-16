@@ -4,6 +4,7 @@ import { CHANNELS } from '@azauto/shared';
 import { useLocale } from '@/app/preferences';
 import { formatDate } from '@/lib/format';
 import { Badge, Button, Checkbox } from '@/ui';
+import { ChannelIcon } from '../../icons';
 import { waitParts } from '../wait';
 import type { DealCard } from '../types';
 
@@ -49,14 +50,15 @@ export const UnsortedRow = memo(function UnsortedRow({
           onChange={() => onToggle(card.dealId)}
         />
       )}
+      <ChannelIcon channel={card.channel} large />
       <div className="unsorted-row__main">
         <div className="unsorted-row__head">
           <strong className="unsorted-row__client">{card.clientName}</strong>
           <span className="unsorted-row__number">{t('row.number', { number: card.number })}</span>
           {card.channel && (
-            <Badge tone="info">
+            <span className="unsorted-row__channel">
               {isKnownChannel(card.channel) ? t(`channels.${card.channel}`) : card.channel}
-            </Badge>
+            </span>
           )}
           {card.needsReply && <Badge tone="warning">{t('row.needsReply')}</Badge>}
         </div>
@@ -74,6 +76,7 @@ export const UnsortedRow = memo(function UnsortedRow({
       </div>
       <Button
         variant="primary"
+        className="unsorted-row__accept"
         loading={accepting}
         aria-label={t('row.acceptFor', { name: card.clientName })}
         onClick={() => onAccept(card.dealId)}

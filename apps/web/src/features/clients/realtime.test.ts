@@ -56,17 +56,20 @@ describe('registerClientsRealtime (F.6.2)', () => {
     expect(stale(clientKeys.list('RETAIL', { tab: 'ALL' }))).toBe(true);
   });
 
-  it("client.assigned: ro'yxat bekor; menga biriktirilsa toast", () => {
+  it("client.assigned: ro'yxat bekor; o'z toasti YO'Q (yangi mas'ulga faqat DEAL_ASSIGNED bildirishnomasi)", async () => {
     const me = makeUser();
     setSession({ accessToken: makeAccessToken(), user: me });
     toastStore.clear();
-    emit('client.assigned', { clientIds: ['c1', 'c2'], from: null, to: me.id, segment: 'RETAIL' });
+    emit('client.assigned', {
+      clientIds: ['c1', 'c2'],
+      from: null,
+      to: me.id,
+      actorId: null,
+      segment: 'RETAIL',
+    });
     expect(stale(clientKeys.counts('RETAIL', {}))).toBe(true);
-    expect(toastStore.getSnapshot().map((t) => t.message)).toEqual([
-      'Sizga 2 ta mijoz biriktirildi',
-    ]);
-    toastStore.clear();
-    emit('client.assigned', { clientIds: ['c1'], from: me.id, to: 'other', segment: 'RETAIL' });
+    await new Promise((r) => setTimeout(r, 20));
+    // Server xuddi shu shartda bildirishnoma yaratadi — ikkinchi toast takror bo'lardi.
     expect(toastStore.getSnapshot()).toHaveLength(0);
   });
 

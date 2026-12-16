@@ -103,6 +103,12 @@ describe('tur xaritasi (3.16.2, S.4.3)', () => {
     expect(
       notificationLink({ ...base, type: 'COMPLAINT', client, data: { url: '//evil.example' } }),
     ).toBe('/clients/c1');
+    // `/\\evil` — brauzer `//evil` deb o'qiydi (T5: React Router «External navigation» xatosi).
+    for (const url of ['/\\evil.example', '/\t/evil.example', 'javascript:alert(1)']) {
+      expect(notificationLink({ ...base, type: 'COMPLAINT', client, data: { url } })).toBe(
+        '/clients/c1',
+      );
+    }
   });
 });
 

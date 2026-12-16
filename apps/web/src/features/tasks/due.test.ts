@@ -12,7 +12,13 @@ describe('F.8.2 due: muddat yozuvi va ustun', () => {
     // 00:10 ertaga Toshkent = 19:10Z
     expect(dueLabel('2026-12-14T19:10:00.000Z', ctx)).toEqual({ kind: 'tomorrow', time: '00:10' });
     const far = dueLabel('2026-12-20T05:00:00.000Z', ctx);
-    expect(far).toMatchObject({ kind: 'date', time: '10:00' });
+    expect(far).toEqual({ kind: 'date', date: '20.12', time: '10:00' });
+    // Ruschada ham «dd.mm»; zona chegarasi: 21.12 00:30 Toshkent = 20.12 19:30Z.
+    expect(dueLabel('2026-12-20T19:30:00.000Z', { ...ctx, locale: 'ru' })).toEqual({
+      kind: 'date',
+      date: '21.12',
+      time: '00:30',
+    });
   });
 
   it("T6: ustun server `now` va `tomorrowStartsAt` bo'yicha (3.28: 23:45 bugun, 00:10 keyingi, 23:00 o'tgan)", () => {

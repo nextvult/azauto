@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchTerm } from '@/lib/useSearchQuery';
 import { Button, Field, Input, Spinner } from '@/ui';
 import { useClientSearch } from '../queries';
+import { IconSearch } from './icons';
 import type { ClientOption } from '../types';
 
 export type ClientPickerProps = {
@@ -20,9 +21,9 @@ export function ClientPicker({ value, onChange, error }: ClientPickerProps) {
 
   if (value) {
     return (
-      <div className="ui-field">
-        <span>{t('dialog.client')}</span>
-        <div className="task-card__meta">
+      <div className="task-dialog-client">
+        <span className="task-dialog-client__label">{t('dialog.client')}</span>
+        <div className="task-dialog-client__value">
           <strong>
             #{value.number} {value.name}
           </strong>
@@ -37,6 +38,9 @@ export function ClientPicker({ value, onChange, error }: ClientPickerProps) {
   const items = search.data?.items ?? [];
   return (
     <div className="task-client-picker">
+      <span className="task-client-picker__icon" aria-hidden="true">
+        <IconSearch />
+      </span>
       <Field label={t('dialog.client')} hint={t('dialog.clientHint')} error={error} required>
         <Input
           type="search"

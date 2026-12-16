@@ -15,6 +15,7 @@ import {
   setupStages,
 } from '../testing/handlers';
 import BoardPage from './BoardPage';
+import { registerBoardSlots } from './slots';
 
 const ROUTE = '/deals';
 
@@ -66,6 +67,21 @@ describe("BoardPage — ko'rinish", () => {
     );
     expect(screen.getByLabelText('Vazifasizlar (2)')).toBeInTheDocument();
     expect(within(column('Qiziqdi')).getByText("Murojaat yo'q")).toBeInTheDocument();
+  });
+
+  it('izoh qatori: «Javob kerak» va ulangan `Legend` sloti (3-modul belgilari)', async () => {
+    const { board } = basicBoard();
+    mockBoard(board);
+    const off = registerBoardSlots({ Legend: () => <span>vazifa-belgilari</span> });
+    try {
+      setup();
+      await findColumn('Yangi');
+      const legend = document.querySelector('.deal-legend') as HTMLElement;
+      expect(legend).toHaveTextContent('Javob kerak');
+      expect(within(legend).getByText('vazifa-belgilari')).toBeInTheDocument();
+    } finally {
+      off();
+    }
   });
 
   it('doska yuklanmasa xato va qayta urinish', async () => {
@@ -154,7 +170,10 @@ describe('BoardPage — ustun sahifalari', () => {
     const seen = mockColumn(() => ({ items: [more], nextCursor: null }));
     const { user } = setup();
     const col = await findColumn('Yangi');
-    await user.click(within(col).getByRole('button', { name: 'Yana yuklash' }));
+    const moreButton = within(col).getByRole('button', { name: 'Yana yuklash' });
+    // Sentinel ro'yxat bilan bitta aylanadigan konteynerda: ustun pastiga aylantirilgandagina ko'rinadi.
+    expect(moreButton.closest('.deal-list-scroll')).not.toBeNull();
+    await user.click(moreButton);
     expect(await within(col).findByRole('article', { name: 'Keyingi Sahifa' })).toBeInTheDocument();
     expect(seen).toHaveLength(1);
     expect(seen[0]!.url.pathname).toBe(`/api/v1/deals/board/stages/${s1!.id}`);
@@ -174,6 +193,42 @@ describe('BoardPage — ustun sahifalari', () => {
     await user.click(within(col).getByRole('button', { name: 'Eskilar (2)' }));
     expect(await within(col).findByRole('article', { name: 'Eski Mijoz' })).toBeInTheDocument();
     expect(seen[0]!.url.searchParams.get('old')).toBe('true');
+  });
+
+  it("filtr o'zgarib yangi javob kelguncha (eski doska ko'rinadi) ustun ochilmaydi: eski kursor yangi filtr bilan so'ralmaydi", async () => {
+    const [s1] = setupStages(['Yangi']);
+    const old = [makeDealCard({ clientName: 'Eski Kartochka' })];
+    const found = makeDealCard({ clientName: 'Topilgan' });
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    mockBoard(async (url) => {
+      if (url.searchParams.get('q') !== 'to') {
+        return makeBoard([makeStageColumn(s1!.id, old, { count: 5, nextCursor: 'c1' })]);
+      }
+      await gate;
+      return makeBoard([makeStageColumn(s1!.id, [found])]);
+    });
+    const seen = mockColumn(() => ({ items: [], nextCursor: null }));
+    const { user, router } = setup();
+    const col = await findColumn('Yangi');
+    expect(within(col).getByRole('button', { name: 'Yana yuklash' })).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Qidirish'), 'to');
+    await waitFor(() => expect(router.state.location.search).toBe('?q=to'));
+    // Eski natija hali ko'rinadi (placeholder), lekin uni «ochib» bo'lmaydi.
+    await waitFor(() =>
+      expect(
+        within(column('Yangi')).queryByRole('button', { name: 'Yana yuklash' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(cardIn(column('Yangi'), 'Eski Kartochka')).toBeInTheDocument();
+
+    release();
+    expect(
+      await within(column('Yangi')).findByRole('article', { name: 'Topilgan' }),
+    ).toBeInTheDocument();
+    expect(cardIn(column('Yangi'), 'Eski Kartochka')).toBeNull();
+    expect(seen).toHaveLength(0);
   });
 
   it("20 dan ko'p kartochka virtual ro'yxatda (aria-setsize — to'liq son)", async () => {

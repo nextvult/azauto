@@ -21,4 +21,10 @@ export const conversationKeys = {
   owners: ['conversations', 'owners'] as const,
   /** Tayyor javoblar (`GET /templates`): joriy segment uchun. */
   quickReplies: (s: Segment) => ['conversations', s, 'quick-replies'] as const,
+  /**
+   * Menyu sanoqlari (`GET /badges`, 3.19) prefiksi — `notifications/keys.ts` dagi `badgeKeys.all`
+   * bilan bir xil (feature'lar bir-birini import qilmaydi). Server suhbat o'qilganda/yangi xabarda
+   * `badges.changed` yubormaydi, shuning uchun «Suhbatlar» sanog'ini shu modul yangilaydi.
+   */
+  navBadges: ['badges'] as const,
 };

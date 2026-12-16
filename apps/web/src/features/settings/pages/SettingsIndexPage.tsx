@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, Field, Input } from '@/ui';
-import { SectionLinks } from '../components/SectionLinks';
+import { EmptyState } from '@/ui';
+import { SectionLinks, SectionSearch } from '../components/SectionLinks';
 import { searchSections, useVisibleSections } from '../sections';
 
 /**
@@ -16,20 +16,13 @@ export default function SettingsIndexPage() {
 
   return (
     <div className="settings-index">
-      <Field label={t('search.label')}>
-        <Input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('search.placeholder')}
-        />
-      </Field>
+      <SectionSearch value={query} onChange={setQuery} />
       {visible.length === 0 ? (
         <EmptyState title={t('noSections')} />
       ) : found.length === 0 ? (
         <EmptyState title={t('search.empty')} />
       ) : (
-        <SectionLinks sections={found} withDescriptions />
+        <SectionLinks sections={found} />
       )}
     </div>
   );

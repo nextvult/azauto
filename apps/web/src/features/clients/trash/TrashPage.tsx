@@ -18,6 +18,7 @@ import {
   VisuallyHidden,
   type TableColumn,
 } from '@/ui';
+import { ClientsIcon } from '../icons';
 import type { TrashedClient } from '../types';
 import '../clients.css';
 import { useRestoreClient, useTrashList } from './queries';
@@ -63,7 +64,7 @@ export default function TrashPage() {
       header: t('columns.client'),
       cell: (c) => (
         <>
-          <div>{c.name}</div>
+          <div className="clients-trash__name">{c.name}</div>
           <div className="clients-muted">
             {t('merge.number', { number: c.number })} · {c.primaryPhone ?? t('row.noPhone')}
           </div>
@@ -98,6 +99,7 @@ export default function TrashPage() {
       cell: (c) => (
         <Button
           variant="secondary"
+          data-size="sm"
           aria-label={t('trash.restoreFor', { name: c.name })}
           loading={restore.isPending && restore.variables === c.id}
           disabled={restore.isPending && restore.variables !== c.id}
@@ -112,13 +114,22 @@ export default function TrashPage() {
   const taken = failure ? phoneTakenOf(failure.error) : null;
 
   return (
-    <section className="clients-page" aria-label={t('trash.title')}>
-      <div className="clients-header">
-        <Link className="ui-button" data-variant="ghost" to="/clients">
-          {t('trash.back')}
-        </Link>
+    <section className="clients-page clients-trash" aria-label={t('trash.title')}>
+      <div className="clients-head">
+        <span className="clients-head__icon" aria-hidden="true">
+          <ClientsIcon name="cart" size="lg" />
+        </span>
+        <div className="clients-head__text">
+          <h2>{t('trash.title')}</h2>
+          <p>{t('trash.description')}</p>
+        </div>
+        <div className="clients-head__actions">
+          <Link className="ui-button" data-variant="ghost" to="/clients">
+            <ClientsIcon name="chevronLeft" />
+            {t('trash.back')}
+          </Link>
+        </div>
       </div>
-      <p className="clients-muted">{t('trash.description')}</p>
 
       {failure &&
         (taken ? (
