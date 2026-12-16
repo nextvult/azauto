@@ -35,8 +35,13 @@ export async function scheduleStaff(): Promise<void> {
     { pattern: '40 3 * * *', tz },
     { name: STAFF_JOBS.activityCleanup },
   );
-  // Worker ishga tushganda: o'chiq turgan kunlar darhol yopilsin (5.8.5).
-  await q.add(STAFF_JOBS.autoClose, {}, { jobId: `${STAFF_JOBS.autoClose}:start:${Date.now()}` });
+  // Worker ishga tushganda: o'chiq turgan kunlar darhol yopilsin (5.8.5). Bu safar hamma o'tgan
+  // kunlar ko'riladi (`full`); har 10 daqiqalik ish esa faqat oxirgi kunlarni ko'radi.
+  await q.add(
+    STAFF_JOBS.autoClose,
+    { full: true },
+    { jobId: `${STAFF_JOBS.autoClose}:start:${Date.now()}` },
+  );
 }
 
 /** 5.7.8: 400 kundan eski faollik o'chiriladi (belgilar va yopilgan oylar saqlanadi). */
@@ -60,7 +65,9 @@ export async function processStaff(job: Job): Promise<unknown> {
     case STAFF_JOBS.flushActivity:
       return flushActivity();
     case STAFF_JOBS.autoClose:
-      return autoCloseAttendance();
+      return autoCloseAttendance({
+        full: (job.data as { full?: boolean } | undefined)?.full === true,
+      });
     case STAFF_JOBS.activityCleanup:
       return cleanupActivity();
     default:

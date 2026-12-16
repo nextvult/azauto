@@ -11,10 +11,11 @@ import { advisoryLock, isUniqueViolation, prisma, withTx, type Tx } from '../../
 import type { ShiftProvider } from '../../lib/shift.js';
 import { addDays, localDate } from '../../lib/time.js';
 import { writeAudit } from '../audit/audit.service.js';
+import { money } from '../sales/money.js';
 import { getSetting } from '../settings/settings.service.js';
 import {
   clock,
-  dayStart,
+  dayClock,
   dbDate,
   fromDbDate,
   hasPerm,
@@ -119,14 +120,15 @@ export async function getWorkDay(userId: string, date: string): Promise<WorkDay>
   const snap = await scheduleCache.get();
   const offs = await offsFor(snap, [userId], date);
   const d = resolveDay(snap, userId, date, offs);
-  const start = dayStart(date, snap.tz);
+  // Mahalliy sana + `HH:mm` + zona → UTC (yozgi vaqtga o'tish kunida ham to'g'ri).
+  const dc = dayClock(date, snap.tz);
   return {
     date,
     employed: d.employed,
     isDayOff: d.isDayOff,
     dayOffSource: d.dayOffSource,
-    start: new Date(start.getTime() + hhmmMs(d.startTime)),
-    end: new Date(start.getTime() + hhmmMs(d.endTime)),
+    start: dc.toUtc(hhmmMs(d.startTime)),
+    end: dc.toUtc(hhmmMs(d.endTime)),
     dailyNormMinutes: d.dailyNormMinutes,
   };
 }
@@ -205,7 +207,7 @@ function scheduleView(
     dailyNormMinutes: base.dailyNormMinutes,
     effectiveNormMinutes: normMinutes(base, defaults.lunchMinutes),
     weeklyDaysOff: base.weeklyDaysOff,
-    ...(withSalary ? { salaryUzs: Number(base.salaryUzs).toFixed(2) } : {}),
+    ...(withSalary ? { salaryUzs: money(base.salaryUzs) } : {}),
     version,
   };
 }
@@ -325,7 +327,7 @@ export async function putSchedule(
     afterSchedule(tx, userId, validFrom.slice(0, 7));
     return saved;
   });
-  return { ...toVersionRow(result), salaryUzs: Number(result.salaryUzs).toFixed(2) };
+  return { ...toVersionRow(result), salaryUzs: money(result.salaryUzs) };
 }
 
 function afterSchedule(tx: Tx | undefined, userId: string, month: string): void {
@@ -340,8 +342,17 @@ function afterSchedule(tx: Tx | undefined, userId: string, month: string): void 
  * 5.3.3: xodim yaratilganda birinchi versiya, faolsizlantirilsa yoki o'chirilsa `active = false`,
  * qayta yoqilsa oxirgi faol versiya qiymatlari bilan `active = true`. Hodisa payloadiga emas,
  * xodimning joriy holatiga qaraydi: qayta urinish va tartib almashishi natijani buzmaydi.
+ *
+ * Rol o'zgarishi (5.19.2: `user.updated` `role`) ham shu qoida bilan: kuzatiladigan roldan
+ * chiqsa — bugundan `active = false`; kuzatilmaydigan roldan (masalan `ADMIN`) kuzatiladiganga
+ * o'tsa — birinchi versiya **bugundan** (`validFrom = bugun`), yaratilgan kundan emas: aks holda
+ * admin bo'lib ishlagan o'tgan kunlar «kelmagan» bo'lib chiqardi. Yaratilgan kun faqat xodim
+ * kuzatiladigan rol bilan yaratilgan bo'lsa olinadi (`createdRole` — `user.created` payloadidan).
  */
-export async function syncEmployment(userId: string): Promise<void> {
+export async function syncEmployment(
+  userId: string,
+  o: { createdRole?: Role } = {},
+): Promise<void> {
   const [defaults, c] = await Promise.all([getSetting('staff.defaultSchedule'), clock()]);
   let changedFrom: string | null = null;
   await withTx(undefined, async (tx) => {
@@ -358,7 +369,9 @@ export async function syncEmployment(userId: string): Promise<void> {
     ).map(toVersionRow);
     if (!rows.length) {
       if (!tracked) return;
-      const validFrom = localDate(user.createdAt, c.tz);
+      const createdTracked = o.createdRole !== undefined && isTrackedRole(o.createdRole);
+      const createdDay = localDate(user.createdAt, c.tz);
+      const validFrom = createdTracked && createdDay < c.today ? createdDay : c.today;
       await tx.workScheduleVersion.create({
         data: {
           userId,

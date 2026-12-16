@@ -24,9 +24,9 @@ describe('5-modul shartnomasi (S.3.6)', () => {
       source: 'masterBot',
       inZone: true,
     });
-    const keys = await redis.keys(`act:${todayLocal()}:${op.id}:EXTERNAL:ext:masterBot`);
-    expect(keys).toHaveLength(1);
-    expect(await redis.hget(`actmeta:${keys[0]}`, 'inZone')).toBe('1');
+    // Zonadagi tashqi faollik alohida kalitda (`extz:`), zonasizi (`ext:`) yozilmagan.
+    const keys = await redis.keys(`act:${todayLocal()}:${op.id}:EXTERNAL:*`);
+    expect(keys).toEqual([`act:${todayLocal()}:${op.id}:EXTERNAL:extz:masterBot`]);
   });
 
   it('kanonik eksportlar va lib/shift provayderi bir xil natija beradi', async () => {

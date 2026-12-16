@@ -24,13 +24,67 @@ export interface Clock {
 export async function clock(now = new Date()): Promise<Clock> {
   const tz = await getCompanyTimezone();
   const today = localDate(now, tz);
-  return { tz, now, today, nowMs: now.getTime() - dayStart(today, tz).getTime() };
+  return { tz, now, today, nowMs: dayClock(today, tz).toWall(now) };
 }
 
 /** Mahalliy kun boshi (00:00) UTC lahza sifatida. */
 export function dayStart(date: string, tz: string): Date {
   return zonedTimeToUtc(date, '00:00', tz);
 }
+
+const DAY_MS = 86_400_000;
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * Kun ichidagi **mahalliy soat** (devor soati) bo'yicha ms va UTC lahza o'rtasidagi o'girish.
+ * Davomat hisobi (`computeDay`), faollik bitlari (`HH:mm` daqiqasi) va jadval (`HH:mm`) shu
+ * o'lchovda. Yozgi vaqtga o'tadigan kunda (23 yoki 25 soatlik kun) `dayStart + ms` bir soatga
+ * siljiydi, shuning uchun o'sha kunlar `Intl` orqali hisoblanadi. Boshqa kunlarda (va DST'siz
+ * zonalarda, masalan `Asia/Tashkent`) oddiy qo'shish — natija avvalgidek.
+ */
+export interface DayClock {
+  date: string;
+  /** Mahalliy kun boshi (UTC ms). */
+  base: number;
+  /** UTC lahza → kun boshidan mahalliy soat bo'yicha ms. */
+  toWall(at: Date): number;
+  /** Kun boshidan mahalliy soat bo'yicha ms → UTC lahza. */
+  toUtc(ms: number): Date;
+}
+
+export function dayClock(date: string, tz: string): DayClock {
+  const base = dayStart(date, tz).getTime();
+  const regular = dayStart(addDays(date, 1), tz).getTime() - base === DAY_MS;
+  if (regular) {
+    return { date, base, toWall: (at) => at.getTime() - base, toUtc: (ms) => new Date(base + ms) };
+  }
+  const dayUtc = Date.parse(`${date}T00:00:00Z`);
+  return {
+    date,
+    base,
+    toWall(at) {
+      const p = zonedParts(at, tz);
+      const days = (Date.UTC(p.year, p.month - 1, p.day) - dayUtc) / DAY_MS;
+      const msPart = ((at.getTime() % 1000) + 1000) % 1000;
+      return days * DAY_MS + ((p.hour * 60 + p.minute) * 60 + p.second) * 1000 + msPart;
+    },
+    toUtc(ms) {
+      const days = Math.floor(ms / DAY_MS);
+      const rest = ms - days * DAY_MS;
+      const sec = Math.floor(rest / 1000);
+      const hms = `${pad2(Math.floor(sec / 3600))}:${pad2(Math.floor(sec / 60) % 60)}:${pad2(sec % 60)}`;
+      return new Date(zonedTimeToUtc(addDays(date, days), hms, tz).getTime() + (rest % 1000));
+    },
+  };
+}
+
+/** Mahalliy sana + `HH:mm` → UTC lahza (DST'ga to'g'ri). */
+export const localTimeUtc = (date: string, hhmm: string, tz: string): Date =>
+  zonedTimeToUtc(date, hhmm, tz);
+
+/** Mahalliy sana + kun ichidagi daqiqa (0–1439) → UTC lahza (DST'ga to'g'ri). */
+export const localMinuteUtc = (date: string, minute: number, tz: string): Date =>
+  zonedTimeToUtc(date, `${pad2(Math.floor(minute / 60))}:${pad2(minute % 60)}`, tz);
 
 /** Mahalliy kun ichidagi daqiqa (0–1439) va sana. */
 export function localMinute(at: Date, tz: string): { date: string; minute: number } {

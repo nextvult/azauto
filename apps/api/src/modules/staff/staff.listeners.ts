@@ -39,7 +39,8 @@ export function registerStaff(): void {
     domainEvents.on(
       ev,
       async (p) => {
-        await syncEmployment(p.userId);
+        // Yaratilgandagi rol: birinchi versiya yaratilgan kundanmi yoki bugundanmi (5.3.3).
+        await syncEmployment(p.userId, 'role' in p ? { createdRole: p.role } : {});
         await bumpUser(p.userId);
       },
       { id: `5.staff.${ev}`, mode: 'async' },

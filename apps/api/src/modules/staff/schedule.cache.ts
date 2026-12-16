@@ -1,5 +1,4 @@
 import type { DayOffSource, Role } from '@azauto/shared';
-import { isTrackedRole } from '@azauto/shared';
 import type { Redis } from 'ioredis';
 import { logger } from '../../lib/logger.js';
 import { prisma } from '../../lib/prisma.js';
@@ -251,9 +250,11 @@ export function resolveDay(
 ): ResolvedDay {
   const list = snap.versions.get(userId);
   const v = versionAt(list, date);
+  // «Ishda» — o'sha kungi versiya bo'yicha (5.3.3), joriy rol bo'yicha emas: operator admin bo'lsa
+  // `syncEmployment` bugundan `active = false` yozadi, o'tgan oylar esa «ishda» bo'lib qoladi.
+  // Versiyasi yo'q xodim (hech qachon kuzatilmagan rol) — «ishda emas».
   const user = snap.users.get(userId);
-  const tracked = !!user && isTrackedRole(user.role);
-  const employed = tracked && !!v && v.active;
+  const employed = !!user && !!v && v.active;
   const vals = v?.active ? v : valuesVersion(list, date);
   const base = vals ?? {
     startTime: snap.defaults.start,

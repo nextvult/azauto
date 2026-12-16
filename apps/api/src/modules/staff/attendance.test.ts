@@ -1,5 +1,5 @@
 import { computeDay, type DayInput } from '@azauto/shared';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { actorFor } from '../../../test/actor.js';
 import { api, bearer, createAndLogin, createUser } from '../../../test/helpers.js';
 import {
@@ -17,18 +17,22 @@ import {
   todayLocal,
 } from '../../../test/staff.js';
 import { SYSTEM_ACTOR } from '../../lib/actor.js';
-import { prisma } from '../../lib/prisma.js';
+import { prisma, transaction } from '../../lib/prisma.js';
+import { redis } from '../../lib/redis.js';
 import { staff } from '../../lib/staff.js';
+import { zonedTimeToUtc } from '../../lib/time.js';
 import { flushActivity, recordActivity } from './activity.js';
 import {
   attendanceDays,
   attendanceReminders,
   attendanceService,
+  createAdminMark,
   getTodayAttendance,
 } from './attendance.service.js';
 import { setDayOff } from './schedule.service.js';
 
 beforeEach(resetStaff);
+afterEach(() => vi.restoreAllMocks());
 
 const NET = (ip: string) => ({
   ip,
@@ -540,5 +544,134 @@ describe('davomat eslatmalari sharti (5.11)', () => {
     // Admin kuzatilmaydi.
     await createUser({ role: 'ADMIN' });
     expect((await attendanceReminders.teamDigest(t)).notArrived).toHaveLength(1);
+  });
+});
+
+describe('tuzatishlar: ping, tranzaksiya, eslatmalar, DST (Tuzatuvchi-5)', () => {
+  const BERLIN = 'Europe/Berlin';
+  const berlin = (date: string, time: string) => zonedTimeToUtc(date, time, BERLIN);
+
+  it("ping: Redis o'chiq bo'lsa ham 204 (5.8.3); IP o'rganish (bazada) ishlayveradi", async () => {
+    await setSettings({ 'attendance.officeLocations': [LOC] });
+    const op = await staffUser('OPERATOR');
+    const s = await loginAs(op.login, 'WEB', '44.44.44.1');
+    const realSet = redis.set.bind(redis);
+    const spy = vi
+      .spyOn(redis, 'set')
+      .mockImplementation(((key: string, ...rest: unknown[]) =>
+        key.startsWith('att:ping:')
+          ? Promise.reject(new Error('redis yo`q'))
+          : (realSet as (...a: unknown[]) => unknown)(key, ...rest)) as never);
+    const r = await papi()
+      .post('/api/v1/attendance/ping')
+      .set(bearer(s.accessToken))
+      .set('X-Forwarded-For', '44.44.44.1')
+      .send({ ...north(20), accuracyM: 10 });
+    expect(r.status).toBe(204);
+    expect(spy.mock.calls.some(([key]) => String(key).startsWith('att:ping:'))).toBe(true);
+    const l = await prisma.learnedOfficeNetwork.findMany();
+    expect(l.map((x) => [x.ip, x.reason])).toEqual([['44.44.44.1', 'GPS_CONFIRMED']]);
+  });
+
+  it('checkIn/checkOut va createAdminMark opts.tx bilan shu tranzaksiyada ishlaydi (S.1.4)', async () => {
+    await setSettings({ 'attendance.officeLocations': [LOC] });
+    const c = await staffUser('COURIER');
+    const bot = { ...actorFor(c), permissions: new Set(['attendance.self'] as const) } as never;
+    // Tashqi tranzaksiya bekor bo'lsa belgi ham yo'q.
+    await expect(
+      transaction(async (tx) => {
+        await attendanceService.checkIn({ userId: c.id, via: 'BOT', location: north(5) }, bot, {
+          tx,
+        });
+        expect(await tx.attendanceMark.count({ where: { userId: c.id } })).toBe(1);
+        throw new Error('bekor');
+      }),
+    ).rejects.toThrow('bekor');
+    expect(await prisma.attendanceMark.count({ where: { userId: c.id } })).toBe(0);
+    // Commit bo'lsa — IN va OUT bitta tranzaksiyada.
+    await transaction(async (tx) => {
+      await attendanceService.checkIn({ userId: c.id, via: 'BOT', location: north(5) }, bot, {
+        tx,
+      });
+      await attendanceService.checkOut({ userId: c.id, via: 'BOT', location: north(5) }, bot, {
+        tx,
+      });
+    });
+    expect(
+      (
+        await prisma.attendanceMark.findMany({ where: { userId: c.id }, orderBy: { at: 'asc' } })
+      ).map((m) => m.kind),
+    ).toEqual(['IN', 'OUT']);
+    const op = await staffUser('OPERATOR');
+    await expect(
+      transaction(async (tx) => {
+        await createAdminMark(
+          SYSTEM_ACTOR,
+          { userId: op.id, at: at(dayOffset(-1), '09:00').toISOString(), kind: 'IN' },
+          { tx },
+        );
+        throw new Error('bekor');
+      }),
+    ).rejects.toThrow('bekor');
+    expect(await prisma.attendanceMark.count({ where: { userId: op.id } })).toBe(0);
+    expect(await prisma.auditLog.count({ where: { action: 'attendance.mark_create' } })).toBe(0);
+  });
+
+  it('eslatmalar staff.hiddenUserIds dagi xizmat akkauntlariga yuborilmaydi (5.2.4, 5.11)', async () => {
+    const t = todayLocal();
+    const op = await staffUser('OPERATOR', { weeklyDaysOff: [] });
+    const svc = await staffUser('OPERATOR', { weeklyDaysOff: [] });
+    const m = await staffUser('MASTER', { weeklyDaysOff: [] });
+    const svcM = await staffUser('MASTER', { weeklyDaysOff: [] });
+    await setSettings({ 'staff.hiddenUserIds': [svc.id, svcM.id] });
+    expect(
+      (await attendanceReminders.staffNotStarted(at(t, '09:10'))).map((x) => x.userId),
+    ).toEqual([op.id]);
+    expect(
+      (await attendanceReminders.fieldNotCheckedIn(at(t, '10:00'))).map((x) => [x.userId, x.level]),
+    ).toEqual([
+      [m.id, 'SELF'],
+      [m.id, 'ADMINS'],
+    ]);
+  });
+
+  it("DST (Europe/Berlin, 2026-03-29): eslatma va kunlik hisob smenani mahalliy vaqt bo'yicha oladi", async () => {
+    const d = '2026-03-29'; // 02:00 → 03:00, kun 23 soat
+    const op = await staffUser('OPERATOR', { weeklyDaysOff: [], start: '09:00', end: '18:00' });
+    const late = await staffUser('OPERATOR', { weeklyDaysOff: [], start: '09:00', end: '18:00' });
+    await setSettings({ 'company.timezone': BERLIN });
+    // Eslatma: 09:05 (mahalliy) da «ish boshlamadi», jadval boshi 09:00 CEST = 07:00Z.
+    const rem = await attendanceReminders.staffNotStarted(berlin(d, '09:05'));
+    expect(rem.map((x) => [x.userId, x.scheduleStart.toISOString()]).sort()).toEqual(
+      [op.id, late.id].sort().map((id) => [id, '2026-03-29T07:00:00.000Z']),
+    );
+    expect(await attendanceReminders.staffNotStarted(berlin(d, '09:04'))).toEqual([]);
+    // Kunlik hisob: 09:30 da keldi, 12:00 da ketdi → 30 daq kech, 150 daq ishlagan.
+    for (const [kind, time] of [
+      ['IN', '09:30'],
+      ['OUT', '12:00'],
+    ] as const) {
+      await prisma.attendanceMark.create({
+        data: {
+          userId: late.id,
+          date: new Date(`${d}T00:00:00Z`),
+          at: berlin(d, time),
+          kind,
+          method: 'ADMIN',
+        },
+      });
+    }
+    await activity(late.id, d, range('09:30', '12:00'));
+    const days = await attendanceDays(actorFor(late), { month: '2026-03' });
+    const day = days.days.find((x) => x.date === d)!;
+    expect(day).toMatchObject({ lateMinutes: 30, workedMinutes: 150 });
+    expect(day.firstAt).toEqual(berlin(d, '09:30'));
+    expect(day.lastAt).toEqual(berlin(d, '12:00'));
+    await setSettings({ 'company.timezone': 'Asia/Tashkent' });
+    // Toshkent natijasi avvalgidek: jadval boshi = mahalliy 09:00.
+    const t = todayLocal();
+    expect(
+      (await attendanceReminders.staffNotStarted(at(t, '09:05'))).map((x) => x.scheduleStart),
+    ).toEqual([at(t, '09:00'), at(t, '09:00')]);
   });
 });
