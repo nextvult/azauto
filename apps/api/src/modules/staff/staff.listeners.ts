@@ -61,10 +61,6 @@ export function registerStaff(): void {
     id: '5.staff.rate',
     mode: 'afterCommit',
   });
-  domainEvents.on('payroll.work_changed', (p) => bumpUser(p.userId, p.month), {
-    id: '5.staff.work_changed',
-    mode: 'afterCommit',
-  });
 
   // 5.7.6: xabar va qo'ng'iroq faolligi (zonasiz nuqtalar; qo'ng'iroqning har daqiqasi).
   domainEvents.on(

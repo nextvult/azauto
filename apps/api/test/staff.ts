@@ -2,7 +2,7 @@ import type { ActivityKind, DeviceType, Role, ZoneReason } from '@azauto/shared'
 import supertest from 'supertest';
 import { createApp } from '../src/app.js';
 import { prisma } from '../src/lib/prisma.js';
-import { registerStaffPort, resetPayrollSources, resetStaffPort } from '../src/lib/staff.js';
+import { registerStaffPort, resetStaffPort } from '../src/lib/staff.js';
 import { addDays, localDate, zonedTimeToUtc } from '../src/lib/time.js';
 import { recordActivity, resetActivityLru } from '../src/modules/staff/activity.js';
 import { getTodayAttendance } from '../src/modules/staff/attendance.service.js';
@@ -29,7 +29,6 @@ export function resetStaff(): void {
   registerStaffPort({ getTodayAttendance, recordActivity });
   scheduleCache.invalidateLocal();
   resetActivityLru();
-  resetPayrollSources();
 }
 
 export { resetStaffPort };
@@ -155,12 +154,7 @@ export async function mark(
   time: string,
   kind: 'IN' | 'OUT',
   method:
-    | 'AUTO_NETWORK'
-    | 'MANUAL_NETWORK'
-    | 'ADMIN'
-    | 'AUTO_CLOSE'
-    | 'AUTO_ANY'
-    | 'BOT_GPS' = 'MANUAL_NETWORK',
+    'AUTO_NETWORK' | 'MANUAL_NETWORK' | 'ADMIN' | 'AUTO_CLOSE' | 'AUTO_ANY' = 'MANUAL_NETWORK',
   deletedAt: Date | null = null,
 ) {
   return prisma.attendanceMark.create({

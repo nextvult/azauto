@@ -30,8 +30,6 @@ declare module '../../lib/domainEvents.js' {
     'payroll.input_changed': { userId: string; month: string; kind: 'FINE' | 'ADJUSTMENT' };
     'payroll.closed': { userId: string; month: string; version: number; closureId: string };
     'payroll.closure_deleted': { closureId: string; userId: string; month: string };
-    /** 8-modul chiqaradi (S.4.1): usta ishi yoki kuryer yetkazishi o'zgardi. */
-    'payroll.work_changed': { userId: string; month: string };
   }
 }
 

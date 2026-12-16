@@ -243,7 +243,7 @@ describe('flush, zona tasnifi, avtomatik keldi (5.7.4, 5.8.1)', () => {
   });
 
   it("zona sozlanmagan: har qanday IP'dagi birinchi harakat AUTO_ANY IN", async () => {
-    const a = await staffUser('COURIER');
+    const a = await staffUser('OPERATOR');
     await req(a.id, '08:50', '100.1.1.1', 'MOBILE');
     await flushActivity();
     const ms = await marksOf(a.id);
@@ -396,7 +396,7 @@ describe('avtomatik ketdi va qotirish (5.8.5)', () => {
     // Admin uchun recordActivity yozmaydi.
     const admin = await createUser({ role: 'ADMIN' });
     const { recordActivity } = await import('./activity.js');
-    await recordActivity({ userId: admin.id, at: new Date(), kind: 'EXTERNAL', source: 'x' });
+    await recordActivity({ userId: admin.id, at: new Date(), kind: 'MESSAGE' });
     expect(await redis.keys(`act:*:${admin.id}:*`)).toHaveLength(0);
   });
 });
@@ -467,38 +467,6 @@ describe('tuzatishlar: flush ishonchliligi, zona, qotirish (Tuzatuvchi-5)', () =
     }
     expect(await redis.scard(PROCESSING_SET)).toBe(0);
     expect(await redis.scard(DIRTY_SET)).toBe(0);
-  });
-
-  it("EXTERNAL: zonadagi va zonasiz daqiqalar alohida — kuryer bir marta zonada bo'lsa qolganlari zonaga o'tmaydi", async () => {
-    const c = await staffUser('COURIER');
-    const y = dayOffset(-1);
-    await mark(c.id, y, '08:00', 'IN', 'BOT_GPS');
-    const ext = (time: string, inZone: boolean) =>
-      recordActivity({
-        userId: c.id,
-        at: at(y, time),
-        kind: 'EXTERNAL',
-        source: 'courier',
-        inZone,
-      });
-    await ext('09:00', true);
-    await ext('15:00', false);
-    await ext('16:00', false);
-    await flushActivity();
-    const rows = await prisma.activityBucket.findMany({
-      where: { userId: c.id },
-      orderBy: { sourceKey: 'asc' },
-      select: { sourceKey: true, inZone: true, zoneReason: true },
-    });
-    expect(rows).toEqual([
-      { sourceKey: 'ext:courier', inZone: false, zoneReason: null },
-      { sourceKey: 'extz:courier', inZone: true, zoneReason: 'EXTERNAL' },
-    ]);
-    // Avtomatik «ketdi» zonadagi oxirgi faollik bo'yicha: 09:00 (15:00 / 16:00 emas).
-    await autoCloseAttendance();
-    const out = (await marksOf(c.id, y)).at(-1)!;
-    expect(out).toMatchObject({ kind: 'OUT', method: 'AUTO_CLOSE' });
-    expect(out.at).toEqual(at(y, '09:00'));
   });
 
   it('qotirilgan kunga kech kelgan yangi qator yozilmaydi (joriy sozlama bilan tasniflanmaydi); bugungisi yoziladi', async () => {
@@ -578,7 +546,7 @@ describe('tuzatishlar: flush ishonchliligi, zona, qotirish (Tuzatuvchi-5)', () =
 
   it('jadval keshiga hali tushmagan yangi xodimning xabar faolligi tashlab yuborilmaydi; yangi admin yozilmaydi', async () => {
     await scheduleCache.get(); // kesh yuklangan, yangi xodimlar unda yo'q
-    const c = await createUser({ role: 'COURIER' });
+    const c = await createUser({ role: 'OPERATOR' });
     const admin = await createUser({ role: 'ADMIN' });
     expect((await scheduleCache.get()).users.has(c.id)).toBe(false);
     await recordActivity({ userId: c.id, at: new Date(), kind: 'MESSAGE' });

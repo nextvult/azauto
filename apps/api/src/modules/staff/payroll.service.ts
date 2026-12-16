@@ -10,7 +10,6 @@ import {
   transaction,
   type Tx,
 } from '../../lib/prisma.js';
-import { getPayrollSource } from '../../lib/staff.js';
 import { writeAudit } from '../audit/audit.service.js';
 import { listInboundForPenalty } from '../conversations/state.service.js';
 import { D, money, r0, r2, rateOut, sum, ZERO, type Dec } from '../sales/money.js';
@@ -53,7 +52,6 @@ import { later, publish } from './staff.events.js';
 /** Oylik hisobi (5.12), qo'lda jarima va foyda (5.13), oyni yopish (5.14), kesh (5.15). */
 
 const SALES_ROLES: Role[] = ['OPERATOR', 'WHOLESALE_MANAGER'];
-const WORKS_ROLES: Role[] = ['MASTER', 'COURIER'];
 const HOUR24_MS = 24 * 3600 * 1000;
 
 export interface PayrollCard {
@@ -126,7 +124,6 @@ async function computeFresh(
   const snap = await scheduleCache.get();
   const roleOf = (id: string) => snap.users.get(id)!.role;
   const salesIds = userIds.filter((id) => SALES_ROLES.includes(roleOf(id)));
-  const worksIds = userIds.filter((id) => WORKS_ROLES.includes(roleOf(id)));
   const { from, to } = monthRangeUtc(month, c.tz);
   const [rateInfo, calcStart, profitPercent, brandRates, respCfg, taskCfg, params] =
     await Promise.all([
@@ -143,8 +140,7 @@ async function computeFresh(
   const calcFrom = calcStart ? dayStart(calcStart, c.tz) : null;
   const penaltyFrom = calcFrom && calcFrom > from ? calcFrom : from;
   const nowCap = c.now < to ? c.now : to;
-  const worksSource = getPayrollSource('WORKS');
-  const [months, salesRows, inbound, tasks, fines, adjustments, works] = await Promise.all([
+  const [months, salesRows, inbound, tasks, fines, adjustments] = await Promise.all([
     // Davomat hamma kuzatiladigan rol uchun: operatorda kam ishlangan vaqt, hammada esa snapshot'dagi
     // «oylik davomat jamlanmasi» (5.14.2).
     userIds.length ? computeMonths(userIds, month, c) : null,
@@ -162,7 +158,6 @@ async function computeFresh(
     prisma.payrollAdjustment.findMany({
       where: { userId: { in: userIds }, month: dbDate(monthFirstDay(month)) },
     }),
-    worksIds.length && worksSource ? worksSource.getMonthWorks({ userIds: worksIds, month }) : null,
   ]);
   // Javob oynasi tekshiruvi uchun xabar kunlarining dam olishlari (jadval keshidan).
   const responseOffs = salesIds.length
@@ -188,7 +183,7 @@ async function computeFresh(
         configured: salaryUzs.greaterThan(0),
       },
     };
-    const details: PayrollDetails = { SALES: [], RESPONSE: [], TASK: [], FINES: [], WORKS: [] };
+    const details: PayrollDetails = { SALES: [], RESPONSE: [], TASK: [], FINES: [] };
     const extra: Record<string, unknown> = {};
     const parts: Dec[] = [salaryUsd];
 
@@ -334,8 +329,6 @@ async function computeFresh(
     components.manualFines = {
       usd: money(finesUsd),
       count: myFines.length,
-      // 5.13.1: usta va kuryer kartasida so'mdagi qiymati ham (butun so'mgacha, 5.12.10).
-      ...(WORKS_ROLES.includes(role) ? { uzs: money(r0(finesUsd.times(rate))) } : {}),
     };
     for (const f of myFines) {
       details.FINES.push({
@@ -348,31 +341,6 @@ async function computeFresh(
       });
     }
     parts.push(neg(finesUsd));
-
-    if (WORKS_ROLES.includes(role)) {
-      // Usta/kuryer ishlari (5.12.9). Manba ulanmagan → `available: false`.
-      const w = works?.[userId];
-      const uzs = D(w?.totalUzs ?? 0);
-      const usd = r2(uzs.dividedBy(rate));
-      components.works = {
-        usd: money(usd),
-        uzs: money(uzs),
-        pendingUzs: money(w?.pendingUzs ?? 0),
-        pendingCount: w?.pendingCount ?? 0,
-        available: !!worksSource,
-      };
-      for (const it of w?.items ?? []) {
-        details.WORKS.push({
-          id: it.id,
-          at: it.at.toISOString(),
-          title: it.title,
-          amountUzs: money(it.amountUzs),
-          status: it.status,
-          ...(it.addedBy ? { addedBy: it.addedBy } : {}),
-        });
-      }
-      parts.push(usd);
-    }
 
     // Oylik davomat jamlanmasi (5.14.2) — hamma rol uchun snapshot'ga.
     const att = months?.byUser.get(userId);
@@ -541,7 +509,6 @@ export async function listPayroll(actor: ServiceActor & { segment?: Segment }, m
         profitShareUsd: cmp.profitShare?.usd ?? null,
         undertimeUsd: cmp.undertime?.usd ?? null,
         finesUsd: money(fines),
-        worksUsd: cmp.works?.usd ?? null,
         totalUsd: card.totalUsd,
         totalUzs: card.totalUzs,
         isNegative: card.isNegative,

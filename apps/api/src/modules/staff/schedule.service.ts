@@ -136,8 +136,8 @@ export async function getWorkDay(userId: string, date: string): Promise<WorkDay>
 // --- Ro'yxat (5.2.4) ---
 
 const SEGMENT_ROLES: Record<Segment, Role[]> = {
-  RETAIL: ['OPERATOR', 'MASTER', 'COURIER'],
-  WHOLESALE: ['WHOLESALE_MANAGER', 'MASTER', 'COURIER'],
+  RETAIL: ['OPERATOR'],
+  WHOLESALE: ['WHOLESALE_MANAGER'],
 };
 
 /** Tanlangan oyda kamida bir kun ishda bo'lganmi (5.2.4, 5.3.3). */
@@ -150,7 +150,7 @@ function employedInMonth(list: VersionRow[] | undefined, month: string): boolean
 }
 
 /**
- * Xodimlar ro'yxati (5.2.4): segment roli + usta va kuryer, `staff.hiddenUserIds` siz; faol
+ * Xodimlar ro'yxati (5.2.4): segment roli, `staff.hiddenUserIds` siz; faol
  * xodimlar va tanlangan oyda ishda bo'lganlar.
  */
 export async function roster(segment: Segment, month?: string): Promise<UserRow[]> {
@@ -438,12 +438,9 @@ const dayOffView = (d: {
   createdAt: d.createdAt,
 });
 
-/** 5.4.3: xodimning o'zi tanlay oladigan oraliq `[from, to]` (rolga qarab). */
-async function selfRange(role: Role, today: string): Promise<{ from: string; to: string }> {
+/** 5.4.3: xodimning o'zi tanlay oladigan oraliq `[from, to]` (ertadan, 14 kun ichida). */
+async function selfRange(today: string): Promise<{ from: string; to: string }> {
   const horizon = await getSetting('staff.dayOffHorizonDays');
-  if (role === 'MASTER' || role === 'COURIER') {
-    return { from: today, to: addDays(today, horizon - 1) };
-  }
   return { from: addDays(today, 1), to: addDays(today, horizon) };
 }
 
@@ -453,13 +450,13 @@ async function dayOffTarget(userId: string, actor: ServiceActor) {
   if (!isAdmin && !(self && hasPerm(actor, 'attendance.self'))) throw new AppError('FORBIDDEN');
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
   if (!user || !isTrackedRole(user.role)) throw new AppError('SCHEDULE_USER_INVALID');
-  return { isAdmin, role: user.role };
+  return { isAdmin };
 }
 
-async function assertDateAllowed(isAdmin: boolean, role: Role, date: string): Promise<void> {
+async function assertDateAllowed(isAdmin: boolean, date: string): Promise<void> {
   if (isAdmin) return;
   const c = await clock();
-  const r = await selfRange(role, c.today);
+  const r = await selfRange(c.today);
   if (date < r.from || date > r.to) {
     throw new AppError('DAY_OFF_DATE_INVALID', { details: { from: r.from, to: r.to } });
   }
@@ -467,9 +464,9 @@ async function assertDateAllowed(isAdmin: boolean, role: Role, date: string): Pr
 
 /** `listDayOffOptions(userId, actor)` (S.3.6): 5.4.3 bo'yicha tanlanadigan sanalar. */
 export async function listDayOffOptions(userId: string, actor: ServiceActor): Promise<string[]> {
-  const { role } = await dayOffTarget(userId, actor);
+  await dayOffTarget(userId, actor);
   const c = await clock();
-  const r = await selfRange(role, c.today);
+  const r = await selfRange(c.today);
   const snap = await scheduleCache.get();
   const out: string[] = [];
   for (let d = r.from; d <= r.to; d = addDays(d, 1)) {
@@ -483,9 +480,9 @@ export async function setDayOffEx(
   actor: ServiceActor,
   opts: Opts = {},
 ): Promise<{ dayOff: DayOffView; created: boolean }> {
-  const { isAdmin, role } = await dayOffTarget(input.userId, actor);
+  const { isAdmin } = await dayOffTarget(input.userId, actor);
   if (input.source === 'ADMIN' && !isAdmin) throw new AppError('FORBIDDEN');
-  await assertDateAllowed(isAdmin, role, input.date);
+  await assertDateAllowed(isAdmin, input.date);
   const find = (db: Tx | typeof prisma) =>
     db.dayOff.findFirst({
       where: { userId: input.userId, date: dbDate(input.date), cancelledAt: null },
@@ -552,8 +549,8 @@ export async function cancelDayOff(
   actor: ServiceActor,
   opts: Opts = {},
 ): Promise<void> {
-  const { isAdmin, role } = await dayOffTarget(input.userId, actor);
-  await assertDateAllowed(isAdmin, role, input.date);
+  const { isAdmin } = await dayOffTarget(input.userId, actor);
+  await assertDateAllowed(isAdmin, input.date);
   await withTx(opts.tx, async (tx) => {
     const row = await tx.dayOff.findFirst({
       where: { userId: input.userId, date: dbDate(input.date), cancelledAt: null },

@@ -68,7 +68,7 @@ export interface DayData {
 const k = (userId: string, date: string) => `${userId}|${date}`;
 
 /**
- * Faollik nuqtalari: zonadagi `REQUEST`/`GPS`, hamma `MESSAGE`, `CALL`, `EXTERNAL` daqiqalari
+ * Faollik nuqtalari: zonadagi `REQUEST`/`GPS`, hamma `MESSAGE` va `CALL` daqiqalari
  * (`bit_or` bilan bitta so'rov) va o'chirilmagan belgilar (bitta so'rov). Oraliq `[from, to)`.
  */
 export async function loadDayData(
@@ -83,7 +83,7 @@ export async function loadDayData(
     prisma.$queryRaw<Array<{ userId: string; date: string; bits: string }>>`
       SELECT "userId", date::text AS date, bit_or(minutes)::text AS bits FROM "ActivityBucket"
       WHERE "userId" = ANY(${userIds}::uuid[]) AND date >= ${from}::date AND date < ${to}::date
-        AND (kind IN ('MESSAGE', 'CALL', 'EXTERNAL') OR "inZone" = true)
+        AND (kind IN ('MESSAGE', 'CALL') OR "inZone" = true)
       GROUP BY "userId", date`,
     prisma.attendanceMark.findMany({
       where: {
@@ -397,11 +397,10 @@ export async function listMarks(actor: Actor, q: { userId?: string | undefined; 
   };
 }
 
-// --- Qo'lda «Ishga keldim / Ketdim» (5.8.4, 5.8.7) ---
+// --- Qo'lda «Ishga keldim / Ketdim» (5.8.4) ---
 
 export interface CheckInput {
   userId: string;
-  via: 'CRM' | 'BOT';
   location?: { lat: number; lng: number; accuracy?: number | null | undefined } | null | undefined;
 }
 
@@ -425,8 +424,8 @@ async function check(kind: 'IN' | 'OUT', input: CheckInput, actor: ServiceActor,
   // 1. Zona sozlanmagan.
   if (!cfg.configured) throw new AppError('ATTENDANCE_ZONE_NOT_CONFIGURED');
   const c = await clock();
-  const ip = isUserActor(actor) && input.via === 'CRM' ? normalizeIp(actor.ip) : null;
-  const deviceType = isUserActor(actor) && input.via === 'CRM' ? actor.deviceType : null;
+  const ip = isUserActor(actor) ? normalizeIp(actor.ip) : null;
+  const deviceType = isUserActor(actor) ? actor.deviceType : null;
   return withTx(opts.tx, async (tx) => {
     await lockDay(tx, input.userId, c.today);
     // 2. Holat.
@@ -436,25 +435,20 @@ async function check(kind: 'IN' | 'OUT', input: CheckInput, actor: ServiceActor,
     }
     if (kind === 'OUT' && !st.open) throw new AppError('ATTENDANCE_NOT_IN');
     // 3. Zona.
-    let method: 'MANUAL_NETWORK' | 'MANUAL_GPS' | 'BOT_GPS';
+    let method: 'MANUAL_NETWORK' | 'MANUAL_GPS';
     let gps: { distanceM: number | null; id: string | null; name: string | null } | null = null;
     const loc = input.location ?? null;
-    if (
-      input.via === 'CRM' &&
-      ip &&
-      (inConfiguredNetwork(cfg, ip) || (await isLearned(c.today, ip)))
-    ) {
+    if (ip && (inConfiguredNetwork(cfg, ip) || (await isLearned(c.today, ip)))) {
       method = 'MANUAL_NETWORK';
     } else if (loc) {
       const g = checkGps(cfg, {
         lat: loc.lat,
         lng: loc.lng,
-        // 5.8.7: bot faqat GPS, aniqlik hisobga olinmaydi.
-        accuracy: input.via === 'BOT' ? null : (loc.accuracy ?? null),
+        accuracy: loc.accuracy ?? null,
       });
       if (!g.nearest) throw new AppError('ATTENDANCE_NOT_IN_ZONE');
       if (!g.ok) throw new AppError('ATTENDANCE_TOO_FAR', { details: { distanceM: g.distanceM } });
-      method = input.via === 'BOT' ? 'BOT_GPS' : 'MANUAL_GPS';
+      method = 'MANUAL_GPS';
       gps = { distanceM: g.distanceM, id: g.nearest.id, name: g.nearest.name };
     } else {
       throw new AppError('ATTENDANCE_NOT_IN_ZONE');
@@ -470,7 +464,7 @@ async function check(kind: 'IN' | 'OUT', input: CheckInput, actor: ServiceActor,
       ip,
       lat: loc?.lat ?? null,
       lng: loc?.lng ?? null,
-      accuracyM: input.via === 'BOT' ? null : (loc?.accuracy ?? null),
+      accuracyM: loc?.accuracy ?? null,
       distanceM: gps?.distanceM ?? null,
       locationId: gps?.id ?? null,
       locationName: gps?.name ?? null,
@@ -764,7 +758,7 @@ async function todayContext(at: Date, userIds: string[]) {
 
 /**
  * Eslatma oladigan xodimlar: rol mos, faol, o'chirilmagan va `staff.hiddenUserIds` da emas.
- * Yashirilgan xizmat akkauntlari (5.2.4, «Meta Review») ertalabki «Jamoa»da ham yo'q (5.11.3):
+ * Yashirilgan xizmat akkauntlari (5.2.4, «Meta Review») ertalabki «Jamoa»da ham yo'q (5.11.2):
  * ularga «ish boshlamadi» eslatmasi va adminlarga «Keldim bosmadi» xabari ham yuborilmaydi.
  */
 async function activeUsers(snap: Snapshot, roles: string[]) {
@@ -804,38 +798,7 @@ export const attendanceReminders = {
     );
   },
 
-  /** 5.11.2: usta yoki kuryer «Keldim» bosmadi. */
-  async fieldNotCheckedIn(
-    at: Date,
-  ): Promise<Array<{ userId: string; level: 'SELF' | 'ADMINS'; scheduleStart: Date }>> {
-    const snap0 = await scheduleCache.get();
-    const users = (await activeUsers(snap0, ['MASTER', 'COURIER'])).map((u) => u.id);
-    const { c, snap, offs } = await todayContext(at, users);
-    const r = (await getSetting('attendance.reminders')).fieldNotCheckedIn;
-    const dc = dayClock(c.today, c.tz);
-    const ins = await prisma.attendanceMark.findMany({
-      where: { userId: { in: users }, date: dbDate(c.today), kind: 'IN', deletedAt: null },
-      select: { userId: true },
-    });
-    const checked = new Set(ins.map((m) => m.userId));
-    const out: Array<{ userId: string; level: 'SELF' | 'ADMINS'; scheduleStart: Date }> = [];
-    const t = at.getTime();
-    for (const id of users) {
-      if (checked.has(id)) continue;
-      const d = resolveDay(snap, id, c.today, offs);
-      if (!d.employed || d.isDayOff) continue;
-      const s = dc.toUtc(hhmmMs(d.startTime)).getTime();
-      const scheduleStart = new Date(s);
-      if (t >= s + r.selfAfterMinutes * MINUTE_MS)
-        out.push({ userId: id, level: 'SELF', scheduleStart });
-      if (t >= s + r.adminsAfterMinutes * MINUTE_MS && t < s + r.adminsWindowMinutes * MINUTE_MS) {
-        out.push({ userId: id, level: 'ADMINS', scheduleStart });
-      }
-    }
-    return out;
-  },
-
-  /** 5.11.3: ertalabki «🌅 Jamoa». */
+  /** 5.11.2: ertalabki «🌅 Jamoa». */
   async teamDigest(date: string) {
     const users = (await trackedStaff(date.slice(0, 7))).filter((u) => u.isActive && !u.deleted);
     const ids = users.map((u) => u.id);

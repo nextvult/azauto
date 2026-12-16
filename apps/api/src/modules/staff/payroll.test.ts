@@ -14,13 +14,11 @@ import {
 } from '../../../test/staff.js';
 import { SYSTEM_ACTOR } from '../../lib/actor.js';
 import { prisma } from '../../lib/prisma.js';
-import { registerPayrollSource } from '../../lib/staff.js';
 import { setRate } from '../sales/fx.service.js';
 import {
   addFine,
   closeMonth,
   closureCsv,
-  computeMany,
   getPayroll,
   getPayrollDetails,
   putAdjustment,
@@ -401,56 +399,6 @@ describe('oylik hisobi (5.12)', () => {
     expect(card.components.salesShare).toEqual({ usd: '3.00', orders: 1, available: true });
   });
 
-  it('5.12.12: usta (tasdiq kutayotgan kirmaydi) va kuryer; 8-modul ulanmagan → works.available=false', async () => {
-    const m = await staffUser('MASTER', { validFrom: '2026-11-01' });
-    const c = await staffUser('COURIER', { validFrom: '2026-11-01' });
-    const admin = await adminA();
-    await addFine(admin, m.id, { month: MONTH, amountUsd: '5.00' });
-    let card = await getPayroll(SYSTEM_ACTOR, m.id, MONTH, { now: NOW });
-    expect(card.components.works).toEqual({
-      usd: '0.00',
-      uzs: '0.00',
-      pendingUzs: '0.00',
-      pendingCount: 0,
-      available: false,
-    });
-    expect(card.totalUsd).toBe('-5.00');
-    expect(card.isNegative).toBe(true);
-    expect(Object.keys(card.components).sort()).toEqual(['manualFines', 'salary', 'works']);
-    expect(card.components.salary).toEqual({ usd: '0.00', uzs: '0.00', configured: false });
-    registerPayrollSource('WORKS', {
-      getMonthWorks: ({ userIds, month }) => {
-        expect(month).toBe(MONTH);
-        expect(userIds.sort()).toEqual([m.id, c.id].sort());
-        return Promise.resolve({
-          [m.id]: {
-            totalUzs: D('3000000'),
-            pendingUzs: D('200000'),
-            pendingCount: 1,
-            items: [
-              { id: 'w1', at: NOW, title: 'Tormoz', amountUzs: D('3000000'), status: 'APPROVED' },
-            ],
-          },
-          [c.id]: { totalUzs: D('775000'), pendingUzs: D('0'), pendingCount: 0, items: [] },
-        });
-      },
-    });
-    const both = await computeMany([m.id, c.id], MONTH, { now: NOW });
-    card = both.get(m.id)!.card;
-    expect(card.components.works).toEqual({
-      usd: '247.93',
-      uzs: '3000000.00',
-      pendingUzs: '200000.00',
-      pendingCount: 1,
-      available: true,
-    });
-    expect([card.totalUsd, card.totalUzs]).toEqual(['242.93', '2939453.00']);
-    const fine = both.get(m.id)!.details.FINES[0]!;
-    expect(fine).toMatchObject({ amountUsd: '5.00', amountUzs: '60500.00' });
-    const cc = both.get(c.id)!.card;
-    expect([cc.totalUsd, cc.totalUzs]).toEqual(['64.05', '775005.00']);
-  });
-
   it('kurs: ONE_C, MANUAL va SETTING; oklad 0 → kam ishlangan 0; 12-15 da kirgan → oklad mutanosib', async () => {
     const op = await staffUser('OPERATOR', { validFrom: '2026-11-01' });
     let card = await getPayroll(SYSTEM_ACTOR, op.id, MONTH, { now: NOW });
@@ -628,9 +576,8 @@ describe("ko'rish huquqi va kesh (5.15, 5.16)", () => {
     expect(r.body.error.code).toBe('PAYROLL_USER_INVALID');
     r = await api().post(`/api/v1/payroll/${op.id}/fines`).set(A).send({ month, amountUsd: '0' });
     expect(r.body.error.code).toBe('VALIDATION_ERROR');
-    const m = await staffUser('MASTER');
     r = await api()
-      .put(`/api/v1/payroll/${m.id}/adjustment`)
+      .put(`/api/v1/payroll/${admin.userId}/adjustment`)
       .set(A)
       .send({ month, profitUsd: '10' });
     expect(r.body.error.code).toBe('PAYROLL_USER_INVALID');
@@ -719,7 +666,7 @@ describe('tuzatishlar: CSV, snapshot, oy chegarasi (Tuzatuvchi-5)', () => {
       ['Oddiy Ism', 'Oddiy Ism'],
     ];
     for (const [name, cell] of cases) {
-      const m = await staffUser('MASTER', { validFrom: '2026-11-01', name });
+      const m = await staffUser('OPERATOR', { validFrom: '2026-11-01', name });
       await addFine(admin, m.id, { month, amountUsd: '5.00' });
       const cl = await closeMonth(admin, m.id, month);
       const csv = await closureCsv(admin, cl.id);
@@ -727,42 +674,28 @@ describe('tuzatishlar: CSV, snapshot, oy chegarasi (Tuzatuvchi-5)', () => {
     }
   });
 
-  it("snapshot: usta va kuryerning oylik davomat jamlanmasi bor; qo'lda jarima kartasida so'mdagi qiymat (5.13.1)", async () => {
+  it("snapshot: oylik davomat jamlanmasi bor; qo'lda jarima kartasida so'msiz (5.12.13, 5.14.2)", async () => {
     const admin = await adminA();
     const month = todayLocal().slice(0, 7);
-    const m = await staffUser('MASTER', { validFrom: '2026-11-01' });
-    const c = await staffUser('COURIER', { validFrom: '2026-11-01' });
     const op = await staffUser('OPERATOR', { validFrom: '2026-11-01' });
-    await activity(m.id, todayLocal(), range('09:00', '09:30'));
-    for (const u of [m, c, op]) await addFine(admin, u.id, { month, amountUsd: '5.00' });
-    const card = await getPayroll(SYSTEM_ACTOR, m.id, month);
-    expect(card.components.manualFines).toEqual({ usd: '5.00', count: 1, uzs: '60500.00' });
-    expect((await getPayroll(SYSTEM_ACTOR, c.id, month)).components.manualFines).toEqual({
-      usd: '5.00',
-      count: 1,
-      uzs: '60500.00',
-    });
-    // Operator kartasi 5.12.13 dagidek (so'msiz).
+    await activity(op.id, todayLocal(), range('09:00', '09:30'));
+    await addFine(admin, op.id, { month, amountUsd: '5.00' });
     expect((await getPayroll(SYSTEM_ACTOR, op.id, month)).components.manualFines).toEqual({
       usd: '5.00',
       count: 1,
     });
-    for (const u of [m, c, op]) {
-      const cl = await closeMonth(admin, u.id, month);
-      const row = await prisma.payrollClosure.findUniqueOrThrow({ where: { id: cl.id } });
-      const snap = row.snapshot as { extra: { attendance?: Record<string, number> } };
-      expect(snap.extra.attendance).toEqual(
-        expect.objectContaining({
-          workedDays: expect.any(Number),
-          workedMinutes: expect.any(Number),
-          absentDays: expect.any(Number),
-          lateMinutes: expect.any(Number),
-        }),
-      );
-    }
-    const mSnap = (await prisma.payrollClosure.findFirstOrThrow({ where: { userId: m.id } }))
-      .snapshot as { extra: { attendance: { workedDays: number } } };
-    expect(mSnap.extra.attendance.workedDays).toBe(1);
+    const cl = await closeMonth(admin, op.id, month);
+    const row = await prisma.payrollClosure.findUniqueOrThrow({ where: { id: cl.id } });
+    const snap = row.snapshot as { extra: { attendance?: Record<string, number> } };
+    expect(snap.extra.attendance).toEqual(
+      expect.objectContaining({
+        workedDays: expect.any(Number),
+        workedMinutes: expect.any(Number),
+        absentDays: expect.any(Number),
+        lateMinutes: expect.any(Number),
+      }),
+    );
+    expect(snap.extra.attendance!.workedDays).toBe(1);
   });
 
   it('oy chegarasida kech yozilgan xabar (occurredAt 30-noyabr, createdAt 1-dekabr) noyabr jarimasiga tushadi', async () => {

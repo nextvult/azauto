@@ -21,7 +21,6 @@ import { prisma, transaction } from '../../lib/prisma.js';
 import { redis } from '../../lib/redis.js';
 import { staff } from '../../lib/staff.js';
 import { zonedTimeToUtc } from '../../lib/time.js';
-import { flushActivity, recordActivity } from './activity.js';
 import {
   attendanceDays,
   attendanceReminders,
@@ -240,54 +239,6 @@ describe("qo'lda Keldim/Ketdim (5.8.4)", () => {
       (await api().post('/api/v1/attendance/ping').set(bearer(s.accessToken)).send({ lat: 'x' }))
         .status,
     ).toBe(400);
-  });
-
-  it("bot: faqat GPS (BOT_GPS); kuryer faolligi yozilgandan keyin ham Ketdim ishlaydi (Ombor muammosi yo'q)", async () => {
-    await setSettings({ 'attendance.officeLocations': [LOC] });
-    const c = await staffUser('COURIER');
-    const bot = { ...actorFor(c), permissions: new Set(['attendance.self'] as const) } as never;
-    const inn = await attendanceService.checkIn(
-      { userId: c.id, via: 'BOT', location: north(50) },
-      bot,
-    );
-    expect(inn).toMatchObject({ method: 'BOT_GPS', accuracyM: null, distanceM: 50 });
-    await recordActivity({
-      userId: c.id,
-      at: new Date(),
-      kind: 'EXTERNAL',
-      source: 'courier',
-      inZone: false,
-    });
-    await flushActivity();
-    const out = await attendanceService.checkOut(
-      { userId: c.id, via: 'BOT', location: north(10) },
-      bot,
-    );
-    expect(out.kind).toBe('OUT');
-    await expect(
-      attendanceService.checkOut({ userId: c.id, via: 'BOT', location: north(10) }, bot),
-    ).rejects.toMatchObject({ code: 'ATTENDANCE_NOT_IN' });
-    // Bot GPS'da aniqlik hisobga olinmaydi: 260 m → uzoq.
-    await expect(
-      attendanceService.checkIn(
-        { userId: c.id, via: 'BOT', location: { ...north(260), accuracy: 100 } },
-        bot,
-      ),
-    ).rejects.toMatchObject({ code: 'ATTENDANCE_TOO_FAR' });
-    // Ruxsatsiz actor → 403.
-    await expect(
-      attendanceService.checkIn({ userId: c.id, via: 'BOT', location: north(5) }, {
-        ...actorFor(c),
-        permissions: new Set(),
-      } as never),
-    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
-    // Boshqa xodim nomidan → 403.
-    const other = await staffUser('COURIER');
-    await expect(
-      attendanceService.checkIn({ userId: other.id, via: 'BOT', location: north(5) }, bot),
-    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
-    // Socket va hodisa: attendance.marked belgilari.
-    expect(await prisma.attendanceMark.count({ where: { userId: c.id } })).toBe(2);
   });
 });
 
@@ -512,35 +463,22 @@ describe("admin tuzatishi va ko'rinishlar (5.8.6, 5.10)", () => {
 });
 
 describe('davomat eslatmalari sharti (5.11)', () => {
-  it('staffNotStarted, fieldNotCheckedIn (SELF/ADMINS), teamDigest', async () => {
+  it('staffNotStarted, teamDigest', async () => {
     const t = todayLocal();
     const op = await staffUser('OPERATOR', { weeklyDaysOff: [], name: 'Ali' });
     const active = await staffUser('OPERATOR', { weeklyDaysOff: [], name: 'Vali' });
-    const m = await staffUser('MASTER', { weeklyDaysOff: [], name: 'Usta' });
-    const c = await staffUser('COURIER', { weeklyDaysOff: [], name: 'Kuryer' });
+    const off = await staffUser('OPERATOR', { weeklyDaysOff: [], name: 'Dam' });
+    await setDayOff({ userId: off.id, date: t, source: 'ADMIN' }, SYSTEM_ACTOR);
     await activity(active.id, t, [mm('08:50')]);
-    await mark(c.id, t, '08:55', 'IN', 'BOT_GPS');
     expect(await attendanceReminders.staffNotStarted(at(t, '09:04'))).toEqual([]);
     expect(await attendanceReminders.staffNotStarted(at(t, '09:05'))).toEqual([
       { userId: op.id, scheduleStart: at(t, '09:00') },
     ]);
     expect(await attendanceReminders.staffNotStarted(at(t, '11:00'))).toEqual([]);
-    expect(await attendanceReminders.fieldNotCheckedIn(at(t, '09:14'))).toEqual([]);
-    expect(await attendanceReminders.fieldNotCheckedIn(at(t, '09:15'))).toEqual([
-      { userId: m.id, level: 'SELF', scheduleStart: at(t, '09:00') },
-    ]);
-    expect(
-      (await attendanceReminders.fieldNotCheckedIn(at(t, '10:00'))).map((x) => x.level),
-    ).toEqual(['SELF', 'ADMINS']);
-    expect(
-      (await attendanceReminders.fieldNotCheckedIn(at(t, '13:00'))).map((x) => x.level),
-    ).toEqual(['SELF']);
-    await setDayOff({ userId: m.id, date: t, source: 'ADMIN' }, SYSTEM_ACTOR);
-    expect(await attendanceReminders.fieldNotCheckedIn(at(t, '10:00'))).toEqual([]);
     const dg = await attendanceReminders.teamDigest(t);
-    expect(dg.arrived.map((x) => x.name).sort()).toEqual(['Kuryer', 'Vali']);
+    expect(dg.arrived.map((x) => x.name)).toEqual(['Vali']);
     expect(dg.notArrived.map((x) => [x.name, x.scheduleStart])).toEqual([['Ali', '09:00']]);
-    expect(dg.dayOff.map((x) => x.name)).toEqual(['Usta']);
+    expect(dg.dayOff.map((x) => x.name)).toEqual(['Dam']);
     // Admin kuzatilmaydi.
     await createUser({ role: 'ADMIN' });
     expect((await attendanceReminders.teamDigest(t)).notArrived).toHaveLength(1);
@@ -575,14 +513,12 @@ describe('tuzatishlar: ping, tranzaksiya, eslatmalar, DST (Tuzatuvchi-5)', () =>
 
   it('checkIn/checkOut va createAdminMark opts.tx bilan shu tranzaksiyada ishlaydi (S.1.4)', async () => {
     await setSettings({ 'attendance.officeLocations': [LOC] });
-    const c = await staffUser('COURIER');
-    const bot = { ...actorFor(c), permissions: new Set(['attendance.self'] as const) } as never;
+    const c = await staffUser('OPERATOR');
+    const self = actorFor(c);
     // Tashqi tranzaksiya bekor bo'lsa belgi ham yo'q.
     await expect(
       transaction(async (tx) => {
-        await attendanceService.checkIn({ userId: c.id, via: 'BOT', location: north(5) }, bot, {
-          tx,
-        });
+        await attendanceService.checkIn({ userId: c.id, location: north(5) }, self, { tx });
         expect(await tx.attendanceMark.count({ where: { userId: c.id } })).toBe(1);
         throw new Error('bekor');
       }),
@@ -590,12 +526,8 @@ describe('tuzatishlar: ping, tranzaksiya, eslatmalar, DST (Tuzatuvchi-5)', () =>
     expect(await prisma.attendanceMark.count({ where: { userId: c.id } })).toBe(0);
     // Commit bo'lsa — IN va OUT bitta tranzaksiyada.
     await transaction(async (tx) => {
-      await attendanceService.checkIn({ userId: c.id, via: 'BOT', location: north(5) }, bot, {
-        tx,
-      });
-      await attendanceService.checkOut({ userId: c.id, via: 'BOT', location: north(5) }, bot, {
-        tx,
-      });
+      await attendanceService.checkIn({ userId: c.id, location: north(5) }, self, { tx });
+      await attendanceService.checkOut({ userId: c.id, location: north(5) }, self, { tx });
     });
     expect(
       (
@@ -621,18 +553,10 @@ describe('tuzatishlar: ping, tranzaksiya, eslatmalar, DST (Tuzatuvchi-5)', () =>
     const t = todayLocal();
     const op = await staffUser('OPERATOR', { weeklyDaysOff: [] });
     const svc = await staffUser('OPERATOR', { weeklyDaysOff: [] });
-    const m = await staffUser('MASTER', { weeklyDaysOff: [] });
-    const svcM = await staffUser('MASTER', { weeklyDaysOff: [] });
-    await setSettings({ 'staff.hiddenUserIds': [svc.id, svcM.id] });
+    await setSettings({ 'staff.hiddenUserIds': [svc.id] });
     expect(
       (await attendanceReminders.staffNotStarted(at(t, '09:10'))).map((x) => x.userId),
     ).toEqual([op.id]);
-    expect(
-      (await attendanceReminders.fieldNotCheckedIn(at(t, '10:00'))).map((x) => [x.userId, x.level]),
-    ).toEqual([
-      [m.id, 'SELF'],
-      [m.id, 'ADMINS'],
-    ]);
   });
 
   it("DST (Europe/Berlin, 2026-03-29): eslatma va kunlik hisob smenani mahalliy vaqt bo'yicha oladi", async () => {

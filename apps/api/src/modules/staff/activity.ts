@@ -132,14 +132,6 @@ export const trackActivity: RequestHandler = (req, res, next) => {
 };
 
 /**
- * `EXTERNAL` manba kaliti: zonadagi va zonasiz daqiqalar **alohida** qatorda (5.7.5). Bitta kalitda
- * bo'lsa, kuryer kuni bir marta zonada bo'lishi o'sha manbaning hamma daqiqasini «zonada» qilardi.
- */
-export const externalSourceKey = (source: string | undefined, inZone: boolean | undefined) =>
-  `${inZone ? 'extz' : 'ext'}:${source ?? 'other'}`;
-const isZoneExternal = (sourceKey: string) => sourceKey.startsWith('extz:');
-
-/**
  * Xodim kuzatiladimi. Jadval keshida yo'q bo'lsa (yangi xodim, kesh 60 soniyagacha eski) bazadan
  * o'qiladi: aks holda yangi xodimning birinchi daqiqalardagi faolligi tashlab yuborilardi.
  */
@@ -152,18 +144,13 @@ async function trackedNow(userId: string): Promise<{ tz: string } | null> {
 }
 
 /**
- * `recordActivity` (5.7.6, S.3.6): tashqi faollik (xabar, qo'ng'iroq, 8/9-modul). Kuzatilmaydigan
+ * `recordActivity` (5.7.6, S.3.6): tashqi faollik (xabar, qo'ng'iroq). Kuzatilmaydigan
  * xodim (admin) uchun yozilmaydi.
  */
 export async function recordActivity(input: ActivityInput): Promise<void> {
   const t = await trackedNow(input.userId);
   if (!t) return;
-  const sourceKey =
-    input.kind === 'MESSAGE'
-      ? 'msg'
-      : input.kind === 'CALL'
-        ? 'call'
-        : externalSourceKey(input.source, input.inZone);
+  const sourceKey = input.kind === 'MESSAGE' ? 'msg' : 'call';
   await writeActivity({ userId: input.userId, at: input.at, kind: input.kind, sourceKey }, t.tz);
 }
 
@@ -257,7 +244,7 @@ async function flushBatch(keys: string[], touched: Map<string, Set<string>>): Pr
     if (!buf) return; // muddati o'tgan
     const meta = (res[i * 2 + 1]?.[1] ?? {}) as Record<string, string>;
     const k = parseActivityKey(key);
-    const z = k.kind === 'GPS' ? true : k.kind === 'EXTERNAL' ? isZoneExternal(k.sourceKey) : null;
+    const z = k.kind === 'GPS' ? true : null;
     rows.push({
       u: k.userId,
       d: k.date,
@@ -266,7 +253,7 @@ async function flushBatch(keys: string[], touched: Map<string, Set<string>>): Pr
       dt: meta.web === '1' ? 'WEB' : (meta.deviceType ?? null),
       b: bufferToBits(buf),
       z,
-      r: k.kind === 'GPS' ? 'GPS' : z ? 'EXTERNAL' : null,
+      r: k.kind === 'GPS' ? 'GPS' : null,
     });
   });
   if (!rows.length) return;
@@ -296,10 +283,10 @@ async function flushBatch(keys: string[], touched: Map<string, Set<string>>): Pr
         minutes = "ActivityBucket".minutes | EXCLUDED.minutes,
         "deviceType" = CASE WHEN EXCLUDED."deviceType" = 'WEB' THEN 'WEB'::"DeviceType"
                             ELSE COALESCE("ActivityBucket"."deviceType", EXCLUDED."deviceType") END,
-        "inZone" = CASE WHEN EXCLUDED.kind IN ('GPS', 'EXTERNAL')
+        "inZone" = CASE WHEN EXCLUDED.kind = 'GPS'
                         THEN COALESCE("ActivityBucket"."inZone", false) OR COALESCE(EXCLUDED."inZone", false)
                         ELSE "ActivityBucket"."inZone" END,
-        "zoneReason" = CASE WHEN EXCLUDED.kind IN ('GPS', 'EXTERNAL')
+        "zoneReason" = CASE WHEN EXCLUDED.kind = 'GPS'
                             THEN COALESCE(EXCLUDED."zoneReason", "ActivityBucket"."zoneReason")
                             ELSE "ActivityBucket"."zoneReason" END,
         "updatedAt" = now()
@@ -456,18 +443,11 @@ export async function classifyDate(
   return u.length;
 }
 
-const REASON_PRIORITY: ZoneReason[] = [
-  'CONFIGURED_NETWORK',
-  'LEARNED_NETWORK',
-  'GPS',
-  'EXTERNAL',
-  'NO_ZONE',
-];
+const REASON_PRIORITY: ZoneReason[] = ['CONFIGURED_NETWORK', 'LEARNED_NETWORK', 'GPS', 'NO_ZONE'];
 const REASON_METHOD: Record<ZoneReason, AttendanceMethod> = {
   CONFIGURED_NETWORK: 'AUTO_NETWORK',
   LEARNED_NETWORK: 'AUTO_LEARNED',
   GPS: 'AUTO_GPS',
-  EXTERNAL: 'AUTO_GPS',
   NO_ZONE: 'AUTO_ANY',
 };
 
