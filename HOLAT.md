@@ -3,6 +3,13 @@
 ## >>> KEYINGI CLAUDE UCHUN (15.12.2026) <<<
 1. `CLAUDE.md` ni o'qing (qoidalar, stack, muhit, git va portfolio tartibi).
 2. **Tayyor:** 0-modul (asos), 1-modul (mijozlar va lidlar) va 2-modul (suhbatlar) 3-modul (vazifalar, bildirishnomalar) va 4-modul (sotuv). 429 ta test o'tadi. TZ to'liq: `tz/00`–`tz/13`. `tz/13-shartnomalar.md` ustun turadi.
+3. **16.12 ~16:00 — ishlayotgan agentlar (hammasi lokal worktree, push yo'q):**
+   - Quruvchi-6 (6-modul) — 5-modul `c6a1201` ustida, `m6.env`.
+   - Tuzatuvchi-5 — 5-modul worktree'sida (`agent-ac2ec…`), Tekshiruvchi-5 topilmalari (jiddiy yo'q; flush yo'qotishi o'rta + 14 mayda).
+   - Tekshiruvchi-tuzatuvchi-7 — `agent-ab4b…` (Quruvchi-7 `41011d1`; 487 test; import xotirasi +399 MB → `WORKER_MAX_OLD_SPACE_MB`).
+   - Tekshiruvchi-tuzatuvchi-8 — `agent-a643…` (Quruvchi-8 `33715dc`; 548 test; `BOT_PERMISSIONS` ga 5-modul `attendance.self`/`payroll.readOwn`).
+   - Birlashtiruvchi (Sonnet) — yangi worktree, branch `integ-578` = miraziz + c6a1201 + 41011d1 + 33715dc; `int.env` (baza `azauto_int_*`, Redis 1).
+   - Keyin: tuzatish commitlarini `integ-578` ga merge → 9-modul `integ-578` ustida → 6 ni qo'shish → to'liq test → `miraziz` → `abdulloh` bilan → `main` dan oldin to'xtab hisobot.
 3. **16.12, foydalanuvchi: «hammasini parallel, limitni tejab».** 6-modul ham boshlandi: **Quruvchi-6** worktree'da 5-modul commiti (`c6a1201`) ustida, muhit `scratchpad/m6.env` (baza `azauto_m6_*`, Redis 3/4/2). 9-modul 7 va 8 commitlari tayyor bo'lgach, 5+7+8 birlashtirilgan branch ustida boshlanadi. Limitni tejash: 6/7/8 uchun tekshiruv va tuzatish **bitta agentda** (tekshiruvchi-tuzatuvchi), alohida ikkita emas.
 3. **HOZIR ISHLAYAPTI (16.12): Quruvchi-5, Quruvchi-7, Quruvchi-8 (Opus/high) uchta alohida git worktree'da parallel yozyapti** (`git worktree list`). Sessiya uzilgan bo'lsa: worktree'lardagi commit qilinmagan kodni o'chirmang; har birini tekshirib, asosiy papkaga ketma-ket ko'chiring (5 → 7 → 8). Bog'lanish nuqtalari: `lib/staff.ts` (5-modul servislari va `WORKS` oylik manbasi) va `lib/registries.ts` (`registerHealthCheck`, `registerReportSection`).
    - **5/7/8 birlashtirilgach (foydalanuvchi 16.12 da so'radi): `miraziz` + `origin/abdulloh` → `main`.** Yangi modul boshlanmaydi. Tartib: ikkalasini birlashtirish → backend va frontend testlari, `pnpm --filter @azauto/web build` → API va web'ni ishga tushirib brauzerda kirish va asosiy sahifalarni tekshirish → toza bo'lsa `main` ga push → `FRONTEND.md` dagi «Abdullohga xabar» bandini yangilash (F7–F10 ochildi). Abdulloh javob sxemalarini backenddan ko'chirib yozgan — nomuvofiqlik chiqishi mumkin.
