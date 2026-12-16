@@ -2,7 +2,37 @@
 
 Har sessiyada avval [`../../FRONTEND.md`](../../FRONTEND.md), keyin shu fayl o'qiladi.
 
-## TO'XTATILGAN ISH (2026-12-16 kechqurun): maketga to'liq moslash + yangi sahifalar + sahifalarni bo'lish
+## Hozir: silliqlik bosqichi tugadi, keyingisi — to'liq sinov (2026-12-16, kech)
+
+Foydalanuvchi topshirig'i (tartib): (1) silliqlik ✔; (2) qolgan ishlar ✔ (pastda); (3) agentlar bilan HAR element sinovi — NAVBATDA; (4) topilgan xatolarni tuzatish; (5) katta chuqur audit (xavfsizlik qismi bajarildi).
+
+**Silliqlik (Silliq-1…5):** foydalanuvchi shikoyati — «sahifalar qotib ochilyapti, elementlar ochilishida silliqlik yo'q».
+- `ui/`: `Skeleton*` oilasi (120 ms kechikib chiqadi), `Reveal`, `Refreshing`, `ProgressBar`, `usePresence`/`usePresenceValue`, harakat tokenlari; Dialog/Drawer/Menu/Toast chiqish animatsiyasi. Tavsif: [`docs/ish/silliq-ui-api.md`](docs/ish/silliq-ui-api.md), `src/SHARTNOMA.md` «Harakat».
+- Sahifa o'tishi: markaziy spinner yo'q (Suspense fallback = `SkeletonPage`), eski sahifa joyida + tepada chiziq, yangi sahifa fade bilan; `ScrollRestoration`; `app/layout/navPreload.ts` — menyu bandiga hover/focus/touchstart da chunk + i18n + `handle.prefetch`, bo'sh vaqtda chunk'lar (sekin tarmoqda o'chiq). `RouteHandle.prefetch` 6 sahifada (deals, clients, inbox, tasks, notifications, settings). `gcTime` 5 → 30 daqiqa.
+- Har sahifada mazmunga mos skelet; filtr/tab/qidiruvda eski ma'lumot qoladi (`keepPreviousData` faqat ro'yxatlarda); mijoz kartasi va chatda so'rovlar parallel.
+- Ichki tablar (dashboard, analytics, control, payroll, staff, delivery): hamma ichki marshrut bitta `*Section` komponentini beradi → sarlavha/tablar/filtr qayta mount bo'lmaydi.
+- `base.css` bo'lindi → `ui/widgets.css` (ochiq forma bundle'iga kirmaydi: forma CSS 7,9 → 5,3 KB).
+- O'lchov (production): sekin tarmoqda mijoz kartasi 1381 → 400 ms, suhbat 684 → 399 ms; CPU 4× da doska 1327 → 294 ms (eng uzun long task 771 → 119 ms); spinner ko'rsatgan sahifalar 10–12 → 0. **Ochiq savol:** Silliq-1 ning umumiy o'tish o'lchovida long task soni oshgandek ko'rindi (8–14 → 12–31), lekin mashina band edi va o'lchovlar zid — tinch holatda, idle oldindan yuklashni yoqib/o'chirib qayta o'lchash KERAK.
+
+**Rollar (Yakunlovchi):** ishlatilgan hamma ruxsat kaliti `permissions.ts` da bor. Jadval `router.tsx` boshidagi izohda. Saytga amalda 3 rol kiradi: ADMIN, OPERATOR, WHOLESALE_MANAGER; MASTER va COURIER ruxsatlari bo'sh — backend kiritmaydi («faqat bot»). Admin 13 band / 35 sahifa, operator va optom 16 sahifa brauzerda xatosiz; ruxsatsiz manzil → 403. `homePathFor`/`HomeRedirect`. Sinov xodimlari: `sinov-rol-{admin,operator,optom,usta,kuryer}` / `Sinov-Parol-2026`. Telefonda h1 = sahifaning o'z nomi, kompyuterda ota bo'lim nomi (`topbarHeadingOf`).
+
+**Xavfsizlik auditi (Audit-X):** kritik/yuqori yo'q; 3 o'rta + 5 past. Hisobot: [`docs/ish/audit-xavfsizlik.md`](docs/ish/audit-xavfsizlik.md). Tuzatildi: X-1 (README nginx namunasi), X-2 (namuna telefonlar soxta), X-3 (CSV formula himoyasi — payroll, products), X-4 (davomat chiqishda tozalanadi), X-6 (`safeFileUrl`), X-7 (refresh `sub` ≠ `user.id` → majburiy chiqish), X-8. Ochiq: X-5 (CSP `style-src 'unsafe-inline'` ni olib tashlash mumkin ko'rinadi — brauzerda sinash kerak); `realtime/registry.ts:44` dagi zod log.
+
+**Boshqa tuzatishlar:** `/payroll` xodim hisobi `Drawer` da (`?xodim=`); `/analytics/funnel` manbalar yoyiladi; CSS prefiks to'qnashuvi (`control` `ct-`→`cn-`, `products` `pr-`→`pd-`); telefonda yonga surilish (jadval o'ramlari); `/post` tarif tugmasi o'chiq; `NewOrderPage` CSS 3,9 → 3,0 KB.
+
+**Qolgan ishlar:**
+- TO'LIQ SINOV (har sahifa, har tugma/oqim, 3 rol, qorong'i tema, telefon) — hali o'tkazilmagan.
+- `app/integration.test.tsx` «/deals doska → mijoz kartasi» testi yuk ostida beqaror (3 tadan 1 yiqiladi, alohida doim o'tadi) — mustahkamlash.
+- Tinch holatda tezlik qayta o'lchovi (yuqoridagi ochiq savol).
+- Virtual ro'yxatlarda (doska kartochkasi, chat xabari, jadval qatori) paydo/yo'qolish animatsiyasi yo'q; vazifa bajarilganda qator so'nmaydi.
+- `index.html` da statik splash yo'q (JS yuklanguncha faqat fon).
+- `/staff` 2,6 ekran (xodimlar lentasi).
+- tz/12 uchun (backend sessiyasi yangilaydi, `BACKENDGA-SOROVLAR.md` ga qo'shilsin): F.5.1 `gcTime` 30 daqiqa; F.10 sarlavha yonidagi spinner olib tashlangan.
+- Chuqur auditning qolgan qismlari: tezlik, a11y, ma'lumot yaxlitligi, kod sifati.
+
+**Tekshiruv (2026-12-16, silliqlikdan keyin):** `typecheck` toza; `lint` 0 xato (1 ogohlantirish); `test` 145 fayl / 1457 test; `i18n:check` 36 namespace; `prettier` toza; `build` o'tdi; `size`: ilova 189,5/200 KB, CSS 11,7/12 (chegarada), ochiq forma 97,6/100, forma CSS 5,3/8, eng katta lazy CSS 3,8/4.
+
+## Oldingi bosqich (2026-12-16 kechqurun): maketga to'liq moslash + yangi sahifalar + sahifalarni bo'lish
 
 Foydalanuvchi buyrug'i bilan hamma agent to'xtatildi va holat shu yerga yozildi. Kod commit va push qilingan (branch `abdulloh`).
 

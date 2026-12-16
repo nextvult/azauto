@@ -132,7 +132,52 @@ Haqiqiy brauzer sinovida topildi; «tekshirildi» = backend kodida ko'rildi.
 
 ## 2026-12-16 (kechqurun): yangi sahifalar namuna ma'lumotda — kerakli backend
 
-Frontendda maketdagi qolgan sahifalar qurildi, lekin backend moduli yo'qligi uchun `features/<nom>/demo.ts` dagi namuna bilan ishlaydi (sahifada «Namuna ma'lumot» belgisi). Haqiqiy API kelganda har feature'ning `queries.ts` i almashtiriladi. Kerak bo'ladigan modullar: buyurtmalar (`/orders`), to'lovlar/cheklar (`/payments`), katalog va tovar bazasi (`/catalog`, `/products`), pochta tariflari (`/post`), yetkazish va usta ishlari (`/delivery`), davomat/ish jadvali/oylik (`/staff`, `/payroll`), analitika va nazorat (`/analytics`, `/control`), tizim holati, davomat belgisi (yuqori panel «Keldim/Ketdim»).
+Yangi sahifalar `features/<nom>/demo.ts` dagi namuna bilan ishlaydi («Namuna ma'lumot» belgisi). API kelganda faqat
+`queries.ts` dagi `queryFn` almashadi; javob shakli — o'sha feature'ning `types.ts` (yo'q bo'lsa `demo.ts`) dagi turlar.
+Ruxsat kalitlari hammasi `packages/shared/src/permissions.ts` da BOR (frontendda ishlatilgan har kalit tekshirildi, TS ham
+tekshiradi). Marshrut → kalit jadvali: `src/app/router.tsx` boshidagi izoh; sinov: `src/app/navAccess.test.ts`.
 
-Qo'shimcha: (1) yangi marshrutlar uchun ruxsat kalitlari kerak — frontend `analytics.read`, `payroll.readAll` ni ishlatdi, ularning `permissions.ts` da borligi tekshirilmagan; (2) `GET /clients/export.csv` da `owner` ustunida ism emas, login chiqadi; (3) `/tasks/counts` xodimlar bo'yicha bitta so'rovda kerak (hozir har xodimga alohida so'rov); (4) `tz/12` va `CLAUDE.md`: standart tema endi yorug', telefonda menyu ikonka ustuni, sahifalar ro'yxati kengaydi.
+**Sahifa → kerakli endpoint / DTO → ruxsat**
+1. `/orders`, `/orders/new` — `GET /orders` (ro'yxat, filtr, sahifalash), `POST /orders`, `GET /orders/:id`; DTO
+   `orders/types.ts`: `Order`, `OrderItem`, `OrderPayment`, `OrderDelivery`, `OrderClient`; tovar tanlash `Product`,
+   `Stock`, `CarModel`. Kalit `orders.create` (yaratish), «Berildi»/bekor — `orders.deliver`.
+2. `/payments` — `GET /payments/receipts` (chatdagi cheklar, AI o'qigan), chekni buyurtmaga bog'lash; DTO
+   `payments/types.ts`: `PaymentReceipt`, `PaymentStatus`, `PaymentSource`, `OrderOption`. Kalit `orders.create`.
+3. `/catalog`, `/catalog/item/:id` — `GET /catalog/search?q&mode&make&model&year&axle`, `GET /catalog/items/:id`,
+   OE bog'lash; DTO `catalog/types.ts`: `CatalogItem`, `CrossRef`, `OeLink`, `Vehicle`, `CodeRef`. O'qish — hamma CRM
+   roli; o'chirish faqat admin (manba 04) — **yangi kalit kerak: `catalog.delete`**.
+4. `/products` — `GET /products` (+ guruhlar, sotuvlar), import; DTO `products/types.ts`: `Product`, `ProductGroup`,
+   `ProductSale`, `ImportField`. Tannarx — `products.costPrice`; yozish faqat admin — **yangi kalit: `products.manage`**.
+5. `/post` — `GET /settings/post-tariffs` (yoki shu ma'nodagi), DTO `postCalc/types.ts`: `PostTariff`. Faqat Dona
+   segmenti (frontend `segments: ['RETAIL']`).
+6. `/delivery`, `/delivery/works` — `GET /deliveries`, `GET /master-works`, holat o'zgartirish; DTO `delivery/types.ts`:
+   `Delivery`, `Courier`, `DeliveryZone` (narx faqat admin), `MasterWork`, `Master`, `ServiceOption`. Yetkazishlar —
+   `orders.create` (hamma CRM roli); «Usta ishlari» faqat admin — hozir `orders.deliver`, **alohida kalit kerak:
+   `masterWorks.read`**; zona narxi — **`delivery.zonePrices`** (yoki javobda admin bo'lmaganga narx berilmasin).
+7. `/staff`, `/staff/schedule` — jamoa haqiqiy (`GET /users`); kerak: bugungi davomat sanoqlari, ish jadvali (oklad
+   bilan), dam olish kunlari; DTO `staff/types.ts`: `StaffMember`. Kalit `users.read`.
+8. `/payroll` (+ `?xodim=` hisob oynasi), `/payroll/attendance|my|closed` — oylik hisobi, davomat jadvali, oy yopish,
+   jarima; DTO `payroll/types.ts`: `PayEmployee`, `SalaryCalc`, `MasterCalc`, `CourierCalc`, `AttendanceRow`,
+   `DayMark`, `TodayRow`, `ClosedMonth`, `PayrollData`. Kalitlar `payroll.readAll` / `payroll.manage` /
+   `attendance.manage` / `attendance.self` (o'ziniki — `GET /payroll/me`).
+9. Yuqori panel davomati «Keldim/Ketdim» — `POST /attendance/arrive|leave`, `GET /attendance/me/today` (Wi‑Fi/GPS
+   tekshiruvi serverda). Kalit `attendance.self` (admin'da yo'q — blok ko'rinmaydi).
+10. `/analytics`, `/analytics/sales|funnel|staff` — bitta `GET /analytics/report?from&to&staffId&segment`; DTO
+    `analytics/demo.ts`: `AnalyticsReport` (`KpiMetric`, `FunnelStage`, `SourceRow`, `ReasonRow`, `StaffRow`,
+    `PaymentRow`, `Insight`). Kalit `analytics.read`.
+11. `/control`, `/control/staff|alerts|coach|system` — `GET /control/report?…` (DTO `control/demo.ts`:
+    `ControlReport`), tizim holati `GET /system/status`; aralashuvlar jurnali haqiqiy (`interventions.read`). Kalit
+    `analytics.read`; tizim holati uchun **alohida kalit tavsiya: `system.status`**.
+12. `/dashboard` (+ `/team`, `/stats`) — vazifalar, voronka, shikoyatlar haqiqiy; namunada: jamoa holati (davomat),
+    haftalik savdo, kanallar, oxirgi buyurtmalar — 4, 9, 10-bandlardagi endpoint'lardan. Jamoa holati faqat admin
+    (manba 3.1) — `users.read` yoki `tasks.readAll` bilan berilsin.
 
+**Boshqa so'rovlar**
+13. `GET /clients/export.csv`: `owner` ustunida xodim **login** i chiqadi (`clients.list.ts:324`; import login bo'yicha
+    moslagani uchun to'g'ri). Excel'da o'qish uchun qo'shimcha `ownerName` (ism) ustuni so'raladi; `owner` (login) qoladi.
+14. `/tasks/counts`: «Xodimlar bo'yicha» (`/tasks/team`, `OverdueByOwner`) har xodimga alohida so'rov yuboradi —
+    bitta `GET /tasks/counts?groupBy=owner` → `[{ ownerId, overdue, today, upcoming }]` kerak.
+15. Usta/kuryer CRM'ga kirsa `POST /auth/login` → `AUTH_INVALID_CREDENTIALS` («Login yoki parol noto'g'ri») — parol
+    to'g'ri bo'lsa ham. Tavsiya: parol to'g'ri bo'lganda alohida kod (`AUTH_NO_CRM_ACCESS`, «Siz Telegram bot orqali
+    ishlaysiz») — frontend tarjimasi bilan ko'rsatadi.
+16. `tz/12` va `CLAUDE.md`: standart tema endi yorug', telefonda menyu ikonka ustuni, sahifalar ro'yxati kengaydi.
