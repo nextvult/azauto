@@ -15,6 +15,7 @@
 
    «Yarim» commitlar to'xtatish paytida `git add -A` bilan saqlandi: kompilyatsiya bo'lmasligi mumkin. Ularni ko'rib, davom ettiring yoki `git reset --hard HEAD~1` bilan tashlang.
 
+3a. **16.12 loyiha egasi qarori: pochta hisoblash, Katalog (FMSI), kuryer va usta (MASTER/COURIER rollari, ularning oyligi va davomati, botlari) loyihadan olib tashlandi.** TZ yangilangan (`95519c3`); `tz/10` endi `tz/10-modul-8-mobil-dokon.md` — 8-moduldan faqat mobil do'kon qoldi. Koddan olib tashlanadiganlar ro'yxati `95519c3` commitidagi TZ «Qarorlar»ida va tz/13 S.6.2 da. `miraziz` (0–4-modul) kodini Tozalovchi-kod agenti tozalayapti. **Worktree'larda:** 5-modul (`400743b`) dan kuryer/usta qismlari (WORKS oylik manbasi, `BOT_GPS`, `EXTERNAL` faollik, `fieldNotCheckedIn`, MASTER/COURIER kuzatuvi) olib tashlanadi; 8-moduldan (`33715dc`/`6f3749e`) faqat `modules/shop/` va unga keraklilari olinadi, `delivery/`, `master/`, `catalog/` olinmaydi; 6 va 7 dagi kuryer/usta/katalog hisobot bo'limlari va tozalash ishi ham. Shuni birlashtirish bosqichida (`integ-578`) qiling.
 4. **Davom ettirish tartibi:**
    1. 7 va 8: yarim commitni `git show --stat` bilan ko'rib, tekshiruv-tuzatishni qayta ishga tushirish (bitta agent: TZ bilan solishtirish + tuzatish). Topshiriqlar: 7 — import xotirasi (100k qatorda worker RSS +399 MB, chegara 150; `WORKER_MAX_OLD_SPACE_MB` env, standart 384), CLIENTS shabloni `sample`; 8 — `BOT_PERMISSIONS` ga 5-modul uchun `attendance.self` va `payroll.readOwn` (TZ 5.16, S.5.3), `order.delivered` → `COMPLETED` testi, «cobalt» qidiruvi p95 ~145 ms (chegara 200).
    2. Tuzatishlarni `integ-578` ga merge → to'liq test 2 marta (`timeout` ≥ 900) + `grep -c "deadlock detected" ~/.local/share/azauto/pg.log`.
@@ -87,7 +88,7 @@ Kod yozishdagi qarorlar (TZ'ga kiritilyapti):
 | `tz/07-modul-5-xodimlar.md` | **Agent «Kadrchi»** | Opus / high | Tayyor (5.1–5.25, misol hisoblar python bilan tekshirilgan) |
 | `tz/08-modul-6-avtomatika.md` | **Agent «Avtomatchi»** | Opus / high | Tayyor (6.1–6.16) |
 | `tz/09-modul-7-analitika.md` | **Agent «Tahlilchi»** | Sonnet / high | Tayyor (7.1–7.20) |
-| `tz/10-modul-8-kuryer-usta-katalog.md` | **Agent «Katalogchi»** | Sonnet / high | Tayyor (8.1–8.18) |
+| `tz/10-modul-8-mobil-dokon.md` | **Agent «Katalogchi»** | Sonnet / high | Tayyor (8.1–8.18) |
 | `tz/11-modul-9-integratsiyalar.md` | **Agent «Integrator»** | Opus / high | Tayyor (9.1–9.30; qurilish tartibi 9.22 da) |
 | `tz/12-frontend.md` | **Agent «Frontendchi»** | Sonnet / medium | Tayyor (F.1–F.16) |
 | `tz/13-shartnomalar.md` | **Agent «Shartnomachi»** | Opus / high | Tayyor (S.1–S.10). **Modul fayliga zid bo'lsa, shartnoma ustun** |

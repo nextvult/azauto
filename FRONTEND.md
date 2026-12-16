@@ -18,6 +18,8 @@ Abdulloh, F0–F6 ni ko'rdik: chegara to'g'ri saqlangan (faqat `apps/web/`), rah
 
 **Birlashtirishdan keyin:** `git fetch origin && git merge origin/main` qilib, shu holatdan davom etasan.
 
+**TZ o'zgardi (16.12, loyiha egasi qarori):** «Pochta hisoblash», «Katalog (FMSI)» va «Kuryer va usta» loyihadan olib tashlandi — frontenddan ham. Menyudan bu uch bandni, `/post-calc`, `/catalog`, `/delivery` marshrutlarini, ularning tarjimalarini va `delivery.*`, `courier.*`, `master_work.*`, `catalog.*` socket hodisalarini olib tashla. `MASTER` va `COURIER` rollari ham yo'q. Mobil do'kon qoladi. Tafsilot: `tz/12-frontend.md` (F.16.16 qarori), `tz/10-modul-8-mobil-dokon.md`.
+
 **So'rovlaring** (`BACKENDGA-SOROVLAR.md`, 38 band) ko'rildi, birlashtirishdan keyin navbat bilan bajariladi. Birinchi navbatda: №1 (`packages/shared` ga javob sxemalari) va №5 (`/auth/refresh` va `/auth/logout` ni 426 dan ozod qilish). Javoblar shu faylning o'zida, «Holat» ustunida yoziladi.
 
 ## 0. Kim qaror qiladi — qat'iy qoida
