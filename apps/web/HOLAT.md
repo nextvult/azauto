@@ -29,20 +29,17 @@ Foydalanuvchi topshirig'i: (1) silliqlik ✔; (2) qolgan ishlar ✔; (3) agentla
 - Beqaror testlar ildizdan tuzatildi: sabab — `RouterProvider` DOMni transition bilan yangilaydi, testlar eski elementni ushlab qolardi (OrdersPage F-04, settings sections). 403 sarlavhasi `useLayoutEffect` ga o'tdi (bir kadr eski nom chiqardi — kichik ilova xatosi).
 - «Eskilar» o'zi yopilishi: 26 urinishda takrorlanmadi, kodda sabab yo'q — dev HMR deb baholandi.
 
-**Mustaqil qayta sinov (2026-12-17 tun, Qayta-sinov):** A–J hammasi O'TDI — 90 sahifa × 2 o'lcham (1440, 390) + 12 sozlama bo'limi: sahifa xatosi 0, konsol xatosi 0, xom tarjima kaliti 0, yonga surilish 0, tarmoq 4xx/5xx 0; o'chirilgan uch sahifaga havola qolmagan; menyu joyi, Dialog himoyasi, global qidiruv, mijoz kartasi (`read` 1 ta), suhbatlar (390 va 320), qorong'i + ru, planshet 900px, operator roli. Jiddiy xato yo'q; 2 ta past topilma pastda. Cheklov: 390 da `/control` va `/payroll` tablari bosilmadi.
+**Mustaqil qayta sinov (2026-12-17 tun, Qayta-sinov):** A–J hammasi O'TDI — 90 sahifa × 2 o'lcham (1440, 390) + 12 sozlama bo'limi: sahifa xatosi 0, konsol xatosi 0, xom tarjima kaliti 0, yonga surilish 0, tarmoq 4xx/5xx 0; o'chirilgan uch sahifaga havola qolmagan; menyu joyi, Dialog himoyasi, global qidiruv, mijoz kartasi (`read` 1 ta), suhbatlar (390 va 320), qorong'i + ru, planshet 900px, operator roli. Jiddiy xato yo'q; global qidiruv bo'yicha 2 ta past topilma keyin tuzatildi (Enter birinchi natijani ochadi; bo'shliqli telefon bo'lagi topiladi — `lib/searchTerm.ts`). Cheklov: 390 da `/control` va `/payroll` tablari bosilmadi.
 
 **Ochiq qolganlar (kichik):**
-- Global qidiruv: matn yozib darhol Enter bosilsa birinchi sahifa natijasi emas, «Barcha mijozlar: …» tanlanadi (sahifaga o'tish uchun avval ↓ kerak) — birinchi natijani standart tanlov qilish kerak (`app/layout/useGlobalSearch.ts`).
-- Global qidiruv: bo'shliqli telefon bo'lagi («+998 90 565») mijoz topmaydi; `/clients` ning o'z qidiruvi topadi — o'sha raqamga keltirishni (`clients/list/filters.ts`) global qidiruvda ham qo'llash kerak.
+- Ish stoli namunasi (sinov F-18, F-19): namuna matnlari ru tilida o'zbekcha qoladi va namuna «To'lovlar» ro'yxatiga mos kelmaydi — backend moduli ulanganda yo'qoladi.
 - Telefon: `+998…` uchun aniq 12 raqam qoidasi — manbada yo'q, foydalanuvchi qarori kutilmoqda.
-- Sinov F-11, F-18, F-19 (ish stoli namunasi) qayta tekshirilmagan.
-- `clients/card/ClientCardDialog.tsx` ishlatilmaydi — o'chirsa bo'ladi.
 - Skeletdan kartaga o'tishda chat DOM'i qayta yaratiladi (ma'lumot keshdan) — karta tuzilishini o'zgartirish kerak.
 - `/staff` 2,6 ekran.
 - Tinch holatda tezlik qayta o'lchovi qilinmagan.
 - **Boshlang'ich CSS 11,9/12 KB va ChatPane CSS 3,9/4 KB — chegarada.**
 
-**Tekshiruv (2026-12-17 tun, asosiy sessiya):** `typecheck` toza; `lint` 0 xato (1 ogohlantirish — `useVirtualizer`); `test` 150 fayl / 1562 test (tuzatishdan keyin 5 marta toza, 2 tasi CPU yuki ostida); `i18n:check` 33 namespace; `prettier` toza; `build` o'tdi; `size`: ilova 191,6/200 KB, CSS 11,9/12, ochiq forma 97,5/100, forma CSS 5,3/8, eng katta lazy CSS 3,9/4.
+**Tekshiruv (2026-12-17 tun, asosiy sessiya):** `typecheck` toza; `lint` 0 xato (1 ogohlantirish — `useVirtualizer`); `test` 151 fayl / 1565 test; `i18n:check` 33 namespace; `prettier` toza; `build` o'tdi; `size`: ilova 191,6/200 KB, CSS 11,9/12, ochiq forma 97,5/100, forma CSS 5,3/8, eng katta lazy CSS 3,9/4.
 
 ## Oldingi: silliqlik bosqichi (2026-12-16, kech)
 
