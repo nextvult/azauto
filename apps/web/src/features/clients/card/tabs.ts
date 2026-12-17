@@ -1,6 +1,6 @@
 /**
  * Kartaning ichki sahifalari (tablar) URL'da: `/clients/:id` — «Mijoz» (asosiy), qolganlari
- * `/clients/:id/<slug>`. F5 va «orqaga» o'sha tabni ochadi. Oyna rejimida (`ClientCardDialog`) tab
+ * `/clients/:id/<slug>`. F5 va «orqaga» o'sha tabni ochadi. Oyna rejimida tab
  * mahalliy holatda qoladi.
  */
 export type CardTab =

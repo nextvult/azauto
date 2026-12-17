@@ -39,7 +39,7 @@ describe('Global qidiruv (D-02)', () => {
     expect(seen).toEqual(['mijoz']);
     const options = within(list).getAllByRole('option');
     const ali = options.findIndex((o) => /Ali Valiyev/.test(o.textContent ?? ''));
-    for (let i = 0; i <= ali; i++) await user.keyboard('{ArrowDown}');
+    for (let i = 0; i < ali; i++) await user.keyboard('{ArrowDown}');
     expect(box).toHaveAttribute('aria-activedescendant', options[ali]!.id);
     expect(options[ali]).toHaveAttribute('aria-selected', 'true');
     await user.keyboard('{Enter}');
@@ -47,6 +47,30 @@ describe('Global qidiruv (D-02)', () => {
       expect(router.state.location.pathname).toBe('/clients/0190a000-0000-7000-8000-000000000001'),
     );
     expect(box).toHaveValue('');
+  });
+
+  it('darhol Enter — birinchi natija (sahifa) standart ajratilgan va ochiladi', async () => {
+    mockClients([]);
+    const { user, router } = renderApp({ route: '/deals', user: makeAdmin() });
+    const box = await screen.findByRole('combobox', { name: 'Qidiruv' });
+    await user.click(box);
+    await user.type(box, 'mijoz');
+    const list = await screen.findByRole('listbox', { name: 'Qidiruv' });
+    const first = within(list).getAllByRole('option')[0]!;
+    expect(first).toHaveAttribute('aria-selected', 'true');
+    expect(box).toHaveAttribute('aria-activedescendant', first.id);
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/clients'));
+    expect(router.state.location.search).toBe('');
+  });
+
+  it("bo'shliqli telefon bo'lagi raqamga keltirilib qidiriladi", async () => {
+    const seen = mockClients([]);
+    const { user } = renderApp({ route: '/deals', user: makeAdmin() });
+    const box = await screen.findByRole('combobox', { name: 'Qidiruv' });
+    await user.click(box);
+    await user.type(box, '+998 90 565');
+    await waitFor(() => expect(seen).toEqual(['99890565']));
   });
 
   it('Enter tanlovsiz — /clients?q=… ga o`tadi', async () => {

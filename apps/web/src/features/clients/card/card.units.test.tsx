@@ -7,10 +7,8 @@ import { setQueryClient } from '@/api/queryClient';
 import { makeCustomField } from '@/test';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { clientKeys } from '../keys';
-import { ClientCardDialog } from './ClientCardDialog';
 import { registerClientCardRealtime } from './realtime';
 import { formKeyOfPath, serverFieldErrors } from './serverErrors';
-import { createCardHandlers, createCardStore } from './testing/handlers';
 import { makeCard } from './testing/factories';
 import { nameInput, renderCard } from './testing/render';
 import { normalizeClientField, serverFieldOf, toClientPatch } from './useClientForm';
@@ -21,7 +19,7 @@ import {
   validateVehiclePatch,
   vehicleFieldToServer,
 } from './validation';
-import { API, HttpResponse, http, makeAdmin, server, setViewportWidth } from '@/test';
+import { API, HttpResponse, http, makeAdmin, setViewportWidth } from '@/test';
 import { SaveStatus } from './components/AutosaveUi';
 import { showHistoryValue } from './historyFormat';
 import { TextCreateDialog } from './components/TextCreateDialog';
@@ -241,21 +239,6 @@ describe("Manba 6.5 Optom kartasi: «Do'kon» tab (F.9.6)", () => {
     await nameInput();
     await user.click(screen.getByRole('tab', { name: /Xaridlar/ }));
     expect(screen.getByText(/2 ta xarid/)).toBeInTheDocument();
-  });
-});
-
-describe('F.8.3 modal-route: ClientCardDialog', () => {
-  it('karta oyna ichida, «✕» yopadi', async () => {
-    const store = createCardStore();
-    server.use(...createCardHandlers(store));
-    let closed = false;
-    const { user } = renderWithProviders(
-      <ClientCardDialog clientId={store.card.id} onClose={() => (closed = true)} />,
-    );
-    expect(await screen.findByRole('dialog', { name: 'Mijoz kartasi' })).toBeInTheDocument();
-    await nameInput();
-    await user.click(screen.getAllByRole('button', { name: 'Yopish' }).at(-1)!);
-    expect(closed).toBe(true);
   });
 });
 

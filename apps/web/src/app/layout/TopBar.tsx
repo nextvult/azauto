@@ -117,7 +117,14 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
   const listboxId = `${searchId}-results`;
   const search = useGlobalSearch(query, focused);
   const panelOpen = focused && query.trim().length > 0;
-  const activeOption = active >= 0 ? search.options[active] : undefined;
+  // Qo'lda tanlanmagan bo'lsa — birinchi natija (sahifa/mijoz), faqat «Barcha mijozlar» bo'lsa — o'sha.
+  const firstHit = search.options.findIndex(
+    (o) => o.kind === 'page' || (o.kind === 'client' && !search.stale),
+  );
+  const defaultIndex =
+    firstHit >= 0 ? firstHit : search.options.findIndex((o) => o.kind === 'allClients');
+  const activeIndex = active >= 0 ? active : defaultIndex;
+  const activeOption = activeIndex >= 0 ? search.options[activeIndex] : undefined;
 
   const focusSearch = () => {
     searchRef.current?.focus();
@@ -144,7 +151,7 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
     }
   };
 
-  const pick = (o: SearchOption) => {
+  const pick = (o: Pick<SearchOption, 'path'>) => {
     closeSearch(searchRef.current);
     void navigate(o.path);
   };
@@ -154,19 +161,19 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       if (!n) return;
       e.preventDefault();
-      setActive((i) => (e.key === 'ArrowDown' ? (i + 1) % n : i <= 0 ? n - 1 : i - 1));
+      setActive(
+        e.key === 'ArrowDown' ? (activeIndex + 1) % n : activeIndex <= 0 ? n - 1 : activeIndex - 1,
+      );
       return;
     }
     if (e.key === 'Enter') {
       const q = query.trim();
       if (!q) return;
       e.preventDefault();
-      // Tanlangan band; bo'lmasa — mijozlar ro'yxati shu so'z bilan (ruxsat bo'lsa), aks holda birinchi natija.
+      // Ajratilgan band (standart — birinchi natija); hech narsa mos kelmasa — mijozlar ro'yxati shu so'z bilan.
       const target =
         activeOption ??
-        (search.canSearchClients
-          ? search.options.find((o) => o.kind === 'allClients')
-          : search.options[0]);
+        (search.canSearchClients ? { path: `/clients?q=${encodeURIComponent(q)}` } : undefined);
       if (target) pick(target);
       return;
     }
@@ -253,7 +260,9 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
           aria-autocomplete="list"
           aria-expanded={panelOpen}
           aria-controls={panelOpen && search.options.length ? listboxId : undefined}
-          aria-activedescendant={panelOpen && activeOption ? `${listboxId}-${active}` : undefined}
+          aria-activedescendant={
+            panelOpen && activeOption ? `${listboxId}-${activeIndex}` : undefined
+          }
           autoComplete="off"
           placeholder={t('shell:topbar.searchPlaceholder')}
           value={query}
@@ -274,7 +283,7 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
           <SearchResults
             id={listboxId}
             options={search.options}
-            activeIndex={active}
+            activeIndex={activeIndex}
             loading={search.loading}
             query={query}
             onPick={pick}

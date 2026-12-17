@@ -13,6 +13,7 @@ import { getSearchablePages, useNavItems } from '@/app/router';
 import { useSegment } from '@/app/segmentStore';
 import { useAuthStore } from '@/auth/authStore';
 import { i18n, loadNamespaces } from '@/i18n';
+import { toApiSearch } from '@/lib/searchTerm';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { globalSearchKeys } from './keys';
@@ -83,6 +84,8 @@ export function useGlobalSearch(
   /** Mijozlar so'rovi birinchi marta kutilmoqda (natija hali yo'q). */
   loading: boolean;
   canSearchClients: boolean;
+  /** Mijozlar ro'yxati oldingi so'zniki (yangisi kelmagan) — Enter uni standart ochmasin. */
+  stale: boolean;
 } {
   const { t } = useTranslation('shell');
   const segment = useSegment();
@@ -91,12 +94,15 @@ export function useGlobalSearch(
   const pages = useAccessiblePages(enabled);
   const q = query.trim();
   const debounced = useDebouncedValue(q, SEARCH_DEBOUNCE_MS);
-  const clientsEnabled = enabled && canSearchClients && debounced.length >= SEARCH_MIN_CHARS;
+  // Telefon bo'lagi («+998 90 565») /clients qidiruvi kabi raqamga keltiriladi; ma'nosiz matn — so'rovsiz.
+  const apiTerm = toApiSearch(debounced);
+  const clientsEnabled =
+    enabled && canSearchClients && apiTerm !== undefined && apiTerm.length >= SEARCH_MIN_CHARS;
   const clients = useQuery({
-    queryKey: globalSearchKeys.clients(segment, debounced),
+    queryKey: globalSearchKeys.clients(segment, apiTerm ?? ''),
     queryFn: ({ signal }) =>
       api.get<{ items: ClientHit[] }>(CLIENTS_PATH, {
-        query: { q: debounced, limit: MAX_CLIENTS },
+        query: { q: apiTerm, limit: MAX_CLIENTS },
         signal,
       }),
     enabled: clientsEnabled,
@@ -135,5 +141,6 @@ export function useGlobalSearch(
     options,
     loading: clientsEnabled && clients.isPending,
     canSearchClients,
+    stale: debounced !== q || clients.isPlaceholderData,
   };
 }
