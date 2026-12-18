@@ -15,12 +15,15 @@ export function PurchasesTab({ card }: { card: ClientCard }) {
           count: card.purchasesCount,
         })}
       </p>
-      <ClientCardSlot
-        name="orders"
-        clientId={card.id}
-        segment={card.segment}
-        dealId={card.activeDeal?.id ?? null}
-      />
+      {/* Ro'yxat o'ng ustunda ham chiziladi; ustun ko'rinadigan kenglikda bu yerda yashiriladi (card.css). */}
+      <div className="client-card__purchases-slot">
+        <ClientCardSlot
+          name="orders"
+          clientId={card.id}
+          segment={card.segment}
+          dealId={card.activeDeal?.id ?? null}
+        />
+      </div>
     </div>
   );
 }

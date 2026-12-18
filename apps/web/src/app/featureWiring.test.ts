@@ -9,9 +9,11 @@ describe('featureWiring', () => {
     expect(getSlot('chat')).toBeDefined();
     expect(getSlot('tasks')).toBeDefined();
     expect(getSlot('presence')).toBeDefined();
-    // 4-modul hali yo'q: bo'sh qoladi.
-    expect(getSlot('orders')).toBeUndefined();
+    expect(getSlot('orders')).toBeDefined();
+    // Prays/takliflar tugmalari hali ulanmagan: bo'sh qoladi.
+    expect(getSlot('headerActions')).toBeUndefined();
     for (const off of offs) off();
     expect(getSlot('chat')).toBeUndefined();
+    expect(getSlot('orders')).toBeUndefined();
   });
 });

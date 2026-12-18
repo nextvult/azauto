@@ -1,6 +1,6 @@
 // Socket hodisalari: faqat nom va payload turi (S.4.2, F.6.2, A.9).
 // Qoidalar (kesh, toast, ovoz) bu yerda emas: ularni feature'lar `registerRealtimeHandlers` bilan beradi.
-import type { DealStatus, Segment } from '@azauto/shared';
+import type { DealStatus, Segment, WholesaleStage } from '@azauto/shared';
 
 /** Server har domen payloadiga `segment` qo'shadi (crm.events.ts `publish`); deal hodisalariga `version` ham. */
 type WithSegment = { segment?: Segment };
@@ -99,6 +99,12 @@ export type ServerEvents = {
   'order.delivered': OrderPayload;
   'order.cancelled': OrderPayload;
   'order.payment_changed': OrderPayload;
+  /** Optom bosqichi (tz/06 4.9.3; backend `wholesale.service.ts`). */
+  'order.wholesale_stage_changed': {
+    orderId: string;
+    from: WholesaleStage | null;
+    to: WholesaleStage;
+  };
   'invoice.created': Loose;
   'invoice.paid': Loose;
   'invoice.refunded': Loose;
@@ -203,6 +209,7 @@ export const SERVER_EVENT_NAMES = [
   'order.delivered',
   'order.cancelled',
   'order.payment_changed',
+  'order.wholesale_stage_changed',
   'invoice.created',
   'invoice.paid',
   'invoice.refunded',

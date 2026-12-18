@@ -110,16 +110,17 @@ export function BottomRow({ demo, todayWeekday }: { demo: DashboardDemo; todayWe
           </div>
         </div>
         <div className="db-list">
+          {/* Namuna buyurtmada haqiqiy `id` yo'q: `state.open` (uuid) berilmaydi — faqat ro'yxatga
+              o'tiladi; haqiqiy id bilan ochish F10 da (ish stoli API'ga ulanganda). */}
           {demo.recentOrders.map((o) => (
             <div
               key={o.id}
               className="db-row db-row--click"
-              onClick={() => void navigate('/orders', { state: { open: o.number } })}
+              onClick={() => void navigate('/orders')}
             >
               <div className="db-row__main">
                 <Link
                   to="/orders"
-                  state={{ open: o.number }}
                   className="db-row__name db-row__name--md"
                   onClick={(e) => e.stopPropagation()}
                 >

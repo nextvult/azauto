@@ -13,7 +13,8 @@ import { loadNamespaces } from '@/i18n';
 // | Doska ostidagi izoh `Legend` (deals)          | tasks `DealTaskLegend` (maket `.sv-oyoq`)         |
 // | Vazifa kartochkasi `MARK_LOST` (tasks)        | deals «❌ Sotilmadi» → yo'qotish oynasi (3.6.7)    |
 // | Mijoz kartasi presence/chat/tasks (clients)   | conversations `PresenceBadge`, `ChatView`; tasks  |
-// | Mijoz kartasi orders/headerActions            | — (4-modul)                                       |
+// | Mijoz kartasi orders («Xaridlar»)              | orders `ClientPurchases` (4.16.1)                 |
+// | Mijoz kartasi headerActions                   | — (4-modul: prays/takliflar hali ulanmagan)        |
 // | Chat sarlavhasi murojaat amallari (conv.)     | deals `DealQuickActions` (manba 2.1)              |
 // | Mijozlar ro'yxati ommaviy amallari (clients)  | tasks `BulkTaskButton` (`tasks.bulk`, 3.9)         |
 // | TopBar qo'ng'irog'i, menyu sanoqlari (app)    | notifications — `layout/featureSlots.tsx`          |
@@ -81,7 +82,7 @@ export const FEATURE_WIRING: readonly FeatureRealtimeLoader[] = [
     );
   },
 
-  // Mijoz kartasi (manba 6.1, 6.8): kim ishlayapti, yozishma, vazifa qatori. Slotlar registr
+  // Mijoz kartasi (manba 6.1, 6.8): kim ishlayapti, yozishma, vazifa qatori, xaridlar. Slotlar registr
   // yuklanishi bilan DARHOL ulanadi, og'ir chunk'lar (chat, vazifalar) esa fonda yuklanadi:
   // sekin tarmoqda karta chizilib chat hali kelmagan bo'lsa joyida skelet turadi (bo'sh joy va
   // keyin sakrash emas).
@@ -97,6 +98,10 @@ export const FEATURE_WIRING: readonly FeatureRealtimeLoader[] = [
         ns(['conversations']),
       ]).then(([badge, presence]) => ({ badge, presence })),
       tasks: Promise.all([import('@/features/tasks'), ns(['tasks'])]).then(([m]) => m),
+      orders: Promise.all([
+        import('@/features/orders/components/ClientPurchases'),
+        ns(['orders']),
+      ]).then(([m]) => m),
     };
     // Chunk yuklanmasa slot lazy'si xatoni o'zi ko'rsatadi; bu yerda «unhandled rejection» bo'lmasin.
     for (const c of Object.values(chunks)) c.catch(() => undefined);
@@ -134,6 +139,19 @@ export const FEATURE_WIRING: readonly FeatureRealtimeLoader[] = [
             };
           },
           <span className="ui-skeleton slot-skeleton slot-skeleton--row" aria-hidden="true" />,
+        ),
+      ),
+      // O'ng ustun «Xaridlar» (tz/06 4.16.1, manba 04): buyurtmalar va saqlangan takliflar.
+      card.registerClientCardSlot(
+        'orders',
+        lazySlot(
+          async () => {
+            const orders = await chunks.orders;
+            return function CardPurchases({ clientId }: ClientCardSlotProps) {
+              return <orders.ClientPurchases clientId={clientId} />;
+            };
+          },
+          <span className="ui-skeleton slot-skeleton slot-skeleton--fill" aria-hidden="true" />,
         ),
       ),
     ];

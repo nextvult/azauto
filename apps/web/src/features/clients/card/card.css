@@ -906,6 +906,10 @@
     grid-template-columns: 344px minmax(0, 1fr) 300px;
   }
 }
+/* «Xaridlar» ro'yxati: o'ng ustun ko'rinsa tabda takrorlanmaydi (ustun 900 px dan tor kartada yo'q). */
+.client-card__body[data-side] .client-card__purchases-slot {
+  display: none;
+}
 @container client-card (max-width: 900px) {
   .client-card__body,
   .client-card__body[data-side] {
@@ -913,6 +917,9 @@
   }
   .client-card__side {
     display: none;
+  }
+  .client-card__body[data-side] .client-card__purchases-slot {
+    display: block;
   }
   .client-card__info .ui-tabs [role='tablist'] {
     gap: 0 10px;

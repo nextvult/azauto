@@ -82,7 +82,8 @@ export function navParentOf(pathname: string): string | null {
 // Ruxsatlar (manba 01 § 2.2 va 3.1; kalitlar `@azauto/shared` `PERMISSIONS`).
 //   hamma CRM roli (kalitsiz): Ish stoli (+ ichki), Suhbatlar, Savdo, Tovar bazasi, Vazifalar,
 //     Bajarilganlar, Mijozlar (+ karta), Bildirishnomalar
-//   `orders.create` (admin, operator, optom): Buyurtmalar, Yangi buyurtma, To'lovlar
+//   `orders.create` (admin, operator, optom): Buyurtmalar, Yangi buyurtma
+//   `receipts.manage` (tz/06 4.20): To'lovlar
 //   `users.read` (admin): Xodimlar, Ish jadvali
 //   `payroll.readAll` | `attendance.self`: Oylik (admin bo'lmaganni `/payroll/my` ga o'tkazadi),
 //     Mening oyligim; `attendance.manage` (admin): Davomat; `payroll.readAll` (admin): Yopilgan oylar
@@ -293,7 +294,7 @@ const featureRoutes: RouteObject[] = [
     path: 'payments',
     ...page(() => import('@/features/payments/pages/PaymentsPage'), {
       title: 'payments:title',
-      permission: 'orders.create',
+      permission: 'receipts.manage',
       nav: { group: 'sales', order: 50, icon: 'payments', label: 'nav:payments' },
       namespaces: ['payments'],
     }),
