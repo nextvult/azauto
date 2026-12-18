@@ -2,6 +2,7 @@
 import type { Worker } from 'bullmq';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { prisma } from '../../lib/prisma.js';
+import { setSettings } from '../../../test/staff.js';
 import { api, bearer, createAndLogin } from '../../../test/helpers.js';
 import { lead } from '../../../test/crm.js';
 import {
@@ -129,6 +130,36 @@ describe('PATCH /automation/rules/:key', () => {
       .set(O())
       .send({ enabled: false, version: v });
     expect(forbidden.status).toBe(403);
+  });
+
+  it('form_sms: shablonlar bo‘sh bo‘lsa yoqib bo‘lmaydi (6.12, tekshiruv)', async () => {
+    const empty = await api()
+      .patch('/api/v1/automation/rules/form_sms')
+      .set(A())
+      .send({ enabled: true, version: await version('form_sms') });
+    expect(empty.status).toBe(400);
+    expect(empty.body.error.code).toBe('VALIDATION_ERROR');
+    expect(Object.keys(empty.body.error.details.fields).sort()).toEqual([
+      'sms.templates.formDay',
+      'sms.templates.formNight',
+    ]);
+    expect(
+      (await prisma.automationRule.findUniqueOrThrow({ where: { key: 'form_sms' } })).enabled,
+    ).toBe(false);
+    await setSettings({
+      'sms.templates': {
+        formDay: 'Kunduzgi',
+        formNight: 'Kechki',
+        tgNotFound: '',
+        orderDelivered: '',
+        padReminder: '',
+      },
+    });
+    const ok = await api()
+      .patch('/api/v1/automation/rules/form_sms')
+      .set(A())
+      .send({ enabled: true, version: await version('form_sms') });
+    expect(ok.status).toBe(200);
   });
 
   it('quruq rejimni yoqish', async () => {

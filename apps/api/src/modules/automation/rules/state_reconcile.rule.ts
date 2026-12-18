@@ -43,6 +43,8 @@ export const rule: RuleDefinition = {
   ...base(KEY),
   schedule: { cron: '0 4 * * *' },
   async run(ctx) {
+    // Oldindan ko'rish va quruq rejim proyeksiyani o'zgartirmaydi (6.4.9).
+    if (ctx.preview || ctx.rule.dryRun) return;
     const r = await reconcileActiveClients(new Date(ctx.now.getTime() - 30 * DAY));
     ctx.count('scanned', r.scanned);
     ctx.count('affected', r.fixed);

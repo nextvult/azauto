@@ -5,6 +5,7 @@ import { registerClientMergeHook, type ClientMergeContext } from '../clients/mer
 import { registerNotificationType } from '../notifications/registry.js';
 import './automation.events.js';
 import { registerSchedulerListeners } from './engine/bootstrap.js';
+import { MAX_FIRING_ATTEMPTS } from './engine/context.js';
 import { onAutomationEvent, registerDispatch } from './engine/dispatch.js';
 import { mergeStates, reconcileStates } from './engine/projection.js';
 import { clock } from './engine/state.js';
@@ -25,7 +26,15 @@ async function onMessageFailed(p: { messageId: string; idempotencyKey?: string |
       ],
       status: 'DONE',
     },
-    data: { status: 'FAILED', reason: 'PROVIDER_REJECTED', updatedAt: clock.now() },
+    // `attempts = MAX`: provayder rad etgan (yoki noaniq `UNCONFIRMED`) harakat hodisa qayta
+    // kelganda (`form.submitted` retry, qayta rejalash) qayta olinmaydi — mijozga takror
+    // xabar/SMS ketmaydi. Qo'lda qayta yuborish (eslatma SMS) buni o'zi ochadi.
+    data: {
+      status: 'FAILED',
+      reason: 'PROVIDER_REJECTED',
+      attempts: MAX_FIRING_ATTEMPTS,
+      updatedAt: clock.now(),
+    },
   });
 }
 

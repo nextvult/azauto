@@ -95,6 +95,8 @@ export interface RuleJobData {
   ruleKey: string;
   dedupeKey: string;
   data: Record<string, unknown>;
+  /** Birlashtiriladigan job (`scheduleRuleJob(…, { coalesce: true })`). */
+  coalesce?: boolean;
 }
 
 /** Job natijasi: `rescheduleAt` — oyna tashqarisi, job o'sha vaqtga suriladi (6.4.3-4). */

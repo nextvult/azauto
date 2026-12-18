@@ -31,6 +31,8 @@ export const rule: RuleDefinition<P> = {
   loadParams: () => getSetting('automation.retention'),
   schedule: { cron: '30 3 * * *' },
   async run(ctx) {
+    // Oldindan ko'rish va quruq rejim hech narsa o'chirmaydi (6.4.9: «hech narsa yozmaydi»).
+    if (ctx.preview || ctx.rule.dryRun) return;
     const now = ctx.now.getTime();
     const runsBefore = new Date(now - ctx.params.runsDays * DAY);
     const firingsBefore = new Date(now - ctx.params.firingsDays * DAY);

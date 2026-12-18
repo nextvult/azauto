@@ -11,6 +11,7 @@ import {
   dispatch,
   fakeNow,
   firings,
+  ruleDef,
   runSweep,
   seedAutomation,
   settle,
@@ -18,6 +19,7 @@ import {
   tg,
 } from '../../../test/automation.js';
 import { getAutomationClientStates } from './index.js';
+import { previewRule } from './engine/runner.js';
 
 let workers: Worker[] = [];
 beforeAll(() => {
@@ -252,6 +254,35 @@ describe('housekeeping (6.6.18)', () => {
     expect((await firings('daily_summary')).map((f) => f.dedupeKey)).toEqual(['new']);
     const rep = await prisma.cleanupRun.findFirst({ where: { key: '6.housekeeping' } });
     expect(rep?.deleted).toBe(2);
+  });
+});
+
+describe('housekeeping va state_reconcile: oldindan ko‘rish hech narsa o‘zgartirmaydi (tekshiruv)', () => {
+  it('preview eski yozuvlarni o‘chirmaydi va proyeksiyani tiklamaydi (6.4.9-3)', async () => {
+    const now = at(D, '03:30');
+    const old = new Date(now.getTime() - 100 * 86_400_000);
+    await prisma.ruleRun.create({
+      data: { ruleKey: 'daily_summary', trigger: 'SCHEDULE', status: 'OK', startedAt: old },
+    });
+    await prisma.ruleFiring.create({
+      data: {
+        ruleKey: 'daily_summary',
+        dedupeKey: 'old',
+        status: 'DONE',
+        action: 'REPORT',
+        firedAt: old,
+      },
+    });
+    const r = await lead({ targetStage: 'FIRST' });
+    await settle();
+    await prisma.client.update({ where: { id: r.client.id }, data: { lastMessageAt: now } });
+    await prisma.automationClientState.deleteMany({ where: { clientId: r.client.id } });
+    fakeNow(now);
+    await previewRule(ruleDef('housekeeping'));
+    await previewRule(ruleDef('state_reconcile'));
+    expect(await prisma.ruleRun.count({ where: { startedAt: old } })).toBe(1);
+    expect(await prisma.ruleFiring.count({ where: { dedupeKey: 'old' } })).toBe(1);
+    expect(await getAutomationClientStates([r.client.id])).toHaveLength(0);
   });
 });
 

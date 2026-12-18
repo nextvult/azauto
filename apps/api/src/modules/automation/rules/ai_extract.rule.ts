@@ -85,6 +85,15 @@ export const rule: RuleDefinition<P> = {
       select: { id: true },
     });
     if (done) return;
+    // Chastota cheklovi job ichida ham: birlashtirilgan job qayta ishga tushsa (bajarilayotganda
+    // yangi xabar kelgan), AI oxirgi ajratishdan `intervalMinutes` o'tmaguncha chaqirilmaydi.
+    const interval =
+      (s.vehicles.length ? ctx.params.intervalMinutes : ctx.params.intervalUnknownVehicleMinutes) *
+      60_000;
+    const last = await lastExtractAt(clientId);
+    if (last && last.getTime() + interval > ctx.now.getTime()) {
+      return { rescheduleAt: new Date(last.getTime() + interval) };
+    }
     const ex = exclusionOf(s);
     if (ex) {
       await ctx.skip(spec, ex);

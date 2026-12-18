@@ -27,6 +27,7 @@ import {
 } from '../../../test/automation.js';
 import { api, bearer, createAndLogin } from '../../../test/helpers.js';
 import { setSettings } from '../../../test/staff.js';
+import { postOrder, product, seedSales } from '../../../test/sales.js';
 
 /** 6.6.16 `reminder_sms` va `GET|POST /automation/reminder-sms/:taskId` (6.15 «Eslatma SMS»). */
 
@@ -428,6 +429,51 @@ describe('order_delivered_sms (6.6.19)', () => {
     } as const;
     await Promise.all([dispatch('order.delivered', payload), dispatch('order.delivered', payload)]);
     expect(smsSent.filter((x) => x.refId === payload.orderId)).toHaveLength(1);
+  });
+
+  it('haqiqiy Order: {buyurtma} — buyurtma raqami, {ism} va {summa} (tekshiruv)', async () => {
+    installSms();
+    await setRule(OD, { enabled: true, enabledAt: at('2026-01-01', '00:00') });
+    await setSettings({
+      'sms.templates': {
+        formDay: '',
+        formNight: '',
+        tgNotFound: '',
+        orderDelivered: '{ism}: №{buyurtma} berildi, {summa} so‘m',
+        padReminder: '{vehicle}',
+      },
+    });
+    await seedSales();
+    const admin = await createAndLogin('ADMIN');
+    const p = await product({ stock: '5', retailPrice: '150000' });
+    const c = await clientWithDeal({ name: 'Vali' });
+    await settle();
+    const res = await postOrder(admin.accessToken, {
+      clientId: c.clientId,
+      items: [{ productId: p.id, quantity: '2' }],
+    });
+    expect(res.status).toBe(201);
+    const o = await prisma.order.findUniqueOrThrow({
+      where: { id: res.body.id },
+      select: { number: true, createdAt: true, isTest: true },
+    });
+    await settle();
+    // Hodisa (yetkazilgan bo'lsa o'zi kelgan) yana bir bor — dedupe bitta SMS qoldiradi.
+    await dispatch('order.delivered', {
+      orderId: res.body.id,
+      clientId: c.clientId,
+      segment: 'RETAIL',
+      kind: 'STANDARD',
+      sellerId: null,
+      totalUzs: '300000',
+      acceptedUzs: '300000',
+      createdAt: o.createdAt.toISOString(),
+      deliveredAt: new Date().toISOString(),
+      isTest: o.isTest,
+    });
+    const mine = smsSent.filter((x) => x.refId === res.body.id);
+    expect(mine).toHaveLength(1);
+    expect(mine[0]!.text).toBe(`Vali: №${o.number} berildi, 300 000 so‘m`);
   });
 
   it("isTest → hech narsa; yoqilishidan oldingi buyurtma, bloklangan, telefonsiz → o'tkaziladi", async () => {

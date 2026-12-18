@@ -8,7 +8,7 @@ import { uuidv7 } from '../../../lib/uuid.js';
 import { notify } from '../../notifications/notifications.service.js';
 import { listActiveWithPermission } from '../../users/users.service.js';
 import { createContext, newCounters, recordGaveUp, type RunCounters } from './context.js';
-import { setRuleProcessor } from './queues.js';
+import { dirtyKey, setRuleProcessor } from './queues.js';
 import type { PreviewItem, RuleDefinition, RuleJobData } from './registry.js';
 import { clock, getRuleState } from './state.js';
 
@@ -99,9 +99,21 @@ export async function processRuleJob(
     return { rescheduleAt: state.suspendedUntil };
   }
   const ctx = await createContext(def, state, { touch: true });
+  // Birlashtiriladigan job: boshida «iflos» belgisi olinadi; bajarilish davomida yangi hodisa
+  // kelsa (belgi qayta qo'yilsa) job yana bir marta ishlaydi — hodisa yo'qolmaydi.
+  const dirty = data.coalesce ? dirtyKey(def.key, data.dedupeKey) : null;
+  if (dirty) await redis.del(dirty);
   try {
     const out = await def.onJob(data, ctx);
-    return out && 'rescheduleAt' in out ? out : null;
+    if (out && 'rescheduleAt' in out) return out;
+    if (dirty) {
+      const again = await redis.get(dirty);
+      if (again !== null) {
+        const at = Math.max(Number(again) || 0, clock.now().getTime());
+        return { rescheduleAt: new Date(at) };
+      }
+    }
+    return null;
   } catch (err) {
     const code = errorCode(err);
     await noteDependencyFailure(def.key, code).catch(() => undefined);

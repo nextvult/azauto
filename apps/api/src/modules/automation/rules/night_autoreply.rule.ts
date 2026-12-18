@@ -93,6 +93,8 @@ export const rule: RuleDefinition<P> = {
     let reason: FiringReason | null = null;
     if (ex) reason = ex;
     else if (s!.client.segment !== 'RETAIL') reason = 'WHOLESALE';
+    // 6.5.1-3: spam murojaatli mijozga avtojavob yuborilmaydi.
+    else if (s!.deal?.status === 'SPAM') reason = 'DEAL_NOT_OPEN';
     else if (!isWithin(p.window, ctx.now, ctx.tz)) reason = 'EXPIRED';
     else if (await repliedSince(clientId, inboundAt)) reason = 'REPLIED';
     else if (!(await cooledDown(clientId, dedupeKey, ctx.now, p.cooldownHours)))

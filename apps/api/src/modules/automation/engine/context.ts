@@ -60,6 +60,16 @@ export async function lockAutomationClient(tx: Tx, clientId: string): Promise<vo
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'auto:' + clientId}, 0))`;
 }
 
+/**
+ * Murojaatni yopishdan (`loseDeal`) oldin guard'da: mijoz va murojaat qatorlari qulfi (1-modul
+ * tartibi: Client → Deal). Shundan keyin o'qilgan bosqich/holat commit'gacha o'zgarmaydi — xodim
+ * shu orada murojaatni boshqa bosqichga o'tkazsa, avtomatika uni bosib ketmaydi (guard ko'radi).
+ */
+export async function lockClientDeal(tx: Tx, clientId: string, dealId: string): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR NO KEY UPDATE`;
+  await tx.$queryRaw`SELECT id FROM "Deal" WHERE id = ${dealId}::uuid FOR UPDATE`;
+}
+
 /** Muvaffaqiyatsiz harakat qayta urinilishi mumkin bo'lgan chegara (6.4.10: 5 urinish). */
 export const MAX_FIRING_ATTEMPTS = 5;
 

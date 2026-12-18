@@ -179,6 +179,8 @@ export const firings = (ruleKey?: string) =>
 /** Telegram (3-modul `registerExternalNotifier`, 9-modul o'rniga). */
 export const tg: Array<{ userId: string; msg: ExternalMessage; dedupeKey?: string }> = [];
 export const telegramFake = {
+  /** Tarmoqqa chiqmaydi (6.4.9: sandbox'da faqat shunday adapter chaqiriladi). */
+  sandboxSafe: true,
   async send(userId: string, msg: ExternalMessage, o: { dedupeKey?: string }) {
     tg.push({ userId, msg, ...(o.dedupeKey ? { dedupeKey: o.dedupeKey } : {}) });
     return 'SENT' as const;
@@ -197,6 +199,7 @@ export function installSms(
   } = {},
 ): SmsService {
   const s: SmsService = {
+    sandboxSafe: true,
     isConnected: async () => o.connected ?? true,
     async sendAutomated(kind, input) {
       const r = o.result?.(kind) ?? { status: 'QUEUED' as const };

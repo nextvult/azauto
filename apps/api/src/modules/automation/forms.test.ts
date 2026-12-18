@@ -280,6 +280,34 @@ describe('form_sms (6.6.10)', () => {
     expect(f[0]).toMatchObject({ dedupeKey: `deal.${c.dealId}`, status: 'DONE', action: 'SMS' });
   });
 
+  it('provayder rad etgan SMS (message.failed) hodisa qayta kelsa takror yuborilmaydi (tekshiruv)', async () => {
+    const smsMessageId = randomUUID();
+    installSms({ result: () => ({ status: 'QUEUED', messageId: smsMessageId }) });
+    const c = await clientWithDeal();
+    await settle();
+    fakeNow(at(D, '11:00'));
+    const submissionId = await submit(c);
+    expect(smsSent).toHaveLength(1);
+    await dispatch('message.failed', {
+      messageId: smsMessageId,
+      clientId: c.clientId,
+      userId: null,
+      authorType: 'AUTO',
+      channel: 'SMS',
+      accountId: null,
+      reason: 'PROVIDER_ERROR',
+      purpose: 'FORM_SMS',
+    });
+    expect((await firings('form_sms'))[0]).toMatchObject({
+      status: 'FAILED',
+      reason: 'PROVIDER_REJECTED',
+    });
+    // Domen hodisasi qayta uriniladi (boshqa tinglovchi xato bergan) — o'sha ariza yana keladi.
+    await submit(c, { submissionId });
+    expect(smsSent).toHaveLength(1);
+    expect((await firings('form_sms'))[0]).toMatchObject({ status: 'FAILED' });
+  });
+
   it('kechki ariza (20:00–09:00) → formNight', async () => {
     installSms();
     const c = await clientWithDeal();
