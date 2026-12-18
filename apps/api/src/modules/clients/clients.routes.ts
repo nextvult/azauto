@@ -49,6 +49,7 @@ clientsRouter.get(
 );
 clientsRouter.put('/:id/star', validate(s.idRequest), c.star);
 clientsRouter.delete('/:id/star', validate(s.idRequest), c.unstar);
+clientsRouter.get('/:id/vehicles', validate(s.idRequest), c.listVehicles);
 clientsRouter.post('/:id/vehicles', validate(s.addVehicleRequest), c.addVehicle);
 clientsRouter.get('/:id/complaints', validate(s.idRequest), c.listComplaints);
 clientsRouter.post('/:id/complaints', validate(s.complaintCreateRequest), c.createComplaint);

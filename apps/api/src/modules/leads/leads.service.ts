@@ -133,6 +133,9 @@ export async function updateLeadSource(
 ) {
   return transaction(async (tx) => {
     const cur = await requireSource(tx, id, actor.segment);
+    if (patch.version !== undefined && patch.version !== cur.version) {
+      throw new AppError('CONFLICT', { details: { version: cur.version } });
+    }
     await checkTarget(tx, cur.segment, patch.targetStage);
     if (patch.defaultOwnerId) await assertOwnerValid(tx, patch.defaultOwnerId, cur.segment);
     const data: Prisma.LeadSourceUpdateInput = { version: { increment: 1 } };

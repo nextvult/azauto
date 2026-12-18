@@ -73,6 +73,11 @@ import { printRouter } from './modules/print/print.routes.js';
 import { searchRouter } from './modules/search/search.routes.js';
 // --- 8-modul ---
 import { clientShopAccountRouter, shopRouter } from './modules/shop/shop.routes.js';
+// --- 6-modul ---
+import {
+  automationRouter,
+  clientAutomationRouter,
+} from './modules/automation/automation.routes.js';
 
 export interface AppOptions {
   appVersion?: string;
@@ -121,8 +126,13 @@ export function createApp(opts: AppOptions = {}): Express {
   api.use(
     appVersion({
       appVersion: opts.appVersion ?? env.APP_VERSION,
-      minClientVersion: 'minClientVersion' in opts ? opts.minClientVersion : env.MIN_CLIENT_VERSION,
-      exempt: ['/health'],
+      // S.2.13: standart `MIN_CLIENT_VERSION` = `APP_VERSION` (sarlavha har javobda bor).
+      minClientVersion:
+        'minClientVersion' in opts
+          ? opts.minClientVersion
+          : (env.MIN_CLIENT_VERSION ?? opts.appVersion ?? env.APP_VERSION),
+      // Eskirgan klient ham sessiyani yangilay va chiqa olishi kerak.
+      exempt: ['/health', '/auth/refresh', '/auth/logout'],
     }),
   );
   // --- 5-modul --- faollik (5.7.3): javob ketgach Redis'ga, routerlardan oldin ulanadi.
@@ -186,6 +196,9 @@ export function createApp(opts: AppOptions = {}): Express {
   api.use('/print', printRouter);
   // --- 8-modul ---
   api.use('/clients', clientShopAccountRouter);
+  // --- 6-modul --- (6.8)
+  api.use('/automation', automationRouter);
+  api.use('/clients', clientAutomationRouter);
 
   app.use('/api/v1', api);
   app.use(notFound);

@@ -392,7 +392,10 @@ describe('zaxira: tiklash va tekshirish', () => {
       kind: 'VERIFY',
       status: 'OK',
     });
-  });
+    // CREATE DATABASE butun serverda checkpoint chaqiradi: serverda boshqa bazalar
+    // ko'p bo'lsa (parallel agentlar, perf bazalari) u 30–40 s turishi mumkin.
+    // Test to'g'rilikni tekshiradi, tezlikni emas.
+  }, 120_000);
 
   it('buzilgan dump rad etiladi, joriy baza tegilmaydi; PRE_RESTORE bo‘lmasa tiklanmaydi', async () => {
     const target = await tmpDb();

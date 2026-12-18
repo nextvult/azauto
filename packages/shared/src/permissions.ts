@@ -74,11 +74,20 @@ export const PERMISSIONS = [
   // --- 8-modul --- (8.6, S.5.2)
   'shop.orders',
   'shop.manage',
+  // --- 6-modul (6.11.1, S.5.2) ---
+  'automation.read',
+  'automation.manage',
+  'automation.adminAlerts',
+  'automation.personalReports',
+  'automation.reminderSms',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
 
-const ADMIN: Permission[] = PERMISSIONS.filter((p) => p !== 'attendance.self');
+// 6-modul: ertalabki shaxsiy reja (`automation.personalReports`) adminga berilmaydi (S.5.2).
+const ADMIN: Permission[] = PERMISSIONS.filter(
+  (p) => p !== 'attendance.self' && p !== 'automation.personalReports',
+);
 
 const STAFF: Permission[] = [
   'users.readBasic',
@@ -100,6 +109,9 @@ const STAFF: Permission[] = [
   'search.global',
   // --- 8-modul --- (8.6): do'kon buyurtmalari.
   'shop.orders',
+  // --- 6-modul (6.11.1) ---
+  'automation.personalReports',
+  'automation.reminderSms',
 ];
 
 export const ROLE_PERMISSIONS: Readonly<Record<Role, ReadonlySet<Permission>>> = {

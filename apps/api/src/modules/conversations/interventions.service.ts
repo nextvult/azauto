@@ -2,7 +2,7 @@ import type { InterventionKind, InterventionsQuery } from '@azauto/shared';
 import { isUserActor, type Actor, type ServiceActor } from '../../lib/actor.js';
 import { domainEvents } from '../../lib/domainEvents.js';
 import { AppError } from '../../lib/errors.js';
-import { advisoryLock, prisma, withTx, type Tx } from '../../lib/prisma.js';
+import { advisoryLock, Prisma, prisma, withTx, type Tx } from '../../lib/prisma.js';
 import { localDate } from '../../lib/time.js';
 import { getCompanyTimezone, getSetting } from '../settings/settings.service.js';
 import { getBasicUsers } from '../users/users.service.js';
@@ -199,19 +199,22 @@ export async function linkInterventionMessage(
 // --- Jurnal API (2.8.7) ---
 
 export async function listInterventions(actor: Actor, q: InterventionsQuery) {
+  // Faqat joriy bo'lim mijozlari (0.2.1): segment `Client` orqali.
+  const conds: Prisma.Sql[] = [Prisma.sql`c."segment"::text = ${actor.segment}`];
+  if (q.userId) conds.push(Prisma.sql`i."userId" = ${q.userId}::uuid`);
+  if (q.ownerId) conds.push(Prisma.sql`i."ownerId" = ${q.ownerId}::uuid`);
+  if (q.clientId) conds.push(Prisma.sql`i."clientId" = ${q.clientId}::uuid`);
+  if (q.kind) conds.push(Prisma.sql`i."kind"::text = ${q.kind}`);
+  if (q.from) conds.push(Prisma.sql`i."createdAt" >= ${q.from}`);
+  if (q.to) conds.push(Prisma.sql`i."createdAt" < ${q.to}`);
+  if (q.cursor) conds.push(Prisma.sql`i."id" < ${q.cursor}::uuid`);
+  const ids = await prisma.$queryRaw<Array<{ id: string }>>`
+    SELECT i."id" FROM "Intervention" i JOIN "Client" c ON c."id" = i."clientId"
+    WHERE ${Prisma.join(conds, ' AND ')}
+    ORDER BY i."id" DESC LIMIT ${q.limit + 1}`;
   const rows = await prisma.intervention.findMany({
-    where: {
-      ...(q.userId ? { userId: q.userId } : {}),
-      ...(q.ownerId ? { ownerId: q.ownerId } : {}),
-      ...(q.clientId ? { clientId: q.clientId } : {}),
-      ...(q.kind ? { kind: q.kind } : {}),
-      ...(q.from || q.to
-        ? { createdAt: { ...(q.from ? { gte: q.from } : {}), ...(q.to ? { lt: q.to } : {}) } }
-        : {}),
-      ...(q.cursor ? { id: { lt: q.cursor } } : {}),
-    },
+    where: { id: { in: ids.map((r) => r.id) } },
     orderBy: { id: 'desc' },
-    take: q.limit + 1,
   });
   const items = rows.slice(0, q.limit);
   const users = new Map(

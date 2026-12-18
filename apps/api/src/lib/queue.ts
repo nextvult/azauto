@@ -111,3 +111,23 @@ export async function closeQueues(): Promise<void> {
   workers.clear();
   connection = null;
 }
+
+// --- 6-modul --- (6.4.3): har qoidaga alohida navbat `auto.{ruleKey}`. Nomlar dinamik
+// (registr), shuning uchun `QUEUES` ro'yxatida emas; ulanish va yopish umumiy.
+
+export function getNamedQueue(name: string): Queue {
+  return getQueue(name as QueueName);
+}
+
+export function createNamedWorker(
+  name: string,
+  processor: Processor,
+  opts: Omit<WorkerOptions, 'connection'> = {},
+): Worker {
+  return createWorker(name as QueueName, processor, opts);
+}
+
+/** Navbat nomi ochiq turmi (testlar va panel uchun). */
+export function isQueueOpen(name: string): boolean {
+  return queues.has(name);
+}

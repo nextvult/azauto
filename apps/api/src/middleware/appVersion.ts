@@ -2,6 +2,7 @@ import type { RequestHandler } from 'express';
 import { AppError } from '../lib/errors.js';
 import { compareVersions, isValidVersion } from '../lib/version.js';
 
+const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 export const CLIENT_VERSION_HEADER = 'x-client-version';
 
 /**
@@ -19,6 +20,8 @@ export function appVersion(opts: {
     res.setHeader('X-App-Version', opts.appVersion);
     if (!opts.minClientVersion) return next();
     res.setHeader('X-Min-Client-Version', opts.minClientVersion);
+    // S.2.13: faqat yozuvchi so'rovlar tekshiriladi; GET/HEAD/OPTIONS o'tadi.
+    if (!MUTATING.has(req.method)) return next();
     if (opts.exempt?.some((p) => req.path === p || req.path.startsWith(`${p}/`))) return next();
     const client = req.get(CLIENT_VERSION_HEADER);
     if (client && isValidVersion(client) && compareVersions(client, opts.minClientVersion) < 0) {

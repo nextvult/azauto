@@ -126,6 +126,9 @@ const envSchema = z.object({
       )
       .optional(),
   ),
+  // --- 6-modul --- (S.7, egasi 9-modul): tashqariga yuborish rejimi. Standart: prod `live`,
+  // boshqa muhitlarda `sandbox` (`integrationsMode()`).
+  INTEGRATIONS_MODE: z.enum(['live', 'sandbox', 'off']).optional(),
 });
 
 function base64UrlBytes(s: string): number {
@@ -183,3 +186,9 @@ export const isTest = env.NODE_ENV === 'test';
 export const isProd = env.NODE_ENV === 'production';
 /** 2.10.5: standart — development va test'da yoqiq, production'da o'chiq. */
 export const testChannelEnabled = env.TEST_CHANNEL_ENABLED ?? !isProd;
+
+// --- 6-modul ---
+/** S.7: `INTEGRATIONS_MODE` (berilmasa: production'da `live`, boshqa muhitlarda `sandbox`). */
+export function integrationsMode(): 'live' | 'sandbox' | 'off' {
+  return env.INTEGRATIONS_MODE ?? (isProd ? 'live' : 'sandbox');
+}

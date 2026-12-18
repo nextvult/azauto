@@ -1,3 +1,4 @@
+import { integrationsMode } from '../../config/env.js';
 import { afterCommit, type Tx } from '../../lib/prisma.js';
 import { logger } from '../../lib/logger.js';
 
@@ -23,6 +24,9 @@ export interface ExternalNotifier {
     o: { dedupeKey?: string; silent?: boolean },
   ): Promise<ExternalResult>;
   isConnected(userId: string): Promise<boolean>;
+  // --- 6-modul --- (6.4.9): tarmoqqa chiqmaydigan adapter (9-modul `SandboxTransport`, test
+  // soxtasi). `INTEGRATIONS_MODE=sandbox`da faqat shunday adapter chaqiriladi.
+  sandboxSafe?: boolean;
 }
 
 let adapter: ExternalNotifier | null = null;
@@ -40,6 +44,17 @@ export async function notifyUserExternal(
 ): Promise<ExternalResult> {
   const a = adapter;
   if (!a) return 'DISABLED';
+  // --- 6-modul --- (6.4.9): `sandbox`da `notifyUserExternal` faqat jurnalga yozadi — ro'yxatdan
+  // o'tgan haqiqiy adapter (Telegram bot) chaqirilmaydi; `off`da hech narsa.
+  const mode = integrationsMode();
+  if (mode === 'off') return 'DISABLED';
+  if (mode === 'sandbox' && !a.sandboxSafe) {
+    logger.info(
+      { userId, code: msg.code, dedupeKey: o.dedupeKey, sandbox: true },
+      'tashqi xabar (sandbox): yuborilmadi, faqat jurnal',
+    );
+    return 'SENT';
+  }
   const { tx, ...rest } = o;
   if (tx) {
     afterCommit(tx, () =>
@@ -64,4 +79,9 @@ export async function notifyUsersExternal(
 
 export async function isUserExternalConnected(userId: string): Promise<boolean> {
   return adapter ? adapter.isConnected(userId) : false;
+}
+
+// --- 6-modul --- (6.7): panelda `requires: TELEGRAM_BOT` holati — adapter ulanganmi.
+export function isExternalNotifierRegistered(): boolean {
+  return adapter !== null;
 }
