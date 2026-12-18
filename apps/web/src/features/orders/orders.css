@@ -26,10 +26,6 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-control);
 }
-.or-demo {
-  display: inline-flex;
-}
-
 /* Sahifa bo'limlari (maket .tabs:has(a.tab[href^="#/"])) */
 .or-page-tabs {
   display: flex;
@@ -536,12 +532,6 @@
 .or-dgrid dd {
   margin: 0;
 }
-.or-dgrid--card {
-  gap: 8px 16px;
-  padding: 12px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
 .or-dgrid__full {
   grid-column: 1 / -1;
 }
@@ -694,44 +684,60 @@
   white-space: nowrap;
 }
 
-/* Kuryerga berish (maket #modal-ku-yetkazish) */
-.or-form__section {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 4px 0 12px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-heading);
-}
-.or-form__section:not(:first-child) {
-  margin-top: 20px;
-}
-.or-form__section .or-ico {
-  width: 15px;
-  height: 15px;
-  color: var(--color-accent-text);
-}
-.or-form__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-.or-form__full {
-  grid-column: 1 / -1;
-}
-
 @media (max-width: 680px) {
   .or-sheet[data-variant='drawer'] {
     width: 100vw;
   }
-  .or-dgrid,
-  .or-form__grid {
+  .or-dgrid {
     grid-template-columns: minmax(0, 1fr);
   }
   .or-sheet-overlay[data-variant='modal'] {
     padding: var(--space-3);
   }
+}
+
+/* Qidiruv (ro'yxat va optom doskasi) */
+.or-search {
+  margin-left: auto;
+  min-width: 220px;
+}
+
+/* Optom doskasi (manba 3.2): 5 ustun */
+.or-board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 1fr);
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding: var(--space-3);
+}
+.or-board__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--space-2);
+}
+.or-board__head h3 {
+  margin: 0;
+  font-size: var(--font-size-control);
+}
+.or-board__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.or-board__card {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.or-board__actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
 }

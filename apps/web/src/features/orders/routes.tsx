@@ -2,7 +2,7 @@ import type { RouteObject } from 'react-router';
 import { page } from '@/app/routePage';
 
 /**
- * Buyurtmalar (maket 06, 07). Backendda modul hali yo'q — ma'lumot `demo.ts` dan (namuna).
+ * Buyurtmalar (maket 06, 07).
  * Ulovchi `nav` ni maket menyusiga qarab to'g'rilaydi.
  */
 export const ordersRoutes: RouteObject[] = [

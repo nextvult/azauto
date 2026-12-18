@@ -23,7 +23,7 @@ export default function NewOrderPage() {
     <OrdersPage>
       <NewOrderDialog
         onClose={() => navigate(from ?? '/orders')}
-        onSaved={(id) => navigate('/orders', { state: { highlight: id } })}
+        onSaved={(o) => navigate('/orders', { state: { open: o.id } })}
       />
     </OrdersPage>
   );

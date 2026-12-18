@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useSearchTerm } from '@/lib/useSearchQuery';
 import { Badge, Button, Spinner } from '@/ui';
-import { initials } from '../calc';
-import type { ClientDetail } from '../api';
+import type { Segment } from '@azauto/shared';
 import type { Draft, PickedClient } from '../draft';
 import {
   IconCar,
@@ -18,8 +17,9 @@ import {
   IconUser,
   IconUserPlus,
 } from '../icons';
-import { modeSegment, useClientSearch } from '../queries';
-import type { OrderMode } from '../types';
+import { initials } from '../money';
+import { useClientSearch } from '../queries';
+import type { ClientDetail } from '../types';
 
 const CHANNEL_ICON: Record<string, ComponentType> = {
   INSTAGRAM: IconInstagram,
@@ -34,7 +34,7 @@ const CHANNEL_NAME: Record<string, string> = {
 };
 
 export type ClientBlockProps = {
-  mode: OrderMode;
+  segment: Segment;
   draft: Draft;
   detail: ClientDetail | undefined;
   error?: string | undefined;
@@ -43,9 +43,12 @@ export type ClientBlockProps = {
   onVehicle: (id: string) => void;
 };
 
-/** 1-qadam: mijoz (HAQIQIY qidiruv `GET /clients?q=`, mashinalar `GET /clients/:id`). */
+/**
+ * 1-qadam: mijoz (`GET /clients?q=`, eng ko'pi 5 ta) va mashina (`GET /clients/:id`). Donada
+ * telefonsiz mijozni tanlab bo'lmaydi (4.8.1, 2-tekshiruv); optomda telefon majburiy emas (4.9.1).
+ */
 export function ClientBlock({
-  mode,
+  segment,
   draft,
   detail,
   error,
@@ -54,7 +57,7 @@ export function ClientBlock({
   onVehicle,
 }: ClientBlockProps) {
   const { t } = useTranslation('orders');
-  const wholesale = mode === 'wholesale';
+  const wholesale = segment === 'WHOLESALE';
   const c = draft.client;
   const shop = detail?.wholesaleProfile?.shopName;
   const priceType = detail?.wholesaleProfile?.priceType;
@@ -121,10 +124,12 @@ export function ClientBlock({
                   {c.name}
                 </span>
               )}
-              <span>
-                <IconPhone />
-                <span className="no-num">{c.phone}</span>
-              </span>
+              {c.phone && (
+                <span>
+                  <IconPhone />
+                  <span className="no-num">{c.phone}</span>
+                </span>
+              )}
               {!wholesale && c.channel && (
                 <span>
                   {ChannelIcon ? <ChannelIcon /> : <IconChat />}
@@ -163,7 +168,7 @@ export function ClientBlock({
       )}
 
       {(draft.searching || !c) && (
-        <ClientSearch mode={mode} onPick={onPick} autoFocus={!!c && draft.searching} />
+        <ClientSearch wholesale={wholesale} onPick={onPick} autoFocus={!!c && draft.searching} />
       )}
       {error && (
         <div className="ui-field-error no-error" role="alert">
@@ -175,18 +180,18 @@ export function ClientBlock({
 }
 
 function ClientSearch({
-  mode,
+  wholesale,
   onPick,
   autoFocus,
 }: {
-  mode: OrderMode;
+  wholesale: boolean;
   onPick: (c: PickedClient) => void;
   autoFocus: boolean;
 }) {
   const { t } = useTranslation('orders');
   const [raw, setRaw] = useState('');
   const { term, enabled } = useSearchTerm(raw);
-  const search = useClientSearch(term, modeSegment(mode), enabled);
+  const search = useClientSearch(term, enabled);
   const items = search.data?.items ?? [];
   return (
     <div className="no-client-search">
@@ -223,9 +228,9 @@ function ClientSearch({
               <button
                 type="button"
                 className="no-client-result"
-                disabled={!c.primaryPhone}
+                disabled={!wholesale && !c.primaryPhone}
                 onClick={() =>
-                  c.primaryPhone &&
+                  (wholesale || c.primaryPhone) &&
                   onPick({
                     id: c.id,
                     number: c.number,
@@ -248,7 +253,7 @@ function ClientSearch({
           ))}
         </ul>
       )}
-      <p className="no-hint">{t('new.clientHint')}</p>
+      <p className="no-hint">{t(wholesale ? 'new.clientHintWholesale' : 'new.clientHint')}</p>
     </div>
   );
 }

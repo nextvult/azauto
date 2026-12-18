@@ -1,24 +1,34 @@
+import type { Segment } from '@azauto/shared';
 import { useTranslation } from 'react-i18next';
-import { formatSum, totalStock } from '../calc';
-import type { CartLine } from '../draft';
+import { availableQty, type CartLine } from '../draft';
 import { IconTrash } from '../icons';
-import type { OrderMode, Product } from '../types';
+import { formatSum, formatUsd, lineTotal } from '../money';
+import type { OrderPreview } from '../types';
 import { Stepper } from './Stepper';
 
 export type CartTableProps = {
-  mode: OrderMode;
-  cart: CartLine[];
-  byId: ReadonlyMap<string, Product>;
-  total: number;
+  segment: Segment;
+  cart: readonly CartLine[];
+  total: bigint;
   pieces: number;
-  onQty: (id: string, qty: number) => void;
-  onRemove: (id: string) => void;
+  /** Server hisobi (4.8.2): qator qoldig'i (`stockOk`). */
+  preview: OrderPreview | undefined;
+  onQty: (productId: string, qty: number) => void;
+  onRemove: (productId: string) => void;
 };
 
-/** 3-qadam: buyurtma tarkibi (maket `.nb-savat`). */
-export function CartTable({ mode, cart, byId, total, pieces, onQty, onRemove }: CartTableProps) {
+/** 3-qadam: buyurtma tarkibi (manba 2.2, 4-qadam). */
+export function CartTable({
+  segment,
+  cart,
+  total,
+  pieces,
+  preview,
+  onQty,
+  onRemove,
+}: CartTableProps) {
   const { t } = useTranslation('orders');
-  const wholesale = mode === 'wholesale';
+  const wholesale = segment === 'WHOLESALE';
   return (
     <div className="no-block no-cart">
       <div className="no-block__head">
@@ -56,58 +66,57 @@ export function CartTable({ mode, cart, byId, total, pieces, onQty, onRemove }: 
               </tr>
             ) : (
               cart.map((l) => {
-                const p = byId.get(l.id);
-                if (!p) return null;
-                const stock = totalStock(p);
-                const low = wholesale ? l.qty > stock : stock - l.qty <= 1;
+                const server = preview?.items.find((i) => i.productId === l.productId);
+                const stock = availableQty(server?.available ?? l.available);
+                const short = server ? !server.stockOk : !wholesale && l.qty > stock;
                 return (
-                  <tr key={l.id}>
+                  <tr key={l.productId}>
                     <td>
-                      <div className="no-product__name">{p.name}</div>
-                      <div className="no-product__meta">{`${p.brand} · ${p.code}`}</div>
+                      <div className="no-product__name">{l.name}</div>
+                      <div className="no-product__meta">
+                        {[l.brand, l.code].filter(Boolean).join(' · ')}
+                      </div>
                     </td>
                     <td className="no-center">
-                      <Stepper value={l.qty} onChange={(n) => onQty(l.id, n)} />
+                      <Stepper value={l.qty} onChange={(n) => onQty(l.productId, n)} />
                       <div
                         className="no-stock-note"
-                        data-low={low || undefined}
-                        title={wholesale && low ? t('new.overStock') : undefined}
+                        data-low={short || undefined}
+                        role={short ? 'alert' : undefined}
                       >
-                        {t(wholesale ? 'new.inStock' : 'new.available', { count: stock })}
+                        {short
+                          ? t('new.stockShort', { count: stock })
+                          : t(wholesale ? 'new.inStock' : 'new.available', { count: stock })}
                       </div>
                     </td>
                     <td className="no-num">
                       <div className="no-price">
-                        <b>{formatSum(p.price)}</b>
-                        {wholesale ? (
+                        <b>{formatSum(l.unitPriceUzs)}</b>
+                        {l.discountPercent > 0 && (
+                          <>
+                            <s>{formatSum(l.listPriceUzs)}</s>
+                            <span className="no-pct">−{l.discountPercent}%</span>
+                          </>
+                        )}
+                        {wholesale && (
                           <small>
-                            {t('new.usdRetail', {
-                              usd: (p.usd ?? 0).toFixed(2),
-                              sum: formatSum(p.retail ?? 0),
-                            })}
+                            {formatUsd(l.priceUsd)}
+                            {l.retailPriceUzs &&
+                              ` · ${t('new.retailPrice', { sum: formatSum(l.retailPriceUzs) })}`}
                           </small>
-                        ) : (
-                          p.oldPrice && (
-                            <>
-                              <s>{formatSum(p.oldPrice)}</s>
-                              <span className="no-pct">
-                                −{Math.round((1 - p.price / p.oldPrice) * 100)}%
-                              </span>
-                            </>
-                          )
                         )}
                       </div>
                     </td>
                     <td className="no-num">
-                      <b>{formatSum(p.price * l.qty)}</b>
+                      <b>{formatSum(lineTotal(l.qty, l.unitPriceUzs))}</b>
                     </td>
                     <td className="no-narrow">
                       <button
                         type="button"
                         className="ui-icon-button no-remove"
-                        aria-label={t('new.remove')}
+                        aria-label={t('new.removeLabel', { name: l.name })}
                         title={t('new.remove')}
-                        onClick={() => onRemove(l.id)}
+                        onClick={() => onRemove(l.productId)}
                       >
                         <IconTrash />
                       </button>

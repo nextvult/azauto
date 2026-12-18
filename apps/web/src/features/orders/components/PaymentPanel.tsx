@@ -1,89 +1,91 @@
+import type { Segment } from '@azauto/shared';
 import { useId, type ComponentType } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { Badge, Button } from '@/ui';
-import {
-  formatSum,
-  formatUsd,
-  parseAmount,
-  parseUsdCents,
-  PAYMENT_FIELDS,
-  usdToSom,
-  type PaymentField,
-} from '../calc';
-import type { Draft, DraftTotals } from '../draft';
+import { CASH, type Draft, type DraftTotals, type LocalState, type PaymentMethod } from '../draft';
 import {
   IconBolt,
   IconCard,
   IconCash,
   IconCheck,
   IconInfo,
-  IconLink,
   IconPencil,
   IconSend,
   IconShop,
   IconWallet,
   IconWarning,
 } from '../icons';
-import type { OrderMode } from '../types';
+import { amountOf, formatRate, formatSum, inputTiyin, tiyinToUsd } from '../money';
 import '../payment.css';
 
-const FIELD_ICON: Record<PaymentField, ComponentType> = {
-  usd: IconCash,
-  cash: IconCash,
-  card: IconCard,
-  click: IconWallet,
-  transfer: IconSend,
-  firm: IconShop,
+const ICON: Record<string, ComponentType> = {
+  CASH: IconCash,
+  USD: IconCash,
+  CARD: IconCard,
+  CLICK: IconWallet,
+  TRANSFER: IconSend,
+  FIRM: IconShop,
+};
+
+const VERDICT: Record<LocalState, { icon: ComponentType; key: string }> = {
+  empty: { icon: IconInfo, key: 'new.saveBlockedEmpty' },
+  over: { icon: IconWarning, key: 'new.state.over' },
+  zero: { icon: IconWarning, key: 'new.state.zero' },
+  full: { icon: IconCheck, key: 'new.state.full' },
+  debt: { icon: IconWarning, key: 'new.state.debt' },
+  discount: { icon: IconInfo, key: 'new.state.discount' },
 };
 
 export type PaymentPanelProps = {
-  mode: OrderMode;
+  segment: Segment;
   draft: Draft;
   totals: DraftTotals;
-  rate: number;
-  firms: string[];
-  priceType: string;
+  /** Jonli xulosa holati: server hisobi (4.8.2) kelgan bo'lsa shu, aks holda ekrandagi hisob. */
+  state: LocalState;
+  rate: string;
+  methods: readonly PaymentMethod[];
+  firms: readonly { code: string; name: string }[];
+  priceType: string | null;
   firmError?: string | undefined;
-  onPay: (field: PaymentField, value: string) => void;
+  onPay: (method: string, value: string) => void;
   onCashBlur: () => void;
-  onFirmName: (v: string) => void;
+  onFirm: (code: string) => void;
 };
 
-/** 4-bosqich: hisob, aralash to'lov, jonli xulosa (maket `.nb-ong`). */
+/**
+ * To'lov va hisob (manba 2.2, 7–8-qadam; 3.1, 4-qadam): usullar `orders.paymentMethods`
+ * sozlamasidan, aralash bo'lishi mumkin. Donada «Naqd» avtomatik qolgan summaga; optomda to'lov
+ * ixtiyoriy, qolgani nasiya. Dollar buyurtma kursida so'mga aylanadi.
+ */
 export function PaymentPanel({
-  mode,
+  segment,
   draft,
   totals,
+  state,
   rate,
+  methods,
   firms,
   priceType,
   firmError,
   onPay,
   onCashBlur,
-  onFirmName,
+  onFirm,
 }: PaymentPanelProps) {
   const { t } = useTranslation('orders');
   const id = useId();
-  const wholesale = mode === 'wholesale';
-  const usdSom = usdToSom(parseUsdCents(draft.pay.usd), rate);
-  const firmOn = parseAmount(draft.pay.firm) > 0;
-  const { state, diff, paid, total } = totals;
-
-  const summary = {
-    empty: { icon: IconInfo, key: 'new.saveBlockedEmpty' },
-    over: { icon: IconWarning, key: wholesale ? 'new.state.overWholesale' : 'new.state.over' },
-    zero: { icon: IconWarning, key: 'new.state.zero' },
-    full: { icon: IconCheck, key: 'new.state.full' },
-    debt: { icon: IconWarning, key: 'new.state.debt' },
-    discount: { icon: IconInfo, key: 'new.state.discount' },
-  }[state];
-  const SummaryIcon = summary.icon;
+  const wholesale = segment === 'WHOLESALE';
+  const { diff, paid, total } = totals;
+  const firmOn = methods.some(
+    (m) => m.requiresFirm && inputTiyin(draft.pay[m.code] ?? '', m.currency, rate) > 0n,
+  );
+  const v = VERDICT[state];
+  const VerdictIcon = v.icon;
+  const verdictKey = state === 'over' && wholesale ? 'new.state.overWholesale' : v.key;
 
   return (
     <aside className="no-aside" aria-label={t('new.step5')}>
       <div className="no-block__head no-aside__head">
         <h3 className="no-block__name">
-          <span className="no-step">4</span>
+          <span className="no-step">5</span>
           {t('new.step5')}
         </h3>
       </div>
@@ -95,7 +97,7 @@ export function PaymentPanel({
             {t('new.sumItemsValue', { kinds: totals.kinds, count: totals.pieces })}
           </span>
         </div>
-        {wholesale && (
+        {wholesale && priceType && (
           <div className="no-calc__row">
             <span>{t('new.sumPriceType')}</span>
             <span>{priceType}</span>
@@ -103,7 +105,7 @@ export function PaymentPanel({
         )}
         <div className="no-calc__row">
           <span>{t('new.sumRate')}</span>
-          <span className="no-num-font">{t('new.rateValue', { rate: formatSum(rate) })}</span>
+          <span className="no-num-font">{t('new.rateValue', { rate: formatRate(rate) })}</span>
         </div>
         <div className="no-calc__total">
           <span>{t('new.total')}</span>
@@ -111,7 +113,7 @@ export function PaymentPanel({
             <b>
               {formatSum(total)} <small>{t('new.som')}</small>
             </b>
-            <span>{t('new.approxUsd', { usd: formatUsd(total, rate) })}</span>
+            <span>{t('new.approxUsd', { usd: formatSum(tiyinToUsd(total, rate)) })}</span>
           </div>
         </div>
       </div>
@@ -121,50 +123,48 @@ export function PaymentPanel({
         <span>{t(wholesale ? 'new.payTypesHintWholesale' : 'new.payTypesHint')}</span>
       </div>
       <div className="no-pay">
-        {PAYMENT_FIELDS.map((f) => {
-          const Icon = FIELD_ICON[f];
-          const value = f === 'cash' ? totals.cashShown : draft.pay[f];
-          const filled = (f === 'usd' ? parseUsdCents(value) : parseAmount(value)) > 0;
-          const invalid = totals.invalid.includes(f);
-          const inputId = `${id}-${f}`;
+        {methods.map((m) => {
+          const Icon = ICON[m.code] ?? IconCash;
+          const value = m.code === CASH ? totals.cashShown : (draft.pay[m.code] ?? '');
+          const filled = !!amountOf(value, m.currency) && inputTiyin(value, m.currency, rate) > 0n;
+          const invalid = totals.invalid.includes(m.code);
+          const inputId = `${id}-${m.code}`;
+          const usd = m.currency === 'USD';
+          const usdSom = usd ? inputTiyin(value, 'USD', rate) : 0n;
           return (
-            <div key={f} className="no-pay__row" data-filled={filled || undefined}>
+            <div key={m.code} className="no-pay__row" data-filled={filled || undefined}>
               <label htmlFor={inputId}>
                 <Icon />
-                {t(`new.pay.${f}`)}
+                {m.name}
               </label>
               <div className="no-input-group">
                 <input
                   id={inputId}
                   className="ui-input"
-                  inputMode={f === 'usd' ? 'decimal' : 'numeric'}
+                  inputMode={usd ? 'decimal' : 'numeric'}
                   placeholder="0"
                   autoComplete="off"
                   value={value}
                   aria-invalid={invalid || undefined}
                   aria-describedby={invalid ? `${inputId}-err` : undefined}
-                  onChange={(e) => onPay(f, e.target.value)}
+                  onChange={(e) => onPay(m.code, e.target.value)}
                   // Avtomatik naqd ustiga yozish oson bo'lsin: fokusda butun qiymat belgilanadi.
-                  onFocus={f === 'cash' ? (e) => e.currentTarget.select() : undefined}
-                  onBlur={() => {
-                    if (f === 'cash') onCashBlur();
-                    else if (f !== 'usd' && parseAmount(value))
-                      onPay(f, formatSum(parseAmount(value)));
-                  }}
+                  onFocus={m.code === CASH ? (e) => e.currentTarget.select() : undefined}
+                  onBlur={m.code === CASH ? onCashBlur : undefined}
                 />
-                <span className="no-input-group__addon">{f === 'usd' ? '$' : t('new.som')}</span>
+                <span className="no-input-group__addon">{usd ? '$' : t('new.som')}</span>
               </div>
               {invalid && (
                 <div id={`${inputId}-err`} className="ui-field-error no-pay__note" role="alert">
-                  {t(f === 'usd' ? 'new.invalidUsd' : 'new.invalidSom')}
+                  {t(usd ? 'new.invalidUsd' : 'new.invalidSom')}
                 </div>
               )}
-              {f === 'usd' && !invalid && (
+              {usd && !invalid && (
                 <div className="no-pay__note no-num-font">
-                  {usdSom ? t('new.usdToSom', { sum: formatSum(usdSom) }) : t('new.usdHint')}
+                  {usdSom > 0n ? t('new.usdToSom', { sum: formatSum(usdSom) }) : t('new.usdHint')}
                 </div>
               )}
-              {f === 'cash' && !wholesale && (
+              {m.code === CASH && !wholesale && (
                 <div className="no-pay__note">
                   {draft.cashManual ? <IconPencil /> : <IconBolt />}
                   {t(draft.cashManual ? 'new.cashManual' : 'new.cashAuto')}
@@ -175,20 +175,22 @@ export function PaymentPanel({
         })}
         {firmOn && (
           <div className="no-pay__row no-pay__firm">
-            <label htmlFor={`${id}-firmName`}>
+            <label htmlFor={`${id}-firm`}>
               {t('new.firmWhich')} <span className="no-required">*</span>
             </label>
             <select
-              id={`${id}-firmName`}
+              id={`${id}-firm`}
               className="ui-input"
               aria-invalid={firmError ? true : undefined}
               aria-required
-              value={draft.firmName}
-              onChange={(e) => onFirmName(e.target.value)}
+              value={draft.firmCode}
+              onChange={(e) => onFirm(e.target.value)}
             >
               <option value="">{t('new.firmPick')}</option>
               {firms.map((f) => (
-                <option key={f}>{f}</option>
+                <option key={f.code} value={f.code}>
+                  {f.name}
+                </option>
               ))}
             </select>
             {firmError && (
@@ -201,11 +203,11 @@ export function PaymentPanel({
       </div>
 
       <div className="no-verdict" data-state={state} role="status">
-        <SummaryIcon />
+        <VerdictIcon />
         <span>
           <Trans
             t={t}
-            i18nKey={summary.key}
+            i18nKey={verdictKey}
             values={{ sum: formatSum(diff), paid: formatSum(paid) }}
             components={{ b: <b /> }}
           />
@@ -219,25 +221,9 @@ export function PaymentPanel({
         <div className="no-lines__row" data-danger={wholesale || undefined}>
           <span>{t(wholesale ? 'new.debtDiff' : 'new.discountDiff')}</span>
           <span className="no-num-font">
-            {t('drawer.som', { sum: formatSum(Math.max(0, total - paid)) })}
+            {t('drawer.som', { sum: formatSum(total > paid ? total - paid : 0n) })}
           </span>
         </div>
-      </div>
-
-      <div className="no-online">
-        <div className="no-online__head">
-          <IconLink />
-          {t('new.online')}
-          <span className="no-online__badges">
-            <Badge>Payme</Badge>
-            <Badge>Click</Badge>
-          </span>
-        </div>
-        <p>{t(wholesale ? 'new.onlineTextWholesale' : 'new.onlineText')}</p>
-        <Button size="sm" disabled className="no-block-btn">
-          <IconCard />
-          {t('new.onlineButton')}
-        </Button>
       </div>
     </aside>
   );

@@ -1,0 +1,83 @@
+/* Mijoz kartasidagi «Xaridlar» (4.16.1). Faqat tokenlar. */
+.or-purchases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+.or-purchases__title,
+.or-purchases__sub {
+  margin: 0;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+}
+.or-purchases__sub {
+  font-size: var(--font-size-control);
+  color: var(--color-text-secondary);
+}
+.or-purchases__summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+.or-purchases__summary > div {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.or-purchases__summary > div[data-tone='danger'] {
+  border-color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+.or-purchases__summary dt {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+.or-purchases__summary dd {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+.or-purchases__summary > div[data-tone='danger'] dd {
+  color: var(--color-danger);
+}
+.or-purchases__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.or-purchases__row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+.or-purchases__head,
+.or-purchases__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.or-purchases__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+.or-purchases__label {
+  font-weight: var(--font-weight-bold);
+}
+.or-purchases__items {
+  font-size: var(--font-size-control);
+  overflow-wrap: anywhere;
+}
+.or-purchases__num {
+  font-variant-numeric: tabular-nums;
+}

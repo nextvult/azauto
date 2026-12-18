@@ -1,24 +1,31 @@
 import { useTranslation } from 'react-i18next';
 import { Badge, EmptyState } from '@/ui';
-import { formatSum, formatUsdShort, orderRemainder, orderTotal } from '../calc';
-import type { Order } from '../types';
-import { paymentLabel, paymentValue, STATUS_TONE, useOrderDate } from './format';
+import { formatSum, formatUsd } from '../money';
+import type { OrderListItem } from '../types';
+import {
+  paymentName,
+  paymentValue,
+  STATUS_TONE,
+  statusView,
+  useFirms,
+  useOrderDate,
+} from './format';
 
 export type OrdersTableProps = {
-  rows: readonly Order[];
-  rate: number;
+  rows: readonly OrderListItem[];
   selectedId: string | null;
-  onOpen: (o: Order) => void;
-  onOpenClient: (o: Order) => void;
+  onOpen: (o: OrderListItem) => void;
+  onOpenClient: (o: OrderListItem) => void;
 };
 
 /**
- * Buyurtmalar jadvali (maket `#ekran-buyurtmalar .jadval`). Qator bosilsa — tafsilot; klaviatura
- * uchun buyurtma raqami tugma. Mijoz ismi — alohida tugma (qator bosilishiga o'tmaydi).
+ * Buyurtmalar jadvali (manba 04, 2.1): Buyurtma, Mijoz, Tovarlar, Summa, To'lov, Holat. Qator
+ * bosilsa — buyurtma oynasi; klaviatura uchun raqam tugma. Mijoz ismi — alohida tugma.
  */
-export function OrdersTable({ rows, rate, selectedId, onOpen, onOpenClient }: OrdersTableProps) {
+export function OrdersTable({ rows, selectedId, onOpen, onOpenClient }: OrdersTableProps) {
   const { t } = useTranslation('orders');
   const date = useOrderDate();
+  const firms = useFirms();
   return (
     <div className="ui-table-scroll or-table-wrap">
       <table className="ui-table or-table">
@@ -43,8 +50,8 @@ export function OrdersTable({ rows, rate, selectedId, onOpen, onOpenClient }: Or
             </tr>
           ) : (
             rows.map((o) => {
-              const total = orderTotal(o);
-              const rest = orderRemainder(o);
+              const rest = o.debtUzs ?? o.discountUzs ?? '0.00';
+              const view = statusView(o.status);
               return (
                 <tr
                   key={o.id}
@@ -56,16 +63,22 @@ export function OrdersTable({ rows, rate, selectedId, onOpen, onOpenClient }: Or
                     <button
                       type="button"
                       className="or-table__id"
-                      aria-label={t('list.openOrder', { id: o.id })}
+                      aria-label={t('list.openOrder', { id: o.label })}
                       onClick={(e) => {
                         e.stopPropagation();
                         onOpen(o);
                       }}
                     >
-                      {o.id}
+                      {o.label}
                     </button>
                     <span className="or-sub">
-                      {date(o.createdAt)} · {o.warehouse}
+                      {[
+                        date(o.createdAt),
+                        o.externalNumber ? t('drawer.sub1c', { n: o.externalNumber }) : null,
+                        o.warehouse?.name,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </span>
                   </td>
                   <td>
@@ -80,42 +93,32 @@ export function OrdersTable({ rows, rate, selectedId, onOpen, onOpenClient }: Or
                     >
                       {o.client.name}
                     </button>
-                    <span className="or-sub">{o.seller}</span>
+                    <span className="or-sub">{o.seller?.name ?? t('list.shop')}</span>
                   </td>
                   <td>
-                    <div
-                      className="or-table__items"
-                      title={t('list.kinds', { count: o.items.length })}
-                    >
-                      {o.items.map((i, n) => (
-                        <span key={n}>
-                          {n > 0 && ', '}
-                          {i.name} <b>×{i.qty}</b>
-                        </span>
-                      ))}
-                    </div>
+                    <div className="or-table__items">{o.itemsSummary}</div>
                   </td>
                   <td className="or-num">
-                    <b>{formatSum(total)}</b>
-                    <span className="or-sub">{formatUsdShort(total, rate)}</span>
+                    <b>{formatSum(o.totalUzs)}</b>
+                    <span className="or-sub">{formatUsd(o.totalUsd)}</span>
                   </td>
                   <td>
                     {o.payments.map((p, n) => (
                       <div key={n} className="or-pay-line">
-                        <span>{paymentLabel(t, p)}</span>
-                        <b>{paymentValue(p, rate)}</b>
+                        <span>{paymentName(p, firms)}</span>
+                        <b>{paymentValue(p)}</b>
                       </div>
                     ))}
-                    {rest > 0 && (
+                    {rest !== '0.00' && (
                       <span className="or-pay-rest">
-                        {t(o.mode === 'wholesale' ? 'list.debt' : 'list.discount', {
+                        {t(o.debtUzs !== undefined ? 'list.debt' : 'list.discount', {
                           sum: formatSum(rest),
                         })}
                       </span>
                     )}
                   </td>
                   <td className="or-status">
-                    <Badge tone={STATUS_TONE[o.status]}>{t(`status.${o.status}`)}</Badge>
+                    <Badge tone={STATUS_TONE[view]}>{t(`status.${view}`)}</Badge>
                   </td>
                 </tr>
               );

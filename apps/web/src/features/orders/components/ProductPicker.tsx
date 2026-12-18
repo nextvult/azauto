@@ -1,8 +1,9 @@
+import type { Segment } from '@azauto/shared';
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button } from '@/ui';
-import { formatSum, totalStock } from '../calc';
-import { fits, type CartLine, type Draft } from '../draft';
+import { useSearchTerm } from '@/lib/useSearchQuery';
+import { Badge, Button, Spinner } from '@/ui';
+import { availableQty, type CartLine } from '../draft';
 import {
   IconBox,
   IconCar,
@@ -13,49 +14,74 @@ import {
   IconPlus,
   IconSearch,
 } from '../icons';
-import type { Catalog, OrderMode, Product } from '../types';
+import { formatSum, formatUsd } from '../money';
+import { useFacets, useProducts, useVehicleTree } from '../queries';
+import type { Product, Warehouse } from '../types';
 import { Stepper } from './Stepper';
 import '../picker.css';
 
 export type ProductPickerProps = {
-  mode: OrderMode;
-  draft: Draft;
-  catalog: Catalog;
-  results: Product[];
-  fitModel: string | null;
-  priceType: string;
-  onChange: (patch: Partial<Draft>) => void;
+  segment: Segment;
+  clientId: string | null;
+  vehicleId: string | null;
+  cart: readonly CartLine[];
+  warehouses: readonly Warehouse[];
+  priceType: string | null;
   onAdd: (p: Product, qty: number) => void;
-  onQty: (id: string, qty: number) => void;
+  onQty: (productId: string, qty: number) => void;
   onPaste: () => void;
 };
 
-/** 2-qadam: model plitkalari, qidiruv, natijalar (maket `.nb-tanlagich`, `.nb-natijalar`). */
+/**
+ * 2-qadam: tovar qidiruvi (`GET /products`, 4.5.5) — nom, brend, kod, katalog raqami, mos mashinalar;
+ * filtrlar brend va sifat (`/products/facets`); Marka → Model (`/products/vehicle-tree`). Narx
+ * mijozga qarab serverda (4.6). Qidiruv yozilsa mashina cheklovi ishlamaydi (manba 2.2).
+ */
 export function ProductPicker({
-  mode,
-  draft,
-  catalog,
-  results,
-  fitModel,
+  segment,
+  clientId,
+  vehicleId,
+  cart,
+  warehouses,
   priceType,
-  onChange,
   onAdd,
   onQty,
   onPaste,
 }: ProductPickerProps) {
   const { t } = useTranslation('orders');
-  const wholesale = mode === 'wholesale';
-  const inMode = catalog.products.filter((p) => p.mode === mode);
-  const brands = [...new Set(inMode.map((p) => p.brand))];
-  const qualities = [...new Set(inMode.map((p) => p.quality))];
-  const make = catalog.models[0]?.make;
+  const wholesale = segment === 'WHOLESALE';
+  const [raw, setRaw] = useState('');
+  const { term, enabled } = useSearchTerm(raw);
+  const q = enabled ? term : '';
+  const [brandId, setBrandId] = useState('');
+  const [quality, setQuality] = useState('');
+  const [showModels, setShowModels] = useState(!wholesale);
+  const [make, setMake] = useState('');
+  const [modelId, setModelId] = useState<string | null>(null);
+  const tree = useVehicleTree();
+  const facets = useFacets(q);
+  const products = useProducts(
+    {
+      q: q || undefined,
+      brandId: brandId || undefined,
+      quality: quality || undefined,
+      fitVehicleModelId: !q && modelId ? modelId : undefined,
+      clientVehicleId: vehicleId ?? undefined,
+      clientId: clientId ?? undefined,
+    },
+    true,
+  );
+  const results = products.data?.items ?? [];
+  const makes = tree.data ?? [];
+  const currentMake = makes.find((m) => m.make === make) ?? makes[0];
   const [qtys, setQtys] = useState<Record<string, string>>({});
   const qtyOf = (id: string) => Math.max(1, Math.floor(Number(qtys[id] ?? 1)) || 1);
+  const shownWarehouses = warehouses.filter((w) => w.isActive);
 
   const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter' || !wholesale) return;
     e.preventDefault();
-    const first = results.find((p) => totalStock(p) > 0) ?? results[0];
+    const first = results.find((p) => p.price);
     if (first) onAdd(first, qtyOf(first.id));
   };
 
@@ -67,53 +93,66 @@ export function ProductPicker({
           {t('new.step2')}
         </h3>
         {!wholesale && <span className="no-block__hint">{t('new.step2Hint')}</span>}
-        {wholesale && (
-          <span className="no-block__actions">
-            <Button
-              size="sm"
-              aria-pressed={draft.showModels}
-              onClick={() => onChange({ showModels: !draft.showModels, tile: null })}
-            >
-              <IconCar />
-              {t('new.byMake')}
-            </Button>
-            <Button size="sm" onClick={onPaste}>
+        <span className="no-block__actions">
+          <Button
+            size="sm"
+            aria-pressed={showModels}
+            onClick={() => {
+              setShowModels((v) => !v);
+              setModelId(null);
+            }}
+          >
+            <IconCar />
+            {t('new.byMake')}
+          </Button>
+          {wholesale && (
+            <Button size="sm" onClick={onPaste} disabled={!clientId}>
               <IconFile />
               {t('new.pasteList')}
             </Button>
-          </span>
-        )}
+          )}
+        </span>
       </div>
 
-      {draft.showModels && (
+      {showModels && makes.length > 0 && (
         <div className="no-tiles" role="group" aria-label={t('new.models')}>
-          {make && (
-            <span className="no-make">
-              <IconCar />
-              <b>{make}</b>
-              <IconChevronRight />
-            </span>
-          )}
-          {catalog.models.map((m) => (
+          <span className="no-make">
+            <IconCar />
+            <select
+              className="ui-input"
+              aria-label={t('new.make')}
+              value={currentMake?.make ?? ''}
+              onChange={(e) => {
+                setMake(e.target.value);
+                setModelId(null);
+              }}
+            >
+              {makes.map((m) => (
+                <option key={m.make}>{m.make}</option>
+              ))}
+            </select>
+            <IconChevronRight />
+          </span>
+          {currentMake?.models.map((m) => (
             <button
-              key={m.model}
+              key={m.vehicleModelId}
               type="button"
               className="no-tile"
-              aria-pressed={draft.tile === m.model}
-              onClick={() => onChange({ tile: m.model })}
+              aria-pressed={modelId === m.vehicleModelId}
+              onClick={() => setModelId(m.vehicleModelId)}
             >
               <span className="no-tile__img" aria-hidden="true">
                 <IconCar />
               </span>
               {m.model}
-              <small>{inMode.filter((p) => fits(p, m.model)).length}</small>
+              <small>{m.productCount}</small>
             </button>
           ))}
           <Button
             size="sm"
             variant="ghost"
-            aria-pressed={draft.tile === null}
-            onClick={() => onChange({ tile: null })}
+            aria-pressed={modelId === null}
+            onClick={() => setModelId(null)}
           >
             {t('new.allProducts')}
           </Button>
@@ -129,8 +168,8 @@ export function ProductPicker({
             autoComplete="off"
             aria-label={t('new.searchLabel')}
             placeholder={t(wholesale ? 'new.searchPlaceholderWholesale' : 'new.searchPlaceholder')}
-            value={draft.q}
-            onChange={(e) => onChange({ q: e.target.value })}
+            value={raw}
+            onChange={(e) => setRaw(e.target.value)}
             onKeyDown={onSearchKey}
           />
           {wholesale && (
@@ -139,42 +178,42 @@ export function ProductPicker({
             </span>
           )}
         </div>
-        {!wholesale && (
-          <>
-            <select
-              className="ui-input"
-              aria-label={t('new.brand')}
-              value={draft.brand}
-              onChange={(e) => onChange({ brand: e.target.value })}
-            >
-              <option value="">{t('new.brandAll')}</option>
-              {brands.map((b) => (
-                <option key={b}>{b}</option>
-              ))}
-            </select>
-            <select
-              className="ui-input"
-              aria-label={t('new.quality')}
-              value={draft.quality}
-              onChange={(e) => onChange({ quality: e.target.value })}
-            >
-              <option value="">{t('new.qualityAll')}</option>
-              {qualities.map((q) => (
-                <option key={q}>{q}</option>
-              ))}
-            </select>
-          </>
-        )}
+        <select
+          className="ui-input"
+          aria-label={t('new.brand')}
+          value={brandId}
+          onChange={(e) => setBrandId(e.target.value)}
+        >
+          <option value="">{t('new.brandAll')}</option>
+          {facets.data?.brands.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.name ?? '—'} ({b.count})
+            </option>
+          ))}
+        </select>
+        <select
+          className="ui-input"
+          aria-label={t('new.quality')}
+          value={quality}
+          onChange={(e) => setQuality(e.target.value)}
+        >
+          <option value="">{t('new.qualityAll')}</option>
+          {facets.data?.qualities.map((x) => (
+            <option key={x.quality} value={x.quality}>
+              {x.quality} ({x.count})
+            </option>
+          ))}
+        </select>
       </div>
 
-      <div className="no-results" data-mode={mode}>
+      <div className="no-results" data-mode={wholesale ? 'wholesale' : 'retail'}>
         <div className="no-results__head">
           <b>{t('new.results', { count: results.length })}</b>
           <span className="no-results__order">
             {wholesale
-              ? t('new.resultsWholesale', { type: priceType })
-              : fitModel
-                ? t('new.resultsOrder', { model: fitModel })
+              ? t('new.resultsWholesale', { type: priceType ?? t('new.wholesale') })
+              : vehicleId
+                ? t('new.resultsFitsFirst')
                 : t('new.resultsStock')}
           </span>
           <span className="no-results__note">
@@ -182,15 +221,17 @@ export function ProductPicker({
             {t(wholesale ? 'new.wholesaleNote' : 'new.searchNote')}
           </span>
         </div>
-        {results.length === 0 && <p className="no-results__empty">{t('new.noResults')}</p>}
+        {products.isPending && <Spinner label={t('common:loading')} size="sm" />}
+        {products.isSuccess && results.length === 0 && (
+          <p className="no-results__empty">{t('new.noResults')}</p>
+        )}
         {results.map((p) => (
           <ProductRow
             key={p.id}
             p={p}
-            mode={mode}
-            catalog={catalog}
-            fitsModel={!wholesale && fits(p, fitModel)}
-            line={draft.cart.find((l) => l.id === p.id)}
+            wholesale={wholesale}
+            warehouses={shownWarehouses}
+            line={cart.find((l) => l.productId === p.id)}
             qty={qtys[p.id] ?? '1'}
             onQtyInput={(v) => setQtys((s) => ({ ...s, [p.id]: v }))}
             onAdd={() => onAdd(p, wholesale ? qtyOf(p.id) : 1)}
@@ -204,9 +245,8 @@ export function ProductPicker({
 
 function ProductRow({
   p,
-  mode,
-  catalog,
-  fitsModel,
+  wholesale,
+  warehouses,
   line,
   qty,
   onQtyInput,
@@ -214,9 +254,8 @@ function ProductRow({
   onQty,
 }: {
   p: Product;
-  mode: OrderMode;
-  catalog: Catalog;
-  fitsModel: boolean;
+  wholesale: boolean;
+  warehouses: readonly Warehouse[];
   line: CartLine | undefined;
   qty: string;
   onQtyInput: (v: string) => void;
@@ -224,14 +263,16 @@ function ProductRow({
   onQty: (n: number) => void;
 }) {
   const { t } = useTranslation('orders');
-  const wholesale = mode === 'wholesale';
-  const total = totalStock(p);
-  const out = !wholesale && total === 0;
-  const meta = wholesale
-    ? [p.brand, p.quality, p.models.join(', ')]
-    : [p.code, p.quality, p.models.join(', ')];
+  const available = availableQty(p.available);
+  const noPrice = !p.price;
+  // Donada qoldiq tugagan tovar xira va «Qolmagan» (manba 2.2, 4-qadam); optomda cheklov yo'q.
+  const out = !wholesale && available <= 0;
+  const stockOf = (wid: string) => p.stocks.find((s) => s.warehouseId === wid)?.quantity ?? '0';
+  const fits =
+    p.fitsNames.names.join(', ') + (p.fitsNames.total > p.fitsNames.names.length ? '…' : '');
+  const meta = [p.catalogNumber ?? p.code, p.quality, fits].filter(Boolean);
   return (
-    <div className="no-product" data-out={out || undefined}>
+    <div className="no-product" data-out={out || noPrice || undefined}>
       {wholesale && (
         <span className="no-product__img" aria-hidden="true">
           <IconBox />
@@ -240,42 +281,47 @@ function ProductRow({
       <div className="no-product__main">
         <div className="no-product__name">
           <span>{p.name}</span>
-          {fitsModel && <Badge>{t('new.fits')}</Badge>}
+          {p.fits && <Badge>{t('new.fits')}</Badge>}
         </div>
         <div className="no-product__meta">
-          <b>{wholesale ? p.code : p.brand}</b> · {meta.join(' · ')}
+          <b>{p.brand?.name ?? '—'}</b> · {meta.join(' · ')}
         </div>
       </div>
       <div className="no-product__stock">
         <dl className="no-stock" aria-label={t('new.stockLabel')}>
-          {catalog.warehouses.map((w) => (
-            <div key={w.name} data-zero={!p.stock[w.name] || undefined}>
-              <dt>{wholesale ? w.short : w.name}</dt>
-              <dd>{p.stock[w.name] ?? 0}</dd>
-            </div>
-          ))}
+          {warehouses.map((w) => {
+            const n = stockOf(w.id);
+            return (
+              <div key={w.id} data-zero={Number(n) <= 0 || undefined}>
+                <dt>{w.name}</dt>
+                <dd>{n}</dd>
+              </div>
+            );
+          })}
         </dl>
-        {wholesale && (
-          <div className="no-stock__total">{t('new.stockTotal', { count: total })}</div>
-        )}
+        <div className="no-stock__total">{t('new.stockTotal', { count: available })}</div>
       </div>
       <div className="no-price">
-        <b>{t('drawer.som', { sum: formatSum(p.price) })}</b>
-        {!wholesale && p.oldPrice && (
+        {p.price ? (
           <>
-            <s>{formatSum(p.oldPrice)}</s>
-            <span className="no-pct">−{Math.round((1 - p.price / p.oldPrice) * 100)}%</span>
+            <b>{t('drawer.som', { sum: formatSum(p.price.unitPriceUzs) })}</b>
+            {p.price.discountPercent > 0 && (
+              <>
+                <s>{formatSum(p.price.listPriceUzs)}</s>
+                <span className="no-pct">−{p.price.discountPercent}%</span>
+              </>
+            )}
+            {wholesale && <small>{formatUsd(p.price.priceUsd)}</small>}
+            {p.price.retailPriceUzs && (
+              <small>{t('new.retailPrice', { sum: formatSum(p.price.retailPriceUzs) })}</small>
+            )}
           </>
-        )}
-        {wholesale && (
-          <>
-            <small>{t('new.usdPrice', { usd: (p.usd ?? 0).toFixed(2) })}</small>
-            <small>{t('new.retailPrice', { sum: formatSum(p.retail ?? 0) })}</small>
-          </>
+        ) : (
+          <small>{t('new.noPrice')}</small>
         )}
       </div>
       <div className="no-product__action">
-        {out ? (
+        {noPrice ? null : out ? (
           <Badge variant="outline">{t('new.outOfStock')}</Badge>
         ) : wholesale ? (
           <>

@@ -91,37 +91,3 @@
   width: 12px;
   height: 12px;
 }
-.no-online {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: 12px 14px;
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-lg);
-}
-.no-online__head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-bold);
-}
-.no-online__head .or-ico {
-  width: 16px;
-  height: 16px;
-  color: var(--color-text-muted);
-}
-.no-online__badges {
-  display: flex;
-  gap: 4px;
-  margin-left: auto;
-}
-.no-online p {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height);
-}
-.no-block-btn {
-  width: 100%;
-}

@@ -1,110 +1,104 @@
+import { settingDefault, type Segment } from '@azauto/shared';
 import { Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { isApiError } from '@/api/errors';
+import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useSegment } from '@/app/segmentStore';
 import { useAuthStore } from '@/auth/authStore';
 import { onSessionEnd } from '@/auth/session';
-import { Banner, Button, Spinner, Tabs, toast, VisuallyHidden } from '@/ui';
-import { formatSum, formatUsd, nextOrderId, parseAmount, totalStock } from '../calc';
+import { useDebouncedValue } from '@/lib/useDebouncedValue';
+import { useOnline } from '@/lib/useOnline';
+import { uuid } from '@/lib/uuid';
+import { Banner, Button, Spinner, toast } from '@/ui';
 import {
-  buildOrder,
+  availableQty,
+  cartLineFromParsed,
+  cartLineOf,
+  CASH,
   clearSavedDraft,
+  draftBody,
   draftTotals,
+  hasContent,
   initialDraft,
   loadSavedDraft,
-  maxReachableStep,
-  ORDER_STEPS,
-  pickProducts,
-  sameModel,
   saveDraft,
-  stepDone,
+  type CartLine,
   type Draft,
-  type OrderStep,
+  type LocalState,
   type PickedClient,
-  type StepChecks,
 } from '../draft';
-import { IconCheck, IconChevronLeft, IconChevronRight, IconClose, IconLock } from '../icons';
-import { modeSegment, useCatalog, useClientDetail, useOrderMutations, useOrders } from '../queries';
-import type { Catalog, OrderMode, Product } from '../types';
+import { IconCheck, IconClose, IconLock } from '../icons';
+import { formatRate, formatSum, tiyinToUsd } from '../money';
+import {
+  useClientDetail,
+  useCreateOrder,
+  useCurrentRate,
+  useOrderPreview,
+  useWarehouses,
+} from '../queries';
+import type { Order, OrderPreview, Product } from '../types';
 import { CartTable } from './CartTable';
 import { ClientBlock } from './ClientBlock';
-import { OrderReview, OrderSummary } from './OrderSummary';
-import { PasteListDialog } from './PasteListDialog';
+import { codeMessage, orderErrorMessage, useFirms } from './format';
+import { PasteListDialog, type PastedPick } from './PasteListDialog';
 import { preloadable } from './preloadable';
 import { Sheet } from './Sheet';
 import '../orders.css';
 import '../new-order.css';
-import '../wizard.css';
 
-// 2- va 4-bosqich alohida chunk'da (CSS'i bilan, marshrut CSS byudjeti): oyna ochilishi bilan
-// fonda yuklanadi, bosqichga o'tilganda tayyor bo'ladi.
+// Tovar tanlash va to'lov paneli alohida chunk'da (CSS'i bilan, marshrut CSS byudjeti): oyna
+// ochilishi bilan fonda yuklanadi.
 const picker = preloadable(() => import('./ProductPicker').then((m) => m.ProductPicker));
 const payment = preloadable(() => import('./PaymentPanel').then((m) => m.PaymentPanel));
 const ProductPicker = picker.Component;
 const PaymentPanel = payment.Component;
 
 // Chiqilganda (yoki sessiya majburan tugaganda) qoralama — mijoz ma'lumoti bilan — tozalanadi.
-// Bu yer faqat zaxira: modul lazy, shuning uchun asosiy tinglovchi app qatlamida bo'lishi kerak
-// (F-13, hisobotda). Qayta yuklanishda ikki marta ro'yxatga olinmaydi — `Set`.
 onSessionEnd(clearSavedDraft);
 
-/** Qoralamada saqlashga arziydigan narsa bormi (mijoz, tovar yoki to'lov). */
-function hasContent(drafts: Record<OrderMode, Draft> | undefined): boolean {
-  return Object.values(drafts ?? {}).some(
-    (d) => !!d.client || d.cart.length > 0 || Object.values(d.pay).some((v) => v.trim() !== ''),
-  );
+/** Server hisobi holati → ekrandagi xulosa (4.8.2: `FULL | PARTIAL | EXCEEDS | EMPTY`). */
+function previewState(p: OrderPreview, segment: Segment): LocalState {
+  if (p.paymentState === 'EXCEEDS') return 'over';
+  if (p.paymentState === 'FULL') return 'full';
+  if (p.paymentState === 'PARTIAL') return segment === 'WHOLESALE' ? 'debt' : 'discount';
+  return segment === 'WHOLESALE' ? (p.totalUzs === '0.00' ? 'empty' : 'debt') : 'zero';
 }
+
+/** Ekrandagi alohida ko'rsatiladigan server tekshiruvlari (to'lov holati xulosada). */
+const SHOWN_ERRORS = new Set([
+  'ORDER_CLIENT_NO_PHONE',
+  'ORDER_STOCK_INSUFFICIENT',
+  'ORDER_PAYMENT_METHOD_INVALID',
+  'ORDER_PAYMENT_FIRM_REQUIRED',
+]);
 
 export type NewOrderDialogProps = {
   onClose: () => void;
-  /** Saqlangach yangi buyurtma raqami bilan. */
-  onSaved: (id: string) => void;
+  /** Saqlangach yangi buyurtma bilan (oynasi darhol ochiladi, manba 2.2). */
+  onSaved: (order: Order) => void;
 };
 
 /**
- * «Yangi buyurtma» (maket `07-yangi-buyurtma.html`, 1240 px oyna): Dona | Optom, bosqichma-bosqich
- * (1 Mijoz → 2 Tovarlar → 3 Tarkib va ombor → 4 To'lov → 5 Tasdiq; bosqich URL'da `?step=N`),
- * o'ngda doimiy «Jami». Qoralama `sessionStorage` da — bosqichlar orasida va F5 da yo'qolmaydi.
- * Mijoz — HAQIQIY qidiruv; katalog, qoldiq, kurs — NAMUNA; saqlash lokal.
+ * «Yangi buyurtma» (manba 04, 2.2 va 3.1; tz/06 4.8.1, 4.9.1) — BITTA oyna: mijoz va mashina →
+ * tovar → tarkib → ombor va izoh; o'ngda to'lov va hisob. Segment — joriy (`ctx.segment`, F.9):
+ * Dona yoki Optom ro'yxat. Qoralama `sessionStorage` da (F5 da yo'qolmaydi).
  */
 export function NewOrderDialog({ onClose: close, onSaved: saved }: NewOrderDialogProps) {
   const { t } = useTranslation('orders');
   const id = useId();
-  const catalog = useCatalog();
   const segment = useSegment();
-  const userId = useAuthStore((s) => s.user?.id ?? null);
-  const [restored] = useState(() => loadSavedDraft(userId));
-  const [mode, setMode] = useState<OrderMode>(
-    restored?.mode ?? (segment === 'WHOLESALE' ? 'wholesale' : 'retail'),
-  );
-  // Dona ↔ Optom: har bo'lim o'z bosqichini eslab qoladi (F-21). Eslanmagan bo'lsa — joriy bosqich
-  // (forma uni shu bo'lim qoralamasida ochiq eng katta bosqichgacha kamaytiradi).
-  const [params, setParams] = useSearchParams();
-  const lastStep = useRef<Record<OrderMode, string | null>>({ retail: null, wholesale: null });
-  const switchMode = (m: OrderMode) => {
-    if (m === mode) return;
-    const current = params.get('step');
-    lastStep.current[mode] = current;
-    const s = lastStep.current[m] ?? current;
-    setParams(
-      (p) => {
-        const n = new URLSearchParams(p);
-        if (s && s !== '1') n.set('step', s);
-        else n.delete('step');
-        return n;
-      },
-      { replace: true },
-    );
-    setMode(m);
-  };
-  // «Bekor qilish» yoki saqlash — qoralama o'chadi (keyingi «Yangi buyurtma» toza boshlanadi).
+  const rate = useCurrentRate();
+  const wholesale = segment === 'WHOLESALE';
+  // «Bekor qilish» yoki saqlash — qoralama o'chadi.
   const onClose = () => {
     clearSavedDraft();
     close();
   };
-  // Esc va «×» — faqat yopadi: qoralama saqlanib qoladi, qayta ochilganda davom etiladi (F-04).
+  const userId = useAuthStore((s) => s.user?.id ?? null);
+  // Esc va «×» — faqat yopadi: qoralama saqlanib qoladi, qayta ochilganda davom etiladi.
   const onDismiss = () => {
-    if (hasContent(loadSavedDraft(userId)?.drafts)) toast.info(t('new.draftKept'));
+    const d = loadSavedDraft(userId, segment);
+    if (d && hasContent(d)) toast.info(t('new.draftKept'));
     else clearSavedDraft();
     close();
   };
@@ -112,10 +106,6 @@ export function NewOrderDialog({ onClose: close, onSaved: saved }: NewOrderDialo
     void picker.preload().catch(() => undefined);
     void payment.preload().catch(() => undefined);
   }, []);
-  const onSaved = (orderId: string) => {
-    clearSavedDraft();
-    saved(orderId);
-  };
   return (
     <Sheet
       open
@@ -130,27 +120,17 @@ export function NewOrderDialog({ onClose: close, onSaved: saved }: NewOrderDialo
     >
       <header className="or-sheet__head no-head">
         <div className="or-sheet__heading no-head__text">
-          <h2 id={`${id}-title`}>{t(mode === 'wholesale' ? 'new.titleWholesale' : 'new.title')}</h2>
+          <h2 id={`${id}-title`}>{t(wholesale ? 'new.titleWholesale' : 'new.title')}</h2>
           <p id={`${id}-desc`} className="or-sheet__desc">
-            {t('new.description')}
+            {t(wholesale ? 'new.descriptionWholesale' : 'new.description')}
           </p>
         </div>
-        <Tabs
-          variant="segment"
-          label={t('new.modeLabel')}
-          value={mode}
-          onChange={switchMode}
-          items={[
-            { value: 'retail', label: t('new.retail') },
-            { value: 'wholesale', label: t('new.wholesale') },
-          ]}
-        />
-        {catalog.data && (
+        {rate.data && (
           <span className="no-rate" title={t('new.rateHint')}>
             <IconLock />
             {t('new.rate')}{' '}
             <b className="no-num-font">
-              {t('new.rateValue', { rate: formatSum(catalog.data.rate) })}
+              {t('new.rateValue', { rate: formatRate(rate.data.rate) })}
             </b>
           </span>
         )}
@@ -163,17 +143,30 @@ export function NewOrderDialog({ onClose: close, onSaved: saved }: NewOrderDialo
           <IconClose />
         </button>
       </header>
-      {catalog.data ? (
+      {rate.data ? (
+        // Segment almashsa (admin) — o'sha segment qoralamasi bilan qaytadan.
         <OrderForm
-          mode={mode}
-          catalog={catalog.data}
-          restored={restored?.drafts ?? null}
+          key={segment}
+          segment={segment}
+          rate={rate.data.rate}
           onClose={onClose}
-          onSaved={onSaved}
+          onSaved={(o) => {
+            clearSavedDraft();
+            saved(o);
+          }}
         />
       ) : (
         <div className="no-dialog__loading">
-          <Spinner label={t('common:loading')} />
+          {rate.isError ? (
+            <Banner
+              tone="danger"
+              action={{ label: t('common:retry'), onClick: () => void rate.refetch() }}
+            >
+              {orderErrorMessage(rate.error)}
+            </Banner>
+          ) : (
+            <Spinner label={t('common:loading')} />
+          )}
         </div>
       )}
     </Sheet>
@@ -181,253 +174,200 @@ export function NewOrderDialog({ onClose: close, onSaved: saved }: NewOrderDialo
 }
 
 function OrderForm({
-  mode,
-  catalog,
-  restored,
+  segment,
+  rate,
   onClose,
   onSaved,
 }: {
-  mode: OrderMode;
-  catalog: Catalog;
-  restored: Record<OrderMode, Draft> | null;
+  segment: Segment;
+  rate: string;
   onClose: () => void;
-  onSaved: (id: string) => void;
+  onSaved: (o: Order) => void;
 }) {
   const { t } = useTranslation('orders');
-  const orders = useOrders();
-  const { add } = useOrderMutations();
-  const seller = useAuthStore((s) => s.user?.name ?? '');
-  // Har bo'lim o'z qoralamasini saqlaydi (Dona ↔ Optom almashganda yo'qolmaydi).
-  const [drafts, setDrafts] = useState<Record<OrderMode, Draft>>(
-    () =>
-      restored ?? {
-        retail: initialDraft('retail', catalog),
-        wholesale: initialDraft('wholesale', catalog),
-      },
-  );
+  const wholesale = segment === 'WHOLESALE';
   const userId = useAuthStore((s) => s.user?.id ?? null);
-  useEffect(() => saveDraft(userId, { mode, drafts }), [userId, mode, drafts]);
-  const [errors, setErrors] = useState<{
-    client?: string;
-    firm?: string;
-    cart?: string;
-    pay?: string;
-  }>({});
+  const [d, setDraft] = useState<Draft>(
+    () => loadSavedDraft(userId, segment) ?? initialDraft(segment),
+  );
+  useEffect(() => saveDraft(userId, d), [userId, d]);
+  const patch = (p: Partial<Draft>) => setDraft((x) => ({ ...x, ...p }));
+  const settings = usePublicSettingsQuery();
+  const methods = useMemo(
+    () =>
+      (settings.data?.['orders.paymentMethods'] ?? settingDefault('orders.paymentMethods')).filter(
+        (m) => m.isActive !== false,
+      ),
+    [settings.data],
+  );
+  const firms = useFirms();
+  const warehouses = useWarehouses();
+  const detail = useClientDetail(d.client?.id ?? null).data;
+  const priceType = detail?.wholesaleProfile?.priceType ?? null;
+  const [errors, setErrors] = useState<{ client?: string; cart?: string; firm?: string }>({});
   const [pasteOpen, setPasteOpen] = useState(false);
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const d = drafts[mode];
-  const wholesale = mode === 'wholesale';
-  const patch = (p: Partial<Draft>) =>
-    setDrafts((all) => ({ ...all, [mode]: { ...all[mode], ...p } }));
+  const [notSent, setNotSent] = useState(false);
 
-  const byId = useMemo(() => new Map(catalog.products.map((p) => [p.id, p])), [catalog]);
-  const detail = useClientDetail(d.client?.id ?? null, modeSegment(mode)).data;
-  const vehicle = detail?.vehicles.find((v) => v.id === d.vehicleId) ?? null;
-
-  // Mijoz mashinalari kelganda — birinchisi tanlanadi, mos model plitkasi yonadi.
-  // Render paytida (effekt emas): yangi mijoz ma'lumoti kelganda bir marta.
+  // Mijoz mashinalari kelganda: bitta bo'lsa — shu tanlanadi (manba 2.2, 2-qadam).
   const [seenDetail, setSeenDetail] = useState(detail);
   if (seenDetail !== detail) {
     setSeenDetail(detail);
-    const first = detail?.vehicles[0];
-    if (first && !d.vehicleId && !wholesale) {
-      const tile = catalog.models.find((m) => sameModel(first.model, m.model))?.model;
-      setDrafts((all) => ({
-        ...all,
-        retail: { ...all.retail, vehicleId: first.id, ...(tile ? { tile } : {}) },
-      }));
-    }
+    const only = detail?.vehicles.length === 1 ? detail.vehicles[0] : undefined;
+    if (only && !d.vehicleId && !wholesale) patch({ vehicleId: only.id });
   }
 
-  const fitModel = wholesale ? null : (d.tile ?? vehicle?.model ?? null);
-  const results = useMemo(
-    () => pickProducts(catalog.products, mode, d, fitModel),
-    [catalog.products, mode, d, fitModel],
+  const totals = draftTotals(d, methods, rate);
+  const body = draftBody(d, methods, totals.cashShown);
+  // Jonli xulosa (4.8.2): tana 300 ms o'zgarmay tursa so'raladi (satr — barqaror qiymat).
+  const bodyJson = JSON.stringify(body);
+  const debouncedJson = useDebouncedValue(bodyJson, 300);
+  const debounced = useMemo(
+    () => JSON.parse(debouncedJson) as ReturnType<typeof draftBody>,
+    [debouncedJson],
   );
-  const totals = draftTotals(d, mode, byId, catalog.rate, formatSum);
-  const priceType = detail?.wholesaleProfile?.priceType ?? t('new.wholesale');
-  const firmMissing = parseAmount(d.pay.firm) > 0 && !d.firmName;
-  const checks: StepChecks = {
-    client: !!d.client,
-    cart: d.cart.length > 0,
-    warehouse: !!d.warehouse,
-    payment:
-      d.cart.length > 0 &&
-      totals.state !== 'over' &&
-      totals.state !== 'zero' &&
-      totals.invalid.length === 0 &&
-      !firmMissing,
-  };
-  const reachable = maxReachableStep(checks);
+  const preview = useOrderPreview(debounced);
+  const fresh = !!preview.data && !preview.isPlaceholderData && debouncedJson === bodyJson;
+  // Narx va qoldiq serverdan (4.6.3): savatdagi nusxa server hisobiga tenglashtiriladi
+  // (mijoz almashganda optom narx turi o'zgaradi).
+  const previewItems = fresh ? preview.data?.items : undefined;
+  // Render paytida (effekt emas): yangi server javobi kelganda bir marta.
+  const [seenItems, setSeenItems] = useState(previewItems);
+  if (seenItems !== previewItems) {
+    setSeenItems(previewItems);
+    const stale = (l: CartLine) => {
+      const s = previewItems?.find((i) => i.productId === l.productId);
+      return !!s && (s.unitPriceUzs !== l.unitPriceUzs || s.available !== l.available);
+    };
+    if (previewItems && d.cart.some(stale)) {
+      const cart = d.cart.map((l) => {
+        const s = previewItems.find((i) => i.productId === l.productId);
+        return s && stale(l)
+          ? {
+              ...l,
+              unitPriceUzs: s.unitPriceUzs,
+              listPriceUzs: s.listPriceUzs,
+              discountPercent: s.discountPercent,
+              available: s.available,
+            }
+          : l;
+      });
+      setDraft({ ...d, cart });
+    }
+  }
+  const state = fresh && preview.data ? previewState(preview.data, segment) : totals.state;
+  const serverErrors = (preview.data?.errors ?? []).filter((e) => SHOWN_ERRORS.has(e.code));
 
-  // Bosqich — URL'da (`?step=N`): F5 va brauzer «Orqaga» ishlaydi. To'ldirilmagan bosqichdan
-  // keyingisiga havola bilan ham o'tib bo'lmaydi — eng yaqin ochiq bosqichga qaytariladi.
-  const [params, setParams] = useSearchParams();
-  const asked = Number(params.get('step') ?? '1');
-  const requested: OrderStep = ORDER_STEPS.includes(asked as OrderStep) ? (asked as OrderStep) : 1;
-  const step: OrderStep = Math.min(requested, reachable) as OrderStep;
-  useEffect(() => {
-    if (params.has('step') && requested !== step)
-      setParams(
-        (p) => {
-          const n = new URLSearchParams(p);
-          n.set('step', String(step));
-          return n;
-        },
-        { replace: true },
-      );
-  }, [params, requested, step, setParams]);
-  const goTo = (s: OrderStep) => {
-    if (s === step) return;
-    setParams((p) => {
-      const n = new URLSearchParams(p);
-      if (s === 1) n.delete('step');
-      else n.set('step', String(s));
-      return n;
-    });
-  };
-
-  // Bosqich (yoki bo'lim) almashganda — birinchi maydonga fokus, tana tepaga.
-  useEffect(() => {
-    const body = bodyRef.current;
-    if (!body) return;
-    body.scrollTop = 0;
-    body
-      .querySelector<HTMLElement>('.no-main input, .no-main select')
-      ?.focus({ preventScroll: true });
-  }, [mode, step]);
-
-  /** Shu bosqich to'ldirilganmi; yo'q bo'lsa xatoni ko'rsatadi. */
-  const validate = (s: OrderStep): boolean => {
-    const next: typeof errors = {};
-    if (s >= 1 && !checks.client) next.client = t('new.clientRequired');
-    else if (s >= 2 && !checks.cart) next.cart = t('new.cartRequired');
-    else if (s >= 4 && firmMissing) next.firm = t('new.firmRequired');
-    else if (s >= 4 && !checks.payment) next.pay = t('new.payFix');
-    setErrors(next);
-    return Object.keys(next).length === 0;
-  };
-  const next = () => {
-    if (step < 5 && validate(step)) goTo((step + 1) as OrderStep);
-  };
-
-  const limit = (p: Product, qty: number) => {
+  const limit = (available: string, qty: number) => {
     if (wholesale) return qty;
-    const stock = totalStock(p);
+    const stock = availableQty(available);
     if (qty > stock) {
       toast.info(t('new.stockLimit', { count: stock }));
       return stock;
     }
     return qty;
   };
-  const addProduct = (p: Product, n: number) => {
-    const line = d.cart.find((l) => l.id === p.id);
-    const qty = limit(p, (line?.qty ?? 0) + n);
-    if (qty < 1) return;
-    patch({
-      cart: line
-        ? d.cart.map((l) => (l.id === p.id ? { ...l, qty } : l))
-        : [...d.cart, { id: p.id, qty }],
+  const addLine = (line: CartLine | null, n: number, toastName?: string) => {
+    if (!line) return;
+    setDraft((x) => {
+      const cur = x.cart.find((l) => l.productId === line.productId);
+      const qty = limit(line.available, (cur?.qty ?? 0) + n);
+      if (qty < 1) return x;
+      return {
+        ...x,
+        cart: cur
+          ? x.cart.map((l) => (l.productId === line.productId ? { ...l, qty } : l))
+          : [...x.cart, { ...line, qty }],
+      };
     });
     setErrors((e) => ({ ...e, cart: undefined }));
-    toast.success(t('new.added', { name: p.name }));
+    if (toastName) toast.success(t('new.added', { name: toastName }));
   };
+  const addProduct = (p: Product, n: number) => addLine(cartLineOf(p, 1), n, p.name);
   const setQty = (pid: string, n: number) => {
-    const p = byId.get(pid);
-    if (!p) return;
-    const qty = Math.max(1, limit(p, n));
-    patch({ cart: d.cart.map((l) => (l.id === pid ? { ...l, qty } : l)) });
+    const line = d.cart.find((l) => l.productId === pid);
+    if (!line) return;
+    const qty = Math.max(1, limit(line.available, n));
+    patch({ cart: d.cart.map((l) => (l.productId === pid ? { ...l, qty } : l)) });
   };
-  const paste = (lines: { code: string; qty: number }[]) => {
-    const missing: string[] = [];
-    let cart = d.cart;
-    let added = 0;
-    for (const l of lines) {
-      const p = catalog.products.find(
-        (x) => x.mode === mode && x.code.toLowerCase() === l.code.toLowerCase(),
-      );
-      if (!p) {
-        missing.push(l.code);
-        continue;
-      }
-      added += 1;
-      cart = cart.some((c) => c.id === p.id)
-        ? cart.map((c) => (c.id === p.id ? { ...c, qty: c.qty + l.qty } : c))
-        : [...cart, { id: p.id, qty: l.qty }];
-    }
-    patch({ cart });
+  const paste = (picks: PastedPick[]) => {
+    for (const p of picks) addLine(cartLineFromParsed(p.product, 1), p.qty);
     setPasteOpen(false);
-    if (added) toast.success(t('new.paste.result', { count: added }));
-    if (missing.length) toast.error(t('new.paste.notFound', { codes: missing.join(', ') }));
+    toast.success(t('new.paste.result', { count: picks.length }));
   };
 
-  // Bir tick ichida ikki marta bosilsa ham buyurtma bitta yaratiladi (F-14).
-  const saving = useRef(false);
-  const save = () => {
-    if (saving.current || !validate(5)) return;
-    saving.current = true;
-    const orderId = nextOrderId(orders.data ?? []);
-    add(
-      buildOrder({
-        id: orderId,
-        mode,
-        draft: d,
-        cash: totals.cashShown,
-        rate: catalog.rate,
-        byId,
-        vehicle: vehicle ? [vehicle.model, vehicle.year].filter(Boolean).join(' ') : '',
-        seller,
-      }),
+  const create = useCreateOrder();
+  const online = useOnline();
+  /** Saqlashdagi tekshiruvlar (manba 2.2): mijoz, tovar, firma, to'lov. */
+  const validate = (): boolean => {
+    const next: typeof errors = {};
+    if (!d.client) next.client = t('new.clientRequired');
+    if (!d.cart.length) next.cart = t('new.cartRequired');
+    if (totals.firmMissing) next.firm = t('new.firmRequired');
+    setErrors(next);
+    if (Object.keys(next).length) return false;
+    if (totals.invalid.length || state === 'over' || state === 'zero') {
+      toast.error(t('new.payFix'));
+      return false;
+    }
+    return true;
+  };
+  const submit = () => {
+    if (create.isPending || !validate() || !body) return;
+    create.mutate(
+      { body, key: d.key },
+      {
+        onSuccess: (o) => {
+          setNotSent(false);
+          toast.success(t(wholesale ? 'new.savedWholesale' : 'new.saved', { id: o.label }));
+          onSaved(o);
+        },
+        onError: (e) => {
+          // Aloqa yo'q — «Yuborilmadi»: qoralama shu kalit bilan qoladi, aloqa tiklanganda qayta
+          // yuboriladi (4.2.3); server ikkinchi buyurtma yaratmaydi (Idempotency-Key).
+          if (isApiError(e) && (e.code === 'NETWORK' || e.code === 'TIMEOUT')) {
+            setNotSent(true);
+            return;
+          }
+          // Kalit boshqa tana bilan ishlatilgan — yangi kalit (keyingi bosish yangi so'rov).
+          if (isApiError(e) && e.code === 'IDEMPOTENCY_MISMATCH') patch({ key: uuid() });
+          void preview.refetch();
+          toast.error(orderErrorMessage(e));
+        },
+      },
     );
-    toast.success(t(wholesale ? 'new.savedWholesale' : 'new.saved', { id: orderId }));
-    onSaved(orderId);
   };
-
-  const cart = (
-    <CartTable
-      mode={mode}
-      cart={d.cart}
-      byId={byId}
-      total={totals.total}
-      pieces={totals.pieces}
-      onQty={setQty}
-      onRemove={(pid) => patch({ cart: d.cart.filter((l) => l.id !== pid) })}
-    />
-  );
+  // Aloqa tiklanganda «Yuborilmadi» buyurtma qayta yuboriladi.
+  const retried = useRef(false);
+  useEffect(() => {
+    if (notSent && online && !retried.current && !create.isPending) {
+      retried.current = true;
+      submit();
+    }
+    if (!online) retried.current = false;
+  });
 
   return (
     <>
-      <nav className="no-steps" aria-label={t('new.stepsLabel')}>
-        <ol>
-          {ORDER_STEPS.map((s) => {
-            const done = s < reachable && stepDone(s, checks) && s !== step;
-            const locked = s > reachable;
-            return (
-              <li key={s}>
-                <button
-                  type="button"
-                  className="no-steps__item"
-                  aria-current={s === step ? 'step' : undefined}
-                  data-done={done || undefined}
-                  disabled={locked}
-                  title={locked ? t('new.stepLocked') : undefined}
-                  onClick={() => goTo(s)}
-                >
-                  <span className="no-steps__n" aria-hidden="true">
-                    {done ? <IconCheck /> : s}
-                  </span>
-                  <span className="no-steps__label">
-                    <VisuallyHidden>{t('new.stepN', { n: s })} </VisuallyHidden>
-                    {t(`new.steps.${s}`)}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-      <div ref={bodyRef} className="no-dialog__body" data-mode={mode} data-step={step}>
+      <div className="no-dialog__body" data-mode={wholesale ? 'wholesale' : 'retail'}>
         <div className="no-main">
+          {notSent && (
+            <Banner tone="warning" role="alert">
+              {t('new.notSent')}
+            </Banner>
+          )}
+          <ClientBlock
+            segment={segment}
+            draft={d}
+            detail={detail}
+            error={errors.client}
+            onPick={(c: PickedClient) => {
+              // Narx mijozga bog'liq (optom narx turi) — savat yangi mijoz bilan qayta hisoblanadi.
+              patch({ client: c, searching: false, vehicleId: null });
+              setErrors((e) => ({ ...e, client: undefined }));
+            }}
+            onToggleSearch={() => patch({ searching: !d.searching })}
+            onVehicle={(vid) => patch({ vehicleId: vid })}
+          />
           <Suspense
             fallback={
               <div className="no-dialog__loading">
@@ -435,155 +375,125 @@ function OrderForm({
               </div>
             }
           >
-            {step === 1 && (
-              <ClientBlock
-                mode={mode}
-                draft={d}
-                detail={detail}
-                error={errors.client}
-                onPick={(c: PickedClient) => {
-                  patch({ client: c, searching: false, vehicleId: null });
-                  setErrors((e) => ({ ...e, client: undefined }));
-                }}
-                onToggleSearch={() => patch({ searching: !d.searching })}
-                onVehicle={(vid) => {
-                  const v = detail?.vehicles.find((x) => x.id === vid);
-                  const tile = v && catalog.models.find((m) => sameModel(v.model, m.model))?.model;
-                  patch({ vehicleId: vid, ...(tile ? { tile } : {}) });
-                }}
-              />
-            )}
-            {step === 2 && (
-              <>
-                <ProductPicker
-                  mode={mode}
-                  draft={d}
-                  catalog={catalog}
-                  results={results}
-                  fitModel={fitModel}
-                  priceType={priceType}
-                  onChange={patch}
-                  onAdd={addProduct}
-                  onQty={setQty}
-                  onPaste={() => setPasteOpen(true)}
-                />
-                {errors.cart && (
-                  <div className="ui-field-error no-error no-step-error" role="alert">
-                    {errors.cart}
-                  </div>
-                )}
-              </>
-            )}
-            {step === 3 && (
-              <>
-                {cart}
-                <div className="no-block">
-                  <div className="no-block__head">
-                    <h3 className="no-block__name">{t('new.step4')}</h3>
-                    <span className="no-block__hint">{t('new.step4Hint')}</span>
-                  </div>
-                  <div className="no-extra">
-                    <div className="ui-field">
-                      <label htmlFor={`no-wh-${mode}`}>{t('new.warehouse')}</label>
-                      <select
-                        id={`no-wh-${mode}`}
-                        className="ui-input"
-                        value={d.warehouse}
-                        onChange={(e) => patch({ warehouse: e.target.value })}
-                      >
-                        {catalog.warehouses.map((w) => (
-                          <option key={w.name}>{w.name}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="ui-field">
-                      <label htmlFor={`no-cm-${mode}`}>{t('new.comment')}</label>
-                      <textarea
-                        id={`no-cm-${mode}`}
-                        className="ui-input"
-                        rows={1}
-                        placeholder={t('new.commentPlaceholder')}
-                        value={d.comment}
-                        onChange={(e) => patch({ comment: e.target.value })}
-                      />
-                    </div>
-                    <div className="no-extra__full">
-                      <Banner tone="info">
-                        <Trans
-                          t={t}
-                          i18nKey={wholesale ? 'new.noteWholesale' : 'new.noteRetail'}
-                          components={{ b: <b /> }}
-                        />
-                      </Banner>
-                    </div>
-                  </div>
-                </div>
-                {errors.cart && (
-                  <div className="ui-field-error no-error no-step-error" role="alert">
-                    {errors.cart}
-                  </div>
-                )}
-              </>
-            )}
-            {step === 4 && (
-              <div className="no-paystep">
-                <PaymentPanel
-                  mode={mode}
-                  draft={d}
-                  totals={totals}
-                  rate={catalog.rate}
-                  firms={catalog.firms}
-                  priceType={priceType}
-                  firmError={errors.firm}
-                  onPay={(f, v) => {
-                    setErrors((e) => ({ ...e, pay: undefined }));
-                    patch(
-                      f === 'cash'
-                        ? { pay: { ...d.pay, cash: v }, cashManual: true }
-                        : { pay: { ...d.pay, [f]: v } },
-                    );
-                  }}
-                  onCashBlur={() => {
-                    const n = parseAmount(d.pay.cash);
-                    if (!wholesale && d.pay.cash.trim() === '') patch({ cashManual: false });
-                    // Noto'g'ri yozuv o'zgartirilmaydi — xato ko'rinib turadi, foydalanuvchi tuzatadi.
-                    else if (n) patch({ pay: { ...d.pay, cash: formatSum(n) } });
-                  }}
-                  onFirmName={(v) => {
-                    patch({ firmName: v });
-                    setErrors((e) => ({ ...e, firm: undefined }));
-                  }}
-                />
-                {errors.pay && (
-                  <div className="ui-field-error no-error no-step-error" role="alert">
-                    {errors.pay}
-                  </div>
-                )}
-              </div>
-            )}
-            {step === 5 && (
-              <OrderReview
-                mode={mode}
-                draft={d}
-                vehicle={vehicle}
-                byId={byId}
-                totals={totals}
-                rate={catalog.rate}
-                onEdit={goTo}
-              />
-            )}
+            <ProductPicker
+              segment={segment}
+              clientId={d.client?.id ?? null}
+              vehicleId={d.vehicleId}
+              cart={d.cart}
+              warehouses={warehouses.data ?? []}
+              priceType={priceType}
+              onAdd={addProduct}
+              onQty={setQty}
+              onPaste={() => setPasteOpen(true)}
+            />
           </Suspense>
+          <CartTable
+            segment={segment}
+            cart={d.cart}
+            total={totals.total}
+            pieces={totals.pieces}
+            preview={fresh ? preview.data : undefined}
+            onQty={setQty}
+            onRemove={(pid) => patch({ cart: d.cart.filter((l) => l.productId !== pid) })}
+          />
+          {errors.cart && (
+            <div className="ui-field-error no-error" role="alert">
+              {errors.cart}
+            </div>
+          )}
+          <div className="no-block">
+            <div className="no-block__head">
+              <h3 className="no-block__name">
+                <span className="no-step">4</span>
+                {t('new.step4')}
+              </h3>
+              <span className="no-block__hint">{t('new.step4Hint')}</span>
+            </div>
+            <div className="no-extra">
+              <div className="ui-field">
+                <label htmlFor="no-wh">{t('new.warehouse')}</label>
+                <select
+                  id="no-wh"
+                  className="ui-input"
+                  value={d.warehouseId ?? ''}
+                  onChange={(e) => patch({ warehouseId: e.target.value || null })}
+                >
+                  <option value="">{t('new.warehouseDefault')}</option>
+                  {(warehouses.data ?? [])
+                    .filter((w) => w.isActive)
+                    .map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+              <div className="ui-field">
+                <label htmlFor="no-note">{t('new.comment')}</label>
+                <textarea
+                  id="no-note"
+                  className="ui-input"
+                  rows={1}
+                  maxLength={1000}
+                  placeholder={t('new.commentPlaceholder')}
+                  value={d.note}
+                  onChange={(e) => patch({ note: e.target.value })}
+                />
+              </div>
+              <div className="no-extra__full">
+                <Banner tone="info">
+                  <Trans
+                    t={t}
+                    i18nKey={wholesale ? 'new.noteWholesale' : 'new.noteRetail'}
+                    components={{ b: <b /> }}
+                  />
+                </Banner>
+              </div>
+            </div>
+          </div>
+          {(serverErrors.length > 0 || (preview.isError && !!debounced)) && (
+            <div role="alert" className="no-server-errors">
+              {preview.isError ? (
+                <Banner tone="danger">{orderErrorMessage(preview.error)}</Banner>
+              ) : (
+                serverErrors.map((e) => (
+                  <Banner key={e.code} tone="warning">
+                    {codeMessage(e.code)}
+                  </Banner>
+                ))
+              )}
+            </div>
+          )}
         </div>
-        <OrderSummary
-          mode={mode}
-          draft={d}
-          totals={totals}
-          rate={catalog.rate}
-          priceType={priceType}
-          showPayment={step >= 4}
-        />
+        <Suspense fallback={<aside className="no-aside" />}>
+          <PaymentPanel
+            segment={segment}
+            draft={d}
+            totals={totals}
+            state={state}
+            rate={rate}
+            methods={methods}
+            firms={firms}
+            priceType={priceType}
+            firmError={errors.firm}
+            onPay={(code, v) =>
+              patch(
+                code === CASH
+                  ? { pay: { ...d.pay, [CASH]: v }, cashManual: true }
+                  : { pay: { ...d.pay, [code]: v } },
+              )
+            }
+            onCashBlur={() => {
+              if (!wholesale && (d.pay[CASH] ?? '').trim() === '') patch({ cashManual: false });
+            }}
+            onFirm={(code) => {
+              patch({ firmCode: code });
+              setErrors((e) => ({ ...e, firm: undefined }));
+            }}
+          />
+        </Suspense>
       </div>
-      <footer className="or-sheet__foot no-foot">
+      <footer className="or-sheet__foot no-foot" data-toast-avoid="">
         <div className="no-foot__summary">
           <span>
             <Trans
@@ -602,32 +512,29 @@ function OrderForm({
               components={{ b: <b /> }}
             />{' '}
             <span className="no-faint no-num-font">
-              {t('new.footerUsd', { usd: formatUsd(totals.total, catalog.rate) })}
+              {t('new.footerUsd', { usd: formatSum(tiyinToUsd(totals.total, rate)) })}
             </span>
           </span>
         </div>
         <Button variant="ghost" onClick={onClose}>
           {t('new.cancel')}
         </Button>
-        {step > 1 && (
-          <Button onClick={() => goTo((step - 1) as OrderStep)}>
-            <IconChevronLeft />
-            {t('new.back')}
-          </Button>
-        )}
-        {step < 5 ? (
-          <Button variant="primary" onClick={next}>
-            {t('new.next')}
-            <IconChevronRight />
-          </Button>
-        ) : (
-          <Button variant="primary" onClick={save}>
-            <IconCheck />
-            {t(wholesale ? 'new.saveWholesale' : 'new.save')}
-          </Button>
-        )}
+        <Button
+          variant="primary"
+          loading={create.isPending}
+          disabled={d.cart.length === 0}
+          onClick={submit}
+        >
+          <IconCheck />
+          {t(wholesale ? 'new.saveWholesale' : 'new.save')}
+        </Button>
       </footer>
-      <PasteListDialog open={pasteOpen} onClose={() => setPasteOpen(false)} onSubmit={paste} />
+      <PasteListDialog
+        open={pasteOpen}
+        clientId={d.client?.id ?? null}
+        onClose={() => setPasteOpen(false)}
+        onSubmit={paste}
+      />
     </>
   );
 }

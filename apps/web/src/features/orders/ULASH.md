@@ -1,26 +1,17 @@
-# Ulash — Buyurtmalar
+# Ulash — Buyurtmalar (F7, 4-modul API)
 
-- Marshrutlar (`routes.tsx` eksporti `ordersRoutes`):
-  - `/orders` → `pages/OrdersPage.tsx` (default eksport), sarlavha `orders:title`.
-  - `/orders/new` → `pages/NewOrderPage.tsx` (default eksport), sarlavha `orders:newTitle`, `listPath: '/orders'`.
-    Maketda «Yangi buyurtma» global oyna (07) — sahifa ro'yxatni chizadi va oynani ustiga ochadi; yopilsa `/orders`.
-- Menyu: guruh `sales` (maket «Savdo»), tartib 40 (Savdo doskasidan keyin), ikonka nomi `orders` (maket `#i-chek`).
-  `/orders/new` menyuda yo'q.
-- Namespace: `orders` (`i18n/{uz,ru}/orders.json`).
-- Ma'lumot: backend moduli yo'q — buyurtmalar, katalog, ombor qoldig'i, kurs (1C), kuryerlar `demo.ts` (namuna),
-  TanStack Query orqali (`queries.ts`, kesh `gcTime: Infinity`); sahifada «Namuna ma'lumot» belgisi. Yangi buyurtma,
-  «Mijozga berildi», «Kuryerga berish» — lokal (keshda), serverga yozilmaydi.
-  HAQIQIY: mijoz qidiruvi `GET /clients?q=&limit=5`, mashinalar/narx turi `GET /clients/:id` (Dona/Optom — `segment`).
-- Boshqa feature'lar bilan bog'lanish (import yo'q, faqat havola): «Doska» tab → `/deals`; mijoz ismi → `/clients?q=<ism>`
-  (namuna mijoz) yoki `/clients/<id>` (haqiqiy); «Yangi» mijoz → `/clients`.
-- Keyin (backend 4-modul kelganda): `api.ts` dagi `list`/`catalog` ni haqiqiy so'rovga almashtirish, `demo.ts` ni o'chirish;
-  mijoz kartasidagi `orders` sloti (`registerClientCardSlot('orders', …)`) va TopBar `order` slotini ulash.
-- `ui` so'rovi: `Drawer` (o'ng panel) — hozir `components/Sheet.tsx` da lokal (moslash/ui-sorovlar.md, N2).
-
-## Bosqichlar (B2, 2026-12-16)
-
-- `/orders/new` — yangi marshrut yo'q: bosqich `?step=1..5` (1 Mijoz → 2 Tovarlar → 3 Tarkib va ombor → 4 To'lov → 5 Tasdiq).
-  To'ldirilmagan bosqichdan keyingisi yopiq (URL'da ham — eng yaqin ochiq bosqichga qaytaradi).
-- Qoralama `sessionStore.{get,set,clear}OrderDraft` (`lib/storage.ts`, xodimga bog'langan) — F5 da tiklanadi;
-  saqlash/bekor qilish/sessiya tugashida o'chadi. `calc.ts` o'zgarmagan.
-- CSS: `wizard.css` (bosqich chizig'i, tasdiq). `NewOrderPage` CSS chunk'i ~3.9 KB / 4 KB — yangi uslub qo'shishdan oldin tejang.
+- Marshrutlar (`routes.tsx` eksporti `ordersRoutes`, o'zgarmagan):
+  - `/orders` → `pages/OrdersPage.tsx`; optom segmentida `?view=board` — optom doskasi (4.9.3).
+  - `/orders/new` → `pages/NewOrderPage.tsx` (ro'yxat ustida «Yangi buyurtma» oynasi, `listPath: '/orders'`).
+- Boshqa sahifadan buyurtmani ochish: `navigate('/orders', { state: { open: <order.id (uuid)> } })`.
+- Ma'lumot — haqiqiy API (`api.ts`, `queries.ts`, kalitlar `keys.ts`, turlar `types.ts` — backend javobiga aynan):
+  `GET /orders` (kursorli), `GET /orders/counts`, `GET /orders/:id`, `POST /orders/preview`, `POST /orders`
+  (`Idempotency-Key`), `POST /orders/:id/deliver|cancel`, `POST /orders/:id/wholesale-stage`,
+  `GET /orders/:id/ready-message`, `POST /orders/:id/payments`, `POST /orders/:id/payments/:pid/void`,
+  `POST /orders/:id/invoices`, `GET /orders/:id/invoices/share-text`, `GET /orders/wholesale/board`,
+  `POST /orders/wholesale/parse-list`, `GET /products`, `/products/facets`, `/products/vehicle-tree`,
+  `GET /warehouses`, `GET /exchange-rates/current`, `GET /clients?q=`, `GET /clients/:id`.
+- «Yangi buyurtma» — BITTA oyna (manba 04, 2.2): mijoz → tovar → tarkib → ombor/izoh, o'ngda to'lov.
+  Segment — joriy (`useSegment`, F.9); qoralama `sessionStore.{get,set,clear}OrderDraft` (segment bilan).
+- Realtime: `realtime.ts` `registerOrdersRealtime()` — `FEATURE_REALTIME` ga qator kerak (asosiy sessiya).
+- 4-modul xato kodlari matni umumiy `i18n/{uz,ru}/errors.json` da; `components/format.ts` `orderErrorMessage` faqat `debtUzs`/`minUzs` summasini formatlaydi.
