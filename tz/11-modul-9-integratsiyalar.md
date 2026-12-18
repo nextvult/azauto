@@ -5,7 +5,7 @@ Modullararo nomlar va imzolar: [13-shartnomalar.md](13-shartnomalar.md). Zid kel
 Manba: `../03-xabarlar-kanallar.md` (3, 4, 5, 7, 8-bo'limlar), `../06-telefoniya-va-boshqalar.md` (1, 2-bo'limlar va 4-jadvaldagi integratsiya qatorlari), `../04-sotuv-katalog-yetkazish.md` (4, 8.1), `../01-umumiy-rollar-sozlamalar.md` (4.12–4.23, 5-bo'lim), `../05-xodimlar-oylik-vazifalar.md` (7.3).
 Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozlamalar: [02-modul-0-asos.md](02-modul-0-asos.md). Mijoz, murojaat, `ingestLead`: [03-modul-1-mijozlar-lidlar.md](03-modul-1-mijozlar-lidlar.md).
 
-Bu modul **eng oxirida** quriladi. Yadro modullari (0–8) tashqi xizmatlarni faqat interfeys va registr orqali biladi: `ChannelAdapter` va `processInboundEvent` (2-modul), `registerExternalNotifier` (3-modul), `PaymentProviderAdapter` (4-modul), `lib/ai` va `lib/sms` registrlari (S.2.10), holat registri (7-modul). Bu modul shu interfeyslarni **amalga oshiradi** (S.3.10). Integratsiya o'chiq bo'lsa ham CRM to'liq ishlaydi, faqat tegishli kanal yoki tugma bo'lmaydi.
+Bu modul **eng oxirida** quriladi. Yadro modullari (0–8) tashqi xizmatlarni faqat interfeys va registr orqali biladi: `ChannelAdapter` va `processInboundEvent` (2-modul), `registerExternalNotifier` (3-modul), `lib/ai` va `lib/sms` registrlari (S.2.10), holat registri (7-modul). Bu modul shu interfeyslarni **amalga oshiradi** (S.3.10). Integratsiya o'chiq bo'lsa ham CRM to'liq ishlaydi, faqat tegishli kanal yoki tugma bo'lmaydi.
 
 ---
 
@@ -20,7 +20,6 @@ Bu modul **eng oxirida** quriladi. Yadro modullari (0–8) tashqi xizmatlarni fa
 - suhbat murabbiyi: qo'ng'iroq bahosi, kunlik hisobot, ertalabki reja, oylik jamlanma;
 - kompaniya Telegram boti (xodimlar uchun): bildirishnoma transporti, menyular, dam olish kuni;
 - Meta Lead Ads (webhook + har daqiqalik sinxron), Conversions API (reja), Meta ruxsatlari tekshiruvi, reklama akkauntlari holati;
-- Payme va Click (to'lov havolasi, callback, imzo, bekor qilish va qaytarish);
 - 1C (o'chiq holatda yetkaziladi): tovar, narx, qoldiq, kurs, mashina daraxti;
 - push transporti: Android CRM qobig'i (FCM); Web Push va obunalar 3-modulda;
 - Sinov rejimi (sandbox) va simulyatsiya yo'llari.
@@ -32,17 +31,18 @@ Bu modul **eng oxirida** quriladi. Yadro modullari (0–8) tashqi xizmatlarni fa
 | Bildirishnoma kimga va qachon borishi, bildirishnomalar ro'yxati | 3-modul. Bu modul faqat Telegram va push **transporti** |
 | Vazifalar (javobsiz qo'ng'iroq vazifasi, forma signali vazifasi) | 3 va 6-modul. Bu modul hodisa beradi |
 | Avtojavob, avtoxabar, forma SMS'ini **qachon** yuborish qarori, 15 daqiqa qoidasi, AI bosqich o'tkazishi | 6-modul. Bu modul matnni yuboradi va SMS pul himoyasi limitlarini majburlaydi (`sms.limits`) |
-| Buyurtma, `Invoice` (hisob), to'lov yozuvlari, tovar jadvallari | 4-modul. Bu modul provayder protokolini yozadi va ularning servisini chaqiradi |
+| Buyurtma, `Invoice` (hisob), to'lov yozuvlari, tovar jadvallari | 4-modul |
 | Davomat, dam olish kuni, smena | 5-modul. Bot faqat servisini chaqiradi |
 | Kunlik ko'rsatkichlarni hisoblash (xabarlar, sotuv, vazifa), «Tizim holati» sahifasi va registri | 7-modul. Bu modul tekshiruvlarni registrga qo'shadi |
 | Server zaxirasi, disk tekshiruvi | Infratuzilma (7-modul registri) |
 | Mijozlar mobil do'koni | 8-modulda (o'chiq, `shop.enabled = false`). 9-modul faqat `SHOP_OTP` SMS'ini beradi |
 | Uzum integratsiyasi | Manbada yo'q yoki to'xtatilgan; qilinmaydi |
+| Payme va Click onlayn to'lovi | Qilinmaydi (18.12.2026, loyiha egasi qarori; 9.17) |
 
 ## 9.2. Integratsiya karkasi (hamma integratsiya uchun umumiy)
 
 ### 9.2.1. Ulanish — `Integration`
-Har tashqi ulanish (bitta bot, bitta Telegram raqam, bitta Instagram akkaunt, bitta sahifa, Eskiz hisobi, Payme kassasi…) bitta qator.
+Har tashqi ulanish (bitta bot, bitta Telegram raqam, bitta Instagram akkaunt, bitta sahifa, Eskiz hisobi…) bitta qator.
 | Maydon | Ma'nosi |
 |---|---|
 | `kind` | `IntegrationKind` (9.27-band) |
@@ -52,7 +52,7 @@ Har tashqi ulanish (bitta bot, bitta Telegram raqam, bitta Instagram akkaunt, bi
 | `status` | `CONNECTING` / `CONNECTED` / `ERROR` / `LOGGED_OUT` / `DISABLED` |
 | `config` | Json, maxfiy bo'lmagan qiymatlar (Zod sxema `kind` bo'yicha) |
 | `secretsEnc?` | Shifrlangan maxfiy qiymatlar (9.2.2) |
-| `testMode` | Provayderning sinov muhiti (Payme test, Eskiz test) |
+| `testMode` | Provayderning sinov muhiti (Eskiz test) |
 | `lastEventAt`, `lastInboundAt` | Oxirgi har qanday hodisa va oxirgi mijoz xabari vaqti |
 | `lastErrorAt`, `lastErrorCode`, `lastErrorText` | Oxirgi xato (maxfiy qiymatsiz) |
 | `connectedAt`, `createdById`, `createdAt`, `updatedAt`, `deletedAt?`, `version` | |
@@ -78,13 +78,11 @@ Hamma tashqi chaqiruvlar alohida yo'l ostida: `/api/hooks/{provider}/{integratio
 
 Ketma-ketlik (umumiy `WebhookIntake`):
 1. `integrationId` bo'yicha ulanish topiladi (Redis keshi, 60 s). Topilmasa yoki o'chirilgan bo'lsa → `404` (tanasiz).
-2. **Imzo tekshiruvi** provayderga qarab (jadval pastda). Kanal provayderlari (Telegram, Meta, WhatsApp) uchun tekshiruvni `adapter.verifyWebhook` bajaradi (2.10.2, xom tana bilan); qolganlarida (Eskiz, PBX, Payme, Click) shu bandning o'z ishlovchisi. Taqqoslash faqat `crypto.timingSafeEqual` bilan. Imzo xato → `401`, `integration.webhook_rejected` hisoblagichi oshadi, so'rov tanasi saqlanmaydi.
+2. **Imzo tekshiruvi** provayderga qarab (jadval pastda). Kanal provayderlari (Telegram, Meta, WhatsApp) uchun tekshiruvni `adapter.verifyWebhook` bajaradi (2.10.2, xom tana bilan); qolganlarida (Eskiz, PBX) shu bandning o'z ishlovchisi. Taqqoslash faqat `crypto.timingSafeEqual` bilan. Imzo xato → `401`, `integration.webhook_rejected` hisoblagichi oshadi, so'rov tanasi saqlanmaydi.
 3. Tana bo'laklarga ajratiladi (Meta bitta POST'da bir nechta `entry` yuboradi) va har bo'lak uchun **dedup kaliti** olinadi (Telegram `update_id`, Meta `mid`/`leadgen_id`/comment `id`, WhatsApp `message.id` yoki `status.id+status`, Eskiz `id+status`).
 4. Hammasi bitta `INSERT … ON CONFLICT (provider, dedupeKey) DO NOTHING` bilan `WebhookInbox`ga yoziladi. Takror kelgan bo'lak jimgina tashlanadi.
 5. Yangi qatorlar uchun ish qo'yiladi, `jobId = inbox.id` (ikki marta qo'yilmaydi): kanal provayderlari uchun 2-modul `inbound` navbatiga `{ accountId, raw }` (2.10.4), qolganlari uchun BullMQ `integrations.inbound` navbatiga.
 6. Darhol `200` qaytadi. Maqsad: p95 < 100 ms. Biznes mantiq webhook so'rovi ichida bajarilmaydi.
-
-Istisno: Payme va Click to'lov protokoli javobni **sinxron** kutadi (9.17). Ular navbatga qo'yilmaydi, lekin baribir xom so'rov `WebhookInbox`ga yoziladi (tekshiruv uchun).
 
 | Provayder | Imzo / himoya |
 |---|---|
@@ -93,10 +91,8 @@ Istisno: Payme va Click to'lov protokoli javobni **sinxron** kutadi (9.17). Ular
 | Eskiz (yetkazish holati) | Yo'l ichidagi tasodifiy sir: `/api/hooks/eskiz/{id}/{secret}` (manba: «faqat maxfiy kalit bilan kelgan holat qabul qilinadi») |
 | PBX agent | `X-Agent-Key` (bazada SHA-256 xeshi) + IP ruxsat ro'yxati |
 | Android SIM ilova | `Authorization: Device <token>` (9.10.4) |
-| Payme | `Authorization: Basic base64("Paycom:{key}")` |
-| Click | `sign_string` MD5 (9.17.3) |
 
-**Qayta ishlash:** kanal provayderlari uchun ishlovchi = `adapter.verifyWebhook` / `parseWebhook` → 2-modul `inbound` navbati → `processInboundEvent(accountId, event)` (9.3.2); 9-modul bu yerda biznes mantiq yozmaydi. Kanal bo'lmagan provayderlarda (Eskiz holat callback'i, PBX, Payme, Click) worker inbox qatorini oladi → shu provayderning ishlovchisi (Eskiz holati `processInboundEvent` ga `status` hodisasi bo'lib boradi) → `status = DONE`. Xato bo'lsa BullMQ qayta urinadi: 5 marta, eksponensial (5 s, 30 s, 2 daq, 10 daq, 30 daq), keyin `FAILED` va `integration.inbound_failed` hodisasi. Admin `POST /api/v1/integrations/inbox/:id/retry` bilan qayta yuboradi.
+**Qayta ishlash:** kanal provayderlari uchun ishlovchi = `adapter.verifyWebhook` / `parseWebhook` → 2-modul `inbound` navbati → `processInboundEvent(accountId, event)` (9.3.2); 9-modul bu yerda biznes mantiq yozmaydi. Kanal bo'lmagan provayderlarda (Eskiz holat callback'i, PBX) worker inbox qatorini oladi → shu provayderning ishlovchisi (Eskiz holati `processInboundEvent` ga `status` hodisasi bo'lib boradi) → `status = DONE`. Xato bo'lsa BullMQ qayta urinadi: 5 marta, eksponensial (5 s, 30 s, 2 daq, 10 daq, 30 daq), keyin `FAILED` va `integration.inbound_failed` hodisasi. Admin `POST /api/v1/integrations/inbox/:id/retry` bilan qayta yuboradi.
 **Yo'qolishdan himoya:** har daqiqada `PENDING` holatda 2 daqiqadan ortiq turgan qatorlar qayta navbatga qo'yiladi (baza yozildi-yu Redis'ga ish tushmay qolgan holat uchun).
 **Tartib:** bitta suhbatdagi xabarlar tartibi buzilmasligi uchun navbat guruhlanadi: BullMQ `group = {integrationId}:{chatExternalId}`, guruh ichida bittadan.
 **Saqlash:** `DONE` qatorlar 14 kun, `FAILED` 30 kun saqlanadi, keyin tozalash ishi o'chiradi (`9.webhookInbox`, 9.21).
@@ -136,7 +132,7 @@ Manbada «Sinov nusxasi» bor: tepada «SINOV NUSXASI — bu yerda mijozlarga he
 - `sandbox`da hamma adapterning `send()` funksiyasi `SandboxTransport`ga yo'naltiriladi: tarmoqqa chiqmaydi, `SandboxOutbox` jadvaliga yozadi va `{ ok: true, externalIds: ["sandbox:{uuid}"] }` qaytaradi. Xabar `SENT` holatida, `payload.sandbox = true` bilan saqlanadi (yangi `MOCK` holati yo'q, S.10, 7-qaror); 2-modul «Maketda yuborildi» belgisini `payload.sandbox` bo'yicha ko'rsatadi.
 - `sandbox`da: tashqi holat tekshiruvlari, 1C sinxroni, Meta Lead Ads so'rovi, Meta ruxsat tekshiruvi, AI va STT chaqiruvlari o'chiq (AI va STT o'rniga soxta javob qaytaradigan `FakeAiProvider`, `FakeSttProvider`; 9-modul `FakeAiProvider`ni `registerAiProvider` bilan, sandbox SMS transportini `registerSmsService` bilan ro'yxatdan o'tkazadi, S.2.10). Public sozlama `system.sandbox = true` frontendga banner uchun beriladi.
 - `off`: hamma adapterlar ro'yxatdan o'tmaydi, faqat `TEST` kanali (2-modul) ishlaydi; `getAiProvider()` `null`, `sms.isConnected()` `false` qaytaradi.
-- Har ulanishda alohida `testMode` (Payme test kassasi, Eskiz test hisobi) — bu provayderning o'z sinov muhiti, sandbox'dan farqli.
+- Har ulanishda alohida `testMode` (Eskiz test hisobi) — bu provayderning o'z sinov muhiti, sandbox'dan farqli.
 - **Simulyatsiya yo'llari** (manba 3.10 «Sinov rejimi» paneli), faqat `sandbox`da va `channels.simulate` ruxsati bilan (2-modul TEST kanali yo'llari bilan bir xil ruxsat, S.5.2):
   - `POST /api/v1/dev/simulate/inbound-message` `{ channel, accountId, externalUserId, text, attachments? }`;
   - `POST /api/v1/dev/simulate/call` `{ direction, phone, userId?, answered, talkSec }`;
@@ -839,60 +835,7 @@ Manba 2.3: «Sotildi» signali Meta'ga yuborilmaydi, faqat rejalashtirilgan. Qur
 - `POST /{datasetId}/events`: `event_name` (`Purchase` / `Lead`), `event_time`, `event_id = dealId` (Meta'da takrorni olib tashlash uchun), `action_source: "system_generated"`, `user_data { ph: [sha256(e164 raqamlar)], lead_id? }`, `custom_data { currency: "UZS", value: wonAmount }`. Ochiq telefon yuborilmaydi, faqat SHA-256.
 - `CapiEvent (dealId, eventName)` noyob — bir bitim uchun bir marta. Navbat, 5 marta qayta urinish.
 
-## 9.17. Payme va Click
-
-### 9.17.1. 4-modul bilan shartnoma
-`Invoice` (hisob, havola) 4-modulga tegishli (4.10): `id`, `number`, `orderId`, `clientId`, `amountUzs` (Decimal), `status` (`NEW` / `PENDING` / `PAID` / `CANCELLED`). Bu modul 4-modul interfeysini amalga oshiradi va `registerPaymentProvider(adapter)` bilan ro'yxatdan o'tkazadi (Payme va Click, har biri alohida adapter; S.3.5):
-```ts
-interface PaymentProviderAdapter {             // 4.10.4
-  code: string;                                // 'PAYME' | 'CLICK'
-  name: string;
-  isConfigured(): Promise<boolean>;
-  createPaymentUrl(invoice: { id: string; number: number; amountUzs: Decimal; orderNumber: string }): Promise<string>;
-  cancel?(invoice: { id: string; providerTxId?: string }): Promise<void>;
-}
-```
-va 4-modulning quyidagi servislarini chaqiradi (4.10.5):
-`invoices.getForPayment(invoiceId)`, `invoices.markPending(invoiceId, { providerTxId })`, `invoices.markPaid(invoiceId, { providerTxId, amountUzs, paidAt })`, `invoices.markCancelled(invoiceId, { providerTxId?, reason })` (avvalgi `markPaymentCancelled` nomi ishlatilmaydi). 4-modul buyurtmaning qabul qilingan summasini o'zgartiradi, `invoice.paid` / `invoice.refunded` hodisalarini chiqaradi (2-modul: «✅ Payme orqali … so'm to'landi · buyurtma …», «↩ … so'm qaytarildi»). **Buyurtma holati o'zgarmaydi** (manba 4.3). 4-modul qaytargan natija va xato kodlari (`INVOICE_AMOUNT_MISMATCH`, `INVOICE_PENDING_EXISTS`, `INVOICE_ALREADY_PAID`, `INVOICE_CANCELLED`, `ALREADY_PAID`) provayder protokol kodlariga tarjima qilinadi (quyidagi jadvallar).
-Hamma callback'lar `invoiceId` bo'yicha `SELECT … FOR UPDATE` bilan bitta tranzaksiyada ishlaydi.
-
-### 9.17.2. Payme (Merchant API, JSON-RPC)
-- Sozlama (manba 4.4, 4.18): `merchantId`, maxfiy `key` (va `testKey`), `testMode`. Admin'ga Payme kabinetiga kiritiladigan manzil ko'rsatiladi: `{PUBLIC_BASE_URL}/api/hooks/payme/{integrationId}`.
-- Havola: `https://checkout.paycom.uz/{base64("m={merchantId};ac.invoice_id={invoiceId};a={tiyin}")}` (test rejimida `checkout.test.paycom.uz`). Summa tiyinda (so'm × 100).
-- Avtorizatsiya: `Basic Paycom:{key}`. Xato → `-32504`. Javob doim HTTP `200` va JSON-RPC.
-- `PaymeTransaction`: `paymeId` (noyob), `invoiceId`, `amountTiyin` (BigInt), `state` (`1` yaratildi, `2` bajarildi, `-1` bekor (bajarilmasdan), `-2` bekor (bajarilgandan keyin)), `createTime`, `performTime?`, `cancelTime?` (ms, BigInt), `reason?`.
-
-| Metod | Qoida |
-|---|---|
-| `CheckPerformTransaction` | Hisob topilmadi yoki `PAID`/`CANCELLED` → `-31050`; summa teng emas → `-31001` («summa havoladagidan farq qilsa rad etiladi»). Aks holda `{ allow: true }` |
-| `CreateTransaction` | Shu `paymeId` bor: `state = 1` va yaratilganiga 12 soatdan oshgan → bekor (`reason = 4`) va `-31008`; aks holda mavjudini qaytaradi. Hisobda **boshqa** faol (`state = 1`) tranzaksiya bor → `-31050` («bir hisobga bir vaqtda bitta kutilayotgan to'lov»). Yangi → `state = 1`, `invoices.markPending` |
-| `PerformTransaction` | `state = 1`: 12 soat o'tgan → bekor, `-31008`; aks holda `state = 2`, `performTime`, `invoices.markPaid`. `state = 2` → mavjud natija («allaqachon to'langan», takror yozilmaydi). Boshqa → `-31008` |
-| `CancelTransaction` | `state = 1` → `-1`; `state = 2` → `-2` va `invoices.markCancelled` (qaytarish); allaqachon bekor → mavjud natija |
-| `CheckTransaction` | Holat va vaqtlar |
-| `GetStatement` | `from`–`to` oralig'idagi tranzaksiyalar |
-| Boshqa metod | `-32601` |
-
-- 12 soatlik muddat: Payme o'zi tekshiradi; qo'shimcha ravishda har soatlik ish 12 soatdan eski `state = 1` tranzaksiyalarni bekor qiladi (hisob qayta `NEW`).
-
-### 9.17.3. Click (SHOP API)
-- Sozlama: `serviceId`, `merchantId`, `merchantUserId`, maxfiy `secretKey`. Ikki manzil ko'rsatiladi: `…/api/hooks/click/{id}/prepare` va `…/complete`.
-- Havola: `https://my.click.uz/services/pay?service_id=…&merchant_id=…&amount=…&transaction_param={invoiceId}&return_url=…`.
-- Imzo: `sign_string = md5(click_trans_id + service_id + secretKey + merchant_trans_id + [merchant_prepare_id] + amount + action + sign_time)` (`merchant_prepare_id` faqat Complete'da). Mos kelmasa `error = -1`.
-- `ClickTransaction`: `clickTransId` (noyob), `invoiceId`, `amount`, `status` (`PREPARED` / `COMPLETED` / `CANCELLED`), `prepareId` (bizning ID), vaqtlar.
-
-| Bosqich | Qoida |
-|---|---|
-| Prepare (`action = 0`) | Hisob yo'q → `-5`; to'langan → `-4`; bekor qilingan → `-9`; summa teng emas → `-2`; aks holda `PREPARED`, `merchant_prepare_id` qaytadi, `invoices.markPending` |
-| Complete (`action = 1`) | `prepareId` topilmadi → `-6`; Click `error < 0` yubordi (to'lov o'tmadi) → `CANCELLED`, hisob `NEW`ga qaytadi, javob `-9`; allaqachon `COMPLETED` → `-4` (takror yozilmaydi); aks holda `COMPLETED`, `invoices.markPaid` |
-
-- **Qaytarish** (manba 4.3, «to'lov tizimi tomonidan qaytarilsa»): Click kabinetida qaytarilgan to'lov uchun admin `POST /api/v1/integrations/click/payments/:clickTransId/reversal` bosadi → Click Merchant API orqali bekor qilish (`Auth: merchantUserId:sha1(timestamp + secretKey):timestamp`) → muvaffaqiyatda `invoices.markCancelled`. Payme'da qaytarish Payme'ning `CancelTransaction` chaqiruvi bilan avtomatik keladi.
-
-### 9.17.4. Umumiy
-- Ikkalasi ulanmagan bo'lsa 4-modul «Payme/Click ulanmagan — Sozlamalar → Online to'lov» xabarini beradi (`isConfigured = false`).
-- Eng kam summa 1 000 so'm — 4-modul tekshiradi; provayder ham `createPaymentUrl`da tekshiradi (`400 PAY_AMOUNT_TOO_SMALL`).
-- `GET /api/v1/integrations/payments/recent?limit=15` (`integrations.manage`): buyurtma, summa, provayder, holat, kim yaratgan, to'langan vaqt (manba 4.4).
-- Callback'lar tezligi: p95 < 500 ms (Payme timeout'idan ancha past).
-- Test: Payme test kassasi (`testKey`, `checkout.test.paycom.uz`) va Payme sandbox'idagi rasmiy test ssenariylari; Click uchun Click bergan test servisi.
+## 9.17. Payme va Click — olib tashlandi (18.12.2026, loyiha egasi qarori)
 
 ## 9.18. 1C (o'chiq holatda yetkaziladi)
 Manba 8.1 va 06-3.7: almashinuv **o'chirilgan** (16.11 qaror), mavjud katalog, kurs va mashina daraxti joyida qoladi; qayta yoqish faqat maxsus sozlama bilan. 1C'ga hech narsa yozilmaydi.
@@ -983,7 +926,7 @@ Mezon: **qiymat** (lid va ish jarayoniga ta'siri), **murakkablik**, **pul** (ula
 | 8 | WhatsApp Cloud (9.8) | O'rta | O'rta | Meta tarifi bo'yicha pullik | Meta ilovasi 5-bosqichda tayyor bo'ladi |
 | 9 | Aisha STT + suhbat murabbiyi (9.11, 9.13) | O'rta | O'rta | Pullik (daqiqa + token) | 3 va 7-bosqichga bog'liq |
 | 10 | Telegram akkauntlari MTProto (9.5) | O'rta: raqam bo'yicha birinchi yozish | Yuqori (doimiy ulanish, bloklanish xavfi) | Bepul | Business bot asosiy ishni qoplaydi |
-| 11 | Payme va Click (9.17) | O'rta | O'rta (sertifikatsiya testlari) | Komissiya har to'lovdan | Merchant shartnomasi kerak |
+| 11 | — olib tashlandi (18.12.2026, loyiha egasi qarori) (9.17) | | | | |
 | 12 | Android CRM qobig'i FCM (9.19) | Past (PWA bor) | Past | Bepul | |
 | 13 | 1C (9.18) | Past (manbada o'chiq) | O'rta | Bepul | O'chiq holatda yetkaziladi |
 | 14 | Meta Conversions API (9.16) | Past–o'rta (reklama optimizatsiyasi) | Past | Bepul | Manbada yo'q, reja |
@@ -1015,9 +958,6 @@ Mezon: **qiymat** (lid va ish jarayoniga ta'siri), **murakkablik**, **pul** (ula
 | `POST /api/v1/integrations/pbx` | Agent ulanishi: `{ name, allowedIps, lines }` → bir martalik `agentKey` (faqat shu javobda ko'rinadi) |
 | `PUT /api/v1/integrations/stt/balance` | 9.11.6 |
 | `GET /api/v1/integrations/ai/status`, `POST …/ai/test` | 9.12.5 |
-| `POST /api/v1/integrations/payme`, `POST /api/v1/integrations/click` | To'lov ulanishlari |
-| `GET /api/v1/integrations/payments/recent` | Oxirgi 15 to'lov |
-| `POST /api/v1/integrations/click/payments/:clickTransId/reversal` | Click qaytarish |
 | `GET /api/v1/integrations/onec/status`, `POST …/onec/sync { kind }` | 9.18 (o'chiq bo'lsa `409`) |
 | `PUT /api/v1/integrations/apps/:app/apk` | APK yuklash |
 
@@ -1039,7 +979,7 @@ Mezon: **qiymat** (lid va ish jarayoniga ta'siri), **murakkablik**, **pul** (ula
 Bu modulda **yo'q** yo'llar (boshqa modulda): `POST /api/v1/messages/:id/transcribe` (2-modul, `stt.transcribe`, 9.11.4); `POST /api/v1/conversations/:clientId/ai/suggest\|summarize\|extract` (2-modul, `ai.use`, 9.12.6); `GET/PATCH/DELETE /api/v1/channel-accounts`, `…/:id/stickers` (2-modul); `GET /api/v1/push/vapid-public-key`, `POST|DELETE /api/v1/push/subscriptions` (3-modul, 9.19).
 
 **Tashqi yo'llar** (JWT yo'q; himoya 9.2.3)
-`/api/hooks/telegram/{id}`, `/api/hooks/meta/{id}` (GET + POST), `/api/hooks/eskiz/{id}/{secret}`, `/api/hooks/pbx/{id}/*`, `/api/hooks/payme/{id}`, `/api/hooks/click/{id}/prepare`, `/api/hooks/click/{id}/complete`, `/api/device/v1/*` (qurilma tokeni).
+`/api/hooks/telegram/{id}`, `/api/hooks/meta/{id}` (GET + POST), `/api/hooks/eskiz/{id}/{secret}`, `/api/hooks/pbx/{id}/*`, `/api/device/v1/*` (qurilma tokeni).
 
 Har yo'l uchun A.4.11 dagi testlar majburiy (muvaffaqiyat, ruxsat yo'q, noto'g'ri ma'lumot).
 
@@ -1072,7 +1012,6 @@ Socket hodisalari (S.4.2, A.9): `telephony.ringing`, `telephony.ring_ended`, `te
 | `user.updated`, `user.deleted` (0) | Qurilma va bot keshini bekor qilish; faolsiz xodim qurilmasi va boti ishlamaydi |
 | `payroll.closed` (5) | Xodimga botda xabar (Telegram adapteri, `code: 'PAYROLL_CLOSED'`) |
 | `monitor.alert_raised` (7), `group = backup` | Adminlarning Telegram'iga xabar (`code: 'MONITOR_ALERT'`) |
-| `order.cancelled` (4) | S.4.1 da 9-modul tinglovchi deb belgilangan; alohida mantiq yo'q: bekor qilingan buyurtma hisobiga to'lov 9.17.2 qoidalari bilan rad etiladi |
 | `call.recording_attached`, `transcript.completed` (9, ichki) | STT navbati (9.11.3); murabbiy baholash (9.13.2) |
 
 `session.revoked` / `auth.logout` ni bu modul tinglamaydi: push obunalarini 3-modul o'chiradi (9.19, S.10, 39-qaror).
@@ -1086,7 +1025,7 @@ Birlashtirish: `registerClientMergeHook('9.merge', fn)` orqali (S.2.3) `Call.cli
 | `registerChannelAdapter` (2) | Telegram Business, Telegram MTProto, Instagram, Messenger, WhatsApp, SMS | 9.3.1 |
 | `registerMessageAssistant`, `registerTranscriber` (2) | AI tugmalari, Aisha STT | 9.12.6, 9.11 |
 | `registerExternalNotifier`, `registerPushSender('FCM')` (3) | Telegram bot, FCM | 9.14.2, 9.19 |
-| `registerPaymentProvider`, `registerOrderListParser` (4) | Payme, Click; AI ro'yxat ajratish | 9.17.1, 9.12.1 |
+| `registerOrderListParser` (4) | AI ro'yxat ajratish | 9.12.1 |
 | `registerRule('coach_daily')`, `registerReportSection('morning_plan', 'strategy')` (6) | Murabbiy | 9.13.3, 9.13.4 |
 | `registerHealthCheck`, `registerCleanupJob` (7) | 9.21 ro'yxati | 9.21 |
 | `registerAiProvider`, `registerSmsService` (`lib/ai`, `lib/sms`) | Claude, Eskiz | 9.12.1, 9.9.3 |
@@ -1101,7 +1040,7 @@ Ichki (boshqa modul chaqirmaydi): `processCompletedCall` (PBX, SIM, simulyatsiya
 | 1 | `ingestLead(…)` (`noDeal?: boolean` bilan); `recordExternalFormSubmission`; `claimOnFirstReply(clientId, userId, opts)`; `attachIdentity(clientId, identity, opts)`; `addClientPhone(clientId, phone, { source }, actor, opts)`; `findClientByPhone(segment, phone)`; `getHiddenNumberBucket(segment, opts)` (segmentga bitta, yo'q bo'lsa yaratadi); `createLeadSource(input, actor, opts)`; `upsertVehicleModels(items, opts)`; `recordClientEvent`; `mergeClients(primaryId, secondaryId, actor, opts)`; `registerClientMergeHook(key, fn)` |
 | 2 | `registerChannelAdapter`, `processInboundEvent(accountId, event, opts)` (9.3.2); `sendSystemMessage`; `saveSystemMessage`; `upsertCallMessage`; `markConversationReplied`; `checkIntervention`, `recordIntervention`; `getConversationContext(clientId, { limit })`; `findClientsByPhoneInMessages(phoneKey, since, channels)`; `listAwaitingReply`; `registerMessageAssistant`, `registerTranscriber`, `setMessageTranscript`; `files`: `createFileFromStream`, `openFileStream`, `setFileMeta`, `signFileUrl`; hodisalar `message.received`, `message.failed` |
 | 3 | `notify`, `registerNotificationType` (`COACH_DAILY_REPORT`), `sendPush`, `registerExternalNotifier`, `registerPushSender('FCM', …)`, `notifyUserExternal` (yetkazish natijasi `ExternalResult`); `listTasksForDigest`, `listOpenTasksSummary`, `createTask` |
-| 4 | `invoices.getForPayment`, `markPending`, `markPaid`, `markCancelled`; `registerPaymentProvider`; `registerOrderListParser`; `receipts.ingest`; `products.upsertFromExternal`, `products.removeMissingExternal`, `warehouses.ensure`; `fx.setRate`; `clientBalances.upsertExternal`; `orders.createExternal`, `orders.confirmExternal` |
+| 4 | `registerOrderListParser`; `receipts.ingest`; `products.upsertFromExternal`, `products.removeMissingExternal`, `warehouses.ensure`; `fx.setRate`; `clientBalances.upsertExternal`; `orders.createExternal`, `orders.confirmExternal` |
 | 5 | `getWorkDay(userId, date)`; `listDayOffOptions`, `setDayOff`, `cancelDayOff`; `attendanceReminders.teamDigest`; hodisa `payroll.closed` |
 | 6 | `registerRule`, `registerReportSection`; `applyExtractedClientInfo`; `sms.sendAutomated` chaqiruvchisi (qachon yuborishni hal qiladi) |
 | 7 | `registerHealthCheck`, `registerCleanupJob`, `cleanupReport`; `getStaffDailyMetrics({ userIds, date })`; `getTeamDailyAverages({ segment, date })`; `getStaffPlan({ userIds, date })`; `getSalesToday({ segment? })` |
@@ -1171,7 +1110,7 @@ Maxfiy qiymatlar bu yerda **yo'q** (9.2.2). Jadval S.6 bilan bir xil (egasi 9-mo
 enum IntegrationKind {
   TELEGRAM_BOT TELEGRAM_API_APP TELEGRAM_ACCOUNT
   META_APP INSTAGRAM_ACCOUNT FACEBOOK_PAGE WHATSAPP META_CAPI
-  SMS_ESKIZ PBX STT_AISHA AI_CLAUDE PAYME CLICK ONEC
+  SMS_ESKIZ PBX STT_AISHA AI_CLAUDE ONEC
   FCM DIGITALOCEAN
 }
 enum IntegrationStatus { CONNECTING CONNECTED ERROR LOGGED_OUT DISABLED }
@@ -1492,34 +1431,6 @@ model CapiEvent {
   @@id([dealId, eventName])
 }
 
-model PaymeTransaction {
-  id          String   @id @default(uuid(7)) @db.Uuid
-  paymeId     String   @unique
-  invoiceId   String   @db.Uuid
-  amountTiyin BigInt
-  state       Int      // 1, 2, -1, -2
-  createTime  BigInt
-  performTime BigInt?
-  cancelTime  BigInt?
-  reason      Int?
-  createdAt   DateTime @default(now()) @db.Timestamptz
-  @@index([invoiceId, state])
-  @@index([createTime])
-  // UNIQUE (invoiceId) WHERE state = 1 — bir hisobga bitta kutilayotgan to'lov
-}
-
-model ClickTransaction {
-  id           String   @id @default(uuid(7)) @db.Uuid
-  clickTransId String   @unique
-  invoiceId    String   @db.Uuid
-  amount       Decimal  @db.Decimal(14, 2)
-  status       String   // PREPARED | COMPLETED | CANCELLED
-  preparedAt   DateTime @db.Timestamptz
-  completedAt  DateTime? @db.Timestamptz
-  cancelledAt  DateTime? @db.Timestamptz
-  @@index([invoiceId])
-}
-
 model OneCSyncRun {
   id         String    @id @default(uuid(7)) @db.Uuid
   kind       String    // PRODUCTS | VEHICLES
@@ -1540,7 +1451,7 @@ model SandboxOutbox {
   createdAt     DateTime @default(now()) @db.Timestamptz
 }
 ```
-Izoh: `PushSubscription` 3-modul jadvali (S.8); `ChannelAccount` 2-modulniki (`integrationId` bilan bog'lanadi). Boshqa modul ID'lari (`clientId`, `userId`, `invoiceId`, `identityId`) bilan Prisma `@relation` qo'yilmaydi: modullar bir-birining jadvaliga bog'lanmaydi (A.1.3), yaxlitlikni servislar va hodisalar ta'minlaydi. `Call.clientId` va boshqalar uchun 1-modul merge hook'i ishlaydi (9.24.2).
+Izoh: `PushSubscription` 3-modul jadvali (S.8); `ChannelAccount` 2-modulniki (`integrationId` bilan bog'lanadi). Boshqa modul ID'lari (`clientId`, `userId`, `identityId`) bilan Prisma `@relation` qo'yilmaydi: modullar bir-birining jadvaliga bog'lanmaydi (A.1.3), yaxlitlikni servislar va hodisalar ta'minlaydi. `Call.clientId` va boshqalar uchun 1-modul merge hook'i ishlaydi (9.24.2).
 
 ## 9.28. Xato kodlari (9-modul)
 **Umumiy:** `INTEGRATION_NOT_FOUND`, `INTEGRATION_NOT_CONNECTED`, `INTEGRATION_DISABLED`, `INTEGRATION_SECRET_MISSING`, `INTEGRATION_VERIFY_FAILED`, `WEBHOOK_SIGNATURE_INVALID`, `SANDBOX_ONLY`, `CHANNEL_MEDIA_UNSUPPORTED`, `CHANNEL_FILE_TOO_LARGE`, `CHANNEL_RATE_LIMITED`, `CHANNEL_NETWORK`, `CHANNEL_AUTH`. Kanalga xos kodlar (quyida) `SendResult.reason` ning kengaytmasi yoki `detail`i (9.2.4); noaniq natija 2-modul `UNCONFIRMED` failReason'i bilan ifodalanadi.
@@ -1551,7 +1462,7 @@ Izoh: `PushSubscription` 3-modul jadvali (S.8); `ChannelAccount` 2-modulniki (`i
 **STT:** `STT_NOT_CONNECTED`, `STT_KEY_INVALID`, `STT_NO_PERMISSION`, `STT_BALANCE_EMPTY`, `STT_AUDIO_NOT_FOUND`, `STT_NO_SPEECH`.
 **AI:** `AI_NOT_CONNECTED`, `AI_KEY_FORMAT`, `AI_KEY_INVALID`, `AI_NO_CREDIT`, `AI_NO_CONVERSATION`, `AI_BAD_RESPONSE`, `AI_REFUSED`, `AI_RATE_LIMITED`, `AI_BUDGET_EXCEEDED`, `AI_BUSY`, `AI_UNAVAILABLE`.
 **Murabbiy:** `COACH_DISABLED`, `COACH_NO_TRANSCRIPT`.
-**To'lov:** `PAY_NOT_CONFIGURED`, `PAY_AMOUNT_TOO_SMALL`, `PAY_REVERSAL_FAILED` (Payme va Click protokol kodlari 9.17 dagi raqamli kodlar bilan qaytadi).
+**To'lov:** olib tashlandi (18.12.2026, loyiha egasi qarori).
 **1C:** `ONEC_DISABLED`, `ONEC_UNREACHABLE`, `ONEC_AUTH_FAILED`, `ONEC_SYNC_RUNNING`.
 
 ## 9.29. Qabul qilish mezonlari (testlar)
@@ -1617,14 +1528,10 @@ Izoh: `PushSubscription` 3-modul jadvali (S.8); `ChannelAccount` 2-modulniki (`i
 - [ ] Botni bloklagan xodimga xabar `BLOCKED`, qayta yuborishga urinilmaydi
 - [ ] Bog'lanmagan odam botga yozsa mijoz yaratilmaydi
 
-**Lead Ads, to'lov, 1C**
+**Lead Ads, 1C**
 - [ ] Bir lid webhook va sinxron orqali ikkalasidan kelsa → bitta mijoz va bitta `MetaLead`
 - [ ] Lead Ads lidi `recordExternalFormSubmission` orqali yoziladi va `form.submitted`ni 1-modul chiqaradi; sinxron orqali 40 daqiqa kech kelgan lidda `submittedAt` eski, forma SMS ketmaydi (6-modul)
 - [ ] Instagram'da 2 soat oldin raqamini yozgan mijoz formani to'ldirsa → yangi karta ochilmaydi
-- [ ] Payme sandbox'idagi rasmiy test ssenariylari (noto'g'ri summa, mavjud bo'lmagan hisob, takroriy Create/Perform, 12 soat timeout, bajarilgandan keyin bekor qilish) hammasi o'tadi
-- [ ] Bitta hisobga ikkinchi Payme tranzaksiyasi `-31050`
-- [ ] Click: noto'g'ri imzo `-1`; takroriy Complete `-4`, ikkinchi marta to'lov yozilmaydi
-- [ ] To'lov o'tganda buyurtma holati o'zgarmaydi, qabul qilingan summa oshadi
 - [ ] `onec.enabled = false` bo'lsa hech qanday 1C so'rovi ketmaydi, tugmalar `409 ONEC_DISABLED`
 - [ ] 1C sinxroni o'rtada uzilsa birorta tovar o'chirilmaydi
 
@@ -1632,7 +1539,6 @@ Izoh: `PushSubscription` 3-modul jadvali (S.8); `ChannelAccount` 2-modulniki (`i
 - [ ] Webhook qabul qilish p95 < 100 ms (50 so'rov/s yuklamada)
 - [ ] Kiruvchi xabar webhook'dan xodim ekranidagi socket hodisasigacha p95 < 2 s
 - [ ] `telephony.ringing` socket hodisasi agent so'rovidan keyin < 1 s; `route` javobi p95 < 300 ms
-- [ ] Payme/Click callback p95 < 500 ms
 - [ ] Dial buyrug'i qurilmaga (uzun so'rov ochiq bo'lsa) < 1 s
 - [ ] Ilova autentifikatsiyasi (qurilma tokeni) keshdan, bazaga murojaatsiz
 
@@ -1657,14 +1563,17 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday qilinadi**. Manbadagi mo'rt joyla
 17. **STT limitlari** Redis'da oldindan atomar band qilinadi: bir nechta worker kunlik 12 daqiqa va xodimga 4 ta limitidan oshmaydi.
 18. **Kun bahosi** 05-7.3 dagi aniq qoidalar bo'yicha (Yaxshi / O'rtacha / Past). Manbadagi ziddiyat (baho 25 s, avtomatik o'girish 90 s) o'zgartirilmadi: qisqa qo'ng'iroq qo'lda o'girilsa baholanadi.
 19. **Lead Ads 30 daqiqa qoidasi** Meta'dagi `created_time` bo'yicha: sinxron orqali kech kelgan lidga SMS va signal ketmaydi (manba 2.1). Shu uchun `form.submitted` ga `kind` va `submittedAt` qo'shildi.
-20. **Payme qaytarish** Payme'ning `CancelTransaction` chaqiruvi bilan avtomatik; **Click qaytarish** admin tugmasi bilan Click Merchant API orqali (Click bekor qilishni o'zi chaqirmaydi). Buyurtma holati to'lovdan o'zgarmaydi (manba 4.3).
+20. — olib tashlandi (18.12.2026, loyiha egasi qarori) (Payme va Click qaytarish qoidasi; 29-qaror).
 21. **1C o'chiq holatda yetkaziladi** (manba 16.11 qarori). Yoqilsa, 1C'dan yo'qolgan tovar faqat to'liq va xatosiz sinxrondan keyin o'chiriladi — uzilishda katalog o'chib ketmaydi.
 22. **Conversions API** manbada kod yo'q; rejaga qo'shildi, standart o'chiq, oxirgi bosqich. Telefon faqat SHA-256 bilan yuboriladi.
 23. **Push:** PWA uchun Web Push (VAPID) va obunalar 3-modulda (S.10, 39-qaror); 9-modul faqat Android qobig'i uchun FCM transportini beradi (`registerPushSender('FCM')`). Obuna sessiyaga bog'langan, chiqishda o'chadi.
-24. **Qurilish tartibi** 9.22 jadvalidagidek: karkas → xodimlar boti va push → Telegram Business → SIM telefoniya → PBX → Meta (App Review arizasi birinchi kundan) → SMS → AI → WhatsApp → STT va murabbiy → MTProto → Payme/Click → Android FCM → 1C → CAPI.
+24. **Qurilish tartibi** 9.22 jadvalidagidek: karkas → xodimlar boti va push → Telegram Business → SIM telefoniya → PBX → Meta (App Review arizasi birinchi kundan) → SMS → AI → WhatsApp → STT va murabbiy → MTProto → Android FCM → 1C → CAPI.
 25. **Shartnomaga moslashtirish (13-shartnomalar.md).** Kanal adapteri 2.10.2 bo'yicha (`preflight`, `send(OutboundSendRequest)`, `SendResult`), kiruvchi oqim `processInboundEvent(accountId, InboundEvent)`, ulanish `Integration` (kalit, holat) va akkaunt `ChannelAccount` (segment, standart) bo'lib ajratildi (S.10, 3–5-qarorlar). Nomlar va imzolar ziddiyatida shartnoma ustun.
 26. **SMS va sinov rejimi.** Pul himoyasi limitlari faqat shu modulda (`sms.limits`, `lib/sms`), «qachon yuborish» shartlari 6-modulda; sinov rejimi bitta kalit `INTEGRATIONS_MODE`, sandbox xabari `SENT` + `payload.sandbox` (S.10, 7–10-qarorlar).
 27. **Boshqa modullarga tegishli narsalar olib tashlandi:** Web Push va `PushSubscription` (3-modul), `receipt.detected`, `call.manual_talked`, `instagram.comment_received`, `sms.dispatch_skipped` hodisalari, `/stt/transcribe` va `/ai/*` yo'llari (2-modul), reja formulasi va ertalabki reja (6 va 7-modul), `form.submitted` chiqarish (1-modul).
 
 ### Loyiha egasi qarori (16.12.2026)
 28. **16.12.2026, loyiha egasi qarori:** kuryer va usta (rollar, botlar, davomat) hamda Katalog (FMSI) loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shu sababli 9-modulda: kuryer boti va usta boti menyulari, admin botidagi «🚚 Kuryerlar» va «🔧 Usta» tugmalari, botdagi «Keldim/Ketdim» (`attendanceService.checkIn/checkOut` chaqiruvi), `BOT_PERMISSIONS`, Telegram kodi `DELIVERY_CARD`, AI vazifalari `CATALOG_IMPORT` va `CAR_NAME_TRANSLATE`, `ai.limits.catalog` olib tashlandi. Operator/optom menyusidagi «🌙 Dam olish kuni» va admin menyusining qolgan tugmalari qoladi.
+
+### Loyiha egasi qarori (18.12.2026)
+29. **18.12.2026, loyiha egasi qarori: Payme va Click onlayn to'lov integratsiyalari loyihadan olib tashlandi.** 9-modulda: 9.17 bo'limi (Payme Merchant API, Click SHOP API, adapterlar, qaytarish), `/api/hooks/payme`, `/api/hooks/click/*` va `/api/v1/integrations/payme|click|payments/*` yo'llari, `PaymeTransaction` va `ClickTransaction` jadvallari, `IntegrationKind.PAYME` va `CLICK`, `PAY_*` xato kodlari, imzo tekshiruvlari, tegishli testlar va 20-qaror olib tashlandi. Chekni AI bilan o'qishdagi xizmat nomi (`service`: `CLICK` / `PAYME` …) qoladi: u integratsiya emas, chekdagi yozuvni aniqlash (9.12.7).

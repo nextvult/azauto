@@ -446,9 +446,9 @@ Jadvallar egasi modul bo'yicha. «Imzo» qisqa: `opts` (S.1.4) va `actor` ko'rsa
 | `clientBalances.upsertExternal` | `(rows: { clientId, balanceUzs, balanceUsd? }[], opts)` | 9 | `upsertWholesaleDebts` (9.24.4) |
 | `products.upsertFromExternal`, `products.removeMissingExternal`, `warehouses.ensure` | 4.17.6 | 9 | `catalogImport.upsertProducts`, `markMissingAsRemoved` |
 | `productLookup.*` | `shopSearch`, `shopGet`, `shopFacets`, `shopPrice` (8.5 imzolari) | 8 | `ProductLookup` |
-| `invoices.getForPayment` | `(invoiceId) → { id, number, amountUzs, status, orderNumber, provider }` | 9 | — |
-| `invoices.markPending`, `invoices.markPaid`, `invoices.markCancelled` | 4.10.5 | 9 | `markPending(invoiceId, provider, externalId)`, `markPaymentCancelled` (9.17.1) |
-| `registerPaymentProvider` | `(adapter: PaymentProviderAdapter)` (4.10.4: `code, name, isConfigured, createPaymentUrl, cancel?`) | 9 | `PaymentProvider.createPaymentLink` (9.17.1) |
+| `invoices.getForPayment` | `(invoiceId) → { id, number, amountUzs, status, orderNumber, provider }` | To'lov adapteri (hozircha faqat `TEST`) | — |
+| `invoices.markPending`, `invoices.markPaid`, `invoices.markCancelled` | 4.10.5 | To'lov adapteri (hozircha faqat `TEST`) | `markPending(invoiceId, provider, externalId)`, `markPaymentCancelled` (9.17.1) |
+| `registerPaymentProvider` | `(adapter: PaymentProviderAdapter)` (4.10.4: `code, name, isConfigured, createPaymentUrl, cancel?`) | To'lov adapteri (hozircha faqat `TEST`; Payme/Click olib tashlandi, 53-qaror) | `PaymentProvider.createPaymentLink` (9.17.1) |
 | `receipts.ingest` | 4.11.2 | 9 | `receipt.detected` hodisasi |
 | `registerOrderListParser` | `(impl: OrderListParser)` (4.9.2) | 9 | — |
 | `crossSell.dailyStats` | 4.14.6 | 6, 7 | — |
@@ -496,7 +496,7 @@ Boshqa modullar 8-modulni chaqirmaydi. 8-modul faqat registrlarga yoziladi: `reg
 | `registerChannelAdapter` (2) | Telegram Business, Telegram MTProto, Instagram, Messenger, WhatsApp, SMS |
 | `registerMessageAssistant`, `registerTranscriber` (2) | AI tugmalari, Aisha STT |
 | `registerExternalNotifier`, `registerPushSender('FCM')` (3) | Telegram bot, FCM |
-| `registerPaymentProvider`, `registerOrderListParser` (4) | Payme, Click; AI ro'yxat ajratish |
+| `registerOrderListParser` (4) | AI ro'yxat ajratish |
 | `registerRule('coach_daily')`, `registerReportSection('morning_plan', 'strategy')` (6) | Murabbiy |
 | `registerHealthCheck`, `registerCleanupJob` (7) | 9.21 ro'yxati |
 | `registerAiProvider`, `registerSmsService` (`lib/`) | Claude, Eskiz |
@@ -565,7 +565,7 @@ Payload `packages/shared/events.ts` dagi `DomainEventMap`da. «Rejim» — tingl
 | `order.created` | `{ orderId, clientId, segment, kind, sellerId, totalUzs, isTest }` | 7 (async) |
 | `order.updated` | `{ orderId, fields }` | socket |
 | `order.delivered` | `{ orderId, clientId, segment, kind, sellerId, totalUzs, acceptedUzs, createdAt, deliveredAt, isTest }` | 5 kesh, 6 `order_delivered_sms`, 7, 8 do'kon buyurtmasini `COMPLETED` (async) |
-| `order.cancelled` | `{ orderId, clientId, segment, reason, isTest }` | 5, 7, 8 do'kon buyurtmasi, 9 (async) |
+| `order.cancelled` | `{ orderId, clientId, segment, reason, isTest }` | 5, 7, 8 do'kon buyurtmasi |
 | `order.payment_changed` | `{ orderId, acceptedUzs, paidUzs }` | 5 (async) |
 | `invoice.created` | `{ invoiceId, groupId, orderId, provider, amountUzs }` | socket |
 | `invoice.paid`, `invoice.refunded` | `{ invoiceId, orderId, clientId, provider, amountUzs }` | 2 chatga ichki izoh, 5 (async) |
@@ -996,7 +996,7 @@ Jadvalga faqat egasi migratsiya yozadi. «Boshqalar so'ragan» — shartnoma bo'
 | 6 | `AutomationRule`, `RuleRun`, `RuleFiring`, `AutomationClientState`, `FollowUpChain`, `AutoMessageRule` | `AutoMessageRule.attachmentFileId` — 2-modul `File` (`purpose = AUTO_MESSAGE`) |
 | 7 | `AnDirty`, `AnDealDay`, `AnOrderDay`, `AnPaymentDay`, `AnFirstResponse`, `AnState`, `MonitorState`, `BackupRun`, `DataJob`, `PrintJob`, `CleanupRun` | — |
 | 8 | `ShopAccount`, `ShopSession`, `ShopCart`, `ShopBanner`, `ShopOrder` | `ShopBanner.imageUrl` → `imageFileId` |
-| 9 | `Integration`, `WebhookInbox`, `IdentityChannelState`, `TelegramBusinessConnection`, `TelegramHandoff`, `TelegramStaffLink`, `InstagramEchoStat`, `SmsDispatch`, `Call`, `PhoneDevice`, `PhonePairingCode`, `Transcript`, `AiUsage`, `ReceiptScan`, `CallEvaluation`, `CoachDailyReport`, `MetaLeadForm`, `MetaLead`, `MetaPermissionCheck`, `CapiEvent`, `PaymeTransaction`, `ClickTransaction`, `OneCSyncRun`, `SandboxOutbox` | `Integration`: `segment`, `isPrimary`, `leadSourceId`, `isMonitored` olib tashlanadi (ular `ChannelAccount` va `monitor.ignored`da); `PushSubscription` **olib tashlanadi** (3-modulniki); `SmsDispatch.kind`: `ORDER_READY` → `ORDER_DELIVERED`, `SHOP_OTP` qo'shiladi |
+| 9 | `Integration`, `WebhookInbox`, `IdentityChannelState`, `TelegramBusinessConnection`, `TelegramHandoff`, `TelegramStaffLink`, `InstagramEchoStat`, `SmsDispatch`, `Call`, `PhoneDevice`, `PhonePairingCode`, `Transcript`, `AiUsage`, `ReceiptScan`, `CallEvaluation`, `CoachDailyReport`, `MetaLeadForm`, `MetaLead`, `MetaPermissionCheck`, `CapiEvent`, `OneCSyncRun`, `SandboxOutbox` | `Integration`: `segment`, `isPrimary`, `leadSourceId`, `isMonitored` olib tashlanadi (ular `ChannelAccount` va `monitor.ignored`da); `PushSubscription` **olib tashlanadi** (3-modulniki); `SmsDispatch.kind`: `ORDER_READY` → `ORDER_DELIVERED`, `SHOP_OTP` qo'shiladi |
 
 S.8.1. **Bir xil ma'lumot ikki joyda bo'lmaydi:**
 - Qo'ng'iroq: `Call` (9) — haqiqiy yozuv; chatdagi `Message (type CALL)` (2) — ko'rinish qatori, `payload.callId` bilan.
@@ -1350,4 +1350,4 @@ Har qaror: **ziddiyat → qaror → sabab**.
 
 ### Loyiha egasi qarori (16.12.2026)
 52. **16.12.2026, loyiha egasi qarori:** «Pochta hisoblash» (4-modul), «Katalog (FMSI)» va «Kuryer va usta» (8-modul) hamda ularga bog'liq hamma narsa (rollar `MASTER`/`COURIER`, `BOT_PERMISSIONS`, `WORKS` oylik manbasi va S.2.12 registri, bot orqali Keldim/Ketdim, `EXTERNAL` faollik, kuryer/usta botlari, hisobot bo'limlari, `CATALOG_*` AI vazifalari) loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shartnomadan tegishli servislar, hodisalar (`delivery.*`, `courier.*`, `master_work.*`, `catalog.*`, `payroll.work_changed`), ruxsatlar, sozlamalar, bildirishnoma turlari va jadvallar olib tashlandi; S.9 dagi tegishli bandlar «olib tashlandi» deb belgilandi (raqamlar havolalar uchun saqlandi). 8-modulda faqat mobil do'kon qoldi (`10-modul-8-mobil-dokon.md`).
-
+53. **18.12.2026, loyiha egasi qarori: Payme va Click onlayn to'lov integratsiyalari loyihadan olib tashlandi.** Shartnomada: 9-modul endi `registerPaymentProvider` ni amalga oshirmaydi va `invoices.*` servislarini chaqirmaydi, `order.cancelled` ni tinglamaydi; `PaymeTransaction`, `ClickTransaction` jadvallari olib tashlandi. 4-modulning `Invoice` mexanizmi va `PaymentProviderAdapter` interfeysi (`TEST` adapter bilan) qoladi. S.9 dagi o'zgarishlar tarixi (9.17 havolalari) tarix sifatida o'zgarmadi.
