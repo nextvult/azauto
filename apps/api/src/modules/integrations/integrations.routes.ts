@@ -27,7 +27,6 @@ import { getDisconnector, getSimulator, getVerifier } from './core/registry.js';
 import { listInbox, retryInbox } from './core/webhook.js';
 import { metaAdminRouter, metaHooksRouter } from './meta/index.js';
 import { onecAdminRouter } from './onec/index.js';
-import { clickHooksRouter, paymeHooksRouter, paymentsAdminRouter } from './payments/index.js';
 import { smsAdminRouter, smsHooksRouter } from './sms/index.js';
 import { telegramAdminRouter, telegramHooksRouter } from './telegram/index.js';
 import { pbxHooksRouter, telephonyAdminRouter } from './telephony/index.js';
@@ -41,10 +40,9 @@ const h = (fn: RequestHandler): RequestHandler => fn;
 
 export const integrationsRouter = Router();
 integrationsRouter.use(authenticate);
-// Provayderga xos yo'llar (`/telegram-bot`, `/sms/*`, `/meta/*`, `/payme`…) umumiy `/:id` dan oldin.
+// Provayderga xos yo'llar (`/telegram-bot`, `/sms/*`, `/meta/*`…) umumiy `/:id` dan oldin.
 integrationsRouter.use(telegramAdminRouter);
 integrationsRouter.use(smsAdminRouter);
-integrationsRouter.use(paymentsAdminRouter);
 integrationsRouter.use(metaAdminRouter);
 integrationsRouter.use(aiAdminRouter);
 integrationsRouter.use(telephonyAdminRouter);
@@ -231,8 +229,6 @@ hooksRouter.use(rawBody);
 hooksRouter.use('/telegram', telegramHooksRouter);
 hooksRouter.use('/meta', metaHooksRouter);
 hooksRouter.use('/eskiz', smsHooksRouter);
-hooksRouter.use('/payme', paymeHooksRouter);
-hooksRouter.use('/click', clickHooksRouter);
 hooksRouter.use('/pbx', pbxHooksRouter);
 // Topilmagan yo'l yoki ulanish: tanasiz 404 (9.2.3).
 hooksRouter.use((_req, res) => {

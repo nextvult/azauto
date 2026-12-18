@@ -25,7 +25,7 @@ Maqsad: shu CRM'ni noldan, **qayta ishlatiladigan shablon** sifatida qurish. Har
 | 08-modul-6-avtomatika.md | Vaqt qoidalari (15 daqiqa, 7+2 kun, avtoxabar), fon ishlari | Tayyor |
 | 09-modul-7-analitika.md | Analitika, ish stoli, global qidiruv | Tayyor |
 | 10-modul-8-mobil-dokon.md | Mijozlar uchun mobil do'kon | Tayyor |
-| 11-modul-9-integratsiyalar.md | Telegram, Instagram, WhatsApp, Messenger, SMS, telefoniya, Payme/Click, AI, Meta, 1C | Tayyor |
+| 11-modul-9-integratsiyalar.md | Telegram, Instagram, WhatsApp, Messenger, SMS, telefoniya, AI, Meta, 1C (Payme/Click 18.12.2026 da olib tashlandi) | Tayyor |
 | 12-frontend.md | React ilova tuzilishi | Tayyor |
 | [13-shartnomalar.md](13-shartnomalar.md) | Modullararo shartnoma (servis, hodisa, ruxsat, sozlama, env). Modul fayli bilan zid bo'lsa shu ustun | Tayyor |
 

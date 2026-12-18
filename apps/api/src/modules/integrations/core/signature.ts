@@ -29,51 +29,6 @@ export function verifyTelegramSecret(header: string | undefined, secret: string)
   return safeCompare(header, secret);
 }
 
-/** Payme: `Authorization: Basic base64("Paycom:{key}")`. */
-export function verifyPaymeAuth(header: string | undefined, keys: string[]): boolean {
-  if (!header?.startsWith('Basic ')) return false;
-  let decoded: string;
-  try {
-    decoded = Buffer.from(header.slice(6).trim(), 'base64').toString('utf8');
-  } catch {
-    return false;
-  }
-  const i = decoded.indexOf(':');
-  if (i < 0) return false;
-  const login = decoded.slice(0, i);
-  const pass = decoded.slice(i + 1);
-  // Hamma kalitlar tekshiriladi (test va asosiy) — erta chiqish yo'q.
-  let ok = false;
-  for (const k of keys) if (k && safeCompare(pass, k)) ok = true;
-  return safeCompare(login, 'Paycom') && ok;
-}
-
-/** Click: `sign_string = md5(click_trans_id + service_id + secretKey + merchant_trans_id + [merchant_prepare_id] + amount + action + sign_time)`. */
-export function clickSign(p: {
-  clickTransId: string;
-  serviceId: string;
-  secretKey: string;
-  merchantTransId: string;
-  merchantPrepareId?: string;
-  amount: string;
-  action: string;
-  signTime: string;
-}): string {
-  return createHash('md5')
-    .update(
-      p.clickTransId +
-        p.serviceId +
-        p.secretKey +
-        p.merchantTransId +
-        (p.merchantPrepareId ?? '') +
-        p.amount +
-        p.action +
-        p.signTime,
-      'utf8',
-    )
-    .digest('hex');
-}
-
 export const sha256Hex = (v: string) => createHash('sha256').update(v, 'utf8').digest('hex');
 export const hmacSha256Hex = (key: string, v: string | Buffer) =>
   createHmac('sha256', key).update(v).digest('hex');

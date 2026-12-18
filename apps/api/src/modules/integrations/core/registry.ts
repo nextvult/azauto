@@ -3,7 +3,7 @@ import type { ServiceActor } from '../../../lib/actor.js';
 import type { IntegrationRow } from './integrations.service.js';
 
 /**
- * 9-modul ichki registrlari: har integratsiya (telegram, sms, payments, meta, telephony…) o'z
+ * 9-modul ichki registrlari: har integratsiya (telegram, sms, meta, telephony…) o'z
  * ishlovchisini shu yerga qo'yadi, umumiy yo'llar (`/integrations/:id/verify`, `DELETE`,
  * `/dev/simulate/*`, inbox worker, davriy ishlar) ularni nomi bo'yicha chaqiradi.
  */

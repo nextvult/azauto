@@ -17,11 +17,9 @@ import {
 import { registerInboxHandler } from './registry.js';
 import { aadOf, decryptSecrets, encryptSecrets, isCurrentKey } from './secrets.js';
 import {
-  clickSign,
   hmacSha256Hex,
   safeCompare,
   verifyMetaSignature,
-  verifyPaymeAuth,
   verifyTelegramSecret,
 } from './signature.js';
 import { inboxConfig, intake } from './webhook.js';
@@ -93,7 +91,7 @@ describe('maxfiy kalitlar (9.2.2)', () => {
 });
 
 describe('imzolar (9.2.3)', () => {
-  it('Meta / Telegram / Payme / Click', () => {
+  it('Meta / Telegram', () => {
     const body = Buffer.from('{"a":1}');
     const sig = `sha256=${hmacSha256Hex('s3cret', body)}`;
     expect(verifyMetaSignature(body, sig, 's3cret')).toBe(true);
@@ -101,13 +99,8 @@ describe('imzolar (9.2.3)', () => {
     expect(verifyMetaSignature(body, undefined, 's3cret')).toBe(false);
     expect(verifyTelegramSecret('abc', 'abc')).toBe(true);
     expect(verifyTelegramSecret(undefined, 'abc')).toBe(false);
-    const auth = `Basic ${Buffer.from('Paycom:key1').toString('base64')}`;
-    expect(verifyPaymeAuth(auth, ['key0', 'key1'])).toBe(true);
-    expect(verifyPaymeAuth(auth, ['key0'])).toBe(false);
-    expect(verifyPaymeAuth(undefined, ['key1'])).toBe(false);
     expect(safeCompare('a', 'a')).toBe(true);
     expect(safeCompare('a', null)).toBe(false);
-    expect(typeof clickSign).toBe('function');
   });
 });
 

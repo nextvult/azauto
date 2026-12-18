@@ -465,7 +465,7 @@ Har biri o'z TZ'si tasdiqlangach batafsil yoziladi. Quyidagi yo'llar menyu manba
 | `/staff`, `/staff/payroll` (Mening oyligim) | Xodimlar, davomat, oylik | 5-modul |
 | `/analytics` | Analitika | 7-modul |
 | `/settings/auto-messages`, `/settings/templates`, `/settings/reminders` | Avtoxabarlar, tayyor javoblar, eslatma va smena | 6-modul (2-modul shablonlar) |
-| `/settings/channels/*`, `/settings/ai`, `/settings/phone`, `/settings/payments`, `/settings/backup`, `/settings/system` | Kanallar, AI, telefoniya, onlayn to'lov, zaxira, tizim holati | 9-modul (integratsiyalar) |
+| `/settings/channels/*`, `/settings/ai`, `/settings/phone`, `/settings/backup`, `/settings/system` | Kanallar, AI, telefoniya, zaxira, tizim holati (`/settings/payments` «Onlayn to'lov» — olib tashlandi, F.16.17) | 9-modul (integratsiyalar) |
 
 Savdo doskasi kartochkasidagi zanjir qadami 6-modul API'sidan olinadi: `GET /api/v1/automation/follow-up-chains?dealIds=` (1-modul 6-modulni chaqirmaydi). Vazifa oynasidagi «SMS eslatma» ham 6-modulniki: `GET|POST /api/v1/automation/reminder-sms/:taskId`.
 
@@ -689,7 +689,7 @@ Ovozli bildirishnoma yoqilgan, sahifa orqa fonda (`document.hidden`) bo'lsa sock
 - Breakpoint **680 px** `ui/tokens.css`da bitta o'zgaruvchi va `useIsMobile()` hook'ida (`matchMedia('(max-width: 680px)')`).
 - Menyu avtomatik ikonka ko'rinishida. Mijoz kartasida chap panel «ⓘ» tugmasi bilan ochiladi. Chat to'liq kenglikda, xabarga bosganda javob/nusxa tugmalari (2-modul). Yozish maydoni o'zi kattalashadi; klaviatura ochilganda chat sakramaydi (`visualViewport` va `100dvh`).
 - **Doska:** ustunlar gorizontal aylantiriladi (scroll-snap). Sudrash o'rniga kartochka menyusi (F.8.5).
-- **Telefonda yashiriladigan Sozlamalar bo'limlari:** Telegram, Telegram akkaunt, WhatsApp, Instagram, Messenger, SMS, AI yordamchi, Ovoz → matn, Zaxira va tarix, Onlayn to'lov (manba 3.10). Sozlamalar marshrut `handle: { desktopOnly: true }` bilan belgilanadi; mobilda menyuda ko'rinmaydi, havola orqali ochilsa «Bu bo'lim faqat kompyuterda» sahifasi.
+- **Telefonda yashiriladigan Sozlamalar bo'limlari:** Telegram, Telegram akkaunt, WhatsApp, Instagram, Messenger, SMS, AI yordamchi, Ovoz → matn, Zaxira va tarix (manba 3.10; «Onlayn to'lov» olib tashlandi, F.16.17). Sozlamalar marshrut `handle: { desktopOnly: true }` bilan belgilanadi; mobilda menyuda ko'rinmaydi, havola orqali ochilsa «Bu bo'lim faqat kompyuterda» sahifasi.
 - Touch maqsadlar kamida 44 px (dizayn kelganda tokenlar bilan).
 - `viewport-fit=cover`, xavfsiz hududlar (`env(safe-area-inset-*)`) CSS tokenlarida.
 - Hover'ga tayanadigan funksiya yo'q (prefetch hover'da bo'lsa ham, asosiy amal hover'siz ishlaydi).
@@ -769,3 +769,4 @@ Manbada qanday bo'lsa, shunday qilinadi (0.13 qoidasi). Quyidagilar manbada yo'q
 | F.16.14 | Mijozga yuboriladigan xabar tili va telefoniya (MicroSIP/Android) bu hujjat doirasidan tashqari |
 | F.16.15 | UI kutubxonasi tanlanmaydi: dizayner tizimi kelguncha `ui/` oddiy HTML + tokenlar; dizayn tizimi `ui/` ichini almashtiradi, feature kodi o'zgarmaydi (F.1.2) |
 | F.16.16 | **16.12.2026, loyiha egasi qarori:** «Pochta hisoblash» (`/post-calc`), «Katalog (FMSI)» (`/catalog`) va «Kuryer va usta» (`/delivery`) sahifalari va menyu bandlari loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Ularning socket hodisalari (`delivery.*`, `courier.*`, `master_work.*`, `catalog.*`) ham yo'q. Oddiy tovarlar katalogi (4-modul) va mobil do'kon (8-modul) qoladi |
+| F.16.17 | **18.12.2026, loyiha egasi qarori: Payme va Click onlayn to'lov integratsiyalari loyihadan olib tashlandi.** Frontendda: `/settings/payments` («Onlayn to'lov»: Payme/Click ulash, oxirgi 15 to'lov) sahifasi va menyu bandi olib tashlandi. «To'lovlar» (`/payments`, cheklar) va buyurtmadagi qo'lda to'lovlar qoladi |

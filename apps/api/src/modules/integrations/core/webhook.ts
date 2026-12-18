@@ -59,13 +59,11 @@ async function enqueue(id: string, jobId = id): Promise<boolean> {
 
 /**
  * Bo'laklarni yozadi va navbatga qo'yadi. Takrorlar jimgina tashlanadi.
- * `enqueue = false` — sinxron protokollar (Payme/Click) uchun: faqat tekshiruv yozuvi.
  */
 export async function intake(
   provider: string,
   integrationId: string | null,
   chunks: IntakeChunk[],
-  o: { enqueue?: boolean; status?: 'PENDING' | 'DONE' } = {},
 ): Promise<{ inserted: string[]; duplicates: number }> {
   if (!chunks.length) return { inserted: [], duplicates: 0 };
   const rows = await prisma.webhookInbox.createManyAndReturn({
@@ -76,16 +74,12 @@ export async function intake(
       dedupeKey: c.dedupeKey.slice(0, 300),
       groupKey: c.groupKey ?? null,
       payload: c.payload ?? {},
-      status: o.status ?? 'PENDING',
-      ...(o.status === 'DONE' ? { processedAt: new Date() } : {}),
     })),
     skipDuplicates: true,
     select: { id: true },
   });
   if (integrationId) void touchEvent(integrationId);
-  if (o.enqueue !== false && o.status !== 'DONE') {
-    for (const r of rows) await enqueue(r.id);
-  }
+  for (const r of rows) await enqueue(r.id);
   return { inserted: rows.map((r) => r.id), duplicates: chunks.length - rows.length };
 }
 

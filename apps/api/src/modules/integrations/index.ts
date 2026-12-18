@@ -13,7 +13,6 @@ import { fromZod } from '../../lib/errors.js';
 import './integrations.events.js';
 import { registerMeta } from './meta/index.js';
 import { registerOnec } from './onec/index.js';
-import { registerPayments } from './payments/index.js';
 import { registerSms } from './sms/index.js';
 import { registerTelegram } from './telegram/index.js';
 import { registerTelephony } from './telephony/index.js';
@@ -97,7 +96,6 @@ export function registerIntegrations(): void {
 
   registerTelegram();
   registerSms();
-  registerPayments();
   registerMeta();
   registerAi();
   registerTelephony();

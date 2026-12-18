@@ -34,7 +34,7 @@ Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, segm
 | «Buyurtma berildi» avto-SMS | 6-modul: `order_delivered_sms` qoidasi (`order.delivered` hodisasini tinglaydi), SMS turi `ORDER_DELIVERED`, standart o'chiq |
 | Svecha statistikasi va 19:30 hisoboti, analitika | 6 va 7-modul. Bu modul so'rov servisini beradi (4.14.6) |
 | Chatga xabar yozish, ichki izoh, fayl saqlash | 2-modul |
-| 1C sinxroni, Payme va Click adapterlari, chekni AI bilan o'qish, AI bilan ro'yxatni tushunish | 9-modul. Bu yerda faqat interfeys va servis kirish nuqtalari |
+| 1C sinxroni, chekni AI bilan o'qish, AI bilan ro'yxatni tushunish | 9-modul. Bu yerda faqat interfeys va servis kirish nuqtalari |
 | Mijozlar uchun mobil do'kon | 8-modul (standart o'chiq). Bu modul `orders.createExternal`, `getClientBalance`, `getReconciliation` va `productLookup` beradi (4.17.8) |
 | Ombor dasturi | Loyihaga kirmaydi (0.13, 4-qaror) |
 
@@ -274,7 +274,7 @@ Ruxsat `products.read`. Parametrlar:
 ### 4.7.2. To'lov qatori — `OrderPayment`
 | Maydon | Ma'nosi |
 |---|---|
-| `method` | To'lov usuli kodi. Qo'lda kiritilganda `Setting orders.paymentMethods`dan; online to'lovda provayder kodi (`PAYME`, `CLICK`); hisob-kitobda `SETTLEMENT` |
+| `method` | To'lov usuli kodi. Qo'lda kiritilganda `Setting orders.paymentMethods`dan; online to'lovda provayder kodi (adapter kodi, 4.10.4); hisob-kitobda `SETTLEMENT` |
 | `methodName` | Usul nomi (snapshot, tarix uchun) |
 | `currency` | `UZS` / `USD` |
 | `amount` | Kiritilgan valyutadagi summa, > 0 |
@@ -410,7 +410,7 @@ Ruxsat `orders.deliver` (0.3: «Mijozga berildi, bekor qilish»). Tana `{ reason
   - `status = CANCELLED`, `cancelledAt`, `cancelledById`, `cancelReason`;
   - murojaatga tegilmaydi;
   - `ClientEvent order.cancelled`, audit.
-- Commit'dan keyin `order.cancelled`: 8-modul do'kon buyurtmasini bekor qiladi, 9-modul provayderdagi hisobni yopadi.
+- Commit'dan keyin `order.cancelled`: 8-modul do'kon buyurtmasini bekor qiladi.
 - Tashqi tizim ham shu servisni `actor = SYSTEM` bilan chaqiradi.
 
 ### 4.8.6. Sotuvdan keyingi eslatma vazifasi
@@ -536,7 +536,7 @@ Tana: `{ method, amount, currency?, firmCode?, version }`.
 | `id`, `number` (sequence) | |
 | `groupId` | Bitta «Havola yaratish» bosilishida yaratilgan hisoblar guruhi (har provayderga bittadan) |
 | `orderId`, `clientId` | |
-| `provider` | Provayder kodi (`PAYME`, `CLICK`, keyin boshqalar). Enum emas: provayderlar adapter registridan |
+| `provider` | Provayder kodi (adapter kodi). Enum emas: provayderlar adapter registridan |
 | `amountUzs` | ≥ `Setting payments.invoiceMinAmountUzs` (standart 1000) |
 | `status` | `NEW` / `PENDING` / `PAID` / `CANCELLED` |
 | `paymentUrl` | Adapter bergan havola |
@@ -548,9 +548,9 @@ Tana: `{ method, amount, currency?, firmCode?, version }`.
 | Holat | Ma'nosi | Kim o'tkazadi |
 |---|---|---|
 | `NEW` | Havola yaratilgan, to'lanmagan | Yaratishda |
-| `PENDING` | Mijoz to'lashni boshladi (provayderda tranzaksiya ochilgan) | 9-modul: `invoices.markPending` |
-| `PAID` | To'lov o'tdi | 9-modul: `invoices.markPaid` |
-| `CANCELLED` | Bekor qilingan yoki qaytarilgan | 9-modul yoki buyurtma bekor qilinganda |
+| `PENDING` | Mijoz to'lashni boshladi (provayderda tranzaksiya ochilgan) | Provayder adapteri: `invoices.markPending` |
+| `PAID` | To'lov o'tdi | Provayder adapteri: `invoices.markPaid` |
+| `CANCELLED` | Bekor qilingan yoki qaytarilgan | Provayder adapteri yoki buyurtma bekor qilinganda |
 
 O'tishlar: `NEW → PENDING → PAID`, `NEW → PAID` (provayder oraliq holatsiz bo'lsa), `NEW/PENDING → CANCELLED`, `PAID → CANCELLED` (qaytarish). Boshqa o'tish → `INVOICE_INVALID_STATUS`.
 
@@ -558,23 +558,23 @@ O'tishlar: `NEW → PENDING → PAID`, `NEW → PAID` (provayder oraliq holatsiz
 Ruxsat `invoices.create`. Tana `{ amountUzs? }`.
 - Bekor qilingan buyurtma → `409 INVOICE_ORDER_CANCELLED`.
 - Standart summa `unpaidUzs` (4.7.3). `amountUzs < min` → `400 INVOICE_AMOUNT_TOO_LOW`.
-- Sozlangan provayderlar ro'yxati: adapter registridagi `isConfigured() = true` bo'lganlar. Bo'sh bo'lsa → `409 PAYMENT_PROVIDER_NOT_CONFIGURED` (frontend «Payme/Click ulanmagan — Sozlamalar → Online to'lov»).
+- Sozlangan provayderlar ro'yxati: adapter registridagi `isConfigured() = true` bo'lganlar. Bo'sh bo'lsa → `409 PAYMENT_PROVIDER_NOT_CONFIGURED` (frontend «Online to'lov ulanmagan»).
 - Har provayder uchun bitta `Invoice` (umumiy `groupId`), `paymentUrl = adapter.createPaymentUrl(invoice)`. Adapter xatosi bo'lsa shu provayder qatori yaratilmaydi, javobda `errors: [{ provider, code }]`.
 - `ClientEvent invoice.created`, hodisa `invoice.created`.
 - Javob `201 { groupId, invoices: [{ id, provider, amountUzs, paymentUrl, status }] }`.
 
-`GET /api/v1/orders/:id/invoices` — buyurtma hisoblari (oynadagi «✅ Payme · summa · vaqt» ro'yxati).
+`GET /api/v1/orders/:id/invoices` — buyurtma hisoblari (oynadagi «✅ {provayder} · summa · vaqt» ro'yxati).
 
 `GET /api/v1/orders/:id/invoices/share-text?groupId=` → `{ text }`: buyurtma raqami, summa va havolalar, `Setting payments.invoiceShareText` (mijoz tilida). Xabarni xodim o'zi yuboradi (manba 4.1).
 
-`GET /api/v1/invoices?status=&provider=&from=&to=&cursor=` — ruxsat `invoices.readAll`. Sozlamalardagi «Oxirgi 15 ta to'lov» shu (`status=PAID&limit=15`).
+`GET /api/v1/invoices?status=&provider=&from=&to=&cursor=` — ruxsat `invoices.readAll`.
 
 `GET /api/v1/payment-providers` (`invoices.create`) → `[{ code, name, configured }]`.
 
-### 4.10.4. Adapter interfeysi (9-modul amalga oshiradi)
+### 4.10.4. Adapter interfeysi
 ```ts
 interface PaymentProviderAdapter {
-  code: string;                                   // 'PAYME' | 'CLICK' | …
+  code: string;
   name: string;
   isConfigured(): Promise<boolean>;
   createPaymentUrl(invoice: { id: string; number: number; amountUzs: Decimal; orderNumber: string }): Promise<string>;
@@ -582,9 +582,9 @@ interface PaymentProviderAdapter {
 }
 registerPaymentProvider(adapter: PaymentProviderAdapter): void;
 ```
-Hozircha bitta `TEST` adapter bor (A.1.7): u `isConfigured = NODE_ENV !== 'production'` va testda `markPaid`ni qo'lda chaqirish uchun ishlatiladi.
+Hozircha bitta `TEST` adapter bor (A.1.7): u `isConfigured = NODE_ENV !== 'production'` va testda `markPaid`ni qo'lda chaqirish uchun ishlatiladi. Payme va Click adapterlari (avval 9-modul 9.17) 18.12.2026 da loyiha egasi qarori bilan olib tashlandi; productionda adapter yo'q, shuning uchun hisob yaratish `409 PAYMENT_PROVIDER_NOT_CONFIGURED` qaytaradi. Interfeys yangi provayder qo'shish uchun qoladi.
 
-### 4.10.5. Provayder chaqiradigan servislar (9-modul webhook'idan)
+### 4.10.5. Provayder chaqiradigan servislar (adapter webhook'idan)
 ```ts
 invoices.getForPayment(invoiceId)                            → { id, number, amountUzs, status, orderNumber, provider }
 invoices.markPending(invoiceId, { providerTxId })            → { result: 'OK' | 'ALREADY_PENDING' }
@@ -592,7 +592,7 @@ invoices.markPaid(invoiceId, { providerTxId, amountUzs, paidAt }) → { result: 
 invoices.markCancelled(invoiceId, { providerTxId?, reason })  → { result: 'OK' | 'ALREADY_CANCELLED' }
 ```
 - `invoices.getForPayment` provayder to'lovdan oldin hisobni tekshirishi uchun (summa, holat, buyurtma raqami, provayder).
-- Bekor qilish servisi `markCancelled` deb ataladi (9-modulning `markPaymentCancelled` nomi ishlatilmaydi).
+- Bekor qilish servisi `markCancelled` deb ataladi (`markPaymentCancelled` nomi ishlatilmaydi).
 Qoidalar (manba 4.3):
 - `amountUzs ≠ invoice.amountUzs` → `INVOICE_AMOUNT_MISMATCH` (to'lov rad etiladi).
 - Bir hisobda bir vaqtda faqat bitta `PENDING` tranzaksiya: boshqa `providerTxId` bilan `markPending` → `INVOICE_PENDING_EXISTS`.
@@ -605,8 +605,8 @@ Qoidalar (manba 4.3):
 2. To'lov qatori: `source = ONLINE`, `method = provider`, `status = ACCEPTED`, `invoiceId`.
 3. Buyurtma `NEW`/`CONFIRMED` dona bo'lsa — 4.7.5 (reja qatorlarini kamaytirish).
 4. `recalcOrderMoney`. Buyurtma holati **o'zgarmaydi** (manba 4.3).
-5. Shu `groupId`dagi boshqa `NEW`/`PENDING` hisoblar `CANCELLED` (`SIBLING_PAID`). Manbada mijoz bitta summani Payme va Click orqali ikki marta to'lashi mumkin edi; bu shuni to'xtatadi.
-6. `ClientEvent invoice.paid`. Commit'dan keyin `invoice.paid { invoiceId, orderId, clientId, provider, amountUzs }`: 2-modul chatga ichki izoh yozadi («✅ Payme orqali … so'm to'landi · buyurtma Z…»), socket.
+5. Shu `groupId`dagi boshqa `NEW`/`PENDING` hisoblar `CANCELLED` (`SIBLING_PAID`). Manbada mijoz bitta summani ikki provayder orqali ikki marta to'lashi mumkin edi; bu shuni to'xtatadi.
+6. `ClientEvent invoice.paid`. Commit'dan keyin `invoice.paid { invoiceId, orderId, clientId, provider, amountUzs }`: 2-modul chatga ichki izoh yozadi («✅ {provayder} orqali … so'm to'landi · buyurtma Z…»), socket.
 
 ### 4.10.7. Qaytarish (`markCancelled` `PAID` hisobga)
 - `status = CANCELLED`, `cancelReason = REFUNDED`; shu hisobning to'lov qatori `VOIDED`; `recalcOrderMoney` (qabul qilingan summa shuncha kamayadi, manfiy bo'lmaydi, chunki qator olib tashlanadi).
@@ -848,7 +848,6 @@ Kuryer moduli loyihaga kirmaydi (4.25, 48-qaror), `orders.getDeliveryContext` yo
 | `orders.createExternal({ source: 'ONE_C' \| 'SHOP', externalKey, externalNumber?, clientId, segment, items: { productId, qty, unitPriceUzs, unitPriceUsd? }[], rate?, isTest, comment? }, actor, opts) → { orderId, label }` | Tashqi buyurtma (`kind = EXTERNAL`, `Order.externalSource = source`, `externalKey`, `externalNumber`). Oldingi nomi `orders.importExternal` |
 | `orders.confirmExternal(orderId, actor, opts)`, `orders.cancel(orderId, { reason }, actor, opts)` | Tasdiqlash va bekor qilish (`actor = SYSTEM` bo'lishi mumkin) |
 | `clientBalances.upsertExternal(rows: { clientId, balanceUzs, balanceUsd? }[], opts)` | 1C qarz qoldiqlari (`ClientExternalBalance`, 4.17.8). Oldingi nomi `upsertWholesaleDebts` |
-| `registerPaymentProvider`, `invoices.mark*` | 4.10 |
 | `receipts.ingest` | 4.11 |
 | `registerOrderListParser(impl: OrderListParser)`, `matchListLines` | 4.9.2 |
 
@@ -1517,3 +1516,6 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday qilinadi; mo'rt joylar to'g'ri lo
 - `PAID` → orqaga → yana `PAID` da `finishDelivery` keyin ochilgan boshqa faol murojaatni «Sotildi» qilishi mumkin (shubha, testsiz).
 - PDF `--no-sandbox` bilan ishlaydi: xavf past (JS o'chiq, escape), lekin konteyner izolyatsiyasiga tayanadi.
 - Testsiz: `productLookup.*`, `findByNumber`, `crossSell.dailyStats`, `warehouses.ensure`, `registerOrderListParser` (AI yo'li).
+
+### Loyiha egasi qarori (18.12.2026)
+**18.12.2026, loyiha egasi qarori: Payme va Click onlayn to'lov integratsiyalari loyihadan olib tashlandi.** 4-modulda: Payme/Click adapterlari va ularga bog'liq havolalar (4.1, 4.7.2, 4.8.5, 4.10, 4.17.6) olib tashlandi. Qoladi: qo'lda kiritiladigan to'lovlar (naqd, plastik, o'tkazma, firma orqali, dollar; standart ro'yxatdagi qo'lda «Click» usuli ham — u sozlamadagi oddiy usul nomi), nasiya, hisob-kitob, to'lov cheklari (AI o'qigan `service` nomi bilan), `Invoice` mexanizmi va `PaymentProviderAdapter` interfeysi (`TEST` adapter bilan; yangi provayder qo'shish uchun). Productionda adapter yo'q, hisob yaratish `409 PAYMENT_PROVIDER_NOT_CONFIGURED`.

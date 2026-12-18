@@ -75,7 +75,7 @@ export async function getIntegration(id: string, db: Db = prisma): Promise<Integ
   return row;
 }
 
-/** Turi bo'yicha birinchi faol ulanish (global ulanishlar: bot, Eskiz, AI, Payme…). */
+/** Turi bo'yicha birinchi faol ulanish (global ulanishlar: bot, Eskiz, AI…). */
 export async function findActiveByKind(
   kind: IntegrationKind,
   db: Db = prisma,
