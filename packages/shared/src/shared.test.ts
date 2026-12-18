@@ -29,6 +29,14 @@ describe('ruxsatlar (0.3)', () => {
         'priceLists.create',
         'settings.readPublic',
         'users.readBasic',
+        // --- 5-modul --- (5.20)
+        'payroll.readOwn',
+        'schedule.read',
+        // 7-modul (7.14)
+        'dashboard.read',
+        'search.global',
+        // 8-modul (8.6)
+        'shop.orders',
       ].sort(),
     );
     // S.5.2 (1-modul): segment almashtirish yo'nalishi rolga qarab farq qiladi; 4.20: optom

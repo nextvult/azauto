@@ -18,6 +18,11 @@ const uz: Dict = {
     body: "Forma arizasi — 5 daqiqa ichida qo'ng'iroq qiling",
   }),
   TASK_DUE: (p) => ({ title: `⏰ Vazifa vaqti: ${p.client}`, body: p.text || '' }),
+  // --- 7-modul (7.7.5) ---
+  MONITOR_ALERT: (p) => ({
+    title: '⚠️ Tizim holati: jiddiy muammo',
+    body: `${p.check}: ${p.code}`,
+  }),
 };
 
 const ru: Dict = {
@@ -31,6 +36,11 @@ const ru: Dict = {
     body: 'Заявка с формы — позвоните в течение 5 минут',
   }),
   TASK_DUE: (p) => ({ title: `⏰ Время задачи: ${p.client}`, body: p.text || '' }),
+  // --- 7-modul (7.7.5) ---
+  MONITOR_ALERT: (p) => ({
+    title: '⚠️ Состояние системы: серьёзная проблема',
+    body: `${p.check}: ${p.code}`,
+  }),
 };
 
 const DICTS: Record<Locale, Dict> = { uz, ru };

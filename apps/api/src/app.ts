@@ -55,6 +55,24 @@ import {
   pushRouter,
   tasksRouter,
 } from './modules/tasks/tasks.routes.js';
+// --- 5-modul ---
+import { trackActivity } from './modules/staff/activity.js';
+import {
+  attendanceRouter,
+  daysOffRouter,
+  payrollRouter,
+  schedulesRouter,
+} from './modules/staff/staff.routes.js';
+// --- 7-modul ---
+import { analyticsRouter } from './modules/analytics/analytics.routes.js';
+import { backupsRouter } from './modules/backup/backup.routes.js';
+import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
+import { dataRouter } from './modules/data/data.routes.js';
+import { systemRouter } from './modules/monitor/monitor.routes.js';
+import { printRouter } from './modules/print/print.routes.js';
+import { searchRouter } from './modules/search/search.routes.js';
+// --- 8-modul ---
+import { clientShopAccountRouter, shopRouter } from './modules/shop/shop.routes.js';
 
 export interface AppOptions {
   appVersion?: string;
@@ -87,6 +105,8 @@ export function createApp(opts: AppOptions = {}): Express {
   app.use('/api/public/forms', publicFormsRouter);
   // 2.11.6: ochiq fayllar (tokensiz, faqat PUBLIC).
   app.use('/api/public/files', publicFilesRouter);
+  // --- 8-modul --- (8.3): mobil do'kon — o'z CORS'i (`SHOP_ORIGIN`) va shopAuth bilan.
+  app.use('/api/v1/shop', shopRouter);
   app.use(
     cors({
       origin: env.WEB_ORIGIN,
@@ -105,6 +125,8 @@ export function createApp(opts: AppOptions = {}): Express {
       exempt: ['/health'],
     }),
   );
+  // --- 5-modul --- faollik (5.7.3): javob ketgach Redis'ga, routerlardan oldin ulanadi.
+  api.use(trackActivity);
   api.use('/health', healthRouter);
   api.use('/auth', authRouter);
   api.use('/users', usersRouter);
@@ -149,6 +171,21 @@ export function createApp(opts: AppOptions = {}): Express {
   api.use('/quotes', quotesRouter);
   api.use('/price-lists', priceListsRouter);
   api.use('/cross-sell-rules', crossSellRulesRouter);
+  // --- 5-modul --- (5.18)
+  api.use('/schedules', schedulesRouter);
+  api.use('/days-off', daysOffRouter);
+  api.use('/attendance', attendanceRouter);
+  api.use('/payroll', payrollRouter);
+  // --- 7-modul (7.16) ---
+  api.use('/analytics', analyticsRouter);
+  api.use('/dashboard', dashboardRouter);
+  api.use('/search', searchRouter);
+  api.use('/system', systemRouter);
+  api.use('/backups', backupsRouter);
+  api.use('/data', dataRouter);
+  api.use('/print', printRouter);
+  // --- 8-modul ---
+  api.use('/clients', clientShopAccountRouter);
 
   app.use('/api/v1', api);
   app.use(notFound);

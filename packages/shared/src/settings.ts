@@ -2,6 +2,10 @@ import { z } from 'zod';
 import { DEFAULT_INTERVENTION_REASONS } from './messages.js';
 import { LOCALES, SEGMENTS, type Segment } from './roles.js';
 import { RESERVED_PAYMENT_CODES } from './sales.js';
+// --- 5-modul ---
+import { staffSettings } from './staff.js';
+// --- 7-modul ---
+import { analyticsSettings } from './analytics.js';
 
 /**
  * Sozlamalar registri (0.7.1). Har kalit: Zod sxema, standart qiymat, scope turi,
@@ -18,6 +22,9 @@ export interface SettingDefinition<S extends z.ZodType = z.ZodType> {
   default: z.output<S>;
   /** Segmentga bog'liq kalitda segment bo'yicha boshqa standart (masalan 2.20 `RETAIL: true`). */
   segmentDefaults?: Partial<Record<Segment, z.output<S>>>;
+  // --- 7-modul ---
+  /** `false`: `PATCH /settings` bilan o'zgartirilmaydi, faqat egasi modul yo'li orqali (7.7.7). */
+  apiWritable?: boolean;
 }
 
 /** Tur sxemadan olinadi; standart qiymat shu turga mos bo'lishi shart. */
@@ -598,6 +605,180 @@ export const salesSettings = {
   }),
 };
 
+// --- 8-modul --- (8.7, S.6): mobil do'kon.
+const localizedWith = (max: number, mustContain: string[]) =>
+  localized(max).refine((v) => mustContain.every((m) => v.uz.includes(m) && v.ru.includes(m)), {
+    error: 'MISSING_PLACEHOLDER',
+  });
+
+export const shopSettings = {
+  'shop.enabled': define({
+    scope: 'GLOBAL',
+    public: true,
+    section: 'shop',
+    schema: z.boolean(),
+    default: false,
+  }),
+  'shop.testMode': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'shop',
+    schema: z.boolean(),
+    default: true,
+  }),
+  'shop.contacts': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'shop',
+    schema: z
+      .object({
+        phone: z
+          .string()
+          .regex(/^\+\d{7,15}$/)
+          .nullable(),
+        telegram: z
+          .string()
+          .regex(/^[A-Za-z0-9_]{5,32}$/)
+          .nullable(),
+      })
+      .strict(),
+    default: { phone: null as string | null, telegram: null as string | null },
+  }),
+  'shop.deliveryMethods': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'shop',
+    schema: z
+      .array(
+        z
+          .object({
+            code: z.string().regex(/^[A-Z_]{2,20}$/),
+            nameUz: z.string().trim().min(1).max(100),
+            nameRu: z.string().trim().min(1).max(100),
+            requiresAddress: z.boolean(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(10)
+      .refine(uniqueCodes, { error: 'DUPLICATE_CODE' }),
+    default: [
+      {
+        code: 'PICKUP',
+        nameUz: "Do'kondan olib ketaman",
+        nameRu: 'Самовывоз',
+        requiresAddress: false,
+      },
+      {
+        code: 'CITY',
+        nameUz: "Shahar bo'ylab yetkazish",
+        nameRu: 'Доставка по городу',
+        requiresAddress: true,
+      },
+      {
+        code: 'REGION',
+        nameUz: 'Viloyatga pochta',
+        nameRu: 'Почта по области',
+        requiresAddress: true,
+      },
+    ],
+  }),
+  'shop.stockLabels': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'shop',
+    schema: z.object({ lowMax: z.number().int().min(1).max(10000) }).strict(),
+    default: { lowMax: 3 },
+  }),
+  'shop.priceRoundTo': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'shop',
+    schema: z.number().int().min(1).max(1_000_000),
+    default: 100,
+  }),
+  'shop.featuredCount': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'shop',
+    schema: z.number().int().min(1).max(24),
+    default: 8,
+  }),
+  'shop.orderPrefix': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'shop',
+    schema: z.string().regex(/^[A-Za-z]{0,3}$/),
+    default: 'S',
+  }),
+  'shop.orderLimitPerHour': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'shop',
+    schema: z.number().int().min(1).max(1000),
+    default: 10,
+  }),
+  'shop.sessionDays': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'shop',
+    schema: z.number().int().min(1).max(90),
+    default: 30,
+  }),
+  'shop.otp': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'shop',
+    schema: z
+      .object({
+        ttlMinutes: z.number().int().min(1).max(60),
+        maxWrong: z.number().int().min(1).max(20),
+        perPhonePerMinute: z.number().int().min(1).max(10),
+        perPhonePerHour: z.number().int().min(1).max(100),
+        perDevicePerHour: z.number().int().min(1).max(1000),
+      })
+      .strict(),
+    default: {
+      ttlMinutes: 5,
+      maxWrong: 5,
+      perPhonePerMinute: 1,
+      perPhonePerHour: 5,
+      perDevicePerHour: 20,
+    },
+  }),
+  'shop.otpText': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'shop',
+    schema: localizedWith(160, ['{code}']),
+    default: { uz: 'Tasdiqlash kodi: {code}', ru: 'Код подтверждения: {code}' },
+  }),
+  'shop.wholesaleLoginLimit': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'shop',
+    schema: z
+      .object({
+        maxAttempts: z.number().int().min(1).max(100),
+        windowMinutes: z.number().int().min(1).max(1440),
+      })
+      .strict(),
+    default: { maxAttempts: 10, windowMinutes: 15 },
+  }),
+  'shop.leadNames': define({
+    scope: 'GLOBAL',
+    public: false,
+    section: 'shop',
+    schema: z
+      .object({
+        signup: z.string().trim().min(1).max(60),
+        order: z.string().trim().min(1).max(60),
+      })
+      .strict(),
+    default: { signup: 'Ilovada yangi mijoz', order: 'Ilovadan buyurtma' },
+  }),
+};
+
 /** Hamma modullar registri. Yangi modul: `...moduleSettings` qo'shiladi. */
 export const SETTINGS_REGISTRY = {
   ...coreSettings,
@@ -605,6 +786,12 @@ export const SETTINGS_REGISTRY = {
   ...messagesSettings,
   ...tasksSettings,
   ...salesSettings,
+  // --- 5-modul ---
+  ...staffSettings,
+  // --- 7-modul ---
+  ...analyticsSettings,
+  // --- 8-modul ---
+  ...shopSettings,
 };
 
 /** Kalitning standart qiymati (segment bo'yicha farqli standart hisobga olinadi). */

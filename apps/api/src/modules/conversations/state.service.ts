@@ -243,9 +243,20 @@ export async function findClientsByPhoneInMessages(
   return rows.map((r) => r.clientId);
 }
 
+/** `createdAt` indeks sharti uchun zaxira (pastdagi izoh). */
+const CREATED_SKEW_MS = 86_400_000;
+
 /**
  * `listInboundForPenalty` (5-modul jarimasi): mas'ulga kelgan `IN` xabarlar va ularga birinchi
- * xodim javobi vaqti.
+ * javob vaqti. Javob (5.12.6, 5.17.2): har qanday chiquvchi xabar (AI, avtomatik, xodim; ichki
+ * izoh va `FORM_SMS` emas) yoki gaplashilgan qo'ng'iroq.
+ *
+ * Oy `occurredAt` (xabar haqiqatda kelgan vaqt) bo'yicha olinadi — 5-modul oyligi ham shu vaqt
+ * bo'yicha filtrlaydi. `createdAt` bo'yicha olinsa, oy chegarasida kechikib yozilgan xabar
+ * (`occurredAt` 30-noyabr, `createdAt` 1-dekabr) hech bir oyga tushmasdi. Qo'shimcha
+ * `createdAt >= from − 1 kun` sharti `Message_owner_at_receive_idx` (`ownerIdAtReceive, createdAt`)
+ * indeksini ishlatish uchun: xabar yozilishdan oldin kelgan bo'ladi (`createdAt ≥ occurredAt`),
+ * 1 kun — tashqi platforma soati oldinda bo'lsa zaxira.
  */
 export async function listInboundForPenalty(input: { ownerIds: string[]; from: Date; to: Date }) {
   if (!input.ownerIds.length) return [];
@@ -265,14 +276,17 @@ export async function listInboundForPenalty(input: { ownerIds: string[]; from: D
     JOIN "Client" c ON c.id = m."clientId"
     LEFT JOIN LATERAL (
       SELECT o."occurredAt" AS at FROM "Message" o
-      WHERE o."clientId" = m."clientId" AND o.direction = 'OUT'
-        AND o."authorType" IN ('USER', 'EXTERNAL') AND o.status IS DISTINCT FROM 'FAILED'
+      WHERE o."clientId" = m."clientId"
+        AND ((o.direction = 'OUT' AND o.type NOT IN ('CALL', 'EVENT')
+              AND o.status IS DISTINCT FROM 'FAILED' AND o.purpose IS DISTINCT FROM 'FORM_SMS')
+          OR (o.type = 'CALL' AND o.payload->>'result' = 'ANSWERED'))
         AND o."occurredAt" >= m."occurredAt"
       ORDER BY o."occurredAt" ASC LIMIT 1) r ON true
     WHERE m.direction = 'IN' AND m."ownerIdAtReceive" = ANY(${input.ownerIds}::uuid[])
-      AND m."createdAt" >= ${input.from} AND m."createdAt" < ${input.to}
+      AND m."occurredAt" >= ${input.from} AND m."occurredAt" < ${input.to}
+      AND m."createdAt" >= ${new Date(input.from.getTime() - CREATED_SKEW_MS)}
       AND m.type NOT IN ('CALL', 'EVENT')
-    ORDER BY m."createdAt" ASC`;
+    ORDER BY m."occurredAt" ASC, m.id ASC`;
 }
 
 export function assertFound<T>(v: T | null | undefined, code: 'MESSAGE_NOT_FOUND'): T {
