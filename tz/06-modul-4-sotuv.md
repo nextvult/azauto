@@ -22,16 +22,13 @@ Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, segm
 - takliflar (savat);
 - prays-list (PDF va Excel, worker'da);
 - qo'shib sotish (manbadagi «svecha taklifi»ning umumiy va sozlanadigan shakli);
-- pochta narxini hisoblash sahifasi;
 - mijoz kartasidagi «Xaridlar» tab va `Client.purchasesCount` / `purchasesSumUzs`;
 - 1-modul bilan bog'lanish: `deal.won`, merge hook, murojaatni «Sotildi»ga o'tkazish.
 
 **Kirmaydi:**
 | Narsa | Qaysi modulda |
 |---|---|
-| Kross-katalog (FMSI, MONAER, SP, XL, OE, zavod katalogi, kartochkalar) | 8-modul. U shu moduldagi `Product` jadvalini o'qiydi |
-| Kuryer, yetkazish yozuvlari, zonalar, kuryer naqd puli | 8-modul. Bu modul faqat hodisa va `getDeliveryContext()` beradi (4.17.5) |
-| Usta ishlari | 8-modul |
+| Kross-katalog (FMSI, OE), kuryer va yetkazish yozuvlari, usta ishlari, pochta narxini hisoblash | Loyihaga kirmaydi (4.25, 48-qaror) |
 | Vazifa yaratish va yopish | 3-modul. Bu modul faqat uning servisini chaqiradi (4.8.6) |
 | Oylik va sotuvdan ulush hisobi | 5-modul. Bu modul kerakli maydonlarni beradi (4.17.4) |
 | «Buyurtma berildi» avto-SMS | 6-modul: `order_delivered_sms` qoidasi (`order.delivered` hodisasini tinglaydi), SMS turi `ORDER_DELIVERED`, standart o'chiq |
@@ -156,7 +153,6 @@ Iste'molchilar: 4 (buyurtma), 5 (oylik; admin «Dollar kursi» maydoni `fx.setRa
 | `externalId` | string? | 1C ID. `(source, externalId)` noyob |
 | `searchText` | text | 4.5.6 |
 | `codeKey` | text | `code`, `catalogNumber` normallashtirilgan holda (bo'shliq, tire, nuqta olib tashlangan, katta harf), bo'shliq bilan qo'shilgan |
-| `catalogNormalized` | string? | `normalizeCode(catalogNumber)` (`packages/shared/catalog.ts`). `catalogNumber` o'zgarganda servis qayta hisoblaydi. 8-modul kross-katalog shu bo'yicha aniq solishtiradi. Indeks: `text_pattern_ops` |
 | `createdAt`, `updatedAt`, `deletedAt?`, `version` | | Yumshoq o'chirish |
 
 4.5.2.1. **Boshqa narx turlari** — `ProductPrice`: `productId`, `priceTypeCode`, `amount`, `currency`. `(productId, priceTypeCode)` noyob. Narx turlari ro'yxati `Setting wholesale.priceTypes`da (1.18). Bu modul shu kalit elementlari sxemasini aniqlaydi: `{ code: string, name: string, currency: "UZS" | "USD" }`.
@@ -313,7 +309,6 @@ Ruxsat `products.read`. Parametrlar:
 | Sotishga yaroqli qoldiq | `available = stockTotal − reservedTotal` |
 | Chek mosligi chegarasi | `tol = max(r2(target × percent ÷ 100), minUzs)`; `Setting payments.receiptMatchTolerance` (standart 1 %, 1000 so'm) |
 | Sotuvdan keyingi vazifa muddati | 4.8.6 |
-| Pochta narxi | 4.15 |
 
 `paidUzs`, `acceptedUzs`, `totalUzs`, `itemsQuantity` `Order`da denormallashtirilgan holda saqlanadi va to'lov qatori o'zgargan tranzaksiyaning o'zida qayta hisoblanadi (`recalcOrderMoney(tx, orderId)`). `recalcOrderMoney` `Order.updatedAt` ni ham yangilaydi (to'lov va holat o'zgarishi 7-modul analitikasiga shu orqali ko'rinadi). `discountUzs`, `debtUzs`, `totalUsd` saqlanmaydi, so'rovda hisoblanadi.
 
@@ -415,7 +410,7 @@ Ruxsat `orders.deliver` (0.3: «Mijozga berildi, bekor qilish»). Tana `{ reason
   - `status = CANCELLED`, `cancelledAt`, `cancelledById`, `cancelReason`;
   - murojaatga tegilmaydi;
   - `ClientEvent order.cancelled`, audit.
-- Commit'dan keyin `order.cancelled`: 8-modul yo'ldagi yetkazishni bekor qiladi, 9-modul provayderdagi hisobni yopadi.
+- Commit'dan keyin `order.cancelled`: 8-modul do'kon buyurtmasini bekor qiladi, 9-modul provayderdagi hisobni yopadi.
 - Tashqi tizim ham shu servisni `actor = SYSTEM` bilan chaqiradi.
 
 ### 4.8.6. Sotuvdan keyingi eslatma vazifasi
@@ -761,27 +756,9 @@ Kompaniya ma'lumot blokidagi aksiya matni (manba 03) 2/9-modul sozlamasida. Bu m
 - `ordersWithOffer` — ulardan ichida `categoryId = offerCategoryId` qatori borlari.
 Manbadagi «qator nomida svecha so'zi» o'rniga tovar turi (`OrderItem.categoryId` snapshot) ishlatiladi. 19:30 hisobotidagi «svecha X/Y» shu.
 
-## 4.15. Pochta hisoblash
+## 4.15. Pochta hisoblash — olib tashlandi
 
-Manba (01, 3.1): «Pochta orqali yuborish narxini og'irlik bo'yicha hisoblash (admin narxlarni sozlaydi)», faqat Dona rejimida, optom menejerga ko'rinmaydi.
-
-4.15.1. Tariflar `Setting postal.tariffs` (GLOBAL):
-```json
-{ "brackets": [ { "upToGrams": 1000, "priceUzs": "15000" }, { "upToGrams": 3000, "priceUzs": "25000" } ],
-  "extraPerKgUzs": "7000" }
-```
-- `brackets` `upToGrams` bo'yicha o'sish tartibida, takrorsiz, 1–50 ta. `extraPerKgUzs` — oxirgi chegaradan keyingi har boshlangan kg uchun, `null` bo'lishi mumkin. Standart: `{ "brackets": [], "extraPerKgUzs": null }` (narxlar kompaniyaga xos).
-
-4.15.2. Formula (`w` — og'irlik, gramm):
-```
-b = brackets ichida upToGrams ≥ w bo'lgan eng kichigi
-b topilsa:        price = b.priceUzs
-aks holda:        extraPerKgUzs = null → 400 POSTAL_WEIGHT_TOO_HIGH
-                  last = brackets[oxirgi]
-                  price = last.priceUzs + ceil((w − last.upToGrams) ÷ 1000) × extraPerKgUzs
-```
-
-4.15.3. API: `POST /api/v1/postal/calculate`, ruxsat `postal.calculate`. Tana `{ weightGrams: int 1–1 000 000 }`. Javob `{ priceUzs, bracket: { upToGrams } | null, extraKg }`. Tarif bo'sh bo'lsa `409 POSTAL_TARIFFS_EMPTY`.
+Loyiha egasi qarori bilan loyihaga kirmaydi (4.25, 48-qaror). Band raqami boshqa bandlar havolalari buzilmasligi uchun saqlandi.
 
 ## 4.16. «Xaridlar» tab va mijoz hisoblagichlari
 
@@ -858,12 +835,8 @@ Sotuvdan ulush (manba 05, 5.1) quyidagilarga tayanadi:
 
 Servis: `orders.payrollLines({ sellerIds, from, to }) → { orderId, number, createdAt, sellerId, status, totalUzs, paidUzs, acceptedUzs, paidRatio, lines: { brandId, brandName, quantity, unitPriceUzs, lineTotalUzs }[] }[]` (S.3.5). `isTest = true` va `CANCELLED` buyurtmalar kirmaydi. Ulush formulasi (`lineTotalUzs × paidRatio × brandPercent ÷ 100 ÷ kurs`) va kurs tanlash 5-modulda. Pulga oid o'zgarishlarda `order.payment_changed`, `order.delivered`, `order.cancelled` hodisalari 5-modul keshini bekor qiladi.
 
-### 4.17.5. 8-modul (kuryer)
-Kuryerga berish bu modulda **faqat ma'lumot va hodisa**. 8-modul:
-- buyurtma oynasidagi kuryer blokini o'z yo'llari bilan ko'rsatadi;
-- `orders.getDeliveryContext(orderId, actor) → { orderId, number, label, segment, deliverable, clientId, clientName, phone (birinchi raqam), address: { lat, lng, label } | null (birinchi manzil), items: { name, qty }[], totalUzs, cashToCollectUzs }` servisini chaqiradi. `label` — ekrandagi raqam (`orders.numberPrefix` + `number`); `deliverable = (status ≠ CANCELLED)` — 8-modul kutgan talqin (8.4.3: «bekor qilinmagan»); bekor qilingan buyurtmaga kuryer biriktirilmaydi; `cashToCollectUzs = plannedUzs` (kiritilgan, lekin hali qabul qilinmagan to'lov; to'liq to'langan bo'lsa 0 — manba 5.2);
-- `order.cancelled` hodisasida yo'ldagi yetkazishni bekor qiladi.
-Yetkazish buyurtma holatini va to'lovini o'zgartirmaydi (manbada ham kuryer olgan naqd uning qo'lidagi pul hisobiga yoziladi).
+### 4.17.5. 8-modul (kuryer) — olib tashlandi
+Kuryer moduli loyihaga kirmaydi (4.25, 48-qaror), `orders.getDeliveryContext` yo'q.
 
 ### 4.17.6. 9-modul (1C) uchun yozish nuqtalari
 | Servis | Vazifasi |
@@ -892,7 +865,7 @@ Mijozlar uchun mobil do'kon 8-modulda (standart o'chiq, `shop.enabled = false`).
 | `orders.cancel(orderId, { reason }, actor, opts)` | Do'kon yoki 9-modul bekor qiladi (4.8.5 qoidalari) |
 | `getClientBalance(clientId) → { balanceUzs, balanceUsd?, source: 'ORDERS' \| 'ONE_C' }` | 1C snapshot (`ClientExternalBalance`) bo'lsa shu (`source = ONE_C`), aks holda optom nasiyalaridan (`debtUzs` yig'indisi, `source = ORDERS`, 4.9.5) |
 | `getReconciliation(clientId, from, to) → { openingBalanceUzs, rows, closingBalanceUzs }` | Solishtirma dalolatnoma: buyurtmalar va to'lovlar bo'yicha qatorlar |
-| `productLookup.*` | `findByNorms`, `search`, `searchUnlinked`, `listUnlinked`, `searchByVehicleWords`, `vehicleNames`, `shopSearch`, `shopGet`, `shopFacets`, `shopPrice` (8.12 imzolari). Yashirin tovar hech qayerda qaytmaydi |
+| `productLookup.*` | `shopSearch`, `shopGet`, `shopFacets`, `shopPrice` (8.5 imzolari). Yashirin tovar hech qayerda qaytmaydi |
 - **`ClientExternalBalance`** (`clientId` PK, `balanceUzs`, `balanceUsd?`, `syncedAt`) — 1C qarz qoldig'ining oxirgi snapshot'i. Uni faqat `clientBalances.upsertExternal` yozadi (9-modul, 4.17.6).
 - `isTest` buyurtma analitika, sotuvchi ulushi (oylik) va mijozning xaridlar soniga kirmaydi (4.16.2, 4.17.4).
 - Hodisalar `order.delivered`, `order.cancelled` (4.18) 8-modulga do'kon buyurtmasi holatini yangilash uchun keladi.
@@ -904,7 +877,7 @@ Mijozlar uchun mobil do'kon 8-modulda (standart o'chiq, `shop.enabled = false`).
 | `order.created` | `{ orderId, clientId, segment, kind, sellerId, totalUzs, isTest }` | 7 (async), socket |
 | `order.updated` | `{ orderId, fields }` | socket |
 | `order.delivered` | `{ orderId, clientId, segment, kind, sellerId, totalUzs, acceptedUzs, createdAt, deliveredAt, isTest }` | 5 kesh, 6 `order_delivered_sms` (avto-SMS: `isTest = false`, faqat yoqilgandan keyin yaratilgan va bir marta), 7, 8 do'kon buyurtmasini `COMPLETED` qiladi (async), socket |
-| `order.cancelled` | `{ orderId, clientId, segment, reason, isTest }` | 5, 7, 8 (yetkazish va do'kon buyurtmasi), 9 (async), socket |
+| `order.cancelled` | `{ orderId, clientId, segment, reason, isTest }` | 5, 7, 8 (do'kon buyurtmasi), 9 (async), socket |
 | `order.payment_changed` | `{ orderId, acceptedUzs, paidUzs }` | 5 (async), socket |
 | `order.wholesale_stage_changed` | `{ orderId, from, to }` | socket |
 | `invoice.created` | `{ invoiceId, groupId, orderId, provider, amountUzs }` | socket |
@@ -912,7 +885,7 @@ Mijozlar uchun mobil do'kon 8-modulda (standart o'chiq, `shop.enabled = false`).
 | `receipt.created` | `{ receiptId, clientId, matchStatus, orderId? }` | socket |
 | `receipt.confirmed` | `{ receiptId, clientId, orderId?, locale }` | 2 (mijozga avtoxabar, async), socket |
 | `quote.saved` | `{ quoteId, clientId }` | socket |
-| `product.changed`, `stock.changed` | `{ productIds }` | 8 katalog keshi (async), socket |
+| `product.changed`, `stock.changed` | `{ productIds }` | 8 do'kon katalogi keshi (async), socket |
 | `exchange_rate.changed` | `{ rate, source, effectiveAt }` | 5 `genAll++`, 8 do'kon narxi keshi (async), socket |
 | `pricelist.ready` | `{ id, clientId }` | socket (`user:{id}`) |
 
@@ -977,7 +950,6 @@ Mijozlar uchun mobil do'kon 8-modulda (standart o'chiq, `shop.enabled = false`).
 | `POST /api/v1/clients/:id/cross-sell/offers` | `orders.create` | 4.14.3 |
 | `GET /api/v1/cross-sell-rules` | `orders.create` | 4.14.4 |
 | `PUT /api/v1/cross-sell-rules` | `settings.manage` | 4.14.4 |
-| `POST /api/v1/postal/calculate` | `postal.calculate` | 4.15.3 |
 | `GET /api/v1/clients/:id/purchases` | mijoz kartasiga kirish (1.5) | 4.16.1 |
 
 ## 4.20. Yangi ruxsatlar (0.3 jadvaliga qo'shiladi)
@@ -995,7 +967,6 @@ Mijozlar uchun mobil do'kon 8-modulda (standart o'chiq, `shop.enabled = false`).
 | `receipts.manage` | ✓ | ✓ | ✓ | «To'lovlar» sahifasi (manba 01, 2.2) |
 | `priceLists.create` | ✓ | ✓ | ✓ | Prays-list tayyorlash |
 | `priceLists.upload` | ✓ | — | — | Tayyor prays faylini yuklash (manba 01, 2.2) |
-| `postal.calculate` | ✓ | ✓ | — | Pochta hisoblash (manba 01, 2.1: optom menejerga chiqmaydi) |
 
 ## 4.21. Sozlamalar registriga qo'shiladi
 
@@ -1012,7 +983,6 @@ Mijozlar uchun mobil do'kon 8-modulda (standart o'chiq, `shop.enabled = false`).
 | `payments.invoiceShareText` | GLOBAL | ✓ | `{ uz: "Buyurtma {number}: {amount} so'm. To'lov havolasi:\n{links}", ru: "Заказ {number}: {amount} сум. Ссылка на оплату:\n{links}" }` | |
 | `payments.receiptConfirmedText` | GLOBAL | — | `{ uz: "To'lovingiz qabul qilindi. Buyurtmangizni jo'natishga tayyorlayapmiz.", ru: "Ваш платёж принят. Готовим заказ к отправке." }` | |
 | `payments.receiptMatchTolerance` | GLOBAL | — | `{ percent: "1", minUzs: "1000" }` | `percent` 0–10, `minUzs` ≥ 0 |
-| `postal.tariffs` | GLOBAL | ✓ | `{ brackets: [], extraPerKgUzs: null }` | 4.15.1 |
 | `wholesale.priceTypes` (1.18 dagi kalit) | GLOBAL | ✓ | `[]` | Element sxemasi shu modulda aniqlanadi: `{ code, name, currency }` (4.5.2.1) |
 
 ## 4.22. Prisma sxema
@@ -1093,7 +1063,6 @@ model Product {
   externalId        String?
   searchText        String        @default("")
   codeKey           String        @default("")
-  catalogNormalized String?
   createdAt         DateTime      @default(now()) @db.Timestamptz
   updatedAt         DateTime      @updatedAt @db.Timestamptz
   deletedAt         DateTime?     @db.Timestamptz
@@ -1107,7 +1076,6 @@ model Product {
   @@index([quality])
   // UNIQUE (code) WHERE "deletedAt" IS NULL
   // GIN gin_trgm_ops: searchText, codeKey
-  // INDEX (catalogNormalized text_pattern_ops) — migratsiyada SQL (8-modul kross-katalog)
   // Ro'yxat indeksi: ("isHidden", "deletedAt", (stockTotal - reservedTotal) > 0 DESC, name) — migratsiyada SQL
 }
 
@@ -1405,7 +1373,7 @@ Izohlar:
 - `Order.clientId`, `dealId`, `vehicleId`, `sellerId` boshqa modul jadvallariga tashqi kalit sifatida bog'lanadi (`ON DELETE RESTRICT`); Prisma relation'lar umumiy sxemada qo'shiladi.
 
 ## 4.23. Xato kodlari (4-modul)
-`PRODUCT_NOT_FOUND`, `PRODUCT_HIDDEN`, `PRODUCT_NO_PRICE`, `PRODUCT_CODE_TAKEN`, `BRAND_NAME_TAKEN`, `CATEGORY_NAME_TAKEN`, `WAREHOUSE_INVALID`, `WAREHOUSE_NOT_EMPTY`, `WAREHOUSE_DEFAULT_REQUIRED`, `STOCK_BELOW_RESERVED`, `RATE_INVALID`, `ORDER_NOT_FOUND`, `ORDER_CLIENT_NO_PHONE`, `ORDER_CLIENT_SEGMENT_MISMATCH`, `ORDER_VEHICLE_INVALID`, `ORDER_STOCK_INSUFFICIENT`, `ORDER_STOCK_CHANGED`, `ORDER_PAYMENT_METHOD_INVALID`, `ORDER_PAYMENT_FIRM_REQUIRED`, `ORDER_PAYMENT_EXCEEDS_TOTAL`, `ORDER_PAYMENT_REQUIRED`, `ORDER_INVALID_STATUS`, `ORDER_WRONG_SEGMENT`, `ORDER_STAGE_EDGE`, `ORDER_UNPAID_CONFIRM_REQUIRED`, `IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_MISMATCH`, `QUOTE_NOT_FOUND`, `INVOICE_NOT_FOUND`, `INVOICE_ORDER_CANCELLED`, `INVOICE_AMOUNT_TOO_LOW`, `INVOICE_INVALID_STATUS`, `INVOICE_AMOUNT_MISMATCH`, `INVOICE_PENDING_EXISTS`, `INVOICE_ALREADY_PAID`, `INVOICE_CANCELLED`, `PAYMENT_PROVIDER_NOT_CONFIGURED`, `RECEIPT_NOT_FOUND`, `RECEIPT_ORDER_INVALID`, `PRICELIST_EMPTY`, `PRICELIST_NOT_READY`, `CROSS_SELL_RULE_INVALID`, `POSTAL_TARIFFS_EMPTY`, `POSTAL_WEIGHT_TOO_HIGH`.
+`PRODUCT_NOT_FOUND`, `PRODUCT_HIDDEN`, `PRODUCT_NO_PRICE`, `PRODUCT_CODE_TAKEN`, `BRAND_NAME_TAKEN`, `CATEGORY_NAME_TAKEN`, `WAREHOUSE_INVALID`, `WAREHOUSE_NOT_EMPTY`, `WAREHOUSE_DEFAULT_REQUIRED`, `STOCK_BELOW_RESERVED`, `RATE_INVALID`, `ORDER_NOT_FOUND`, `ORDER_CLIENT_NO_PHONE`, `ORDER_CLIENT_SEGMENT_MISMATCH`, `ORDER_VEHICLE_INVALID`, `ORDER_STOCK_INSUFFICIENT`, `ORDER_STOCK_CHANGED`, `ORDER_PAYMENT_METHOD_INVALID`, `ORDER_PAYMENT_FIRM_REQUIRED`, `ORDER_PAYMENT_EXCEEDS_TOTAL`, `ORDER_PAYMENT_REQUIRED`, `ORDER_INVALID_STATUS`, `ORDER_WRONG_SEGMENT`, `ORDER_STAGE_EDGE`, `ORDER_UNPAID_CONFIRM_REQUIRED`, `IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_MISMATCH`, `QUOTE_NOT_FOUND`, `INVOICE_NOT_FOUND`, `INVOICE_ORDER_CANCELLED`, `INVOICE_AMOUNT_TOO_LOW`, `INVOICE_INVALID_STATUS`, `INVOICE_AMOUNT_MISMATCH`, `INVOICE_PENDING_EXISTS`, `INVOICE_ALREADY_PAID`, `INVOICE_CANCELLED`, `PAYMENT_PROVIDER_NOT_CONFIGURED`, `RECEIPT_NOT_FOUND`, `RECEIPT_ORDER_INVALID`, `PRICELIST_EMPTY`, `PRICELIST_NOT_READY`, `CROSS_SELL_RULE_INVALID`.
 
 ## 4.24. Qabul qilish mezonlari (testlar)
 
@@ -1466,12 +1434,10 @@ Izohlar:
 - [ ] Buyurtmasiz mijoz cheki `NO_ORDER`; keyin buyurtma yaratilsa chek avtomatik bog'lanadi
 - [ ] Tasdiqlash `receipt.confirmed` hodisasini mijoz tili bilan yuboradi; `acceptedUzs` o'zgarmaydi
 
-**Taklif, prays, qo'shib sotish, pochta**
+**Taklif, prays, qo'shib sotish**
 - [ ] Taklif saqlash bron yaratmaydi; `order-draft` narx o'zgargan qatorni `priceChanged: true` bilan qaytaradi
 - [ ] Prays: 0 tovar → `400 PRICELIST_EMPTY`; 10 000 tovarli PDF worker'da tayyorlanadi va `pricelist.ready` faqat so'ragan xodimga keladi
 - [ ] Qo'shib sotish: taklif qilingandan keyin 30 kun ichida panel bo'sh; 31-kuni yana chiqadi; mashinasi yo'q mijozda chiqmaydi
-- [ ] Pochta: tariflar `[1000 → 15 000, 3000 → 25 000]`, `extraPerKg 7000`: 800 g → 15 000; 3000 g → 25 000; 4 200 g → 39 000; `extraPerKg = null` bilan 4 200 g → `400 POSTAL_WEIGHT_TOO_HIGH`
-- [ ] Optom menejer `postal/calculate` → `403`
 
 **1-modul bilan bog'lanish**
 - [ ] Qo'lda «Sotildi» 300 000 summa bilan → `MANUAL` buyurtma, `DELIVERED`, `CASH 300 000 ACCEPTED`, sotuvchi = mas'ul; tinglovchi qayta ishlasa ikkinchi buyurtma yo'q
@@ -1515,5 +1481,39 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday qilinadi; mo'rt joylar to'g'ri lo
 22. **Prays-list ikkala segmentda ishlaydi** (manbadagi ikki xil yozuvdan umumiyrog'i).
 23. **Buyurtma tarkibi yaratilgandan keyin o'zgarmaydi** (manbada tahrirlash yo'q); faqat izoh va mashina.
 24. **Optom «To'landi»dan orqaga qaytish** hisob-kitob qatorini bekor qiladi va holatni `NEW`ga qaytaradi; murojaat va vazifa o'zgarmaydi.
-25. **Pochta narxi og'irlik oralig'i jadvali** bilan, oxirgi oraliqdan keyin har boshlangan kg uchun qo'shimcha narx (4.15). Manbada faqat «og'irlik bo'yicha, admin sozlaydi» deyilgan.
+25. (Olib tashlandi: pochta hisoblash loyihaga kirmaydi, 48-qaror.)
 26. **Admin kursni qo'lda kirita oladi** (4.4.4), chunki 1C ulanmagan mijozda kursni yangilashning boshqa yo'li yo'q.
+
+### Kod yozishda qabul qilingan qarorlar (15.12.2026)
+27. **Qulf tartibi:** `Client` → faol `Deal` → `Order` → `Invoice` → `Product` → `ProductStock` (`id` tartibida). Mijoz qatori `FOR NO KEY UPDATE` (tz/04, 33–34-qarorlar). Buyurtma yaratishda mijoz qulflangandan keyin idempotentlik kaliti qayta tekshiriladi.
+28. **Qoldiq yozish:** avval `UPDATE`, qator bo'lmasa `INSERT`. `INSERT … ON CONFLICT` da PostgreSQL CHECK'ni taklif qilingan (manfiy) qatorga ham qo'llab, noto'g'ri xato berardi. CHECK buzilsa `ORDER_STOCK_CHANGED`.
+29. **Baza darajasidagi himoya:** pul va qoldiq uchun CHECK cheklovlari; `OrderPayment_not_exceeds_total` trigger'i (online bo'lmagan to'lovlar yig'indisi summadan oshmaydi). Kod xato qilsa ham ortiqcha to'lov va manfiy qoldiq yozilmaydi.
+30. **Online to'lov** reja qatorlarini kamaytiradi (avval naqd); 0 ga tushgan qator o'chirilmaydi, `VOIDED` bo'ladi (tarix saqlanadi).
+31. **Ko'rish huquqi:** `orders.readAll` bo'lmasa ro'yxat va optom doskasi `sellerId` bo'yicha filtrlanadi. Bitta buyurtmani ochish va unga amal qilish segment ichida ruxsat (1.5 dagidek): operator hamkasbining buyurtmasiga ham `PATCH`, online hisob va bosqich o'zgartirishni qila oladi.
+32. **`voidPayment`** faqat optom buyurtmada, holat `NEW`/`DELIVERED` da. Dona buyurtmada `409 ORDER_WRONG_SEGMENT` (qabul qilingan to'lovni bekor qilish chegirmani sun'iy oshirardi). `PAID` bosqichida `409 ORDER_INVALID_STATUS`: avval bosqich orqaga qaytariladi.
+33. **Ro'yxat matnidan buyurtma** (`parseListText`): tire faqat oldida bo'shliq bo'lsa miqdor ajratuvchisi. `D-1660` — tovar kodi (1 dona), `D-1660 - 5` — 5 dona. Tekshiruvda topilgan: ilgari `D-1660` «`D`, 1660 dona» deb o'qilardi.
+34. **Narx konteksti** faqat xodim segmentidagi mijoz uchun: boshqa segment mijozi ID'si bilan `CLIENT_NOT_FOUND`. Aks holda dona operatori optom narxlarini ko'rardi.
+35. **Tashqi tasdiqlangan (`CONFIRMED`) optom buyurtma** `PAID`ga o'tganda bron bo'shatiladi; qoldiq kamaytirilmaydi (4.9.1: optomda qoldiqni tashqi tizim yuritadi).
+36. **`GET /invoices`** joriy segment bo'yicha; `status=PAID` da tartib ham, kursor ham `(paidAt, id)`.
+37. **`upsertFromExternal`:** partiyadagi tovarlar avval `id` tartibida qulflanadi. Kod boshqa faol tovarda band bo'lsa qator o'tkazib yuboriladi va javobdagi `skipped` ro'yxatiga tushadi (partiya to'xtamaydi). Kod bo'yicha topilgan `MANUAL`/`CSV` tovar 1C yozuviga bog'lanadi (`source = ONE_C`, 4.17.6).
+38. **`createExternal`** mijoz segmentini, yashirin/o'chirilgan tovarni, manfiy narxni va kursni tekshiradi; bir xil tovar qatorlari birlashtiriladi (turli narx bilan kelsa `400`). `rateSource`: 1C kursi → `ONE_C`, do'kon kursi → `MANUAL`.
+39. **Chekni avtomatik bog'lash:** cheki bor buyurtma (qo'lda bog'langan bo'lsa ham) nomzod emas (4.11.3).
+40. **Shartnoma nomlari** (S.3.5) `sales.contract.ts` da: `orders.*`, `clientBalances.*`, `products`, `warehouses`, `crossSell`, `fx`, `invoices`. Keyingi modullar shu fayldan oladi. `orders.salesDayStats` qo'shildi (6-modul uchun).
+41. **Optom buyurtmada murojaat bosqichi** (`ensureActiveDealForOrder`) xodim nomidan o'zgaradi, shuning uchun `stageChangedManuallyAt` yoziladi va 6-modul AI 3 kun bosqichga tegmaydi. Buyurtma — xodim harakati, AI uni orqaga siljitmasligi to'g'ri.
+42. **Band to'lov kodi** faqat `SETTLEMENT`. Provayder kodlari (`CLICK`, `PAYME`) band emas, chunki standart ro'yxatda qo'lda `CLICK` usuli bor; hisobotlar qo'lda va online to'lovni `source` orqali ajratadi.
+43. **Ro'yxat sozlamalari:** PUT ro'yxatida bo'lmagan ombor va tovar turi o'chirilmaydi, nofaol bo'ladi (tarixiy buyurtmalar buzilmasin). Qo'shib sotish qoidasi esa o'chiriladi.
+44. **Sxema farqlari (4.22):** `Order.vehicleId` FK `SET NULL` (mashina o'chirilsa buyurtma qoladi); tovar ro'yxati indeksi qisman `(name, id) WHERE ko'rinadigan`.
+45. **PDF** `playwright-core` + tizimdagi Chromium bilan (`PDF_CHROMIUM_PATH`, S.7 ga qo'shimcha): JS o'chiq, `data:` dan boshqa hamma so'rov bloklangan, hamma qiymat escape qilinadi. Logotip faqat `data:` URI bo'lsa chiqadi. Chromium topilmasa PDF ishlamaydi (serverda o'rnatilishi shart); testlar Chromium'siz mashinada o'tkazib yuboriladi. Shrift NotoSans (OFL 1.1, `assets/fonts/OFL.txt`).
+46. **CSV import** har qatorni alohida tranzaksiyada yozadi (4.5.4 dagi «500 qator bitta tranzaksiya» o'rniga): bitta yomon qator 499 ta yaxshisini bekor qilmaydi. `product.import` auditi 7-modul `DataJob`i bilan yoziladi.
+47. `receipt.confirmed` matni sozlamasi `{uz, ru}` (4.21); 2-moduldagi tinglovchi shunga moslandi (ilgari satr kutgani uchun matn yuborilmasdi).
+
+### Loyiha egasi qarori (16.12.2026)
+48. **16.12.2026, loyiha egasi qarori:** pochta hisoblash (4.15: `postal.calculate`, `postal.tariffs`, `POSTAL_*`), Katalog (FMSI) va kuryer/usta loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shu sababli 4-modulda: `Product.catalogNormalized` (faqat kross-katalog uchun edi), `orders.getDeliveryContext` (4.17.5), `productLookup`ning katalog metodlari (`findByNorms`, `search`, `searchUnlinked`, `listUnlinked`, `searchByVehicleWords`, `vehicleNames`) olib tashlandi. Oddiy tovarlar katalogi (`Product`, narx, qoldiq, prays-list, tovar qidiruvi, mos mashinalar) va do'kon uchun `productLookup.shop*` metodlari qoladi. Buyurtmaning «Mijozga berildi» (`DELIVERED`) holati kuryerga bog'liq emas, o'zgarmaydi. `normalizeCode` (`packages/shared/src/catalog.ts`) qoladi: uni 4-modulning o'zi ishlatadi (`productCodeKey`, tovar qidiruvi, optom ro'yxatini moslashtirish).
+
+**Ochiq qolgan narsalar:**
+- `getReconciliation` dona va hali berilmagan (`NEW`) buyurtmalarni ham qarzga qo'shadi. Solishtirma dalolatnoma odatda faqat optom va berilgan buyurtmalar bo'yicha bo'ladi — **foydalanuvchidan aniqlash kerak**.
+- Sozlamadagi optom bosqichi (`orders.wholesaleDealStageId`) o'chirilgan bo'lsa, optom buyurtma yaratish xato beradi.
+- `ensureCategory` da kam uchraydigan `upsert` poygasi (brendda tuzatilgan, turda yo'q).
+- `PAID` → orqaga → yana `PAID` da `finishDelivery` keyin ochilgan boshqa faol murojaatni «Sotildi» qilishi mumkin (shubha, testsiz).
+- PDF `--no-sandbox` bilan ishlaydi: xavf past (JS o'chiq, escape), lekin konteyner izolyatsiyasiga tayanadi.
+- Testsiz: `productLookup.*`, `findByNumber`, `crossSell.dailyStats`, `warehouses.ensure`, `registerOrderListParser` (AI yo'li).

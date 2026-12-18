@@ -7,7 +7,7 @@ import { getQueue, QUEUES } from '../../lib/queue.js';
 import { redis } from '../../lib/redis.js';
 import { fileView, fileSelect, openFileStream } from '../files/files.service.js';
 import { getSetting } from '../settings/settings.service.js';
-import { syncLastMessageStatus, type MessageRow } from './append.js';
+import { lockClient, syncLastMessageStatus, type MessageRow } from './append.js';
 import {
   getAdapter,
   identityView,
@@ -120,6 +120,7 @@ export async function failMessage(
   tx?: Tx,
 ): Promise<boolean> {
   const run = async (t: Tx) => {
+    await lockClient(t, m.clientId);
     const now = new Date();
     const n = await t.message.updateMany({
       where: { id: m.id, status: 'QUEUED' },
@@ -157,6 +158,7 @@ export async function failMessage(
 /** Muvaffaqiyatli yuborish natijasini saqlash. */
 async function markSent(m: MessageRow, r: Extract<SendResult, { ok: true }>, warnings: string[]) {
   await transaction(async (tx) => {
+    await lockClient(tx, m.clientId);
     const at = r.at ?? new Date();
     const status = r.status ?? 'SENT';
     const payload = (m.payload ?? {}) as Record<string, unknown>;
@@ -183,14 +185,15 @@ async function markSent(m: MessageRow, r: Extract<SendResult, { ok: true }>, war
         skipDuplicates: true,
       });
     }
-    await syncLastMessageStatus(tx, m.clientId, m.id, status);
     // 2.7.5: xodim javobi birinchi marta kanalga ketdi.
+    // Tartib muhim: avval `Deal` (ichida), keyin `Conversation` — `lockClient` izohiga qarang.
     if (m.authorType === 'USER' || m.authorType === 'EXTERNAL') {
       await markConversationReplied(
         { clientId: m.clientId, userId: m.userId, via: 'MESSAGE', at: m.occurredAt },
         { tx },
       );
     }
+    await syncLastMessageStatus(tx, m.clientId, m.id, status);
     await domainEvents.emit(
       'message.sent',
       {

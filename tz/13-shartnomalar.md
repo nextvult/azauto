@@ -39,7 +39,7 @@ S.1.6. **Nomlash.**
 | Idempotentlik kaliti | `idempotencyKey` (xabar, SMS), HTTP `Idempotency-Key` | |
 | Pul | `Decimal`, maydon oxirida `Uzs` yoki `Usd`; API'da satr | `totalUzs: "125000.00"` |
 | Vaqt | `…At` (`timestamptz`), mahalliy sana `YYYY-MM-DD`, oy `YYYY-MM` | |
-| Ruxsat | `resurs.amal` (camelCase) | `deliveries.seeFee` |
+| Ruxsat | `resurs.amal` (camelCase) | `payroll.readOwn` |
 | Sozlama | `bo'lim.kalit` | `automation.formSignal` |
 | Xato kodi | `MODUL_SABAB`, katta harf | `DEAL_ALREADY_TAKEN` |
 | Bildirishnoma turi, avto-vazifa turi | `UPPER_SNAKE` | `MISSED_CALL`, `CALL_MISSED` |
@@ -69,7 +69,7 @@ type ActorRef = { type: 'USER' | 'AI' | 'SYSTEM'; userId?: string };  // hodisa 
 type Locale = 'uz' | 'ru';
 type Decimal = Prisma.Decimal;
 ```
-- Bot orqali kelgan xodim: `via: 'BOT'`, `permissions = ROLE_PERMISSIONS[role] ∪ BOT_PERMISSIONS[role]` (S.5.3). Actor'ni 9-modul `resolveBotActor(chatId)` yasaydi (ichki, 9.14).
+- Bot orqali kelgan xodim: `via: 'BOT'`, `permissions = ROLE_PERMISSIONS[role]`. Actor'ni 9-modul `resolveBotActor(chatId)` yasaydi (ichki, 9.14).
 - Worker va qoidalar: `{ type: 'SYSTEM', ruleKey }` yoki `{ type: 'AI', ruleKey }`.
 
 ### S.2.2. `domainEvents` va `afterCommit` (`lib/events.ts`, egasi 0-modul)
@@ -115,7 +115,7 @@ registerClientMergeHook(key: string, fn: (ctx: ClientMergeContext) => Promise<vo
 mergeClients(primaryId: string, secondaryId: string, actor: Actor, opts?: Opts): Promise<{ primaryId: string }>;
 ```
 - Yagona nom `dealMoves` (massiv). 2-moduldagi `dealRemap: Record` shu massivdan yasaladi.
-- Hook'lar modul raqami tartibida chaqiriladi (2 → 3 → 4 → 6 → 8 → 9), hammasi bitta tranzaksiyada. Ro'yxatdan o'tuvchilar: 2 (xabar, fayl, aralashuv, qoralama, suhbat), 3 (vazifa, bildirishnoma), 4 (`sales`: buyurtma, taklif, hisob, chek, prays; `dealMoves` bo'yicha `Order.dealId`; `Quote` faqat `clientId` bo'yicha), 6 (`6.automation`: `RuleFiring`, `FollowUpChain`, proyeksiya), 8 (`8.delivery_shop`: `Delivery`, `ShopAccount`, `ShopOrder`), 9 (`Call`, `Transcript`, `MetaLead`, `SmsDispatch`, `TelegramHandoff`).
+- Hook'lar modul raqami tartibida chaqiriladi (2 → 3 → 4 → 6 → 8 → 9), hammasi bitta tranzaksiyada. Ro'yxatdan o'tuvchilar: 2 (xabar, fayl, aralashuv, qoralama, suhbat), 3 (vazifa, bildirishnoma), 4 (`sales`: buyurtma, taklif, hisob, chek, prays; `dealMoves` bo'yicha `Order.dealId`; `Quote` faqat `clientId` bo'yicha), 6 (`6.automation`: `RuleFiring`, `FollowUpChain`, proyeksiya), 8 (`8.shop`: `ShopAccount`, `ShopOrder`), 9 (`Call`, `Transcript`, `MetaLead`, `SmsDispatch`, `TelegramHandoff`).
 
 ### S.2.4. Fayl saqlash: `lib/storage` va `files` servisi
 **Drayver** (`lib/storage.ts`, egasi 0-modul). 2, 4, 7, 8, 9-modullar talablari birlashtirildi:
@@ -137,7 +137,7 @@ export function workDir(sub: 'exports' | 'imports' | 'print' | 'tmp' | 'backup')
 **`File` jadvali va `files` servisi** (`modules/files/`, egasi **2-modul**). Hamma modul faylni faqat shu servis orqali yaratadi va o'qiydi:
 ```ts
 type FilePurpose = 'CHAT_UPLOAD' | 'INBOUND_MEDIA' | 'CALL_RECORDING' | 'AUTO_MESSAGE' | 'PRICE_LIST'
-                 | 'CATALOG_IMAGE' | 'SHOP_BANNER' | 'APK' | 'SYSTEM';
+                 | 'SHOP_BANNER' | 'APK' | 'SYSTEM';
 type FileView = { id: string; name: string; mime: string; size: number; kind: FileKind; status: 'PENDING' | 'READY' | 'FAILED';
                   visibility: 'PRIVATE' | 'PUBLIC'; width?: number; height?: number; durationSec?: number; meta: Record<string, unknown> };
 
@@ -156,7 +156,7 @@ signFileUrl(id: string, actor: Actor, o?: { ttlSec?: number }): Promise<string>;
 publicFileUrl(id: string, variant?: 'original' | 'preview'): string;                  // PUBLIC: /api/public/files/:id
 deleteFile(id: string, opts?: Opts): Promise<void>;                                     // yumshoq
 ```
-- `PUBLIC` fayllar (katalog rasmlari, do'kon bannerlari, logotip) `GET /api/public/files/:id?v=preview` orqali tokensiz beriladi (`Cache-Control: public, max-age=86400`). Qolgan hammasi `PRIVATE` (2.11.4 imzolangan havola).
+- `PUBLIC` fayllar (do'kon bannerlari, logotip) `GET /api/public/files/:id?v=preview` orqali tokensiz beriladi (`Cache-Control: public, max-age=86400`). Qolgan hammasi `PRIVATE` (2.11.4 imzolangan havola).
 - Eski nomlar: 2-modul `FileStorage` (2.11.1) — drayver shu yerga ko'chadi; 4-modul `files.saveStream` → `createFileFromStream`; 8-modul `put/remove/urlFor` → `createFileFromStream`/`deleteFile`/`publicFileUrl`; 6-modul `getFile` — shu.
 
 ### S.2.5. Vaqt: `lib/time` (egasi 0-modul)
@@ -268,7 +268,7 @@ renderHtmlToPdf(input: { html: string; pageSize?: 'A4' | 'A5'; landscape?: boole
 ```ts
 // lib/ai.ts — vazifalar va Zod sxemalari packages/shared/ai-tasks.ts da (9.12.1 ro'yxati)
 type AiTask = 'REPLY_SUGGEST' | 'CHAT_SUMMARY' | 'EXTRACT_CLIENT_INFO' | 'RECEIPT_READ' | 'WHOLESALE_LIST_PARSE'
-  | 'CATALOG_IMPORT' | 'CAR_NAME_TRANSLATE' | 'STAGE_SIGNALS' | 'TASK_SUGGEST' | 'CALL_SUMMARY' | 'CALL_COACH'
+  | 'STAGE_SIGNALS' | 'TASK_SUGGEST' | 'CALL_SUMMARY' | 'CALL_COACH'
   | 'COACH_DAILY_ADVICE' | 'COACH_MORNING_STRATEGY' | 'COACH_TIPS' | 'COACH_MONTHLY_MISTAKES';
 interface AiProvider {
   isEnabled(task: AiTask): Promise<boolean>;
@@ -291,7 +291,7 @@ interface SmsService {
 registerSmsService(s: SmsService): void;
 export const sms: SmsService;                      // standart: isConnected → false, sendAutomated → SKIPPED NOT_CONNECTED
 ```
-- 6-modul (`AiProvider`, `queueSms`) va 8-modul (`registerCatalogAiExtractor`, `registerCatalogTranslator`, `registerSmsSender`) hook'lari shu ikkita registrga almashtiriladi.
+- 6-modul (`AiProvider`, `queueSms`) va 8-modul (`registerSmsSender`) hook'lari shu ikkita registrga almashtiriladi.
 - `INTEGRATIONS_MODE=sandbox` da 9-modul `FakeAiProvider` va sandbox SMS transportini ro'yxatdan o'tkazadi (9.2.7).
 
 ### S.2.11. 6-modul registrlari (egasi 6-modul)
@@ -300,17 +300,10 @@ registerRule(def: RuleDefinition): void;                                 // 6.4.
 registerReportSection(reportKey: 'daily_summary' | 'morning_plan' | 'team_digest', sectionKey: string,
                       provider: (ctx: { date: string; segment?: Segment; userId?: string }) => Promise<unknown | null>): void;
 ```
-- 1, 3, 4, 5-modullar 6-moduldan oldin quriladi, shuning ularning hisobot bo'limlarini 6-modul o'zi ularning servislarini chaqirib yozadi (S.3.7). 7, 8, 9-modullar bo'limni o'zi ro'yxatdan o'tkazadi.
+- 1, 3, 4, 5-modullar 6-moduldan oldin quriladi, shuning ularning hisobot bo'limlarini 6-modul o'zi ularning servislarini chaqirib yozadi (S.3.7). 7 va 9-modullar bo'limni o'zi ro'yxatdan o'tkazadi.
 
-### S.2.12. Oylik manbalari registri (egasi 5-modul)
-```ts
-registerPayrollSource(name: 'WORKS', impl: {
-  getMonthWorks(i: { userIds: string[]; month: string }): Promise<Record<string, {
-    totalUzs: Decimal; pendingUzs: Decimal; pendingCount: number;
-    items: Array<{ id: string; at: Date; title: string; amountUzs: Decimal; status: string; addedBy?: string }> }>>;
-}): void;   // 8-modul
-```
-2, 3, 4-modul manbalarini 5-modul o'zi to'g'ridan-to'g'ri chaqiradi (ular 5-moduldan oldin quriladi, S.3.6).
+### S.2.12. Oylik manbalari registri — olib tashlandi
+Yagona manba `WORKS` (8-modul, usta va kuryer ishlari) edi; u loyihadan olib tashlangani uchun registr ham yo'q (S.10, 52-qaror). 2, 3, 4-modul manbalarini 5-modul o'zi to'g'ridan-to'g'ri chaqiradi (ular 5-moduldan oldin quriladi, S.3.6).
 
 ### S.2.13. HTTP va socket umumiy qoidalari (egasi 0-modul)
 | Sarlavha | Yo'nalish | Qoida |
@@ -320,7 +313,7 @@ registerPayrollSource(name: 'WORKS', impl: {
 | `X-Min-Client-Version` | javob | Har javobda `.env MIN_CLIENT_VERSION` |
 | `X-Client-Version` | so'rov | Frontend `VITE_APP_VERSION`. `POST/PUT/PATCH/DELETE` da qiymat `MIN_CLIENT_VERSION`dan kichik bo'lsa → `426 CLIENT_OUTDATED`. `GET` o'tadi |
 | `X-User-Action` | so'rov | `1`/`0`, faollik hisobi (5.7.2). Server faqat 5-modul middleware'ida o'qiydi |
-| `Idempotency-Key` | so'rov | Buyurtma (4.8.1), do'kon buyurtmasi (8.10.5) |
+| `Idempotency-Key` | so'rov | Buyurtma (4.8.1), do'kon buyurtmasi (8.3.5) |
 | `Retry-After` | javob | `429` da |
 
 Socket (A.9 ga qo'shimcha):
@@ -345,10 +338,10 @@ Jadvallar egasi modul bo'yicha. «Imzo» qisqa: `opts` (S.1.4) va `actor` ko'rsa
 | `users.getBasic` | `(ids) → { id, name, role, isActive, locale }[]` | 2–9 | — |
 | `users.listActiveWithPermission` | `(permission, { segment? }) → UserBasic[]` (`createdAt` tartibida) | 3, 6, 7, 8 | `listActiveUsersWithPermission` (6.10.2) |
 | `users.listSegmentStaff` | `(segment) → UserBasic[]` (segmentga mos rol, faol) | 3, 6 | «SEGMENT_STAFF» (6.5.3) |
-| `revokeSession`, `revokeAllUserSessions` | 0.6.7 | 0, 8 (do'kon emas) | — |
+| `revokeSession`, `revokeAllUserSessions` | 0.6.7 | 0 | — |
 | `audit.write` | `({ actor, action, entityType, entityId, before?, after? }, opts) → void` | hammasi | «AuditLog yozish» |
 | `domainEvents`, `afterCommit`, `socketOut` | S.2.2 | hammasi | — |
-| `storage`, `workDir` | S.2.4 | 2, 7 | `FileStorage` (2.11.1), `lib/storage` (8.2.6) |
+| `storage`, `workDir` | S.2.4 | 2, 7 | `FileStorage` (2.11.1), `lib/storage` (8.2.1) |
 | `lib/time` funksiyalari | S.2.5 | hammasi | 6.10.1 |
 | `shift`, `registerShiftProvider` | S.2.6 | 1, 3, 6 / 5 | `isOnShift` (1.9.4) |
 
@@ -368,8 +361,6 @@ Jadvallar egasi modul bo'yicha. «Imzo» qisqa: `opts` (S.1.4) va `actor` ko'rsa
 | `attachIdentity` | `(clientId, identity, opts)` | 9 | — |
 | `getClientBrief` | `(clientId, opts) → { id, number, name, segment, ownerId, ownerName, locale, isBlocked, isHiddenNumberBucket, deletedAt, pausedUntil, phones: { e164, isPrimary }[], vehicles: { id, model, year, vehicleTypeCode }[] }` | 2–9 | har modulda alohida o'qish |
 | `findClientByPhone` | `(segment, phone) → Client \| null` | 8, 9 | — |
-| `findClientsByVin` | `(vin, segment) → ClientBrief[]` | 8 | — |
-| `getClientDefaultAddress` | `(clientId) → { lat, lng, label } \| null` | 4, 8 | — |
 | `getHiddenNumberBucket` | `(segment, opts) → Client` | 9 | — |
 | `createLeadSource` | `(input, actor, opts) → LeadSource` | 8, 9 | `ensureShopLeadSource` 8 ichida shuni chaqiradi |
 | `setClientPause` | `(clientId, until: Date \| null, reason, opts)` | 3 | `setClientPause(tx, …)` |
@@ -388,10 +379,10 @@ Jadvallar egasi modul bo'yicha. «Imzo» qisqa: `opts` (S.1.4) va `actor` ko'rsa
 | `getStageByRole`, `getFirstStage` | `(segment, role?) → PipelineStage \| null` | 4, 6 | — |
 | `setDealPrimaryTask` | `(dealId, { taskId, dueAt } \| null, opts)` | 3 | `setDealPrimaryTask(tx, …)` |
 | `getDistributionMembers` | `(segment) → { userId, receivesLeads }[]` (`userId` tartibida, faqat faol) | 3, 6 | «a'zolarni o'qish servisi» |
-| `resolveVehicleModel` | `(text, { create }, opts) → { vehicleModelId } \| null` | 4, 8 | — |
+| `resolveVehicleModel` | `(text, { create }, opts) → { vehicleModelId } \| null` | 4 | — |
 | `upsertVehicleModels` | `(items: { make, model, imageUrl?, externalId? }[], opts) → { created, updated }` | 9 (1C) | `replaceVehicleTree` (9.24.4) |
 | `getLeadsDayStats` | `({ segment, date }) → { newDeals, wonToday, unsortedNow }` | 6 | — |
-| `toSearchText`, `normalizePhone` | `packages/shared` | 2, 4, 7, 8, 9 | `normalizeSearchText` (7), «kirill→lotin» (8) |
+| `toSearchText`, `normalizePhone` | `packages/shared` | 2, 4, 7, 8, 9 | `normalizeSearchText` (7) |
 
 ### S.3.3. 2-modul
 | Kanonik nom | Imzo | Kim chaqiradi | Eski / muqobil nom |
@@ -400,7 +391,7 @@ Jadvallar egasi modul bo'yicha. «Imzo» qisqa: `opts` (S.1.4) va `actor` ko'rsa
 | `processInboundEvent` | `(accountId, event: InboundEvent, opts) → { messageId?, clientId?, isNewClient?, duplicate }` — `message`, `status`, `readUpTo`, `edited`, `deleted` turlari | 9 (inbound worker) | `conversations.receiveInbound`, `applyStatus`, `applyReadUpTo`, `applyClientEdit`, `applyClientDelete` (9.3.2) |
 | `sendSystemMessage` | `({ clientId, authorType: 'AI' \| 'AUTO' \| 'SYSTEM', purpose, target?: TargetRef \| 'DEFAULT' \| { channel: 'SMS', address }, allowedChannels?, windowSafetyHours?, text?, fileId?, payload?, idempotencyKey }, opts) → { status: 'QUEUED', message } \| { status: 'SKIPPED', reason: 'CLIENT_BLOCKED' \| 'CLIENT_DELETED' \| 'NO_TARGET' \| 'WINDOW_CLOSED' }` | 3, 4, 6, 8, 9 | `sendAutomatedMessage` (6), `sendSystemMessage(clientId, { text, locale })` (8) |
 | `sendMessageAsUser` | `({ actor, clientId, text, fileIds?, target?: 'DEFAULT' \| TargetRef, idempotencyKey }, opts) → { sent: true, messages } \| { sent: false, reason: 'NO_TARGET' \| 'CLIENT_TAKEN' \| 'REASON_REQUIRED' }` (2.7.2 qoidalari bilan) | 4 | `messages.sendToClient` (4.9.3) |
-| `canSendToClient` | `(clientId, { channels? }) → { canSend, reason? }` | 4, 8 | `messages.canSendToClient` |
+| `canSendToClient` | `(clientId, { channels? }) → { canSend, reason? }` | 4 | `messages.canSendToClient` |
 | `isChannelConnected` | `(channel, segment?) → boolean` | 6 | — |
 | `saveSystemMessage` | 2.16.2 imzosi | 3, 4, 6, 8, 9 | `addInternalNote` (6), `appendInternalNote` (9) |
 | `upsertCallMessage` | `({ callId, accountId, clientId, dealId?, direction, result, durationSec?, userId?, recordingFileId?, at }, opts)` | 9 | `recordCallMessage(callId)` (9.10.2) |
@@ -437,7 +428,7 @@ Jadvallar egasi modul bo'yicha. «Imzo» qisqa: `opts` (S.1.4) va `actor` ko'rsa
 | `registerAutoTaskKind` | 3.4.1 | 3 (standart turlar), 6 (yangi turlar bo'lsa) | — |
 | `notify`, `markClientNotificationsRead`, `registerNotificationType` | S.2.8 | 4, 5, 6, 7, 8, 9 | `notifyUser` (6), `notify({ userIds, type, params })` (8) |
 | `sendPush`, `registerPushSender` | S.2.8 | 6, 7, 9 / 9 | `registerPushSender({ send(userId, …) })` (9.19) |
-| `notifyUserExternal`, `notifyUsersExternal`, `registerExternalNotifier`, `isUserExternalConnected` | S.2.8 | 5, 6, 7, 8 / 9 | `registerExternalNotifier('TELEGRAM', { send(userId, { kind, text }) })` (9.14.2), `isBotLinked` (8) |
+| `notifyUserExternal`, `notifyUsersExternal`, `registerExternalNotifier`, `isUserExternalConnected` | S.2.8 | 5, 6, 7 / 9 | `registerExternalNotifier('TELEGRAM', { send(userId, { kind, text }) })` (9.14.2) |
 | `registerBadgeProvider` | S.2.8 | 3 (o'zi, 2-modul soni bilan) | — |
 
 ### S.3.5. 4-modul
@@ -446,7 +437,6 @@ Jadvallar egasi modul bo'yicha. «Imzo» qisqa: `opts` (S.1.4) va `actor` ko'rsa
 | `fx.getCurrentRate`, `fx.getRateAt`, `fx.setRate` | S.2.7 | 5, 7, 8 / 9, 5 (admin «Dollar kursi») | `getUsdRate`, `ratesService.getUsdRate`, `currency.setRate` |
 | `orders.payrollLines` | `({ sellerIds, from, to }) → { orderId, number, createdAt, sellerId, status, totalUzs, paidUzs, acceptedUzs, paidRatio, lines: { brandId, brandName, quantity, unitPriceUzs, lineTotalUzs }[] }[]`. `isTest` va `CANCELLED` kirmaydi | 5 | `getSalesLines` (5.17.1) |
 | `orders.salesDayStats` | `({ segment, date, sellerIds? }) → { bySeller: { sellerId, count, sumUzs }[] }` | 6 | — |
-| `orders.getDeliveryContext` | `(orderId, actor) → { orderId, number, label, segment, deliverable, clientId, clientName, phone, address: { lat, lng, label } \| null, items: { name, qty }[], totalUzs, cashToCollectUzs }` | 8 | `getOrderForDelivery` (8.12), `collectableUzs` |
 | `orders.createExternal` | `({ source: 'SHOP' \| 'ONE_C', externalKey, externalNumber?, clientId, segment, items: { productId, qty, unitPriceUzs, unitPriceUsd? }[], rate?, isTest, comment? }, actor, opts) → { orderId, label }` | 8, 9 | `createExternalOrder` (8), `orders.importExternal` (4.17.6) |
 | `orders.confirmExternal` | `(orderId, actor, opts)` | 9 | — |
 | `orders.cancel` | `(orderId, { reason }, actor, opts)` | 8, 9 | `cancelExternalOrder` (8) |
@@ -455,7 +445,7 @@ Jadvallar egasi modul bo'yicha. «Imzo» qisqa: `opts` (S.1.4) va `actor` ko'rsa
 | `getReconciliation` | `(clientId, from, to) → { openingBalanceUzs, rows, closingBalanceUzs }` | 8 | — |
 | `clientBalances.upsertExternal` | `(rows: { clientId, balanceUzs, balanceUsd? }[], opts)` | 9 | `upsertWholesaleDebts` (9.24.4) |
 | `products.upsertFromExternal`, `products.removeMissingExternal`, `warehouses.ensure` | 4.17.6 | 9 | `catalogImport.upsertProducts`, `markMissingAsRemoved` |
-| `productLookup.*` | `findByNorms`, `search`, `searchUnlinked`, `listUnlinked`, `searchByVehicleWords`, `vehicleNames`, `shopSearch`, `shopGet`, `shopFacets`, `shopPrice` (8.12 imzolari) | 8 | `ProductLookup` |
+| `productLookup.*` | `shopSearch`, `shopGet`, `shopFacets`, `shopPrice` (8.5 imzolari) | 8 | `ProductLookup` |
 | `invoices.getForPayment` | `(invoiceId) → { id, number, amountUzs, status, orderNumber, provider }` | 9 | — |
 | `invoices.markPending`, `invoices.markPaid`, `invoices.markCancelled` | 4.10.5 | 9 | `markPending(invoiceId, provider, externalId)`, `markPaymentCancelled` (9.17.1) |
 | `registerPaymentProvider` | `(adapter: PaymentProviderAdapter)` (4.10.4: `code, name, isConfigured, createPaymentUrl, cancel?`) | 9 | `PaymentProvider.createPaymentLink` (9.17.1) |
@@ -468,20 +458,18 @@ Jadvallar egasi modul bo'yicha. «Imzo» qisqa: `opts` (S.1.4) va `actor` ko'rsa
 |---|---|---|---|
 | `registerShiftProvider(staffShiftProvider)` | S.2.6 | 5 o'zi | — |
 | `getWorkDay` | `(userId, date) → WorkDay` (5.5.1) | 6, 9 | `isDayOff` (9.24.4) |
-| `getTodayAttendance` | `(userIds, date?) → Map<userId, { state: 'DAY_OFF' \| 'AT_WORK' \| 'LEFT' \| 'NOT_ARRIVED', firstAt?, leftAt?, lateMinutes? }>` | 7, 8, 9 | `attendanceService.todayCells` (7), `getAttendanceToday` (8) |
-| `attendanceService.checkIn`, `checkOut` | `({ userId, via: 'CRM' \| 'BOT', location: { lat, lng, accuracy? } }, actor)` | 9 | `checkIn(userId, { lat, lng, source })` (9) |
+| `getTodayAttendance` | `(userIds, date?) → Map<userId, { state: 'DAY_OFF' \| 'AT_WORK' \| 'LEFT' \| 'NOT_ARRIVED', firstAt?, leftAt?, lateMinutes? }>` | 7, 9 | `attendanceService.todayCells` (7) |
 | `listDayOffOptions` | `(userId, actor) → string[]` | 9 | — |
 | `setDayOff`, `cancelDayOff` | `({ userId, date, source: 'SELF' \| 'BOT' \| 'ADMIN' }, actor)` / `({ userId, date }, actor)` | 9 | — |
-| `recordActivity` | `({ userId, at, kind: 'MESSAGE' \| 'CALL' \| 'EXTERNAL', source?, inZone? })` | 8, 9 | `staff.activity` hodisasi (8.11) |
-| `attendanceReminders.staffNotStarted`, `fieldNotCheckedIn`, `teamDigest` | 5.11 | 6 | `getTeamToday` (9) |
-| `registerPayrollSource('WORKS')` | S.2.12 | 8 | `PayrollWorkSource` |
+| `recordActivity` | `({ userId, at, kind: 'MESSAGE' \| 'CALL' })` | 9 | `staff.activity` hodisasi |
+| `attendanceReminders.staffNotStarted`, `teamDigest` | 5.11 | 6 | `getTeamToday` (9) |
 
 5-modul o'zi chaqiradi: 2 `listInboundForPenalty`, 3 `getPenaltyTaskCandidates`, 4 `orders.payrollLines`, 4 `fx.getCurrentRate`.
 
 ### S.3.7. 6-modul
 | Kanonik nom | Imzo | Kim chaqiradi | Eski / muqobil nom |
 |---|---|---|---|
-| `registerRule`, `registerReportSection` | S.2.11 | 7, 8, 9 | — |
+| `registerRule`, `registerReportSection` | S.2.11 | 7, 9 | — |
 | `getAutomationClientStates` | `(clientIds) → AutomationClientState[]` | 7 | `getConversationState(clientIds)` (6.10.1; 2-modul nomi bilan to'qnashardi) |
 | `applyExtractedClientInfo` | `(clientId, extracted, actor, opts) → { applied }` | 9 (🔎 tugma va AI) | — |
 
@@ -499,15 +487,7 @@ Jadvallar egasi modul bo'yicha. «Imzo» qisqa: `opts` (S.1.4) va `actor` ko'rsa
 7-modul `registerReportSection` bilan beradi: `daily_summary.employees` (javob qismi), `morning_plan.plan`, `morning_plan.weekCompare`.
 
 ### S.3.9. 8-modul
-| Kanonik nom | Imzo | Kim chaqiradi | Eski / muqobil nom |
-|---|---|---|---|
-| `normalizeCode` | `packages/shared/catalog.ts` | 4, 8 | — |
-| `getCourierEarnings`, `getMasterEarnings`, `getCourierDaySummary`, `getMasterDaySummary`, `getDailyDigest`, `countOnRoute` | 8.8.3 | 5 (WORKS manbasi ichida), 9 | — |
-| Kuryer boti: `getCourierCard`, `listMyDeliveries`, `prepareClose`, `completeDelivery`, `getReturnReasons`, `returnDelivery`, `getMyCash`, `getMyToday` | 8.6 imzolari, birinchi argument `actor` | 9 | `listActiveDeliveries`, `getCourierCash`, `completeDelivery(id, …, actor)`, `returnDelivery(id, reason, actor)` (9.14.3) |
-| Usta boti: `listServices`, `addListedWork`, `parseFreeWorkText`, `addFreeWork`, `getMyWorkToday` | 8.7.4 | 9 | `addMasterJob` (9) |
-| Admin bot: `getCouriersOverview`, `getMastersOverview` | 8.8.1, 8.8.2 | 9 | `getCouriersToday`, `getMastersToday` (9) |
-
-8-modul `registerReportSection` bilan beradi: `daily_summary.couriers`, `daily_summary.masters`, `team_digest.couriersOnRoad`; `registerPayrollSource('WORKS')`.
+Boshqa modullar 8-modulni chaqirmaydi. 8-modul faqat registrlarga yoziladi: `registerClientMergeHook('8.shop')` (S.2.3), `registerNotificationType` (`SHOP_ORDER_*`, S.4.3). Kuryer, usta va kross-katalog servislari loyihadan olib tashlandi (S.10, 52-qaror).
 
 ### S.3.10. 9-modul
 9-modul boshqa modullar chaqiradigan servis bermaydi, faqat registrlarga amalga oshirish qo'yadi:
@@ -534,8 +514,8 @@ Payload `packages/shared/events.ts` dagi `DomainEventMap`da. «Rejim» — tingl
 | Hodisa | Payload | Tinglovchilar (rejim) |
 |---|---|---|
 | `user.created` | `{ userId, role, isActive }` | 1 taqsimlash a'zolari, 3 `users:segment` keshi, 5 birinchi jadval versiyasi (async) |
-| `user.updated` | `{ userId, changes: { role?, isActive?, name?, locale?, login? } }` | 1, 3, 5, 8 (kuryer faolsizlantirildi), 9 (bot va qurilma keshi) (async) |
-| `user.deleted` | `{ userId }` | 1, 3, 5, 8, 9 (async) |
+| `user.updated` | `{ userId, changes: { role?, isActive?, name?, locale?, login? } }` | 1, 3, 5, 9 (bot va qurilma keshi) (async) |
+| `user.deleted` | `{ userId }` | 1, 3, 5, 9 (async) |
 | `session.revoked` | `{ sessionId, userId, reason }` | 3 push obunalarini o'chirish (async) |
 | `settings.updated` | `{ keys: string[], scope }` | 5, 6, 7, keshlar (async) |
 
@@ -585,14 +565,14 @@ Payload `packages/shared/events.ts` dagi `DomainEventMap`da. «Rejim» — tingl
 | `order.created` | `{ orderId, clientId, segment, kind, sellerId, totalUzs, isTest }` | 7 (async) |
 | `order.updated` | `{ orderId, fields }` | socket |
 | `order.delivered` | `{ orderId, clientId, segment, kind, sellerId, totalUzs, acceptedUzs, createdAt, deliveredAt, isTest }` | 5 kesh, 6 `order_delivered_sms`, 7, 8 do'kon buyurtmasini `COMPLETED` (async) |
-| `order.cancelled` | `{ orderId, clientId, segment, reason, isTest }` | 5, 7, 8 yetkazish va do'kon buyurtmasi, 9 (async) |
+| `order.cancelled` | `{ orderId, clientId, segment, reason, isTest }` | 5, 7, 8 do'kon buyurtmasi, 9 (async) |
 | `order.payment_changed` | `{ orderId, acceptedUzs, paidUzs }` | 5 (async) |
 | `invoice.created` | `{ invoiceId, groupId, orderId, provider, amountUzs }` | socket |
 | `invoice.paid`, `invoice.refunded` | `{ invoiceId, orderId, clientId, provider, amountUzs }` | 2 chatga ichki izoh, 5 (async) |
 | `receipt.created` | `{ receiptId, clientId, matchStatus, orderId? }` | socket |
 | `receipt.confirmed` | `{ receiptId, clientId, orderId?, locale }` | 2 mijozga avtoxabar (async) |
 | `quote.saved` | `{ quoteId, clientId }` | socket |
-| `product.changed`, `stock.changed` | `{ productIds }` | 8 katalog keshi (async), socket |
+| `product.changed`, `stock.changed` | `{ productIds }` | 8 do'kon katalogi keshi (async), socket |
 | `exchange_rate.changed` | `{ rate, source, effectiveAt }` | 5 `genAll++`, 8 do'kon narxi keshi (async), socket |
 
 **5-modul**
@@ -627,17 +607,8 @@ Payload `packages/shared/events.ts` dagi `DomainEventMap`da. «Rejim» — tingl
 **8-modul**
 | Hodisa | Payload | Tinglovchilar (rejim) |
 |---|---|---|
-| `delivery.created` | `{ deliveryId, orderId, clientId, courierId, createdById, notifyClient }` | 8 o'zi: mijozga xabar va kuryerga kartochka (async) |
-| `delivery.delivered` | `{ deliveryId, orderId, clientId, courierId, createdById, cashToCollectUzs, cashCollectedUzs, shortfallUzs, feeUzs, notifyClient }` | 8 o'zi: mijozga xabar va `notify` (async) |
-| `delivery.returned` | `{ deliveryId, orderId, clientId, courierId, createdById, reasonCode, reasonText, feeUzs }` | 8 o'zi `notify` (async) |
-| `delivery.cancelled` | `{ deliveryId, orderId, courierId, cancelledById }` | 8 o'zi: kuryerga Telegram (async) |
-| `delivery.updated` | `{ deliveryId, fields }` | socket |
-| `courier.cash_received`, `courier.cash_handover_deleted` | `{ courierId, handoverId, amountUzs?, cashOnHandUzs }` | 8 o'zi: kuryerga Telegram (async) |
-| `master_work.created`, `master_work.approved`, `master_work.deleted` | `{ workId, masterId, status, amountUzs }` | 8 o'zi `notify(MASTER_WORK_PENDING)` (`PENDING` bo'lsa) |
-| `payroll.work_changed` | `{ userId, month }` | 5 `genUser++` (async) |
-| `catalog.card_created/updated/deleted`, `catalog.oe_link_created/deleted`, `catalog.import_finished` | 8.11 | socket |
 | `shop.order_created` | `{ shopOrderId, orderId, clientId, segment, isTest }` | 8 o'zi: lid (qayta urinish) va `notify(SHOP_ORDER_CREATED)` (async) |
-| `shop.order_status_changed`, `shop.order_cancelled` | 8.11 | socket; `SHOP_ORDER_CANCELLED` |
+| `shop.order_status_changed`, `shop.order_cancelled` | 8.4 | socket; `SHOP_ORDER_CANCELLED` |
 
 **9-modul**
 | Hodisa | Payload | Tinglovchilar (rejim) |
@@ -676,7 +647,7 @@ Server → frontend. Xona qoidasi A.9: operator faqat ko'ra oladigan yozuv hodis
 | `automation.rule_changed`, `automation.rule_status`, `automation.fired`, `follow_up_chain.changed` | 6 | `admins` / segment | 6.9.1 |
 | `monitor.updated`, `backup.progress`, `backup.finished` | 7 | `admins` | 7.13 |
 | `data.job.progress`, `data.job.updated`, `print.job.updated` | 7 | `user:{requestedById}` | 7.13 |
-| `delivery.*`, `courier.*`, `master_work.*`, `catalog.*`, `shop.order_*` | 8 | segment, `admins` | 8.11 |
+| `shop.order_*` | 8 | segment, `admins` | 8.4 |
 | `integration.status`, `telephony.ringing`, `telephony.ring_ended`, `telephony.dial_status`, `transcript.completed`, `coach.call_evaluated`, `telegram.staff_linked/unlinked` | 9 | `admins` / `user:{id}` / mijozni ko'ruvchilar | 9.24.1 |
 
 Frontend → server socket hodisalari S.2.13 da.
@@ -698,9 +669,7 @@ Frontend → server socket hodisalari S.2.13 da.
 | `AUTOMATION_RULE_FAILING` | 6 (6.4.10) | TARGETED (`automation.adminAlerts`) | — | LONG | — |
 | `MONITOR_ALERT` | 7 (7.7.5) | TARGETED (`monitor.read`) | ✓ | LONG | alert |
 | `DATA_JOB_FINISHED` | 7 (7.9.5) | TARGETED | — | LONG | — |
-| `DELIVERY_DELIVERED`, `DELIVERY_DELIVERED_SHORT`, `DELIVERY_RETURNED`, `COURIER_INACTIVE` | 8 (8.4.8) | TARGETED | — | LONG | — |
-| `MASTER_WORK_PENDING` | 8 (`masterWorks.manage` egalariga) | TARGETED | — | LONG | — |
-| `SHOP_ORDER_CREATED`, `SHOP_ORDER_CANCELLED` | 8 (8.10.5) | TARGETED | ✓ / — | LONG | message |
+| `SHOP_ORDER_CREATED`, `SHOP_ORDER_CANCELLED` | 8 (8.3.5) | TARGETED | ✓ / — | LONG | message |
 | `COACH_DAILY_REPORT` | 9 (9.13.3) | TARGETED | ✓ | SHORT | — |
 
 ### S.4.4. Avtomatik vazifa turlari (3-modul registri, 3.4.2 kodlari kanonik)
@@ -721,9 +690,9 @@ Frontend → server socket hodisalari S.2.13 da.
 
 ## S.5. Ruxsatlar — yagona jadval
 
-S.5.1. Bu jadval `packages/shared/permissions.ts` dagi `PERMISSIONS` va `ROLE_PERMISSIONS` ning yagona manbasi. 0.3.1 jadvali va modullarning «Yangi ruxsatlar» bandlari shu jadvalga havola qiladi. `MASTER` va `COURIER` CRM ruxsatlari bo'sh (0.3.2).
+S.5.1. Bu jadval `packages/shared/permissions.ts` dagi `PERMISSIONS` va `ROLE_PERMISSIONS` ning yagona manbasi. 0.3.1 jadvali va modullarning «Yangi ruxsatlar» bandlari shu jadvalga havola qiladi.
 
-### S.5.2. CRM ruxsatlari (88 ta)
+### S.5.2. CRM ruxsatlari (73 ta)
 | Kalit | ADMIN | OPERATOR | WHOLESALE_MANAGER | Modul | Izoh |
 |---|---|---|---|---|---|
 | `auth.multiDevice` | ✓ | — | — | 0 | 0.6.5 |
@@ -767,11 +736,10 @@ S.5.1. Bu jadval `packages/shared/permissions.ts` dagi `PERMISSIONS` va `ROLE_PE
 | `receipts.manage` | ✓ | ✓ | ✓ | 4 | |
 | `priceLists.create` | ✓ | ✓ | ✓ | 4 | |
 | `priceLists.upload` | ✓ | — | — | 4 | |
-| `postal.calculate` | ✓ | ✓ | — | 4 | |
 | `payroll.readAll` | ✓ | — | — | 5 | |
 | `payroll.readOwn` | ✓ | ✓ | ✓ | 5 | |
 | `payroll.manage` | ✓ | — | — | 5 | «Dollar kursi» ni ham kiritadi (`fx.setRate MANUAL`) |
-| `attendance.self` | — | ✓ | ✓ | 5 | Botdagi usta va kuryerga `BOT_PERMISSIONS` orqali |
+| `attendance.self` | — | ✓ | ✓ | 5 | |
 | `attendance.manage` | ✓ | — | — | 5 | |
 | `schedule.read` | ✓ | ✓ | ✓ | 5 | |
 | `schedule.manage` | ✓ | — | — | 5 | |
@@ -790,20 +758,6 @@ S.5.1. Bu jadval `packages/shared/permissions.ts` dagi `PERMISSIONS` va `ROLE_PE
 | `backup.read` | ✓ | — | — | 7 | |
 | `backup.run` | ✓ | — | — | 7 | |
 | `backup.download` | ✓ | — | — | 7 | |
-| `deliveries.read` | ✓ | ✓ | ✓ | 8 | |
-| `deliveries.create` | ✓ | ✓ | ✓ | 8 | |
-| `deliveries.cancel` | ✓ | ✓ | ✓ | 8 | O'zi yaratganini |
-| `deliveries.manage` | ✓ | — | — | 8 | Yetkazish xabarnomalarini oluvchi «adminlar» |
-| `deliveries.seeFee` | ✓ | — | — | 8 | |
-| `couriers.cash` | ✓ | — | — | 8 | |
-| `masterWorks.read` | ✓ | — | — | 8 | |
-| `masterWorks.manage` | ✓ | — | — | 8 | `MASTER_WORK_PENDING` oluvchilar |
-| `services.read` | ✓ | ✓ | ✓ | 8 | |
-| `catalog.read` | ✓ | ✓ | ✓ | 8 | |
-| `catalog.write` | ✓ | ✓ | ✓ | 8 | |
-| `catalog.delete` | ✓ | — | — | 8 | |
-| `catalog.import` | ✓ | — | — | 8 | |
-| `catalog.ai` | ✓ | ✓ | ✓ | 8 | |
 | `shop.orders` | ✓ | ✓ | ✓ | 8 | |
 | `shop.manage` | ✓ | — | — | 8 | |
 | `integrations.manage` | ✓ | — | — | 9 | |
@@ -817,19 +771,14 @@ S.5.1. Bu jadval `packages/shared/permissions.ts` dagi `PERMISSIONS` va `ROLE_PE
 
 Birlashtirilgan yoki olib tashlangan kalitlar: `products.import`, `products.export` → `products.manage`; 9-moduldagi simulyatsiya ruxsati `integrations.manage` → `channels.simulate`.
 
-### S.5.3. Bot ruxsatlari (`BOT_PERMISSIONS`)
-CRM yo'llarida ishlatilmaydi. Bot actor'ining ruxsatlari: `ROLE_PERMISSIONS[role] ∪ BOT_PERMISSIONS[role]` (S.2.1). Servis ichida `assertPermission(actor, key)` bilan tekshiriladi.
-| Rol | Kalitlar | Nima uchun |
-|---|---|---|
-| `COURIER` | `courier.self`, `attendance.self` | O'z yetkazishlari va naqdi (8.6); Keldim/Ketdim va dam olish kuni (5.8.7, 5.4.3) |
-| `MASTER` | `master.self`, `attendance.self` | O'z ishlari (8.7.4); Keldim/Ketdim va dam olish kuni |
-| `OPERATOR`, `WHOLESALE_MANAGER`, `ADMIN` | — | CRM ruxsatlari yetarli |
+### S.5.3. Bot ruxsatlari — olib tashlandi
+`BOT_PERMISSIONS` faqat usta va kuryer uchun edi (S.10, 52-qaror). Bot actor'ining ruxsatlari `ROLE_PERMISSIONS[role]` (S.2.1).
 
 ---
 
 ## S.6. Sozlamalar — yagona registr
 
-S.6.1. Registr `packages/shared/settings/registry.ts` da, har modul o'z kalitlarini `registerSettings` bilan qo'shadi (0.7.1). Scope: `GLOBAL` yoki `segment` (`RETAIL`/`WHOLESALE` alohida qiymat). Public — `GET /settings/public` da qaytadi. Maxfiy qiymat sozlamaga yozilmaydi (9.2.2). Sxemalar modul fayllaridagi bandda; bu yerda faqat nom, scope, public, standart va egasi. Jami **151** kalit.
+S.6.1. Registr `packages/shared/settings/registry.ts` da, har modul o'z kalitlarini `registerSettings` bilan qo'shadi (0.7.1). Scope: `GLOBAL` yoki `segment` (`RETAIL`/`WHOLESALE` alohida qiymat). Public — `GET /settings/public` da qaytadi. Maxfiy qiymat sozlamaga yozilmaydi (9.2.2). Sxemalar modul fayllaridagi bandda; bu yerda faqat nom, scope, public, standart va egasi. Jami **143** kalit.
 
 | Kalit | Scope | Public | Standart | Egasi | Izoh |
 |---|---|---|---|---|---|
@@ -874,7 +823,6 @@ S.6.1. Registr `packages/shared/settings/registry.ts` da, har modul o'z kalitlar
 | `payments.invoiceShareText` | GLOBAL | ✓ | 4.21 | 4 | |
 | `payments.receiptConfirmedText` | GLOBAL | — | 4.21 | 4 | |
 | `payments.receiptMatchTolerance` | GLOBAL | — | `{ percent: "1", minUzs: "1000" }` | 4 | |
-| `postal.tariffs` | GLOBAL | ✓ | `{ brackets: [], extraPerKgUzs: null }` | 4 | |
 | `staff.defaultSchedule` | GLOBAL | — | `{ start: "09:00", end: "19:00", lunchMinutes: 60 }` | 5 | |
 | `staff.dayOffHorizonDays` | GLOBAL | ✓ | `14` | 5 | |
 | `staff.hiddenUserIds` | GLOBAL | — | `[]` | 5 | |
@@ -921,13 +869,6 @@ S.6.1. Registr `packages/shared/settings/registry.ts` da, har modul o'z kalitlar
 | `data.fileRetentionDays` | GLOBAL | — | `7` | 7 | |
 | `print.fileRetentionDays` | GLOBAL | — | `7` | 7 | |
 | `print.rulesBook` | GLOBAL | — | bo'sh | 7 | |
-| `delivery.returnPercent` | GLOBAL | — | `50` | 8 | |
-| `delivery.returnReasons` | GLOBAL | ✓ | 4 ta | 8 | |
-| `delivery.messages` | GLOBAL | — | 8.14 | 8 | |
-| `delivery.mapUrlTemplate` | GLOBAL | — | Google Maps | 8 | |
-| `catalog.positions` | GLOBAL | ✓ | 3 ta | 8 | |
-| `catalog.externalLookups` | GLOBAL | ✓ | `[]` | 8 | |
-| `catalog.clientTextTemplates` | GLOBAL | — | 8.14 | 8 | |
 | `shop.enabled` | GLOBAL | ✓ | `false` | 8 | |
 | `shop.testMode` | GLOBAL | — | `true` | 8 | |
 | `shop.contacts` | GLOBAL | — | `{ phone: null, telegram: null }` | 8 | |
@@ -938,10 +879,10 @@ S.6.1. Registr `packages/shared/settings/registry.ts` da, har modul o'z kalitlar
 | `shop.orderPrefix` | GLOBAL | — | `"S"` | 8 | |
 | `shop.orderLimitPerHour` | GLOBAL | — | `10` | 8 | |
 | `shop.sessionDays` | GLOBAL | — | `30` | 8 | |
-| `shop.otp` | GLOBAL | — | 8.14 | 8 | |
-| `shop.otpText` | GLOBAL | — | 8.14 | 8 | |
+| `shop.otp` | GLOBAL | — | 8.7 | 8 | |
+| `shop.otpText` | GLOBAL | — | 8.7 | 8 | |
 | `shop.wholesaleLoginLimit` | GLOBAL | — | `{ maxAttempts: 10, windowMinutes: 15 }` | 8 | |
-| `shop.leadNames` | GLOBAL | — | 8.14 | 8 | |
+| `shop.leadNames` | GLOBAL | — | 8.7 | 8 | |
 | `company.ownChannelIds` | GLOBAL | — | `[]` | 9 | |
 | `integrations.rateLimits` | GLOBAL | — | 9.26 | 9 | |
 | `meta.graphVersion` | GLOBAL | — | `"v23.0"` | 9 | |
@@ -969,7 +910,7 @@ S.6.1. Registr `packages/shared/settings/registry.ts` da, har modul o'z kalitlar
 | `ai.tasks` | GLOBAL | — | 9.12.1 | 9 | |
 | `ai.companyInfo` | GLOBAL | — | `""` | 9 | |
 | `ai.prompts` | GLOBAL | — | seed | 9 | |
-| `ai.limits` | GLOBAL | — | `{ perUserHourly, systemHourly, catalog: { textPerHour: 60, imagePerHour: 150 } }` | 9 | 8-moduldagi `limits.catalogAi` → `ai.limits.catalog` |
+| `ai.limits` | GLOBAL | — | `{ perUserHourly, systemHourly }` | 9 | |
 | `ai.monthlyBudgetUsd` | GLOBAL | — | `null` | 9 | |
 | `ai.pricing` | GLOBAL | — | 9.12.5 | 9 | |
 | `ai.receipts` | GLOBAL | — | `{ enabled: true }` | 9 | `ai.receipts.enabled` o'rniga |
@@ -985,7 +926,7 @@ S.6.1. Registr `packages/shared/settings/registry.ts` da, har modul o'z kalitlar
 | `onec.vehiclesIntervalHours` | GLOBAL | — | `6` | 9 | |
 | `system.sandbox` | GLOBAL | ✓ | `INTEGRATIONS_MODE = sandbox` dan | 9 | Faqat o'qish, bazaga yozilmaydi |
 
-S.6.2. **Olib tashlangan kalitlar:** `sms.auto.formLead`, `sms.auto.orderReady`, `sms.auto.padReminder`, `sms.auto.tgNotFound` (yoqish — `AutomationRule`, limit — `sms.limits`, matn — `sms.templates`), `monitoring.smsBalanceThreshold`, `monitoring.mutedKeys`, `limits.catalogAi`, `coach.plan`, `coach.morningWindow` (→ `automation.reports.morningPlanWindow`), `coach.defaultTips`, `ai.autoReply.*` (→ `automation.nightAutoReply`), `meta.capi.enabled`, `meta.capi.sendLeads`, `ai.receipts.enabled`.
+S.6.2. **Olib tashlangan kalitlar:** `sms.auto.formLead`, `sms.auto.orderReady`, `sms.auto.padReminder`, `sms.auto.tgNotFound` (yoqish — `AutomationRule`, limit — `sms.limits`, matn — `sms.templates`), `monitoring.smsBalanceThreshold`, `monitoring.mutedKeys`, `limits.catalogAi`, `coach.plan`, `coach.morningWindow` (→ `automation.reports.morningPlanWindow`), `coach.defaultTips`, `ai.autoReply.*` (→ `automation.nightAutoReply`), `meta.capi.enabled`, `meta.capi.sendLeads`, `ai.receipts.enabled`; 16.12.2026 (S.10, 52-qaror): `postal.tariffs`, `delivery.*`, `catalog.*`, `ai.limits.catalog`, `attendance.reminders.fieldNotCheckedIn`.
 
 S.6.3. **Qoidalar yoqilganligi** sozlamada emas, `AutomationRule.enabled` va `enabledAt` da (6.16, 15-qaror). Bunga avtomatik SMS turlari ham kiradi (`form_sms`, `order_delivered_sms`, `reminder_sms`).
 
@@ -1038,6 +979,8 @@ Zod bilan ishga tushishda tekshiriladi (A.6). «Majburiy» — yo'q bo'lsa serve
 
 ---
 
+> **Qo'shimcha (15.12.2026, 4-modul):** `PDF_CHROMIUM_PATH` — PDF yasash uchun Chromium yo'li (ixtiyoriy; berilmasa tizimdan qidiriladi). Serverda Chromium o'rnatilgan bo'lishi shart, aks holda prays PDF ishlamaydi.
+
 ## S.8. Ma'lumot modeli egaligi
 
 Jadvalga faqat egasi migratsiya yozadi. «Boshqalar so'ragan» — shartnoma bo'yicha egasi qo'shadigan yoki o'zgartiradigan ustunlar.
@@ -1048,11 +991,11 @@ Jadvalga faqat egasi migratsiya yozadi. «Boshqalar so'ragan» — shartnoma bo'
 | 1 | `PipelineStage`, `Client`, `ClientPhone`, `ClientIdentity`, `ClientVehicle`, `ClientAddress`, `ClientWholesaleProfile`, `ClientStar`, `VehicleModel`, `CustomFieldDefinition`, `LeadSource`, `FormSubmission`, `DistributionConfig`, `Complaint`, `ProductRequest`, `ClientEvent`, `Deal` | `Deal.primaryTaskId uuid?`, `Deal.primaryTaskDueAt timestamptz?` + indeks `(segment, status) WHERE "primaryTaskId" IS NULL` (3); `Deal.autoMessageCounter` **olib tashlanadi** (6); `Client.lastInboundPreview` (120), `Client.lastInboundChannel` (2 doska uchun, S.10); `VehicleModel`: `make`, `model`, `name`, `imageUrl?`, `externalId?`, `isActive`, `searchText`, `UNIQUE (make, model)` normallashtirilgan (4, 8, 9); `ProductRequest.resolution` ga `FOUND` (3); `FormSubmission.kind` (`FORM`/`LEAD_ADS`), `submittedAt`, `externalId?` (9); `ClientEvent (createdAt)` indeksi (7) |
 | 2 | `Message`, `MessageExternalRef`, `Conversation`, `ChannelAccount`, `File`, `MessageTemplate`, `MessageDraft`, `Intervention`, `MessageTranscript` | `Message.ownerIdAtReceive uuid?` + indeks `(ownerIdAtReceive, createdAt) WHERE direction = 'IN'` (5); `Message.purpose String?` (5, 6); `Message.createdAt` BRIN (7); `ChannelAccount.integrationId uuid?` noyob, `credentialsEnc`/`status`/`lastError*` olib tashlanadi (9); `File.purpose`, `File.visibility`, `File.ownerType?`, `File.ownerId?` (4, 8). Trigger `Client`/`Deal` → `Conversation` 2-modul migratsiyasida |
 | 3 | `Task`, `TaskDedupKey`, `Notification`, `PushSubscription` | `TaskStatus.CANCELED` → `CANCELLED`, `canceledAt` → `cancelledAt`; `Notification.type` enum → `String` (registr); `PushSubscription.type` (`WEBPUSH`/`FCM`), `p256dh`, `auth` ixtiyoriy (9) |
-| 4 | `Brand`, `ProductCategory`, `Warehouse`, `Product`, `ProductPrice`, `ProductStock`, `ProductFit`, `StockMovement`, `ExchangeRate`, `Order`, `OrderItem`, `OrderPayment`, `Quote`, `QuoteItem`, `Invoice`, `PaymentReceipt`, `PriceListFile`, `CrossSellRule`, `CrossSellOffer`, **`ClientExternalBalance`** (yangi) | `Order.isTest Boolean @default(false)`, `Order.externalSource String?` (`ONE_C`/`SHOP`) (8, 9); `Order.updatedAt` to'lov va holat o'zgarishida ham yangilanadi (7); `Product.catalogNormalized` + `text_pattern_ops` indeks (8); `ProductImportJob` **olib tashlanadi** (7 `DataJob`); `ClientExternalBalance { clientId PK, balanceUzs, balanceUsd?, syncedAt }` (9 1C qarzlari) |
+| 4 | `Brand`, `ProductCategory`, `Warehouse`, `Product`, `ProductPrice`, `ProductStock`, `ProductFit`, `StockMovement`, `ExchangeRate`, `Order`, `OrderItem`, `OrderPayment`, `Quote`, `QuoteItem`, `Invoice`, `PaymentReceipt`, `PriceListFile`, `CrossSellRule`, `CrossSellOffer`, **`ClientExternalBalance`** (yangi) | `Order.isTest Boolean @default(false)`, `Order.externalSource String?` (`ONE_C`/`SHOP`) (8, 9); `Order.updatedAt` to'lov va holat o'zgarishida ham yangilanadi (7); `ProductImportJob` **olib tashlanadi** (7 `DataJob`); `ClientExternalBalance { clientId PK, balanceUzs, balanceUsd?, syncedAt }` (9 1C qarzlari) |
 | 5 | `WorkScheduleVersion`, `DayOff`, `AttendanceMark`, `ActivityBucket`, `LearnedOfficeNetwork`, `PayrollAdjustment`, `PayrollFine`, `PayrollClosure` | — |
 | 6 | `AutomationRule`, `RuleRun`, `RuleFiring`, `AutomationClientState`, `FollowUpChain`, `AutoMessageRule` | `AutoMessageRule.attachmentFileId` — 2-modul `File` (`purpose = AUTO_MESSAGE`) |
 | 7 | `AnDirty`, `AnDealDay`, `AnOrderDay`, `AnPaymentDay`, `AnFirstResponse`, `AnState`, `MonitorState`, `BackupRun`, `DataJob`, `PrintJob`, `CleanupRun` | — |
-| 8 | `DeliveryZone`, `Delivery`, `CourierCashHandover`, `MasterService`, `MasterWork`, `CatalogCodeType`, `CatalogVehicleName`, `CatalogFactoryRow`, `CatalogCard`, `CatalogCode`, `CatalogImage`, `CatalogOeLink`, `CatalogImportJob`, `ShopAccount`, `ShopSession`, `ShopCart`, `ShopBanner`, `ShopOrder` | `CatalogImage.storageKey`/`thumbKey` → `fileId`/`thumbFileId` (2-modul `File`, `PUBLIC`); `ShopBanner.imageUrl` → `imageFileId` |
+| 8 | `ShopAccount`, `ShopSession`, `ShopCart`, `ShopBanner`, `ShopOrder` | `ShopBanner.imageUrl` → `imageFileId` |
 | 9 | `Integration`, `WebhookInbox`, `IdentityChannelState`, `TelegramBusinessConnection`, `TelegramHandoff`, `TelegramStaffLink`, `InstagramEchoStat`, `SmsDispatch`, `Call`, `PhoneDevice`, `PhonePairingCode`, `Transcript`, `AiUsage`, `ReceiptScan`, `CallEvaluation`, `CoachDailyReport`, `MetaLeadForm`, `MetaLead`, `MetaPermissionCheck`, `CapiEvent`, `PaymeTransaction`, `ClickTransaction`, `OneCSyncRun`, `SandboxOutbox` | `Integration`: `segment`, `isPrimary`, `leadSourceId`, `isMonitored` olib tashlanadi (ular `ChannelAccount` va `monitor.ignored`da); `PushSubscription` **olib tashlanadi** (3-modulniki); `SmsDispatch.kind`: `ORDER_READY` → `ORDER_DELIVERED`, `SHOP_OTP` qo'shiladi |
 
 S.8.1. **Bir xil ma'lumot ikki joyda bo'lmaydi:**
@@ -1086,7 +1029,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 
 ### S.9.3. `tz/02-modul-0-asos.md`
 1. 0.3.1: jadval o'rniga «Yagona ruxsatlar jadvali — S.5.2» havolasi; 0-modul kalitlari jadvalda qoladi (10 ta).
-2. 0.3.2: `BOT_PERMISSIONS` va bot actor ruxsatlari (S.5.3) qo'shiladi.
+2. (Olib tashlandi, S.10, 52-qaror.)
 3. 0.5.4: har amaldan keyin domen hodisasi `user.created`, `user.updated { changes }`, `user.deleted` (S.4.1).
 4. 0.6.6: `sess:{sid}` qiymati `{ userId, tokenVersion, role, isActive, deviceType }`.
 5. 0.6.7: `revokeSession` socket bilan birga domen hodisasi `session.revoked { sessionId, userId, reason }` chiqaradi (logout ham shu).
@@ -1130,7 +1073,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 29. Yangi 1.23 «Boshqa modullarga beriladigan servislar» — S.3.2 jadvali.
 
 ### S.9.5. `tz/04-modul-2-suhbatlar.md`
-1. 2.3.1: `ownerIdAtReceive` (IN xabarda kelgan paytdagi `Client.ownerId`), `purpose` (`STAGE_AUTO_MESSAGE`, `NIGHT_AUTOREPLY`, `STALE_LEAD_FINAL`, `FORM_SMS`, `ORDER_DELIVERED`, `REMINDER_SMS`, `TG_NOT_FOUND`, `DELIVERY_STATUS`, `RECEIPT_CONFIRMED`) qo'shiladi (avval: `ORDER_SMS`, `ORDER_READY` → endi `ORDER_DELIVERED`).
+1. 2.3.1: `ownerIdAtReceive` (IN xabarda kelgan paytdagi `Client.ownerId`), `purpose` (`STAGE_AUTO_MESSAGE`, `NIGHT_AUTOREPLY`, `STALE_LEAD_FINAL`, `FORM_SMS`, `ORDER_DELIVERED`, `REMINDER_SMS`, `TG_NOT_FOUND`, `RECEIPT_CONFIRMED`) qo'shiladi (avval: `ORDER_SMS`, `ORDER_READY` → endi `ORDER_DELIVERED`).
 2. 2.3.5: `failReason` ga `UNCONFIRMED` (adapter `ambiguous`; xodim «Qayta yuborish»ni o'zi bosadi). Sandbox: `status = SENT`, `payload.sandbox = true`, UI «Maketda yuborildi».
 3. 2.7.5: «Telefoniya chaqiradi» qatori — `processCompletedCall` va qo'lda natija (9.10.6) ham.
 4. 2.7.7: `sendSystemMessage` imzosi S.3.3 ga almashtiriladi (`purpose`, SMS manzili, `allowedChannels`, `windowSafetyHours`, `{ status }` natija); yangi `sendMessageAsUser`, `canSendToClient`, `isChannelConnected` (S.3.3).
@@ -1177,7 +1120,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 ### S.9.7. `tz/06-modul-4-sotuv.md`
 1. 4.1 «Kirmaydi»: «Mijozlar uchun mobil do'kon — loyihaga kirmaydi» → «8-modul (standart o'chiq); 4-modul `orders.createExternal`, `getClientBalance`, `getReconciliation`, `productLookup` beradi».
 2. 4.4: `fx` servisi S.2.7 (manba `ONE_C | MANUAL | SETTING`, `exchange_rate.changed { rate, source, effectiveAt }`); 4.4.5 `POST /exchange-rates` ruxsati `products.manage` **yoki** `payroll.manage`.
-3. 4.5.2: `Product.catalogNormalized` (= `normalizeCode(catalogNumber)`) + indeks.
+3. (Olib tashlandi, S.10, 52-qaror.)
 4. 4.5.4: import mexanizmi 7-modul `DataJob` ga: `POST /products/import`, `GET /products/import/:jobId`, `ProductImportJob`, `products.import_finished` olib tashlanadi; ustunlar jadvali `registerDataEntity({ entity: 'PRODUCTS', importPermission: 'products.manage', exportPermission: 'products.manage' })` handler spetsifikatsiyasi bo'lib qoladi; `source = CSV`.
 5. 4.8.6: `tasks.createSystemTask` → `upsertAutoTask({ kind: 'PURCHASE_REMINDER', clientId, dealId, ownerId, dueAt, line: { code: 'task.auto.purchase_reminder' }, text, actorType: 'SYSTEM', dedupeKey: 'post-sale:{orderId}', meta: { orderId, categoryIds, vehicleModelId } }, { tx })`; `NO_OWNER` bo'lsa `order.post_sale_skipped`.
 6. 4.9.3: `messages.sendToClient` → `sendMessageAsUser`; `messages.canSendToClient` → `canSendToClient`.
@@ -1187,25 +1130,25 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 10. 4.17.2: nomlar S.3.2 (`getDealById`, `recordClientEvent`, `setPurchaseStats`).
 11. 4.17.3: hook imzosi S.2.3; `dealMoves` bo'yicha `Order.dealId` almashtiriladi; `Quote`da `dealId` yo'q, u `clientId` bo'yicha ko'chadi («`dealId` o'zgarmaydi» jumlasi olib tashlanadi).
 12. 4.17.4: `orders.payrollLines({ sellerIds, from, to })` (S.3.5 javobi); `isTest` va `CANCELLED` kirmaydi.
-13. 4.17.5: `orders.getDeliveryContext` javobiga `label`, `deliverable`, `totalUzs`.
+13. (Olib tashlandi, S.10, 52-qaror.)
 14. 4.17.6: `orders.importExternal` → `orders.createExternal` (`source: 'ONE_C' | 'SHOP'`); `clientBalances.upsertExternal`; `registerOrderListParser`.
 15. Yangi 4.17.8 «8-modul do'koni»: `orders.createExternal` (`isTest`), `orders.cancel`, `getClientBalance` (1C snapshot bo'lsa u, aks holda optom nasiyalaridan), `getReconciliation`, `productLookup.*`. `isTest` buyurtma analitika, oylik ulushi va xaridlar sonidan chiqariladi.
 16. 4.18: payloadlar S.4.1 (`isTest`); `products.import_finished` o'chiriladi; «buyurtma berildi» SMS — 6-modul `order_delivered_sms` qoidasi.
 17. 4.19: import yo'llari olib tashlanadi.
-18. 4.22: `Order.isTest`, `Order.externalSource`, `Product.catalogNormalized`, `ClientExternalBalance` qo'shiladi; `ProductImportJob` olib tashlanadi; `recalcOrderMoney` `Order.updatedAt` ni yangilaydi.
+18. 4.22: `Order.isTest`, `Order.externalSource`, `ClientExternalBalance` qo'shiladi; `ProductImportJob` olib tashlanadi; `recalcOrderMoney` `Order.updatedAt` ni yangilaydi.
 
 ### S.9.8. `tz/07-modul-5-xodimlar.md`
 1. 5.5: `staffShiftProvider` `registerShiftProvider` bilan ulanadi (S.2.6).
 2. 5.4: servislar `listDayOffOptions`, `setDayOff`, `cancelDayOff`; «dam olish kunimi» — `getWorkDay(...).isDayOff`.
-3. 5.7.6: «8 va 9-modullar to'g'ridan-to'g'ri chaqiradi»; `staff.activity` hodisasi yo'q.
-4. 5.8.7: bot actor'i `BOT_PERMISSIONS` dagi `attendance.self` bilan (S.5.3).
-5. 5.10.3: `getTodayAttendance(userIds, date?)` javobi S.3.6; 7 va 8-modul holat nomlari shu (`AT_WORK`, `NOT_ARRIVED`).
-6. 5.11: «Ishga tushirish — 6-modul qoidalari `attendance_staff_not_started`, `attendance_field_not_checked_in`; Telegram — 3-modul `notifyUserExternal`».
+3. 5.7.6: `recordActivity` to'g'ridan-to'g'ri chaqiriladi; `staff.activity` hodisasi yo'q.
+4. (Olib tashlandi, S.10, 52-qaror.)
+5. 5.10.3: `getTodayAttendance(userIds, date?)` javobi S.3.6; 7-modul holat nomlari shu (`AT_WORK`, `NOT_ARRIVED`).
+6. 5.11: «Ishga tushirish — 6-modul qoidasi `attendance_staff_not_started`; Telegram — 3-modul `notifyUserExternal`».
 7. 5.12.2: kurs `fx.getCurrentRate()` (4-modul); manba `ONE_C | MANUAL | SETTING`; «Dollar kursi» maydoni `fx.setRate({ source: 'MANUAL' })` chaqiradi, `company.currency.fallbackRate` faqat kurs yozuvi umuman yo'q bo'lsa.
 8. 5.12.6, 6-band: «forma arizasiga avto-SMS» = `Message.purpose = 'FORM_SMS'`.
 9. 5.12.7: 2-band → «3-modul `getPenaltyTaskCandidates` faqat `penaltyEligible` vazifalarni beradi (qo'lda va `CALL_MISSED`)»; `kind === 'MISSED_CALL'` o'chiriladi; `CANCELLED` 3-modulda filtrlanadi.
-10. 5.15.2: `rate.updated` → `exchange_rate.changed` (4); `payroll.work_changed` (8).
-11. 5.17: 5.17.1 → `orders.payrollLines` (to'g'ridan-to'g'ri); 5.17.2 → `listInboundForPenalty` (to'g'ridan-to'g'ri); 5.17.3 → `getPenaltyTaskCandidates`; 5.17.4 → 8-modul `registerPayrollSource('WORKS')` (S.2.12, oylik `month` bilan); 5.17.5 → 4-modul `fx`; 5.17.6 o'zgarmaydi.
+10. 5.15.2: `rate.updated` → `exchange_rate.changed` (4).
+11. 5.17: 5.17.1 → `orders.payrollLines` (to'g'ridan-to'g'ri); 5.17.2 → `listInboundForPenalty` (to'g'ridan-to'g'ri); 5.17.3 → `getPenaltyTaskCandidates`; 5.17.4 → olib tashlandi (S.10, 52-qaror); 5.17.5 → 4-modul `fx`; 5.17.6 o'zgarmaydi.
 12. 5.19.2: `message.created` → `message.sent` (`authorType = USER`, `purpose` bo'sh); `call.ended` → `call.completed` (`startedAt`, `endedAt`, `talkSec > 0`); `rate.updated` → `exchange_rate.changed`.
 13. `registerCleanupJob({ key: '5.activity', module: 5, everyHours: 24, … })` (`ActivityBucket` 400 kun).
 
@@ -1226,13 +1169,13 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 14. 6.6.15: `purpose: 'NIGHT_AUTOREPLY'`. 6.6.4 yakuniy xabar `purpose: 'STALE_LEAD_FINAL'`.
 15. 6.6.16: `kind = PURCHASE_REMINDER`; shart `meta.categoryIds ∩ automation.reminderSms.categoryIds ≠ ∅`; `sms.sendAutomated('PAD_REMINDER', { refId: taskId, purpose: 'REMINDER_SMS' })`; matn `sms.templates.padReminder`; zaxira: har 10 daqiqada `listDueAutoTasks` bilan RECONCILE.
 16. Yangi 6.6.19 `order_delivered_sms`: EVENT `order.delivered` (`isTest = false`); shart — qoida yoqiq, `order.createdAt ≥ enabledAt`, mijoz bloklanmagan/o'chirilmagan, telefon to'g'ri; harakat `sms.sendAutomated('ORDER_DELIVERED', { refId: orderId, purpose: 'ORDER_SMS', text: sms.templates.orderDelivered ({ism}, {buyurtma}, {summa}) })`; segment ikkalasi; standart o'chiq; dedupe `order.{orderId}`.
-17. Yangi 6.6.20 `attendance_staff_not_started` va `attendance_field_not_checked_in`: CRON har 5 daqiqa, `attendanceReminders.*` (5.11), Telegram kodlari `attendance.not_started`, `attendance.field_not_checked_in_self`, `attendance.field_not_checked_in_admins`; dedupe `{userId}.{date}[.level]`; standart yoqiq.
+17. Yangi 6.6.20 `attendance_staff_not_started`: CRON har 5 daqiqa, `attendanceReminders.*` (5.11), Telegram kodi `attendance.not_started`; dedupe `{userId}.{date}[.level]`; standart yoqiq.
 18. 6.6.17: 1/3/4/5 bo'limlarini 6-modul o'zi yozadi (S.3.7); `plan` — 7-modul `getStaffPlan`; `strategy` — 9; `employees` sotuv qismi `orders.salesDayStats`.
 19. 6.9.1–6.9.2: nomlar S.4.1 (`task.due_changed` → `task.updated`, `task.cancelled`, `call.missed`, `message.received/sent`).
 20. 6.10.1: `getConversationState` → `getAutomationClientStates`; `lib/time` → 0-modul (S.2.5); `getFollowUpChains`, `sendReminderSms`, `getReminderSmsStatus` — faqat API (frontend), servis sifatida eksport qilinmaydi.
 21. 6.10.2: butun band S.3 dagi kanonik nomlar bilan qayta yoziladi; «`Deal.autoMessageCounter` olib tashlash tavsiya» → «olib tashlandi (S.8)».
 22. 6.11.2: yangi qoidalar kodlari qo'shiladi.
-23. 6.12: `automation.formSms`, `automation.missedCall`, `automation.reminderSms`, `automation.reports` S.6 bo'yicha; seed jadvaliga `order_delivered_sms` (ikkalasi, o'chiq), `attendance_staff_not_started`, `attendance_field_not_checked_in` (yoqiq).
+23. 6.12: `automation.formSms`, `automation.missedCall`, `automation.reminderSms`, `automation.reports` S.6 bo'yicha; seed jadvaliga `order_delivered_sms` (ikkalasi, o'chiq), `attendance_staff_not_started` (yoqiq).
 24. 6.6.18: `registerCleanupJob({ key: '6.housekeeping', module: 6, everyHours: 24, … })`.
 
 ### S.9.10. `tz/09-modul-7-analitika.md`
@@ -1244,32 +1187,32 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 6. 7.8.2: `FILES_DIR` izohi S.7; fayllar zaxirasi faqat `STORAGE_DRIVER=local` da.
 7. 7.9.1: `registerDataEntity` `lib/` da; 7.9.3 `clientsService.importClient` → `importClient`, `exportRows` → `exportClientRows`; 7.9.4 ruxsat `products.manage`, `source = CSV`, ustunlar 4.5.4.
 8. 7.10: `renderHtmlToPdf` `lib/pdf.ts` da; `PRICE_LIST` ni 4-modul ro'yxatdan o'tkazadi.
-9. 7.11.1: «Kutilmoqda» qatorlari aniq ishlar bilan: 2 `2.files.unattached` (24 soat); 3 `3.notifications`; 4 — tozalash yo'q; 5 `5.activity` (400 kun); 6 `6.housekeeping`; 8 `8.catalog.images` (biriktirilmagan, 24 soat); 9 `9.webhookInbox` (14/30 kun), `9.coachReports` (60 kun), `9.metaPermissionChecks` (30 ta), `9.sandboxOutbox` (7 kun). Chek rasmlari va qo'ng'iroq yozuvlari tozalanmaydi.
+9. 7.11.1: «Kutilmoqda» qatorlari aniq ishlar bilan: 2 `2.files.unattached` (24 soat); 3 `3.notifications`; 4 — tozalash yo'q; 5 `5.activity` (400 kun); 6 `6.housekeeping`; 8 — tozalash yo'q; 9 `9.webhookInbox` (14/30 kun), `9.coachReports` (60 kun), `9.metaPermissionChecks` (30 ta), `9.sandboxOutbox` (7 kun). Chek rasmlari va qo'ng'iroq yozuvlari tozalanmaydi.
 10. 7.13: `data.job_finished` → 7 o'zi `notify(DATA_JOB_FINISHED)`.
 11. 7.14: `products.import`, `products.export` olib tashlanadi; `clients.import` 1-modul kaliti sifatida qoladi.
 12. 7.15: `analytics.dailyPlan` qo'shiladi; `monitor.ignored` izohi.
 13. 7.7.6: `EXTERNAL_CHECKS_ENABLED` standarti `INTEGRATIONS_MODE = live`.
 14. Yangi 7.21 «Boshqa modullarga beriladigan servislar»: `getStaffDailyMetrics`, `getTeamDailyAverages`, `getSalesToday`, `getStaffPlan` (S.3.8); 6-modulga bo'limlar `daily_summary.employees`, `morning_plan.plan`, `morning_plan.weekCompare`.
 
-### S.9.11. `tz/10-modul-8-kuryer-usta-katalog.md`
-1. 8.1 «Kirmaydi»: «Telegram bot … 9-modul» — 8-modul Telegram'ga faqat `notifyUserExternal` orqali yozadi.
-2. 8.2.3: `BOT_PERMISSIONS` S.5.3 (`attendance.self` qo'shiladi); `resolveBotActor` 9-modul ichki funksiyasi.
-3. 8.2.6: matn S.2.4 ga almashtiriladi: rasmlar `createFileFromStream({ purpose: 'CATALOG_IMAGE' | 'SHOP_BANNER', visibility: 'PUBLIC' })`, havola `publicFileUrl`; `UPLOAD_DIR` → `FILES_DIR`.
-4. 8.4.3: `getOrderForDelivery` → `orders.getDeliveryContext`; `collectableUzs` → `cashToCollectUzs`; `isBotLinked` → `isUserExternalConnected`; mijoz xabari `sendSystemMessage({ authorType: 'AUTO', purpose: 'DELIVERY_STATUS', target: 'DEFAULT', allowedChannels: <SMS'siz kanallar>, idempotencyKey: 'delivery:{id}:{status}' })`.
-5. 8.4.8: `notify({ type, userIds, data })`; turlar `DELIVERY_DELIVERED`, `DELIVERY_DELIVERED_SHORT`, `DELIVERY_RETURNED`, `COURIER_INACTIVE` (`registerNotificationType`).
-6. 8.6: kuryer kartochkasi 8-modul tinglovchisi orqali `notifyUserExternal(courierId, { code: 'delivery.card', params, buttons })`; «Keldim» vaqti `getTodayAttendance`.
-7. 8.7.5, 8.8.3: `registerPayrollSource('WORKS', { getMonthWorks })`; yetkazish yopilganda va usta ishi o'zgarganda `payroll.work_changed { userId, month }`; `staff.activity` o'rniga `recordActivity({ kind: 'EXTERNAL', source: 'courier' | 'masterBot', inZone })`.
-8. 8.8.1: `attendance.state` qiymatlari 5-modulniki.
-9. 8.8.3: `registerReportSection` bilan `daily_summary.couriers`, `daily_summary.masters`, `team_digest.couriersOnRoad`.
-10. 8.9.11: `registerCatalogAiExtractor`, `registerCatalogTranslator` → `getAiProvider()?.run('CATALOG_IMPORT' | 'CAR_NAME_TRANSLATE')`; limit `ai.limits.catalog`.
-11. 8.9.12: `CatalogImage` `fileId`/`thumbFileId`; `registerCleanupJob({ key: '8.catalog.images', module: 8, everyHours: 24, … })`.
-12. 8.10.2: OTP `sms.sendAutomated('SHOP_OTP', { refId: <otp id>, phone, text })` (`lib/sms`); `registerSmsSender` olib tashlanadi; HMAC kaliti `ENCRYPTION_KEY` dan HKDF (S.7).
-13. 8.10.5: `createExternalOrder` → `orders.createExternal({ source: 'SHOP', … })`; xodimlarga `notify(SHOP_ORDER_CREATED)`.
-14. 8.10.6: `cancelExternalOrder` → `orders.cancel`; telefon almashtirish `replaceClientPhones`.
-15. 8.11: `staff.activity` o'chiriladi; `payroll.work_changed` qo'shiladi; `MASTER_WORK_PENDING` bildirishnomasi.
-16. 8.12: ikkala jadval S.3 bilan almashtiriladi.
-17. 8.14: `limits.catalogAi` qatori olib tashlanadi (`ai.limits.catalog`, 9).
-18. 8.15: `CatalogImage`, `ShopBanner` o'zgarishlari.
+### S.9.11. `tz/10-modul-8-mobil-dokon.md`
+1. (Olib tashlandi, S.10, 52-qaror.)
+2. (Olib tashlandi, S.10, 52-qaror.)
+3. 8.2.1: matn S.2.4 ga almashtiriladi: bannerlar `createFileFromStream({ purpose: 'SHOP_BANNER', visibility: 'PUBLIC' })`, havola `publicFileUrl`; `UPLOAD_DIR` → `FILES_DIR`.
+4. (Olib tashlandi, S.10, 52-qaror.)
+5. (Olib tashlandi, S.10, 52-qaror.)
+6. (Olib tashlandi, S.10, 52-qaror.)
+7. (Olib tashlandi, S.10, 52-qaror.)
+8. (Olib tashlandi, S.10, 52-qaror.)
+9. (Olib tashlandi, S.10, 52-qaror.)
+10. (Olib tashlandi, S.10, 52-qaror.)
+11. (Olib tashlandi, S.10, 52-qaror.)
+12. 8.3.2: OTP `sms.sendAutomated('SHOP_OTP', { refId: <otp id>, phone, text })` (`lib/sms`); `registerSmsSender` olib tashlanadi; HMAC kaliti `ENCRYPTION_KEY` dan HKDF (S.7).
+13. 8.3.5: `createExternalOrder` → `orders.createExternal({ source: 'SHOP', … })`; xodimlarga `notify(SHOP_ORDER_CREATED)`.
+14. 8.3.6: `cancelExternalOrder` → `orders.cancel`; telefon almashtirish `replaceClientPhones`.
+15. (Olib tashlandi, S.10, 52-qaror.)
+16. 8.5: ikkala jadval S.3 bilan almashtiriladi.
+17. (Olib tashlandi, S.10, 52-qaror.)
+18. 8.8: `ShopBanner` o'zgarishlari.
 
 ### S.9.12. `tz/11-modul-9-integratsiyalar.md`
 1. 9.1 «Kirmaydi»: «Mijozlar mobil do'koni … qilinmaydi» → «8-modulda (o'chiq); 9-modul faqat `SHOP_OTP` SMS'ini beradi».
@@ -1293,7 +1236,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 19. 9.13.3: jadval `registerRule('coach_daily')` (6); ko'rsatkichlar `getStaffDailyMetrics({ userIds, date })`; reja `getStaffPlan` (`analytics.dailyPlan`).
 20. 9.13.4: band «Ertalabki reja 6-modul `morning_plan`; 9 `registerReportSection('morning_plan', 'strategy')`» ga qisqartiriladi.
 21. 9.14.2: `registerExternalNotifier` S.2.8 (`code` + `params`, matnni adapter yasaydi, `buttons`, natija enum).
-22. 9.14.3: servis nomlari S.3 bo'yicha (`listTasksForDigest`, `listAwaitingReply`, `listDayOffOptions`/`setDayOff`/`cancelDayOff`, `attendanceReminders.teamDigest`, `getCouriersOverview`, `getMastersOverview`, `getSalesToday`, `listOpenTasksSummary`, `attendanceService.checkIn/checkOut`, `addListedWork`/`addFreeWork`, `listMyDeliveries`, `completeDelivery(actor, code, { cashCollectedUzs })`, `returnDelivery(actor, code, { reasonCode, reasonText })`, `getMyCash`).
+22. 9.14.3: servis nomlari S.3 bo'yicha (`listTasksForDigest`, `listAwaitingReply`, `listDayOffOptions`/`setDayOff`/`cancelDayOff`, `attendanceReminders.teamDigest`, `getSalesToday`, `listOpenTasksSummary`).
 23. 9.15.3: `form.submitted` ni 9 o'zi chiqarmaydi → `recordExternalFormSubmission` (1).
 24. 9.17.1: `PaymentProvider` → `PaymentProviderAdapter` (4.10.4, `createPaymentUrl`); `markPaymentCancelled` → `markCancelled`; `getForPayment`.
 25. 9.18: 1C chaqiruvlari `products.upsertFromExternal`, `products.removeMissingExternal`, `warehouses.ensure`, `fx.setRate`, `upsertVehicleModels`, `clientBalances.upsertExternal`, `orders.createExternal`/`confirmExternal`.
@@ -1302,7 +1245,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 28. 9.24.2: `session.revoked`/`auth.logout` qatori o'chiriladi (push 3-modulda).
 29. 9.24.3–9.24.4: S.3.10 va S.3 bo'yicha qayta yoziladi.
 30. 9.25: simulyatsiya `channels.simulate`.
-31. 9.26: S.6 bo'yicha (`sms.*`, `meta.capi`, `ai.receipts`, `ai.limits.catalog`, olib tashlanganlar).
+31. 9.26: S.6 bo'yicha (`sms.*`, `meta.capi`, `ai.receipts`, olib tashlanganlar).
 32. 9.27: `Integration`, `SmsDispatch` o'zgarishlari; `PushSubscription` olib tashlanadi.
 33. `registerCleanupJob({ key, module: 9, everyHours: 24, … })` kalitlari: `9.webhookInbox`, `9.coachReports`, `9.metaPermissionChecks`, `9.sandboxOutbox`.
 
@@ -1331,7 +1274,7 @@ Har band: **qaysi joy → nima qilinadi**. «Almashtirish» — eski matn o'chir
 | `07-modul-5-xodimlar.md` | 13 |
 | `08-modul-6-avtomatika.md` | 24 |
 | `09-modul-7-analitika.md` | 14 |
-| `10-modul-8-kuryer-usta-katalog.md` | 18 |
+| `10-modul-8-mobil-dokon.md` | 18 |
 | `11-modul-9-integratsiyalar.md` | 33 |
 | `12-frontend.md` | 10 |
 | **Jami** | **224** |
@@ -1348,7 +1291,7 @@ Har qaror: **ziddiyat → qaror → sabab**.
 3. **Ikki webhook yo'li** (2-modul `/api/webhooks/:channel/:accountId`, 9-modul `/api/hooks/…` + `WebhookInbox`) → yagona kirish 9-modul `WebhookIntake`, qayta ishlash 2-modul `processInboundEvent`. Sabab: imzo, takror va navbat bir joyda; Payme, PBX, Eskiz kabi kanal bo'lmagan provayderlar ham shu yo'lda.
 4. **Ikki `ChannelAdapter` interfeysi** (2.10.2 va 9.3.1) → 2-modulniki kanonik, 9-modulning `checkSendable` ogohlantirishlari ixtiyoriy `preflight`ga, `ChannelSendError` turlari `SendResult`ga. Sabab: yadro va TEST adapter 2-modulda yozilgan va testlanadi; adapter yadroga moslashadi, aksincha emas.
 5. **`ChannelAccount` (2) va `Integration` (9) bir xil narsani saqlaydi** (segment, standart akkaunt, kalit, holat) → `Integration` — ulanish, kalit, holat; `ChannelAccount` — kanal akkaunti, `leadSourceId` orqali segment, `isDefault`; ular `ChannelAccount.integrationId` bilan bog'lanadi. Sabab: `ClientIdentity.accountId` va `Message.channelAccountId` 2-modulda; maxfiy kalitlar bitta jadvalda.
-6. **`File` egaligi**: 2, 4, 8 uchta interfeys yozgan, 8-modul «hech kim belgilamagan» degan → drayver `lib/storage` (0), `File` jadvali va servis 2-modulda; `PUBLIC` ko'rinish qo'shildi. Sabab: do'kon mehmonlari va katalog rasmlari sessiyasiz ochilishi kerak, imzolangan havola esa sessiyaga bog'liq.
+6. **`File` egaligi**: 2, 4, 8 uchta interfeys yozgan, 8-modul «hech kim belgilamagan» degan → drayver `lib/storage` (0), `File` jadvali va servis 2-modulda; `PUBLIC` ko'rinish qo'shildi. Sabab: do'kon mehmonlari va bannerlar sessiyasiz ochilishi kerak, imzolangan havola esa sessiyaga bog'liq.
 
 **Pul, SMS, sinov rejimi**
 7. **Ikki sinov rejimi kaliti** (`EXTERNAL_SEND_MODE=mock`, `INTEGRATIONS_MODE=sandbox`) va `MOCK` xabar holati → faqat `INTEGRATIONS_MODE`; sandbox xabari `SENT` + `payload.sandbox`. Sabab: bitta chegara, bitta kalit; yangi holat qo'shish 2-modulning holat mashinasini buzardi.
@@ -1390,13 +1333,13 @@ Har qaror: **ziddiyat → qaror → sabab**.
 37. **Ertalabki reja ikki marta yuborilardi** (6 `morning_plan`, 9 `coach.morning`) → faqat 6; 9 `strategy` bo'limini beradi; reja formulasi 7-modulda (`getStaffPlan`, `analytics.dailyPlan`). Sabab: xodimga bir xabar; reja AI'siz ham hisoblanadi.
 38. **Davomat eslatmalarini kim ishga tushiradi** (5: «6-modul»; 6.2: «5 `registerRule` bilan») → 6-modul qoidalari 5-modul shartlarini chaqiradi. Sabab: 5-modul 6-moduldan oldin quriladi.
 39. **Web Push ikki joyda** (3: VAPID `.env`, `PushSubscription`; 9: VAPID bazada, o'z `PushSubscription`) → 3-modul; 9 faqat FCM transporti. Sabab: push 3-modul bilan birga kerak; 9 eng oxirida quriladi.
-40. **Hisobot bo'limlari** 1, 3, 4, 5 tomonidan `registerReportSection` bilan berilishi kerak edi, lekin ular 6-moduldan oldin → 6-modul ularning servislarini o'zi chaqiradi; 7, 8, 9 ro'yxatdan o'tkazadi.
-41. **`staff.activity` hodisasi va `recordActivity`** bir ishni qiladi → `recordActivity` (to'g'ridan-to'g'ri). **`payroll.work_changed`** 5 kutgan, 8 chiqarmagan → 8 chiqaradi.
+40. **Hisobot bo'limlari** 1, 3, 4, 5 tomonidan `registerReportSection` bilan berilishi kerak edi, lekin ular 6-moduldan oldin → 6-modul ularning servislarini o'zi chaqiradi; 7 va 9 ro'yxatdan o'tkazadi.
+41. **`staff.activity` hodisasi va `recordActivity`** bir ishni qiladi → `recordActivity` (to'g'ridan-to'g'ri). (`payroll.work_changed` qismi olib tashlandi, 52-qaror.)
 42. **Davomat holati uch xil nomda** (7 `ARRIVED/ABSENT`, 8 `CHECKED_IN/…`, 5 `AT_WORK/NOT_ARRIVED`) → 5-modulniki.
-43. **Kuryer va ustaning bot orqali davomati** uchun ruxsat yo'q edi (CRM ruxsati bo'sh) → `BOT_PERMISSIONS` ga `attendance.self`.
+43. (Olib tashlandi: kuryer va usta loyihadan chiqarildi, 52-qaror.)
 44. **1C qarzlari** egasiz (`upsertWholesaleDebts`, 1.4.6 «integratsiyada qo'shiladi») → 4-modul `ClientExternalBalance` va `getClientBalance`. Sabab: qarz pul ma'lumoti, buyurtmalar va nasiya 4-modulda.
 45. **`isTest` do'kon buyurtmalari** 8 talab qilgan, 4 bilmagan → `Order.isTest`, analitika, oylik va xaridlar hisobidan chiqariladi.
-46. **«Adminlar» to'rt xil ruxsat bilan aniqlanadi** (`automation.adminAlerts`, `deliveries.manage`, `notifications.allClients`, `monitor.read`) → saqlanadi, har biri o'z sohasi uchun (S.5.2 izohlari). Sabab: kompaniya bitta sohadagi xabarlarni boshqa admin'ga berishi mumkin; rollar o'zgarmasdan sozlanadi.
+46. **«Adminlar» uch xil ruxsat bilan aniqlanadi** (`automation.adminAlerts`, `notifications.allClients`, `monitor.read`; `deliveries.manage` 52-qaror bilan olib tashlandi) → saqlanadi, har biri o'z sohasi uchun (S.5.2 izohlari). Sabab: kompaniya bitta sohadagi xabarlarni boshqa admin'ga berishi mumkin; rollar o'zgarmasdan sozlanadi.
 
 **Nomlar**
 47. Birlashtirish konteksti: `dealRemap` (2) / `dealMoves` (3) → `dealMoves`.
@@ -1404,3 +1347,7 @@ Har qaror: **ziddiyat → qaror → sabab**.
 49. `CANCELED`/`CANCELLED`, `dedupKey`/`dedupeKey` → `CANCELLED`, `dedupeKey` (ko'pchilik modullar shunday yozgan).
 50. Holat kuzatuvini o'chirish uch joyda (`Integration.isMonitored`, `monitoring.mutedKeys`, `monitor.ignored`) → faqat `monitor.ignored` (7).
 51. `Deal.autoMessageCounter` → olib tashlandi; hisob `RuleFiring`dan (6.16, 3-qaror). `stageChangedManuallyAt` faqat xodim o'zgartirganda.
+
+### Loyiha egasi qarori (16.12.2026)
+52. **16.12.2026, loyiha egasi qarori:** «Pochta hisoblash» (4-modul), «Katalog (FMSI)» va «Kuryer va usta» (8-modul) hamda ularga bog'liq hamma narsa (rollar `MASTER`/`COURIER`, `BOT_PERMISSIONS`, `WORKS` oylik manbasi va S.2.12 registri, bot orqali Keldim/Ketdim, `EXTERNAL` faollik, kuryer/usta botlari, hisobot bo'limlari, `CATALOG_*` AI vazifalari) loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shartnomadan tegishli servislar, hodisalar (`delivery.*`, `courier.*`, `master_work.*`, `catalog.*`, `payroll.work_changed`), ruxsatlar, sozlamalar, bildirishnoma turlari va jadvallar olib tashlandi; S.9 dagi tegishli bandlar «olib tashlandi» deb belgilandi (raqamlar havolalar uchun saqlandi). 8-modulda faqat mobil do'kon qoldi (`10-modul-8-mobil-dokon.md`).
+

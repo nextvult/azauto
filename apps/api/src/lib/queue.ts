@@ -19,6 +19,20 @@ export const QUEUES = {
   outbound: 'outbound',
   media: 'media',
   conversations: 'conversations',
+  // 3-modul (3.20): vazifa fon ishlari va push yuborish.
+  tasks: 'tasks',
+  push: 'push',
+  // 4-modul (4.13.3): prays-list tayyorlash.
+  sales: 'sales',
+  // --- 5-modul --- faollik flush, avtomatik «ketdi», tozalash.
+  staff: 'staff',
+  // --- 7-modul (7.12) ---
+  analytics: 'analytics',
+  monitor: 'monitor',
+  backup: 'backup',
+  data: 'data',
+  print: 'print',
+  cleanup: 'cleanup',
 } as const;
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
 

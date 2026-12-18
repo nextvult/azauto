@@ -64,20 +64,16 @@ describe('POST /auth/login — kirish (0.6.3)', () => {
     expect(again.status).toBe(200);
   });
 
-  it("noto'g'ri parol, yo'q login, faol emas, o'chirilgan, MASTER va COURIER — bir xil 401", async () => {
+  it("noto'g'ri parol, yo'q login, faol emas, o'chirilgan — bir xil 401", async () => {
     const ok = await createUser({ login: 'okuser' });
     await createUser({ login: 'inactive', isActive: false });
     await createUser({ login: 'deleted', deletedAt: new Date() });
-    await createUser({ login: 'master', role: 'MASTER' });
-    await createUser({ login: 'courier', role: 'COURIER' });
 
     const attempts = [
       { login: ok.login, password: 'wrong-password' },
       { login: 'nobody', password: DEFAULT_PASSWORD },
       { login: 'inactive', password: DEFAULT_PASSWORD },
       { login: 'deleted', password: DEFAULT_PASSWORD },
-      { login: 'master', password: DEFAULT_PASSWORD },
-      { login: 'courier', password: DEFAULT_PASSWORD },
     ];
     const bodies = [];
     for (const a of attempts) {
@@ -92,7 +88,7 @@ describe('POST /auth/login — kirish (0.6.3)', () => {
 
     // auth.login_failed auditga faqat login matni bilan yoziladi.
     const failed = await prisma.auditLog.findMany({ where: { action: 'auth.login_failed' } });
-    expect(failed).toHaveLength(6);
+    expect(failed).toHaveLength(4);
     expect(JSON.stringify(failed)).not.toContain(DEFAULT_PASSWORD);
     expect(JSON.stringify(failed)).not.toContain('wrong-password');
   });

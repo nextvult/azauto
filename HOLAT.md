@@ -1,36 +1,64 @@
 # HOLAT — ish jurnali
 
-## >>> KEYINGI CLAUDE UCHUN (15.12.2026) <<<
+## >>> KEYINGI CLAUDE UCHUN (16.12.2026, ~16:40 — foydalanuvchi so'rovi bilan TO'XTATILDI) <<<
 1. `CLAUDE.md` ni o'qing (qoidalar, stack, muhit, git va portfolio tartibi).
-2. **Tayyor:** 0-modul (asos), 1-modul (mijozlar va lidlar) va 2-modul (suhbatlar). 256 ta test o'tadi. TZ to'liq: `tz/00`–`tz/13`. `tz/13-shartnomalar.md` ustun turadi.
-3. **Keyingi ish: 3-modul (Vazifalar va bildirishnomalar) kodi** — `tz/05-modul-3-vazifalar.md` + shartnoma S.3.4 va S.4. Quruvchi agent (Opus/high) yozadi; asosiy sessiya tekshiradi (`pnpm typecheck && pnpm lint && pnpm test && pnpm format:check`), mazmun bo'yicha batafsil commitlar qiladi va `miraziz` branchiga push qiladi.
-4. Keyin modullar ketma-ket: 4 → 5/7/8 (parallel mumkin) → 6. Integratsiyalar (9) eng oxirida.
-5. **Har bosqich oxirida to'xtab, foydalanuvchiga hisobot bering.** Foydalanuvchi bilan o'zbekcha, qisqa gaplashing.
-6. Lokal xizmatlar: `scripts/dev-services.sh start` (PostgreSQL parol `1`, Redis).
+2. **`miraziz` da tayyor va push qilingan:** 0–4-modullar (429 test). TZ to'liq: `tz/00`–`tz/13`, `tz/13-shartnomalar.md` ustun.
+3. **5, 6, 7, 8-modullar hali `miraziz` da YO'Q** — ular lokal git worktree'larda, lokal commitlarda (push qilinmagan). **Worktree'larni va branchlarni o'chirmang** (`git worktree list`). Hammasi `311d371` dan boshlangan.
+
+   | Modul | Worktree (`.claude/worktrees/…`) / branch | Commitlar | Holat |
+   |---|---|---|---|
+   | 5 Xodimlar | `agent-ac2ec1186964d5e26` / `worktree-agent-ac2ec1186964d5e26` | `c6a1201` qurish, `400743b` tuzatish | ✅ **tayyor**: tekshirildi (jiddiy xato yo'q, oylik misollari aynan), 15 band tuzatildi, 489 test 2 marta o'tdi |
+   | 7 Analitika, zaxira, import | `agent-ab4b28db911e350d9` / `worktree-agent-ab4b28db911e350d9` | `41011d1` qurish (487 test 2 marta), `d26bfa8` **yarim** | tekshiruv-tuzatish o'rtada to'xtatildi |
+   | 8 Kuryer, usta, katalog, do'kon | `agent-a6430b7fdc8fa99ca` / `worktree-agent-a6430b7fdc8fa99ca` | `33715dc` qurish (548 test 2 marta), `6f3749e` **yarim** | tekshiruv-tuzatish o'rtada to'xtatildi |
+   | 6 Avtomatika | `agent-a0e906ffd49fd56e4` / `worktree-agent-a0e906ffd49fd56e4` | `c6a1201` ustida, `dd8a364` **yarim** (24 fayl) | qurish o'rtada to'xtatildi, testlar o'tmagan |
+   | Oraliq birlashma | `agent-a06d00b3a2549612e` / **`integ-578`** | `fee7789` = miraziz + 5 + 7 + 8 + 5-tuzatish, to'qnashuvlar hal qilingan | to'liq test o'tkazilmagan (birinchi yurgizishda yiqilishlar bor edi, sababi tekshirilmagan) |
+
+   «Yarim» commitlar to'xtatish paytida `git add -A` bilan saqlandi: kompilyatsiya bo'lmasligi mumkin. Ularni ko'rib, davom ettiring yoki `git reset --hard HEAD~1` bilan tashlang.
+
+3a. **16.12 loyiha egasi qarori: pochta hisoblash, Katalog (FMSI), kuryer va usta (MASTER/COURIER rollari, ularning oyligi va davomati, botlari) loyihadan olib tashlandi.** TZ yangilangan (`95519c3`); `tz/10` endi `tz/10-modul-8-mobil-dokon.md` — 8-moduldan faqat mobil do'kon qoldi. Koddan olib tashlanadiganlar ro'yxati `95519c3` commitidagi TZ «Qarorlar»ida va tz/13 S.6.2 da. `miraziz` (0–4-modul) kodini Tozalovchi-kod agenti tozalayapti. **Worktree'larda:** 5-modul (`400743b`) dan kuryer/usta qismlari (WORKS oylik manbasi, `BOT_GPS`, `EXTERNAL` faollik, `fieldNotCheckedIn`, MASTER/COURIER kuzatuvi) olib tashlanadi; 8-moduldan (`33715dc`/`6f3749e`) faqat `modules/shop/` va unga keraklilari olinadi, `delivery/`, `master/`, `catalog/` olinmaydi; 6 va 7 dagi kuryer/usta/katalog hisobot bo'limlari va tozalash ishi ham. Shuni birlashtirish bosqichida (`integ-578`) qiling. **Kod tozalandi** (`miraziz`, 16.12): pochta, `MASTER`/`COURIER`, `CATALOG_IMAGE`, `Product.catalogNormalized`, 1-modul `findClientsByVin`/`getClientDefaultAddress`, 4-modul `getDeliveryContext` va `productLookup` katalog metodlari; migratsiya `20261216090000_remove_postal_courier_catalog`; endi 424 test (411 api + 13 shared). **Diqqat (birlashtirishda):** bu migratsiya vaqt bo'yicha 5/7/8 migratsiyalaridan OLDIN turadi — ularning SQL'ida `MASTER`/`COURIER`, `CATALOG_IMAGE` yoki `catalogNormalized` ishlatilsa (masalan 5-modul backfill'i, 8-modul indekslari), o'sha qatorlarni olib tashlang; `integ-578` ni `miraziz` ning yangi holatiga qayta asoslang (merge). `pnpm lint` endi `.claude/` ni tekshirmaydi (ilgari worktree'lar sabab OOM bo'lardi).
+3b. **16.12 kech (foydalanuvchi: «modul bo'yicha davom et»):** 7-modul tekshiruv-tuzatish TUGADI — `33e2519` (1 jiddiy: mas'ul almashganda analitika butun mijoz bo'yicha qayta hisoblanmasdi; 6 o'rta: zaxira havolasi bir martalik, S3 https/timeout/multipart, osilgan zaxira qulfi, bloklangan xodim nomidan import; 497 test 2 marta; import 384 MB heap bilan +91 MB). **Moslashtiruvchi** agenti `integ-578` da: miraziz'ni merge → 8-moduldan faqat do'kon, 5-moduldan kuryer/usta olib tashlash → migratsiyalarni moslash → `33e2519` ni merge → to'liq test. Keyin: do'kon tekshiruvi, 6-modul `integ-578` ustida, 9-modul. 7-modul «Qarorlar»i uchun ro'yxat Tekshiruvchi-tuzatuvchi-7 hisobotida (tz/09 ga yozilsin: qo'ng'iroqlar `Message` dan 9-modulgacha; buyurtma qidiruvi raqam oralig'i; TZ'da yo'q cheklovlar — import 1M qator, katak 5000 belgi, sarlavha 300 — egasi tasdiqlashi kerak; bir martalik zaxira havolasi; `WORKER_MAX_OLD_SPACE_MB` 384, `scripts/worker.mjs`; S3 multipart 64 MiB; http faqat lokal).
+3c. **18.12: 5, 7, 8 (faqat do'kon) `miraziz` ga birlashtirildi va push qilindi — `f63aa0a`** (589 api + 13 shared test, deadlock yo'q; dev baza `migrate deploy` bilan yangilandi). Endi 0–5, 7, 8 `miraziz` da. Ishlayotgan agentlar: **Quruvchi-6** (`agent-a0e9…` worktree, `dd8a364` ustiga miraziz'ni merge qilib 6-modulni tugatadi, `m6.env`); **Tekshiruvchi-tuzatuvchi-8** (`agent-a643…` worktree, yangi branch `shop-review` = miraziz, faqat do'kon, `m8.env`); **Tahrirchi-Qarorlar** (asosiy papkada, faqat `tz/07`, `tz/09`, `tz/04` «Qarorlar»). Keyin: do'kon va 6-modulni `miraziz` ga, 9-modul, frontend bilan `main` (oldidan to'xtab hisobot). Yuqoridagi 3-band jadvalidagi worktree ma'lumotlari endi tarixiy.
+3d. **18.12 (tezlashtirish, limit tejab): 3 agent parallel.** (1) **Tekshiruvchi-tuzatuvchi-6** — `agent-a0e9…` worktree (Quruvchi-6: `b7e3417`, `63a35b9` = 6-modul + miraziz; 741 test), `m6.env`. (2) **Quruvchi-9** (Opus) — yangi worktree, `63a35b9` ustida, `m9.env` (baza `azauto_m9_*`, Redis 5, perf 6). (3) **So'rovchi** (Sonnet) — yangi worktree, miraziz ustida, Abdullohning `BACKENDGA-SOROVLAR.md` so'rovlari (№1, №5 birinchi), `req.env` (baza `azauto_req_*`, Redis 7); javoblar `scratchpad/sorovlar-javob.md` ga. Birlashtirish tartibi: 6 → so'rovlar → 9; keyin `FRONTEND.md` orqali Abdullohga javoblar; keyin backend + frontend → `main` (oldidan to'xtab hisobot).
+4. **Davom ettirish tartibi:**
+   1. 7 va 8: yarim commitni `git show --stat` bilan ko'rib, tekshiruv-tuzatishni qayta ishga tushirish (bitta agent: TZ bilan solishtirish + tuzatish). Topshiriqlar: 7 — import xotirasi (100k qatorda worker RSS +399 MB, chegara 150; `WORKER_MAX_OLD_SPACE_MB` env, standart 384), CLIENTS shabloni `sample`; 8 — `BOT_PERMISSIONS` ga 5-modul uchun `attendance.self` va `payroll.readOwn` (TZ 5.16, S.5.3), `order.delivered` → `COMPLETED` testi, «cobalt» qidiruvi p95 ~145 ms (chegara 200).
+   2. Tuzatishlarni `integ-578` ga merge → to'liq test 2 marta (`timeout` ≥ 900) + `grep -c "deadlock detected" ~/.local/share/azauto/pg.log`.
+   3. 6-modulni `integ-578` ustiga ko'chirib tugatish (7/8 registrlari endi mavjud) → tekshiruv-tuzatish.
+   4. 9-modul `integ-578` ustida (foydalanuvchi «hammasini parallel» degan).
+   5. `integ-578` → `miraziz`: mazmun bo'yicha commitlar, TZ «Qarorlar» (tz/07, tz/08, tz/09, tz/10), push.
+   6. **Foydalanuvchi so'ragan:** `miraziz` + `origin/abdulloh` → `main`: backend va frontend testlari, `pnpm --filter @azauto/web build`, API + web ni ishga tushirib brauzerda tekshirish. **`main` ga push qilishdan oldin to'xtab hisobot.** Abdullohga xabar `FRONTEND.md` boshida yozilgan.
+5. **Muhit (parallel agentlar):** `/tmp/claude-1000/s/604662619329/scratchpad/m{5,6,7,8}.env` va `int.env` (scratchpad o'chib ketgan bo'lsa qayta yarating). Bazalar `azauto_m{5,6,7,8}_{dev,test}`, `azauto_int_{dev,test}`, perf `azauto_perf_m{5,7,8}`. Redis: m5 11, m6 3/4 (perf 2), m7 13 (perf 9), m8 14 (perf 10), int 1, asosiy test 15. Agent har bash'da o'z `.env` faylini `source` qiladi.
+6. **Qarorlar «Qarorlar» bandiga yozilishi kerak** (agentlar hisobotidan, hali TZ'ga yozilmagan):
+   - 5-modul: qo'ng'iroqning har daqiqasi faollik nuqtasi (5.7.1 matni tuzatilsin); `live=true` admin bo'lmaganda e'tiborsiz; oklad oy oxiridagi jadval versiyasidan, me'yor har kun o'z versiyasidan; `EXTERNAL` zonada faollik → `AUTO_GPS`; `trackActivity` javobdan keyin ishlaydi; 4xx/5xx faollik, 401 emas; qotirilgan kunga kech faollik yozilmaydi; rol o'zgarsa yangi versiya `validFrom = bugun`; Redis xatosida ping 204; DST uchun `dayClock`; 2-modul `listInboundForPenalty` 5-modul uchun o'zgartirildi (`occurredAt`, javob ta'rifi) — S.1.2 istisnosi. **Ochiq:** rol o'zgargan xodim ro'yxatda ko'rinmaydi (versiyada rolni saqlash kerak — sxema qarori); 3 kundan eski kunga admin IN qo'ysa worker qayta ishga tushguncha ochiq; GPS va `X-User-Action` ga ishonish (ochiq xavf); jarima ikki marta bosilsa ikki marta.
+   - 7-modul: rollup iflos kaliti kunlik tranzaksiya ichida o'chiriladi; buyurtma qidiruvi raqam oraliqlari bilan; o'z SigV4 S3 klienti (haqiqiy S3 bilan sinalmagan); `dataConfig.maxRows` 1M; `print.engine` 24 soat kesh; `PRINT_TYPE_UNKNOWN` 400; `updateSettings` ga `internal`, `apiWritable:false`; `clients.list.ts` CSV `lib/csv.ts` dan.
+   - 8-modul: `Delivery` da Order/Client FK yo'q; ochiq do'konga rate limit (manbada yo'q — asoslash kerak); `JWT_SHOP_SECRET` yo'q → do'kon o'chiq; narxsiz tovar 0; optom hisobni «o'chirish» = bloklash; OE ≥ 4 belgi; `ai.limits` 60/150; rasm tozalash va tarjimani 8-modul o'zi rejalashtiradi.
+7. **Ochiq:** Abdullohning 38 so'rovi (`origin/abdulloh:apps/web/BACKENDGA-SOROVLAR.md`; №1 shared javob sxemalari, №5 `/auth/refresh`/`logout` 426 dan ozod) — birlashtirishdan keyin. Beqaror test `notifications.test.ts` «bir mijozdan 5 ta xabar» (16.12 da bir marta yiqilgan). Foydalanuvchiga savol: `getReconciliation` dona va `NEW` buyurtmalarni qarzga qo'shsinmi. Serverda Chromium kerak (PDF).
+8. **Har bosqich oxirida to'xtab, foydalanuvchiga hisobot bering.** O'zbekcha, qisqa. Lokal xizmatlar: `scripts/dev-services.sh start`. Frontend — Abdulloh (`abdulloh` branch, faqat `apps/web/`); backend sessiyasi `apps/web/` ga yozmaydi.
 
 ### Nima qilyapmiz
 KALODKA CRM'ga o'xshash CRM'ni noldan quryapmiz. Bu qayta ishlatiladigan shablon: keyingi mijoz uchun kod o'zgarmaydi, faqat sozlamalar o'zgaradi. Avval backend, keyin frontend (dizaynni boshqa dasturchi beradi). Loyiha foydalanuvchining portfoliosi, shuning uchun commitlar batafsil yoziladi.
 
-### Qancha qoldi (10 ta moduldan 3 tasi tayyor)
+### Qancha qoldi (10 ta moduldan 5 tasi `miraziz` da; 5 tayyor worktree'da)
 | Modul | TZ fayli | Holati | Taxminiy vaqt |
 |---|---|---|---|
 | 0 Asos | 02 | ✅ | — |
 | 1 Mijozlar va lidlar | 03 | ✅ | — |
 | 2 Suhbatlar (inbox, xabarlar, fayllar) | 04 | ✅ | — |
-| 3 Vazifalar va bildirishnomalar | 05 | ⏭ keyingi | 40–60 daq |
-| 4 Sotuv (buyurtma, to'lov, qoldiq, fx) | 06 | ⏳ | 60–90 daq |
-| 5 Xodimlar (davomat, oylik) | 07 | ⏳ | 50–70 daq |
-| 6 Avtomatika (qoidalar, fon ishlari) | 08 | ⏳ | 60–90 daq |
-| 7 Analitika, zaxira, import | 09 | ⏳ | 40–60 daq |
-| 8 Kuryer, usta, katalog | 10 | ⏳ | 60–80 daq |
+| 3 Vazifalar va bildirishnomalar | 05 | ✅ | — |
+| 4 Sotuv (buyurtma, to'lov, qoldiq, fx) | 06 | ✅ | — |
+| 5 Xodimlar (davomat, oylik) | 07 | ✅ worktree'da, birlashtirish kutilmoqda | — |
+| 6 Avtomatika (qoidalar, fon ishlari) | 08 | 🔨 yarim (worktree) | 60–90 daq |
+| 7 Analitika, zaxira, import | 09 | 🔨 kod bor, tekshiruv yarim | 30 daq |
+| 8 Kuryer, usta, katalog | 10 | 🔨 kod bor, tekshiruv yarim | 30 daq |
 | 9 Integratsiyalar | 11 | ⏳ eng oxirida | 5–8 soat |
-| Frontend | 12 | backenddan keyin | dizaynga bog'liq |
+| Frontend | 12 | Abdulloh, parallel (`FRONTEND.md`) | dizaynga bog'liq |
 
 Yadro (2–8) taxminan 5–7 soat. Meta ilova tekshiruviga (Instagram, WhatsApp) arizani erta topshirish tavsiya qilingan: u 1–4 hafta oladi.
 
 ### Har modulda nima qilinadi
 1. Quruvchi agentga modul TZ'si, shartnoma (S.3, S.4, S.5, S.6, S.9) va mavjud kod naqshlari beriladi. Agent commit qilmaydi, `tz/` fayllariga tegmaydi.
 2. Asosiy sessiya natijani tekshiradi: `pnpm typecheck`, `lint`, `test`, `format:check`. **Test to'plamini kamida 2 marta ishga tushiring:** 2-modulda beqaror test faqat takroriy ishga tushirishda ko'rindi.
+   - **Testdan keyin `~/.local/share/azauto/pg.log` dan `deadlock detected` ni qidiring.** Testlar o'tsa ham jurnalda deadlock bo'lishi mumkin (15.12 da shunday topildi).
+   - **Qulf qoidasi (tz/04, 33–34-qarorlar):** bitta mijoz qatorlariga yozadigan tranzaksiya avval `lockClient` (`FOR NO KEY UPDATE`) oladi; tartib `Client` → `Deal` → `Conversation`. Keyingi modullar (vazifa, buyurtma) ham shunga amal qiladi.
 3. Mazmun bo'yicha alohida commitlar qilinadi: shared → infra → sxema → kod → testlar. Keyin push.
 4. Agent kodda TZ'dan chetga chiqqan bo'lsa, modul TZ'si kodga moslashtiriladi.
 5. `HOLAT.md` va `docs/sessiyalar/YYYY-MM-DD.md` yangilanadi.
@@ -63,7 +91,7 @@ Kod yozishdagi qarorlar (TZ'ga kiritilyapti):
 | `tz/07-modul-5-xodimlar.md` | **Agent «Kadrchi»** | Opus / high | Tayyor (5.1–5.25, misol hisoblar python bilan tekshirilgan) |
 | `tz/08-modul-6-avtomatika.md` | **Agent «Avtomatchi»** | Opus / high | Tayyor (6.1–6.16) |
 | `tz/09-modul-7-analitika.md` | **Agent «Tahlilchi»** | Sonnet / high | Tayyor (7.1–7.20) |
-| `tz/10-modul-8-kuryer-usta-katalog.md` | **Agent «Katalogchi»** | Sonnet / high | Tayyor (8.1–8.18) |
+| `tz/10-modul-8-mobil-dokon.md` | **Agent «Katalogchi»** | Sonnet / high | Tayyor (8.1–8.18) |
 | `tz/11-modul-9-integratsiyalar.md` | **Agent «Integrator»** | Opus / high | Tayyor (9.1–9.30; qurilish tartibi 9.22 da) |
 | `tz/12-frontend.md` | **Agent «Frontendchi»** | Sonnet / medium | Tayyor (F.1–F.16) |
 | `tz/13-shartnomalar.md` | **Agent «Shartnomachi»** | Opus / high | Tayyor (S.1–S.10). **Modul fayliga zid bo'lsa, shartnoma ustun** |
@@ -197,6 +225,11 @@ Modullar bir-biridan so'ragan narsalar. Kerakli fayllarga kiritiladi, keyin umum
 - 14.12: 8 ta Tahrirchi va Quruvchi-1 ishga tushirildi.
 - 15.12: sherik (Fedora) `dev-services.sh`ga podman yo'lini qo'shdi (`485f4ab`).
 - 15.12: 2-modul kodi yozildi (Quruvchi-2). Asosiy sessiya tekshiruvida beqaror test topildi (TRUNCATE va worker deadlock); `pauseWorkers` bilan tuzatildi. 5 ta commit, 256 ta test.
+- 15.12: sessiya ko'rib chiqildi. 2-modulda haqiqiy deadlock topildi va tuzatildi (yuborish worker'i ↔ kiruvchi xabar; xabar ikki marta ketishi mumkin edi). `dev-services.sh` `~/.psqlrc` bor kompyuterda Redis'ni yoqmay to'xtab qolardi, tuzatildi. 257 ta test.
+- 15.12: 3-modul kodi boshlandi (Quruvchi-3). Foydalanuvchi noutbukni o'chirgani uchun agent to'xtatildi; kod commit qilinmagan holda diskda qoldi.
+- 15.12: 3-modul yakunlandi. Tekshiruvchi-3 topgan xatolar tuzatildi (yopiq murojaatda aloqa vazifasi 500 berardi; push `failCount`). 317 ta test 3 marta o'tdi, deadlock yo'q. Tezlik: doska p95 19–29 ms.
+- 15.12: frontend Abdullohga ajratildi (`FRONTEND.md`, branch `abdulloh`, faqat `apps/web/`).
+- 15.12: 4-modul (Sotuv) yakunlandi: Quruvchi-4 → Tekshiruvchi-4 → Tuzatuvchi-4 (17 ta tuzatish). 429 ta test, deadlock yo'q.
 - 14.12: 1-modul bosqichi yopildi: TZ kodga moslashtirildi, `recordClientEvent` qo'shildi, foydalanuvchiga hisobot berildi.
 - 14.12: Tozalovchi yakuniy tuzatishlarni qildi (commit `5d3322c`).
 - 14.12: Quruvchi-1 1-modul kodini yozdi. U 5 ta commitga bo'linib push qilindi (`54861dd`..`8cc670f`).

@@ -32,6 +32,8 @@ declare module '../../lib/domainEvents.js' {
       to: string | null;
       reason?: string;
       via: AssignVia;
+      /** Amalni bajargan xodim (S.2.2 konvertidagi `actor`): 3-modul `to ≠ actor` tekshiruvi. */
+      actorId?: string | null;
     };
     'client.segment_moved': {
       clientId: string;

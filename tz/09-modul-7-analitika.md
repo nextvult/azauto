@@ -365,7 +365,7 @@ GROUP BY d."stageId";
 `$owner` operator uchun o'zining ID'si, admin uchun `NULL`. Ular 1.6.6 dagi indekslardan foydalanadi; qo'shimcha bitta indeks kerak: `Deal (segment, createdAt)` (7.17).
 
 ### 7.5.4. Jamoa holati jadvali (admin, manba 05: 7.1)
-Qatorlar: segmentga mos roldagi (`OPERATOR` yoki `WHOLESALE_MANAGER`) **faol** xodimlar, ism bo'yicha. Admin, usta, kuryer qatorga kirmaydi (ular davomati va oyligi 5-modul «Xodimlar» sahifasida; suhbat ustunlari ularga mos emas). Hamma ustun **xodimlar ro'yxati bo'yicha bitta guruhlangan so'rov** bilan olinadi (N+1 yo'q):
+Qatorlar: segmentga mos roldagi (`OPERATOR` yoki `WHOLESALE_MANAGER`) **faol** xodimlar, ism bo'yicha. Admin qatorga kirmaydi (uning davomati va oyligi yo'q, 5.2.3). Hamma ustun **xodimlar ro'yxati bo'yicha bitta guruhlangan so'rov** bilan olinadi (N+1 yo'q):
 
 | Ustun | Ta'rif |
 |---|---|
@@ -771,7 +771,6 @@ Quyida **hamma modul** tozalash ishlari bir joyda. Har modul o'z ishini o'zi yoz
 | 7 | `BackupRun`, `CleanupRun` yozuvlari | kuniga 1 marta | 365 kundan eskilari / 90 kundan eskilari | 365 / 90 kun | Shu modul |
 | 7 | `AnDirty` | har `rollup:flush` | Qayta hisoblangan belgilar | darhol | Shu modul |
 | 7 | `MonitorState` | har tekshiruv ishida | Ro'yxatdan chiqarilgan tekshiruv yozuvlari | darhol | Shu modul |
-| 8 | `8.catalog.images` | kuniga 1 marta | Hech bir katalog kartochkasiga biriktirilmagan rasmlar | 24 soat | 8.9.12 |
 | Yadro | BullMQ | doimiy | `removeOnComplete: { age: 86400, count: 1000 }`, `removeOnFail: { age: 604800 }` | 1 / 7 kun | A.1.5 |
 | 9 | `9.webhookInbox` | kuniga 1 marta | `WebhookInbox` yozuvlari | 14 / 30 kun | 9-modul TZ |
 | 9 | `9.coachReports` | kuniga 1 marta | `CoachDailyReport` yozuvlari | 60 kun | 9-modul TZ |
@@ -1229,9 +1228,29 @@ Umumiy qoida: manbada qanday bo'lsa shunday; manbadagi mo'rt yoki xato joylar to
 21. **Eksportda formula in'ektsiyasidan himoya** qilindi (CSV Excel'da ochiladi). Manbada bunday himoya yo'q.
 22. **PDF Playwright/Chromium bilan, tarmoq yopiq.** HTML → PDF talab qilingan; tashqi so'rovlarni bloklash SSRF va tashqi resurslarga tayanishni oldini oladi. Hujjat turlari ro'yxati manbada ikkita (narx-list, qoidalar kitobi); yangi turlar `registerPrintable` bilan qo'shiladi.
 23. **Tozalash ishlarini har modul o'zi yozadi**, bu modul jamlaydi va nazorat qiladi (`cleanupReport`, `core.cleanup`). «Bir martalik tozalashlar» va «brauzer 45 kun» noldan qurilgan loyihada kerak emas. Savat bo'yicha 1-modul qarori (yashirish, o'chirmaslik) saqlandi.
-24. **Jamoa jadvalida faqat CRM'ga kiruvchi rollar** (operator, optom menejer). Usta va kuryer 5-modul «Xodimlar» sahifasida.
+24. **Jamoa jadvalida faqat CRM'ga kiruvchi rollar** (operator, optom menejer).
 25. **Pul agregatlari `Decimal(16,2)`** (A.4.5 dagi `14,2` dan kengroq): yillik yig'indi bitta buyurtma uchun mo'ljallangan sig'imdan oshishi mumkin.
 26. **Qidiruvda buyurtma raqami prefiksi e'tiborga olinmaydi** (`Z1234` va `1234` bir xil): prefiks ko'rinishi 4-modul sozlamasi, qidiruv unga bog'lanib qolmasligi kerak.
+
+### Loyiha egasi qarori (16.12.2026)
+27. **16.12.2026, loyiha egasi qarori:** kuryer va usta hamda Katalog (FMSI) loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shu sababli 7-modulda: tozalash ishi `8.catalog.images` olib tashlandi; jamoa jadvalidan usta/kuryer haqidagi izoh olib tashlandi. `catalog.1c` monitor tekshiruvi 1C tovar bazasiga tegishli (4/9-modul), qoladi.
+
+### Kod yozishda qabul qilingan qarorlar (18.12.2026)
+28. **Rollup:** iflos kun kaliti har kunlik tranzaksiya ichida o'chiriladi; bir vaqtda faqat bitta flush ishlaydi (Redis qulfi va PG advisory lock 7002).
+29. **Mas'ul almashganda** (`client.*` hodisalari) butun mijoz bo'yicha qayta hisoblanadi (7.4.4): eski va yangi mas'ulning kunlari ham to'g'ri bo'lishi uchun.
+30. **Qo'ng'iroqlar 9-modulgacha `Message`dan** (`type=CALL`, `payload.durationSec`) olinadi; 9-modul `Call` jadvali kelganda almashtiriladi.
+31. **Buyurtma qidiruvi `text_pattern_ops` indeksi o'rniga raqam oraliqlari bilan:** Prisma bunday indeksni ifodalay olmaydi. `orders.readAll` siz faqat o'z sotuvi ko'rinadi, `clientHidden` hisobga olinadi.
+32. **Qidiruv provayderlari reyestri;** birinchi javob beruvchi `Message.userId` bo'yicha aniqlanadi; qoidalar kitobi uchun `settings.read` kerak.
+33. **Zaxira yuklab olish havolasi** 5 daqiqalik, imzolangan va bir martalik; har ishlatilganda xodim faolligi va `backup.download` ruxsati qayta tekshiriladi. SHA-256 shifrlanmagan dump uchun hisoblanadi. Tashqi joy sozlangan, lekin parol yo'q bo'lsa ish OK, `remoteStatus = FAILED`, `BACKUP_NO_PASSPHRASE`. Osilib qolgan `RUNNING` yozuv (qulf, 2 daqiqa, BullMQ holati bo'yicha) `FAILED/BACKUP_INTERRUPTED` bo'ladi.
+34. **S3:** o'z SigV4 klienti (AWS rasmiy namunalarida tekshirilgan), 64 MiB dan katta fayl bo'laklab (multipart) yuklanadi, so'rovlarda vaqt chegarasi bor; oddiy `http` faqat lokal manzil uchun. Haqiqiy S3 bilan hali sinalmagan.
+35. **Import/eksport:** ish boshlanishida egasining faolligi va ruxsati qayta tekshiriladi (bloklangan xodim nomidan bajarilmaydi, `FAILED/FORBIDDEN`). Tasdiq kutayotgan import `data.fileRetentionDays` dan keyin avtomatik bekor qilinadi. CSV shablonida ixtiyoriy namuna qatori bor. Tovar eksportida tannarx faqat `products.costPrice` ruxsati bilan. `pg_dump`/`pg_restore` ga `PGSSL*` uzatiladi.
+36. **Worker heap chegarasi `WORKER_MAX_OLD_SPACE_MB`** (standart 384); worker `scripts/worker.mjs` orqali ishga tushadi. 100k qatorli importda RSS +91 MB (chegara 150).
+37. **`apiWritable: false` kalitlarni** `PATCH` va `DELETE /settings` orqali o'zgartirib bo'lmaydi (`NOT_WRITABLE`); analitika keshi kalitiga sozlamalar kiradi.
+38. **`print.engine` natijasi 24 soat keshlanadi;** `PRINT_TYPE_UNKNOWN` 400 qaytaradi; yurak urishi umuman yo'q bo'lsa `core.worker` CRIT; `WORKER_QUEUES` faqat 7-modul navbatlariga ta'sir qiladi.
+
+**Loyiha egasi tasdiqladi (18.12.2026), manbada yo'q cheklovlar:** import 1 000 000 qatorgacha (`dataConfig.maxRows`), katak 5000 belgigacha, chop etish qoidalar kitobi sarlavhasi 300 belgigacha.
+
+**Ochiq (mayda):** asinxron qayta urinishda bildirishnoma takrorlanishi mumkin; chop etishda vaqt tugasa umumiy brauzer yopiladi; `BackupRun` yozuvisiz S3 dan tiklashda sha256 solishtirilmaydi; tozalashdagi bitta xato keyingi tozalash ishlarini to'xtatadi.
 
 ---
 

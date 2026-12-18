@@ -103,18 +103,30 @@ interface Loaded {
   vis: Visibility;
 }
 
-/** Amal uchun murojaatni qulflab o'qish (`FOR UPDATE`) va tekshirish. */
+/**
+ * Amal uchun murojaatni qulflab o'qish (`FOR UPDATE`) va tekshirish. Qulf tartibi hamma joyda
+ * bir xil (2.24, 33-qaror): avval mijoz qatori (`FOR NO KEY UPDATE`), keyin murojaat. Aks holda
+ * mijoz qulfini olib murojaatga yozadigan tranzaksiya (3-modul vazifalari) bilan deadlock bo'lardi.
+ */
 async function loadForAction(
   tx: Tx,
   dealId: string,
   actor: ServiceActor,
   version: number | undefined,
 ): Promise<Loaded> {
-  await tx.$queryRaw`SELECT id FROM "Deal" WHERE id = ${dealId}::uuid FOR UPDATE`;
-  const deal = await tx.deal.findUnique({
-    where: { id: dealId },
-    select: { ...dealSelect, client: { select: { ownerId: true, deletedAt: true } } },
-  });
+  let deal;
+  for (let attempt = 0; ; attempt++) {
+    const head = await tx.deal.findUnique({ where: { id: dealId }, select: { clientId: true } });
+    if (!head) throw new AppError('DEAL_NOT_FOUND');
+    await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${head.clientId}::uuid FOR NO KEY UPDATE`;
+    await tx.$queryRaw`SELECT id FROM "Deal" WHERE id = ${dealId}::uuid FOR UPDATE`;
+    deal = await tx.deal.findUnique({
+      where: { id: dealId },
+      select: { ...dealSelect, client: { select: { ownerId: true, deletedAt: true } } },
+    });
+    // Qulf kutilayotganda murojaat boshqa kartaga ko'chgan bo'lsa (birlashtirish) — qaytadan.
+    if (!deal || deal.clientId === head.clientId || attempt >= 2) break;
+  }
   if (!deal || deal.client.deletedAt) throw new AppError('DEAL_NOT_FOUND');
   if (isUserActor(actor) && deal.segment !== actor.segment) throw new AppError('DEAL_NOT_FOUND');
   if (version !== undefined && version !== deal.version) {
@@ -666,6 +678,16 @@ export async function ensureActiveDealForOrder(
           data: { reason: 'ORDER', fromStatus: 'SPAM' },
         });
         await publish(tx, 'deal.reopened', { dealId: active.id, clientId }, { to: vis });
+      }
+      // 4.17.2: `OPEN` va `stageId` berilgan bo'lsa — shu bosqichga (optom buyurtma, 4.9.1).
+      if (input.stageId && active.status !== 'SPAM') {
+        const cur = await tx.deal.findUniqueOrThrow({
+          where: { id: active.id },
+          select: { status: true, stageId: true },
+        });
+        if (cur.status === 'OPEN' && cur.stageId !== input.stageId) {
+          await changeDealStage(active.id, { stageId: input.stageId }, actor, { tx });
+        }
       }
       if (input.amount != null) await update(tx, active.id, { amount: input.amount });
       return { dealId: active.id };

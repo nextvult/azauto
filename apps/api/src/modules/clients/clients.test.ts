@@ -433,7 +433,14 @@ describe("mas'ulni o'zgartirish (1.9.7)", () => {
     expect(res.body).toEqual({ updated: 1 });
     expect((await dealOf(r.client.id)).status).toBe('OPEN');
     expect(events).toEqual([
-      { clientIds: [r.client.id], from: null, to: op.id, reason: 'Navbat', via: 'MANUAL' },
+      {
+        clientIds: [r.client.id],
+        from: null,
+        to: op.id,
+        reason: 'Navbat',
+        via: 'MANUAL',
+        actorId: admin.userId,
+      },
     ]);
     const bad = await api()
       .post('/api/v1/clients/assign')

@@ -90,7 +90,7 @@ export async function requireClient(db: Db, clientId: string, actor: ServiceActo
 
 /** Yozishdan oldin qulf (`FOR UPDATE`) va `version` tekshiruvi (A.5.4). */
 export async function lockClient(tx: Tx, clientId: string, actor: ServiceActor, version?: number) {
-  await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR UPDATE`;
+  await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR NO KEY UPDATE`;
   const c = await requireClient(tx, clientId, actor);
   if (version !== undefined && version !== c.version) {
     throw new AppError('CONFLICT', { details: { version: c.version } });
@@ -686,7 +686,7 @@ export async function addAddress(
   opts: Opts = {},
 ): Promise<{ added: boolean }> {
   return withTx(opts.tx, async (tx) => {
-    await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${clientId}::uuid FOR NO KEY UPDATE`;
     const list = await tx.clientAddress.findMany({
       where: { clientId },
       select: { lat: true, lng: true },
@@ -698,15 +698,6 @@ export async function addAddress(
       data: { clientId, lat: input.lat, lng: input.lng, label: input.label ?? null },
     });
     return { added: true };
-  });
-}
-
-/** `getClientDefaultAddress` (S.3.2): eng oxirgi qo'shilgan manzil. */
-export async function getClientDefaultAddress(clientId: string) {
-  return prisma.clientAddress.findFirst({
-    where: { clientId },
-    orderBy: { createdAt: 'desc' },
-    select: { lat: true, lng: true, label: true },
   });
 }
 
@@ -806,21 +797,6 @@ export async function findClientByPhone(segment: Segment, phone: string) {
   const holder = await findPhoneHolder(prisma, segment, p.key);
   if (!holder) return null;
   return prisma.client.findUnique({ where: { id: holder.clientId } });
-}
-
-/** `findClientsByVin` (S.3.2). */
-export async function findClientsByVin(vin: string, segment: Segment) {
-  const rows = await prisma.clientVehicle.findMany({
-    where: { vin: vin.trim().toUpperCase(), client: { segment, deletedAt: null } },
-    select: { clientId: true },
-    distinct: ['clientId'],
-  });
-  const out = [];
-  for (const r of rows) {
-    const b = await getClientBrief(r.clientId);
-    if (b) out.push(b);
-  }
-  return out;
 }
 
 /** `getHiddenNumberBucket` (S.3.2): «Yashirin / noma'lum raqamlar» umumiy kartasi. */

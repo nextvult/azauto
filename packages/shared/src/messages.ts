@@ -75,7 +75,6 @@ export const MESSAGE_PURPOSES = [
   'ORDER_DELIVERED',
   'REMINDER_SMS',
   'TG_NOT_FOUND',
-  'DELIVERY_STATUS',
   'RECEIPT_CONFIRMED',
 ] as const;
 export type MessagePurpose = (typeof MESSAGE_PURPOSES)[number] | (string & {});
@@ -107,7 +106,6 @@ export const FILE_PURPOSES = [
   'CALL_RECORDING',
   'AUTO_MESSAGE',
   'PRICE_LIST',
-  'CATALOG_IMAGE',
   'SHOP_BANNER',
   'APK',
   'SYSTEM',
