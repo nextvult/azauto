@@ -151,8 +151,13 @@ export function createApp(opts: AppOptions = {}): Express {
   api.use(
     appVersion({
       appVersion: opts.appVersion ?? env.APP_VERSION,
-      minClientVersion: 'minClientVersion' in opts ? opts.minClientVersion : env.MIN_CLIENT_VERSION,
-      exempt: ['/health'],
+      // S.2.13: standart `MIN_CLIENT_VERSION` = `APP_VERSION` (sarlavha har javobda bor).
+      minClientVersion:
+        'minClientVersion' in opts
+          ? opts.minClientVersion
+          : (env.MIN_CLIENT_VERSION ?? opts.appVersion ?? env.APP_VERSION),
+      // Eskirgan klient ham sessiyani yangilay va chiqa olishi kerak.
+      exempt: ['/health', '/auth/refresh', '/auth/logout'],
     }),
   );
   // --- 5-modul --- faollik (5.7.3): javob ketgach Redis'ga, routerlardan oldin ulanadi.

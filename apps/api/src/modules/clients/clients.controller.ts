@@ -44,6 +44,11 @@ export const get: RequestHandler = async (req, res) => {
   res.json(await clients.getClientCard(actorOf(req), params.id));
 };
 
+export const listVehicles: RequestHandler = async (req, res) => {
+  const { params } = validated(req, s.idRequest);
+  res.json(await clients.listClientVehicles(actorOf(req), params.id));
+};
+
 export const patch: RequestHandler = async (req, res) => {
   const { params, body } = validated(req, s.patchRequest);
   const actor = actorOf(req);

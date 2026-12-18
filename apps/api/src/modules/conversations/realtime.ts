@@ -1,6 +1,6 @@
 import { logger } from '../../lib/logger.js';
 import { prisma, type Tx } from '../../lib/prisma.js';
-import { emitTo } from '../../lib/socket.js';
+import { emitTo, rooms } from '../../lib/socket.js';
 import { conversationRooms, later, messageRooms } from './conv.events.js';
 import { toConversationRows, toMessageDtos } from './dto.js';
 
@@ -18,7 +18,13 @@ export async function publishConversation(
     return;
   }
   const [row] = await toConversationRows([c]);
-  emitTo(to, 'conversation.updated', { ...row, previousOwnerId: previousOwnerId ?? null });
+  // Chatni ochib turganlar (`conv:{clientId}`) ham ro'yxat qatori o'zgarganini oladi.
+  emitTo([...to, rooms.conv(clientId)], 'conversation.updated', {
+    ...row,
+    previousOwnerId: previousOwnerId ?? null,
+  });
+  // 3.19.2: o'qilmagan suhbatlar soni o'zgarishi mumkin.
+  emitTo(to, 'badges.changed', { keys: ['conversationsUnread'] });
 }
 
 export function conversationChanged(

@@ -111,9 +111,10 @@ export async function refreshSearchText(tx: Db, clientId: string): Promise<void>
 /** Qidiruv so'rovini normallashtirish. 2 belgidan qisqa bo'lsa `null` (filtrsiz). */
 export function searchTerm(q: string | undefined): { text: string; digits: string | null } | null {
   if (!q) return null;
-  const text = toSearchText(q);
-  if (text.length < 2) return null;
   const onlyDigits = q.replace(/[\s()+-]/g, '');
+  // Telefon bo'lagi: bo'shliq/belgilarsiz raqamlar (`searchText`da raqamlar yopishiq saqlanadi).
+  const text = /^\d{4,}$/.test(onlyDigits) ? onlyDigits : toSearchText(q);
+  if (text.length < 2) return null;
   const digits = /^\d{4,}$/.test(onlyDigits) ? onlyDigits.slice(-9) : null;
   return { text, digits };
 }
