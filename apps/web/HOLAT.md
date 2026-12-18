@@ -2,7 +2,36 @@
 
 Har sessiyada avval [`../../FRONTEND.md`](../../FRONTEND.md), keyin shu fayl o'qiladi.
 
-## Hozir: backendning yangi holatiga moslandi, F7 loyiha egasini kutyapti (2026-12-18)
+## Hozir: F7 (4-modul: sotuv) tugadi — buyurtmalar va to'lovlar haqiqiy API'da (2026-12-18)
+
+Loyiha egasi 18.12 da `FRONTEND.md` boshida yozdi: backendda 0–8-modullar tayyor, namuna (`demo.ts`) sahifalarni haqiqiy API'ga ulash mumkin; buyurtmadagi kuryer maydonlari olib tashlanadi. `origin/miraziz` yana merge qilindi (`bb317a8`). `main` ga tegilmaydi (birlashtirishni Miraziz qiladi).
+
+**F7 (Quruvchi-F7A, F7B, F7C, Birlashtiruvchi-F7):**
+- `features/orders`: ro'yxat (kursor, sanoqlar, qidiruv), buyurtma oynasi (tugmalar server `can` bo'yicha), yaratish (`preview` + `Idempotency-Key`), «Mijozga berildi», bekor qilish (sabab majburiy), online to'lov havolasi, optom (bosqichlar, «Tayyor» oynasi, nasiya to'lovi va void, doska `/orders?view=board`, «Ro'yxatni qo'yish»), mijoz kartasida «Xaridlar» (`GET /clients/:id/purchases`, `orders` sloti). `demo.ts`, `CourierDialog`, yetkazish bloki, 5 bosqichli usta olib tashlandi.
+- `features/payments`: `GET /receipts` (kursor; `status` va `match` ikki alohida filtr, summa filtri), bog'lash/uzish, tasdiqlash/bekor qilish, «Chekni topish». Backendda yo'q narsalar (statistika plitkalari, «Manba» filtri, chip sanoqlari, soxta chek rasmi) olib tashlandi. Sahifa ruxsati `receipts.manage`.
+- Umumiy: orders va payments realtime ro'yxatga olindi (`order.wholesale_stage_changed` qo'shildi), 4-modul xato kodlari umumiy `errors.json` da.
+- **`/products` («Tovar bazasi») ULANMADI:** TZ F.8.2 va manba 3.1 menyusida bunday sahifa yo'q — namuna bilan turibdi, loyiha egasiga savol yozilgan.
+
+**Qarorlar (F7):**
+1. «Yangi buyurtma» bitta oyna (manba 04, 2.2), segment joriy `ctx` dan (F.9); qoralama segment bilan saqlanadi.
+2. Jonli xulosa: server `preview` yangi bo'lsa shu, aks holda o'sha formula bilan ekrandagi hisob. Pul `bigint` tiyinda, ROUND_HALF_UP.
+3. «Yuborilmadi» qayta yuborish faqat oyna ochiq turganda (fon navbati yo'q).
+4. Optom doskasi alohida marshrut emas: `/orders?view=board`.
+5. «Mijozga berildi» faqat `{ version }` yuboradi; `PATCH /orders/:id` (izoh, mashina tahriri) qilinmadi.
+6. To'lovlar: amallar optimistic emas (F.5.5 ro'yxatida yo'q); mijoz nomi bosilsa `q` bo'yicha suziladi (API'da `clientId` filtri yo'q); `isSuccessful=false` chekda ham «Tasdiqlash» bor (TZ taqiqlamaydi).
+7. «Mijozga chatda yuborish» matnni buferga ko'chiradi, xodim o'zi yuboradi (TZ 4.10.3).
+
+**F7 dan qolgan (TZ'da bor, qilinmagan):** «Xaridlar»dagi takliflarni «Buyurtmaga o'tkazish»; «+ Sotuv summasini kiritish»; mijoz kartasi `headerActions` sloti (Prays, Tovarlar, + Buyurtma); doskada bitta ustunni sahifalash (`board/:stage`); AI bilan ro'yxatni tushunish (9-modul); chek rasmi (backend javobida URL yo'q).
+
+**Sinalmagan:** «Payme/Click ulanmagan» holati haqiqiy backendda (dev'da TEST provayderi ulangan — faqat mock bilan); 409 haqiqiy backendda (faqat MSW).
+
+**Tekshiruv (2026-12-18, asosiy sessiya qayta o'tkazdi):** `typecheck` toza; `lint` 0 xato (1 eski ogohlantirish); `test` 156 fayl / 1578 test; `i18n:check` 33 namespace; `prettier` toza; `build` o'tdi; `size`: ilova 192,2/200 KB, CSS 11,9/12, ochiq forma 97,5/100, forma CSS 5,3/8, eng katta lazy CSS 3,9/4. Brauzerda (agentlar; haqiqiy backend, 1440 va 390, uch rol, ru, qorong'i): F7 oqimlari o'tdi, ikki oynada jonli yangilanish ishlaydi.
+
+**Lokal sinov ma'lumoti (`azauto_dev`, «F7» belgili):** ombor «F7 sinov ombori», tovarlar `F7-TOL-1`, `F7-001`, `F7-002`, kurs 12650, mijozlar «F7 To'lov Mijoz», «F7 Buyurtmasiz Mijoz», «F7 Optom Mijoz», buyurtmalar Z1–Z10, 6 chek.
+
+**Keyingi qadam (foydalanuvchi aytgach):** F8 (5-modul: xodimlar, davomat, oylik) → F10 (7-modul: ish stoli, analitika, qidiruv, zaxira, tizim holati) → F11 (6-modul). Saytni soddalashtirish taklifi `BACKENDGA-SOROVLAR.md` da — loyiha egasi javobini kutadi.
+
+## Oldingi: backendning yangi holatiga moslandi (2026-12-18)
 
 `origin/miraziz` merge qilindi (`85c7e2c`; to'qnashuv faqat `pnpm-lock.yaml`, 2-bo'lim 4-qoida bo'yicha). Backendda endi 0–5, 7, 8 (faqat mobil do'kon) modullar bor.
 

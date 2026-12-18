@@ -248,3 +248,21 @@ Sabab: Abdulloh «saytdan foydalanish juda murakkab» dedi va yangi dizayn so'ra
 
 **3. Frontend o'zi TZ ichida qila oladigan soddalashtirishlar (ruxsat so'raladi, chunki hajmi katta va ko'rinishni o'zgartiradi):** sahifa nomi bitta joyda (hozir yuqori panel + `PageHeader` + kartochka); doimiy izoh matnlarini olib tashlash; bitta tab qatori va takror «Ochish» kartalarini olib tashlash; `ui/` da yagona `Tabs`, `Segmented`, `FilterBar` (hozir tablarning 4 xil ko'rinishi); qizil rang faqat shoshilinch sanoqqa; «Sotildi/Sotilmadi» bir nom bilan va ochiq tugma sifatida; «Vazifa yo'q» belgisi o'rniga «+ Vazifa»; «Qabul qilish» dan keyin chat ochilishi (F.8.6 yo'l qo'yadi); sozlamalar «Ro'yxatlar» da yig'iladigan bo'limlar va bitta «Saqlash»; telefonda jadval o'rniga qator-kartochka.
 
+
+### TZ o'zgarishi taklifi (2026-12-18, F7): tovar bazasi sahifasi — LOYIHA EGASI UCHUN
+
+`tz/06` 4.5.3–4.5.4 va `tz/09` 7.9.4 da admin uchun tovar CRUD, qoldiq (`PUT /products/:id/stock`), brend, tovar turi, ombor, kurs va CSV import/eksport (`/data/*`, entity `PRODUCTS`) API'si bor; ruxsat `products.manage` (`tz/06`: «Tovar bazasi, CSV import va eksport, qoldiq, omborlar, kurs»). Lekin `tz/12` F.8.2 da bularning frontend yo'li yo'q, manba 3.1 menyusida ham alohida band yo'q.
+
+- Frontendda 16.12 dagi maketdan qolgan `/products` sahifasi namuna ma'lumotda turibdi (marshrutda ruxsat tekshiruvi yo'q). F7 da u API'ga **ulanmadi** va o'zgartirilmadi.
+- Taklif: F.8.2 ga yo'l qo'shilsin — `/products` («Savdo» guruhida, `products.read`; yozish `products.manage`) yoki `/settings/products` (`products.manage`); ustunlar, filtrlar va import qaysi sahifada ekani belgilansin. Rad etilsa, sahifa va menyu bandi olib tashlanadi.
+- Qo'shimcha: `tz/12` F.8.3 da manbadagi mijoz kartasi «Tovarlar» paneli (`04-sotuv-katalog-yetkazish.md`, mos tovarlar, qoldiq, narx, «Chatga», «+ Buyurtma») yo'q. Qo'shiladimi?
+
+### F7 (2026-12-18): BACKEND UCHUN
+
+- **№1 davomi — 4-modul javob sxemalari.** `packages/shared/src/responses.ts` ga: buyurtma oynasi (`orderView`), ro'yxat qatori, `preview`, tovar qidiruvi, optom doskasi kartochkasi, `invoices` yaratish javobi, chek (`receipts`). Hozir `features/orders/types.ts` va `features/payments/types.ts` da qo'lda yozilgan.
+- **Chek rasmi (4.11).** `GET /receipts` va `GET /receipts/:id` da faqat `fileId` bor, imzolangan URL yo'q; `/files/:id/content` `?t=` tokensiz ochilmaydi — chek rasmini/PDF'ini ko'rsatib bo'lmaydi. So'rov: javobga `file: { url, previewUrl, mime } | null` (2-modul chatdagidek `signFileUrl`).
+- **Cheklar jonli yangilanishi.** `PATCH /receipts/:id` (bog'lash), `/unconfirm` va `rematchClientReceipts` socket hodisasi chiqarmaydi (faqat `receipt.created`, `receipt.confirmed`). So'rov: `receipt.updated { receiptId, clientId }` (tz/12 F.6.2 «`receipt.*`»).
+- **Optom doskasi (4.9.3).** Kartochkada `version` yo'q — frontend bosqich o'zgartirishdan oldin qo'shimcha `GET /orders/:id` qiladi. Kartochkaga `version` qo'shilsin.
+- **`POST /orders/preview` (4.8.2).** `PRODUCT_NOT_FOUND`, `PRODUCT_HIDDEN`, `PRODUCT_NO_PRICE`, `CLIENT_NOT_FOUND`, `WAREHOUSE_INVALID` 4xx bilan otiladi, `errors[]` ro'yxatiga qo'shilmaydi; TZ «tekshiruv xatolari ro'yxati» deydi. Ko'rib chiqilsin.
+- Ma'lumot: buyurtmadagi kuryer/yetkazish maydonlari 18.12 qaroringiz bo'yicha frontenddan olib tashlandi.
+
