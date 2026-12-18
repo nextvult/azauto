@@ -413,6 +413,15 @@ describe('night_autoreply (6.6.15)', () => {
     expect(await jobsOf(NAR)).toHaveLength(0);
   });
 
+  it('spam murojaatli mijozga avtojavob ketmaydi (6.5.1-3, tekshiruv)', async () => {
+    const a = await client(day(-1, '10:00'));
+    await prisma.deal.update({ where: { id: a.dealId }, data: { status: 'SPAM' } });
+    const m = await clientWrote(a, day(0, '23:00'));
+    await runJob(NAR, `${a.clientId}.${m}`, day(0, '23:01'));
+    expect(await sent(a.clientId, 'NIGHT_AUTOREPLY')).toHaveLength(0);
+    expect((await firings(NAR)).map((f) => f.reason)).toEqual(['DEAL_NOT_OPEN']);
+  });
+
   it('ikki job parallel (bir mijoz, ikki xabar) → bitta avtojavob', async () => {
     const a = await client(day(-1, '10:00'));
     const m1 = await clientWrote(a, day(0, '23:00'));

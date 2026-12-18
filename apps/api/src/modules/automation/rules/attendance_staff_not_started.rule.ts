@@ -1,3 +1,4 @@
+import { prisma } from '../../../lib/prisma.js';
 import { localDate } from '../../../lib/time.js';
 import { attendanceReminders } from '../../staff/staff.contract.js';
 import { tg } from '../engine/common.js';
@@ -17,9 +18,24 @@ export const rule: RuleDefinition = {
   ...base(KEY),
   schedule: { cron: '*/5 * * * *' },
   async run(ctx) {
-    const list = await attendanceReminders.staffNotStarted(ctx.now);
-    ctx.count('scanned', list.length);
+    const all = await attendanceReminders.staffNotStarted(ctx.now);
     const date = localDate(ctx.now, ctx.tz);
+    // Bugun allaqachon yuborilganlar sanalmaydi: aks holda har 5 daqiqada `ALREADY_DONE` bilan
+    // `RuleRun` yozilib, jurnal bo'sh qatorlarga to'lardi (6.3.2).
+    const prefix = ctx.rule.dryRun ? 'dry.' : '';
+    const done = new Set(
+      (
+        await prisma.ruleFiring.findMany({
+          where: {
+            ruleKey: KEY,
+            dedupeKey: { in: all.map((x) => `${prefix}${x.userId}.${date}`) },
+          },
+          select: { dedupeKey: true },
+        })
+      ).map((f) => f.dedupeKey),
+    );
+    const list = all.filter((x) => !done.has(`${prefix}${x.userId}.${date}`));
+    ctx.count('scanned', list.length);
     for (const x of list) {
       await ctx.fire(
         {

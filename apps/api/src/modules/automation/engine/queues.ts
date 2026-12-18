@@ -1,5 +1,6 @@
 import { DelayedError, type Job, type JobsOptions, type Worker } from 'bullmq';
 import { logger } from '../../../lib/logger.js';
+import { redis } from '../../../lib/redis.js';
 import { createNamedWorker, getNamedQueue } from '../../../lib/queue.js';
 import { getCompanyTimezone } from '../../settings/settings.service.js';
 import {
@@ -21,6 +22,10 @@ export const ruleQueueName = (key: string) => `auto.${key}`;
 /** BullMQ maxsus `jobId` ichida `:` ishlatilmaydi (6.4.3-3). */
 export const ruleJobId = (key: string, dedupeKey: string) =>
   `${key}.${dedupeKey}`.replace(/:/g, '.');
+
+/** Birlashtiriladigan job uchun «bajarilayotganda yangi hodisa keldi» belgisi (Redis). */
+export const dirtyKey = (key: string, dedupeKey: string) =>
+  `auto:dirty:${ruleJobId(key, dedupeKey)}`;
 
 const EVENT_JOB_OPTS: JobsOptions = {
   attempts: 5,
@@ -44,9 +49,20 @@ export async function scheduleRuleJob(
   o: { coalesce?: boolean } = {},
 ): Promise<void> {
   const delay = Math.max(0, at.getTime() - clock.now().getTime());
+  if (o.coalesce) {
+    // Job hozir bajarilayotgan bo'lsa (`active`), bir xil `jobId` bilan `add` jim tashlanadi va
+    // hodisa yo'qolardi. Shuning uchun avval «iflos» belgisi: runner job boshida uni o'chiradi,
+    // oxirida qayta qo'yilgan bo'lsa job yana bir marta ishlaydi (`dirtyKey`, `processRuleJob`).
+    await redis.set(dirtyKey(key, dedupeKey), String(at.getTime()), 'EX', 86_400);
+  }
   await getNamedQueue(ruleQueueName(key)).add(
     'job',
-    { ruleKey: key, dedupeKey, data } satisfies RuleJobData,
+    {
+      ruleKey: key,
+      dedupeKey,
+      data,
+      ...(o.coalesce ? { coalesce: true } : {}),
+    } satisfies RuleJobData,
     {
       ...EVENT_JOB_OPTS,
       backoff: { type: 'exponential', delay: queueConfig.backoffMs },

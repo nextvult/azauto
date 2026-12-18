@@ -3,7 +3,7 @@ import { tomorrowAt } from '../../../lib/time.js';
 import { loseDeal } from '../../deals/deals.service.js';
 import { getSetting } from '../../settings/settings.service.js';
 import { closeAutoTask, upsertAutoTask } from '../../tasks/auto.service.js';
-import { lockAutomationClient } from '../engine/context.js';
+import { lockAutomationClient, lockClientDeal } from '../engine/context.js';
 import { onAutomationEvent } from '../engine/dispatch.js';
 import { listen, type RuleContext, type RuleDefinition } from '../engine/registry.js';
 import { clock } from '../engine/state.js';
@@ -227,6 +227,8 @@ async function processChain(chainId: string, ctx: RuleContext<P>): Promise<void>
       ) {
         return { retryAt: clock.now() };
       }
+      // Oxirgi qadam murojaatni yopadi: qator qulfi ostida qayta o'qiladi (xodim bilan poyga).
+      if (step > p.days) await lockClientDeal(tx, c.clientId, c.dealId);
       const d = await loadDeal(c.dealId, tx);
       if (!d || d.status !== 'OPEN' || d.stageRole !== 'FOLLOW_UP') return { retryAt: clock.now() };
       return null;

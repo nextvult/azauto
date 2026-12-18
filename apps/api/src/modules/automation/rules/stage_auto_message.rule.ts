@@ -240,8 +240,14 @@ export const rule: RuleDefinition = {
         if (out.status === 'SKIPPED') return { status: 'SKIPPED', reason: out.reason };
         return { messageId: out.message.id };
       },
-      // Qulf ichida: limit (ikki taymer bir vaqtda) va taymer hali shu.
+      // Qulf ichida (6.4.6-3): mijoz shu orada yozmagan/bloklanmagan, limit (ikki taymer bir
+      // vaqtda) va taymer hali shu.
       async (tx) => {
+        const cur = await loadSubject(d.clientId, tx);
+        const why = exclusionOf(cur);
+        if (why) return { skip: why };
+        if (cur!.state?.lastMessageDirection !== 'OUT') return { skip: 'REPLIED' };
+        if (cur!.state.lastMessageFailed) return { skip: 'PROVIDER_REJECTED' };
         if ((await sentInStage(d, tx, job.dedupeKey)) >= r.maxPerDeal) {
           return { skip: 'LIMIT_REACHED' };
         }

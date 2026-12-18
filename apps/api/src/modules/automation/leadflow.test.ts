@@ -453,6 +453,42 @@ describe('follow_up_chain (6.6.3)', () => {
     ]);
   });
 
+  it('oxirgi qadamda xodim bir vaqtda bosqichni o‘zgartirsa — murojaat yopilmaydi (tekshiruv)', async () => {
+    const c = await enterFollowUp(day(0, '09:30'));
+    fakeNow(day(0, '10:00'));
+    await runSweep(KEY);
+    fakeNow(day(1, '10:00'));
+    await runSweep(KEY);
+    expect((await chainOf(c.dealId)).step).toBe(2);
+    const other = await stageId('PRICE_GIVEN');
+    // Xodim tranzaksiyasi: mijoz va murojaat qatorini qulflab bosqichni o'zgartiradi, commit
+    // avtomatika o'tishi boshlangandan keyin bo'ladi.
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let locked!: () => void;
+    const lockedP = new Promise<void>((r) => (locked = r));
+    const staffTx = prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${c.clientId}::uuid FOR NO KEY UPDATE`;
+        await tx.$queryRaw`SELECT id FROM "Deal" WHERE id = ${c.dealId}::uuid FOR UPDATE`;
+        await tx.deal.update({ where: { id: c.dealId }, data: { stageId: other } });
+        locked();
+        await gate;
+      },
+      { timeout: 20_000 },
+    );
+    await lockedP;
+    fakeNow(day(2, '10:00'));
+    const sweep = runSweep(KEY);
+    await new Promise((r) => setTimeout(r, 400));
+    release();
+    await staffTx;
+    await sweep;
+    const d = await dealRow(c.dealId);
+    expect(d.status).toBe('OPEN');
+    expect(d.stageId).toBe(other);
+  });
+
   it('mijoz yozsa zanjir STOPPED, ochiq qadam vazifasi yopiladi', async () => {
     const c = await enterFollowUp(day(0, '09:30'));
     fakeNow(day(0, '10:00'));
@@ -698,6 +734,38 @@ describe('stale_lead_close (6.6.4)', () => {
         [b.dealId, 'SKIPPED', 'REPLIED'],
       ]),
     );
+  });
+
+  it('yopish paytida xodim bir vaqtda mijozni pauzaga qo‘ysa — murojaat yopilmaydi (tekshiruv)', async () => {
+    const a = await stale({ account: tgWindowAcc });
+    fakeNow(day(0, '11:00'));
+    await runSweep(KEY);
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    let locked!: () => void;
+    const lockedP = new Promise<void>((r) => (locked = r));
+    // Xodim tranzaksiyasi: mijoz qatorini qulflab «kelishilgan sana» (pauza) qo'yadi, commit
+    // avtomatika o'tishi boshlangandan keyin bo'ladi.
+    const staffTx = prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "Client" WHERE id = ${a.clientId}::uuid FOR NO KEY UPDATE`;
+        await tx.client.update({
+          where: { id: a.clientId },
+          data: { pausedUntil: day(10, '10:00') },
+        });
+        locked();
+        await gate;
+      },
+      { timeout: 20_000 },
+    );
+    await lockedP;
+    fakeNow(day(2, '11:01'));
+    const sweep = runSweep(KEY);
+    await new Promise((r) => setTimeout(r, 400));
+    release();
+    await staffTx;
+    await sweep;
+    expect((await dealRow(a.dealId)).status).toBe('OPEN');
   });
 
   it("bir o'tishda ko'pi bilan 30 ta; bloklangan va pauzadagi mijozga yo'q", async () => {

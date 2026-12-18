@@ -9,7 +9,7 @@ import {
 import { metaOf, type Actor } from '../../lib/actor.js';
 import { domainEvents } from '../../lib/domainEvents.js';
 import { integrationsMode } from '../../config/env.js';
-import { AppError } from '../../lib/errors.js';
+import { AppError, validationError } from '../../lib/errors.js';
 import { getAiProvider } from '../../lib/ai.js';
 import { type Prisma, prisma, transaction } from '../../lib/prisma.js';
 import { redis } from '../../lib/redis.js';
@@ -203,6 +203,19 @@ export async function getRuleDetail(key: string) {
   return { ...base, params: await paramsOf(def), runs, firings };
 }
 
+/**
+ * 6.12 (`automation.formSms`): forma SMS yoqilganda `sms.templates.formDay` va `formNight` bo'sh
+ * bo'lmasligi shart (SMS xizmatida tasdiqlangan shablon; har kompaniya o'zi kiritadi).
+ */
+async function assertCanEnable(key: string): Promise<void> {
+  if (key !== 'form_sms') return;
+  const t = await getSetting('sms.templates');
+  const fields: Record<string, string[]> = {};
+  if (!t.formDay.trim()) fields['sms.templates.formDay'] = ['REQUIRED'];
+  if (!t.formNight.trim()) fields['sms.templates.formNight'] = ['REQUIRED'];
+  if (Object.keys(fields).length) throw validationError(fields);
+}
+
 /** `PATCH /automation/rules/:key` (6.8): optimistik `version`, `enabledAt` atomik. */
 export async function patchRule(actor: Actor, key: string, body: AutomationRulePatchBody) {
   const def = requireRule(key);
@@ -215,6 +228,7 @@ export async function patchRule(actor: Actor, key: string, body: AutomationRuleP
     const before = await tx.automationRule.findUnique({ where: { key } });
     if (!before) throw new AppError('AUTOMATION_RULE_NOT_FOUND');
     const turnOn = body.enabled === true && !before.enabled;
+    if (turnOn) await assertCanEnable(key);
     const res = await tx.automationRule.updateMany({
       where: { key, version: body.version },
       data: {

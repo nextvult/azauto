@@ -1,6 +1,7 @@
 import type { Tx } from './prisma.js';
 // --- 6-modul ---
 import { integrationsMode } from '../config/env.js';
+import { logger } from './logger.js';
 
 /**
  * SMS registri (S.2.10, egasi 9-modul). Standart: `isConnected → false`,
@@ -39,9 +40,13 @@ export interface SmsService {
     dispatchId?: string;
     messageId?: string;
   }>;
+  // --- 6-modul --- (6.4.9): tarmoqqa chiqmaydigan amalga oshirish (9-modul sandbox SMS
+  // transporti, test soxtasi). `INTEGRATIONS_MODE=sandbox`da faqat shunday xizmat chaqiriladi.
+  sandboxSafe?: boolean;
 }
 
 const notConnected: SmsService = {
+  sandboxSafe: true,
   isConnected: () => Promise.resolve(false),
   sendAutomated: () => Promise.resolve({ status: 'SKIPPED', reason: 'NOT_CONNECTED' }),
 };
@@ -53,10 +58,21 @@ export function registerSmsService(s: SmsService | null): void {
 }
 
 export const sms: SmsService = {
-  // --- 6-modul --- (6.4.9, S.7): `INTEGRATIONS_MODE=off` → hech narsa chiqmaydi.
+  // --- 6-modul --- (6.4.9, S.7): `INTEGRATIONS_MODE=off` → hech narsa chiqmaydi; `sandbox`da
+  // tarmoqqa chiqadigan xizmat chaqirilmaydi (faqat jurnal, «maketda yuborildi»). Tekshiruv bitta
+  // joyda — yuborish chegarasida, shuning uchun 9-modul haqiqiy provayderni ro'yxatdan o'tkazib
+  // qo'ysa ham sinov nusxasidan mijozga SMS chiqmaydi.
   isConnected: () => (integrationsMode() === 'off' ? Promise.resolve(false) : impl.isConnected()),
-  sendAutomated: (kind, input, opts) =>
-    integrationsMode() === 'off'
-      ? Promise.resolve({ status: 'SKIPPED', reason: 'NOT_CONNECTED' })
-      : impl.sendAutomated(kind, input, opts),
+  sendAutomated: (kind, input, opts) => {
+    const mode = integrationsMode();
+    if (mode === 'off') return Promise.resolve({ status: 'SKIPPED', reason: 'NOT_CONNECTED' });
+    if (mode === 'sandbox' && !impl.sandboxSafe) {
+      logger.info(
+        { kind, refId: input.refId, clientId: input.clientId, sandbox: true },
+        'SMS (sandbox): yuborilmadi, faqat jurnal',
+      );
+      return Promise.resolve({ status: 'QUEUED' });
+    }
+    return impl.sendAutomated(kind, input, opts);
+  },
 };

@@ -70,6 +70,14 @@ export async function sendReminderSms(actor: Actor, taskId: string): Promise<Sta
   await prisma.ruleFiring.deleteMany({
     where: { ruleKey: REMINDER_KEY, dedupeKey: reminderDedupeKey(taskId), status: 'SKIPPED' },
   });
+  // Provayder rad etgan SMS (`FAILED`): xodim aniq «qayta yuborish»ni bosdi — harakat qayta
+  // olinishi uchun urinishlar sanog'i ochiladi (avtomatik yo'lda `FAILED` qayta olinmaydi).
+  if (cur.status === 'FAILED') {
+    await prisma.ruleFiring.updateMany({
+      where: { ruleKey: REMINDER_KEY, dedupeKey: reminderDedupeKey(taskId), status: 'FAILED' },
+      data: { attempts: 0 },
+    });
+  }
   const state = await getRuleState(def);
   // Qo'lda: quruq rejim qo'llanmaydi (xodim aniq tugmani bosdi).
   const ctx = await createContext(def, { ...state, dryRun: false });

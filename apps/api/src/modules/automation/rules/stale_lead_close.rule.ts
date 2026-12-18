@@ -5,6 +5,7 @@ import { sendSystemMessage } from '../../conversations/send.service.js';
 import { loseDeal } from '../../deals/deals.service.js';
 import { getSetting } from '../../settings/settings.service.js';
 import type { RuleContext, RuleDefinition } from '../engine/registry.js';
+import { lockClientDeal } from '../engine/context.js';
 import { clock } from '../engine/state.js';
 import { exclusionOf, loadSubject, pauseUntil } from '../engine/subject.js';
 import { base } from './_base.js';
@@ -152,6 +153,8 @@ async function closeStale(ctx: RuleContext<P>): Promise<void> {
           return { dealId: r.dealId };
         },
         async (tx) => {
+          // Yopishdan oldin qator qulfi: xodim shu orada murojaatni o'zgartirsa guard ko'radi.
+          await lockClientDeal(tx, r.clientId, r.dealId);
           const why = await common(tx, r.clientId, r.dealId, clock.now());
           if (why === 'PAUSED') return { retryAt: clock.now() };
           if (why) return { skip: why };

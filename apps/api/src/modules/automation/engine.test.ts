@@ -15,10 +15,14 @@ import {
   seedAutomation,
   setRule,
   settle,
+  telegramFake,
   startAutomationTestWorkers,
   waitUntil,
 } from '../../../test/automation.js';
 import { registerChannelAdapter } from '../conversations/channels.js';
+import { registerExternalNotifier, notifyUserExternal } from '../notifications/external.js';
+import { registerSmsService, sms } from '../../lib/sms.js';
+import { transaction } from '../../lib/prisma.js';
 import { testChannelAdapter } from '../conversations/testChannel.adapter.js';
 import { upsertAutoTask } from '../tasks/auto.service.js';
 import { invalidatePanel, listRulesPanel } from './automation.service.js';
@@ -93,11 +97,28 @@ const probeSweep: RuleDefinition = {
   },
 };
 
+/** Birlashtiriladigan job (ai_stage_advance, ai_extract kabi): bajarilayotganda hodisa keladi. */
+const coalesceRuns: string[] = [];
+const probeCoalesce: RuleDefinition = {
+  key: 'zz_probe_coalesce',
+  group: 'LEADS',
+  segments: ['RETAIL'],
+  mechanism: 'EVENT',
+  defaultEnabled: true,
+  async onJob(job, ctx) {
+    coalesceRuns.push(job.dedupeKey);
+    // Birinchi bajarilish paytida yangi hodisa keldi (BullMQ `active` job'ga `add`ni tashlaydi).
+    if (coalesceRuns.length === 1) {
+      await scheduleRuleJob(ctx.key, job.dedupeKey, ctx.now, {}, { coalesce: true });
+    }
+  },
+};
+
 let workers: Worker[] = [];
 const offs: Array<() => void> = [];
 beforeAll(() => {
   workers = startAutomationTestWorkers();
-  offs.push(registerRule(probeJob), registerRule(probeSweep));
+  offs.push(registerRule(probeJob), registerRule(probeSweep), registerRule(probeCoalesce));
 });
 afterAll(async () => {
   offs.forEach((f) => f());
@@ -257,6 +278,23 @@ describe('dvigatel: rejali o‘tish (6.4.4, 6.4.10)', () => {
   });
 });
 
+describe('dvigatel: birlashtiriladigan job hodisani yo‘qotmaydi (tekshiruv)', () => {
+  it('job bajarilayotganda kelgan hodisa — job yana bir marta ishlaydi', async () => {
+    coalesceRuns.length = 0;
+    const key = probeCoalesce.key;
+    await scheduleRuleJob(key, 'deal-1', new Date(), {}, { coalesce: true });
+    const j = await jobOf(key, 'deal-1');
+    expect(j?.data).toMatchObject({ coalesce: true });
+    const first = await processRuleJob(ruleDef(key), j!.data);
+    expect(first).not.toBeNull();
+    expect(first!.rescheduleAt).toBeInstanceOf(Date);
+    const second = await processRuleJob(ruleDef(key), j!.data);
+    expect(second).toBeNull();
+    expect(coalesceRuns).toEqual(['deal-1', 'deal-1']);
+    await j!.job.remove().catch(() => undefined);
+  });
+});
+
 describe('dvigatel: quruq rejim (6.4.9)', () => {
   it('DRY_RUN yozuvi, vazifa yo‘q; keyin yoqilsa haqiqiy harakat to‘silmaydi', async () => {
     const [c] = await clientIds(1);
@@ -299,6 +337,41 @@ describe('dvigatel: INTEGRATIONS_MODE=sandbox (6.4.9)', () => {
       expect((f[0]!.data as Record<string, unknown>).externalMode).toBe('SANDBOX');
     } finally {
       registerChannelAdapter(testChannelAdapter);
+    }
+  });
+});
+
+describe('dvigatel: sandbox — Telegram va SMS (6.4.9, tekshiruv)', () => {
+  it('ro‘yxatdan o‘tgan haqiqiy Telegram adapteri chaqirilmaydi (faqat jurnal)', async () => {
+    const send = vi.fn(async () => 'SENT' as const);
+    registerExternalNotifier({ send, isConnected: async () => true });
+    try {
+      const u = await createUser({ role: 'ADMIN' });
+      const r = await notifyUserExternal(u.id, { code: 'automation.daily_summary' });
+      expect(r).toBe('SENT');
+      await transaction(async (tx) => {
+        await notifyUserExternal(u.id, { code: 'automation.daily_summary' }, { tx });
+      });
+      await new Promise((res) => setTimeout(res, 50));
+      expect(send).not.toHaveBeenCalled();
+    } finally {
+      registerExternalNotifier(telegramFake);
+    }
+  });
+
+  it('ro‘yxatdan o‘tgan haqiqiy SMS xizmati chaqirilmaydi; sinov soxtasi (sandboxSafe) chaqiriladi', async () => {
+    const real = vi.fn(async () => ({ status: 'QUEUED' as const, dispatchId: 'real' }));
+    registerSmsService({ isConnected: async () => true, sendAutomated: real });
+    try {
+      const r = await sms.sendAutomated('ORDER_DELIVERED', { refId: 'x', text: 't' });
+      expect(r.status).toBe('QUEUED');
+      expect(r.dispatchId).toBeUndefined();
+      expect(real).not.toHaveBeenCalled();
+      registerSmsService({ sandboxSafe: true, isConnected: async () => true, sendAutomated: real });
+      await sms.sendAutomated('ORDER_DELIVERED', { refId: 'x', text: 't' });
+      expect(real).toHaveBeenCalledTimes(1);
+    } finally {
+      registerSmsService(null);
     }
   });
 });
