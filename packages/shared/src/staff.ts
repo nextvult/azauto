@@ -13,8 +13,6 @@ export * from './attendance/computeDay.js';
 export const ATTENDANCE_TRACKED_ROLES = [
   'OPERATOR',
   'WHOLESALE_MANAGER',
-  'MASTER',
-  'COURIER',
 ] as const satisfies readonly Role[];
 export function isTrackedRole(role: Role): boolean {
   return (ATTENDANCE_TRACKED_ROLES as readonly Role[]).includes(role);
@@ -24,8 +22,6 @@ export const PAYROLL_SALES_ROLES = [
   'OPERATOR',
   'WHOLESALE_MANAGER',
 ] as const satisfies readonly Role[];
-/** 5.12.1: usta va kuryer ishlari qismi bor rollar. */
-export const PAYROLL_WORKS_ROLES = ['MASTER', 'COURIER'] as const satisfies readonly Role[];
 
 export const ATTENDANCE_KINDS = ['IN', 'OUT'] as const;
 export type AttendanceKind = (typeof ATTENDANCE_KINDS)[number];
@@ -37,25 +33,18 @@ export const ATTENDANCE_METHODS = [
   'AUTO_CLOSE',
   'MANUAL_NETWORK',
   'MANUAL_GPS',
-  'BOT_GPS',
   'ADMIN',
 ] as const;
 export type AttendanceMethod = (typeof ATTENDANCE_METHODS)[number];
-export const ACTIVITY_KINDS = ['REQUEST', 'GPS', 'MESSAGE', 'CALL', 'EXTERNAL'] as const;
+export const ACTIVITY_KINDS = ['REQUEST', 'GPS', 'MESSAGE', 'CALL'] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
-export const ZONE_REASONS = [
-  'CONFIGURED_NETWORK',
-  'LEARNED_NETWORK',
-  'GPS',
-  'NO_ZONE',
-  'EXTERNAL',
-] as const;
+export const ZONE_REASONS = ['CONFIGURED_NETWORK', 'LEARNED_NETWORK', 'GPS', 'NO_ZONE'] as const;
 export type ZoneReason = (typeof ZONE_REASONS)[number];
 export const DAY_OFF_SOURCES = ['SELF', 'BOT', 'ADMIN'] as const;
 export type DayOffSource = (typeof DAY_OFF_SOURCES)[number];
 export const TODAY_STATES = ['DAY_OFF', 'AT_WORK', 'LEFT', 'NOT_ARRIVED'] as const;
 export type TodayState = (typeof TODAY_STATES)[number];
-export const PAYROLL_DETAIL_COMPONENTS = ['SALES', 'RESPONSE', 'TASK', 'FINES', 'WORKS'] as const;
+export const PAYROLL_DETAIL_COMPONENTS = ['SALES', 'RESPONSE', 'TASK', 'FINES'] as const;
 export type PayrollDetailComponent = (typeof PAYROLL_DETAIL_COMPONENTS)[number];
 
 // --- Umumiy maydonlar ---
@@ -326,19 +315,11 @@ export const staffSettings = {
     schema: z
       .object({
         staffNotStarted: z.object({ afterMinutes: minutes720, windowMinutes: minutes720 }).strict(),
-        fieldNotCheckedIn: z
-          .object({
-            selfAfterMinutes: minutes720,
-            adminsAfterMinutes: minutes720,
-            adminsWindowMinutes: minutes720,
-          })
-          .strict(),
         adminDigestTime: hhmm,
       })
       .strict(),
     default: {
       staffNotStarted: { afterMinutes: 5, windowMinutes: 120 },
-      fieldNotCheckedIn: { selfAfterMinutes: 15, adminsAfterMinutes: 60, adminsWindowMinutes: 240 },
       adminDigestTime: '10:30',
     },
   }),

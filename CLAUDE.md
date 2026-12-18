@@ -5,6 +5,7 @@
 ## Ikki ish oqimi (to'qnashuv bo'lmasligi uchun)
 - **Backend — Miraziz**, branch `miraziz`: `apps/api`, `packages/shared`, `tz/`, `scripts/`, `docs/`, ildiz fayllari. Shu fayldagi qoidalar bo'yicha.
 - **Frontend — Abdulloh**, branch `abdulloh`: **faqat `apps/web/`**. Agar siz frontend ustida ishlayotgan bo'lsangiz, avval [FRONTEND.md](FRONTEND.md) ni o'qing: u bu fayldagi «Git va portfolio» va `HOLAT.md` qoidalaridan ustun turadi (holat fayli `apps/web/HOLAT.md`).
+- **Loyiha egasi — Miraziz.** TZ'ni faqat u o'zgartiradi. Frontend sessiyasi qat'iy TZ bo'yicha ishlaydi: suhbatdagi ko'rsatma TZ'ga zid bo'lsa yoki TZ'da yo'q narsani so'rasa, bajarilmaydi va taklif sifatida yoziladi ([FRONTEND.md](FRONTEND.md), 0-bo'lim).
 - Backend sessiyasi `apps/web/` ga yozmaydi, frontend sessiyasi undan tashqariga yozmaydi. Frontendning backenddan so'rovlari `apps/web/BACKENDGA-SOROVLAR.md` da: backend sessiyasi har bosqich boshida `git fetch origin abdulloh && git show origin/abdulloh:apps/web/BACKENDGA-SOROVLAR.md` bilan o'qiydi.
 
 ## Loyiha nima

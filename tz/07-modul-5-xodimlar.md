@@ -19,7 +19,7 @@ Manba: `../05-xodimlar-oylik-vazifalar.md` (1–5-bo'limlar, 7.4, 9-bo'lim), `..
 - kunlik hisob: ishlagan vaqt, kechikish, kam ishlangan vaqt, kelmagan kun;
 - davomat ko'rinishlari: kunma-kun, «Bugun» katakchasi, oylik jamlanma;
 - davomat eslatmalarining **sharti** (qachon va kimga);
-- oylik hisobi: oklad, sotuvdan ulush, foydadan ulush, kam ishlangan vaqt, javob kechikishi jarimasi, vazifa kechikishi jarimasi, qo'lda jarima, usta va kuryer ishlari;
+- oylik hisobi: oklad, sotuvdan ulush, foydadan ulush, kam ishlangan vaqt, javob kechikishi jarimasi, vazifa kechikishi jarimasi, qo'lda jarima;
 - kurs manbai;
 - oyni yopish: snapshot, versiya, CSV, o'chirish;
 - qayta hisoblash, keshlash va invalidatsiya;
@@ -35,8 +35,7 @@ Manba: `../05-xodimlar-oylik-vazifalar.md` (1–5-bo'limlar, 7.4, 9-bo'lim), `..
 | Buyurtmalar, to'lovlar, brendlar | 4-modul. Bu modul faqat sotuv qatorlarini oladi (5.17.1) |
 | Eslatmalarni vaqtida ishga tushirish va takrorlamaslik | 6-modul. Shartlar shu yerda (5.11) |
 | «Jamoa» kartochkasidagi javob, qo'ng'iroq, sotuv sonlari, ish stoli, kunlik hisobotlar, murabbiy | 7-modul |
-| Usta ishlari, kuryer yetkazishlari, kuryer qo'lidagi naqd pul | 8-modul. Oylikka summa interfeys orqali keladi (5.17.4) |
-| Telegram bot («Keldim/Ketdim», «Dam olish kuni» tugmalari), Telegram xabar yuborish, 1C dan kurs olish | 9-modul. Bot shu moduldagi servislarni chaqiradi. Kursning o'zi (`fx`) 4-modulda |
+| Telegram bot («Dam olish kuni» tugmasi), Telegram xabar yuborish, 1C dan kurs olish | 9-modul. Bot shu moduldagi servislarni chaqiradi. Kursning o'zi (`fx`) 4-modulda |
 | Ombor dasturi bilan bog'lanish | Loyihaga kirmaydi (0.13.4). Tashqi faollik uchun umumiy kirish nuqtasi bor (5.7.5) |
 
 ## 5.2. Asosiy tushunchalar va o'zgarmas qoidalar
@@ -45,11 +44,10 @@ Manba: `../05-xodimlar-oylik-vazifalar.md` (1–5-bo'limlar, 7.4, 9-bo'lim), `..
 
 5.2.2. **Xodim kaliti — `userId`.** Manbada «ism — tizim bo'ylab xodimning kaliti» (oylik, davomat ism bilan bog'lanadi). Bu mo'rt: ism o'zgarsa, tarix uzilib qoladi. Bizda hamma joyda `userId` ishlatiladi, ism faqat ko'rsatish uchun.
 
-5.2.3. **Davomat kuzatiladigan rollar:** `OPERATOR`, `WHOLESALE_MANAGER`, `MASTER`, `COURIER`. Ro'yxat bitta joyda: `packages/shared` dagi `ATTENDANCE_TRACKED_ROLES`. `ADMIN` kuzatilmaydi: unga avtomatik «keldi» yozilmaydi, davomat tugmasi chiqmaydi, oylik ro'yxatida yo'q (manba 2.2, 4.2).
+5.2.3. **Davomat kuzatiladigan rollar:** `OPERATOR`, `WHOLESALE_MANAGER`. Ro'yxat bitta joyda: `packages/shared` dagi `ATTENDANCE_TRACKED_ROLES`. `ADMIN` kuzatilmaydi: unga avtomatik «keldi» yozilmaydi, davomat tugmasi chiqmaydi, oylik ro'yxatida yo'q (manba 2.2, 4.2).
 
 5.2.4. **Xodimlar ro'yxati (roster)** oylik va davomat sahifalari uchun joriy segmentga bog'liq (manba 1-bo'lim):
 - `RETAIL` → `OPERATOR` rolidagilar; `WHOLESALE` → `WHOLESALE_MANAGER` rolidagilar;
-- ikkala segmentda ham `MASTER` va `COURIER` qo'shiladi;
 - `Setting staff.hiddenUserIds` ro'yxatidagi xodimlar (manbadagi «Meta Review» kabi xizmat akkauntlari) chiqmaydi.
 - Manbada faqat **faol** xodimlar chiqadi. Bizda tanlangan oyda kamida bir kun ishda bo'lgan (jadval versiyasi faol bo'lgan, 5.3.3) xodimlar ham chiqadi: aks holda o'chirilgan xodimning oxirgi oyini yopib bo'lmaydi.
 
@@ -109,7 +107,6 @@ Kun `D` xodim uchun dam olish kuni, agar `D`ning hafta kuni o'sha kungi versiyan
 | Kim | Qaysi sanalarga qo'yadi va bekor qiladi |
 |---|---|
 | `OPERATOR`, `WHOLESALE_MANAGER` (o'ziga) | Ertadan boshlab `staff.dayOffHorizonDays` (14) kun ichida (manba 3.5: «keyingi 14 kundan birini») |
-| `MASTER`, `COURIER` (o'ziga, bot orqali) | Bugundan boshlab 14 kun ichida («Bugun dam olaman», manba 3.5) |
 | Admin (`schedule.manage`, istalgan xodimga) | Istalgan sana, o'tgan sana ham |
 
 - Oraliqdan tashqari sana → `400 DAY_OFF_DATE_INVALID`.
@@ -196,7 +193,6 @@ Xodim haqiqatda kelgan-kelmagani tekshirilmaydi: manbada «smena» faqat jadval 
 | `GPS` | Joylashuv ping'i do'kon radiusida (5.8.3) | Har doim zonada |
 | `MESSAGE` | Xodimning o'zi yozgan chiquvchi xabari (avtomatik va ichki izoh emas), 2-modul hodisasidan | Yo'q, hamma joyda nuqta (manba 4.9) |
 | `CALL` | Xodimning qo'ng'irog'i: boshlanish va tugash paytlari, 2-modul hodisasidan | Yo'q |
-| `EXTERNAL` | Tashqi tizim: kuryer yetkazishni yopdi, usta botda harakat qildi (8/9-modul) | Chaqiruvchi `inZone` bilan aytadi |
 
 Qo'ng'iroqda ikki nuqta (boshlanishi va tugashi) olinadi: aks holda 50 daqiqalik suhbat 40 daqiqadan uzun «pauza» bo'lib, ish vaqtiga kirmay qoladi.
 
@@ -214,7 +210,7 @@ Frontend qoidasi (bitta joyda, API klientda): oxirgi 60 soniyada shu tabda foyda
 ### 5.7.3. Yozish (API, arzon)
 `trackActivity` middleware `auth`dan keyin, handler'dan oldin ishlaydi. Bazaga murojaat **yo'q**.
 - `minute` = mahalliy kun ichidagi daqiqa (0–1439), `date` = mahalliy sana.
-- Redis bitmap: `act:{date}:{userId}:{kind}:{sourceKey}`, `SETBIT minute 1`. `sourceKey`: `REQUEST` uchun aniq IP, `GPS` uchun `gps`, `MESSAGE` uchun `msg`, `CALL` uchun `call`, `EXTERNAL` uchun `ext:{source}`.
+- Redis bitmap: `act:{date}:{userId}:{kind}:{sourceKey}`, `SETBIT minute 1`. `sourceKey`: `REQUEST` uchun aniq IP, `GPS` uchun `gps`, `MESSAGE` uchun `msg`, `CALL` uchun `call`.
 - Kalit nomi `act:dirty` to'plamiga `SADD` qilinadi. Birinchi yozuvda `EXPIRE 3 kun` va `HSET actmeta:{...} deviceType` (sessiyadan: `WEB` = kompyuter, `MOBILE` = telefon).
 - Hammasi bitta pipeline'da. Jarayon ichida `userId|kind|sourceKey|minute` uchun LRU (10 000) bor: bir daqiqada bir xodimdan bir manbaga ko'pi bilan **1 marta** Redis'ga yoziladi.
 - Redis xatosi so'rovni buzmaydi: log yoziladi, so'rov davom etadi.
@@ -235,7 +231,6 @@ Har `ActivityBucket` qatorida `inZone` va `zoneReason` bor:
 | | IP shu kun uchun o'rganilgan ofis manzili (5.8.2) | `LEARNED_NETWORK` |
 | | Zona sozlanmagan (5.6.4) | `NO_ZONE` |
 | `GPS` | Har doim (faqat radius ichidagi ping yoziladi) | `GPS` |
-| `EXTERNAL` | Chaqiruvchi `inZone: true` bergan bo'lsa | `EXTERNAL` |
 | `MESSAGE`, `CALL` | Zona tushunchasi yo'q (`null`) | — |
 
 - Kun davomida tasnif har flush'da qayta hisoblanadi: tushdan keyin o'rganilgan ofis manzili ertalabki faollikni ham «zonada» qiladi (manba 4.2).
@@ -243,10 +238,10 @@ Har `ActivityBucket` qatorida `inZone` va `zoneReason` bor:
 
 ### 5.7.6. Tashqi faollik kirish nuqtasi
 ```ts
-recordActivity({ userId, at, kind: 'MESSAGE' | 'CALL' | 'EXTERNAL', source?: string, inZone?: boolean }): Promise<void>
+recordActivity({ userId, at, kind: 'MESSAGE' | 'CALL' }): Promise<void>
 ```
 - 5.7.3 dagi Redis yozuvini ishlatadi.
-- 2 va 9-modul hodisalarini (`message.sent`, `call.completed`) shu modul o'zi tinglab chaqiradi (5.19.2). 8 va 9-modullar to'g'ridan-to'g'ri chaqiradi; `staff.activity` hodisasi yo'q.
+- 2 va 9-modul hodisalarini (`message.sent`, `call.completed`) shu modul o'zi tinglab chaqiradi (5.19.2); `staff.activity` hodisasi yo'q.
 
 ### 5.7.7. Ombor muammosi va uning yechimi
 Manbada Ombor dasturidagi faollik davomat **yozuvi** sifatida saqlanadi. Natijada u «oxirgi yozuv» bo'lib qoladi va xodimning qo'lda «Ketdim» tugmasi ishlamay qoladi (manba 9). Bizda:
@@ -269,7 +264,6 @@ Belgi: `id`, `userId`, `date` (mahalliy), `at`, `kind` (`IN` | `OUT`), `method`,
 | `AUTO_ANY` | Zona sozlanmagan, kunning birinchi harakati | «Avtomatik — kunning birinchi harakati» |
 | `AUTO_CLOSE` | Esdan chiqqan «Ketdim» | «Avtomatik — kunning oxirgi harakati» |
 | `MANUAL_NETWORK`, `MANUAL_GPS` | CRM'da «Ishga keldim / Ketdim» | usul va masofa bilan |
-| `BOT_GPS` | Telegram botda «Keldim / Ketdim» | |
 | `ADMIN` | Admin qo'lda belgiladi | izoh va kim kiritgani bilan |
 
 ### 5.8.1. Avtomatik «keldi»
@@ -277,7 +271,7 @@ Flush'dan keyin har o'zgargan `(userId, date = bugun)` uchun:
 1. `m` = shu kungi zonadagi (`inZone = true`) faollikning eng erta daqiqasi. Yo'q bo'lsa, tugaydi.
 2. Shu kunda **hech qanday** `IN` belgisi bo'lmasa (admin o'chirganlari ham hisobga olinadi), `m` vaqti bilan avtomatik `IN` yoziladi. `method` eng erta daqiqaning `zoneReason`idan olinadi.
 3. Shu kunda avtomatik `IN` bor (o'chirilmagan) va `m` undan oldin bo'lsa, uning vaqti `m`ga suriladi (manba 4.2). Qo'lda va admin belgilari surilmaydi.
-4. Qo'lda yoki bot belgisi bor bo'lsa, avtomatik belgi qo'shilmaydi (manba: «bugun allaqachon keldi-ketdi bo'lgan bo'lsa — qo'shilmaydi»).
+4. Qo'lda belgi bor bo'lsa, avtomatik belgi qo'shilmaydi (manba: «bugun allaqachon keldi-ketdi bo'lgan bo'lsa — qo'shilmaydi»).
 
 O'chirilgan belgini ham hisobga olish shart: aks holda admin o'chirgan avtomatik «keldi» keyingi flush'da qayta paydo bo'ladi.
 
@@ -337,24 +331,13 @@ Job `attendance.autoClose`, har **10 daqiqada** va worker ishga tushganda bir ma
 - Xodim o'z davomatini o'zgartira olmaydi (manba 4.6).
 - Belgini o'chirish faollik nuqtalarini o'chirmaydi. Admin xodimni «kelmagan» qilmoqchi bo'lsa, o'sha kunni dam olish kuni qiladi (5.4.3).
 
-### 5.8.7. Telegram bot orqali (9-modul chaqiradi)
-Bot actor'i `BOT_PERMISSIONS[role]` dagi `attendance.self` ruxsati bilan ishlaydi (kuryer va usta; S.5.3). Servis ichida `assertPermission(actor, 'attendance.self')` tekshiriladi.
-```ts
-attendanceService.checkIn({ userId, via: 'BOT', location: { lat, lng } })
-attendanceService.checkOut({ userId, via: 'BOT', location: { lat, lng } })
-```
-- Faqat GPS tekshiruvi (5.6.3, `accuracy` yo'q). `method = BOT_GPS`.
-- Xatolar CRM bilan bir xil kodlarda. Bot ularni o'z matniga aylantiradi: `ATTENDANCE_ZONE_NOT_CONFIGURED` → «adminga ayting», `ATTENDANCE_TOO_FAR` → «❌ Do'kondan uzoqdasiz (N m)», `ATTENDANCE_ALREADY_IN` → «Bugun allaqachon HH:MM da keldingiz».
-- Holat qoidasi CRM bilan bir xil (ochiq «keldi»). Manbada bot «bugun kelgan bo'lsa» deb tekshiradi, CRM esa «ochiq keldi»ni. Bitta qoida yetarli: usta tushlikdan qaytib yana «Keldim» bosa oladi.
-- «Ketdim»da bot aytadigan bugungi ishlar soni va summasi 8-moduldan olinadi.
-
 ## 5.9. Kunlik hisob (rasmiy, oylik uchun)
 
 5.9.1. **Bitta funksiya.** Hisob `packages/shared/attendance/computeDay.ts`da sof funksiya sifatida yoziladi va faqat server ishlatadi. Frontend o'z hisobini qilmaydi: ma'lumot kelguncha skelet ko'rsatadi. Manbadagi «brauzer vaqtincha soddaroq hisob ko'rsatadi, imtiyoz 5 daqiqa; server 10 daqiqa» farqi (manba 9) shu bilan yo'qoladi: hamma joyda bitta qoida va bitta sozlama (`attendance.lateGraceMinutes`).
 
 5.9.2. **Faollik nuqtalari** (kun `D` uchun, manba 4.9):
-- zonadagi `REQUEST`, `GPS` va zonadagi `EXTERNAL` daqiqalari;
-- `MESSAGE`, `CALL` va zonasiz `EXTERNAL` daqiqalari (manbadagidek, joyidan qat'i nazar);
+- zonadagi `REQUEST` va `GPS` daqiqalari;
+- `MESSAGE` va `CALL` daqiqalari (manbadagidek, joyidan qat'i nazar);
 - o'chirilmagan davomat belgilari (`IN`, `OUT`), aniq vaqti bilan.
 
 Manbada CRM'dagi harakatlardan faqat birinchisi va oxirgisi («keldi», «ketdi») nuqta bo'ladi. Natijada buyurtma yoki katalog bilan ishlagan, lekin xabar yozmagan xodim «tanaffusda» ko'rinadi. Bizda zonadagi har daqiqalik faollik ham nuqta, chunki manbaning o'zi bu harakatlarni «faollik» deb yozadi.
@@ -415,17 +398,16 @@ Belgilar ro'yxati: vaqt, `kind`, `method`, qurilma, masofa, joy nomi, izoh, kim 
 | `AT_WORK` | Bugun kamida bitta nuqta bor | «● 09:05», kechikkan bo'lsa «⏰ kechikdi N» |
 | `NOT_ARRIVED` | Boshqa holat | «kelmagan» |
 
-`GET /api/v1/attendance/today` — `attendance.manage`: joriy segment ro'yxati (5.2.4) bo'yicha hamma xodim; `attendance.self`: faqat o'zi. 7, 8 va 9-modullar shu ma'lumotni `getTodayAttendance(userIds, date?)` servisidan oladi. Javob: `Map<userId, { state: 'DAY_OFF' | 'AT_WORK' | 'LEFT' | 'NOT_ARRIVED', firstAt?, leftAt?, lateMinutes? }>` (S.3.6); 7 va 8-modul holat nomlari shular (`ARRIVED`, `ABSENT`, `CHECKED_IN` ishlatilmaydi).
+`GET /api/v1/attendance/today` — `attendance.manage`: joriy segment ro'yxati (5.2.4) bo'yicha hamma xodim; `attendance.self`: faqat o'zi. 7 va 9-modullar shu ma'lumotni `getTodayAttendance(userIds, date?)` servisidan oladi. Javob: `Map<userId, { state: 'DAY_OFF' | 'AT_WORK' | 'LEFT' | 'NOT_ARRIVED', firstAt?, leftAt?, lateMinutes? }>` (S.3.6); 7-modul holat nomlari shular (`ARRIVED`, `ABSENT`, `CHECKED_IN` ishlatilmaydi).
 
 ### 5.10.4. Oylik jamlanma — `GET /api/v1/attendance/summary?month=`
 Ruxsat `attendance.manage`. Joriy segment ro'yxati bo'yicha har xodim: Bugun, Kunlar (kelgan kunlar), Ishlagan vaqt, Kechikish, Kam ishlangan, Kelmagan. Hamma xodim uchun ma'lumot 3 ta so'rovda olinadi (faollik, belgilar, jadvallar), xodim bo'yicha alohida so'rov yo'q.
 
 ## 5.11. Davomat eslatmalari (faqat qoida)
 
-Ishga tushirish (har 5 daqiqada, takrorlamaslik) — 6-modul qoidalari `attendance_staff_not_started` va `attendance_field_not_checked_in`; Telegramga yuborish — 3-modul `notifyUserExternal`. Bu modul 6-modulga quyidagi funksiyalarni beradi:
+Ishga tushirish (har 5 daqiqada, takrorlamaslik) — 6-modul qoidasi `attendance_staff_not_started`; Telegramga yuborish — 3-modul `notifyUserExternal`. Bu modul 6-modulga quyidagi funksiyalarni beradi:
 ```ts
 attendanceReminders.staffNotStarted(at: Date): Promise<Array<{ userId, scheduleStart }>>
-attendanceReminders.fieldNotCheckedIn(at: Date): Promise<Array<{ userId, level: 'SELF' | 'ADMINS', scheduleStart }>>
 attendanceReminders.teamDigest(date: string): Promise<TeamDigest>
 ```
 
@@ -435,39 +417,21 @@ attendanceReminders.teamDigest(date: string): Promise<TeamDigest>
 - bugun **birorta ham** faollik nuqtasi (5.9.2) yo'q.
 Kuniga bir marta (6-modul `reminder:staffNotStarted:{userId}:{date}` kaliti bilan). Matn: «⏰ Ism, ish soat 09:00 da boshlandi. CRM'ga kiring — ishga kelganingiz birinchi ishingizdan avtomatik belgilanadi.»
 
-5.11.2. **Usta yoki kuryer «Keldim» bosmadi** (`MASTER`, `COURIER`; manba 4.5, 04-faylning 5.4). Shart: faol, bugun ishda, dam olish kuni emas, bugun o'chirilmagan `IN` belgisi yo'q (har qanday usul bilan). Keyin:
-- `S + 15 daq ≤ at` → `level = SELF` (xodimning o'ziga), kuniga bir marta;
-- `S + 60 daq ≤ at < S + 240 daq` → `level = ADMINS` (hamma adminga «hali Keldim bosmadi»), har xodim uchun kuniga bir marta.
-Sozlama `attendance.reminders.fieldNotCheckedIn`: `{ selfAfterMinutes: 15, adminsAfterMinutes: 60, adminsWindowMinutes: 240 }`.
-
-5.11.3. **Admin uchun ertalabki «🌅 Jamoa»** (manba 4.10). Vaqti `attendance.reminders.adminDigestTime` (standart `10:30`); admin botda istalgan vaqtda ham so'raydi. `teamDigest(date)` qaytaradi:
+5.11.2. **Admin uchun ertalabki «🌅 Jamoa»** (manba 4.10). Vaqti `attendance.reminders.adminDigestTime` (standart `10:30`); admin botda istalgan vaqtda ham so'raydi. `teamDigest(date)` qaytaradi:
 - kelganlar: ism, «keldi» vaqti, kechikish > 10 bo'lsa «⏰ N daq kech», ketgan bo'lsa ketgan vaqti;
 - hali kelmaganlar: ism va jadval boshlanish vaqti;
 - dam olayotganlar.
-Yo'ldagi kuryer buyurtmalari sonini 6-modul 8-moduldan qo'shadi.
 
-5.11.4. Manbadagi «Kelmagan xodim» qoidasi (10:00 va 14:00 da mijozlarni boshqaga o'tkazish) kodda o'chirilgan (manba 7.2) — qilinmaydi.
+5.11.3. Manbadagi «Kelmagan xodim» qoidasi (10:00 va 14:00 da mijozlarni boshqaga o'tkazish) kodda o'chirilgan (manba 7.2) — qilinmaydi.
 
 ## 5.12. Oylik hisobi
 
 ### 5.12.1. Umumiy formula
 Hamma summa **dollarda**:
 
-**Jami = Oklad + Sotuvdan ulush + Foydadan ulush − Kam ishlangan vaqt − (Javob kechikishi + Vazifa kechikishi + Qo'lda jarimalar) + Usta/kuryer ishlari**
+**Jami = Oklad + Sotuvdan ulush + Foydadan ulush − Kam ishlangan vaqt − (Javob kechikishi + Vazifa kechikishi + Qo'lda jarimalar)**
 
-Qaysi qism qaysi rolga tegishli (manba 5.1, 5.7, 5.8):
-| Qism | `OPERATOR`, `WHOLESALE_MANAGER` | `MASTER` | `COURIER` |
-|---|---|---|---|
-| Oklad | ✓ | ✓ (kiritilgan bo'lsa) | ✓ (kiritilgan bo'lsa) |
-| Sotuvdan ulush | ✓ | — | — |
-| Foydadan ulush | ✓ | — | — |
-| Kam ishlangan vaqt | ✓ | — | — |
-| Javob kechikishi | ✓ | — | — |
-| Vazifa kechikishi | ✓ | — | — |
-| Qo'lda jarimalar | ✓ | ✓ | ✓ |
-| Usta/kuryer ishlari | — | ✓ | ✓ |
-
-Usta va kuryer kartasida manbada ham faqat oklad, ishlar va qo'lda jarima bor. Bonus, KPI va qo'shimcha ishlangan vaqt uchun to'lov **yo'q** (manba 5.1).
+Hamma qism kuzatiladigan rollarga (`OPERATOR`, `WHOLESALE_MANAGER`, 5.2.3) tegishli (manba 5.1). Bonus, KPI va qo'shimcha ishlangan vaqt uchun to'lov **yo'q** (manba 5.1).
 
 ### 5.12.2. Kurs
 `getPayrollRate()` kursni 4-modul `fx.getCurrentRate()` dan oladi (S.2.7, manba 5.1): `{ rate, source, effectiveAt }`. Tartib `fx` ichida:
@@ -558,12 +522,8 @@ Jami **$2.25** (3 ta vazifa). Tafsilot: muddat, mijoz, kechikkan kunlar, «ochiq
 ### 5.12.8. Qo'lda jarimalar
 Admin yozgan, o'chirilmagan, shu oyga bog'langan jarimalar yig'indisi (5.13.1).
 
-### 5.12.9. Usta va kuryer ishlari
-8-modul `registerPayrollSource('WORKS')` orqali beradi (5.17.4), summa so'mda:
-- usta: tasdiqlangan ishlar summasi, 100% o'ziga. Tasdiq kutayotganlar oylikka kirmaydi, alohida ko'rsatiladi (manba 5.7);
-- kuryer: yetkazilgan — zona narxi; qaytgan — zona narxi × qaytish foizi (standart 50%); bekor va yo'ldagilar — 0. Oy yetkazish yakunlangan sana bo'yicha (manba 5.8).
-
-`ishlarUsd = ishlarUzs ÷ kurs`.
+### 5.12.9. Usta va kuryer ishlari — olib tashlandi
+Loyihaga kirmaydi (5.25, 26-qaror). Band raqami havolalar buzilmasligi uchun saqlandi.
 
 ### 5.12.10. Yaxlitlash va manfiy summa
 - Kurs bo'yicha bo'lish va ko'paytirish to'liq aniqlikda (`Decimal`) bajariladi.
@@ -587,9 +547,8 @@ Ma'lumot: kurs 12 100 (sozlamadan), oklad 6 000 000 so'm, jadval 09:00–19:00, 
 | **Jami** | 495.87 + 2.97 + 150.00 − 38.09 − 3.50 − 2.25 − 5.00 | **600.00** |
 | So'mda | 600.00 × 12 100 | **7 260 000** |
 
-### 5.12.12. Misol — usta va kuryer
-- **Usta:** tasdiqlangan ishlar 3 000 000 so'm, tasdiq kutayotgan 200 000 so'm (kirmaydi), oklad 0, qo'lda jarima $5.00. Ishlar: 3 000 000 ÷ 12 100 = **247.93**. Jami 247.93 − 5.00 = **$242.93** → 242.93 × 12 100 = **2 939 453 so'm**.
-- **Kuryer:** 30 ta yetkazilgan × 25 000 + 2 ta qaytgan × 25 000 × 50% = 775 000 so'm → 775 000 ÷ 12 100 = **$64.05** → **775 005 so'm** (5.12.10 dagi yaxlitlash farqi).
+### 5.12.12. Misol — usta va kuryer — olib tashlandi
+Loyihaga kirmaydi (26-qaror).
 
 ### 5.12.13. Natija tuzilishi — `GET /api/v1/payroll/:userId?month=`
 ```json
@@ -603,17 +562,15 @@ Ma'lumot: kurs 12 100 (sozlamadan), oklad 6 000 000 so'm, jadval 09:00–19:00, 
     "undertime":       { "usd": "38.09", "minutes": 1120, "monthNormMinutes": 14580, "uzsPerMinute": "411.52" },
     "responsePenalty": { "usd": "3.50", "cases": 7, "rateUsd": "0.50", "available": true },
     "taskPenalty":     { "usd": "2.25", "tasks": 3, "available": true },
-    "manualFines":     { "usd": "5.00", "count": 1 },
-    "works":           { "usd": "0.00", "uzs": "0.00", "pendingUzs": "0.00", "pendingCount": 0, "available": true }
+    "manualFines":     { "usd": "5.00", "count": 1 }
   },
   "totalUsd": "600.00", "totalUzs": "7260000.00", "isNegative": false,
   "computedAt": "2026-12-14T07:00:00Z" }
 ```
-- Rolga tegishli bo'lmagan qism javobda bo'lmaydi (5.12.1 jadvali).
-- Manba hali ulanmagan bo'lsa (faqat `works`: 8-modul `registerPayrollSource('WORKS')` ni chaqirmagan), qism `usd: "0.00", available: false` bilan qaytadi, xato yo'q (S.1.3). 2, 3 va 4-modul manbalari doim bor.
+- 2, 3 va 4-modul manbalari doim bor (S.3.6).
 - Oy yopilgan bo'lsa `state: "CLOSED"`, ma'lumot snapshot'dan, `closure: { id, version, closedAt, closedBy }`. Admin `?live=true` bilan joriy hisobni ham ko'ra oladi.
 
-Tafsilot ro'yxatlari alohida: `GET /api/v1/payroll/:userId/details?month=&component=SALES|RESPONSE|TASK|FINES|WORKS&cursor=` (yopilgan oyda snapshot'dan).
+Tafsilot ro'yxatlari alohida: `GET /api/v1/payroll/:userId/details?month=&component=SALES|RESPONSE|TASK|FINES&cursor=` (yopilgan oyda snapshot'dan).
 
 ## 5.13. Qo'lda jarima va foyda summasi
 
@@ -621,7 +578,6 @@ Tafsilot ro'yxatlari alohida: `GET /api/v1/payroll/:userId/details?month=&compon
 `id`, `userId`, `month` (oyning 1-kuni), `amountUsd` (> 0, 2 xonagacha yaxlitlanadi), `reason` (0–200), `createdById`, `createdAt`, `deletedAt?`, `deletedById?`.
 - `POST /api/v1/payroll/:userId/fines` `{ month, amountUsd, reason? }` — `payroll.manage`. Kuzatilmaydigan xodim → `400 PAYROLL_USER_INVALID`. `amountUsd ≤ 0` → `400 VALIDATION_ERROR`.
 - `DELETE /api/v1/payroll/fines/:id` — `payroll.manage`, yumshoq o'chirish.
-- Usta va kuryerga ham dollarda kiritiladi (manba 5.4); ularning kartasida so'mdagi qiymati ham ko'rsatiladi.
 - Qo'lda **bonus** maydoni yo'q (manba 5.4, 9).
 - Yopilgan oyga ham jarima qo'shsa bo'ladi: snapshot o'zgarmaydi, admin oyni qayta yopadi (5.14).
 - Audit `payroll.fine_add`, `payroll.fine_delete`. Hodisa `payroll.input_changed`.
@@ -663,7 +619,7 @@ Ruxsat `payroll.manage`. `deletedAt`, `deletedById`, `deleteReason` yoziladi, au
 
 ## 5.15. Qachon qayta hisoblanadi: keshlash va invalidatsiya
 
-5.15.1. Manba: hisob har ochilganda serverdan olinadi; jadval, jarima, usta ishi, kuryer puli o'zgarsa darhol qayta olinadi (5.10). Bizda:
+5.15.1. Manba: hisob har ochilganda serverdan olinadi; jadval, jarima o'zgarsa darhol qayta olinadi (5.10). Bizda:
 - **Yopilgan oy** — snapshot, hisob yo'q.
 - **Yopilmagan oy** — `payrollService.compute(userId, month)` natijasi Redis'da keshlanadi:
   - kalit `payroll:{userId}:{month}:{genUser}:{genAll}`;
@@ -675,7 +631,6 @@ Ruxsat `payroll.manage`. `deletedAt`, `deletedById`, `deleteReason` yoziladi, au
 |---|---|
 | `schedule.changed`, `dayoff.changed`, `attendance.marked`, `attendance.mark_deleted` | `genUser` |
 | `payroll.input_changed` (jarima, foyda) | `genUser` |
-| `payroll.work_changed` (8-modul: usta ishi qo'shildi, tasdiqlandi yoki o'chirildi; kuryer yetkazishi yopildi) | `genUser` |
 | `settings.updated`: `payroll.*`, `attendance.*`, `company.currency`, `company.timezone` | `genAll` |
 | `exchange_rate.changed` (4-modul; 1C yoki qo'lda kurs) | `genAll` |
 
@@ -699,11 +654,10 @@ Ruxsat `payroll.manage`. `deletedAt`, `deletedById`, `deleteReason` yoziladi, au
 - Filtr servisda `actor.permissions` bo'yicha qo'yiladi (0.3.4). Oklad maydoni javob sxemasida ruxsat bo'yicha **olib tashlanadi** (`null` emas, kalit umuman yo'q).
 - Operator boshqa xodimning oylik, davomat yoki snapshot ma'lumotini hech qaysi yo'l bilan, socket hodisasi bilan ham olmaydi: `payroll.changed` va `attendance.state` faqat `user:{id}` va `admins` xonalariga boradi.
 - Manbadagi «operator saqlay olmaydi — jimgina o'tkazib yuboriladi» o'rniga `403` qaytadi (A.4.3).
-- `MASTER`, `COURIER` CRM'ga kirmaydi. Ular o'z ma'lumotini bot orqali oladi: 9-modul shu servislarni `actor = o'sha xodim` bilan chaqiradi.
 
 ## 5.17. Boshqa modullardan kutiladigan interfeyslar
 
-2, 3 va 4-modullar 5-moduldan oldin quriladi, shuning uchun bu modul ularning servislarini to'g'ridan-to'g'ri chaqiradi (S.3.6). Faqat 8-modul keyin quriladi va `registerPayrollSource('WORKS', impl)` bilan ulanadi (S.2.12); u ulanmagan bo'lsa, `works` qismi `available: false` (5.12.13). Hamma funksiyalar **ommaviy** (bir nechta xodim bilan), sana oralig'i yarim ochiq `[from, to)`.
+2, 3 va 4-modullar 5-moduldan oldin quriladi, shuning uchun bu modul ularning servislarini to'g'ridan-to'g'ri chaqiradi (S.3.6). Hamma funksiyalar **ommaviy** (bir nechta xodim bilan), sana oralig'i yarim ochiq `[from, to)`.
 
 ### 5.17.1. 4-modul — `orders.payrollLines`
 ```ts
@@ -743,19 +697,11 @@ getPenaltyTaskCandidates({ ownerIds, dueFrom, dueTo }): Promise<Array<{
 - Faqat `penaltyEligible` vazifalar qaytadi (qo'lda va `CALL_MISSED`); qo'lda belgisini 3-modul hisoblaydi (manba 6.3), bu modul `manual` yoki `kind` bo'yicha qayta tekshirmaydi (`kind === 'MISSED_CALL'` yo'q). `CANCELLED` vazifalarni 3-modul filtrlaydi.
 - Indeks: `Task (ownerId, dueAt)`.
 
-### 5.17.4. 8-modul — `registerPayrollSource('WORKS')`
-```ts
-getMonthWorks({ userIds, month }): Promise<Record<userId, {
-  totalUzs: Decimal,                         // oylikka kiradigan
-  pendingUzs: Decimal, pendingCount: number, // usta: tasdiq kutayotgan
-  items: Array<{ id, at, title, amountUzs, status, addedBy? }>
-}>>
-```
-- `month` — `YYYY-MM` (S.2.12). Usta: tasdiqlangan ishlar, sana bo'yicha. Kuryer: yetkazish yakunlangan sana bo'yicha (5.12.9).
-- 8-modul ish yoki yetkazish o'zgarganda `payroll.work_changed { userId, month }` hodisasini yuboradi, kuryer yetkazishni yopganda `recordActivity({ kind: 'EXTERNAL', source: 'courier' })` chaqiradi (04-fayl 5.4).
+### 5.17.4. 8-modul — olib tashlandi
+Usta va kuryer ishlari loyihaga kirmaydi (26-qaror); `registerPayrollSource('WORKS')` yo'q.
 
 ### 5.17.5. 4-modul — `fx`
-`fx.getCurrentRate()` (S.2.7) va kurs o'zgarganda `exchange_rate.changed { rate, source, effectiveAt }` hodisasi (5.15.2). Admin «Dollar kursi» maydoni `fx.setRate({ source: 'MANUAL' })` ni chaqiradi (5.12.2). 9-modul bot: 5.8.7 dagi `checkIn`/`checkOut`, 5.4.3 dagi dam olish kuni, usta bot harakatida `recordActivity({ kind: 'EXTERNAL', source: 'masterBot', inZone })`.
+`fx.getCurrentRate()` (S.2.7) va kurs o'zgarganda `exchange_rate.changed { rate, source, effectiveAt }` hodisasi (5.15.2). Admin «Dollar kursi» maydoni `fx.setRate({ source: 'MANUAL' })` ni chaqiradi (5.12.2). 9-modul bot: 5.4.3 dagi dam olish kuni.
 
 ### 5.17.6. 0-modul
 - `user.created`, `user.updated` (`isActive`, `role` o'zgarishi), `user.deleted` hodisalari (5.3.3).
@@ -808,7 +754,7 @@ getMonthWorks({ userIds, month }): Promise<Record<userId, {
 |---|---|---|
 | `schedule.changed` | `{ userId, validFrom }` | 1 (`onShiftNow`), 6 (eslatma vaqtlari), kesh, socket |
 | `dayoff.changed` | `{ userId, date, action: 'SET' \| 'CANCEL', source }` | 1, 6, kesh, socket |
-| `attendance.marked` | `{ userId, markId, kind, method, at }` | 6 (eslatmani to'xtatish), 7, 9 (bot javobi), kesh, socket |
+| `attendance.marked` | `{ userId, markId, kind, method, at }` | 6 (eslatmani to'xtatish), 7, kesh, socket |
 | `attendance.mark_deleted` | `{ userId, markId }` | kesh, socket |
 | `attendance.office_learned` | `{ date, ip, reason }` | socket (`admins`) |
 | `payroll.input_changed` | `{ userId, month, kind: 'FINE' \| 'ADJUSTMENT' }` | kesh, socket |
@@ -825,7 +771,6 @@ Socket hodisalari (A.9): `attendance.state { userId, open, since? }` → `user:{
 | `settings.updated` | 0 | `genAll++` (5.15.2), zona va jadval keshi tozalanadi |
 | `message.sent` | 2 | `authorType = USER` va `purpose` bo'sh (avtomatik va ichki izoh hodisa chiqarmaydi) → `recordActivity(MESSAGE)` |
 | `call.completed` | 9 | `talkSec > 0` bo'lsa → `recordActivity(CALL)` `startedAt` va `endedAt` bilan |
-| `payroll.work_changed` | 8 | `genUser++` (8-modul chiqaradi: usta ishi o'zgarganda, kuryer yetkazishi yopilganda) |
 | `exchange_rate.changed` | 4 | `genAll++` |
 
 ## 5.20. Yangi ruxsatlar (0.3 jadvaliga qo'shiladi)
@@ -835,7 +780,7 @@ Socket hodisalari (A.9): `attendance.state { userId, open, since? }` → `user:{
 | `schedule.read` | ✓ | ✓ | ✓ | Hamma xodim jadvali va dam olish kunlari, okladsiz |
 | `schedule.manage` | ✓ | — | — | Jadval, oklad, haftalik dam olish, boshqalarning dam olish kunlari |
 
-`payroll.readAll`, `payroll.manage`, `attendance.self`, `attendance.manage` S.5.2 yagona jadvalida (13-shartnomalar.md). `MASTER` va `COURIER`ning CRM ruxsatlari bo'sh qoladi (0.3.2). Ular bot orqali servis darajasida ishlaydi.
+`payroll.readAll`, `payroll.manage`, `attendance.self`, `attendance.manage` S.5.2 yagona jadvalida (13-shartnomalar.md).
 
 ## 5.21. Sozlamalar registriga qo'shiladi
 | Kalit | Scope | Public | Standart | Sxema |
@@ -852,7 +797,7 @@ Socket hodisalari (A.9): `attendance.state { userId, open, since? }` → `user:{
 | `attendance.maxGapMinutes` | GLOBAL | ✓ | `40` | 1–240 |
 | `attendance.lateGraceMinutes` | GLOBAL | ✓ | `10` | 0–120 |
 | `attendance.undertimeGraceMinutes` | GLOBAL | ✓ | `10` | 0–120 |
-| `attendance.reminders` | GLOBAL | — | `{ staffNotStarted: { afterMinutes: 5, windowMinutes: 120 }, fieldNotCheckedIn: { selfAfterMinutes: 15, adminsAfterMinutes: 60, adminsWindowMinutes: 240 }, adminDigestTime: "10:30" }` | daqiqalar 0–720 |
+| `attendance.reminders` | GLOBAL | — | `{ staffNotStarted: { afterMinutes: 5, windowMinutes: 120 }, adminDigestTime: "10:30" }` | daqiqalar 0–720 |
 | `payroll.calcStartDate` | GLOBAL | — | `null` (KALODKA seed: `"2026-11-04"`) | `YYYY-MM-DD` \| null |
 | `payroll.profitSharePercent` | GLOBAL | — | `"10"` | Decimal 0–100 |
 | `payroll.brandRates` | GLOBAL | — | `[]` (KALODKA seed: MONAER 3, FBR 2, MOBIS 1) | `{ brandId, percent }[]`, foiz 0–100, qadam 0.1, `brandId` takrorsiz |
@@ -866,9 +811,9 @@ Socket hodisalari (A.9): `attendance.state { userId, open, since? }` → `user:{
 
 ```prisma
 enum AttendanceKind   { IN OUT }
-enum AttendanceMethod { AUTO_NETWORK AUTO_LEARNED AUTO_GPS AUTO_ANY AUTO_CLOSE MANUAL_NETWORK MANUAL_GPS BOT_GPS ADMIN }
-enum ActivityKind     { REQUEST GPS MESSAGE CALL EXTERNAL }
-enum ZoneReason       { CONFIGURED_NETWORK LEARNED_NETWORK GPS NO_ZONE EXTERNAL }
+enum AttendanceMethod { AUTO_NETWORK AUTO_LEARNED AUTO_GPS AUTO_ANY AUTO_CLOSE MANUAL_NETWORK MANUAL_GPS ADMIN }
+enum ActivityKind     { REQUEST GPS MESSAGE CALL }
+enum ZoneReason       { CONFIGURED_NETWORK LEARNED_NETWORK GPS NO_ZONE }
 enum DayOffSource     { SELF BOT ADMIN }
 enum LearnReason      { TWO_COMPUTERS GPS_CONFIRMED }
 
@@ -931,7 +876,7 @@ model ActivityBucket {
   userId      String       @db.Uuid
   date        DateTime     @db.Date
   kind        ActivityKind
-  sourceKey   String       // IP | 'gps' | 'msg' | 'call' | 'ext:{source}'
+  sourceKey   String       // IP | 'gps' | 'msg' | 'call'
   deviceType  DeviceType?
   minutes     Unsupported("bit(1440)")
   inZone      Boolean?
@@ -1015,7 +960,6 @@ Izohlar:
 
 **Dam olish kunlari**
 - [ ] Operator bugunni dam olish qilolmaydi (`400`), ertani qiladi; 15 kundan keyingi sana → `400`
-- [ ] Usta bot orqali bugunni dam olish qiladi
 - [ ] Admin o'tgan sanani dam olish qilsa, o'sha kun «kelmagan» va kam ishlangan hisobidan chiqadi
 - [ ] Bir sanani ikki marta belgilash — bitta qator
 
@@ -1042,7 +986,6 @@ Izohlar:
 - [ ] Boshqa IP, GPS yo'q → `409 ATTENDANCE_NOT_IN_ZONE`; GPS 260 m, radius 200, aniqlik 80 → qabul (260 ≤ 280); GPS 400 m → `409 ATTENDANCE_TOO_FAR { distanceM: 400 }`
 - [ ] Aniqlik 500 m bo'lsa ham qo'shimcha masofa 150 m dan oshmaydi
 - [ ] Ochiq `IN`siz check-out → `409 ATTENDANCE_NOT_IN`; «Ketdim»dan keyin «Qaytib keldim» ishlaydi
-- [ ] 8-modul kuryer faolligini yozgandan keyin ham kuryerning «Ketdim»i ishlaydi (Ombor muammosi yo'q)
 - [ ] Admin `/attendance/check-in` → `403`
 
 **Kunlik hisob**
@@ -1060,10 +1003,8 @@ Izohlar:
 - [ ] Forma avto-SMS'i javob hisoblanmaydi; boshqa xodimning javobi hisoblanadi
 - [ ] 5.12.7 misoli: $2.25; AI vazifasi va tizim bekor qilgan vazifa hisoblanmaydi
 - [ ] Foizi belgilanmagan brend qatori ulush bermaydi; brend nomi o'zgarsa ham foiz saqlanadi (ID bo'yicha)
-- [ ] 5.12.12 usta misoli: tasdiq kutayotgan ish jamiga kirmaydi
 - [ ] Kurs: 1C yozuvi bor → `ONE_C`; «Dollar kursi» qo'lda kiritilsa → `MANUAL` (`fx.setRate`); `ExchangeRate` bo'sh → `SETTING` (`fallbackRate`, standart 12 100)
 - [ ] Oklad 0 → kam ishlangan $0; jami manfiy bo'lsa `isNegative: true`
-- [ ] 8-modul manbasi ulanmagan → `works.available = false`, summa 0, xato yo'q
 
 **Yopish**
 - [ ] Yopish → snapshot; keyin jarima qo'shilsa, yopilgan natija o'zgarmaydi; `?live=true` yangi summani ko'rsatadi
@@ -1098,7 +1039,7 @@ Umumiy qoida: **manbada qanday yozilgan bo'lsa, shunday qilinadi; o'zimizdan qo'
 2. **Jadval versiyalari** (5.3.2). Jadval o'zgarishi yopilmagan o'tgan oylarni qayta yozmaydi. Oklad oyga bitta, oy oxiridagi versiyadan.
 3. **Ishda bo'lmagan kunlar** (5.3.3) «kelmagan» deb ko'rsatilmaydi, lekin oylikda me'yorga kiradi. Oylik natijasi manbadagi bilan bir xil (mutanosib oklad), faqat ko'rinishi to'g'ri.
 4. **Ro'yxatga shu oyda ishlagan xodimlar ham kiradi** (5.2.4), aks holda o'chirilgan xodimning oyini yopib bo'lmaydi.
-5. **Haftalik dam olishni admin jadvalda kiritadi**, sanalarni xodim o'zi (operator ertadan, usta va kuryer bugundan, 14 kun ichida) yoki admin (istalgan sana). Dam olish tarixi to'liq saqlanadi, «120 ta» cheklovi yo'q (5.4.3).
+5. **Haftalik dam olishni admin jadvalda kiritadi**, sanalarni xodim o'zi (ertadan, 14 kun ichida) yoki admin (istalgan sana). Dam olish tarixi to'liq saqlanadi, «120 ta» cheklovi yo'q (5.4.3).
 6. **Faollik:** `POST/PUT/PATCH/DELETE` va `X-User-Action: 1` bilan `GET`. Fondagi qayta so'rovlar sarlavhasiz ketadi va hisoblanmaydi. Redis bitmap'da yig'iladi, worker har 60 soniyada bazaga yozadi (5.7).
 7. **Zonadagi har daqiqalik CRM faolligi ish vaqti nuqtasi** (5.9.2). Xabar va qo'ng'iroq manbadagidek zonasiz nuqta. Qo'ng'iroq ikki nuqta (boshlanish, tugash) beradi.
 8. **Ombor muammosi:** faollik va davomat belgilari alohida. «Ochiq keldi» faqat `IN`/`OUT`dan aniqlanadi. Tashqi tizimlar faqat `recordActivity` orqali yozadi (5.7.7).
@@ -1106,16 +1047,19 @@ Umumiy qoida: **manbada qanday yozilgan bo'lsa, shunday qilinadi; o'zimizdan qo'
 10. **Ofis tarmog'ini o'rganish aniq IP bo'yicha**, admin ro'yxati esa `/24` (IPv6 `/64`) bo'yicha (5.6.2, 5.8.2). Sanashda faqat kuzatiladigan xodimlar. `WEB` = kompyuter, `MOBILE` = telefon.
 11. **Ping va qo'lda GPS bir xil masofa qoidasi:** `radius + min(aniqlik, 150)` (5.6.3).
 12. **Kun tugagach zona tasnifi qotiriladi.** Keyingi sozlama o'zgarishi o'tgan kunlarni o'zgartirmaydi (5.7.5).
-13. **Bot va CRM bitta holat qoidasi** («ochiq keldi»). Usta tushlikdan keyin qayta «Keldim» bosa oladi (5.8.7).
+13. (Olib tashlandi: botdagi «Keldim/Ketdim» faqat usta va kuryer uchun edi, 26-qaror.)
 14. **Admin belgisi kelajakka qo'yilmaydi** (5.8.6). Belgi o'chirilganda faollik qoladi; «kelmagan» qilish uchun dam olish kuni qo'yiladi.
 15. **Brend foizi brend ID bo'yicha**, nom bo'yicha emas (5.12.4).
 16. **Javob jarimasida mas'ul — xabar kelgan paytdagi mas'ul** (5.12.6). 2-modul uni xabarga yozadi.
 17. **Kurs:** yagona `fx` (4-modul): `ExchangeRate` dagi oxirgi yozuv (`ONE_C` yoki `MANUAL`, admin «Dollar kursi» = `fx.setRate(MANUAL)`) → yozuv yo'q bo'lsa `company.currency.fallbackRate` (`SETTING`, standart 12 100). Yopilmagan oy joriy kurs bilan (5.12.2).
 18. **Yaxlitlash:** har qism 2 xona, sotuv ulushi har buyurtma bo'yicha; jami = qismlar yig'indisi; so'm = jami × kurs, butun so'mgacha (5.12.10).
-19. **Usta va kuryerda** faqat oklad, ishlar va qo'lda jarima. Kam ishlash, javob va vazifa jarimasi yo'q (5.12.1).
+19. (Olib tashlandi: usta va kuryer oyligi, 26-qaror.)
 20. **Ishlatilmaydigan jarima ro'yxati, eski −$0.20/+$0.05 matni, bonus va KPI qilinmaydi** (5.13.3).
 21. **`payroll.calcStartDate` standarti `null`**, KALODKA seed'ida `2026-11-04` (5.2.5).
 22. **Yopish versiyali:** qayta yopish eskisini «almashtirilgan» qiladi, o'chirmaydi. O'chirish yumshoq va auditda. Kelasi oyni yopib bo'lmaydi (5.14).
 23. **Kesh:** yopilmagan oy natijasi Redis'da (joriy oy 60 s, o'tgan oy 1 soat). Admin kiritgan narsalar avlod hisoblagichi bilan darhol invalidatsiya qilinadi (5.15).
 24. **Xizmat akkauntlari** («Meta Review») `staff.hiddenUserIds` sozlamasi bilan yashiriladi (5.2.4).
 25. **Eslatmalar:** bu modul faqat shartni hisoblaydi. Vaqt, takrorlamaslik va yuborish 6 va 9-modullarda (5.11).
+
+### Loyiha egasi qarori (16.12.2026)
+26. **16.12.2026, loyiha egasi qarori:** kuryer va usta (rollar, oylik, davomat, botlar) loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shu sababli 5-modulda: `MASTER`/`COURIER` davomati va dam olish qoidasi, botdagi «Keldim/Ketdim» (5.8.7, `BOT_GPS`), `EXTERNAL` faollik turi, «Usta/kuryer Keldim bosmadi» eslatmasi (`fieldNotCheckedIn`), oylikdagi «Usta/kuryer ishlari» qismi (`works`, `registerPayrollSource('WORKS')`, `payroll.work_changed`) olib tashlandi. `attendance.self` CRM ruxsati sifatida (operator, optom menejer) qoladi; botdagi «Dam olish kuni» (`DayOffSource.BOT`) operator va optom menejer uchun qoladi.

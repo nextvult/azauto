@@ -17,12 +17,7 @@ export const AUTO_IN_METHODS: AttendanceMethod[] = [
   'AUTO_GPS',
   'AUTO_ANY',
 ];
-export const MANUAL_METHODS: AttendanceMethod[] = [
-  'MANUAL_NETWORK',
-  'MANUAL_GPS',
-  'BOT_GPS',
-  'ADMIN',
-];
+export const MANUAL_METHODS: AttendanceMethod[] = ['MANUAL_NETWORK', 'MANUAL_GPS', 'ADMIN'];
 
 export async function lockDay(tx: Tx, userId: string, date: string): Promise<void> {
   await advisoryLock(tx, `att:${userId}:${date}`);

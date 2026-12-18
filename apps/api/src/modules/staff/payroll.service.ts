@@ -10,7 +10,6 @@ import {
   transaction,
   type Tx,
 } from '../../lib/prisma.js';
-import { getPayrollSource } from '../../lib/staff.js';
 import { writeAudit } from '../audit/audit.service.js';
 import { listInboundForPenalty } from '../conversations/state.service.js';
 import { D, money, r0, r2, rateOut, sum, ZERO, type Dec } from '../sales/money.js';
@@ -23,6 +22,7 @@ import { computeMonths } from './attendance.service.js';
 import {
   assertMonthInRange,
   clock,
+  dayClock,
   dayParams,
   dayStart,
   dbDate,
@@ -52,7 +52,6 @@ import { later, publish } from './staff.events.js';
 /** Oylik hisobi (5.12), qo'lda jarima va foyda (5.13), oyni yopish (5.14), kesh (5.15). */
 
 const SALES_ROLES: Role[] = ['OPERATOR', 'WHOLESALE_MANAGER'];
-const WORKS_ROLES: Role[] = ['MASTER', 'COURIER'];
 const HOUR24_MS = 24 * 3600 * 1000;
 
 export interface PayrollCard {
@@ -125,7 +124,6 @@ async function computeFresh(
   const snap = await scheduleCache.get();
   const roleOf = (id: string) => snap.users.get(id)!.role;
   const salesIds = userIds.filter((id) => SALES_ROLES.includes(roleOf(id)));
-  const worksIds = userIds.filter((id) => WORKS_ROLES.includes(roleOf(id)));
   const { from, to } = monthRangeUtc(month, c.tz);
   const [rateInfo, calcStart, profitPercent, brandRates, respCfg, taskCfg, params] =
     await Promise.all([
@@ -142,9 +140,10 @@ async function computeFresh(
   const calcFrom = calcStart ? dayStart(calcStart, c.tz) : null;
   const penaltyFrom = calcFrom && calcFrom > from ? calcFrom : from;
   const nowCap = c.now < to ? c.now : to;
-  const worksSource = getPayrollSource('WORKS');
-  const [months, salesRows, inbound, tasks, fines, adjustments, works] = await Promise.all([
-    salesIds.length ? computeMonths(salesIds, month, c) : null,
+  const [months, salesRows, inbound, tasks, fines, adjustments] = await Promise.all([
+    // Davomat hamma kuzatiladigan rol uchun: operatorda kam ishlangan vaqt, hammada esa snapshot'dagi
+    // «oylik davomat jamlanmasi» (5.14.2).
+    userIds.length ? computeMonths(userIds, month, c) : null,
     salesIds.length ? orders.payrollLines({ sellerIds: salesIds, from, to }) : [],
     salesIds.length && penaltyFrom < nowCap
       ? listInboundForPenalty({ ownerIds: salesIds, from: penaltyFrom, to: nowCap })
@@ -159,10 +158,9 @@ async function computeFresh(
     prisma.payrollAdjustment.findMany({
       where: { userId: { in: userIds }, month: dbDate(monthFirstDay(month)) },
     }),
-    worksIds.length && worksSource ? worksSource.getMonthWorks({ userIds: worksIds, month }) : null,
   ]);
   // Javob oynasi tekshiruvi uchun xabar kunlarining dam olishlari (jadval keshidan).
-  const responseOffs = months
+  const responseOffs = salesIds.length
     ? await loadDayOffs(snap, salesIds, monthFirstDay(month), monthFirstDay(nextMonth(month)))
     : (new Map() as DayOffMap);
   const percentByBrand = new Map(brandRates.map((b) => [b.brandId, D(b.percent)]));
@@ -185,7 +183,7 @@ async function computeFresh(
         configured: salaryUzs.greaterThan(0),
       },
     };
-    const details: PayrollDetails = { SALES: [], RESPONSE: [], TASK: [], FINES: [], WORKS: [] };
+    const details: PayrollDetails = { SALES: [], RESPONSE: [], TASK: [], FINES: [] };
     const extra: Record<string, unknown> = {};
     const parts: Dec[] = [salaryUsd];
 
@@ -255,7 +253,6 @@ async function computeFresh(
         uzsPerMinute:
           m.monthNormMinutes > 0 ? money(r2(salaryUzs.dividedBy(m.monthNormMinutes))) : '0.00',
       };
-      extra.attendance = m.totals;
 
       // Javob kechikishi (5.12.6).
       const thr = respCfg.thresholdMinutes * MINUTE_MS;
@@ -266,9 +263,11 @@ async function computeFresh(
         const { date } = localMinute(t, c.tz);
         const day = resolveDay(snap, userId, date, responseOffs);
         if (!day.employed || day.isDayOff) continue;
-        const base = dayStart(date, c.tz).getTime();
-        const s = base + hhmmMs(day.startTime);
-        const e = base + hhmmMs(day.endTime) - respCfg.cutoffBeforeEndMinutes * MINUTE_MS;
+        // Smena oynasi mahalliy soat bo'yicha (DST kunida ham to'g'ri).
+        const dc = dayClock(date, c.tz);
+        const s = dc.toUtc(hhmmMs(day.startTime)).getTime();
+        const e =
+          dc.toUtc(hhmmMs(day.endTime)).getTime() - respCfg.cutoffBeforeEndMinutes * MINUTE_MS;
         if (t.getTime() < s || t.getTime() >= e) continue;
         const key = `${msg.clientId}|${date}`;
         if (counted.has(key)) continue;
@@ -327,7 +326,10 @@ async function computeFresh(
     // Qo'lda jarimalar (5.12.8).
     const myFines = fines.filter((f) => f.userId === userId);
     const finesUsd = sum(myFines.map((f) => D(f.amountUsd)));
-    components.manualFines = { usd: money(finesUsd), count: myFines.length };
+    components.manualFines = {
+      usd: money(finesUsd),
+      count: myFines.length,
+    };
     for (const f of myFines) {
       details.FINES.push({
         id: f.id,
@@ -340,30 +342,9 @@ async function computeFresh(
     }
     parts.push(neg(finesUsd));
 
-    if (WORKS_ROLES.includes(role)) {
-      // Usta/kuryer ishlari (5.12.9). Manba ulanmagan → `available: false`.
-      const w = works?.[userId];
-      const uzs = D(w?.totalUzs ?? 0);
-      const usd = r2(uzs.dividedBy(rate));
-      components.works = {
-        usd: money(usd),
-        uzs: money(uzs),
-        pendingUzs: money(w?.pendingUzs ?? 0),
-        pendingCount: w?.pendingCount ?? 0,
-        available: !!worksSource,
-      };
-      for (const it of w?.items ?? []) {
-        details.WORKS.push({
-          id: it.id,
-          at: it.at.toISOString(),
-          title: it.title,
-          amountUzs: money(it.amountUzs),
-          status: it.status,
-          ...(it.addedBy ? { addedBy: it.addedBy } : {}),
-        });
-      }
-      parts.push(usd);
-    }
+    // Oylik davomat jamlanmasi (5.14.2) — hamma rol uchun snapshot'ga.
+    const att = months?.byUser.get(userId);
+    if (att) extra.attendance = att.totals;
 
     const totalUsd = sum(parts);
     const totalUzs = r0(totalUsd.times(rate));
@@ -528,7 +509,6 @@ export async function listPayroll(actor: ServiceActor & { segment?: Segment }, m
         profitShareUsd: cmp.profitShare?.usd ?? null,
         undertimeUsd: cmp.undertime?.usd ?? null,
         finesUsd: money(fines),
-        worksUsd: cmp.works?.usd ?? null,
         totalUsd: card.totalUsd,
         totalUzs: card.totalUzs,
         isNegative: card.isNegative,
@@ -794,11 +774,15 @@ export async function closureCsv(
   const name = snap.userName ?? user?.name ?? '';
   const month = fromDbDate(row.month).slice(0, 7);
   const cell = (v: string) => (/[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  // Formula injection: `=`, `+`, `-`, `@`, tab yoki CR bilan boshlangan matn katagi Excel'da
+  // formula bo'lib ishlamasin — oldiga `'` qo'yiladi (OWASP CSV injection). Faqat matn (ism):
+  // manfiy summa (`-12.50`) son bo'lib qolishi kerak.
+  const text = (v: string) => (/^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
   const line = (vs: string[]) => `${vs.map(cell).join(',')}\r\n`;
   return {
     filename: `payroll-${month}-v${row.version}.csv`,
     body: `\uFEFF${line(['name', 'month', 'version', 'USD', 'UZS'])}${line([
-      name,
+      text(name),
       month,
       String(row.version),
       money(row.totalUsd),

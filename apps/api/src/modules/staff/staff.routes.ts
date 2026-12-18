@@ -125,7 +125,6 @@ for (const kind of ['in', 'out'] as const) {
       const actor = actorOf(req);
       const input = {
         userId: actor.userId,
-        via: 'CRM' as const,
         location:
           body.lat !== undefined && body.lng !== undefined
             ? { lat: body.lat, lng: body.lng, accuracy: body.accuracyM ?? null }

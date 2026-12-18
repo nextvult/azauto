@@ -52,7 +52,6 @@ export const PERMISSIONS = [
   'receipts.manage',
   'priceLists.create',
   'priceLists.upload',
-  'postal.calculate',
   'payroll.readAll',
   'payroll.manage',
   'attendance.self',
@@ -62,6 +61,19 @@ export const PERMISSIONS = [
   'payroll.readOwn',
   'schedule.read',
   'schedule.manage',
+  // --- 7-modul (7.14, S.5.2) ---
+  'analytics.manage',
+  'dashboard.read',
+  'dashboard.team',
+  'search.global',
+  'monitor.read',
+  'monitor.manage',
+  'backup.read',
+  'backup.run',
+  'backup.download',
+  // --- 8-modul --- (8.6, S.5.2)
+  'shop.orders',
+  'shop.manage',
   // --- 6-modul (6.11.1, S.5.2) ---
   'automation.read',
   'automation.manage',
@@ -92,6 +104,11 @@ const STAFF: Permission[] = [
   // --- 5-modul (5.20) ---
   'payroll.readOwn',
   'schedule.read',
+  // --- 7-modul ---
+  'dashboard.read',
+  'search.global',
+  // --- 8-modul --- (8.6): do'kon buyurtmalari.
+  'shop.orders',
   // --- 6-modul (6.11.1) ---
   'automation.personalReports',
   'automation.reminderSms',
@@ -99,18 +116,14 @@ const STAFF: Permission[] = [
 
 export const ROLE_PERMISSIONS: Readonly<Record<Role, ReadonlySet<Permission>>> = {
   ADMIN: new Set(ADMIN),
-  // S.5.2: segment almashtirish yo'nalishi rolga qarab (1.14.5). 4.20: pochta hisobi faqat
-  // dona rejimida; optom menejer segmentdagi hamma buyurtmani ko'radi va nasiyaga to'lov qo'shadi.
-  OPERATOR: new Set([...STAFF, 'clients.moveToWholesale', 'postal.calculate']),
+  // S.5.2: segment almashtirish yo'nalishi rolga qarab (1.14.5). 4.20: optom menejer segmentdagi hamma buyurtmani ko'radi va nasiyaga to'lov qo'shadi.
+  OPERATOR: new Set([...STAFF, 'clients.moveToWholesale']),
   WHOLESALE_MANAGER: new Set([
     ...STAFF,
     'clients.moveToRetail',
     'orders.readAll',
     'orders.wholesalePayments',
   ]),
-  // Usta va kuryer CRM'ga kirmaydi (faqat bot, keyin) — bo'sh to'plam (0.3.2).
-  MASTER: new Set(),
-  COURIER: new Set(),
 };
 
 export function permissionsOf(role: Role): ReadonlySet<Permission> {
@@ -119,9 +132,4 @@ export function permissionsOf(role: Role): ReadonlySet<Permission> {
 
 export function hasPermission(role: Role, permission: Permission): boolean {
   return ROLE_PERMISSIONS[role].has(permission);
-}
-
-/** CRM'ga kirish huquqi: ruxsatlar to'plami bo'sh bo'lmagan rol. */
-export function canAccessCrm(role: Role): boolean {
-  return ROLE_PERMISSIONS[role].size > 0;
 }

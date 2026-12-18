@@ -16,6 +16,8 @@ import { SYSTEM_ACTOR } from '../../lib/actor.js';
 import { prisma, queryStats } from '../../lib/prisma.js';
 import { resetShiftProvider, shift } from '../../lib/shift.js';
 import { runRoundRobin } from '../distribution/distribution.service.js';
+import { computeMonths } from './attendance.service.js';
+import { clock } from './common.js';
 import { ScheduleCache, scheduleCache } from './schedule.cache.js';
 import {
   cancelDayOff,
@@ -105,7 +107,7 @@ describe('ish jadvali (5.3)', () => {
   it("operator: GET /schedules hammaniki, oklad faqat o'ziniki; PUT → 403", async () => {
     const me = await staffUser('OPERATOR', { salaryUzs: '5000000' });
     const other = await staffUser('OPERATOR', { salaryUzs: '7000000' });
-    await staffUser('MASTER', { salaryUzs: '1000000' });
+    await staffUser('OPERATOR', { salaryUzs: '1000000' });
     const s = await loginAs(me.login);
     const r = await api().get('/api/v1/schedules').set(bearer(s.accessToken));
     expect(r.status).toBe(200);
@@ -164,7 +166,7 @@ describe('ish jadvali (5.3)', () => {
     const r = await api()
       .post('/api/v1/users')
       .set(bearer(admin.accessToken))
-      .send({ login: 'yangi', name: 'Yangi', role: 'COURIER', password: 'password-123' });
+      .send({ login: 'yangi', name: 'Yangi', role: 'OPERATOR', password: 'password-123' });
     expect(r.status).toBe(201);
     // Hodisa navbatga tushadi; test worker'i yo'q — servisni chaqiramiz (idempotent).
     await syncEmployment(r.body.id as string);
@@ -303,17 +305,17 @@ describe('dam olish kunlari (5.4)', () => {
     expect(list.body.items.map((i: { date: string }) => i.date)).toContain(dayOffset(14));
   });
 
-  it('usta bot orqali bugunni dam oladi; listDayOffOptions haftalikni chiqarmaydi; admin istalgan sana', async () => {
-    const m = await staffUser('MASTER', { weeklyDaysOff: [] });
-    const actor = { ...actorFor(m), permissions: new Set(['attendance.self'] as const) };
-    const d = await setDayOff({ userId: m.id, date: todayLocal(), source: 'BOT' }, actor);
-    expect(d).toMatchObject({ date: todayLocal(), source: 'BOT' });
-    expect((await getWorkDay(m.id, todayLocal())).dayOffSource).toBe('BOT');
-    const opts = await listDayOffOptions(m.id, actor);
-    expect(opts[0]).toBe(todayLocal());
+  it('operator bot orqali ertaga dam oladi; listDayOffOptions haftalikni chiqarmaydi; admin istalgan sana', async () => {
+    const w = await staffUser('OPERATOR', { weeklyDaysOff: [] });
+    const actor = actorFor(w);
+    const d = await setDayOff({ userId: w.id, date: dayOffset(1), source: 'BOT' }, actor);
+    expect(d).toMatchObject({ date: dayOffset(1), source: 'BOT' });
+    expect((await getWorkDay(w.id, dayOffset(1))).dayOffSource).toBe('BOT');
+    const opts = await listDayOffOptions(w.id, actor);
+    expect(opts[0]).toBe(dayOffset(1));
     expect(opts).toHaveLength(14);
-    await cancelDayOff({ userId: m.id, date: todayLocal() }, actor);
-    expect((await getWorkDay(m.id, todayLocal())).isDayOff).toBe(false);
+    await cancelDayOff({ userId: w.id, date: dayOffset(1) }, actor);
+    expect((await getWorkDay(w.id, dayOffset(1))).isDayOff).toBe(false);
     // Operatorning variantlari ertadan; haftalik dam olish kunlari chiqmaydi.
     const op = await staffUser('OPERATOR', { weeklyDaysOff: [1, 2, 3, 4, 5, 6, 7] });
     expect(await listDayOffOptions(op.id, actorFor(op))).toEqual([]);
@@ -332,10 +334,10 @@ describe('dam olish kunlari (5.4)', () => {
       .set(bearer(admin.accessToken))
       .send({ userId: admin.userId, date: dayOffset(1) });
     expect(r2.body.error.code).toBe('SCHEDULE_USER_INVALID');
-    // Kurer/usta ruxsatsiz actor → 403.
+    // Ruxsatsiz actor → 403.
     await expect(
-      setDayOff({ userId: m.id, date: todayLocal(), source: 'BOT' }, {
-        ...actorFor(m),
+      setDayOff({ userId: w.id, date: dayOffset(1), source: 'BOT' }, {
+        ...actorFor(w),
         permissions: new Set(),
       } as never),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
@@ -354,10 +356,102 @@ it('setSettings ishlaydi (staff.defaultSchedule yangi xodimga)', async () => {
   await setSettings({
     'staff.defaultSchedule': { start: '08:00', end: '17:00', lunchMinutes: 60 },
   });
-  const u = await createUser({ role: 'MASTER' });
+  const u = await createUser({ role: 'OPERATOR' });
   await syncEmployment(u.id);
   const w = await getWorkDay(u.id, todayLocal());
   expect(w.dailyNormMinutes).toBe(480);
   await schedule(u.id, { validFrom: dayOffset(1), start: '10:00', end: '12:00' });
   expect((await getWorkDay(u.id, dayOffset(1))).dailyNormMinutes).toBe(60);
+});
+
+describe('tuzatishlar: rol o`zgarishi, oklad formati, DST (Tuzatuvchi-5)', () => {
+  it("operator admin bo'lsa: o'tgan kunlar «ishda» qoladi, bugundan «ishda emas»", async () => {
+    const u = await staffUser('OPERATOR', { validFrom: dayOffset(-40), weeklyDaysOff: [] });
+    await prisma.user.update({ where: { id: u.id }, data: { role: 'ADMIN' } });
+    await syncEmployment(u.id);
+    scheduleCache.invalidateLocal();
+    const rows = await prisma.workScheduleVersion.findMany({
+      where: { userId: u.id },
+      orderBy: { validFrom: 'asc' },
+    });
+    expect(rows.map((r) => [r.validFrom.toISOString().slice(0, 10), r.active])).toEqual([
+      [dayOffset(-40), true],
+      [todayLocal(), false],
+    ]);
+    expect((await getWorkDay(u.id, dayOffset(-35))).employed).toBe(true);
+    expect((await getWorkDay(u.id, dayOffset(-1))).employed).toBe(true);
+    expect((await getWorkDay(u.id, todayLocal())).employed).toBe(false);
+    // Oylik hisobida o'tgan kun «kelmagan» (ABSENT), «ishda emas» emas.
+    const { byUser } = await computeMonths([u.id], dayOffset(-35).slice(0, 7), await clock());
+    const d = byUser.get(u.id)!.days.find((x) => x.result.date === dayOffset(-35))!;
+    expect(d.result.flags).toContain('ABSENT');
+    expect(d.result.flags).not.toContain('NOT_EMPLOYED');
+  });
+
+  it("admin operator bo'lsa: birinchi versiya bugundan (yaratilgan kundan emas); operator sifatida yaratilganda — yaratilgan kundan", async () => {
+    const a = await createUser({ role: 'ADMIN' });
+    await prisma.user.update({
+      where: { id: a.id },
+      data: { role: 'OPERATOR', createdAt: at(dayOffset(-30), '10:00') },
+    });
+    await syncEmployment(a.id); // user.updated (rol)
+    let v = await prisma.workScheduleVersion.findMany({ where: { userId: a.id } });
+    expect(v.map((r) => [r.validFrom.toISOString().slice(0, 10), r.active])).toEqual([
+      [todayLocal(), true],
+    ]);
+    scheduleCache.invalidateLocal();
+    expect((await getWorkDay(a.id, dayOffset(-1))).employed).toBe(false);
+    expect((await getWorkDay(a.id, todayLocal())).employed).toBe(true);
+    // Kecha «kelmagan» emas, «ishda emas».
+    const { byUser } = await computeMonths([a.id], dayOffset(-1).slice(0, 7), await clock());
+    const y = byUser.get(a.id)!.days.find((x) => x.result.date === dayOffset(-1))!;
+    expect(y.result.flags).toContain('NOT_EMPLOYED');
+    expect(y.result.absent).toBe(false);
+
+    const o = await createUser({ role: 'OPERATOR' });
+    await prisma.user.update({
+      where: { id: o.id },
+      data: { createdAt: at(dayOffset(-5), '10:00') },
+    });
+    await syncEmployment(o.id, { createdRole: 'OPERATOR' }); // user.created
+    v = await prisma.workScheduleVersion.findMany({ where: { userId: o.id } });
+    expect(v.map((r) => r.validFrom.toISOString().slice(0, 10))).toEqual([dayOffset(-5)]);
+  });
+
+  it('oklad Decimal bilan formatlanadi (A.4.5): kasr va katta summa aniq', async () => {
+    const admin = await createAndLogin('ADMIN');
+    const op = await staffUser('OPERATOR');
+    const r = await api()
+      .put(`/api/v1/schedules/${op.id}`)
+      .set(bearer(admin.accessToken))
+      .send({ ...base, salaryUzs: '999999999999.99', version: 1 });
+    expect(r.status).toBe(200);
+    expect(r.body.current.salaryUzs).toBe('999999999999.99');
+    const p = await putSchedule(op.id, { ...base, salaryUzs: '1000.1', version: 2 }, SYSTEM_ACTOR);
+    expect(p.salaryUzs).toBe('1000.10');
+    await prisma.workScheduleVersion.updateMany({
+      where: { userId: op.id },
+      data: { salaryUzs: '1234567.5' },
+    });
+    scheduleCache.invalidateLocal();
+    const g2 = await api().get(`/api/v1/schedules/${op.id}`).set(bearer(admin.accessToken));
+    expect(g2.body.current.salaryUzs).toBe('1234567.50');
+  });
+
+  it("getWorkDay DST kunida (Europe/Berlin) mahalliy 09:00–19:00; Asia/Tashkent o'zgarmaydi", async () => {
+    const op = await staffUser('OPERATOR', { weeklyDaysOff: [] });
+    const t = (await getWorkDay(op.id, '2026-03-29')).start;
+    expect(t).toEqual(at('2026-03-29', '09:00')); // Toshkent: 04:00Z
+    expect(t.toISOString()).toBe('2026-03-29T04:00:00.000Z');
+    await setSettings({ 'company.timezone': 'Europe/Berlin' });
+    for (const [date, start, end] of [
+      ['2026-03-29', '2026-03-29T07:00:00.000Z', '2026-03-29T17:00:00.000Z'], // yozgi vaqtga
+      ['2026-10-25', '2026-10-25T08:00:00.000Z', '2026-10-25T18:00:00.000Z'], // qishkiga
+      ['2026-03-28', '2026-03-28T08:00:00.000Z', '2026-03-28T18:00:00.000Z'], // oddiy kun
+    ] as const) {
+      const w = await getWorkDay(op.id, date);
+      expect([w.start.toISOString(), w.end.toISOString()]).toEqual([start, end]);
+    }
+    await setSettings({ 'company.timezone': 'Asia/Tashkent' });
+  });
 });

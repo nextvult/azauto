@@ -17,16 +17,9 @@ describe('5-modul shartnomasi (S.3.6)', () => {
     expect(await redis.keys('act:*')).toEqual([]);
     resetStaff(); // registerStaffPort({ getTodayAttendance, recordActivity })
     expect((await staff.getTodayAttendance([op.id])).get(op.id)!.state).toBe('NOT_ARRIVED');
-    await staff.recordActivity({
-      userId: op.id,
-      at: new Date(),
-      kind: 'EXTERNAL',
-      source: 'masterBot',
-      inZone: true,
-    });
-    const keys = await redis.keys(`act:${todayLocal()}:${op.id}:EXTERNAL:ext:masterBot`);
-    expect(keys).toHaveLength(1);
-    expect(await redis.hget(`actmeta:${keys[0]}`, 'inZone')).toBe('1');
+    await staff.recordActivity({ userId: op.id, at: new Date(), kind: 'MESSAGE' });
+    const keys = await redis.keys(`act:${todayLocal()}:${op.id}:*`);
+    expect(keys).toEqual([`act:${todayLocal()}:${op.id}:MESSAGE:msg`]);
   });
 
   it('kanonik eksportlar va lib/shift provayderi bir xil natija beradi', async () => {

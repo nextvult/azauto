@@ -69,6 +69,47 @@ const envSchema = z.object({
   // 4-modul (4.13.3, 7.10.3): PDF dvigateli (Playwright + Chromium). Bo'lmasa Playwright o'zi
   // o'rnatgan Chromium ishlatiladi (`playwright install chromium`).
   PDF_CHROMIUM_PATH: z.string().min(1).optional(),
+  // --- 7-modul (7.8.2, 7.7.6, S.7): zaxira va tizim holati ---
+  BACKUP_ENABLED: bool.default(false),
+  BACKUP_INTERVAL_MINUTES: z.coerce.number().int().min(5).default(60),
+  BACKUP_LOCAL_DIR: z.string().min(1).optional(),
+  BACKUP_LOCAL_KEEP: z.coerce.number().int().min(1).default(24),
+  BACKUP_PRE_RESTORE_KEEP: z.coerce.number().int().min(1).default(10),
+  BACKUP_ENCRYPTION_PASSPHRASE: z.string().min(16, { error: 'kamida 16 belgi' }).optional(),
+  /** HTTPS shart (SigV4 sarlavhasi ochiq tarmoqda ko'rinmasin); HTTP faqat lokal (MinIO) uchun. */
+  BACKUP_S3_ENDPOINT: z
+    .url()
+    .refine(
+      (u) =>
+        u.startsWith('https://') ||
+        /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/.test(u),
+      { error: 'HTTPS kerak (HTTP faqat localhost)' },
+    )
+    .optional(),
+  BACKUP_S3_REGION: z.string().min(1).optional(),
+  BACKUP_S3_BUCKET: z.string().min(1).optional(),
+  BACKUP_S3_ACCESS_KEY: z.string().min(1).optional(),
+  BACKUP_S3_SECRET_KEY: z.string().min(1).optional(),
+  BACKUP_S3_PREFIX: z.string().default(''),
+  BACKUP_REMOTE_KEEP_DAYS: z.coerce.number().int().min(3).default(30),
+  BACKUP_FILES_MAX_MB: z.coerce.number().int().min(1).default(300),
+  /** `pg_dump`, `pg_restore`, `psql` papkasi (bo'lmasa PATH'dan). Server asosiy versiyasi bilan bir xil. */
+  BACKUP_PG_BIN_DIR: z.string().min(1).optional(),
+  EXTERNAL_CHECKS_ENABLED: bool.optional(),
+  /** 7.12: worker jarayoni qaysi 7-modul navbatlarini oladi (`all` yoki vergul bilan ro'yxat). */
+  WORKER_QUEUES: z.string().default('all'),
+  /**
+   * Worker jarayoni V8 heap chegarasi (MB). `scripts/worker.mjs` uni `--max-old-space-size` qilib
+   * beradi: 100 000 qatorli importda chegara bo'lmasa V8 axlatni kech yig'adi va RSS 400 MB ga
+   * o'sadi (7.19: < 150 MB). API jarayoniga ta'sir qilmaydi.
+   */
+  WORKER_MAX_OLD_SPACE_MB: z.coerce.number().int().min(64).max(65_536).default(384),
+  // --- 8-modul --- (S.7, 8.3.8): mobil do'kon tokeni (xodim kalitidan boshqa) va CORS.
+  JWT_SHOP_SECRET: z
+    .string()
+    .refine((s) => Buffer.byteLength(s, 'utf8') >= 32, { error: 'kamida 32 bayt' })
+    .optional(),
+  SHOP_ORIGIN: z.string().min(1).optional(),
   // --- 6-modul --- (S.7, egasi 9-modul): tashqariga yuborish rejimi. Standart: prod `live`,
   // boshqa muhitlarda `sandbox` (`integrationsMode()`).
   INTEGRATIONS_MODE: z.enum(['live', 'sandbox', 'off']).optional(),

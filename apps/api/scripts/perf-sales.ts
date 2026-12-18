@@ -145,7 +145,6 @@ async function seed() {
         stockTotal: '100',
         searchText: productSearchKey(code, cat, name, brand.name, car),
         codeKey: productCodeKey(code, cat),
-        catalogNormalized: cat,
       });
     }
     await prisma.product.createMany({ data: rows });

@@ -9,16 +9,14 @@ import {
   product,
   rate,
   seedSales,
-  settings,
   startSalesTestWorkers,
   stockOf,
 } from '../../../test/sales.js';
 import { prisma } from '../../lib/prisma.js';
-import { calculatePostal } from './postal.service.js';
 import { cancelOrder, confirmExternal } from './orders.lifecycle.js';
 import { ingestReceipt } from './receipts.service.js';
 
-/** 4-modul: taklif, qo'shib sotish, pochta, birlashtirish va poygalar (4.12, 4.14, 4.15, 4.17, 4.24). */
+/** 4-modul: taklif, qo'shib sotish, birlashtirish va poygalar (4.12, 4.14, 4.17, 4.24). */
 
 let workers: Worker[] = [];
 let wh = '';
@@ -188,41 +186,6 @@ describe("Qo'shib sotish (4.14)", () => {
           .send({ items: [{ name: 'x' }] })
       ).status,
     ).toBe(400);
-  });
-});
-
-describe('Pochta (4.15)', () => {
-  const tariffs = {
-    brackets: [
-      { upToGrams: 1000, priceUzs: '15000' },
-      { upToGrams: 3000, priceUzs: '25000' },
-    ],
-    extraPerKgUzs: '7000',
-  };
-
-  it('800 g → 15 000; 3000 g → 25 000; 4 200 g → 39 000; extraPerKg = null → 400 POSTAL_WEIGHT_TOO_HIGH', async () => {
-    const op = await createAndLogin('OPERATOR');
-    await settings({ 'postal.tariffs': tariffs });
-    const calc = (w: number) =>
-      api().post('/api/v1/postal/calculate').set(bearer(op.accessToken)).send({ weightGrams: w });
-    expect((await calc(800)).body.priceUzs).toBe('15000.00');
-    expect((await calc(3000)).body.priceUzs).toBe('25000.00');
-    expect((await calc(4200)).body.priceUzs).toBe('39000.00');
-    await settings({ 'postal.tariffs': { ...tariffs, extraPerKgUzs: null } });
-    const high = await calc(4200);
-    expect(high.status).toBe(400);
-    expect(high.body.error.code).toBe('POSTAL_WEIGHT_TOO_HIGH');
-    expect((await calc(0)).status).toBe(400);
-    expect(calculatePostal(tariffs, 1).priceUzs).toBe('15000.00');
-  });
-
-  it('optom menejer postal/calculate → 403', async () => {
-    const wm = await createAndLogin('WHOLESALE_MANAGER');
-    const r = await api()
-      .post('/api/v1/postal/calculate')
-      .set(bearer(wm.accessToken))
-      .send({ weightGrams: 800 });
-    expect(r.status).toBe(403);
   });
 });
 

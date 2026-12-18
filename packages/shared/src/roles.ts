@@ -1,5 +1,5 @@
 /** Rollar tizimda qotirilgan (0.2). Ruxsatlar `permissions.ts`da. */
-export const ROLES = ['ADMIN', 'OPERATOR', 'WHOLESALE_MANAGER', 'MASTER', 'COURIER'] as const;
+export const ROLES = ['ADMIN', 'OPERATOR', 'WHOLESALE_MANAGER'] as const;
 export type Role = (typeof ROLES)[number];
 
 export const SEGMENTS = ['RETAIL', 'WHOLESALE'] as const;
@@ -33,6 +33,4 @@ export const ROLE_SEGMENT: Readonly<Record<Role, Segment | null>> = {
   ADMIN: null,
   OPERATOR: 'RETAIL',
   WHOLESALE_MANAGER: 'WHOLESALE',
-  MASTER: null,
-  COURIER: null,
 };

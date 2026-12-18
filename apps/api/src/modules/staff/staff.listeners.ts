@@ -39,7 +39,8 @@ export function registerStaff(): void {
     domainEvents.on(
       ev,
       async (p) => {
-        await syncEmployment(p.userId);
+        // Yaratilgandagi rol: birinchi versiya yaratilgan kundanmi yoki bugundanmi (5.3.3).
+        await syncEmployment(p.userId, 'role' in p ? { createdRole: p.role } : {});
         await bumpUser(p.userId);
       },
       { id: `5.staff.${ev}`, mode: 'async' },
@@ -58,10 +59,6 @@ export function registerStaff(): void {
   );
   domainEvents.on('exchange_rate.changed', () => bumpAll(), {
     id: '5.staff.rate',
-    mode: 'afterCommit',
-  });
-  domainEvents.on('payroll.work_changed', (p) => bumpUser(p.userId, p.month), {
-    id: '5.staff.work_changed',
     mode: 'afterCommit',
   });
 

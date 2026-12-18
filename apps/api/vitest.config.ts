@@ -24,6 +24,8 @@ export const TEST_ENV = {
     'BN2csLhPRCa2yv7lyBJL_ejdiiL9E6743Sg0eY2btKle3fWEv-MCuT7pvBvf_ni4YWg2KkBrwjLfUUZSyM0o5do',
   VAPID_PRIVATE_KEY: 'Z4LzQ-qU7v6YrNyPEgZ6tcMrBO-5sc4bKsDE1yMtTbo',
   VAPID_SUBJECT: 'mailto:test@example.com',
+  // 8-modul (8.10.8): do'kon tokeni.
+  JWT_SHOP_SECRET: 'test-shop-secret-that-is-long-enough-0123456789',
   // 4-modul: prays PDF testi uchun Chromium (4.13.3). Topilmasa PDF testi o'tkazib yuboriladi.
   ...(CHROMIUM ? { PDF_CHROMIUM_PATH: CHROMIUM } : {}),
 };

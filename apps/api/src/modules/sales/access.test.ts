@@ -165,12 +165,6 @@ const CASES: Array<{
   { m: 'get', path: '/cross-sell-rules', deny: null, bad: null },
   { m: 'put', path: '/cross-sell-rules', deny: 'OPERATOR', bad: { body: { items: [{}] } } },
   {
-    m: 'post',
-    path: '/postal/calculate',
-    deny: 'WHOLESALE_MANAGER',
-    bad: { body: { weightGrams: -1 } },
-  },
-  {
     m: 'get',
     path: `/clients/${X}/purchases`,
     deny: null,

@@ -365,7 +365,7 @@ GROUP BY d."stageId";
 `$owner` operator uchun o'zining ID'si, admin uchun `NULL`. Ular 1.6.6 dagi indekslardan foydalanadi; qo'shimcha bitta indeks kerak: `Deal (segment, createdAt)` (7.17).
 
 ### 7.5.4. Jamoa holati jadvali (admin, manba 05: 7.1)
-Qatorlar: segmentga mos roldagi (`OPERATOR` yoki `WHOLESALE_MANAGER`) **faol** xodimlar, ism bo'yicha. Admin, usta, kuryer qatorga kirmaydi (ular davomati va oyligi 5-modul «Xodimlar» sahifasida; suhbat ustunlari ularga mos emas). Hamma ustun **xodimlar ro'yxati bo'yicha bitta guruhlangan so'rov** bilan olinadi (N+1 yo'q):
+Qatorlar: segmentga mos roldagi (`OPERATOR` yoki `WHOLESALE_MANAGER`) **faol** xodimlar, ism bo'yicha. Admin qatorga kirmaydi (uning davomati va oyligi yo'q, 5.2.3). Hamma ustun **xodimlar ro'yxati bo'yicha bitta guruhlangan so'rov** bilan olinadi (N+1 yo'q):
 
 | Ustun | Ta'rif |
 |---|---|
@@ -771,7 +771,6 @@ Quyida **hamma modul** tozalash ishlari bir joyda. Har modul o'z ishini o'zi yoz
 | 7 | `BackupRun`, `CleanupRun` yozuvlari | kuniga 1 marta | 365 kundan eskilari / 90 kundan eskilari | 365 / 90 kun | Shu modul |
 | 7 | `AnDirty` | har `rollup:flush` | Qayta hisoblangan belgilar | darhol | Shu modul |
 | 7 | `MonitorState` | har tekshiruv ishida | Ro'yxatdan chiqarilgan tekshiruv yozuvlari | darhol | Shu modul |
-| 8 | `8.catalog.images` | kuniga 1 marta | Hech bir katalog kartochkasiga biriktirilmagan rasmlar | 24 soat | 8.9.12 |
 | Yadro | BullMQ | doimiy | `removeOnComplete: { age: 86400, count: 1000 }`, `removeOnFail: { age: 604800 }` | 1 / 7 kun | A.1.5 |
 | 9 | `9.webhookInbox` | kuniga 1 marta | `WebhookInbox` yozuvlari | 14 / 30 kun | 9-modul TZ |
 | 9 | `9.coachReports` | kuniga 1 marta | `CoachDailyReport` yozuvlari | 60 kun | 9-modul TZ |
@@ -1229,9 +1228,12 @@ Umumiy qoida: manbada qanday bo'lsa shunday; manbadagi mo'rt yoki xato joylar to
 21. **Eksportda formula in'ektsiyasidan himoya** qilindi (CSV Excel'da ochiladi). Manbada bunday himoya yo'q.
 22. **PDF Playwright/Chromium bilan, tarmoq yopiq.** HTML → PDF talab qilingan; tashqi so'rovlarni bloklash SSRF va tashqi resurslarga tayanishni oldini oladi. Hujjat turlari ro'yxati manbada ikkita (narx-list, qoidalar kitobi); yangi turlar `registerPrintable` bilan qo'shiladi.
 23. **Tozalash ishlarini har modul o'zi yozadi**, bu modul jamlaydi va nazorat qiladi (`cleanupReport`, `core.cleanup`). «Bir martalik tozalashlar» va «brauzer 45 kun» noldan qurilgan loyihada kerak emas. Savat bo'yicha 1-modul qarori (yashirish, o'chirmaslik) saqlandi.
-24. **Jamoa jadvalida faqat CRM'ga kiruvchi rollar** (operator, optom menejer). Usta va kuryer 5-modul «Xodimlar» sahifasida.
+24. **Jamoa jadvalida faqat CRM'ga kiruvchi rollar** (operator, optom menejer).
 25. **Pul agregatlari `Decimal(16,2)`** (A.4.5 dagi `14,2` dan kengroq): yillik yig'indi bitta buyurtma uchun mo'ljallangan sig'imdan oshishi mumkin.
 26. **Qidiruvda buyurtma raqami prefiksi e'tiborga olinmaydi** (`Z1234` va `1234` bir xil): prefiks ko'rinishi 4-modul sozlamasi, qidiruv unga bog'lanib qolmasligi kerak.
+
+### Loyiha egasi qarori (16.12.2026)
+27. **16.12.2026, loyiha egasi qarori:** kuryer va usta hamda Katalog (FMSI) loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shu sababli 7-modulda: tozalash ishi `8.catalog.images` olib tashlandi; jamoa jadvalidan usta/kuryer haqidagi izoh olib tashlandi. `catalog.1c` monitor tekshiruvi 1C tovar bazasiga tegishli (4/9-modul), qoladi.
 
 ---
 

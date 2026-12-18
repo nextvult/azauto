@@ -7,12 +7,19 @@ import {
 } from '@azauto/shared';
 import type { RequestHandler } from 'express';
 import { logger } from '../../lib/logger.js';
-import { prisma, transaction } from '../../lib/prisma.js';
+import { advisoryLock, prisma, transaction, type Db } from '../../lib/prisma.js';
 import { redis } from '../../lib/redis.js';
 import { emitTo, rooms } from '../../lib/socket.js';
 import type { ActivityInput } from '../../lib/staff.js';
 import { getCompanyTimezone, getSetting } from '../settings/settings.service.js';
-import { clock, dayStart, DAY_MINUTES, hhmmMinutes, localMinute, MINUTE_MS } from './common.js';
+import {
+  clock,
+  DAY_MINUTES,
+  hhmmMinutes,
+  localMinute,
+  localMinuteUtc,
+  MINUTE_MS,
+} from './common.js';
 import {
   AUTO_IN_METHODS,
   afterMarksChanged,
@@ -31,6 +38,13 @@ import { inConfiguredNetwork, normalizeIp, zoneConfig, type ZoneConfig } from '.
  */
 
 export const DIRTY_SET = 'act:dirty';
+/**
+ * Flush olgan, lekin bazaga hali yozilmagan kalitlar. `SPOP` dan keyin jarayon o'lsa kalit
+ * yo'qolmasin: kalit atomar ravishda shu to'plamga ko'chadi va faqat bazaga yozilgach o'chadi.
+ */
+export const PROCESSING_SET = 'act:processing';
+/** Qotirish (5.7.5) va flush yozuvi bir-birini kutadi: qotirilayotgan kunga qator qo'shilmaydi. */
+export const FREEZE_LOCK = 'act:freeze';
 const KEY_TTL_SEC = 3 * 86_400;
 const LRU_MAX = 10_000;
 const FLUSH_BATCH = 500;
@@ -55,7 +69,6 @@ export interface RawActivity {
   kind: ActivityKind;
   sourceKey: string;
   deviceType?: DeviceType | null;
-  inZone?: boolean;
 }
 
 /** Redis bitmap'ga yozish. Xato so'rovni buzmaydi: faqat log (5.7.3). */
@@ -64,7 +77,7 @@ export async function writeActivity(a: RawActivity, tz?: string): Promise<void> 
   try {
     const zone = tz ?? (await getCompanyTimezone());
     const { date, minute } = localMinute(a.at, zone);
-    lk = `${a.userId}|${a.kind}|${a.sourceKey}|${date}|${minute}|${a.inZone ? 1 : 0}`;
+    lk = `${a.userId}|${a.kind}|${a.sourceKey}|${date}|${minute}`;
     if (lru.has(lk)) return;
     lru.set(lk, 1);
     if (lru.size > LRU_MAX) lru.delete(lru.keys().next().value!);
@@ -73,8 +86,7 @@ export async function writeActivity(a: RawActivity, tz?: string): Promise<void> 
     const p = redis.pipeline().setbit(key, minute, 1).expire(key, KEY_TTL_SEC).sadd(DIRTY_SET, key);
     if (a.deviceType) p.hsetnx(meta, 'deviceType', a.deviceType);
     if (a.deviceType === 'WEB') p.hset(meta, 'web', '1');
-    if (a.inZone) p.hset(meta, 'inZone', '1');
-    if (a.deviceType || a.inZone) p.expire(meta, KEY_TTL_SEC);
+    if (a.deviceType) p.expire(meta, KEY_TTL_SEC);
     const res = await p.exec();
     const failed = res?.find(([e]) => e);
     if (failed) throw failed[0] instanceof Error ? failed[0] : new Error('redis pipeline xato');
@@ -120,29 +132,26 @@ export const trackActivity: RequestHandler = (req, res, next) => {
 };
 
 /**
- * `recordActivity` (5.7.6, S.3.6): tashqi faollik (xabar, qo'ng'iroq, 8/9-modul). Kuzatilmaydigan
+ * Xodim kuzatiladimi. Jadval keshida yo'q bo'lsa (yangi xodim, kesh 60 soniyagacha eski) bazadan
+ * o'qiladi: aks holda yangi xodimning birinchi daqiqalardagi faolligi tashlab yuborilardi.
+ */
+async function trackedNow(userId: string): Promise<{ tz: string } | null> {
+  const snap = await scheduleCache.get();
+  const u = snap.users.get(userId);
+  if (u) return isTrackedRole(u.role) ? { tz: snap.tz } : null;
+  const row = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+  return row && isTrackedRole(row.role) ? { tz: snap.tz } : null;
+}
+
+/**
+ * `recordActivity` (5.7.6, S.3.6): tashqi faollik (xabar, qo'ng'iroq). Kuzatilmaydigan
  * xodim (admin) uchun yozilmaydi.
  */
 export async function recordActivity(input: ActivityInput): Promise<void> {
-  const snap = await scheduleCache.get();
-  const u = snap.users.get(input.userId);
-  if (!u || !isTrackedRole(u.role)) return;
-  const sourceKey =
-    input.kind === 'MESSAGE'
-      ? 'msg'
-      : input.kind === 'CALL'
-        ? 'call'
-        : `ext:${input.source ?? 'other'}`;
-  await writeActivity(
-    {
-      userId: input.userId,
-      at: input.at,
-      kind: input.kind,
-      sourceKey,
-      ...(input.kind === 'EXTERNAL' && input.inZone ? { inZone: true } : {}),
-    },
-    snap.tz,
-  );
+  const t = await trackedNow(input.userId);
+  if (!t) return;
+  const sourceKey = input.kind === 'MESSAGE' ? 'msg' : 'call';
+  await writeActivity({ userId: input.userId, at: input.at, kind: input.kind, sourceKey }, t.tz);
 }
 
 /**
@@ -152,14 +161,13 @@ export async function recordActivity(input: ActivityInput): Promise<void> {
  */
 export async function recordCall(userId: string, startedAt: Date, endedAt: Date): Promise<void> {
   try {
-    const snap = await scheduleCache.get();
-    const u = snap.users.get(userId);
-    if (!u || !isTrackedRole(u.role)) return;
+    const t = await trackedNow(userId);
+    if (!t) return;
     const from = Math.floor(startedAt.getTime() / MINUTE_MS) * MINUTE_MS;
     const to = Math.min(Math.max(endedAt.getTime(), from), from + 86_400_000);
     const p = redis.pipeline();
-    for (let t = from; t <= to; t += MINUTE_MS) {
-      const { date, minute } = localMinute(new Date(t), snap.tz);
+    for (let ms = from; ms <= to; ms += MINUTE_MS) {
+      const { date, minute } = localMinute(new Date(ms), t.tz);
       const key = activityKey(date, userId, 'CALL', 'call');
       p.setbit(key, minute, 1).expire(key, KEY_TTL_SEC).sadd(DIRTY_SET, key);
     }
@@ -194,6 +202,26 @@ export interface FlushResult {
   autoIn: number;
 }
 
+/**
+ * `act:dirty` dan `n` tagacha kalit **atomar** ravishda `act:processing` ga ko'chiriladi (Lua):
+ * `SPOP` va `SADD` orasida jarayon o'lsa ham kalit yo'qolmaydi.
+ */
+const CLAIM_LUA = `
+local ks = redis.call('SPOP', KEYS[1], ARGV[1])
+if #ks > 0 then redis.call('SADD', KEYS[2], unpack(ks)) end
+return ks`;
+
+async function claimKeys(n: number): Promise<string[]> {
+  return (await redis.eval(CLAIM_LUA, 2, DIRTY_SET, PROCESSING_SET, n)) as string[];
+}
+
+/** Oxirgi qotirilgan kun (5.7.5): undan oldingi va o'zi o'zgarmaydi. Qotirilgan qator yo'q → `null`. */
+async function frozenThrough(db: Db): Promise<string | null> {
+  const rows = await db.$queryRaw<Array<{ d: string | null }>>`
+    SELECT max(date)::text AS d FROM "ActivityBucket" WHERE frozen`;
+  return rows[0]?.d ?? null;
+}
+
 async function flushBatch(keys: string[], touched: Map<string, Set<string>>): Promise<void> {
   const p = redis.pipeline();
   for (const k of keys) {
@@ -201,72 +229,102 @@ async function flushBatch(keys: string[], touched: Map<string, Set<string>>): Pr
     p.hgetall(`actmeta:${k}`);
   }
   const res = (await p.exec()) ?? [];
-  const cols = {
-    u: [] as string[],
-    d: [] as string[],
-    k: [] as string[],
-    s: [] as string[],
-    dt: [] as Array<string | null>,
-    b: [] as string[],
-    z: [] as Array<boolean | null>,
-    r: [] as Array<string | null>,
-  };
+  const rows: Array<{
+    u: string;
+    d: string;
+    k: string;
+    s: string;
+    dt: string | null;
+    b: string;
+    z: boolean | null;
+    r: string | null;
+  }> = [];
   keys.forEach((key, i) => {
     const buf = res[i * 2]?.[1] as Buffer | null;
     if (!buf) return; // muddati o'tgan
     const meta = (res[i * 2 + 1]?.[1] ?? {}) as Record<string, string>;
     const k = parseActivityKey(key);
-    const z = k.kind === 'GPS' ? true : k.kind === 'EXTERNAL' ? meta.inZone === '1' : null;
-    cols.u.push(k.userId);
-    cols.d.push(k.date);
-    cols.k.push(k.kind);
-    cols.s.push(k.sourceKey);
-    cols.dt.push(meta.web === '1' ? 'WEB' : (meta.deviceType ?? null));
-    cols.b.push(bufferToBits(buf));
-    cols.z.push(z);
-    cols.r.push(k.kind === 'GPS' ? 'GPS' : z ? 'EXTERNAL' : null);
-    const set = touched.get(k.date) ?? new Set<string>();
-    set.add(k.userId);
-    touched.set(k.date, set);
+    const z = k.kind === 'GPS' ? true : null;
+    rows.push({
+      u: k.userId,
+      d: k.date,
+      k: k.kind,
+      s: k.sourceKey,
+      dt: meta.web === '1' ? 'WEB' : (meta.deviceType ?? null),
+      b: bufferToBits(buf),
+      z,
+      r: k.kind === 'GPS' ? 'GPS' : null,
+    });
   });
-  if (!cols.u.length) return;
-  // Redis bitmap va PostgreSQL bit satri bir xil tartibda (0-bit = 00:00). Qotirilgan kun o'zgarmaydi.
-  await prisma.$executeRaw`
-    INSERT INTO "ActivityBucket" ("userId", date, kind, "sourceKey", "deviceType", minutes, "inZone", "zoneReason", "updatedAt")
-    SELECT t.u, t.d, t.k::"ActivityKind", t.s, t.dt::"DeviceType", t.b, t.z, t.r::"ZoneReason", now()
-    FROM unnest(${cols.u}::uuid[], ${cols.d}::date[], ${cols.k}::text[], ${cols.s}::text[],
-                ${cols.dt}::text[], ${cols.b}::bit(1440)[], ${cols.z}::boolean[], ${cols.r}::text[])
-      AS t(u, d, k, s, dt, b, z, r)
-    ON CONFLICT ("userId", date, kind, "sourceKey") DO UPDATE SET
-      minutes = "ActivityBucket".minutes | EXCLUDED.minutes,
-      "deviceType" = CASE WHEN EXCLUDED."deviceType" = 'WEB' THEN 'WEB'::"DeviceType"
-                          ELSE COALESCE("ActivityBucket"."deviceType", EXCLUDED."deviceType") END,
-      "inZone" = CASE WHEN EXCLUDED.kind IN ('GPS', 'EXTERNAL')
-                      THEN COALESCE("ActivityBucket"."inZone", false) OR COALESCE(EXCLUDED."inZone", false)
-                      ELSE "ActivityBucket"."inZone" END,
-      "zoneReason" = CASE WHEN EXCLUDED.kind IN ('GPS', 'EXTERNAL')
-                          THEN COALESCE(EXCLUDED."zoneReason", "ActivityBucket"."zoneReason")
-                          ELSE "ActivityBucket"."zoneReason" END,
-      "updatedAt" = now()
-    WHERE NOT "ActivityBucket".frozen`;
+  if (!rows.length) return;
+  await transaction(async (tx) => {
+    // Qotirish (autoClose) bilan navbat: qotirilgan kunga yangi qator ham, yangi bit ham qo'shilmaydi
+    // (5.7.5: «keyin o'tgan kunlar o'zgarmaydi»; tuzatish faqat admin belgisi bilan).
+    await advisoryLock(tx, FREEZE_LOCK);
+    const through = await frozenThrough(tx);
+    const live = through ? rows.filter((r) => r.d > through) : rows;
+    if (live.length < rows.length) {
+      logger.info(
+        { skipped: rows.length - live.length, through },
+        'qotirilgan kunga kech kelgan faollik yozilmadi',
+      );
+    }
+    if (!live.length) return;
+    const col = <K extends keyof (typeof rows)[number]>(key: K) => live.map((r) => r[key]);
+    // Redis bitmap va PostgreSQL bit satri bir xil tartibda (0-bit = 00:00). OR — idempotent: bir
+    // kalit ikki marta yozilsa (qayta ishlash, ikki worker) natija o'zgarmaydi.
+    await tx.$executeRaw`
+      INSERT INTO "ActivityBucket" ("userId", date, kind, "sourceKey", "deviceType", minutes, "inZone", "zoneReason", "updatedAt")
+      SELECT t.u, t.d, t.k::"ActivityKind", t.s, t.dt::"DeviceType", t.b, t.z, t.r::"ZoneReason", now()
+      FROM unnest(${col('u')}::uuid[], ${col('d')}::date[], ${col('k')}::text[], ${col('s')}::text[],
+                  ${col('dt')}::text[], ${col('b')}::bit(1440)[], ${col('z')}::boolean[], ${col('r')}::text[])
+        AS t(u, d, k, s, dt, b, z, r)
+      ON CONFLICT ("userId", date, kind, "sourceKey") DO UPDATE SET
+        minutes = "ActivityBucket".minutes | EXCLUDED.minutes,
+        "deviceType" = CASE WHEN EXCLUDED."deviceType" = 'WEB' THEN 'WEB'::"DeviceType"
+                            ELSE COALESCE("ActivityBucket"."deviceType", EXCLUDED."deviceType") END,
+        "inZone" = CASE WHEN EXCLUDED.kind = 'GPS'
+                        THEN COALESCE("ActivityBucket"."inZone", false) OR COALESCE(EXCLUDED."inZone", false)
+                        ELSE "ActivityBucket"."inZone" END,
+        "zoneReason" = CASE WHEN EXCLUDED.kind = 'GPS'
+                            THEN COALESCE(EXCLUDED."zoneReason", "ActivityBucket"."zoneReason")
+                            ELSE "ActivityBucket"."zoneReason" END,
+        "updatedAt" = now()
+      WHERE NOT "ActivityBucket".frozen`;
+    for (const r of live) {
+      const set = touched.get(r.d) ?? new Set<string>();
+      set.add(r.u);
+      touched.set(r.d, set);
+    }
+  });
+}
+
+/** Bazaga yozilgan kalitlar `act:processing` dan o'chiriladi. Yozish xato bersa kalitlar qoladi. */
+async function flushAndRelease(keys: string[], touched: Map<string, Set<string>>): Promise<void> {
+  await flushBatch(keys, touched);
+  await redis.srem(PROCESSING_SET, ...keys);
 }
 
 /**
  * `attendance.flushActivity` (5.7.4): `act:dirty` dan kalitlar olinadi, `ActivityBucket`ga OR bilan
  * yoziladi, so'ng o'zgargan kunlar uchun o'rganish, tasnif va avtomatik «keldi».
+ *
+ * Avval `act:processing` da qolib ketgan kalitlar (oldingi flush yozishdan oldin o'lgan yoki xato
+ * bergan) qayta ishlanadi. Ikki worker bir kalitni ikki marta yozsa ham natija bir xil (OR).
  */
 export async function flushActivity(o: { now?: Date } = {}): Promise<FlushResult> {
   const touched = new Map<string, Set<string>>();
   let total = 0;
+  const stale = await redis.smembers(PROCESSING_SET);
+  for (let i = 0; i < stale.length; i += FLUSH_BATCH) {
+    const keys = stale.slice(i, i + FLUSH_BATCH);
+    await flushAndRelease(keys, touched);
+    total += keys.length;
+  }
   for (;;) {
-    const keys = await redis.spop(DIRTY_SET, FLUSH_BATCH);
+    const keys = await claimKeys(FLUSH_BATCH);
     if (!keys.length) break;
-    try {
-      await flushBatch(keys, touched);
-    } catch (err) {
-      await redis.sadd(DIRTY_SET, ...keys).catch(() => undefined);
-      throw err;
-    }
+    await flushAndRelease(keys, touched);
     total += keys.length;
     if (keys.length < FLUSH_BATCH) break;
   }
@@ -337,9 +395,13 @@ export async function isLearned(date: string, ip: string | null): Promise<boolea
 }
 
 /** 5.7.5: `REQUEST` qatorlari tasnifi (qotirilmagan kunlar, har flush'da qayta). */
-export async function classifyDate(date: string, cfg: ZoneConfig): Promise<number> {
+export async function classifyDate(
+  date: string,
+  cfg: ZoneConfig,
+  db: Db = prisma,
+): Promise<number> {
   const [rows, learned] = await Promise.all([
-    prisma.$queryRaw<
+    db.$queryRaw<
       Array<{
         userId: string;
         sourceKey: string;
@@ -349,7 +411,7 @@ export async function classifyDate(date: string, cfg: ZoneConfig): Promise<numbe
     >`
       SELECT "userId", "sourceKey", "inZone", "zoneReason" FROM "ActivityBucket"
       WHERE date = ${date}::date AND kind = 'REQUEST' AND NOT frozen`,
-    prisma.$queryRaw<Array<{ ip: string }>>`
+    db.$queryRaw<Array<{ ip: string }>>`
       SELECT ip FROM "LearnedOfficeNetwork" WHERE date = ${date}::date`,
   ]);
   const learnedSet = new Set(learned.map((r) => r.ip));
@@ -373,7 +435,7 @@ export async function classifyDate(date: string, cfg: ZoneConfig): Promise<numbe
     r.push(reason);
   }
   if (!u.length) return 0;
-  await prisma.$executeRaw`
+  await db.$executeRaw`
     UPDATE "ActivityBucket" b SET "inZone" = t.z, "zoneReason" = t.r::"ZoneReason", "updatedAt" = now()
     FROM unnest(${u}::uuid[], ${s}::text[], ${z}::boolean[], ${r}::text[]) AS t(u, s, z, r)
     WHERE b."userId" = t.u AND b.date = ${date}::date AND b.kind = 'REQUEST' AND b."sourceKey" = t.s
@@ -381,18 +443,11 @@ export async function classifyDate(date: string, cfg: ZoneConfig): Promise<numbe
   return u.length;
 }
 
-const REASON_PRIORITY: ZoneReason[] = [
-  'CONFIGURED_NETWORK',
-  'LEARNED_NETWORK',
-  'GPS',
-  'EXTERNAL',
-  'NO_ZONE',
-];
+const REASON_PRIORITY: ZoneReason[] = ['CONFIGURED_NETWORK', 'LEARNED_NETWORK', 'GPS', 'NO_ZONE'];
 const REASON_METHOD: Record<ZoneReason, AttendanceMethod> = {
   CONFIGURED_NETWORK: 'AUTO_NETWORK',
   LEARNED_NETWORK: 'AUTO_LEARNED',
   GPS: 'AUTO_GPS',
-  EXTERNAL: 'AUTO_GPS',
   NO_ZONE: 'AUTO_ANY',
 };
 
@@ -479,10 +534,10 @@ export async function autoCheckIn(date: string, userIds: string[], tz: string): 
   });
   const byUser = new Map<string, MarkLite[]>();
   for (const m of marks) byUser.set(m.userId, [...(byUser.get(m.userId) ?? []), m]);
-  const base = dayStart(date, tz).getTime();
   let n = 0;
   for (const [userId, e] of earliest) {
-    const at = new Date(base + e.minute * MINUTE_MS);
+    // Bit indeksi — mahalliy daqiqa: DST kunida ham to'g'ri UTC lahza (`dayStart + n` emas).
+    const at = localMinuteUtc(date, e.minute, tz);
     if (!decideAuto(byUser.get(userId) ?? [], at)) continue;
     const done = await transaction(async (tx) => {
       await lockDay(tx, userId, date);

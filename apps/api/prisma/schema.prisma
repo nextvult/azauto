@@ -19,8 +19,6 @@ enum Role {
   ADMIN
   OPERATOR
   WHOLESALE_MANAGER
-  MASTER
-  COURIER
 }
 
 enum Segment {
@@ -549,6 +547,8 @@ model Deal {
   @@index([segment, status, stageId, lastActivityAt(sort: Desc)])
   @@index([clientId, createdAt(sort: Desc)])
   @@index([segment, status], map: "Deal_segment_status_no_task_idx", where: raw("\"primaryTaskId\" IS NULL"))
+  /// 7-modul (7.17): kunni qayta hisoblash, ish stoli «bugun yangi»
+  @@index([segment, createdAt])
 }
 
 // =====================================================================
@@ -624,7 +624,6 @@ enum FilePurpose {
   CALL_RECORDING
   AUTO_MESSAGE
   PRICE_LIST
-  CATALOG_IMAGE
   SHOP_BANNER
   APK
   SYSTEM
@@ -1203,7 +1202,6 @@ model Product {
   externalId        String?
   searchText        String           @default("")
   codeKey           String           @default("")
-  catalogNormalized String?
   createdAt         DateTime         @default(now()) @db.Timestamptz
   updatedAt         DateTime         @updatedAt @db.Timestamptz
   deletedAt         DateTime?        @db.Timestamptz
@@ -1220,9 +1218,6 @@ model Product {
   @@index([quality])
   @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin)
   @@index([codeKey(ops: raw("gin_trgm_ops"))], type: Gin)
-  /// 8-modul kross-katalog aniq/prefiks solishtiradi (4.5.2). Migratsiyada `text_pattern_ops`
-  /// bilan yaratilgan (sxemada `ops` yozilsa Prisma har safar qayta yaratishni taklif qiladi).
-  @@index([catalogNormalized], map: "Product_catalogNormalized_idx")
   /// Ro'yxat (4.5.5): faqat ko'rinadigan tovarlar, nom bo'yicha
   @@index([name, id], map: "Product_visible_name_idx", where: raw("((NOT \"isHidden\") AND (\"deletedAt\" IS NULL))"))
 }
@@ -1345,6 +1340,9 @@ model Order {
   @@index([clientId, createdAt(sort: Desc)])
   @@index([segment, wholesaleStage, wholesaleStageChangedAt(sort: Desc)])
   @@index([sellerId, status, createdAt])
+  /// 7-modul (7.17): kun hisobi va o'zgarishlar oqimi (`rollup:scan`)
+  @@index([segment, createdAt])
+  @@index([updatedAt])
 }
 
 model OrderItem {
@@ -1555,7 +1553,6 @@ enum AttendanceMethod {
   AUTO_CLOSE
   MANUAL_NETWORK
   MANUAL_GPS
-  BOT_GPS
   ADMIN
 }
 
@@ -1564,7 +1561,6 @@ enum ActivityKind {
   GPS
   MESSAGE
   CALL
-  EXTERNAL
 }
 
 enum ZoneReason {
@@ -1572,7 +1568,6 @@ enum ZoneReason {
   LEARNED_NETWORK
   GPS
   NO_ZONE
-  EXTERNAL
 }
 
 enum DayOffSource {
@@ -1723,6 +1718,334 @@ model PayrollClosure {
   @@index([month])
 }
 
+// =====================================================================
+// --- 7-modul --- (Analitika, tizim holati, zaxira, import/eksport, chop etish).
+// tz/09-modul-7-analitika.md, 7.17; shartnoma S.8. Agregat (rollup) jadvallar boshqa modul
+// jadvallariga FK bermaydi: ular `modules/analytics/sources/*.ts` dan faqat o'qib to'ldiriladi.
+// =====================================================================
+
+enum MonitorStatus {
+  OK
+  WARN
+  CRIT
+  OFF
+}
+
+enum BackupKind {
+  SCHEDULED
+  MANUAL
+  PRE_RESTORE
+  PRE_DEPLOY
+  VERIFY
+}
+
+enum BackupStatus {
+  RUNNING
+  OK
+  FAILED
+}
+
+enum RemoteStatus {
+  NOT_CONFIGURED
+  PENDING
+  OK
+  FAILED
+}
+
+enum DataJobKind {
+  IMPORT
+  EXPORT
+}
+
+enum DataJobPhase {
+  VALIDATE
+  APPLY
+  EXPORT
+}
+
+enum DataJobStatus {
+  QUEUED
+  RUNNING
+  AWAITING_CONFIRM
+  DONE
+  FAILED
+  CANCELLED
+}
+
+enum PrintJobStatus {
+  PENDING
+  RUNNING
+  DONE
+  FAILED
+}
+
+/// «Iflos» kunlar: `DEAL_DAY:{segment}:{kun}`, `ORDER_DAY:{segment}:{kun}` (7.4.4)
+model AnDirty {
+  key       String   @id
+  kind      String
+  segment   Segment
+  day       DateTime @db.Date
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@index([createdAt])
+}
+
+/// Murojaatlar ochilgan kun bo'yicha (kohorta, 7.4.1)
+model AnDealDay {
+  segment   Segment
+  day       DateTime @db.Date
+  /// `User.id` yoki `NONE`
+  ownerKey  String
+  sourceKey String
+  /// stageId | UNSORTED | WON | LOST | SPAM
+  bucket    String
+  reasonKey String   @default("")
+  deals     Int
+
+  @@id([segment, day, ownerKey, sourceKey, bucket, reasonKey])
+  @@index([segment, day])
+}
+
+model AnOrderDay {
+  segment      Segment
+  day          DateTime @db.Date
+  sellerKey    String
+  sourceKey    String
+  orders       Int
+  totalUzs     Decimal  @db.Decimal(16, 2)
+  paidUzs      Decimal  @db.Decimal(16, 2)
+  shortfallUzs Decimal  @db.Decimal(16, 2)
+
+  @@id([segment, day, sellerKey, sourceKey])
+  @@index([segment, day])
+}
+
+model AnPaymentDay {
+  segment    Segment
+  day        DateTime @db.Date
+  sellerKey  String
+  methodCode String
+  firmName   String   @default("")
+  amountUzs  Decimal  @db.Decimal(16, 2)
+  payments   Int
+
+  @@id([segment, day, sellerKey, methodCode, firmName])
+  @@index([segment, day])
+}
+
+/// Birinchi javob faktlari: murojaat uchun bitta qator (7.4.5)
+model AnFirstResponse {
+  dealId      String    @id @db.Uuid
+  segment     Segment
+  createdDay  DateTime  @db.Date
+  inboundAt   DateTime? @db.Timestamptz
+  respondedAt DateTime? @db.Timestamptz
+  responderId String?   @db.Uuid
+  seconds     Int?
+  checkedAt   DateTime  @default(now()) @db.Timestamptz
+
+  @@index([segment, createdDay, responderId])
+}
+
+/// `scan.watermark`, `flush.lastAt`
+model AnState {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @db.Timestamptz
+}
+
+model MonitorState {
+  key         String
+  subject     String        @default("")
+  group       String
+  status      MonitorStatus
+  code        String
+  params      Json?
+  since       DateTime      @db.Timestamptz
+  checkedAt   DateTime      @db.Timestamptz
+  lastAlertAt DateTime?     @db.Timestamptz
+
+  @@id([key, subject])
+}
+
+model BackupRun {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  kind          BackupKind
+  status        BackupStatus
+  startedAt     DateTime     @default(now()) @db.Timestamptz
+  finishedAt    DateTime?    @db.Timestamptz
+  requestedById String?      @db.Uuid
+  fileName      String?
+  dbBytes       BigInt?
+  sha256        String?
+  encrypted     Boolean      @default(false)
+  remoteStatus  RemoteStatus @default(NOT_CONFIGURED)
+  remoteKey     String?
+  filesUploaded Int          @default(0)
+  filesSkipped  Int          @default(0)
+  filesErrors   Int          @default(0)
+  error         String?
+
+  @@index([startedAt(sort: Desc)])
+  @@index([status, kind, finishedAt(sort: Desc)])
+}
+
+model DataJob {
+  id              String        @id @default(uuid(7)) @db.Uuid
+  kind            DataJobKind
+  entity          String
+  segment         Segment
+  phase           DataJobPhase
+  status          DataJobStatus @default(QUEUED)
+  options         Json?
+  /// `FILES_DIR` ichidagi nisbiy yo'l
+  sourceFile      String?
+  resultFile      String?
+  errorsFile      String?
+  totalRows       Int?
+  processed       Int           @default(0)
+  created         Int           @default(0)
+  updated         Int           @default(0)
+  skipped         Int           @default(0)
+  failed          Int           @default(0)
+  warnings        Json?
+  error           String?
+  cancelRequested Boolean       @default(false)
+  requestedById   String        @db.Uuid
+  createdAt       DateTime      @default(now()) @db.Timestamptz
+  startedAt       DateTime?     @db.Timestamptz
+  finishedAt      DateTime?     @db.Timestamptz
+  expiresAt       DateTime?     @db.Timestamptz
+
+  @@index([requestedById, createdAt(sort: Desc)])
+  @@index([status, expiresAt])
+}
+
+model PrintJob {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  type          String
+  params        Json
+  locale        Locale         @default(uz)
+  status        PrintJobStatus @default(PENDING)
+  file          String?
+  error         String?
+  requestedById String         @db.Uuid
+  createdAt     DateTime       @default(now()) @db.Timestamptz
+  finishedAt    DateTime?      @db.Timestamptz
+  expiresAt     DateTime?      @db.Timestamptz
+
+  @@index([requestedById, createdAt(sort: Desc)])
+  @@index([expiresAt])
+}
+
+model CleanupRun {
+  id      String   @id @default(uuid(7)) @db.Uuid
+  key     String
+  ranAt   DateTime @default(now()) @db.Timestamptz
+  deleted Int      @default(0)
+  error   String?
+
+  @@index([key, ranAt(sort: Desc)])
+}
+
+// --- 8-modul --- Mobil do'kon (8.8)
+
+enum ShopAccountKind {
+  RETAIL
+  WHOLESALE
+}
+
+enum ShopOrderStatus {
+  NEW
+  CONFIRMED
+  READY
+  SHIPPED
+  COMPLETED
+  CANCELLED
+}
+
+model ShopAccount {
+  id           String          @id @default(uuid(7)) @db.Uuid
+  /// 1-modul `Client`
+  clientId     String          @unique @db.Uuid
+  kind         ShopAccountKind
+  login        String?
+  passwordHash String?
+  isBlocked    Boolean         @default(false)
+  tokenVersion Int             @default(0)
+  address      String?
+  lastLoginAt  DateTime?       @db.Timestamptz
+  createdAt    DateTime        @default(now()) @db.Timestamptz
+  sessions     ShopSession[]
+  cart         ShopCart?
+  orders       ShopOrder[]
+
+  @@unique([login], map: "ShopAccount_login_key", where: raw("(login IS NOT NULL)"))
+}
+
+model ShopSession {
+  id                String      @id @default(uuid(7)) @db.Uuid
+  accountId         String      @db.Uuid
+  account           ShopAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  refreshTokenHash  String      @unique
+  previousTokenHash String?     @unique
+  rotatedAt         DateTime?   @db.Timestamptz
+  userAgent         String?
+  ip                String?
+  createdAt         DateTime    @default(now()) @db.Timestamptz
+  expiresAt         DateTime    @db.Timestamptz
+  revokedAt         DateTime?   @db.Timestamptz
+
+  @@index([accountId, revokedAt])
+  @@index([expiresAt])
+}
+
+model ShopCart {
+  accountId String      @id @db.Uuid
+  account   ShopAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  items     Json        @default("[]")
+  updatedAt DateTime    @updatedAt @db.Timestamptz
+}
+
+model ShopBanner {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  /// 2-modul `File` (PUBLIC, SHOP_BANNER)
+  imageFileId String   @db.Uuid
+  title       String?
+  query       String?
+  position    Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz
+}
+
+model ShopOrder {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  number         Int             @unique @default(autoincrement())
+  accountId      String          @db.Uuid
+  account        ShopAccount     @relation(fields: [accountId], references: [id])
+  clientId       String          @db.Uuid
+  segment        Segment
+  /// 4-modul `Order`
+  orderId        String          @unique @db.Uuid
+  status         ShopOrderStatus @default(NEW)
+  isTest         Boolean
+  /// `[{ productId, name, catalogNumber, qty, unitPriceUzs, unitPriceUsd? }]`
+  items          Json
+  totalUzs       Decimal         @db.Decimal(14, 2)
+  totalUsd       Decimal?        @db.Decimal(14, 2)
+  rate           Decimal?        @db.Decimal(14, 4)
+  deliveryMethod String
+  address        String?
+  comment        String?
+  idempotencyKey String
+  createdAt      DateTime        @default(now()) @db.Timestamptz
+  updatedAt      DateTime        @updatedAt @db.Timestamptz
+  version        Int             @default(0)
+
+  @@unique([accountId, idempotencyKey])
+  @@index([segment, status, createdAt(sort: Desc)])
+  @@index([accountId, createdAt(sort: Desc)])
+  @@index([clientId])
 // --- 6-modul --- (tz/08-modul-6-avtomatika.md, 6.13). Boshqa modul jadvallariga tashqi kalit
 // qo'yilmaydi (A.1.3): o'chirish va birlashtirish 1-modul hodisalari va hook bilan sinxronlanadi.
 

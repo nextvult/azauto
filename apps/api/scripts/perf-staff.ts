@@ -81,11 +81,9 @@ async function seed(today: string) {
   await prisma.user.create({
     data: { login: 'perfadmin', name: 'Admin', role: 'ADMIN', passwordHash: hash },
   });
-  const roles: Array<['OPERATOR' | 'WHOLESALE_MANAGER' | 'MASTER' | 'COURIER', number]> = [
-    ['OPERATOR', 20],
+  const roles: Array<['OPERATOR' | 'WHOLESALE_MANAGER', number]> = [
+    ['OPERATOR', 30],
     ['WHOLESALE_MANAGER', 70],
-    ['MASTER', 5],
-    ['COURIER', 5],
   ];
   for (const [role, n] of roles) {
     for (let i = 0; i < n; i++) {
@@ -395,7 +393,7 @@ async function main() {
     cold,
   );
   await timeGet('Oylik kartasi, keshdan', `/api/v1/payroll/${op0.id}?month=${month}`, 30);
-  // 6. Ro'yxat: 30 xodim (RETAIL: 20 operator + 5 usta + 5 kuryer).
+  // 6. Ro'yxat: 30 xodim (RETAIL: 30 operator).
   await timeGet("Oylik ro'yxati (30 xodim), sovuq", `/api/v1/payroll?month=${month}`, 2000, cold);
   await timeGet("Oylik ro'yxati (30 xodim), keshdan", `/api/v1/payroll?month=${month}`, 150);
   // So'rovlar soni xodim soniga bog'liq emas: 30 va 20 xodim (10 operator yashirin).

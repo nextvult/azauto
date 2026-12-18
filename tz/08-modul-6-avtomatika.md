@@ -12,7 +12,7 @@ Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozl
 **Kiradi:**
 - qoida dvigateli: qoidalar registri, BullMQ navbatlari va rejalari, qulflar, idempotentlik, `RuleRun` va `RuleFiring` jurnali, batch limitlari, kompaniya vaqt zonasi va ish vaqti, sinov rejimi;
 - mijoz yozishmasi holatining proyeksiyasi (`AutomationClientState`): qoidalar xabarlar jadvaliga bormasdan tez tekshirilishi uchun;
-- 6.6 dagi hamma qoidalar: AI bosqich o'tkazishi, 15 daqiqa qoidasi, «Qayta aloqa» zanjiri, eski lidlarni yopish (7+2), javob kutayotgan mijoz (vazifa, 15 daqiqalik Telegram, 30 daqiqalik jamlanma), muddatidan o'tgan vazifalar haqida adminga xabar, forma signali, forma SMS, javobsiz qo'ng'iroq, «mijoz raqamini berdi», AI ma'lumot ajratishning vaqt qismi, bosqich avtoxabarlari (`AutoMessageRule` CRUD bilan), kechki avtojavob, eslatma SMS, «buyurtma yetkazildi» SMS (`order_delivered_sms`), davomat eslatmalarini ishga tushirish (`attendance_staff_not_started`, `attendance_field_not_checked_in`; shartlarni 5-modul hisoblaydi);
+- 6.6 dagi hamma qoidalar: AI bosqich o'tkazishi, 15 daqiqa qoidasi, «Qayta aloqa» zanjiri, eski lidlarni yopish (7+2), javob kutayotgan mijoz (vazifa, 15 daqiqalik Telegram, 30 daqiqalik jamlanma), muddatidan o'tgan vazifalar haqida adminga xabar, forma signali, forma SMS, javobsiz qo'ng'iroq, «mijoz raqamini berdi», AI ma'lumot ajratishning vaqt qismi, bosqich avtoxabarlari (`AutoMessageRule` CRUD bilan), kechki avtojavob, eslatma SMS, «buyurtma yetkazildi» SMS (`order_delivered_sms`), davomat eslatmasini ishga tushirish (`attendance_staff_not_started`; shartni 5-modul hisoblaydi);
 - 19:30 kun yakuni, ertalabki reja va 10:30 jamoa jamlanmasining **ma'lumot qismi** (nima yig'iladi, qachon, kimga);
 - admin uchun qoidalar holati paneli;
 - boshqa modullar o'z fon ishlarini shu dvigatelga ulashi uchun `registerRule` (panel va jurnal hammaga bitta).
@@ -26,7 +26,7 @@ Umumiy qoidalar: [01-arxitektura.md](01-arxitektura.md). Rollar, ruxsatlar, sozl
 | AI chaqiruvi (ma'lumot ajratish, strategiya matni), ovoz→matn, murabbiy bahosi, cheklarni o'qish | 9-modul (`lib/ai`: `getAiProvider()`) |
 | Telegram xabar matnini chizish (render) va botga yuborish | 9-modul. Bu modul faqat kod va ma'lumot (`params`) beradi |
 | Javob tezligi statistikasi, kunlik reja raqamlari, jarimalar | 7-modul (analitika), 5-modul (oylik) |
-| Davomat, ish boshlash va usta/kuryer eslatmalarining **shartlari** | 5-modul (`attendanceReminders.*`, 5.11). Ularni vaqtida ishga tushiruvchi qoidalar 6-modulda (6.6.20) |
+| Davomat va ish boshlash eslatmasining **shartlari** | 5-modul (`attendanceReminders.*`, 5.11). Ularni vaqtida ishga tushiruvchi qoidalar 6-modulda (6.6.20) |
 | «Kelmagan xodim» qoidasi | Manbada o'chirilgan. Qilinmaydi (6.16) |
 
 ## 6.2. Manbadagi 42 ta fon ishi: qaysi modulga tegishli
@@ -57,8 +57,8 @@ Manba: `06-telefoniya-va-boshqalar.md` 4-bo'lim. «Usul» ustunidagi atamalar 6.
 | 20 | Murabbiy: qo'ng'iroq bahosi | 9 | |
 | 21 | Kunlik suhbat hisoboti (har xodimga 19:30) | 9 | Murabbiy hisoboti: 9-modul `registerRule('coach_daily')` bilan ulanadi, vaqtni shu dvigatel beradi |
 | 22 | Ertalabki reja | **6** + 7 + 9 | `morning_plan` faqat 6-modulda (6.6.17): ma'lumot 6/7/3-modullardan; 9 faqat `strategy` bo'limini beradi, matnni chizish 9-modulda |
-| 23 | Adminga jamoa jamlanmasi | **6** + 5 | `team_digest` (6.6.17): ma'lumot 5 va 8-modullardan |
-| 24 | Usta/kuryer ishga kelish eslatmasi | **6** + 5 | `attendance_field_not_checked_in` (6.6.20): 6-modul qoidasi 5-modul shartini chaqiradi |
+| 23 | Adminga jamoa jamlanmasi | **6** + 5 | `team_digest` (6.6.17): ma'lumot 5-moduldan |
+| 24 | Usta/kuryer ishga kelish eslatmasi | — | Loyihaga kirmaydi (6.16, 28-qaror) |
 | 25 | Xodimga ish boshlash eslatmasi | **6** + 5 | `attendance_staff_not_started` (6.6.20): 6-modul qoidasi 5-modul shartini chaqiradi |
 | 26 | Davomatni avtomatik yopish | 5 | |
 | 27 | Vazifa vaqti eslatmasi (push) | 3 | Shu ish `task.due` hodisasini ham chiqaradi (6.6.16 unga tayanadi) |
@@ -72,7 +72,7 @@ Manba: `06-telefoniya-va-boshqalar.md` 4-bo'lim. «Usul» ustunidagi atamalar 6.
 | 35 | Zaxira (soatlik) | infratuzilma | `pg_dump` + tashqi saqlash, A.8 |
 | 36 | Stansiya jiringlash ro'yxati | 9 | So'rovga javob, fon ishi emas |
 | 37 | Telefon ilovasi buyruqlari | 9 | |
-| 38 | Katalog mashina nomlarini o'girish | 8 + 9 | |
+| 38 | Katalog mashina nomlarini o'girish | — | Loyihaga kirmaydi (6.16, 28-qaror) |
 | 39 | 1C almashinuvi | 9 | Manbada o'chiq |
 | 40 | Kanal xabarlari | 2 + 9 | Webhook, darhol |
 | 41 | Brauzer yangilanishlari (4 soniya) | — | Kerak emas: Socket.IO (A.1.6) |
@@ -188,7 +188,7 @@ Noyoblik: `UNIQUE (segment, stageId) WHERE stageId IS NOT NULL`, `UNIQUE (segmen
 | `night_autoreply` | DELAYED (1/2/15 daq) | |
 | `reminder_sms` | EVENT (`task.due`) + DELAYED (oynaga) + RECONCILE 10 daq | 3-modul muddat kelganini o'zi aytadi; `task.due` faqat 10 daqiqalik push oynasida chiqadi, worker to'xtasa `listDueAutoTasks` bilan zaxira tekshiriladi (S.10, 21-qaror) |
 | `order_delivered_sms` | EVENT (`order.delivered`) | Sabab — bitta aniq hodisa |
-| `attendance_staff_not_started`, `attendance_field_not_checked_in` | CRON har 5 daq | Shartni 5-modul hisoblaydi, takrorlamaslik shu dvigatelda (6.6.20) |
+| `attendance_staff_not_started` | CRON har 5 daq | Shartni 5-modul hisoblaydi, takrorlamaslik shu dvigatelda (6.6.20) |
 | `daily_summary`, `morning_plan`, `team_digest` | CRON oyna | 6.6.17 |
 | `housekeeping` | CRON 03:30 | |
 
@@ -230,7 +230,6 @@ Har harakat `RuleFiring`ga `(ruleKey, dedupeKey)` noyob juftligi bilan yoziladi.
 | `reminder_sms` | `task.{taskId}` | Avtomatik va qo'lda yuborish umumiy |
 | `order_delivered_sms` | `order.{orderId}` | Bir buyurtmaga bitta SMS |
 | `attendance_staff_not_started` | `{userId}.{mahalliySana}` | Kuniga bir marta |
-| `attendance_field_not_checked_in` | `{userId}.{mahalliySana}.{level}` | `level` = `SELF` yoki `ADMINS` |
 | `daily_summary`, `team_digest` | `{mahalliySana}` | Kuniga bir marta |
 | `morning_plan` | `{userId}.{mahalliySana}` | |
 
@@ -358,7 +357,7 @@ Boshqa modul o'z fon ishini `registerRule()` bilan qo'shadi (masalan 9-modul `co
 | `night_autoreply` | yo'q | yo'q | ha | yo'q | yo'q |
 | `reminder_sms` | ha | yo'q | kutadi | yo'q | yo'q |
 | `order_delivered_sms` | ha | yo'q | ha | yo'q | yo'q |
-| `attendance_staff_not_started`, `attendance_field_not_checked_in` | — (xodimlar uchun) | — | — | — | — |
+| `attendance_staff_not_started` | — (xodimlar uchun) | — | — | — | — |
 | hisobotlar | alohida qator | sanalmaydi | sanaladi | sanalmaydi | sanalmaydi |
 
 ### 6.5.3. Qabul qiluvchilarni aniqlash
@@ -693,7 +692,7 @@ Job `night_autoreply.{clientId}.{inboundMessageId}`.
 **Dedupe:** `task.{taskId}`.
 
 ### 6.6.17. Kunlik hisobotlar: ma'lumot qismi
-Bu modul **ma'lumot yig'adi** va `notifyUserExternal` orqali `code + params` beradi; matnni 9-modul chizadi. 7, 8, 9-modullar bo'limni `registerReportSection(reportKey, sectionKey, provider)` bilan o'zi ro'yxatdan o'tkazadi; 1, 3, 4, 5-modullar 6-moduldan oldin quriladi, shuning uchun ularning bo'limlarini 6-modul o'zi ularning servislarini chaqirib yozadi (S.3.7, S.10, 40-qaror). Modul hali yo'q bo'lsa, uning bo'limi chiqmaydi. Har payload Zod sxemasi `packages/shared/automation/reports.ts`da.
+Bu modul **ma'lumot yig'adi** va `notifyUserExternal` orqali `code + params` beradi; matnni 9-modul chizadi. 7 va 9-modullar bo'limni `registerReportSection(reportKey, sectionKey, provider)` bilan o'zi ro'yxatdan o'tkazadi; 1, 3, 4, 5-modullar 6-moduldan oldin quriladi, shuning uchun ularning bo'limlarini 6-modul o'zi ularning servislarini chaqirib yozadi (S.3.7, S.10, 40-qaror). Modul hali yo'q bo'lsa, uning bo'limi chiqmaydi. Har payload Zod sxemasi `packages/shared/automation/reports.ts`da.
 
 **Ishga tushish:** CRON oyna — oyna boshidan har 5 daqiqada, kuniga bir marta (dedupe). Server oyna boshida o'chiq bo'lsa ham, oyna ichida yoqilsa hisobot ketadi (manba: «19:30 dan keyin (bir marta)», «09:00–11:00 oralig'ida (bir marta)»).
 
@@ -704,7 +703,6 @@ Bu modul **ma'lumot yig'adi** va `notifyUserExternal` orqali `code + params` ber
 | `unanswered` (har segment) | 6 | Bugun yozib javob olmaganlar (`awaitingSince` bugun), jami javobsizlar (faol murojaatli, `awaitingSince` bor) |
 | `leadControl` | 6 | Forma arizalari, qo'ng'iroq qilingani, 5 daqiqada qilingani; Qayta aloqa vazifalari soni va bajarilmagani. Faqat `form_signal` yoki `follow_up_chain` yoqiq bo'lsa |
 | `employees` | 7 + 6 | Har xodim: javoblar soni, o'rtacha javob vaqti, 15+ daqiqalilar (7 beradi: `daily_summary.employees`); sotuv soni va summasi, qo'shib sotish X/Y (6-modul 4-modul `orders.salesDayStats` va `crossSell.dailyStats` dan oladi; mahsulot guruhi 4-modul sozlamasida) |
-| `couriers`, `masters` | 8 | Yetkazildi/qaytdi, ish haqi, qo'ldagi pul, yo'lda qolgan; usta ishlari soni va summasi |
 
 **b) `morning_plan` — «☀️ Xayrli tong»** (manba 05 7.3, 03 3.5). Oyna: `reports.morningPlanWindow` (09:00–11:00). Kimga: `automation.personalReports` ruxsati bor faol xodimlar, har biriga alohida. Standart: yoqiq.
 | Bo'lim | Beradi | Mazmuni |
@@ -719,7 +717,6 @@ Bu modul **ma'lumot yig'adi** va `notifyUserExternal` orqali `code + params` ber
 | Bo'lim | Beradi | Mazmuni |
 |---|---|---|
 | `attendance` | 6 (5-modul `attendanceReminders.teamDigest`) | Kim keldi (vaqti, 10 daqiqadan ko'p kechiksa necha daqiqa, ketgan bo'lsa vaqti), kim hali kelmadi (jadval vaqti bilan), kim dam olyapti |
-| `couriersOnRoad` | 8 | Yo'ldagi buyurtmalar soni |
 
 Payload `RuleFiring.data`da 90 kun saqlanadi (botdagi «📅 Kecha» tugmasi uchun ham ishlatsa bo'ladi).
 
@@ -737,14 +734,13 @@ Payload `RuleFiring.data`da 90 kun saqlanadi (botdagi «📅 Kecha» tugmasi uch
 **Harakat:** `sms.sendAutomated('ORDER_DELIVERED', { refId: orderId, clientId, phone, purpose: 'ORDER_DELIVERED', text: sms.templates.orderDelivered })`; matn o'zgaruvchilari `{ism}`, `{buyurtma}`, `{summa}`. Pul himoyasi limitlari va `SKIPPED` sabablari 9-modulda (`NOT_CONNECTED` → `SMS_NOT_CONNECTED`, `ALREADY_SENT` → `ALREADY_SENT_DEAL` kabi 6.6.10 dagi moslashtirish). Qaror 6-modulda, transport 9-modulda (S.10, 9-qaror).
 **Dedupe:** `order.{orderId}`.
 
-### 6.6.20. Davomat eslatmalari: `attendance_staff_not_started`, `attendance_field_not_checked_in`
-**Manba:** 05 4.10, 4.5 (5-modul 5.11). **Segment:** — (xodimlar). **Standart:** yoqiq. **Usul:** CRON har 5 daqiqada. `requires: ['TELEGRAM_BOT']`.
+### 6.6.20. Davomat eslatmasi: `attendance_staff_not_started`
+**Manba:** 05 4.10 (5-modul 5.11). **Segment:** — (xodimlar). **Standart:** yoqiq. **Usul:** CRON har 5 daqiqada. `requires: ['TELEGRAM_BOT']`.
 
 Shartni 5-modul hisoblaydi (`attendance.reminders.*`, 5.11), 6-modul esa vaqtida ishga tushiradi, takrorlamaslikni ta'minlaydi (`RuleFiring`) va yuboradi (S.10, 38-qaror). Shartlar har o'tishda joriy holat bo'yicha qaytadan hisoblanadi, shuning uchun `attendance.marked`, `schedule.changed`, `dayoff.changed` kelsa, navbatdagi o'tish eslatma kerak bo'lmay qolgan xodimga yubormaydi.
 | Qoida | Shart (5-modul) | Harakat | Dedupe |
 |---|---|---|---|
 | `attendance_staff_not_started` | `attendanceReminders.staffNotStarted(now)` → `{ userId, scheduleStart }[]` | `notifyUserExternal(userId, { code: 'attendance.not_started', params: { scheduleStart } }, { dedupeKey })` | `{userId}.{mahalliySana}` |
-| `attendance_field_not_checked_in` | `attendanceReminders.fieldNotCheckedIn(now)` → `{ userId, level: 'SELF' \| 'ADMINS', scheduleStart }[]` | `SELF` — xodimning o'ziga `attendance.field_not_checked_in_self`; `ADMINS` — `ADMINS`ga `attendance.field_not_checked_in_admins` (`notifyUsersExternal`) | `{userId}.{mahalliySana}.{level}` |
 Matnni 9-modul `code + params` bo'yicha chizadi. Tanlangan xodim yo'q bo'lsa o'tish `scanned = 0` bilan yozilmaydi (6.3.2).
 
 ## 6.7. Admin paneli: qoidalar holati
@@ -840,8 +836,8 @@ Merge: `registerClientMergeHook('6.automation', ctx)` (S.2.3, `ctx.tx` bilan) �
 Nomlar va imzolar S.3.7 bo'yicha.
 | Interfeys | Kim ishlatadi |
 |---|---|
-| `registerRule(def: RuleDefinition)` (S.2.11) | 7, 8, 9 (`coach_daily`) — o'z fon ishlarini panel va jurnal bilan ulash |
-| `registerReportSection(reportKey, sectionKey, provider)` (S.2.11) | 7, 8, 9. 1, 3, 4, 5 bo'limlarini 6-modul o'zi yozadi (6.6.17) |
+| `registerRule(def: RuleDefinition)` (S.2.11) | 7, 9 (`coach_daily`) — o'z fon ishlarini panel va jurnal bilan ulash |
+| `registerReportSection(reportKey, sectionKey, provider)` (S.2.11) | 7, 9. 1, 3, 4, 5 bo'limlarini 6-modul o'zi yozadi (6.6.17) |
 | `getAutomationClientStates(clientIds)` → `AutomationClientState[]` | 7 (javobsizlar) |
 | `applyExtractedClientInfo(clientId, extracted, actor, opts)` → `{ applied }` | 9 — chatdagi «🔎 Ma'lumot olish» tugmasi va AI ham shu qoidalar bilan yozadi |
 | Hodisalar 6.9.1 | |
@@ -875,11 +871,9 @@ Hamma nomlar S.3 dagi kanonik nomlar; yozuvchi servislar `opts?: { tx? }` oladi 
 
 **4-modul:** `PURCHASE_REMINDER` vazifasini `upsertAutoTask` bilan `meta.categoryIds`, `meta.vehicleModel`, `meta.orderId` bilan qo'yish; hodisa `order.delivered` (`isTest`); `orders.salesDayStats({ segment, date, sellerIds? })`, `crossSell.dailyStats`.
 
-**5-modul:** `shift` provayderining haqiqiy amalga oshirilishi (jadval va dam olish kunlari); `attendanceReminders.staffNotStarted`, `fieldNotCheckedIn`, `teamDigest` (5.11); jarimada `purpose = FORM_SMS` xabarini javob deb hisoblamaslik va faqat `penaltyEligible` vazifalarni hisoblash.
+**5-modul:** `shift` provayderining haqiqiy amalga oshirilishi (jadval va dam olish kunlari); `attendanceReminders.staffNotStarted`, `teamDigest` (5.11); jarimada `purpose = FORM_SMS` xabarini javob deb hisoblamaslik va faqat `penaltyEligible` vazifalarni hisoblash.
 
 **7-modul:** bo'limlar `daily_summary.employees` (javob qismi), `morning_plan.plan`, `morning_plan.weekCompare` (`getStaffPlan`).
-
-**8-modul:** bo'limlar `daily_summary.couriers`, `daily_summary.masters`, `team_digest.couriersOnRoad`.
 
 **9-modul:**
 - `lib/ai`: `getAiProvider()?.run('EXTRACT_CLIENT_INFO' | 'STAGE_SIGNALS' | 'COACH_MORNING_STRATEGY', input, ctx)`, `isEnabled(task)` (S.2.10);
@@ -900,7 +894,7 @@ Hamma nomlar S.3 dagi kanonik nomlar; yozuvchi servislar `opts?: { tx? }` oladi 
 | `automation.reminderSms` | ✓ | ✓ | ✓ | Vazifadan qo'lda eslatma SMS |
 
 ### 6.11.2. Xabar va vazifa kodlari (matni frontend/9-modulda, uz/ru)
-- Telegram/bildirishnoma: `automation.awaiting_reply_owner`, `automation.awaiting_reply_digest`, `automation.overdue_tasks_admin`, `automation.form_signal`, `automation.form_signal_5min`, `automation.form_signal_admin_15`, `automation.form_night_digest`, `automation.form_night_admin`, `automation.missed_call`, `automation.phone_given`, `automation.daily_summary`, `automation.morning_plan`, `automation.team_digest`, `automation.rule_failing`, `attendance.not_started`, `attendance.field_not_checked_in_self`, `attendance.field_not_checked_in_admins`.
+- Telegram/bildirishnoma: `automation.awaiting_reply_owner`, `automation.awaiting_reply_digest`, `automation.overdue_tasks_admin`, `automation.form_signal`, `automation.form_signal_5min`, `automation.form_signal_admin_15`, `automation.form_night_digest`, `automation.form_night_admin`, `automation.missed_call`, `automation.phone_given`, `automation.daily_summary`, `automation.morning_plan`, `automation.team_digest`, `automation.rule_failing`, `attendance.not_started`.
 - Vazifa: `task.auto.awaiting_reply`, `task.auto.silence_1`, `task.auto.silence_2`, `task.auto.silence_3`, `task.auto.silence_1_chain`, `task.auto.silence_2_chain`, `task.auto.follow_up_1`, `task.auto.follow_up_1_call`, `task.auto.follow_up_2`, `task.auto.follow_up_2_call`, `task.auto.missed_call`, `task.auto.phone_given`, `task.auto.form_call`. Ular `line.code` sifatida beriladi; avto-vazifa `kind`lari (`AWAITING_REPLY`, `SILENCE_1`–`SILENCE_3`, `CHAIN_STEP`, `CALL_MISSED`, `PHONE_GIVEN`, `FORM_SIGNAL`) S.4.4 da.
 - Tarix sabablari (`ClientEvent.data.reason`): `ai.no_reply_3d`, `ai.price_given`, `ai.vehicle_detected`, `silence.second`, `chain.third_silence`.
 - Ichki izoh: `automation.form_sms_limit`.
@@ -953,7 +947,6 @@ Davomat eslatmalarining vaqt sharti 5-modul sozlamasida (`attendance.reminders`,
 | `reminder_sms` | ikkalasi | o'chiq |
 | `order_delivered_sms` | ikkalasi | o'chiq |
 | `attendance_staff_not_started` | — | yoqiq |
-| `attendance_field_not_checked_in` | — | yoqiq |
 | `daily_summary`, `morning_plan`, `team_digest` | — | yoqiq |
 | `housekeeping`, `state_reconcile` | — | yoqiq, o'chirib bo'lmaydi |
 
@@ -1188,7 +1181,7 @@ Testlar soxta soat (`clock`) bilan, server `TZ=UTC`, kompaniya `Asia/Tashkent`. 
 - [ ] Kechki avtojavob: 20:30 da, xodim 10 daqiqa oldin yozgan → 15 daqiqa kutadi; 23:00 da → 1 daqiqa; 14 soatda ikkinchisi yo'q; optom va Instagram izohiga yo'q
 - [ ] Eslatma SMS: faqat `meta.categoryIds` sozlamadagi `categoryIds` bilan kesishgan `PURCHASE_REMINDER` vazifalariga; `task.due` yo'qolsa 10 daqiqada zaxira (`listDueAutoTasks`) topadi; 08:00 da muddati kelgan vazifa → 10:00 da; 10 daqiqada 30 tadan ortiq emas; qo'lda yuborilgan vazifaga avtomatik ketmaydi va aksincha
 - [ ] «Buyurtma yetkazildi» SMS: `order.delivered` (`isTest = false`) → bitta SMS (`order.{orderId}`); `order.createdAt < enabledAt`, bloklangan mijoz, telefonsiz → o'tkazib yuboriladi; `isTest = true` → hech narsa
-- [ ] Davomat eslatmalari: 5-modul shartidagi xodimga bir marta (`{userId}.{sana}`); usta/kuryer `SELF` va `ADMINS` darajalari alohida; xodim «keldi» belgilangach keyingi o'tishda yuborilmaydi
+- [ ] Davomat eslatmasi: 5-modul shartidagi xodimga bir marta (`{userId}.{sana}`); xodim «keldi» belgilangach keyingi o'tishda yuborilmaydi
 
 **Hisobotlar**
 - [ ] 19:30 hisobot kuniga bir marta; worker 19:30–20:10 o'chiq bo'lsa ham 20:15 da ketadi
@@ -1231,3 +1224,6 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday; mo'rt joylar to'g'ri loyihalanad
 25. **Davomat eslatmalarini 6-modul ishga tushiradi**, shartlarni 5-modul beradi; ertalabki reja faqat 6-modulda, 9 faqat `strategy` bo'limini beradi; 1, 3, 4, 5 hisobot bo'limlarini 6-modul o'zi yozadi (S.10, 37, 38, 40-qarorlar).
 26. **Avto-vazifa nomlari, yopilishi va jarima xususiyati 3-modul registrida** (`kind`, `closeOn`, `penaltyEligible`), egasi `resolveAutoTaskOwner` (S.10, 13–15-qarorlar). Forma arizasiga CRM ichida faqat 3-modul `FORM_SUBMITTED` (S.10, 17-qaror).
 27. **Eslatma SMS zaxirasi:** `task.due` yo'qolsa har 10 daqiqada `listDueAutoTasks` bilan topiladi (S.10, 21-qaror).
+
+### Loyiha egasi qarori (16.12.2026)
+28. **16.12.2026, loyiha egasi qarori:** kuryer va usta (rollar, oylik, davomat, botlar) hamda Katalog (FMSI) loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shu sababli 6-modulda: `attendance_field_not_checked_in` qoidasi (usta/kuryer «Keldim» eslatmasi, Telegram kodlari `attendance.field_not_checked_in_self|admins`), hisobot bo'limlari `daily_summary.couriers`, `daily_summary.masters`, `team_digest.couriersOnRoad` va manba ish jadvalidagi 24 (usta/kuryer eslatmasi), 38 (katalog mashina nomlarini o'girish) bandlari olib tashlandi.

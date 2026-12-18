@@ -121,7 +121,7 @@ Yagona kirish nuqtasi: `api.get/post/patch/put/delete(path, { query, body, signa
 - Har so'rovga: `Authorization: Bearer <accessToken>` (xotiradan), `X-Segment` (F.9, faqat `segment.switch` ruxsati bor xodimda), `Accept-Language`, `credentials: 'same-origin'`.
 - Har so'rovga `X-Client-Version: <VITE_APP_VERSION>` (S.2.13). `POST/PUT/PATCH/DELETE` da qiymat serverdagi `MIN_CLIENT_VERSION`dan kichik bo'lsa server `426 CLIENT_OUTDATED` qaytaradi (F.13.4); `GET` o'tadi.
 - `X-User-Action` (faollik hisobi, 5.7.2) faqat shu `apiClient`da, bitta joyda qo'yiladi: oxirgi 60 soniyada shu tabda foydalanuvchi harakati (`pointerdown`, `keydown`, `touchstart`) bo'lgan bo'lsa `GET`ga `1`; foydalanuvchi bosmagan avtomatik `POST`ga (masalan socket hodisasidan keyingi «o'qildi» belgisi) `0`. Fondagi qayta so'rovlar sarlavhasiz ketadi. Boshqa joyda qo'lda berilmaydi.
-- `Idempotency-Key` (uuid) buyurtma yaratish (4.8.1) va do'kon buyurtmasi (8.10.5) so'rovlariga qo'yiladi; qayta yuborishda (retry, F.11) shu kalit saqlanadi.
+- `Idempotency-Key` (uuid) buyurtma yaratish (4.8.1) va do'kon buyurtmasi (8.3.5) so'rovlariga qo'yiladi; qayta yuborishda (retry, F.11) shu kalit saqlanadi.
 - Javob `X-Request-Id` ushlab olinadi va xato obyektiga qo'shiladi (qo'llab-quvvatlashga ko'rsatish uchun).
 - Xato javob (A.5.3) `ApiError { status, code, message, details, requestId }` ga aylantiriladi. UI `message`ni emas, `code` bo'yicha i18n matnini ko'rsatadi (A.4.10).
 - Tarmoq xatosi (javob yo'q) `ApiError { code: 'NETWORK' }`, vaqt tugashi `ApiError { code: 'TIMEOUT' }`.
@@ -376,7 +376,7 @@ A.9: hodisada faqat ID va o'zgargan qism keladi, nomi `modul.hodisa`. Frontend q
 | `order.*`, `invoice.*`, `receipt.*`, `quote.saved`, `exchange_rate.changed` (4-modul) | Tegishli `orders`/`payments` ro'yxati va ochiq buyurtma bekor |
 | `attendance.state`, `payroll.changed`, `schedule.changed`, `dayoff.changed` (5-modul) | Davomat/oylik/jadval keshi bekor |
 | `automation.*`, `follow_up_chain.changed` (6-modul) | Avtomatika sozlamalari holati; doska kartochkasidagi zanjir qadami (F.8.2) bekor |
-| `delivery.*`, `courier.*`, `master_work.*`, `shop.order_*` (8-modul) | `delivery` ro'yxatlari bekor |
+| `shop.order_*` (8-modul) | Do'kon buyurtmalari ro'yxati bekor |
 | `integration.status`, `telephony.*` (9-modul) | Kanal holati nishoni; qo'ng'iroq jiringlash oynasi (`telephony.ringing`, `telephony.ring_ended`) |
 
 F.6.2.1. **Yig'ish (coalesce):** bir xil query'ni bekor qilish so'rovlari 300 ms oynada birlashtiriladi (`debounce` + `Set<key>`), 30 ta hodisa 30 ta so'rov bermasin.
@@ -461,14 +461,11 @@ Har biri o'z TZ'si tasdiqlangach batafsil yoziladi. Quyidagi yo'llar menyu manba
 | `/tasks` | Vazifalar, eslatmalar | 3-modul |
 | `/notifications` (oyna) | Bildirishnomalar (qo'ng'iroq) | 3-modul |
 | `/orders`, `/orders/new` | Savdo: buyurtmalar, yangi buyurtma | 4-modul |
-| `/catalog` | Katalog (FMSI, kross-katalog) | 8-modul |
 | `/payments` | To'lovlar (cheklar) | 4-modul / 9-modul (AI o'qishi) |
-| `/delivery` | Kuryer va usta | 8-modul |
 | `/staff`, `/staff/payroll` (Mening oyligim) | Xodimlar, davomat, oylik | 5-modul |
 | `/analytics` | Analitika | 7-modul |
 | `/settings/auto-messages`, `/settings/templates`, `/settings/reminders` | Avtoxabarlar, tayyor javoblar, eslatma va smena | 6-modul (2-modul shablonlar) |
 | `/settings/channels/*`, `/settings/ai`, `/settings/phone`, `/settings/payments`, `/settings/backup`, `/settings/system` | Kanallar, AI, telefoniya, onlayn to'lov, zaxira, tizim holati | 9-modul (integratsiyalar) |
-| `/post-calc` | Pochta hisoblash (faqat Dona) | 4-modul |
 
 Savdo doskasi kartochkasidagi zanjir qadami 6-modul API'sidan olinadi: `GET /api/v1/automation/follow-up-chains?dealIds=` (1-modul 6-modulni chaqirmaydi). Vazifa oynasidagi «SMS eslatma» ham 6-modulniki: `GET|POST /api/v1/automation/reminder-sms/:taskId`.
 
@@ -771,3 +768,4 @@ Manbada qanday bo'lsa, shunday qilinadi (0.13 qoidasi). Quyidagilar manbada yo'q
 | F.16.13 | Til tanlovi, tema, ovoz, menyu yig'ilishi — faqat brauzerda (manba 3.3, 3.4, 3.1). `user.locale` boshlang'ich qiymat xolos |
 | F.16.14 | Mijozga yuboriladigan xabar tili va telefoniya (MicroSIP/Android) bu hujjat doirasidan tashqari |
 | F.16.15 | UI kutubxonasi tanlanmaydi: dizayner tizimi kelguncha `ui/` oddiy HTML + tokenlar; dizayn tizimi `ui/` ichini almashtiradi, feature kodi o'zgarmaydi (F.1.2) |
+| F.16.16 | **16.12.2026, loyiha egasi qarori:** «Pochta hisoblash» (`/post-calc`), «Katalog (FMSI)» (`/catalog`) va «Kuryer va usta» (`/delivery`) sahifalari va menyu bandlari loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Ularning socket hodisalari (`delivery.*`, `courier.*`, `master_work.*`, `catalog.*`) ham yo'q. Oddiy tovarlar katalogi (4-modul) va mobil do'kon (8-modul) qoladi |
