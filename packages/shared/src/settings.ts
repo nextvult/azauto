@@ -8,6 +8,8 @@ import { staffSettings } from './staff.js';
 import { analyticsSettings } from './analytics.js';
 // --- 6-modul ---
 import { automationSettings } from './automation.js';
+// --- 9-modul ---
+import { integrationsSettings } from './integrations.js';
 
 /**
  * Sozlamalar registri (0.7.1). Har kalit: Zod sxema, standart qiymat, scope turi,
@@ -813,6 +815,8 @@ export const SETTINGS_REGISTRY = {
   ...shopSettings,
   // --- 6-modul ---
   ...automationSettings,
+  // --- 9-modul ---
+  ...integrationsSettings,
 };
 
 /** Kalitning standart qiymati (segment bo'yicha farqli standart hisobga olinadi). */

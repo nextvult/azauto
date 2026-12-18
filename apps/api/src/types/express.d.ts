@@ -9,6 +9,8 @@ declare global {
       ctx?: Actor;
       /** `validate` middleware natijasi. */
       valid?: { body?: unknown; query?: unknown; params?: unknown };
+      // --- 9-modul --- (9.2.3): webhook imzosi uchun xom tana.
+      rawBody?: Buffer;
     }
   }
 }

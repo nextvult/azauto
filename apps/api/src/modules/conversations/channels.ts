@@ -159,7 +159,9 @@ export interface ChannelAdapter {
   send(req: OutboundSendRequest): Promise<SendResult>;
   preflight?(
     req: OutboundSendRequest,
-  ): { ok: true; warnings: string[]; mode?: string } | { ok: false; reason: FailReason };
+  ):
+    | { ok: true; warnings: string[]; mode?: string }
+    | { ok: false; reason: FailReason; detail?: string };
   verifyWebhook?(req: RawWebhookRequest, account: ChannelAccountView): boolean | WebhookChallenge;
   parseWebhook?(req: RawWebhookRequest, account: ChannelAccountView): Promise<InboundEvent[]>;
   fetchMedia?(
@@ -172,6 +174,11 @@ export interface ChannelAdapter {
   // `INTEGRATIONS_MODE=sandbox`da ham chaqiriladi. Qolganlari sandbox'da chaqirilmaydi.
   sandboxSafe?: boolean;
 }
+
+// --- 9-modul --- (9.2.7): sandbox'da yuborish `SandboxOutbox`ga yoziladi (9-modul qo'yadi).
+export const sandboxOutboundHook: {
+  record?: (req: OutboundSendRequest) => Promise<string | null>;
+} = {};
 
 const adapters = new Map<Channel, ChannelAdapter>();
 

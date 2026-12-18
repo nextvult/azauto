@@ -96,8 +96,15 @@ export async function processInboundEvent(
     }
     await tx.channelAccount.update({ where: { id: accountId }, data: { lastEventAt: new Date() } });
     switch (event.kind) {
-      case 'message':
-        return inboundMessage(tx, account.id, account.channel, account.leadSourceId, event);
+      case 'message': {
+        // --- 9-modul --- (9.6.4): Instagram izohidan kelgan lid «Instagram izoh» manbasiga.
+        const commentLs = account.config.commentLeadSourceId;
+        const lsId =
+          event.payload?.igComment && typeof commentLs === 'string'
+            ? commentLs
+            : account.leadSourceId;
+        return inboundMessage(tx, account.id, account.channel, lsId, event);
+      }
       case 'status':
         return applyStatus(tx, accountId, event);
       case 'readUpTo':

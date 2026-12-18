@@ -19,3 +19,6 @@ export * from './shop.js';
 export * from './responses.js';
 // --- 6-modul ---
 export * from './automation.js';
+// --- 9-modul ---
+export * from './integrations.js';
+export * from './ai-tasks.js';

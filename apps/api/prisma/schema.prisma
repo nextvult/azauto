@@ -2266,3 +2266,497 @@ model AutoMessageRule {
   @@unique([segment, dealStatus], map: "AutoMessageRule_segment_status_key", where: raw("(\"dealStatus\" IS NOT NULL)"))
   @@index([segment])
 }
+
+// =====================================================================
+// --- 9-modul --- (Integratsiyalar). tz/11-modul-9-integratsiyalar.md, 9.27; shartnoma S.8.
+// Boshqa modul ID'lari (`clientId`, `userId`, `invoiceId`, `identityId`) bilan `@relation` yo'q
+// (A.1.3): yaxlitlikni servislar va merge hook'i ta'minlaydi.
+// =====================================================================
+
+enum IntegrationKind {
+  TELEGRAM_BOT
+  TELEGRAM_API_APP
+  TELEGRAM_ACCOUNT
+  META_APP
+  INSTAGRAM_ACCOUNT
+  FACEBOOK_PAGE
+  WHATSAPP
+  META_CAPI
+  SMS_ESKIZ
+  PBX
+  STT_AISHA
+  AI_CLAUDE
+  PAYME
+  CLICK
+  ONEC
+  FCM
+  DIGITALOCEAN
+}
+
+enum IntegrationStatus {
+  CONNECTING
+  CONNECTED
+  ERROR
+  LOGGED_OUT
+  DISABLED
+}
+
+enum InboxStatus {
+  PENDING
+  DONE
+  FAILED
+  SKIPPED
+}
+
+enum CallSource {
+  PBX
+  SIM_APP
+}
+
+enum CallDirection {
+  IN
+  OUT
+}
+
+enum CallOutcome {
+  ANSWERED
+  MISSED
+  REJECTED
+  NO_ANSWER
+}
+
+enum RecordingStatus {
+  NONE
+  EXPECTED
+  READY
+  MISSING
+}
+
+enum TranscriptSubject {
+  CALL
+  MESSAGE
+}
+
+enum SttJobStatus {
+  QUEUED
+  RUNNING
+  DONE
+  NO_SPEECH
+  FAILED
+}
+
+enum SmsStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+  SKIPPED
+}
+
+/// 9.2.1: har tashqi ulanish bitta qator. Maxfiy qiymatlar faqat `secretsEnc`da (9.2.2).
+model Integration {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  kind          IntegrationKind
+  name          String
+  externalId    String?
+  parentId      String?           @db.Uuid
+  status        IntegrationStatus @default(CONNECTING)
+  config        Json              @default("{}")
+  secretsEnc    String?
+  /// Maxfiy qiymatlar meta'si (`isSet`, `last4`, `updatedAt`) — ochiq qiymatsiz.
+  secretsMeta   Json              @default("{}")
+  testMode      Boolean           @default(false)
+  lastEventAt   DateTime?         @db.Timestamptz
+  lastInboundAt DateTime?         @db.Timestamptz
+  lastErrorAt   DateTime?         @db.Timestamptz
+  lastErrorCode String?
+  lastErrorText String?
+  connectedAt   DateTime?         @db.Timestamptz
+  createdById   String?           @db.Uuid
+  createdAt     DateTime          @default(now()) @db.Timestamptz
+  updatedAt     DateTime          @updatedAt @db.Timestamptz
+  deletedAt     DateTime?         @db.Timestamptz
+  version       Int               @default(0)
+
+  @@unique([kind, externalId], map: "Integration_kind_external_active_key", where: raw("(\"deletedAt\" IS NULL AND \"externalId\" IS NOT NULL)"))
+  @@index([kind, status])
+}
+
+/// 9.2.3: kiruvchi webhook bo'laklari (dedup, navbatga qo'yish, qayta ishlash).
+model WebhookInbox {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  provider      String
+  integrationId String?     @db.Uuid
+  accountId     String?     @db.Uuid
+  dedupeKey     String
+  groupKey      String?
+  payload       Json
+  status        InboxStatus @default(PENDING)
+  attempts      Int         @default(0)
+  error         String?
+  receivedAt    DateTime    @default(now()) @db.Timestamptz
+  processedAt   DateTime?   @db.Timestamptz
+
+  @@unique([provider, dedupeKey])
+  @@index([status, receivedAt])
+}
+
+/// 9.3.3: faqat Instagram adapterining ichki holati (24 soat oynasi yadroda, 2.10.3).
+model IdentityChannelState {
+  identityId         String    @id @db.Uuid
+  dmOpenedAt         DateTime? @db.Timestamptz
+  lastCommentId      String?
+  lastCommentAt      DateTime? @db.Timestamptz
+  commentReplyDoneId String?
+  updatedAt          DateTime  @updatedAt @db.Timestamptz
+}
+
+model TelegramBusinessConnection {
+  connectionId  String   @id
+  integrationId String   @db.Uuid
+  tgUserId      String
+  username      String?
+  displayName   String
+  isEnabled     Boolean
+  canReply      Boolean
+  connectedAt   DateTime @db.Timestamptz
+  updatedAt     DateTime @updatedAt @db.Timestamptz
+
+  @@index([integrationId])
+}
+
+model TelegramHandoff {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  code        String
+  clientId    String    @db.Uuid
+  /// integrationId yoki business connectionId
+  accountRef  String
+  createdById String    @db.Uuid
+  expiresAt   DateTime  @db.Timestamptz
+  usedAt      DateTime? @db.Timestamptz
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+
+  @@index([accountRef, expiresAt])
+  @@index([code])
+  @@index([clientId])
+}
+
+model TelegramStaffLink {
+  userId    String   @id @db.Uuid
+  chatId    String   @unique
+  tgUserId  String
+  username  String?
+  isBlocked Boolean  @default(false)
+  linkedAt  DateTime @default(now()) @db.Timestamptz
+}
+
+model InstagramEchoStat {
+  integrationId String   @db.Uuid
+  textHash      String
+  count         Int      @default(0)
+  lastAt        DateTime @db.Timestamptz
+
+  @@id([integrationId, textHash])
+}
+
+model SmsDispatch {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  /// MANUAL | FORM_LEAD | ORDER_DELIVERED | PAD_REMINDER | TG_NOT_FOUND_LINK | SHOP_OTP | TEST
+  kind       String
+  refId      String?
+  /// TG_NOT_FOUND_LINK uchun YYYY-MM-DD
+  dayKey     String?
+  messageId  String?   @db.Uuid
+  clientId   String?   @db.Uuid
+  phone      String
+  text       String
+  parts      Int       @default(1)
+  eskizId    String?
+  status     SmsStatus
+  skipReason String?
+  errorCode  String?
+  createdAt  DateTime  @default(now()) @db.Timestamptz
+  updatedAt  DateTime  @updatedAt @db.Timestamptz
+
+  @@unique([kind, refId], map: "SmsDispatch_kind_ref_key", where: raw("(kind = ANY (ARRAY['FORM_LEAD'::text, 'ORDER_DELIVERED'::text, 'PAD_REMINDER'::text]) AND status <> 'SKIPPED'::\"SmsStatus\")"))
+  @@unique([kind, clientId, dayKey], map: "SmsDispatch_kind_client_day_key", where: raw("(kind = 'TG_NOT_FOUND_LINK'::text AND status <> 'SKIPPED'::\"SmsStatus\")"))
+  @@index([kind, createdAt])
+  @@index([eskizId])
+  @@index([messageId])
+  @@index([clientId])
+}
+
+/// 9.10.1: qo'ng'iroq yozuvi. Chatdagi qatori — 2-modul xabari (`type = CALL`, `payload.callId`).
+model Call {
+  id              String          @id @default(uuid(7)) @db.Uuid
+  source          CallSource
+  externalId      String
+  direction       CallDirection
+  result          CallOutcome
+  phoneRaw        String
+  phoneE164       String?
+  isHidden        Boolean         @default(false)
+  clientId        String?         @db.Uuid
+  segment         Segment
+  userId          String?         @db.Uuid
+  extension       String?
+  deviceId        String?         @db.Uuid
+  line            String?
+  isWholesaleLine Boolean         @default(false)
+  startedAt       DateTime        @db.Timestamptz
+  answeredAt      DateTime?       @db.Timestamptz
+  endedAt         DateTime        @db.Timestamptz
+  talkSec         Int             @default(0)
+  recordingFileId String?         @db.Uuid
+  recordingStatus RecordingStatus @default(NONE)
+  transcriptId    String?         @db.Uuid
+  messageId       String?         @db.Uuid
+  createdAt       DateTime        @default(now()) @db.Timestamptz
+
+  @@unique([source, externalId])
+  @@index([clientId, startedAt(sort: Desc)])
+  @@index([userId, startedAt(sort: Desc)])
+  @@index([startedAt])
+  @@index([result, startedAt], map: "Call_in_result_started_idx", where: raw("(direction = 'IN'::\"CallDirection\")"))
+}
+
+model PhoneDevice {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String    @db.Uuid
+  line       String
+  segment    Segment
+  model      String?
+  appVersion String?
+  tokenHash  String    @unique
+  pairedById String    @db.Uuid
+  pairedAt   DateTime  @default(now()) @db.Timestamptz
+  lastSeenAt DateTime? @db.Timestamptz
+  revokedAt  DateTime? @db.Timestamptz
+
+  @@index([userId, revokedAt])
+}
+
+model PhonePairingCode {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  codeHash    String    @unique
+  userId      String    @db.Uuid
+  line        String
+  segment     Segment
+  createdById String    @db.Uuid
+  expiresAt   DateTime  @db.Timestamptz
+  usedAt      DateTime? @db.Timestamptz
+  revokedAt   DateTime? @db.Timestamptz
+}
+
+model Transcript {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  subjectType TranscriptSubject
+  subjectId   String            @db.Uuid
+  clientId    String            @db.Uuid
+  userId      String?           @db.Uuid
+  messageId   String?           @db.Uuid
+  /// AUTO | MANUAL
+  mode        String
+  status      SttJobStatus      @default(QUEUED)
+  attempts    Int               @default(0)
+  errorCode   String?
+  text        String?
+  segments    Json?
+  summary     Json?
+  audioSec    Int               @default(0)
+  billedSec   Int               @default(0)
+  credits     Decimal           @default(0) @db.Decimal(12, 4)
+  createdAt   DateTime          @default(now()) @db.Timestamptz
+  completedAt DateTime?         @db.Timestamptz
+
+  @@unique([subjectType, subjectId])
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@index([clientId])
+}
+
+model AiUsage {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  task             String
+  model            String
+  userId           String?  @db.Uuid
+  clientId         String?  @db.Uuid
+  inputTokens      Int      @default(0)
+  outputTokens     Int      @default(0)
+  cacheReadTokens  Int      @default(0)
+  cacheWriteTokens Int      @default(0)
+  costUsd          Decimal  @default(0) @db.Decimal(12, 6)
+  durationMs       Int      @default(0)
+  /// OK | ERROR | REFUSED
+  status           String
+  errorCode        String?
+  batchId          String?
+  createdAt        DateTime @default(now()) @db.Timestamptz
+
+  @@index([createdAt])
+  @@index([task, createdAt])
+}
+
+model ReceiptScan {
+  messageId String   @id @db.Uuid
+  isReceipt Boolean
+  data      Json?
+  usageId   String?  @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz
+}
+
+model CallEvaluation {
+  callId          String   @id @db.Uuid
+  userId          String   @db.Uuid
+  clientId        String?  @db.Uuid
+  score           Int
+  tone            Int
+  clarity         Int
+  talkShareStaff  Int
+  talkShareClient Int
+  /// SOLD | AGREED | WILL_THINK | REFUSED | INFO_GIVEN | UNKNOWN
+  outcome         String
+  strengths       Json
+  improvements    Json
+  summary         String
+  usageId         String?  @db.Uuid
+  createdAt       DateTime @default(now()) @db.Timestamptz
+
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model CoachDailyReport {
+  userId  String    @db.Uuid
+  date    DateTime  @db.Date
+  metrics Json
+  /// GOOD | AVERAGE | LOW
+  grade   String
+  plan    Json
+  advice  String?
+  sentAt  DateTime? @db.Timestamptz
+
+  @@id([userId, date])
+  @@index([date])
+}
+
+model MetaLeadForm {
+  formId        String    @id
+  integrationId String    @db.Uuid
+  name          String
+  status        String
+  leadSourceId  String    @db.Uuid
+  fieldMap      Json
+  lastLeadTime  DateTime? @db.Timestamptz
+  updatedAt     DateTime  @updatedAt @db.Timestamptz
+}
+
+model MetaLead {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  leadgenId    String   @unique
+  formId       String
+  pageId       String
+  adId         String?
+  adName       String?
+  campaignName String?
+  platform     String?
+  createdTime  DateTime @db.Timestamptz
+  fields       Json
+  clientId     String?  @db.Uuid
+  dealId       String?  @db.Uuid
+  /// RECEIVED | INGESTED | FAILED
+  status       String
+  error        String?
+  receivedAt   DateTime @default(now()) @db.Timestamptz
+
+  @@index([clientId])
+  @@index([createdTime])
+}
+
+model MetaPermissionCheck {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  permission String
+  objectId   String?
+  ok         Boolean
+  httpStatus Int?
+  errorCode  String?
+  checkedAt  DateTime @default(now()) @db.Timestamptz
+
+  @@index([permission, checkedAt(sort: Desc)])
+}
+
+model CapiEvent {
+  dealId    String    @db.Uuid
+  eventName String
+  /// QUEUED | SENT | FAILED
+  status    String
+  attempts  Int       @default(0)
+  error     String?
+  sentAt    DateTime? @db.Timestamptz
+  createdAt DateTime  @default(now()) @db.Timestamptz
+
+  @@id([dealId, eventName])
+}
+
+model PaymeTransaction {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  integrationId String   @db.Uuid
+  paymeId       String   @unique
+  invoiceId     String   @db.Uuid
+  amountTiyin   BigInt
+  /// 1 yaratildi, 2 bajarildi, -1 bekor (bajarilmasdan), -2 bekor (bajarilgandan keyin)
+  state         Int
+  createTime    BigInt
+  /// Payme tomonidagi yaratilish vaqti (`CreateTransaction.params.time`, ms) — `GetStatement` shu bo'yicha
+  paymeTime     BigInt
+  performTime   BigInt?
+  cancelTime    BigInt?
+  reason        Int?
+  createdAt     DateTime @default(now()) @db.Timestamptz
+
+  @@unique([invoiceId], map: "PaymeTransaction_invoice_active_key", where: raw("(state = 1)"))
+  @@index([invoiceId, state])
+  @@index([createTime])
+  @@index([integrationId, paymeTime])
+}
+
+model ClickTransaction {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  integrationId String    @db.Uuid
+  clickTransId  String    @unique
+  /// Bizning `merchant_prepare_id` (Click butun son kutadi)
+  prepareId     Int       @unique @default(autoincrement())
+  invoiceId     String    @db.Uuid
+  amount        Decimal   @db.Decimal(14, 2)
+  /// PREPARED | COMPLETED | CANCELLED
+  status        String
+  preparedAt    DateTime  @db.Timestamptz
+  completedAt   DateTime? @db.Timestamptz
+  cancelledAt   DateTime? @db.Timestamptz
+
+  @@index([invoiceId])
+}
+
+model OneCSyncRun {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  /// PRODUCTS | VEHICLES
+  kind       String
+  /// RUNNING | OK | FAILED
+  status     String
+  counts     Json      @default("{}")
+  error      String?
+  startedAt  DateTime  @default(now()) @db.Timestamptz
+  finishedAt DateTime? @db.Timestamptz
+
+  @@index([kind, startedAt(sort: Desc)])
+}
+
+model SandboxOutbox {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  channel       String
+  integrationId String?  @db.Uuid
+  messageId     String?  @db.Uuid
+  payload       Json
+  createdAt     DateTime @default(now()) @db.Timestamptz
+
+  @@index([createdAt])
+}

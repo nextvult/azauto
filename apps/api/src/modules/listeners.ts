@@ -18,6 +18,8 @@ import { registerModule7 } from './module7.js';
 import { registerShop } from './shop/shop.listeners.js';
 // --- 6-modul ---
 import { registerAutomation } from './automation/automation.listeners.js';
+// --- 9-modul ---
+import { registerIntegrations } from './integrations/index.js';
 
 let registered = false;
 
@@ -36,4 +38,6 @@ export function registerListeners(): void {
   registerShop();
   // --- 6-modul ---
   registerAutomation();
+  // --- 9-modul ---
+  registerIntegrations();
 }

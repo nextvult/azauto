@@ -33,6 +33,9 @@ export const QUEUES = {
   data: 'data',
   print: 'print',
   cleanup: 'cleanup',
+  // --- 9-modul --- (9.2.3): webhook inbox va integratsiya fon ishlari.
+  integrationsInbound: 'integrations-inbound',
+  integrations: 'integrations',
 } as const;
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
 

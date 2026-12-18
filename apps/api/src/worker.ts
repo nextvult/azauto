@@ -22,6 +22,8 @@ import { registerListeners } from './modules/listeners.js';
 import { settingsStore } from './modules/settings/settings.service.js';
 // --- 6-modul ---
 import { startAutomationWorkers } from './jobs/automation.js';
+// --- 9-modul ---
+import { scheduleIntegrations, startIntegrationWorkers } from './jobs/integrations.js';
 
 /** Fon ishlari alohida jarayonda (A.1.5). */
 registerListeners();
@@ -45,6 +47,8 @@ const workers = [
   ...startStaffWorkers(),
   // --- 7-modul ---
   ...startModule7Workers(),
+  // --- 9-modul ---
+  ...startIntegrationWorkers(),
 ];
 for (const w of workers) {
   w.on('failed', (job, err) =>
@@ -60,6 +64,7 @@ await scheduleCache.subscribe();
 await scheduleStaff();
 // --- 7-modul ---
 await scheduleModule7();
+await scheduleIntegrations(); // --- 9-modul ---
 // --- 6-modul --- (rejalar va har qoidaga worker)
 workers.push(...(await startAutomationWorkers()));
 const stopHeartbeat = startHeartbeat();

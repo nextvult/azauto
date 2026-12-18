@@ -14,6 +14,21 @@ export const REDACT_PATHS = [
   '*.accessToken',
   '*.refreshToken',
   '*.token',
+  // --- 9-modul --- (9.2.2)
+  '*.secret',
+  '*.apiKey',
+  '*.session',
+  '*.botToken',
+  '*.appSecret',
+  '*.secretKey',
+  '*.testKey',
+  '*.systemUserToken',
+  '*.webhookSecret',
+  '*.verifyToken',
+  '*.agentKey',
+  'req.headers["x-hub-signature-256"]',
+  'req.headers["x-telegram-bot-api-secret-token"]',
+  'req.headers["x-agent-key"]',
 ];
 
 export const logger = pino({
