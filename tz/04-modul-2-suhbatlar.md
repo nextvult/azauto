@@ -1332,3 +1332,4 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday qilinadi; mo'rt joylar to'g'ri lo
 
 ### Loyiha egasi qarori (16.12.2026)
 35. **16.12.2026, loyiha egasi qarori:** Katalog (FMSI) va kuryer/yetkazish moduli loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shu sababli `FilePurpose.CATALOG_IMAGE` va xabar maqsadi `DELIVERY_STATUS` (kuryer «yo'lda/yetkazildi» xabari) olib tashlandi.
+36. **S.1.2 istisnosi, 5-modul ehtiyoji:** `listInboundForPenalty` (javob jarimasi uchun) o'zgartirildi. Oy `occurredAt` bo'yicha olinadi (indeks uchun `createdAt >= from − 1 kun`); javob = `FAILED`/`FORM_SMS` va `CALL`/`EVENT` bo'lmagan chiquvchi xabar yoki gaplashilgan qo'ng'iroq (5-modul 5.12.6, 5.17.2).

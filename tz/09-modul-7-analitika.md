@@ -1235,6 +1235,23 @@ Umumiy qoida: manbada qanday bo'lsa shunday; manbadagi mo'rt yoki xato joylar to
 ### Loyiha egasi qarori (16.12.2026)
 27. **16.12.2026, loyiha egasi qarori:** kuryer va usta hamda Katalog (FMSI) loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shu sababli 7-modulda: tozalash ishi `8.catalog.images` olib tashlandi; jamoa jadvalidan usta/kuryer haqidagi izoh olib tashlandi. `catalog.1c` monitor tekshiruvi 1C tovar bazasiga tegishli (4/9-modul), qoladi.
 
+### Kod yozishda qabul qilingan qarorlar (18.12.2026)
+28. **Rollup:** iflos kun kaliti har kunlik tranzaksiya ichida o'chiriladi; bir vaqtda faqat bitta flush ishlaydi (Redis qulfi va PG advisory lock 7002).
+29. **Mas'ul almashganda** (`client.*` hodisalari) butun mijoz bo'yicha qayta hisoblanadi (7.4.4): eski va yangi mas'ulning kunlari ham to'g'ri bo'lishi uchun.
+30. **Qo'ng'iroqlar 9-modulgacha `Message`dan** (`type=CALL`, `payload.durationSec`) olinadi; 9-modul `Call` jadvali kelganda almashtiriladi.
+31. **Buyurtma qidiruvi `text_pattern_ops` indeksi o'rniga raqam oraliqlari bilan:** Prisma bunday indeksni ifodalay olmaydi. `orders.readAll` siz faqat o'z sotuvi ko'rinadi, `clientHidden` hisobga olinadi.
+32. **Qidiruv provayderlari reyestri;** birinchi javob beruvchi `Message.userId` bo'yicha aniqlanadi; qoidalar kitobi uchun `settings.read` kerak.
+33. **Zaxira yuklab olish havolasi** 5 daqiqalik, imzolangan va bir martalik; har ishlatilganda xodim faolligi va `backup.download` ruxsati qayta tekshiriladi. SHA-256 shifrlanmagan dump uchun hisoblanadi. Tashqi joy sozlangan, lekin parol yo'q bo'lsa ish OK, `remoteStatus = FAILED`, `BACKUP_NO_PASSPHRASE`. Osilib qolgan `RUNNING` yozuv (qulf, 2 daqiqa, BullMQ holati bo'yicha) `FAILED/BACKUP_INTERRUPTED` bo'ladi.
+34. **S3:** o'z SigV4 klienti (AWS rasmiy namunalarida tekshirilgan), 64 MiB dan katta fayl bo'laklab (multipart) yuklanadi, so'rovlarda vaqt chegarasi bor; oddiy `http` faqat lokal manzil uchun. Haqiqiy S3 bilan hali sinalmagan.
+35. **Import/eksport:** ish boshlanishida egasining faolligi va ruxsati qayta tekshiriladi (bloklangan xodim nomidan bajarilmaydi, `FAILED/FORBIDDEN`). Tasdiq kutayotgan import `data.fileRetentionDays` dan keyin avtomatik bekor qilinadi. CSV shablonida ixtiyoriy namuna qatori bor. Tovar eksportida tannarx faqat `products.costPrice` ruxsati bilan. `pg_dump`/`pg_restore` ga `PGSSL*` uzatiladi.
+36. **Worker heap chegarasi `WORKER_MAX_OLD_SPACE_MB`** (standart 384); worker `scripts/worker.mjs` orqali ishga tushadi. 100k qatorli importda RSS +91 MB (chegara 150).
+37. **`apiWritable: false` kalitlarni** `PATCH` va `DELETE /settings` orqali o'zgartirib bo'lmaydi (`NOT_WRITABLE`); analitika keshi kalitiga sozlamalar kiradi.
+38. **`print.engine` natijasi 24 soat keshlanadi;** `PRINT_TYPE_UNKNOWN` 400 qaytaradi; yurak urishi umuman yo'q bo'lsa `core.worker` CRIT; `WORKER_QUEUES` faqat 7-modul navbatlariga ta'sir qiladi.
+
+**Ochiq (loyiha egasi tasdig'i kerak, manbada yo'q cheklovlar):** import 1 000 000 qatorgacha (`dataConfig.maxRows`), katak 5000 belgigacha, chop etish qoidalar kitobi sarlavhasi 300 belgigacha.
+
+**Ochiq (mayda):** asinxron qayta urinishda bildirishnoma takrorlanishi mumkin; chop etishda vaqt tugasa umumiy brauzer yopiladi; `BackupRun` yozuvisiz S3 dan tiklashda sha256 solishtirilmaydi; tozalashdagi bitta xato keyingi tozalash ishlarini to'xtatadi.
+
 ---
 
 ## 7.21. Boshqa modullarga beriladigan servislar
