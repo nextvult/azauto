@@ -1,14 +1,15 @@
 import type { ShopCartPutBody, ShopOrderCreateBody, ShopProductsQuery } from '@azauto/shared';
 import type { Segment } from '../../generated/prisma/client.js';
+import { env } from '../../config/env.js';
 import { SYSTEM_ACTOR } from '../../lib/actor.js';
 import { AppError, validationError } from '../../lib/errors.js';
 import { consumeHourlyLimit } from '../../lib/hourlyLimit.js';
-import { type Prisma, isUniqueViolation, prisma, transaction } from '../../lib/prisma.js';
+import { type Prisma, prisma, transaction } from '../../lib/prisma.js';
 import { uuidv7 } from '../../lib/uuid.js';
 import { writeAudit } from '../audit/audit.service.js';
 import { replaceClientPhones, updateClient } from '../clients/clients.service.js';
 import { publish8, segmentRooms } from './shop.events.js';
-import { dayRange } from './common.js';
+import { cancelLinkedOrder, dayRange } from './common.js';
 import { publicFileUrl } from '../files/files.service.js';
 import { D, money, r2 } from '../sales/money.js';
 import {
@@ -88,7 +89,8 @@ export async function shopConfig() {
       getSetting('shop.deliveryMethods'),
       getSetting('shop.stockLabels'),
     ]);
-  if (!enabled) return { enabled: false };
+  // Kalitsiz do'kon yo'llari ishlamaydi (`shopEnabled`) — frontend ham o'chiq deb bilsin.
+  if (!enabled || !env.JWT_SHOP_SECRET) return { enabled: false };
   return {
     enabled,
     testMode,
@@ -338,21 +340,33 @@ export async function createOrder(
   ]);
   const priceOf = new Map(prices.map((p) => [p.productId, p.price]));
   const prodOf = new Map(products.map((p) => [p.id, p]));
+  const noPrice: string[] = [];
   const lines = items
     .filter((i) => prodOf.has(i.productId))
     .map((i) => {
       const p = prodOf.get(i.productId)!;
       const o = offer(priceOf.get(i.productId) ?? null, '0', pc);
+      const usd = 'priceUsd' in o ? o.priceUsd : null;
+      // 4.6.1: narxsiz tovarni buyurtma qilib bo'lmaydi (0 narx bilan yozilmaydi).
+      if (!o.priceUzs || !D(o.priceUzs).greaterThan(0) || (pc.wholesale && !usd))
+        noPrice.push(p.id);
       return {
         productId: p.id,
         name: p.name,
         catalogNumber: p.catalogNumber,
         qty: i.qty,
         unitPriceUzs: o.priceUzs ?? '0.00',
-        ...(pc.wholesale ? { unitPriceUsd: ('priceUsd' in o ? o.priceUsd : null) ?? '0.00' } : {}),
+        ...(pc.wholesale ? { unitPriceUsd: usd ?? '0.00' } : {}),
       };
     });
-  if (!lines.length) throw new AppError('SHOP_CART_EMPTY');
+  if (!lines.length) {
+    await limit.release();
+    throw new AppError('SHOP_CART_EMPTY');
+  }
+  if (noPrice.length) {
+    await limit.release();
+    throw new AppError('PRODUCT_NO_PRICE', { details: { productIds: noPrice } });
+  }
   const totalUzs = r2(lines.reduce((s, l) => s.plus(D(l.unitPriceUzs).times(l.qty)), D(0)));
   const totalUsd = pc.wholesale
     ? r2(lines.reduce((s, l) => s.plus(D(l.unitPriceUsd ?? '0').times(l.qty)), D(0)))
@@ -379,6 +393,14 @@ export async function createOrder(
         SYSTEM_ACTOR,
         { tx },
       );
+      // Savatcha qulflanadi va qayta o'qiladi (8.3.5: tarkib, buyurtma va tozalash bitta
+      // tranzaksiyada): parallel ikki so'rov (boshqa-boshqa kalit bilan) bitta savatchadan ikki
+      // buyurtma ochmasin. Qulf tartibi: 4-modul (Client → Deal → Order), keyin o'z qatorlari.
+      const [locked] = await tx.$queryRaw<Array<{ items: Prisma.JsonValue }>>`
+        SELECT items FROM "ShopCart" WHERE "accountId" = ${ctx.accountId}::uuid FOR UPDATE`;
+      const nowItems = ((locked?.items ?? []) as CartItem[]).slice(0, 100);
+      if (!nowItems.length) throw new AppError('SHOP_CART_EMPTY');
+      if (JSON.stringify(nowItems) !== JSON.stringify(items)) throw new AppError('CONFLICT');
       const o = await tx.shopOrder.create({
         data: {
           id,
@@ -425,13 +447,12 @@ export async function createOrder(
     return accepted(created);
   } catch (err) {
     await limit.release();
-    if (isUniqueViolation(err)) {
-      // Parallel takror so'rov: birinchisining javobi.
-      const p = await prisma.shopOrder.findUnique({
-        where: { accountId_idempotencyKey: { accountId: ctx.accountId, idempotencyKey: key } },
-      });
-      if (p) return accepted(p);
-    }
+    // Parallel takror so'rov (bir xil `Idempotency-Key`): birinchisining javobi. Ikkinchisi savatcha
+    // qulfida kutib bo'sh savatchani ko'radi yoki `UNIQUE (accountId, idempotencyKey)`ga uriladi.
+    const p = await prisma.shopOrder.findUnique({
+      where: { accountId_idempotencyKey: { accountId: ctx.accountId, idempotencyKey: key } },
+    });
+    if (p) return accepted(p);
     throw err;
   }
 }
@@ -460,12 +481,7 @@ export async function cancelMyOrder(ctx: ShopCtx, id: string) {
   const cannot = () => new AppError('SHOP_ORDER_CANNOT_CANCEL', { details: { contactPhone } });
   if (o.status !== 'NEW') throw cannot();
   await transaction(async (tx) => {
-    try {
-      await orders.cancel(o.orderId, { reason: 'SHOP_CUSTOMER' }, SYSTEM_ACTOR, { tx });
-    } catch (err) {
-      if (err instanceof AppError && err.code === 'ORDER_INVALID_STATUS') throw cannot();
-      throw err;
-    }
+    await cancelLinkedOrder(o.orderId, 'SHOP_CUSTOMER', SYSTEM_ACTOR, tx, cannot);
     const r = await tx.shopOrder.updateMany({
       where: { id, status: 'NEW' },
       data: { status: 'CANCELLED', version: { increment: 1 } },
@@ -543,10 +559,18 @@ export async function reconciliation(
   const todayR = await dayRange();
   const to = q.to ?? todayR.date;
   const from = q.from ?? `${todayR.date.slice(0, 8)}01`;
+  // Sxema faqat `YYYY-MM-DD` shaklini tekshiradi; `2026-02-31` kabi yo'q sana rad etiladi.
+  const real = (d: string) => {
+    const t = new Date(`${d}T00:00:00Z`);
+    return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
+  };
+  if (!real(from)) throw validationError({ from: ['DATE_INVALID'] });
+  if (!real(to)) throw validationError({ to: ['DATE_INVALID'] });
   if (from > to) throw validationError({ from: ['AFTER_TO'] });
   const a = await dayRange(from);
   const b = await dayRange(to);
-  if (b.to.getTime() - a.from.getTime() > 367 * 86400_000)
+  // Davr ≤ 366 kun (8.3.6), ikkala chet ham kiradi.
+  if (b.to.getTime() - a.from.getTime() > 366 * 86400_000)
     throw validationError({ to: ['PERIOD_TOO_LONG'] });
   const r = await getReconciliation(ctx.clientId, a.from, b.to);
   return { from, to, ...r };

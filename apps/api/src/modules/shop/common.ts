@@ -1,4 +1,8 @@
+import type { ServiceActor } from '../../lib/actor.js';
+import { AppError } from '../../lib/errors.js';
+import type { Tx } from '../../lib/prisma.js';
 import { addDays, localDate, zonedTimeToUtc } from '../../lib/time.js';
+import { orders } from '../sales/sales.contract.js';
 import { getCompanyTimezone } from '../settings/settings.service.js';
 
 /** Do'kon yordamchilari: kompaniya zonasidagi kun va kursor. */
@@ -28,5 +32,25 @@ export function decodeCursor(s: string | undefined): { at: Date; id: string } | 
     return { at: d, id };
   } catch {
     return null;
+  }
+}
+
+/**
+ * 4-modul buyurtmasini bekor qilish (`orders.cancel`). 4-modul jadvali o'qilmaydi (S.1.2): holatni
+ * `orders.cancel` o'zi tekshiradi. U allaqachon bekor bo'lsa (CRM'da bekor qilingan, `order.cancelled`
+ * tinglovchisi hali ishlamagan) — xato emas. Boshqa holatda (masalan «Mijozga berildi») — `fail()`.
+ */
+export async function cancelLinkedOrder(
+  orderId: string,
+  reason: string,
+  actor: ServiceActor,
+  tx: Tx,
+  fail: () => AppError,
+): Promise<void> {
+  try {
+    await orders.cancel(orderId, { reason }, actor, { tx });
+  } catch (err) {
+    if (!(err instanceof AppError && err.code === 'ORDER_INVALID_STATUS')) throw err;
+    if (err.details?.status !== 'CANCELLED') throw fail();
   }
 }

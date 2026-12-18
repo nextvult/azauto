@@ -57,7 +57,9 @@ export async function shopGet(productId: string, ctx: { clientId?: string; segme
       characteristics: true,
       imageUrl: true,
       unit: true,
+      // 8.3.3: «partiya» — `quality` (4.5 «Sifat / partiya»), «ishlab chiqarilgan joyi» — `manufacturer`.
       quality: true,
+      manufacturer: true,
       brand: { select: { id: true, name: true } },
       category: { select: { id: true, name: true } },
       stockTotal: true,
