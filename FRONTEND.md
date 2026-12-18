@@ -20,7 +20,11 @@ Abdulloh, F0–F6 ni ko'rdik: chegara to'g'ri saqlangan (faqat `apps/web/`), rah
 
 **TZ o'zgardi (16.12, loyiha egasi qarori):** «Pochta hisoblash», «Katalog (FMSI)» va «Kuryer va usta» loyihadan olib tashlandi — frontenddan ham. Menyudan bu uch bandni, `/post-calc`, `/catalog`, `/delivery` marshrutlarini, ularning tarjimalarini va `delivery.*`, `courier.*`, `master_work.*`, `catalog.*` socket hodisalarini olib tashla. `MASTER` va `COURIER` rollari ham yo'q. Mobil do'kon qoladi. Tafsilot: `tz/12-frontend.md` (F.16.16 qarori), `tz/10-modul-8-mobil-dokon.md`.
 
-**So'rovlaring** (`BACKENDGA-SOROVLAR.md`, 38 band) ko'rildi, birlashtirishdan keyin navbat bilan bajariladi. Birinchi navbatda: №1 (`packages/shared` ga javob sxemalari) va №5 (`/auth/refresh` va `/auth/logout` ni 426 dan ozod qilish). Javoblar shu faylning o'zida, «Holat» ustunida yoziladi.
+**So'rovlaringga javob (18.12):** [`docs/frontend-sorovlar-javob.md`](docs/frontend-sorovlar-javob.md) — har band bo'yicha holat (bajarildi / tushuntirildi / TZ bo'yicha rad / keyinroq / loyiha egasi qarori kerak). 16 band bajarildi: №1 qisman (`packages/shared/src/responses.ts` — auth, voronka, maydonlar, ochiq sozlamalar, xodimlar, audit javob sxemalari; qolganlari keyin), №2, №3, №5 (refresh/logout 426 dan ozod; GET so'rovlar ham endi 426 olmaydi), №23, №27, №29, №40, №41, №45, №46 va boshqalar. «Loyiha egasi qarori kerak» bandlarini o'zing bajarma — Miraziz hal qiladi.
+
+**Buyurtmadagi yetkazish maydonlari (sening so'roving, 18.12):** loyiha egasi kuryerni butunlay olib tashlagan (tz/06 48-qaror) — «Kuryerga berish» oynasi (`CourierDialog`), buyurtmadagi `delivery {state, courier, zone, collect}` va ularning namunalari olib tashlanadi. Buyurtmaning «Mijozga berildi» (`DELIVERED`) holati qoladi.
+
+**Backend holati (18.12):** `miraziz` da 0–8-modullar tayyor: 4 (sotuv), 5 (xodimlar, oylik), 6 (avtomatika), 7 (analitika, zaxira, import), 8 (mobil do'kon). Namuna (`demo.ts`) bilan qurilgan sahifalarni endi haqiqiy API'ga ulash mumkin: `git fetch origin && git merge origin/miraziz`. 9-modul (integratsiyalar) yozilyapti.
 
 ## 0. Kim qaror qiladi — qat'iy qoida
 
