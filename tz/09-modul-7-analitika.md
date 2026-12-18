@@ -1248,7 +1248,7 @@ Umumiy qoida: manbada qanday bo'lsa shunday; manbadagi mo'rt yoki xato joylar to
 37. **`apiWritable: false` kalitlarni** `PATCH` va `DELETE /settings` orqali o'zgartirib bo'lmaydi (`NOT_WRITABLE`); analitika keshi kalitiga sozlamalar kiradi.
 38. **`print.engine` natijasi 24 soat keshlanadi;** `PRINT_TYPE_UNKNOWN` 400 qaytaradi; yurak urishi umuman yo'q bo'lsa `core.worker` CRIT; `WORKER_QUEUES` faqat 7-modul navbatlariga ta'sir qiladi.
 
-**Ochiq (loyiha egasi tasdig'i kerak, manbada yo'q cheklovlar):** import 1 000 000 qatorgacha (`dataConfig.maxRows`), katak 5000 belgigacha, chop etish qoidalar kitobi sarlavhasi 300 belgigacha.
+**Loyiha egasi tasdiqladi (18.12.2026), manbada yo'q cheklovlar:** import 1 000 000 qatorgacha (`dataConfig.maxRows`), katak 5000 belgigacha, chop etish qoidalar kitobi sarlavhasi 300 belgigacha.
 
 **Ochiq (mayda):** asinxron qayta urinishda bildirishnoma takrorlanishi mumkin; chop etishda vaqt tugasa umumiy brauzer yopiladi; `BackupRun` yozuvisiz S3 dan tiklashda sha256 solishtirilmaydi; tozalashdagi bitta xato keyingi tozalash ishlarini to'xtatadi.
 
