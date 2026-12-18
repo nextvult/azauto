@@ -4,6 +4,7 @@ import { metaOfAny, type ServiceActor } from '../../../lib/actor.js';
 import { AppError } from '../../../lib/errors.js';
 import { logger } from '../../../lib/logger.js';
 import { prisma } from '../../../lib/prisma.js';
+import { redis } from '../../../lib/redis.js';
 import { writeAudit } from '../../audit/audit.service.js';
 import {
   getForPayment,
@@ -25,7 +26,7 @@ import {
 } from '../core/integrations.service.js';
 import { recordSandbox } from '../core/sandbox.js';
 import { clickSign, safeCompare } from '../core/signature.js';
-import { withPayLock } from './lock.js';
+import { recordPaymentRequest, withPayLock } from './lock.js';
 
 /**
  * Click SHOP API (9.17.3): `prepare` (action 0) va `complete` (action 1), forma ko'rinishida,
@@ -92,6 +93,26 @@ export async function handleClick(
   action: ClickAction,
   body: unknown,
 ): Promise<Record<string, unknown>> {
+  const signed = { ok: false };
+  const out = await handleClickInner(integrationId, action, body, signed);
+  // 9.2.3: imzosi to'g'ri so'rov va javob `WebhookInbox`ga (tekshiruv izi).
+  if (signed.ok) {
+    const f = fieldsOf(body);
+    await recordPaymentRequest('click', integrationId, {
+      key: `${action}:${(f.click_trans_id ?? '').slice(0, 50)}`,
+      request: f,
+      response: out,
+    });
+  }
+  return out;
+}
+
+async function handleClickInner(
+  integrationId: string,
+  action: ClickAction,
+  body: unknown,
+  signed: { ok: boolean },
+): Promise<Record<string, unknown>> {
   const f = fieldsOf(body);
   const base = {
     click_trans_id: f.click_trans_id ?? null,
@@ -117,6 +138,7 @@ export async function handleClick(
       signTime: f.sign_time!,
     });
     if (!safeCompare(f.sign_string, expected)) throw new ClickError(-1);
+    signed.ok = true;
     if (f.action !== (action === 'prepare' ? '0' : '1')) throw new ClickError(-3);
     const amount = D(f.amount);
     if (!amount.isFinite() || amount.lessThanOrEqualTo(0)) throw new ClickError(-2);
@@ -242,8 +264,14 @@ async function complete(row: IntegrationRow, f: Fields, invoiceId: string): Prom
     } catch (err) {
       if (!(err instanceof AppError)) throw err;
       logger.warn({ code: err.code, invoiceId }, "Click: to'lov o'tkazilmadi");
-      if (err.code === 'INVOICE_ALREADY_PAID') throw new ClickError(-4);
-      if (err.code === 'INVOICE_CANCELLED') throw new ClickError(-9);
+      if (err.code === 'INVOICE_ALREADY_PAID' || err.code === 'INVOICE_CANCELLED') {
+        // Hisob boshqa yo'l bilan to'langan yoki bekor: Click pulni qaytaradi, urinish yopiladi.
+        await prisma.clickTransaction.update({
+          where: { id: t.id },
+          data: { status: 'CANCELLED', cancelledAt: new Date() },
+        });
+        throw new ClickError(err.code === 'INVOICE_ALREADY_PAID' ? -4 : -9);
+      }
       if (err.code === 'INVOICE_AMOUNT_MISMATCH') throw new ClickError(-2);
       throw new ClickError(-7);
     }
@@ -320,11 +348,29 @@ export function clickAuthHeader(merchantUserId: string, secretKey: string, ts: n
 }
 
 export async function reverseClickPayment(clickTransId: string, actor: ServiceActor) {
-  const t = await prisma.clickTransaction.findUnique({ where: { clickTransId } });
-  if (!t) throw new AppError('PAY_TX_NOT_FOUND');
-  if (t.status !== 'COMPLETED') {
-    throw new AppError('PAY_REVERSAL_FAILED', { details: { reason: 'NOT_COMPLETED' } });
+  const found = await prisma.clickTransaction.findUnique({ where: { clickTransId } });
+  if (!found) throw new AppError('PAY_TX_NOT_FOUND');
+  // Bir vaqtda ikki admin bossa Click'ga ikki so'rov ketmasin: holat qulf ostida qayta o'qiladi.
+  const busyKey = `click:reversal:${found.id}`;
+  if (!(await redis.set(busyKey, '1', 'EX', 120, 'NX'))) {
+    throw new AppError('PAY_REVERSAL_FAILED', { details: { reason: 'IN_PROGRESS' } });
   }
+  try {
+    const t = await prisma.clickTransaction.findUniqueOrThrow({ where: { id: found.id } });
+    if (t.status !== 'COMPLETED') {
+      throw new AppError('PAY_REVERSAL_FAILED', { details: { reason: 'NOT_COMPLETED' } });
+    }
+    return await reverseLocked(t, clickTransId, actor);
+  } finally {
+    await redis.del(busyKey);
+  }
+}
+
+async function reverseLocked(
+  t: NonNullable<Awaited<ReturnType<typeof prisma.clickTransaction.findUnique>>>,
+  clickTransId: string,
+  actor: ServiceActor,
+) {
   const row = await prisma.integration.findUnique({ where: { id: t.integrationId } });
   if (!row || row.deletedAt) throw new AppError('INTEGRATION_NOT_FOUND');
   const cfg = row.config as ClickConfig;

@@ -2706,6 +2706,8 @@ model PaymeTransaction {
   /// 1 yaratildi, 2 bajarildi, -1 bekor (bajarilmasdan), -2 bekor (bajarilgandan keyin)
   state         Int
   createTime    BigInt
+  /// Payme tomonidagi yaratilish vaqti (`CreateTransaction.params.time`, ms) — `GetStatement` shu bo'yicha
+  paymeTime     BigInt
   performTime   BigInt?
   cancelTime    BigInt?
   reason        Int?
@@ -2714,6 +2716,7 @@ model PaymeTransaction {
   @@unique([invoiceId], map: "PaymeTransaction_invoice_active_key", where: raw("(state = 1)"))
   @@index([invoiceId, state])
   @@index([createTime])
+  @@index([integrationId, paymeTime])
 }
 
 model ClickTransaction {

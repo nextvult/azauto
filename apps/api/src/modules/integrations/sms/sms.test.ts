@@ -4,7 +4,9 @@ import { seedConv, waitStatus } from '../../../../test/conv.js';
 import { lead } from '../../../../test/crm.js';
 import { api, bearer, createAndLogin, waitFor } from '../../../../test/helpers.js';
 import { fakeHttp, setMode, startIntegrationTestWorkers } from '../../../../test/integrations.js';
+import { SYSTEM_ACTOR } from '../../../lib/actor.js';
 import { prisma } from '../../../lib/prisma.js';
+import { mergeClients } from '../../clients/merge.service.js';
 import { redis } from '../../../lib/redis.js';
 import { sms } from '../../../lib/sms.js';
 import { localDate } from '../../../lib/time.js';
@@ -710,5 +712,36 @@ describe('Eskiz callback va holat', () => {
     f.restore();
     fakeEskiz({ balance: 500_000 });
     expect(await smsBalanceCheck()).toMatchObject({ status: 'OK' });
+  });
+});
+
+describe('birlashtirish (9.24.2): SmsDispatch kunlik noyob kalit', () => {
+  it('ikkala kartada shu kuni TG_NOT_FOUND_LINK SMS bo‘lsa ham birlashtirish yiqilmaydi', async () => {
+    const p = await lead({ phones: ['+998901112201'] });
+    const s = await lead({ phones: ['+998901112202'] });
+    const day = today();
+    const row = (clientId: string, kind: string, phone: string) => ({
+      kind,
+      clientId,
+      phone,
+      text: 't',
+      status: 'SENT' as const,
+      ...(kind === 'TG_NOT_FOUND_LINK' ? { dayKey: day } : {}),
+    });
+    await prisma.smsDispatch.createMany({
+      data: [
+        row(p.client.id, 'TG_NOT_FOUND_LINK', '+998901112201'),
+        row(s.client.id, 'TG_NOT_FOUND_LINK', '+998901112202'),
+        row(s.client.id, 'TEST', '+998901112202'),
+      ],
+    });
+    await mergeClients(p.client.id, s.client.id, SYSTEM_ACTOR);
+    expect(await prisma.smsDispatch.count({ where: { clientId: p.client.id } })).toBe(2);
+    // Ikkinchisining shu kungi TG SMS'i tarix sifatida o'z joyida qoladi.
+    expect(
+      await prisma.smsDispatch.count({
+        where: { clientId: s.client.id, kind: 'TG_NOT_FOUND_LINK' },
+      }),
+    ).toBe(1);
   });
 });

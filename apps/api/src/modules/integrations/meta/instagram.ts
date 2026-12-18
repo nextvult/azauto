@@ -337,7 +337,9 @@ export const instagramAdapter: ChannelAdapter = {
   capabilities: metaCapabilities,
   send: sendInstagram,
   preflight(req) {
-    return req.to.identity ? { ok: true, warnings: [] } : { ok: false, reason: 'NO_ADDRESS' };
+    return req.to.identity
+      ? { ok: true, warnings: [] }
+      : { ok: false, reason: 'NO_ADDRESS', detail: 'IG_NO_IDENTITY' };
   },
   parseWebhook(req: RawWebhookRequest, account: ChannelAccountView) {
     // Instagram `meta-instagram` inbox ishlovchisidan o'tadi; bu yo'l faqat zaxira (sof).

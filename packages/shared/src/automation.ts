@@ -659,7 +659,8 @@ export const automationSettings = {
       {
         formDay: '',
         formNight: '',
-        tgNotFound: '',
+        // 9.5.6: standart matn kodda emas, shu sozlamada (admin o'zgartiradi; bo'sh — SMS yo'q).
+        tgNotFound: "Assalomu alaykum! Biz bilan Telegram'da yozishing: {link}",
         orderDelivered: '',
         padReminder: '{vehicle} uchun tormoz kolodkasini almashtirish vaqti keldi',
       },

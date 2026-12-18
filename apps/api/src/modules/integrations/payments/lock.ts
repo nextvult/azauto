@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { logger } from '../../../lib/logger.js';
 import { redis } from '../../../lib/redis.js';
+import { intake } from '../core/webhook.js';
 
 /**
  * To'lov mutexi (9.17): `lock:pay:{invoiceId}`. 4-modul servislari har biri o'z tranzaksiyasini
@@ -33,5 +35,32 @@ export async function withPayLock<T>(invoiceId: string, fn: () => Promise<T>): P
     return await fn();
   } finally {
     await redis.eval(RELEASE, 1, key, me);
+  }
+}
+
+/**
+ * Payme/Click so'rovi va bizning javobimiz `WebhookInbox`ga (`DONE`) — tekshiruv izi (9.2.3
+ * istisnosi). Har so'rov alohida qator (takror so'rov ham ko'rinadi). Yozilmasa to'lov
+ * javobi buzilmaydi, faqat log.
+ */
+export async function recordPaymentRequest(
+  provider: 'payme' | 'click',
+  integrationId: string,
+  r: { key: string; request: unknown; response: unknown },
+): Promise<void> {
+  try {
+    await intake(
+      provider,
+      integrationId,
+      [
+        {
+          dedupeKey: `${r.key}:${randomUUID()}`,
+          payload: { request: r.request, response: r.response },
+        },
+      ],
+      { enqueue: false, status: 'DONE' },
+    );
+  } catch (err) {
+    logger.warn({ err, provider, integrationId }, "to'lov so'rovi inbox'ga yozilmadi");
   }
 }

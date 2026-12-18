@@ -154,7 +154,7 @@ clientTelegramRouter.get(
     const client = await requireVisibleClient(actor, params.id);
     const link = await createHandoff(client, actor, { accountId: query.accountId ?? null });
     res.json({
-      text: await tgLinkSmsText(link.url),
+      text: (await tgLinkSmsText(link.url)) ?? link.url,
       url: link.url,
       code: link.code,
       expiresAt: link.expiresAt.toISOString(),

@@ -174,7 +174,8 @@ export async function retryInbox(id: string) {
     where: { id },
     data: { status: 'PENDING', error: null, processedAt: null },
   });
-  await enqueue(id, `${id}:r${Date.now()}`);
+  // BullMQ maxsus `jobId`da ':' taqiqlangan (aks holda `add` xato beradi va ish 2 daqiqa kechikadi).
+  await enqueue(id, `${id}-r${Date.now()}`);
   return { id, status: 'PENDING' as const };
 }
 

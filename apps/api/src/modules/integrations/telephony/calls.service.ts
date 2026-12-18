@@ -58,11 +58,12 @@ export function phoneLeadSource(kind: 'PHONE_IN' | 'PHONE_OUT', segment: Segment
 /** Segmentning `PHONE` kanal akkaunti (chatdagi qo'ng'iroq qatori uchun, 2-modul). */
 export async function ensurePhoneAccount(tx: Tx, segment: Segment): Promise<string> {
   const externalAccountId = `phone:${segment}`;
+  const where = { channel: 'PHONE' as const, externalAccountId, deletedAt: null };
+  // Odatiy holat — akkaunt bor: qulfsiz (aks holda hamma qo'ng'iroqlar segment bo'yicha ketma-ket).
+  const existing = await tx.channelAccount.findFirst({ where, select: { id: true } });
+  if (existing) return existing.id;
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`acc:PHONE:${segment}`}))`;
-  const found = await tx.channelAccount.findFirst({
-    where: { channel: 'PHONE', externalAccountId, deletedAt: null },
-    select: { id: true },
-  });
+  const found = await tx.channelAccount.findFirst({ where, select: { id: true } });
   if (found) return found.id;
   const leadSourceId = await phoneLeadSource('PHONE_IN', segment, tx);
   const acc = await tx.channelAccount.create({

@@ -137,7 +137,7 @@ async function agentAuth(req: Request, res: Response, next: NextFunction) {
   const hash = (await loadSecrets(row)).agentKeyHash ?? '';
   const ipOk = cfg.allowedIps.map(normIp).includes(normIp(req.ip ?? ''));
   if (!key || !hash || !safeCompare(sha256Hex(key), hash) || !ipOk) {
-    throw new AppError('WEBHOOK_SIGNATURE_INVALID');
+    throw new AppError('PBX_AGENT_UNAUTHORIZED');
   }
   await redis.set(SEEN_KEY(row.id), String(Date.now()), 'EX', 7 * 24 * 3600);
   req.pbx = { row, cfg };
@@ -145,7 +145,7 @@ async function agentAuth(req: Request, res: Response, next: NextFunction) {
 }
 
 const pbxOf = (req: Request) => {
-  if (!req.pbx) throw new AppError('WEBHOOK_SIGNATURE_INVALID');
+  if (!req.pbx) throw new AppError('PBX_AGENT_UNAUTHORIZED');
   return req.pbx;
 };
 
