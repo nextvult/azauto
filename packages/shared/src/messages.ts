@@ -433,7 +433,11 @@ export const testInboundBody = z
         username: z.string().max(100).optional(),
         displayName: z.string().max(200).optional(),
         phone: z.string().max(50).optional(),
-        avatarUrl: z.string().max(2000).optional(),
+        avatarUrl: z
+          .string()
+          .max(2000)
+          .refine((v) => /^https?:\/\//i.test(v), { error: 'URL_SCHEME' })
+          .optional(),
       })
       .strict(),
     type: z.enum(MESSAGE_TYPES).default('TEXT'),

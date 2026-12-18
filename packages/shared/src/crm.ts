@@ -274,7 +274,9 @@ export const boardColumnParams = z.object({
 export const unsortedQuery = cursorQuery;
 
 // Murojaat amallari
-export const dealStageBody = z.object({ stageId: uuid, version }).strict();
+export const dealStageBody = z
+  .object({ stageId: uuid, expectedFromStageId: uuid.nullable().optional(), version })
+  .strict();
 export const dealWinBody = z.object({ amount: moneyField.optional(), version }).strict();
 export const dealLoseBody = z
   .object({
@@ -485,6 +487,8 @@ export const leadSourcePatchBody = z
     defaultOwnerId: uuid.nullable().optional(),
     channel: z.enum(CHANNELS).nullable().optional(),
     form: leadFormSchema.optional(),
+    /** Berilsa va eskirgan bo'lsa → 409 `CONFLICT` (A.5.4). */
+    version: z.number().int().min(0).optional(),
   })
   .strict();
 export type LeadSourcePatchBody = z.infer<typeof leadSourcePatchBody>;
