@@ -24,6 +24,7 @@ import { actorOf, authenticate } from '../../middleware/auth.js';
 import { rateLimit } from '../../middleware/rateLimit.js';
 import { requirePermission as P } from '../../middleware/requirePermission.js';
 import { validate, validated } from '../../middleware/validate.js';
+import { trackActivity } from '../staff/activity.js';
 import { readFiles } from './multipart.js';
 import * as admin from './shop.admin.service.js';
 import * as auth from './shop.auth.js';
@@ -38,9 +39,13 @@ import * as svc from './shop.service.js';
 const h = (fn: RequestHandler): RequestHandler => fn;
 const id = z.object({ id: z.uuid() });
 
-/** Ro'yxat javoblari: mehmonga `public, max-age=60`, kirgan mijozga `private` (ETag Express'dan). */
+/**
+ * Ro'yxat javoblari: mehmonga `public, max-age=60`, kirgan mijozga `private` (ETag Express'dan).
+ * `Vary: Authorization` — umumiy kesh mehmon javobini kirgan (optom) mijozga bermasin.
+ */
 function cache(res: Response) {
   res.setHeader('Cache-Control', maybeShop(res) ? 'private, max-age=60' : 'public, max-age=60');
+  res.vary('Authorization');
 }
 
 // Ochiq yo'llar uchun IP limiti (o'g'irlab ko'chirishdan himoya).
@@ -48,12 +53,20 @@ const publicLimit = rateLimit({ name: 'shop-public', max: 300, windowSeconds: 60
 const authLimit = rateLimit({ name: 'shop-auth', max: 30, windowSeconds: 60 });
 
 export const shopRouter = Router();
-shopRouter.use(
-  cors({
-    origin: env.SHOP_ORIGIN ?? false,
-    credentials: true,
-    exposedHeaders: ['Retry-After', 'ETag'],
-  }),
+// CORS (A.6, S.7): mijoz yo'llari — `SHOP_ORIGIN` (standart `WEB_ORIGIN`); xodim yo'llari (`/admin`) —
+// faqat CRM frontendi (`WEB_ORIGIN`): do'kon sayti xodim yo'llariga brauzerdan murojaat qila olmasin.
+const shopCors = cors({
+  origin: env.SHOP_ORIGIN ?? env.WEB_ORIGIN,
+  credentials: true,
+  exposedHeaders: ['Retry-After', 'ETag'],
+});
+const staffCors = cors({
+  origin: env.WEB_ORIGIN,
+  credentials: true,
+  exposedHeaders: ['X-Request-Id', 'Retry-After'],
+});
+shopRouter.use((req, res, next) =>
+  (req.path === '/admin' || req.path.startsWith('/admin/') ? staffCors : shopCors)(req, res, next),
 );
 shopRouter.use(express.json({ limit: '256kb' }));
 shopRouter.use(cookieParser());
@@ -89,6 +102,7 @@ shopRouter.post(
 );
 shopRouter.post(
   '/auth/login',
+  authLimit,
   validate({ body: shopLoginBody }),
   h(async (req, res) => {
     const { body } = validated(req, { body: shopLoginBody });
@@ -112,6 +126,8 @@ shopRouter.post(
 
 // --- Xodim tomoni (8.3.7) — mijoz yo'llaridan oldin (`/admin/...`) ---
 const adminR = Router();
+// Xodim faolligi (5.7.3): `/shop` umumiy `api` routeridan tashqarida, shuning uchun shu yerda.
+adminR.use(trackActivity);
 adminR.use(authenticate);
 adminR.get(
   '/orders',

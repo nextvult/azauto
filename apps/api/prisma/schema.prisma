@@ -2038,6 +2038,9 @@ model ShopOrder {
   address        String?
   comment        String?
   idempotencyKey String
+  /// Buyurtma lidi (8.3.5, 5-qadam) yaratilgan vaqt: `ingestLead` bilan bitta tranzaksiyada yoziladi —
+  /// qayta urinishda lid ikki marta tushmaydi va yo'qolmaydi
+  leadIngestedAt DateTime?       @db.Timestamptz
   createdAt      DateTime        @default(now()) @db.Timestamptz
   updatedAt      DateTime        @updatedAt @db.Timestamptz
   version        Int             @default(0)

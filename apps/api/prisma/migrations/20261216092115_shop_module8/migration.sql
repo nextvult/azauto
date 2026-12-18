@@ -77,6 +77,7 @@ CREATE TABLE "ShopOrder" (
     "address" TEXT,
     "comment" TEXT,
     "idempotencyKey" TEXT NOT NULL,
+    "leadIngestedAt" TIMESTAMPTZ,
     "createdAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMPTZ NOT NULL,
     "version" INTEGER NOT NULL DEFAULT 0,
