@@ -7,8 +7,10 @@
     "dev": "pnpm run --parallel \"/^dev:/\"",
     "dev:api": "tsx watch --clear-screen=false src/main.ts",
     "dev:worker": "node scripts/worker.mjs watch",
+    "dev:tg-worker": "tsx watch --clear-screen=false src/tg-worker.ts",
     "start": "tsx src/main.ts",
     "start:worker": "node scripts/worker.mjs",
+    "start:tg-worker": "tsx src/tg-worker.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
@@ -61,6 +63,7 @@
     "playwright-core": "1.66.0",
     "sharp": "0.35.6",
     "socket.io": "4.8.4",
+    "teleproto": "1.237.0",
     "web-push": "4.0.0",
     "zod": "4.6.7"
   },
