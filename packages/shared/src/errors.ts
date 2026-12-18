@@ -178,6 +178,21 @@ export const ERROR_CODES = {
   SHOP_ADDRESS_REQUIRED: { status: 400, message: 'Manzil kerak' },
   SHOP_ORDER_CANNOT_CANCEL: { status: 409, message: "Buyurtmani bekor qilib bo'lmaydi" },
   SHOP_ORDER_INVALID_TRANSITION: { status: 409, message: "Bu holatga o'tib bo'lmaydi" },
+  // --- 6-modul (6.14.1) ---
+  AUTOMATION_RULE_NOT_FOUND: { status: 404, message: 'Qoida topilmadi' },
+  AUTOMATION_RULE_LOCKED: { status: 409, message: "Bu qoidani o'chirib bo'lmaydi" },
+  AUTOMATION_RULE_NOT_RUNNABLE: {
+    status: 400,
+    message: "Bu qoidani qo'lda ishga tushirib bo'lmaydi",
+  },
+  AUTOMATION_RUN_IN_PROGRESS: { status: 409, message: 'Qoida hozir ishlayapti' },
+  AUTO_MESSAGE_NOT_FOUND: { status: 404, message: 'Avtoxabar topilmadi' },
+  AUTO_MESSAGE_EXISTS: { status: 409, message: 'Bu bosqich uchun avtoxabar allaqachon bor' },
+  AUTO_MESSAGE_TARGET_INVALID: { status: 400, message: "Bosqich noto'g'ri" },
+  AUTO_MESSAGE_TEXT_REQUIRED: { status: 400, message: 'Matn yoki fayl kerak' },
+  AUTO_MESSAGE_FILE_INVALID: { status: 400, message: 'Fayl topilmadi yoki 2 MB dan katta' },
+  REMINDER_SMS_ALREADY_SENT: { status: 409, message: 'Eslatma SMS allaqachon yuborilgan' },
+  REMINDER_SMS_NOT_ALLOWED: { status: 409, message: "Eslatma SMS yuborib bo'lmaydi" },
 } as const satisfies Record<string, { status: number; message: string }>;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

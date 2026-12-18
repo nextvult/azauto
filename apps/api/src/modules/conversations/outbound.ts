@@ -1,8 +1,9 @@
 import { DelayedError, type Job } from 'bullmq';
 import { MESSAGE_STATUS_RANK, type FailReason } from '@azauto/shared';
+import { integrationsMode } from '../../config/env.js';
 import { domainEvents } from '../../lib/domainEvents.js';
 import { logger } from '../../lib/logger.js';
-import { prisma, transaction, type Tx } from '../../lib/prisma.js';
+import { prisma, transaction, type Prisma, type Tx } from '../../lib/prisma.js';
 import { getQueue, QUEUES } from '../../lib/queue.js';
 import { redis } from '../../lib/redis.js';
 import { fileView, fileSelect, openFileStream } from '../files/files.service.js';
@@ -156,7 +157,12 @@ export async function failMessage(
 }
 
 /** Muvaffaqiyatli yuborish natijasini saqlash. */
-async function markSent(m: MessageRow, r: Extract<SendResult, { ok: true }>, warnings: string[]) {
+async function markSent(
+  m: MessageRow,
+  r: Extract<SendResult, { ok: true }>,
+  warnings: string[],
+  sandbox = false,
+) {
   await transaction(async (tx) => {
     await lockClient(tx, m.clientId);
     const at = r.at ?? new Date();
@@ -171,6 +177,7 @@ async function markSent(m: MessageRow, r: Extract<SendResult, { ok: true }>, war
         failReason: null,
         failDetail: null,
         ...(warnings.length ? { payload: { ...payload, warnings } } : {}),
+        ...(sandbox && !warnings.length ? { payload: payload as Prisma.InputJsonValue } : {}),
       },
     });
     if (!n.count) return;
@@ -333,6 +340,22 @@ async function sendOne(
   }
 
   await prisma.message.update({ where: { id: m.id }, data: { attempts: { increment: 1 } } });
+  // --- 6-modul --- (6.4.9): `INTEGRATIONS_MODE=sandbox` — provayderga bormaydi, `SENT` va
+  // `payload.sandbox = true` («Maketda yuborildi»). Tekshiruv bitta joyda — yuborish chegarasida.
+  if (integrationsMode() === 'sandbox' && !adapter.sandboxSafe) {
+    const payload = (m.payload ?? {}) as Record<string, unknown>;
+    await markSent(
+      { ...m, payload: { ...payload, sandbox: true } },
+      {
+        ok: true,
+        externalIds: [],
+        status: 'SENT',
+      },
+      warnings,
+      true,
+    );
+    return { kind: 'done' };
+  }
   const r = await withTimeout(adapter.send(req), outboundConfig.sendTimeoutMs);
   if (r.ok) {
     await markSent(m, r, [...warnings, ...(r.warnings ?? [])]);

@@ -96,6 +96,8 @@ export function reviveEvents(raw: unknown): InboundEvent[] {
 
 export const testChannelAdapter: ChannelAdapter = {
   channel: 'TEST',
+  // --- 6-modul --- (6.4.9): provayderga bormaydi, sandbox'da ham ishlaydi.
+  sandboxSafe: true,
 
   capabilities: testCapabilities,
 

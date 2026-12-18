@@ -30,6 +30,8 @@ afterAll(async () => {
 const sent: Array<{ phone: string; text: string }> = [];
 let skipReason: 'DAILY_LIMIT' | null = null;
 const fakeSms: SmsService = {
+  // Tarmoqqa chiqmaydigan soxta (6.4.9: sandbox'da faqat shunday xizmat chaqiriladi).
+  sandboxSafe: true,
   isConnected: () => Promise.resolve(true),
   sendAutomated: (_kind, input) => {
     if (skipReason) return Promise.resolve({ status: 'SKIPPED', reason: skipReason });

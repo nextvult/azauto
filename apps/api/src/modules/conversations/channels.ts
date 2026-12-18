@@ -168,6 +168,9 @@ export interface ChannelAdapter {
   ): Promise<{ stream: Readable; mime?: string; size?: number; name?: string }>;
   transcode?(file: FileView, to: string): Promise<FileView>;
   listStickers?(account: ChannelAccountView): Promise<StickerItem[]>;
+  // --- 6-modul --- (6.4.9): provayderga bormaydigan adapter (sinov kanali) —
+  // `INTEGRATIONS_MODE=sandbox`da ham chaqiriladi. Qolganlari sandbox'da chaqirilmaydi.
+  sandboxSafe?: boolean;
 }
 
 const adapters = new Map<Channel, ChannelAdapter>();

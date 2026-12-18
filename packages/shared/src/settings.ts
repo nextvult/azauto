@@ -6,6 +6,8 @@ import { RESERVED_PAYMENT_CODES } from './sales.js';
 import { staffSettings } from './staff.js';
 // --- 7-modul ---
 import { analyticsSettings } from './analytics.js';
+// --- 6-modul ---
+import { automationSettings } from './automation.js';
 
 /**
  * Sozlamalar registri (0.7.1). Har kalit: Zod sxema, standart qiymat, scope turi,
@@ -809,6 +811,8 @@ export const SETTINGS_REGISTRY = {
   ...analyticsSettings,
   // --- 8-modul ---
   ...shopSettings,
+  // --- 6-modul ---
+  ...automationSettings,
 };
 
 /** Kalitning standart qiymati (segment bo'yicha farqli standart hisobga olinadi). */
