@@ -14,7 +14,7 @@ Abdulloh, F0–F6 ni ko'rdik: chegara to'g'ri saqlangan (faqat `apps/web/`), rah
 1. Hamma ishingni commit qilib `origin/abdulloh` ga push qil. Push qilinmagan narsa birlashtirishga kirmaydi.
 2. `git fetch origin && git merge origin/miraziz`, keyin `pnpm install` va `pnpm --filter @azauto/web typecheck && lint && test`. Toza bo'lsa push qil. `pnpm-lock.yaml` to'qnashsa: 2-bo'lim, 4-qoida.
 3. `main` ga o'zing push yoki merge **qilma**.
-4. Birlashtirish tugaguncha yangi bosqich (F7 va keyingilari) boshlanmaydi. Birlashtirishdan keyin shu yerga yozamiz: 4, 5, 7, 8-modul backendlari tayyor bo'ladi va F7–F10 ochiladi.
+4. ~~Birlashtirish tugaguncha yangi bosqich boshlanmaydi.~~ **Bekor qilindi (18.12):** loyiha egasi F7–F10 ni `main` ga birlashtirishni kutmasdan ochdi — pastdagi «F7–F10 ochildi» bandiga qara.
 
 **Birlashtirishdan keyin:** `git fetch origin && git merge origin/main` qilib, shu holatdan davom etasan.
 
@@ -23,6 +23,8 @@ Abdulloh, F0–F6 ni ko'rdik: chegara to'g'ri saqlangan (faqat `apps/web/`), rah
 **So'rovlaringga javob (18.12):** [`docs/frontend-sorovlar-javob.md`](docs/frontend-sorovlar-javob.md) — har band bo'yicha holat (bajarildi / tushuntirildi / TZ bo'yicha rad / keyinroq / loyiha egasi qarori kerak). 16 band bajarildi: №1 qisman (`packages/shared/src/responses.ts` — auth, voronka, maydonlar, ochiq sozlamalar, xodimlar, audit javob sxemalari; qolganlari keyin), №2, №3, №5 (refresh/logout 426 dan ozod; GET so'rovlar ham endi 426 olmaydi), №23, №27, №29, №40, №41, №45, №46 va boshqalar. «Loyiha egasi qarori kerak» bandlarini o'zing bajarma — Miraziz hal qiladi.
 
 **Buyurtmadagi yetkazish maydonlari (sening so'roving, 18.12):** loyiha egasi kuryerni butunlay olib tashlagan (tz/06 48-qaror) — «Kuryerga berish» oynasi (`CourierDialog`), buyurtmadagi `delivery {state, courier, zone, collect}` va ularning namunalari olib tashlanadi. Buyurtmaning «Mijozga berildi» (`DELIVERED`) holati qoladi.
+
+**F7–F10 OCHILDI (18.12, loyiha egasi ruxsati).** `git fetch origin && git merge origin/miraziz` qil, keyin namuna (`demo.ts`) bilan qurilgan sahifalarni haqiqiy API'ga ula, tartib: **F7** (4-modul: buyurtmalar, to'lovlar, tovarlar, qoldiq, prays, optom) → **F8** (5-modul: jadval, davomat, oylik) → **F10** (7-modul: analitika, ish stoli, qidiruv, zaxira, import/eksport, chop etish) → **F9/F11** (6-modul avtomatika paneli, 8-modul do'kon admini — `tz/12` dagi raqamlar bo'yicha). Qoidalar o'sha-o'sha: faqat TZ (`tz/12` va modul TZ'lari), faqat `apps/web/`, `main` ga tegma. Har bosqich oxirida `demo.ts` va «Namuna ma'lumot» belgisi olib tashlanadi. Javob shakli uchun avval `packages/shared/src/responses.ts` ni ishlat; yo'q bo'lsa backend kodidagi Zod sxemalari va `tz/13` S.3; backend javobi TZ'dan farq qilsa — o'zing moslashtirma, `BACKENDGA-SOROVLAR.md` ga yoz. 9-modul (integratsiyalar) hali birlashtirilmagan — F12 keyin.
 
 **Backend holati (18.12):** `miraziz` da 0–8-modullar tayyor: 4 (sotuv), 5 (xodimlar, oylik), 6 (avtomatika), 7 (analitika, zaxira, import), 8 (mobil do'kon). Namuna (`demo.ts`) bilan qurilgan sahifalarni endi haqiqiy API'ga ulash mumkin: `git fetch origin && git merge origin/miraziz`. 9-modul (integratsiyalar) yozilyapti.
 
