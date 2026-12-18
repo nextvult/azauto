@@ -65,3 +65,8 @@ export async function notifyUsersExternal(
 export async function isUserExternalConnected(userId: string): Promise<boolean> {
   return adapter ? adapter.isConnected(userId) : false;
 }
+
+// --- 6-modul --- (6.7): panelda `requires: TELEGRAM_BOT` holati — adapter ulanganmi.
+export function isExternalNotifierRegistered(): boolean {
+  return adapter !== null;
+}

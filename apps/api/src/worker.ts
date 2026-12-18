@@ -20,6 +20,8 @@ import { scheduleCache } from './modules/staff/schedule.cache.js';
 import { useSocketEmitter } from './lib/socket.js';
 import { registerListeners } from './modules/listeners.js';
 import { settingsStore } from './modules/settings/settings.service.js';
+// --- 6-modul ---
+import { startAutomationWorkers } from './jobs/automation.js';
 
 /** Fon ishlari alohida jarayonda (A.1.5). */
 registerListeners();
@@ -58,6 +60,8 @@ await scheduleCache.subscribe();
 await scheduleStaff();
 // --- 7-modul ---
 await scheduleModule7();
+// --- 6-modul --- (rejalar va har qoidaga worker)
+workers.push(...(await startAutomationWorkers()));
 const stopHeartbeat = startHeartbeat();
 logger.info('worker ishga tushdi');
 // --- 7-modul: heap chegarasi `scripts/worker.mjs` orqali (`WORKER_MAX_OLD_SPACE_MB`) ---

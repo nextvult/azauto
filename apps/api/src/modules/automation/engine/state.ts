@@ -1,4 +1,4 @@
-import { Prisma, prisma, type Db } from '../../../lib/prisma.js';
+import { type Prisma, prisma, type Db } from '../../../lib/prisma.js';
 import { listRules, type RuleDefinition, type RuleState } from './registry.js';
 
 /** Vaqt manbai (6.4.8): testlarda `vi.setSystemTime` bilan almashtiriladi. */
@@ -29,7 +29,10 @@ const stateSelect = {
 } satisfies Prisma.AutomationRuleSelect;
 
 /** Qoida holati; qator bo'lmasa standart bilan yaratiladi. */
-export async function getRuleState(def: RuleDefinition<unknown>, db: Db = prisma): Promise<RuleState> {
+export async function getRuleState(
+  def: RuleDefinition<unknown>,
+  db: Db = prisma,
+): Promise<RuleState> {
   const row = await db.automationRule.findUnique({ where: { key: def.key }, select: stateSelect });
   if (row) return { ...row, enabled: row.enabled || def.canDisable === false };
   await ensureRuleRows([def]);

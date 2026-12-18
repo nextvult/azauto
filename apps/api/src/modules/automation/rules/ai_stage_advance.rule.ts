@@ -1,11 +1,11 @@
 import { containsPrice, type SettingValue, type StageRole } from '@azauto/shared';
-import { Prisma, prisma } from '../../../lib/prisma.js';
+import { prisma } from '../../../lib/prisma.js';
 import { getConversationContext } from '../../conversations/state.service.js';
 import { changeDealStage } from '../../deals/deals.service.js';
 import { getSetting } from '../../settings/settings.service.js';
 import { stageByRole } from '../engine/common.js';
 import { scheduleRuleJob } from '../engine/queues.js';
-import type { RuleContext, RuleDefinition } from '../engine/registry.js';
+import { listen, type RuleContext, type RuleDefinition } from '../engine/registry.js';
 import { clock } from '../engine/state.js';
 import { exclusionOf, loadDeal, loadSubject } from '../engine/subject.js';
 
@@ -116,7 +116,7 @@ export async function evaluateDeal(dealId: string, ctx: RuleContext<P>): Promise
   }
 }
 
-export const aiStageAdvanceRule: RuleDefinition<P> = {
+export const rule: RuleDefinition<P> = {
   key: KEY,
   group: 'AI',
   segments: ['RETAIL'],
@@ -128,6 +128,22 @@ export const aiStageAdvanceRule: RuleDefinition<P> = {
     { segment: 'RETAIL', role: 'INTERESTED' },
   ],
   loadParams: () => getSetting('automation.aiStage'),
+  listens: [
+    listen<'message.sent', P>('message.sent', async (e) => {
+      if (e.authorType === 'USER' || e.authorType === 'EXTERNAL') await queueStageCheck(e.dealId);
+    }),
+    listen<'client.vehicle_added', P>('client.vehicle_added', async (e) => {
+      const d = await prisma.deal.findFirst({
+        where: { clientId: e.clientId, status: 'OPEN' },
+        select: { id: true },
+      });
+      await queueStageCheck(d?.id);
+    }),
+    listen<'deal.created', P>('deal.created', (e) => queueStageCheck(e.dealId)),
+    listen<'deal.accepted', P>('deal.accepted', (e) => queueStageCheck(e.dealId)),
+    listen<'deal.stage_changed', P>('deal.stage_changed', (e) => queueStageCheck(e.dealId)),
+    listen<'deal.reopened', P>('deal.reopened', (e) => queueStageCheck(e.dealId)),
+  ],
   schedule: { every: 10 * 60_000 },
   async onJob(job, ctx) {
     await evaluateDeal(String(job.data.dealId), ctx);
@@ -137,7 +153,10 @@ export const aiStageAdvanceRule: RuleDefinition<P> = {
     if (!(await stageByRole('RETAIL', 'FOLLOW_UP'))) return;
     const before = new Date(ctx.now.getTime() - ctx.params.silentDays * DAY);
     const cooldown = new Date(ctx.now.getTime() - ctx.params.manualCooldownDays * DAY);
-    let cursor: Date | null = null;
+    // Pastki chegara: chegarani yaqinda kesib o'tganlar (+ qo'lda o'zgartirish sovushi va 1 kun
+    // zaxira — worker to'xtab qolgan bo'lsa). Undan eskilari oldingi o'tishlarda ko'rilgan;
+    // chegarasiz har 10 daqiqada butun jadval o'qilardi (6.15 «Tezlik»).
+    let cursor: Date = new Date(before.getTime() - (ctx.params.manualCooldownDays + 1) * DAY);
     for (;;) {
       const rows: Array<{ dealId: string; at: Date }> = await prisma.$queryRaw`
         SELECT d.id AS "dealId", s."lastMessageAt" AS at
@@ -146,7 +165,7 @@ export const aiStageAdvanceRule: RuleDefinition<P> = {
         JOIN "PipelineStage" ps ON ps.id = d."stageId"
         WHERE s.segment = 'RETAIL' AND s."lastMessageDirection" = 'OUT'
           AND s."lastMessageAt" < ${before} AND NOT s."lastMessageFailed"
-          ${cursor ? Prisma.sql`AND s."lastMessageAt" > ${cursor}` : Prisma.empty}
+          AND s."lastMessageAt" > ${cursor}
           AND (ps.role IS NULL OR ps.role <> 'FOLLOW_UP')
           AND (d."stageChangedManuallyAt" IS NULL OR d."stageChangedManuallyAt" < ${cooldown})
           AND d."createdAt" <= s."lastMessageAt"

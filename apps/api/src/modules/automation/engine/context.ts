@@ -1,3 +1,4 @@
+import { integrationsMode } from '../../../config/env.js';
 import type { FiringReason } from '@azauto/shared';
 import { domainEvents } from '../../../lib/domainEvents.js';
 import { logger } from '../../../lib/logger.js';
@@ -19,7 +20,8 @@ import type {
 import { clock, touchRule } from './state.js';
 
 export function errorCodeOf(err: unknown): string {
-  if (err && typeof err === 'object' && 'code' in err && typeof err.code === 'string') return err.code;
+  if (err && typeof err === 'object' && 'code' in err && typeof err.code === 'string')
+    return err.code;
   return err instanceof Error ? err.message.slice(0, 200) : String(err).slice(0, 200);
 }
 
@@ -66,13 +68,26 @@ export const MAX_FIRING_ATTEMPTS = 5;
  * Istisno: avvalgi urinish `FAILED` bo'lib, urinishlar `MAX_FIRING_ATTEMPTS` dan kam bo'lsa,
  * qator qayta olinadi (o'sha `id` bilan). `failure` — muvaffaqiyatsizlikni yozish (urinish +1).
  */
+
+/** 6.4.9: sinov nusxasida (`INTEGRATIONS_MODE=sandbox`) har harakatga `externalMode` belgisi. */
+function withMode(data: Record<string, unknown> | undefined): Record<string, unknown> {
+  const d = data ?? {};
+  return integrationsMode() === 'sandbox' ? { ...d, externalMode: 'SANDBOX' } : d;
+}
+
 async function insertFiring(
   db: Tx | typeof prisma,
   key: string,
   dedupeKey: string,
   spec: FireSpec,
   status: string,
-  o: { runId: string | null; reason?: string | null; now: Date; attempts?: number; failure?: boolean },
+  o: {
+    runId: string | null;
+    reason?: string | null;
+    now: Date;
+    attempts?: number;
+    failure?: boolean;
+  },
 ): Promise<string | null> {
   const id = uuidv7(o.now.getTime());
   const attempts = o.attempts ?? 1;
@@ -89,7 +104,7 @@ async function insertFiring(
       ${spec.action}::"FiringAction", ${o.reason ?? null}, ${spec.clientId ?? null}::uuid,
       ${spec.dealId ?? null}::uuid, ${spec.taskId ?? null}::uuid,
       ${spec.recipientIds ?? []}::uuid[], ${spec.step ?? null}::int,
-      ${JSON.stringify(spec.data ?? {})}::jsonb, ${attempts}, ${o.runId}::uuid, ${o.now}, ${o.now})
+      ${JSON.stringify(withMode(spec.data))}::jsonb, ${attempts}, ${o.runId}::uuid, ${o.now}, ${o.now})
     ON CONFLICT ("ruleKey", "dedupeKey") DO UPDATE SET status = EXCLUDED.status,
       reason = EXCLUDED.reason, data = EXCLUDED.data, attempts = ${nextAttempts},
       "runId" = EXCLUDED."runId", "firedAt" = EXCLUDED."firedAt", "updatedAt" = EXCLUDED."updatedAt"
@@ -200,7 +215,8 @@ export async function createContext<P>(
       }
       return out;
     } catch (err) {
-      if (err instanceof Deferred) return { status: 'DEFERRED', firingId: null, retryAt: err.retryAt };
+      if (err instanceof Deferred)
+        return { status: 'DEFERRED', firingId: null, retryAt: err.retryAt };
       if (!runId) throw err; // EVENT/DELAYED: BullMQ qayta uradi, oxirida GAVE_UP (6.4.10)
       // Rejali o'tish: bitta mijozdagi xato o'tishni to'xtatmaydi — firing FAILED, o'tish PARTIAL.
       counters.failed += 1;
@@ -274,9 +290,20 @@ export async function recordGaveUp(
       prisma,
       key,
       dedupeKey,
-      { dedupeKey, action: spec.action ?? 'NOTIFY', ...spec, data: { ...(spec.data ?? {}), error } },
+      {
+        dedupeKey,
+        action: spec.action ?? 'NOTIFY',
+        ...spec,
+        data: { ...(spec.data ?? {}), error },
+      },
       'FAILED',
-      { runId: null, reason: 'GAVE_UP', now: clock.now(), attempts: MAX_FIRING_ATTEMPTS, failure: true },
+      {
+        runId: null,
+        reason: 'GAVE_UP',
+        now: clock.now(),
+        attempts: MAX_FIRING_ATTEMPTS,
+        failure: true,
+      },
     );
     await touchRule(key, { ok: false, affected: 0, error });
   } catch (err) {

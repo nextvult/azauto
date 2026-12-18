@@ -51,7 +51,11 @@ export interface ActionResult {
 }
 
 export type FireOutcome =
-  | { status: 'DONE' | 'SKIPPED' | 'FAILED' | 'BUFFERED' | 'DRY_RUN'; firingId: string; reason?: string | null }
+  | {
+      status: 'DONE' | 'SKIPPED' | 'FAILED' | 'BUFFERED' | 'DRY_RUN';
+      firingId: string;
+      reason?: string | null;
+    }
   | { status: 'ALREADY_DONE'; firingId: null }
   | { status: 'DEFERRED'; firingId: null; retryAt: Date }
   | { status: 'PREVIEW'; firingId: null };
@@ -115,13 +119,26 @@ export interface RuleDefinition<P = unknown> {
   limiter?: () => Promise<{ max: number; durationMs: number } | null>;
   /** Qo'lda ishga tushirish mumkinmi (SWEEP/DUE_SCAN/CRON — doim; DELAYED — shu bilan). */
   manualRun?: { unlimited: boolean };
-  /** Boshqa modul qoidasining hodisa tinglovchilari (6.4.12 `listens`). */
-  listens?: Array<{
-    event: DomainEventName;
-    on(e: DomainEvents[DomainEventName], ctx: RuleContext<P>): Promise<void>;
-  }>;
+  /**
+   * Hodisa ishlovchilari (6.4.12 `listens`): `listen(event, fn)` bilan yoziladi. Tarqatuvchi
+   * (`dispatch.ts`) avval proyeksiyani yangilaydi, keyin yoqiq qoidalarniki chaqiriladi.
+   */
+  listens?: Array<RuleListener<P>>;
   /** Bufer flush (6.5.5). */
   flush?(ctx: RuleContext<P>): Promise<void>;
+}
+
+export interface RuleListener<P = unknown> {
+  event: DomainEventName;
+  on(e: never, ctx: RuleContext<P>): Promise<void>;
+}
+
+/** Turli hodisa uchun turlangan ishlovchi. */
+export function listen<E extends DomainEventName, P = unknown>(
+  event: E,
+  on: (e: DomainEvents[E], ctx: RuleContext<P>) => Promise<void>,
+): RuleListener<P> {
+  return { event, on: on };
 }
 
 const rules = new Map<string, RuleDefinition<unknown>>();

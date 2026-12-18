@@ -43,7 +43,6 @@ export const AUTOMATION_RULE_KEYS = [
   'reminder_sms',
   'order_delivered_sms',
   'attendance_staff_not_started',
-  'attendance_field_not_checked_in',
   'daily_summary',
   'morning_plan',
   'team_digest',
@@ -308,16 +307,6 @@ export const AUTOMATION_RULES: Record<AutomationRuleKey, RuleMeta> = {
   },
   attendance_staff_not_started: {
     key: 'attendance_staff_not_started',
-    group: 'WORK_CONTROL',
-    segments: [],
-    mechanism: 'CRON',
-    defaultEnabled: true,
-    canDisable: true,
-    params: null,
-    requires: ['TELEGRAM_BOT'],
-  },
-  attendance_field_not_checked_in: {
-    key: 'attendance_field_not_checked_in',
     group: 'WORK_CONTROL',
     segments: [],
     mechanism: 'CRON',
@@ -683,7 +672,7 @@ export const automationSettings = {
 
 const uuid = z.uuid();
 const dateField = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const ruleKeyField = z.string().min(1).max(60);
+const ruleKeyField = z.string().regex(/^[a-z][a-z0-9_]{1,59}$/);
 
 export const automationRuleParams = z.object({ key: ruleKeyField });
 export const automationRulePatchBody = z

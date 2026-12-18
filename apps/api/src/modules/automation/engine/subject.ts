@@ -77,7 +77,10 @@ export const toSubjectDeal = (d: DealRow): SubjectDeal => ({
 });
 
 export async function loadDeal(dealId: string, db: Db = prisma): Promise<SubjectDeal | null> {
-  const d = (await db.deal.findUnique({ where: { id: dealId }, select: dealSelect })) as DealRow | null;
+  const d: DealRow | null = await db.deal.findUnique({
+    where: { id: dealId },
+    select: dealSelect,
+  });
   return d ? toSubjectDeal(d) : null;
 }
 
@@ -132,7 +135,7 @@ export async function loadSubject(clientId: string, db: Db = prisma): Promise<Su
     },
     phones: c.phones.map((p) => p.e164),
     vehicles: c.vehicles.map((v) => ({ id: v.id, model: v.model })),
-    deal: c.deals[0] ? toSubjectDeal(c.deals[0] as DealRow) : null,
+    deal: c.deals[0] ? toSubjectDeal(c.deals[0]) : null,
     state,
   };
 }
@@ -152,7 +155,7 @@ export function exclusionOf(s: Subject | null): FiringReason | null {
 export async function pauseUntil(s: Subject, now: Date, db: Db = prisma): Promise<Date | null> {
   const dates: Date[] = [];
   if (s.client.pausedUntil && s.client.pausedUntil > now) dates.push(s.client.pausedUntil);
-  const st = await getClientTaskState(s.client.id, db === prisma ? {} : { tx: db as never });
+  const st = await getClientTaskState(s.client.id, db === prisma ? {} : { tx: db });
   if (st.hasFutureManualTask) {
     const t = await db.task.findFirst({
       where: { clientId: s.client.id, status: 'OPEN', origin: 'MANUAL', dueAt: { gt: now } },

@@ -12,7 +12,9 @@ import { clock } from './state.js';
  * (hodisalar tartibsiz kelsa ham natija to'g'ri). Qator yo'q bo'lsa mijoz segmenti bilan yaratiladi.
  */
 
-export type ClientState = NonNullable<Awaited<ReturnType<typeof prisma.automationClientState.findUnique>>>;
+export type ClientState = NonNullable<
+  Awaited<ReturnType<typeof prisma.automationClientState.findUnique>>
+>;
 
 const META_CHANNELS = new Set(['INSTAGRAM', 'MESSENGER', 'WHATSAPP']);
 
@@ -225,8 +227,9 @@ export async function reconcileStates(clientIds: string[]): Promise<number> {
     if (newer(t.lastInboundAt, s.lastInboundAt)) patch.lastInboundAt = t.lastInboundAt;
     if (newer(t.lastHumanOutboundAt, s.lastManualOutboundAt)) {
       patch.lastManualOutboundAt = t.lastHumanOutboundAt;
-      patch.lastStaffContactAt =
-        newer(t.lastHumanOutboundAt, s.lastStaffContactAt) ? t.lastHumanOutboundAt : s.lastStaffContactAt;
+      patch.lastStaffContactAt = newer(t.lastHumanOutboundAt, s.lastStaffContactAt)
+        ? t.lastHumanOutboundAt
+        : s.lastStaffContactAt;
     }
     const lo = t.lastOutbound;
     if (lo && lo.status !== 'FAILED' && newer(lo.at, s.lastOutboundAt)) {
@@ -245,14 +248,18 @@ export async function reconcileStates(clientIds: string[]): Promise<number> {
     if (metaChanged) patch.metaInboundAt = meta;
     const lastIn = (patch.lastInboundAt as Date | undefined) ?? s.lastInboundAt;
     const lastOut = (patch.lastOutboundAt as Date | undefined) ?? s.lastOutboundAt;
-    if (lastIn && (!s.lastMessageAt || lastIn > s.lastMessageAt) && (!lastOut || lastIn >= lastOut)) {
+    if (
+      lastIn &&
+      (!s.lastMessageAt || lastIn > s.lastMessageAt) &&
+      (!lastOut || lastIn >= lastOut)
+    ) {
       patch.lastMessageAt = lastIn;
       patch.lastMessageDirection = 'IN';
       patch.lastMessageAuthor = 'CLIENT';
     } else if (lastOut && (!s.lastMessageAt || lastOut > s.lastMessageAt)) {
       patch.lastMessageAt = lastOut;
       patch.lastMessageDirection = 'OUT';
-      patch.lastMessageId = (patch.lastOutboundMessageId as string | undefined) ?? s.lastMessageId;
+      patch.lastMessageId = patch.lastOutboundMessageId ?? s.lastMessageId;
     }
     const staff = [
       (patch.lastStaffContactAt as Date | undefined) ?? s.lastStaffContactAt,
@@ -288,8 +295,7 @@ export async function mergeStates(tx: Tx, primaryId: string, secondaryId: string
     await tx.automationClientState.create({ data: { ...s, clientId: primaryId } as never });
     return;
   }
-  const pick = <T>(a: Date | null, b: Date | null, va: T, vb: T) =>
-    b && (!a || b > a) ? vb : va;
+  const pick = <T>(a: Date | null, b: Date | null, va: T, vb: T) => (b && (!a || b > a) ? vb : va);
   const max = (a: Date | null, b: Date | null) => (b && (!a || b > a) ? b : a);
   const metaP = (p.metaInboundAt ?? {}) as Record<string, string>;
   const metaS = (s.metaInboundAt ?? {}) as Record<string, string>;
@@ -300,29 +306,88 @@ export async function mergeStates(tx: Tx, primaryId: string, secondaryId: string
     data: {
       lastMessageAt: max(p.lastMessageAt, s.lastMessageAt),
       lastMessageId: pick(p.lastMessageAt, s.lastMessageAt, p.lastMessageId, s.lastMessageId),
-      lastMessageDirection: pick(p.lastMessageAt, s.lastMessageAt, p.lastMessageDirection, s.lastMessageDirection),
-      lastMessageAuthor: pick(p.lastMessageAt, s.lastMessageAt, p.lastMessageAuthor, s.lastMessageAuthor),
-      lastMessageFailed: pick(p.lastMessageAt, s.lastMessageAt, p.lastMessageFailed, s.lastMessageFailed),
+      lastMessageDirection: pick(
+        p.lastMessageAt,
+        s.lastMessageAt,
+        p.lastMessageDirection,
+        s.lastMessageDirection,
+      ),
+      lastMessageAuthor: pick(
+        p.lastMessageAt,
+        s.lastMessageAt,
+        p.lastMessageAuthor,
+        s.lastMessageAuthor,
+      ),
+      lastMessageFailed: pick(
+        p.lastMessageAt,
+        s.lastMessageAt,
+        p.lastMessageFailed,
+        s.lastMessageFailed,
+      ),
       lastOutboundAt: max(p.lastOutboundAt, s.lastOutboundAt),
-      lastOutboundMessageId: pick(p.lastOutboundAt, s.lastOutboundAt, p.lastOutboundMessageId, s.lastOutboundMessageId),
+      lastOutboundMessageId: pick(
+        p.lastOutboundAt,
+        s.lastOutboundAt,
+        p.lastOutboundMessageId,
+        s.lastOutboundMessageId,
+      ),
       lastManualOutboundAt: max(p.lastManualOutboundAt, s.lastManualOutboundAt),
-      lastManualOutboundMessageId: pick(p.lastManualOutboundAt, s.lastManualOutboundAt, p.lastManualOutboundMessageId, s.lastManualOutboundMessageId),
-      lastManualOutboundUserId: pick(p.lastManualOutboundAt, s.lastManualOutboundAt, p.lastManualOutboundUserId, s.lastManualOutboundUserId),
+      lastManualOutboundMessageId: pick(
+        p.lastManualOutboundAt,
+        s.lastManualOutboundAt,
+        p.lastManualOutboundMessageId,
+        s.lastManualOutboundMessageId,
+      ),
+      lastManualOutboundUserId: pick(
+        p.lastManualOutboundAt,
+        s.lastManualOutboundAt,
+        p.lastManualOutboundUserId,
+        s.lastManualOutboundUserId,
+      ),
       lastInboundAt: max(p.lastInboundAt, s.lastInboundAt),
-      lastInboundMessageId: pick(p.lastInboundAt, s.lastInboundAt, p.lastInboundMessageId, s.lastInboundMessageId),
-      lastInboundChannel: pick(p.lastInboundAt, s.lastInboundAt, p.lastInboundChannel, s.lastInboundChannel),
-      lastInboundAccountId: pick(p.lastInboundAt, s.lastInboundAt, p.lastInboundAccountId, s.lastInboundAccountId),
+      lastInboundMessageId: pick(
+        p.lastInboundAt,
+        s.lastInboundAt,
+        p.lastInboundMessageId,
+        s.lastInboundMessageId,
+      ),
+      lastInboundChannel: pick(
+        p.lastInboundAt,
+        s.lastInboundAt,
+        p.lastInboundChannel,
+        s.lastInboundChannel,
+      ),
+      lastInboundAccountId: pick(
+        p.lastInboundAt,
+        s.lastInboundAt,
+        p.lastInboundAccountId,
+        s.lastInboundAccountId,
+      ),
       lastInboundKind: pick(p.lastInboundAt, s.lastInboundAt, p.lastInboundKind, s.lastInboundKind),
-      lastInboundCyrillic: pick(p.lastInboundAt, s.lastInboundAt, p.lastInboundCyrillic, s.lastInboundCyrillic),
-      lastInboundPreview: pick(p.lastInboundAt, s.lastInboundAt, p.lastInboundPreview, s.lastInboundPreview),
+      lastInboundCyrillic: pick(
+        p.lastInboundAt,
+        s.lastInboundAt,
+        p.lastInboundCyrillic,
+        s.lastInboundCyrillic,
+      ),
+      lastInboundPreview: pick(
+        p.lastInboundAt,
+        s.lastInboundAt,
+        p.lastInboundPreview,
+        s.lastInboundPreview,
+      ),
       metaInboundAt: meta,
       awaitingSince:
         p.awaitingSince && s.awaitingSince
-          ? (p.awaitingSince < s.awaitingSince ? p.awaitingSince : s.awaitingSince)
+          ? p.awaitingSince < s.awaitingSince
+            ? p.awaitingSince
+            : s.awaitingSince
           : (p.awaitingSince ?? s.awaitingSince),
       awaitingMessageId:
         p.awaitingSince && s.awaitingSince
-          ? (p.awaitingSince < s.awaitingSince ? p.awaitingMessageId : s.awaitingMessageId)
+          ? p.awaitingSince < s.awaitingSince
+            ? p.awaitingMessageId
+            : s.awaitingMessageId
           : (p.awaitingMessageId ?? s.awaitingMessageId),
       lastCallTalkAt: max(p.lastCallTalkAt, s.lastCallTalkAt),
       lastCallAttemptAt: max(p.lastCallAttemptAt, s.lastCallAttemptAt),

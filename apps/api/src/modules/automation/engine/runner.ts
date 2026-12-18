@@ -1,7 +1,7 @@
 import type { Job } from 'bullmq';
 import { AppError, isAppError } from '../../../lib/errors.js';
 import { logger } from '../../../lib/logger.js';
-import { Prisma, prisma } from '../../../lib/prisma.js';
+import { prisma } from '../../../lib/prisma.js';
 import { redis } from '../../../lib/redis.js';
 import { emitTo, rooms } from '../../../lib/socket.js';
 import { uuidv7 } from '../../../lib/uuid.js';
@@ -67,7 +67,7 @@ async function noteDependencyFailure(key: string, code: string): Promise<void> {
   if (!DEPENDENCY_ERRORS.has(code)) return;
   const now = clock.now();
   await prisma.$executeRaw`
-    UPDATE "AutomationRule" SET "dependencyFailures" = "dependencyFailures" + 1,
+    UPDATE "AutomationRule" SET
       "suspendedUntil" = CASE WHEN "dependencyFailures" + 1 >= 5
         THEN ${new Date(now.getTime() + 15 * 60_000)}::timestamptz ELSE "suspendedUntil" END,
       "suspendReason" = CASE WHEN "dependencyFailures" + 1 >= 5 THEN ${code} ELSE "suspendReason" END,
@@ -105,6 +105,7 @@ export async function processRuleJob(
   } catch (err) {
     const code = errorCode(err);
     await noteDependencyFailure(def.key, code).catch(() => undefined);
+    await noteJobFailure(def.key, code).catch(() => undefined);
     if (attempt.attempt >= attempt.attempts) {
       const d = data.data;
       await recordGaveUp(
@@ -220,7 +221,7 @@ async function recordRun(
         affected: c.affected,
         skipped: c.skipped,
         failed: c.failed,
-        skipReasons: c.skipReasons as Prisma.InputJsonValue,
+        skipReasons: c.skipReasons,
         error: r.error,
         actorId: r.actorId,
       },
@@ -237,19 +238,44 @@ async function recordRun(
       "lastError" = CASE WHEN ${failed} THEN ${r.error ?? 'FAILED'} ELSE "lastError" END,
       "lastErrorAt" = CASE WHEN ${failed} THEN ${now}::timestamptz ELSE "lastErrorAt" END,
       "consecutiveFailures" = CASE WHEN ${failed} THEN "consecutiveFailures" + 1 ELSE 0 END,
+      "dependencyFailures" = CASE WHEN ${failed} THEN "dependencyFailures" ELSE 0 END,
       "updatedAt" = ${now}
     WHERE key = ${def.key}
     RETURNING "consecutiveFailures", "failingNotifiedAt"`;
   const row = rows[0];
   if (row) {
-    emitTo(rooms.admins, 'automation.rule_status', {
-      key: def.key,
+    await emitRuleStatus(def.key, {
+      health: row.consecutiveFailures >= 3 ? 'ERROR' : 'OK',
       lastRunAt: now,
       lastAffected: c.affected,
       ...(failed ? { lastError: r.error } : {}),
     });
   }
   if (row && failed && row.consecutiveFailures >= 3) await notifyFailing(def.key, r.error, now);
+}
+
+/** 6.7: `automation.rule_status` — har qoida uchun 5 soniyada ko'pi bilan bitta. */
+async function emitRuleStatus(key: string, payload: Record<string, unknown>): Promise<void> {
+  const ok = await redis.set(`auto:status:${key}`, '1', 'EX', 5, 'NX').catch(() => null);
+  if (ok === 'OK') emitTo(rooms.admins, 'automation.rule_status', { key, ...payload });
+}
+
+/**
+ * 6.4.10: 10 daqiqada 20+ muvaffaqiyatsiz job — bitta `FAILED` o'tish kabi hisoblanadi
+ * (`consecutiveFailures + 1`, 3 ga yetsa adminlarga bildirishnoma).
+ */
+async function noteJobFailure(key: string, code: string): Promise<void> {
+  const k = `auto:jobfail:${key}`;
+  const n = await redis.incr(k);
+  if (n === 1) await redis.expire(k, 600);
+  if (n < 20) return;
+  await redis.del(k);
+  const now = clock.now();
+  const rows = await prisma.$queryRaw<Array<{ consecutiveFailures: number }>>`
+    UPDATE "AutomationRule" SET "consecutiveFailures" = "consecutiveFailures" + 1,
+      "lastError" = ${code}, "lastErrorAt" = ${now}, "lastRunStatus" = 'FAILED', "updatedAt" = ${now}
+    WHERE key = ${key} RETURNING "consecutiveFailures"`;
+  if ((rows[0]?.consecutiveFailures ?? 0) >= 3) await notifyFailing(key, code, now);
 }
 
 /** 6.4.10: 3 ta ketma-ket `FAILED` → adminlarga `AUTOMATION_RULE_FAILING` (12 soatda bir marta). */

@@ -2,7 +2,13 @@ import { DelayedError, type Job, type JobsOptions, type Worker } from 'bullmq';
 import { logger } from '../../../lib/logger.js';
 import { createNamedWorker, getNamedQueue } from '../../../lib/queue.js';
 import { getCompanyTimezone } from '../../settings/settings.service.js';
-import { getRule, listRules, onRuleRegistered, type RuleDefinition, type RuleJobData } from './registry.js';
+import {
+  getRule,
+  listRules,
+  onRuleRegistered,
+  type RuleDefinition,
+  type RuleJobData,
+} from './registry.js';
 import { clock } from './state.js';
 
 /**
@@ -51,10 +57,7 @@ export async function scheduleRuleJob(
   );
 }
 
-export type Processor = (
-  def: RuleDefinition<unknown>,
-  job: Job,
-) => Promise<{ rescheduleAt: Date } | unknown>;
+export type Processor = (def: RuleDefinition<unknown>, job: Job) => Promise<unknown>;
 
 let processor: Processor | null = null;
 
@@ -90,7 +93,10 @@ async function startWorker(def: RuleDefinition<unknown>): Promise<Worker | null>
   });
   w.on('failed', (job, err) => {
     if (err instanceof DelayedError) return;
-    logger.error({ err, key: def.key, job: job?.id, attempts: job?.attemptsMade }, 'automation job xato');
+    logger.error(
+      { err, key: def.key, job: job?.id, attempts: job?.attemptsMade },
+      'automation job xato',
+    );
   });
   w.on('closed', () => workers.delete(def.key));
   workers.set(def.key, w);
