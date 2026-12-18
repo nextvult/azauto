@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  canAccessCrm,
   ERROR_CODES,
   loginField,
   normalizeLogin,
   PERMISSIONS,
   ROLE_PERMISSIONS,
-  ROLES,
   SETTINGS_REGISTRY,
   userCreateBody,
 } from './index.js';
@@ -24,23 +22,31 @@ describe('ruxsatlar (0.3)', () => {
         'clients.merge',
         'clients.moveToWholesale',
         'orders.create',
+        // 4-modul (4.20)
+        'products.read',
+        'invoices.create',
+        'receipts.manage',
+        'priceLists.create',
         'settings.readPublic',
         'users.readBasic',
+        // --- 5-modul --- (5.20)
+        'payroll.readOwn',
+        'schedule.read',
+        // 7-modul (7.14)
+        'dashboard.read',
+        'search.global',
+        // 8-modul (8.6)
+        'shop.orders',
       ].sort(),
     );
-    // S.5.2 (1-modul): segment almashtirish yo'nalishi rolga qarab farq qiladi.
+    // S.5.2 (1-modul): segment almashtirish yo'nalishi rolga qarab farq qiladi; 4.20: optom
+    // menejer hamma optom buyurtmani va nasiyaga to'lovni boshqaradi.
     expect([...ROLE_PERMISSIONS.WHOLESALE_MANAGER].sort()).toEqual(
       [...ROLE_PERMISSIONS.OPERATOR]
         .filter((p) => p !== 'clients.moveToWholesale')
-        .concat('clients.moveToRetail')
+        .concat('clients.moveToRetail', 'orders.readAll', 'orders.wholesalePayments')
         .sort(),
     );
-  });
-
-  it("MASTER va COURIER — bo'sh to'plam, CRM'ga kirmaydi", () => {
-    expect(ROLE_PERMISSIONS.MASTER.size).toBe(0);
-    expect(ROLE_PERMISSIONS.COURIER.size).toBe(0);
-    expect(ROLES.filter(canAccessCrm)).toEqual(['ADMIN', 'OPERATOR', 'WHOLESALE_MANAGER']);
   });
 });
 

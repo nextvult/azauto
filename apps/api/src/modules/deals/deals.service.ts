@@ -679,6 +679,16 @@ export async function ensureActiveDealForOrder(
         });
         await publish(tx, 'deal.reopened', { dealId: active.id, clientId }, { to: vis });
       }
+      // 4.17.2: `OPEN` va `stageId` berilgan bo'lsa — shu bosqichga (optom buyurtma, 4.9.1).
+      if (input.stageId && active.status !== 'SPAM') {
+        const cur = await tx.deal.findUniqueOrThrow({
+          where: { id: active.id },
+          select: { status: true, stageId: true },
+        });
+        if (cur.status === 'OPEN' && cur.stageId !== input.stageId) {
+          await changeDealStage(active.id, { stageId: input.stageId }, actor, { tx });
+        }
+      }
       if (input.amount != null) await update(tx, active.id, { amount: input.amount });
       return { dealId: active.id };
     }

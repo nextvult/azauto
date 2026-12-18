@@ -1,5 +1,4 @@
 import {
-  canAccessCrm,
   normalizeLogin,
   passwordField,
   permissionsOf,
@@ -57,7 +56,7 @@ export async function login(input: LoginBody, client: ClientInfo) {
     ? await verifyPassword(user.passwordHash, input.password)
     : await verifyDummy(input.password);
 
-  if (!user || !passwordOk || !user.isActive || !canAccessCrm(user.role)) {
+  if (!user || !passwordOk || !user.isActive) {
     await registerFailure(client.ip);
     // Tranzaksiyasiz (0.8.2): faqat login matni, parolsiz.
     await writeAudit(prisma, metaFromClient(client, null), {

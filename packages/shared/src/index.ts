@@ -8,3 +8,11 @@ export * from './messages.js';
 export * from './tasks.js';
 export * from './notifications.js';
 export * from './i18n/push.js';
+export * from './catalog.js';
+export * from './sales.js';
+// --- 5-modul ---
+export * from './staff.js';
+// --- 7-modul ---
+export * from './analytics.js';
+// --- 8-modul ---
+export * from './shop.js';

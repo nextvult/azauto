@@ -87,7 +87,7 @@ Manba: `../03-xabarlar-kanallar.md` (to'liq), `../01-umumiy-rollar-sozlamalar.md
 | `templateId` | uuid? | Tayyor javobdan qo'yilgan bo'lsa (analitika uchun) |
 | `interventionId` | uuid? | Aralashuv yozuvi (2.8) |
 | `ownerIdAtReceive` | uuid? | Faqat `IN` xabarda: xabar kelgan paytdagi `Client.ownerId` (5-modul jarimasi uchun; keyin mas'ul o'zgarsa ham o'zgarmaydi) |
-| `purpose` | string? | Avto va tizim xabarining maqsadi: `STAGE_AUTO_MESSAGE`, `NIGHT_AUTOREPLY`, `STALE_LEAD_FINAL`, `FORM_SMS`, `ORDER_DELIVERED`, `REMINDER_SMS`, `TG_NOT_FOUND`, `DELIVERY_STATUS`, `RECEIPT_CONFIRMED` |
+| `purpose` | string? | Avto va tizim xabarining maqsadi: `STAGE_AUTO_MESSAGE`, `NIGHT_AUTOREPLY`, `STALE_LEAD_FINAL`, `FORM_SMS`, `ORDER_DELIVERED`, `REMINDER_SMS`, `TG_NOT_FOUND`, `RECEIPT_CONFIRMED` |
 | `ownerIdAtSend` | uuid? | Xodim boshqa mas'ulning mijoziga yozgan bo'lsa, o'sha mas'ul. Pufak ostida «↪ mas'ul: Ism» |
 | `starredAt`, `starredById` | | Muhim xabar (★), jamoa uchun umumiy |
 | `occurredAt` | timestamptz | Xabar vaqti: kiruvchida kanal bergan vaqt, qolganlarida yaratilgan vaqt. Tartib shu bo'yicha |
@@ -694,7 +694,7 @@ interface FileStorage {   // lib/storage.ts (egasi 0-modul), S.2.4
 ```
 - Drayverlar: `local` (`FILES_DIR/files/…`) va `s3` (S3 mos: `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`). Tanlov `.env STORAGE_DRIVER`. Ikkalasi bir xil testlardan o'tadi.
 - Kalit: `files/{yyyy}/{mm}/{uuid}`. Foydalanuvchi bergan fayl nomi kalitga **kirmaydi** (yo'l bilan bog'liq hujumlar bo'lmaydi).
-- **`File` jadvali va `files` servisi 2-modulda** (`modules/files/`, S.2.4). Boshqa modullar (katalog, prays, qo'ng'iroq yozuvlari) faylni faqat shu servis orqali yaratadi va o'qiydi:
+- **`File` jadvali va `files` servisi 2-modulda** (`modules/files/`, S.2.4). Boshqa modullar (do'kon bannerlari, prays, qo'ng'iroq yozuvlari) faylni faqat shu servis orqali yaratadi va o'qiydi:
 ```ts
 createFileFromStream(input: {
   stream: Readable; name: string; mime?: string;            // mime berilmasa tarkibdan aniqlanadi
@@ -711,7 +711,7 @@ signFileUrl(id, actor, o?: { ttlSec? }): Promise<string>;                // PRIV
 publicFileUrl(id, variant?: 'original' | 'preview'): string;             // PUBLIC: /api/public/files/:id
 deleteFile(id, opts?): Promise<void>;                                     // yumshoq
 ```
-- `FilePurpose`: `CHAT_UPLOAD`, `INBOUND_MEDIA`, `CALL_RECORDING`, `AUTO_MESSAGE`, `PRICE_LIST`, `CATALOG_IMAGE`, `SHOP_BANNER`, `APK`, `SYSTEM`.
+- `FilePurpose`: `CHAT_UPLOAD`, `INBOUND_MEDIA`, `CALL_RECORDING`, `AUTO_MESSAGE`, `PRICE_LIST`, `SHOP_BANNER`, `APK`, `SYSTEM`.
 - Eski `source` (`UPLOAD` | `INBOUND` | `SYSTEM`) o'rniga `purpose` ishlatiladi.
 
 ### 2.11.2. Jadval `File`
@@ -719,7 +719,7 @@ deleteFile(id, opts?): Promise<void>;                                     // yum
 
 ### 2.11.3. Yuklash — `POST /api/v1/files`
 - `multipart/form-data`, bitta `file` maydoni, ixtiyoriy `clientId`, `asVoice` (bool). Fayl oqim bilan (busboy) to'g'ridan-to'g'ri saqlash joyiga yoziladi, xotiraga to'liq yuklanmaydi. Bir vaqtda SHA-256 va hajm hisoblanadi.
-- **Limit:** `Setting files.maxUploadBytes` (standart **8 MB**, manba 2.6). Limitdan oshsa oqim to'xtatiladi, yozilgan qism o'chiriladi → `413 FILE_TOO_LARGE`. Boshqa modullar o'z yo'lida boshqa limit beradi (masalan katalog 35 MB).
+- **Limit:** `Setting files.maxUploadBytes` (standart **8 MB**, manba 2.6). Limitdan oshsa oqim to'xtatiladi, yozilgan qism o'chiriladi → `413 FILE_TOO_LARGE`. Boshqa modullar o'z yo'lida boshqa limit beradi.
 - **Tur:** MIME birinchi baytlardan aniqlanadi (`file-type`), brauzer aytgan turga ishonilmaydi. Bajariladigan fayllar (`exe`, `msi`, `bat`, `cmd`, `com`, `scr`, `ps1`, `vbs`, `jar`, `sh`) → `400 FILE_TYPE_FORBIDDEN`.
 - `kind` turdan aniqlanadi (`image/*` → `IMAGE` va h.k.; `asVoice` + audio → `VOICE`).
 - Rasm uchun worker 480 px WebP ko'rinish (`previewKey`) tayyorlaydi va o'lchamini yozadi.
@@ -743,7 +743,7 @@ deleteFile(id, opts?): Promise<void>;                                     // yum
 - Qayta urinish: **6 marta**, kechikish 1,5 s dan 9 s gacha o'sib boradi (manba 2.2: «buzilgan rasm qolib ketmasin»). Oxirida `FAILED`; UI «fayl yuklanmadi» ko'rsatadi.
 
 ### 2.11.6. Ochiq fayllar — `GET /api/public/files/:id?v=preview`
-- Faqat `visibility = PUBLIC` fayllar (katalog rasmlari, do'kon bannerlari, logotip). `PRIVATE` fayl uchun `404`.
+- Faqat `visibility = PUBLIC` fayllar (do'kon bannerlari, logotip). `PRIVATE` fayl uchun `404`.
 - Tokensiz va sessiyasiz ochiladi; `v=preview` — 480 px ko'rinish, `v` berilmasa asl fayl.
 - Javob sarlavhasi: `Cache-Control: public, max-age=86400`. `X-Content-Type-Options: nosniff` va 2.11.4 dagi `Content-Disposition` qoidalari o'zgarmaydi.
 - Havolani `publicFileUrl(id, variant?)` yasaydi (S.2.4).
@@ -881,7 +881,7 @@ Kanonik nom va imzolar S.3.3 da; bu yerda qisqacha. Hamma yozuvchi servis oxirgi
 | `processInboundEvent(accountId, event, opts) → { messageId?, clientId?, isNewClient?, duplicate }` — `message`, `status`, `readUpTo`, `edited`, `deleted` turlari (eski `updateMessageStatus` va boshqa `apply*` shu servis ichida) | 9 (inbound worker) |
 | `sendSystemMessage({ clientId, authorType, purpose, target?, allowedChannels?, windowSafetyHours?, text?, fileId?, payload?, idempotencyKey }, opts) → { status: 'QUEUED', message } \| { status: 'SKIPPED', reason }` (2.7.7) | 3, 4, 6, 8, 9 |
 | `sendMessageAsUser({ actor, clientId, text, fileIds?, target?, idempotencyKey }, opts) → { sent: true, messages } \| { sent: false, reason }` (2.7.7) | 4 |
-| `canSendToClient(clientId, { channels? }) → { canSend, reason? }` | 4, 8 |
+| `canSendToClient(clientId, { channels? }) → { canSend, reason? }` | 4 |
 | `isChannelConnected(channel, segment?) → boolean` | 6 |
 | `saveSystemMessage` (2.16.2) | 3, 4, 6, 8, 9 |
 | `upsertCallMessage({ callId, accountId, clientId, dealId?, direction, result, durationSec?, userId?, recordingFileId?, at }, opts)` | 9 |
@@ -1001,7 +1001,7 @@ enum MessageStatus { QUEUED SENT DELIVERED READ FAILED }
 enum ComposeMode { MESSAGE NOTE ADMIN_NOTE }
 enum FileKind { IMAGE VIDEO AUDIO VOICE FILE STICKER }
 enum FileStatus { PENDING READY FAILED }
-enum FilePurpose { CHAT_UPLOAD INBOUND_MEDIA CALL_RECORDING AUTO_MESSAGE PRICE_LIST CATALOG_IMAGE SHOP_BANNER APK SYSTEM }
+enum FilePurpose { CHAT_UPLOAD INBOUND_MEDIA CALL_RECORDING AUTO_MESSAGE PRICE_LIST SHOP_BANNER APK SYSTEM }
 enum FileVisibility { PRIVATE PUBLIC }
 enum InterventionKind { MESSAGE CALL }
 enum TranscriptStatus { PENDING DONE FAILED }
@@ -1329,3 +1329,7 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday qilinadi; mo'rt joylar to'g'ri lo
 32. Testlar uchun: jadvallarni tozalashdan oldin worker'lar pauza qilinadi (`pauseWorkers`). Aks holda `TRUNCATE` fonda qayta urinayotgan ish bilan deadlock beradi.
 33. **Mijoz bo'yicha yagona qulf** (15.12.2026, sessiya tekshiruvida topilgan deadlock'dan keyin). Bitta mijozning `Message`, `Conversation` va `Deal` qatorlariga yozadigan har tranzaksiya avval `Client` qatorini qulflaydi (`lockClient`), qulf tartibi hamma joyda bir xil: `Client` → `Deal` → `Conversation`. Bu yuborish worker'iga (`markSent`, `failMessage`) va kanal holat hodisalariga (`status`, `readUpTo`, `edited`, `deleted`) ham tegishli. Sabab: worker xabarni kanalga yuborib bo'lgach, natijani saqlash paytida mijozning yangi xabari bilan deadlock (`40P01`) bo'lardi, ish qayta urinilib, xabar mijozga ikki marta ketishi mumkin edi.
 34. Mijoz qatori `FOR UPDATE` emas, `FOR NO KEY UPDATE` bilan qulflanadi (1-modul ham). `FOR UPDATE` tashqi kalit tekshiruvini (`FOR KEY SHARE`) to'sadi: `Conversation` qatori bitta tranzaksiyada ikki marta yangilansa PostgreSQL FK'ni qayta tekshiradi va qulfda kutib qoladi. Mijoz qatori bazadan o'chirilmaydi (faqat `deletedAt`), shuning uchun kuchsizroq qulf yetarli.
+
+### Loyiha egasi qarori (16.12.2026)
+35. **16.12.2026, loyiha egasi qarori:** Katalog (FMSI) va kuryer/yetkazish moduli loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shu sababli `FilePurpose.CATALOG_IMAGE` va xabar maqsadi `DELIVERY_STATUS` (kuryer «yo'lda/yetkazildi» xabari) olib tashlandi.
+36. **S.1.2 istisnosi, 5-modul ehtiyoji:** `listInboundForPenalty` (javob jarimasi uchun) o'zgartirildi. Oy `occurredAt` bo'yicha olinadi (indeks uchun `createdAt >= from − 1 kun`); javob = `FAILED`/`FORM_SMS` va `CALL`/`EVENT` bo'lmagan chiquvchi xabar yoki gaplashilgan qo'ng'iroq (5-modul 5.12.6, 5.17.2).

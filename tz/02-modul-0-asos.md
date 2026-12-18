@@ -25,8 +25,6 @@ Rollar tizimda **qotirilgan** (enum), lekin har rolning ruxsatlari bitta joyda (
 | `ADMIN` | Admin | ✓, cheklanmagan qurilma | Ikkalasi; almashtirgich bilan |
 | `OPERATOR` | Operator | ✓ | Faqat `RETAIL` |
 | `WHOLESALE_MANAGER` | Optom menejer | ✓ | Faqat `WHOLESALE` |
-| `MASTER` | Usta | ✗ (faqat bot, keyin) | — |
-| `COURIER` | Kuryer | ✗ (faqat bot, keyin) | — |
 
 0.2.1. Xodimning segmenti rolidan kelib chiqadi: `OPERATOR` → `RETAIL`, `WHOLESALE_MANAGER` → `WHOLESALE`. `ADMIN` uchun segment so'rovda `X-Segment` sarlavhasi bilan beriladi (standart `RETAIL`). Admin bo'lmagan xodim `X-Segment` yuborsa, u e'tiborga olinmaydi.
 
@@ -49,13 +47,7 @@ Rollar tizimda **qotirilgan** (enum), lekin har rolning ruxsatlari bitta joyda (
 | `audit.read` | ✓ | — | — | Audit jurnali |
 | `segment.switch` | ✓ | — | — | `X-Segment` bilan segment almashtirish |
 
-0.3.2. Ruxsatlar to'plami: `type Permission = typeof PERMISSIONS[number]`, `ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>>`. `MASTER` va `COURIER`ning CRM ruxsati bo'sh to'plam. Bot orqali kelgan xodim actor'ining ruxsatlari: `ROLE_PERMISSIONS[role] ∪ BOT_PERMISSIONS[role]`. `BOT_PERMISSIONS` CRM yo'llarida ishlatilmaydi, servis ichida `assertPermission(actor, key)` bilan tekshiriladi (13-shartnomalar.md S.5.3):
-
-| Rol | Kalitlar |
-|---|---|
-| `COURIER` | `courier.self`, `attendance.self` |
-| `MASTER` | `master.self`, `attendance.self` |
-| `OPERATOR`, `WHOLESALE_MANAGER`, `ADMIN` | — (CRM ruxsatlari yetarli) |
+0.3.2. Ruxsatlar to'plami: `type Permission = typeof PERMISSIONS[number]`, `ROLE_PERMISSIONS: Record<Role, ReadonlySet<Permission>>`.
 
 0.3.3. Middleware: `requirePermission(...keys)`. Hammasi bo'lishi shart (AND). Bo'lmasa `403 FORBIDDEN`.
 
@@ -148,8 +140,7 @@ Ketma-ketlik:
 3. Xodim topilmasa ham **soxta argon2 tekshiruvi** bajariladi. Javob vaqti bir xil bo'ladi, login borligini vaqtdan bilib bo'lmaydi.
 4. Quyidagi hollarda xato bir xil: `401 AUTH_INVALID_CREDENTIALS` va urinish hisobi oshadi:
    - xodim yo'q, parol noto'g'ri;
-   - xodim o'chirilgan yoki faol emas;
-   - rol `MASTER` yoki `COURIER`.
+   - xodim o'chirilgan yoki faol emas.
 5. Muvaffaqiyatda: IP hisobi tozalanadi; `auth.multiDevice` ruxsati bo'lmasa, shu xodimning **shu `deviceType`dagi** ochiq sessiyalari `REPLACED` sababi bilan yopiladi va ularga `session.revoked` socket hodisasi yuboriladi (0.6.8); yangi sessiya yaratiladi; `lastLoginAt` yangilanadi; audit yoziladi.
 6. Javob `200`: `{ accessToken, expiresIn: 900, user: { id, name, role, segment, permissions, locale } }` + `rt` cookie.
 
@@ -286,7 +277,7 @@ HTTP sarlavhalari (middleware, 13-shartnomalar.md S.2.13): har javobda `X-App-Ve
 ## 0.10. Prisma sxema (0-modul)
 
 ```prisma
-enum Role { ADMIN OPERATOR WHOLESALE_MANAGER MASTER COURIER }
+enum Role { ADMIN OPERATOR WHOLESALE_MANAGER }
 enum Segment { RETAIL WHOLESALE }
 enum DeviceType { WEB MOBILE }
 enum SettingScope { GLOBAL RETAIL WHOLESALE }
@@ -367,7 +358,7 @@ model AuditLog {
 
 **Kirish**
 - [ ] `" Ali  Valiyev "` bilan yaratilgan xodim `"ali valiyev"` bilan kira oladi
-- [ ] Noto'g'ri parol, yo'q login, faol emas, `MASTER` va `COURIER` — hammasi bir xil `401 AUTH_INVALID_CREDENTIALS`
+- [ ] Noto'g'ri parol, yo'q login, faol emas — hammasi bir xil `401 AUTH_INVALID_CREDENTIALS`
 - [ ] Bir IP'dan 8 xato urinishdan keyin 9-urinish (to'g'ri parol bilan ham) `429` qaytaradi; muvaffaqiyatli kirish hisobni tozalaydi
 - [ ] Operator `WEB`dan ikkinchi marta kirsa, birinchi sessiya keyingi so'rovda `401 AUTH_SESSION_REPLACED` oladi; `MOBILE` sessiyasi tirik qoladi
 - [ ] Admin 3 ta `WEB`dan kirsa, hammasi ishlaydi
@@ -405,8 +396,9 @@ model AuditLog {
 Umumiy qoida: **manbada qanday yozilgan bo'lsa, shunday qilinadi; o'zimizdan qo'shimcha cheklov qo'yilmaydi.**
 1. Sessiya kirgan paytdan **14 kun** amal qiladi, 0.6.1 dagidek.
 2. Admin qurilmalari soni **cheklanmaydi**.
-3. Rollar manbadagi **5 ta** rol (0.2). Dinamik rol yo'q.
+3. Rollar manbadagi rollar (0.2), Usta va Kuryersiz (5-qaror). Dinamik rol yo'q.
 4. Ombor bu loyihaga **kirmaydi**. `WAREHOUSE_*` qurilma turlari qo'shilmaydi.
+5. **16.12.2026, loyiha egasi qarori:** `MASTER` (Usta) va `COURIER` (Kuryer) rollari va ularning bot ruxsatlari (`BOT_PERMISSIONS`: `courier.self`, `master.self`, `attendance.self`) loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas.
 
 ## 0.14. Umumiy infratuzilma
 0-modul boshqa modullar kutadigan umumiy qatlamni beradi (13-shartnomalar.md S.2, S.3.1):

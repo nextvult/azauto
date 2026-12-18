@@ -332,12 +332,5 @@ export async function* exportClientRows(ctx: {
 }
 
 /** 7.9.2: formula in'ektsiyasidan himoya; telefon `+998…` va manfiy son buzilmaydi. */
-export function csvCell(v: string): string {
-  let s = v;
-  if (/^[=@\t\r]/.test(s) || /^[+-](?![\d\s])/.test(s)) s = `'${s}`;
-  return /[",\r\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
-export function csvLine(values: readonly string[]): string {
-  return `${values.map(csvCell).join(',')}\r\n`;
-}
+// 7-modul (7.9.7): yagona CSV yordamchisi `lib/csv.ts` da.
+export { csvCell, csvLine } from '../../lib/csv.js';

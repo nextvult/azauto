@@ -13,6 +13,7 @@ import { upsertVehicleModels } from '../src/modules/clients/clients.service.js';
 import { ensureTestChannel } from '../src/modules/conversations/accounts.service.js';
 import { ensureDefaultTemplates } from '../src/modules/conversations/templates.service.js';
 import { ensureDefaultStages } from '../src/modules/pipeline/pipeline.service.js';
+import { ensureDefaultWarehouse } from '../src/modules/sales/catalog.service.js';
 import { updateSettings } from '../src/modules/settings/settings.service.js';
 
 const file = process.env.SEED_SETTINGS_FILE ?? 'prisma/seed.settings.json';
@@ -141,9 +142,16 @@ async function seedConversations() {
   }
 }
 
+/** 4.5.1.1: ombor bo'lmasa bitta `MAIN` «Asosiy ombor» (ikkala segment uchun standart). */
+async function seedSales() {
+  const w = await ensureDefaultWarehouse();
+  console.log(`Standart ombor: ${w.id}.`);
+}
+
 async function main() {
   await seedCrm();
   await seedConversations();
+  await seedSales();
   if (!existsSync(file)) {
     console.log(
       `${file} yo'q — hamma sozlamalar standart qiymatda (${Object.keys(SETTINGS_REGISTRY).length} ta kalit).`,
