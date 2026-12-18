@@ -229,3 +229,22 @@ Manba: 7 sinovchi (96 topilma) va 8 tuzatuvchi hisobotlari. Frontend tomoni tuza
 ### Moslovchi (2026-12-18, `origin/miraziz` merge'idan keyin): BACKEND / LOYIHA EGASI UCHUN
 - **Qaror kerak — buyurtmadagi yetkazish maydonlari.** Frontendning «Buyurtmalar» qismida «Kuryerga berish» oynasi (`orders/components/CourierDialog.tsx`), buyurtmada `delivery {state: onRoad|delivered|returned|pickup, courier, zone, collect}` va namunada `couriers`/`zones` ro'yxatlari bor (tarjimalar `orders.json`: `courier.*`, `drawer.toCourier`, `new.noteRetail`). tz/06 (4.25, 48-qaror) bo'yicha kuryer va yetkazish yozuvlari loyihaga kirmaydi; `Order` sxemasida faqat `deliveredAt`, `deliveredById` va `DELIVERED` holati qolgan. Tasdiqlansa, frontenddan ham olib tashlanadi.
 - Ma'lumot uchun: `AUTH_NO_CRM_ACCESS` (usta/kuryer uchun oldindan tayyorlangan, backendda bo'lmagan) frontenddan olib tashlandi; `canAccessCrm` o'rniga eksport kerak emas (vazifa egasi `ROLES`, `ROLE_SEGMENT` va `tasks.readAll` bilan tekshiriladi).
+
+### TZ o'zgarishi taklifi (2026-12-18): saytni soddalashtirish — LOYIHA EGASI UCHUN
+Sabab: Abdulloh «saytdan foydalanish juda murakkab» dedi va yangi dizayn so'radi. TZ F.1.1 bo'yicha dizaynni frontend o'zi tanlamaydi, shuning uchun hech narsa o'zgartirilmadi: uch agent (Ko'ruvchi-1…3) saytni brauzerda (1440 va 390, admin va operator) ko'rib chiqdi. Quyida faqat loyiha egasi qarori kerak bo'lgan bandlar.
+
+**1. Frontendda bor-u TZ'da yo'q (16.12 da Abdulloh talabi bilan qo'shilgan; TZ'ga qaytarish taklif qilinadi):**
+- `/control` («Xodim nazorati») sahifasi F.8.2 yo'llar jadvalida yo'q. Tablari: Tizim holati (TZ'da `/settings/system`), Aralashuvlar jurnali (TZ'da sozlamalarda; hozir ikki joyda), Suhbat murabbiyi (9-modul), Ogohlantirishlar (6-modul qoidasi), «Xodimlar bugun».
+- Analitikaning alohida ichki sahifalari (`/analytics/sales|funnel|staff`): manba va TZ'da bitta sahifa.
+- Xodimlar va oylik 6 tab, yo'llari `/staff/*` va `/payroll/*`: F.8.2 da `/staff` va `/staff/payroll`. Admin uchun «Mening oyligim» (TZ 5.12.1: oylik faqat operator va optom menejerga).
+- «Yangi buyurtma» 5 bosqichli: manbada (04, 2.2) bitta oyna.
+- Ish stolining `/dashboard/{team,stats}` ichki sahifalari; operatorga «Tizim holati» bloki ko'rinadi (F.12.6: faqat admin).
+
+**2. Xatti-harakat yoki nom o'zgarishi (TZ'da aniqlash kerak):**
+- Menyu: «SAVDO» guruhi ichida «Savdo» bandi, brendda «Dona savdo» — bitta so'z uch ma'noda. Bandni «Voronka» yoki «Bitimlar» deb atash (manba 3.1 nomiga bog'liq).
+- «Yangi kelganlar» uch joyda (menyu sanog'i, doska tabi, Suhbatlar banneri va chipi): bitta navbatga birlashtirish.
+- Yuqori paneldagi «+ Buyurtma» tugmasi operator rolida ko'rinishi kerakmi.
+- Operator ish stolida «Jamoa» va «Statistika» ni ko'radimi (7-modul).
+
+**3. Frontend o'zi TZ ichida qila oladigan soddalashtirishlar (ruxsat so'raladi, chunki hajmi katta va ko'rinishni o'zgartiradi):** sahifa nomi bitta joyda (hozir yuqori panel + `PageHeader` + kartochka); doimiy izoh matnlarini olib tashlash; bitta tab qatori va takror «Ochish» kartalarini olib tashlash; `ui/` da yagona `Tabs`, `Segmented`, `FilterBar` (hozir tablarning 4 xil ko'rinishi); qizil rang faqat shoshilinch sanoqqa; «Sotildi/Sotilmadi» bir nom bilan va ochiq tugma sifatida; «Vazifa yo'q» belgisi o'rniga «+ Vazifa»; «Qabul qilish» dan keyin chat ochilishi (F.8.6 yo'l qo'yadi); sozlamalar «Ro'yxatlar» da yig'iladigan bo'limlar va bitta «Saqlash»; telefonda jadval o'rniga qator-kartochka.
+
