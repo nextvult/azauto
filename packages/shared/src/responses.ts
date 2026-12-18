@@ -1,12 +1,6 @@
 import { z } from 'zod';
 import { CUSTOM_FIELD_TYPES, STAGE_ROLES } from './crm.js';
-import {
-  DEVICE_TYPES,
-  LOCALES,
-  REVOKE_REASONS,
-  ROLES,
-  SEGMENTS,
-} from './roles.js';
+import { DEVICE_TYPES, LOCALES, REVOKE_REASONS, ROLES, SEGMENTS } from './roles.js';
 
 /**
  * Server JAVOB sxemalari (frontend so'rovi №1; F.3.2, F.4.6).

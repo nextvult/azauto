@@ -40,7 +40,8 @@ export const get: RequestHandler = async (req, res) => {
 export const changeStage: RequestHandler = async (req, res) => {
   const { params, body } = validated(req, stageRequest);
   const r = await deals.changeDealStage(params.id, body, actorOf(req));
-  res.json(deals.dealView(r.deal));
+  // `result`: `STATE_CHANGED` bo'lsa hech narsa o'zgarmagan (1.7.1, `expectedFromStageId`).
+  res.json({ ...deals.dealView(r.deal), result: r.result });
 };
 
 export const win: RequestHandler = async (req, res) => {

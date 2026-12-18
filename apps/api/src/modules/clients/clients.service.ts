@@ -264,6 +264,20 @@ export async function createClient(actor: Actor, body: ClientCreateBody) {
   return getClientCard(actor, clientId);
 }
 
+/** `GET /clients/:id/vehicles` (F.8.1): mijoz avtomobillari. */
+export async function listClientVehicles(actor: Actor, clientId: string) {
+  const c = await prisma.client.findFirst({
+    where: { id: clientId, segment: actor.segment, deletedAt: null },
+    select: { id: true },
+  });
+  if (!c) throw new AppError('CLIENT_NOT_FOUND');
+  const items = await prisma.clientVehicle.findMany({
+    where: { clientId },
+    orderBy: { createdAt: 'asc' },
+  });
+  return { items };
+}
+
 // --- Karta (1.14.1) ---
 
 export async function getClientCard(actor: Actor, clientId: string) {
@@ -298,7 +312,17 @@ export async function getClientCard(actor: Actor, clientId: string) {
       },
     },
   });
-  if (!c) throw new AppError('CLIENT_NOT_FOUND');
+  if (!c) {
+    // Birlashtirilgan karta: frontend asosiy kartaga yo'naltiradi.
+    const merged = await prisma.client.findFirst({
+      where: { id: clientId, segment: actor.segment, mergedIntoId: { not: null } },
+      select: { mergedIntoId: true },
+    });
+    throw new AppError(
+      'CLIENT_NOT_FOUND',
+      merged?.mergedIntoId ? { details: { mergedIntoId: merged.mergedIntoId } } : {},
+    );
+  }
   const [defs, owner, closed, complaints, requests] = await Promise.all([
     listFieldDefs(c.segment),
     c.ownerId ? getBasicUsers([c.ownerId]) : Promise.resolve([]),

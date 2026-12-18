@@ -372,6 +372,8 @@ export interface ContactTaskInput {
   type: 'FOLLOW_UP' | 'REPLY';
   dueAt: Date;
   ownerId: string;
+  /** `true` bo'lsa mavjud vazifaning mas'uli saqlanadi (`ownerId` faqat yangi vazifa uchun). */
+  preserveOwner?: boolean;
   /** `undefined` — mavjud matn o'zgarmaydi. */
   text?: string | null;
   origin: TaskOrigin;
@@ -455,7 +457,7 @@ export async function setContactTask(
     const data: Prisma.TaskUncheckedUpdateInput = {
       type: input.type,
       dueAt: input.dueAt,
-      ownerId: input.ownerId,
+      ...(input.preserveOwner ? {} : { ownerId: input.ownerId }),
       ...(input.text !== undefined ? { text: input.text } : {}),
       ...(dueChanged ? { duePushSentAt: null } : {}),
       ...(input.sourceMessageId ? { sourceMessageId: input.sourceMessageId } : {}),

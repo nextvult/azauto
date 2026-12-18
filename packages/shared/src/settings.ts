@@ -61,7 +61,10 @@ export const coreSettings = {
     scope: 'GLOBAL',
     public: true,
     section: 'company',
-    schema: z.url().max(2000).nullable(),
+    schema: z
+      .url({ protocol: /^https?$/ })
+      .max(2000)
+      .nullable(),
     default: null,
   }),
   'company.timezone': define({
@@ -187,52 +190,66 @@ export const crmSettings = {
       {
         code: 'NO_ANSWER',
         nameUz: 'Javob bermadi',
+        nameRu: 'Не ответил',
         requiresComment: false,
         requiresProduct: false,
       },
       {
         code: 'WILL_THINK',
         nameUz: "O'ylab ko'raman dedi",
+        nameRu: 'Сказал, что подумает',
         requiresComment: false,
         requiresProduct: false,
       },
       {
         code: 'PRICE',
         nameUz: "Narxi to'g'ri kelmadi",
+        nameRu: 'Цена не подошла',
         requiresComment: false,
         requiresProduct: false,
       },
       {
         code: 'NOT_NEEDED_NOW',
         nameUz: 'Hozir kerak emas ekan',
+        nameRu: 'Сейчас не нужно',
         requiresComment: false,
         requiresProduct: false,
       },
       {
         code: 'TERMS',
         nameUz: 'Shartlari mos kelmadi',
+        nameRu: 'Условия не подошли',
         requiresComment: false,
         requiresProduct: false,
       },
       {
         code: 'BOUGHT_ELSEWHERE',
         nameUz: 'Boshqa joydan oldi',
+        nameRu: 'Купил в другом месте',
         requiresComment: false,
         requiresProduct: false,
       },
       {
         code: 'OUT_OF_STOCK',
         nameUz: "Tovar yo'q edi",
+        nameRu: 'Товара не было',
         requiresComment: false,
         requiresProduct: true,
       },
       {
         code: 'JUST_ASKED_PRICE',
         nameUz: "Shunchaki narx so'radi",
+        nameRu: 'Просто спросил цену',
         requiresComment: false,
         requiresProduct: false,
       },
-      { code: 'OTHER', nameUz: 'Boshqa sabab', requiresComment: true, requiresProduct: false },
+      {
+        code: 'OTHER',
+        nameUz: 'Boshqa sabab',
+        nameRu: 'Другая причина',
+        requiresComment: true,
+        requiresProduct: false,
+      },
     ],
   }),
   'clients.regions': define({
