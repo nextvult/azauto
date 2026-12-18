@@ -122,7 +122,7 @@ export const coreSettings = {
     scope: 'GLOBAL',
     public: false,
     section: 'audit',
-    schema: z.number().int().min(1).max(3650),
+    schema: z.number().int().min(30).max(3650),
     default: 365,
   }),
 };
@@ -151,7 +151,7 @@ const uniqueStrings = (list: string[]) => new Set(list).size === list.length;
 export const crmSettings = {
   'leads.unsortedEnabled': define({
     scope: 'SEGMENT',
-    public: false,
+    public: true,
     section: 'leads',
     schema: z.boolean(),
     default: true,

@@ -121,13 +121,17 @@ export async function login(input: LoginBody, client: ClientInfo) {
     body: {
       accessToken,
       expiresIn: ACCESS_TOKEN_TTL_SECONDS,
+      // `GET /auth/me` bilan bir xil shakl (F.4.2).
       user: {
         id: user.id,
+        login: user.login,
         name: user.name,
         role: user.role,
         segment: await resolveSegment(user.role, permissions, undefined),
         permissions: [...permissions],
         locale: user.locale,
+        extension: user.extension,
+        phone: user.phone,
       },
     },
     refresh: { token: refreshToken, expiresAt } satisfies IssuedRefresh,
