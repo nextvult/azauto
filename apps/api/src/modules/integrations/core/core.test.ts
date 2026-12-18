@@ -45,6 +45,10 @@ describe('maxfiy kalitlar (9.2.2)', () => {
     expect(enc).not.toContain('abc');
     expect(decryptSecrets(enc, aadOf('a', 'PBX'))).toEqual({ token: 'abc' });
     expect(() => decryptSecrets(enc, aadOf('b', 'PBX'))).toThrow();
+    // Qisqartirilgan GCM tegi (4 bayt) qabul qilinmaydi.
+    const parts = enc.split('.');
+    parts[3] = Buffer.from(parts[3]!, 'base64url').subarray(0, 4).toString('base64url');
+    expect(() => decryptSecrets(parts.join('.'), aadOf('a', 'PBX'))).toThrow();
   });
 
   it('kalit almashtirish: eski kalit bilan o`qiladi, rotate yangisiga o`tkazadi', async () => {
@@ -189,6 +193,32 @@ describe('webhook qabul qilish (9.2.3)', () => {
       .post(`/api/v1/integrations/inbox/${failedId}/retry`)
       .set(bearer(admin.accessToken));
     expect(retry.status).toBeLessThan(300);
+  });
+
+  it("admin qayta urinishi ishni darhol navbatga qo`yadi (jobId'da ':' yo`q) va qayta ishlaydi", async () => {
+    let ok = false;
+    registerInboxHandler('test-retry', () =>
+      ok ? Promise.resolve() : Promise.reject(new Error('hali emas')),
+    );
+    const { inserted } = await intake('test-retry', null, [{ dedupeKey: 'r1', payload: {} }]);
+    const id = inserted[0]!;
+    await waitFor(
+      async () =>
+        (await prisma.webhookInbox.findUniqueOrThrow({ where: { id } })).status === 'FAILED',
+      8000,
+    );
+    ok = true;
+    const admin = await createAndLogin('ADMIN');
+    const r = await api()
+      .post(`/api/v1/integrations/inbox/${id}/retry`)
+      .set(bearer(admin.accessToken));
+    expect(r.status).toBe(200);
+    // Eski kodda `add` xato berib, qator 2 daqiqalik tekshiruvgacha PENDING qolardi.
+    await waitFor(
+      async () =>
+        (await prisma.webhookInbox.findUniqueOrThrow({ where: { id } })).status === 'DONE',
+      5000,
+    );
   });
 });
 

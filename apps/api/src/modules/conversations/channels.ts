@@ -159,7 +159,9 @@ export interface ChannelAdapter {
   send(req: OutboundSendRequest): Promise<SendResult>;
   preflight?(
     req: OutboundSendRequest,
-  ): { ok: true; warnings: string[]; mode?: string } | { ok: false; reason: FailReason };
+  ):
+    | { ok: true; warnings: string[]; mode?: string }
+    | { ok: false; reason: FailReason; detail?: string };
   verifyWebhook?(req: RawWebhookRequest, account: ChannelAccountView): boolean | WebhookChallenge;
   parseWebhook?(req: RawWebhookRequest, account: ChannelAccountView): Promise<InboundEvent[]>;
   fetchMedia?(

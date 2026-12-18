@@ -8,6 +8,7 @@ import { domainEvents } from '../../../lib/domainEvents.js';
 import { prisma } from '../../../lib/prisma.js';
 import { registerSmsService, type SmsService } from '../../../lib/sms.js';
 import { loadAccount, type ChannelAccountView } from '../../conversations/channels.js';
+import { updateSettings } from '../../settings/settings.service.js';
 import { fakeResponse, HttpError } from '../core/http.js';
 import { createIntegration } from '../core/integrations.service.js';
 import { pausedFor } from '../core/rateLimit.js';
@@ -369,6 +370,36 @@ describe('Handoff (9.4.5)', () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({ kind: 'TG_NOT_FOUND_LINK', phone: '+998901234567' });
     expect(calls[0]!.text).toContain('https://t.me/company_acc');
+    // Standart matn sozlamada (kodda emas).
+    expect(calls[0]!.text).toContain("Telegram'da yozishing");
+
+    // Admin matnni bo'shatsa — avtomatik SMS yo'q.
+    await updateSettings(
+      [
+        {
+          key: 'sms.templates',
+          value: {
+            formDay: '',
+            formNight: '',
+            tgNotFound: '',
+            orderDelivered: '',
+            padReminder: '',
+          },
+          scope: 'GLOBAL',
+        },
+      ],
+      { actorId: null },
+    );
+    await domainEvents.emit('message.failed', {
+      messageId: '00000000-0000-4000-8000-000000000002',
+      clientId: c.id,
+      authorType: 'USER',
+      channel: 'TELEGRAM',
+      accountId: null,
+      reason: 'RECIPIENT_NOT_FOUND',
+    });
+    await new Promise((r) => setTimeout(r, 300));
+    expect(calls).toHaveLength(1);
   });
 });
 

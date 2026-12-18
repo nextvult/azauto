@@ -43,6 +43,13 @@ export interface OutboundJobData {
 
 const JOBS_HASH = 'outbound:jobs';
 
+/** `WINDOW_EXPIRED` ning kanalga xos `detail`i (9.28; 9.6.6, 9.7, 9.8.3). */
+const WINDOW_DETAIL: Partial<Record<string, string>> = {
+  INSTAGRAM: 'IG_WINDOW_CLOSED',
+  MESSENGER: 'MSG_WINDOW_CLOSED',
+  WHATSAPP: 'WA_WINDOW_CLOSED',
+};
+
 /** Commit'dan keyin chaqiriladi. Birinchi ish `jobId = batchId`, qayta yuborishda yangi ID. */
 export async function enqueueOutbound(
   batchId: string,
@@ -256,9 +263,16 @@ async function sendOne(
         include: { externalRefs: { select: { externalId: true } } },
       })
     : null;
-  if (caps.replyWindow) {
+  // --- 9-modul --- (9.6.6): oxirgi kiruvchi Instagram **izohi** bo'lsa 24/168 soat oynasi
+  // qo'llanmaydi — izohga javob muddatini (7 kun) adapter o'zi tekshiradi.
+  const lastIsIgComment =
+    m.channel === 'INSTAGRAM' &&
+    !!(lastInbound?.payload as { igComment?: unknown } | null | undefined)?.igComment;
+  // Kanalga xos sabab (9.28): «24 soatlik muddat o'tgan».
+  const windowDetail = (m.channel && WINDOW_DETAIL[m.channel]) || null;
+  if (caps.replyWindow && !lastIsIgComment) {
     if (!lastInbound) {
-      await failMessage(m, 'WINDOW_EXPIRED', null);
+      await failMessage(m, 'WINDOW_EXPIRED', windowDetail);
       return { kind: 'done' };
     }
     const age = Date.now() - lastInbound.occurredAt.getTime();
@@ -267,7 +281,7 @@ async function sendOne(
       if (humanAgentHours && age < humanAgentHours * 3600_000 && m.authorType === 'USER') {
         humanAgent = true;
       } else {
-        await failMessage(m, 'WINDOW_EXPIRED', null);
+        await failMessage(m, 'WINDOW_EXPIRED', windowDetail);
         return { kind: 'done' };
       }
     }
@@ -334,7 +348,7 @@ async function sendOne(
   if (adapter.preflight) {
     const pf = adapter.preflight(req);
     if (!pf.ok) {
-      await failMessage(m, pf.reason, null);
+      await failMessage(m, pf.reason, pf.detail ?? null);
       return { kind: 'done' };
     }
     warnings = pf.warnings;

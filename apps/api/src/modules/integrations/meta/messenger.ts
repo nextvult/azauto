@@ -30,7 +30,9 @@ export const messengerAdapter: ChannelAdapter = {
   }),
   send: sendMessenger,
   preflight(req) {
-    return req.to.identity ? { ok: true, warnings: [] } : { ok: false, reason: 'NO_ADDRESS' };
+    return req.to.identity
+      ? { ok: true, warnings: [] }
+      : { ok: false, reason: 'NO_ADDRESS', detail: 'MSG_NO_IDENTITY' };
   },
   parseWebhook(req: RawWebhookRequest, account: ChannelAccountView) {
     return Promise.resolve(parseMessagingItem(asObj(asObj(req.body).item), account));

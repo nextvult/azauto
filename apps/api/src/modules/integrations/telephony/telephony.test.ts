@@ -180,7 +180,9 @@ describe('PBX agent (9.10.3)', () => {
   it('kalit noto`g`ri / yo`q → 401; IP ruxsatsiz → 401; noma`lum ulanish → 404', async () => {
     const { id, key } = await connectPbx();
     const body = { extensions: ['101'] };
-    expect((await api().post(`/api/hooks/pbx/${id}/ring-list`).send(body)).status).toBe(401);
+    const noKey = await api().post(`/api/hooks/pbx/${id}/ring-list`).send(body);
+    expect(noKey.status).toBe(401);
+    expect(noKey.body.error.code).toBe('PBX_AGENT_UNAUTHORIZED');
     expect(
       (await api().post(`/api/hooks/pbx/${id}/ring-list`).set('X-Agent-Key', 'x').send(body))
         .status,

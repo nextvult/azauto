@@ -482,6 +482,34 @@ describe('Instagram (9.6.2–9.6.6)', () => {
     const m2 = await waitStatus(id2, ['SENT', 'FAILED']);
     expect(m2.status).toBe('FAILED');
     expect(m2.failReason).toBe('WINDOW_EXPIRED');
+    expect(m2.failDetail).toBe('IG_WINDOW_CLOSED');
+  });
+
+  it("izohga javob: 24 soatlik yadro oynasi qo'llanmaydi (3 kunlik izoh → ommaviy + shaxsiy javob)", async () => {
+    const appId = await seedMetaApp();
+    await seedIg();
+    await hook(appId, igComment('7101', 'c-7101', 'Narxi qancha?'));
+    await drained();
+    const inMsg = await prisma.message.findFirstOrThrow({
+      where: { channel: 'INSTAGRAM', direction: 'IN' },
+    });
+    const old = new Date(Date.now() - 3 * 86_400_000);
+    await prisma.message.update({ where: { id: inMsg.id }, data: { occurredAt: old } });
+    await prisma.identityChannelState.updateMany({ data: { lastCommentAt: old } });
+    const admin = await createAndLogin('ADMIN');
+    restores.push(setMode('live'));
+    const f = fakeHttp((r) =>
+      r.url.includes('/replies')
+        ? fakeResponse(200, { id: 'reply-1' })
+        : fakeResponse(200, { recipient_id: '7101', message_id: 'mid-pr-1' }),
+    );
+    restores.push(f.restore);
+    const res = await sendAs(admin.accessToken, inMsg.clientId, { text: 'Assalomu alaykum' });
+    expect(res.status).toBeLessThan(300);
+    const id = (res.body.messages?.[0]?.id ?? res.body.message?.id ?? res.body.id) as string;
+    const m = await waitStatus(id, ['SENT', 'FAILED']);
+    expect(m.status).toBe('SENT');
+    expect(f.calls.some((c) => c.url.includes('c-7101/replies'))).toBe(true);
   });
 
   it("sandbox: tashqi HTTP so'rov ketmaydi, SENT + payload.sandbox", async () => {
@@ -735,6 +763,7 @@ describe('WhatsApp (9.8)', () => {
     const id2 = (res2.body.messages?.[0]?.id ?? res2.body.message?.id ?? res2.body.id) as string;
     const m2 = await waitStatus(id2, ['SENT', 'FAILED']);
     expect(m2.failReason).toBe('WINDOW_EXPIRED');
+    expect(m2.failDetail).toBe('WA_WINDOW_CLOSED');
   });
 
   it('simulyatsiya: inbound-message:WHATSAPP → chat', async () => {

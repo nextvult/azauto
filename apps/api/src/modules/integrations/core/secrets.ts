@@ -52,9 +52,14 @@ export function decryptSecrets(payload: string, aad: string): Record<string, str
   const [, keyId, ivB, tagB, encB] = parts as [string, string, string, string, string];
   const key = keyring().keys.get(keyId);
   if (!key) throw new Error(`SECRETS_KEY_UNKNOWN:${keyId}`);
-  const d = createDecipheriv('aes-256-gcm', key, Buffer.from(ivB, 'base64url'));
+  const d = createDecipheriv('aes-256-gcm', key, Buffer.from(ivB, 'base64url'), {
+    authTagLength: 16,
+  });
   d.setAAD(Buffer.from(aad, 'utf8'));
-  d.setAuthTag(Buffer.from(tagB, 'base64url'));
+  // GCM: qisqartirilgan teg qabul qilinmaydi (aks holda soxtalashtirish osonlashadi).
+  const tag = Buffer.from(tagB, 'base64url');
+  if (tag.length !== 16) throw new Error('SECRETS_FORMAT');
+  d.setAuthTag(tag);
   const json = Buffer.concat([d.update(Buffer.from(encB, 'base64url')), d.final()]).toString(
     'utf8',
   );

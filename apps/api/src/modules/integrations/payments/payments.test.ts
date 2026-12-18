@@ -395,6 +395,52 @@ describe('Payme JSON-RPC (rasmiy ssenariylar)', () => {
   });
 });
 
+describe('Payme: tekshiruvchi tuzatishlari', () => {
+  it("GetStatement Payme vaqti (`time`) bo'yicha; Payme'da 12 soatdan eski yangi Create → -31008", async () => {
+    const a = await createAndLogin('ADMIN');
+    const c = await connectPayme(a.accessToken);
+    const inv = await makeInvoice(a.accessToken, 'PAYME');
+    const params = { amount: tiyin(inv), account: { invoice_id: inv.id } };
+    const stale = await rpc(c.id, 'CreateTransaction', {
+      ...params,
+      id: 'old-1',
+      time: Date.now() - PAYME_TIMEOUT_MS - 1000,
+    });
+    expect(stale.body.error.code).toBe(-31008);
+    expect(await prisma.paymeTransaction.count({ where: { paymeId: 'old-1' } })).toBe(0);
+    expect((await invoiceRow(inv.id)).status).toBe('NEW');
+
+    const paymeTime = Date.now() - 3 * 3600_000;
+    const ok = await rpc(c.id, 'CreateTransaction', { ...params, id: 'st-1', time: paymeTime });
+    expect(ok.body.result.state).toBe(1);
+    const inRange = await rpc(c.id, 'GetStatement', { from: paymeTime - 1, to: paymeTime + 1 });
+    expect(inRange.body.result.transactions).toHaveLength(1);
+    expect(inRange.body.result.transactions[0]).toMatchObject({ id: 'st-1', time: paymeTime });
+    // Bizning `create_time` oralig'i — Payme vaqti bo'yicha bu oraliqqa tushmaydi.
+    const ours = ok.body.result.create_time as number;
+    const out = await rpc(c.id, 'GetStatement', { from: ours - 1000, to: ours + 1000 });
+    expect(out.body.result.transactions).toHaveLength(0);
+  });
+
+  it("xom so'rov WebhookInbox'ga (DONE) yoziladi; avtorizatsiyasiz so'rov yozilmaydi", async () => {
+    const a = await createAndLogin('ADMIN');
+    const c = await connectPayme(a.accessToken);
+    const inv = await makeInvoice(a.accessToken, 'PAYME');
+    const params = { amount: tiyin(inv), account: { invoice_id: inv.id } };
+    await rpc(c.id, 'CheckPerformTransaction', params, 'yomon-kalit');
+    expect(await prisma.webhookInbox.count({ where: { provider: 'payme' } })).toBe(0);
+    await rpc(c.id, 'CreateTransaction', { ...params, id: 'ib-1', time: Date.now() });
+    const rows = await prisma.webhookInbox.findMany({ where: { provider: 'payme' } });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ integrationId: c.id, status: 'DONE' });
+    expect(rows[0]!.dedupeKey.startsWith('CreateTransaction:ib-1:')).toBe(true);
+    expect(rows[0]!.payload).toMatchObject({
+      request: { method: 'CreateTransaction' },
+      response: { result: { state: 1 } },
+    });
+  });
+});
+
 // =====================================================================
 // Click
 // =====================================================================
@@ -822,5 +868,82 @@ describe('Click (9.17.3)', () => {
         invoiceId: payInv.id,
       }),
     );
+  });
+});
+
+describe('Click: tekshiruvchi tuzatishlari', () => {
+  it("complete paytida hisob bekor qilingan → -9 va urinish CANCELLED; imzoli so'rov inbox'da", async () => {
+    const a = await createAndLogin('ADMIN');
+    const c = await connectClick(a.accessToken);
+    const inv = await makeInvoice(a.accessToken, 'CLICK');
+    await clickHook(
+      c.id,
+      'prepare',
+      clickForm({ invoiceId: inv.id, amount: '400000', action: '0', secret: 'boshqa' }),
+    );
+    expect(await prisma.webhookInbox.count({ where: { provider: 'click' } })).toBe(0);
+    const p = await clickHook(
+      c.id,
+      'prepare',
+      clickForm({ clickTransId: 'x-1', invoiceId: inv.id, amount: '400000', action: '0' }),
+    );
+    expect(p.body.error).toBe(0);
+    await prisma.invoice.update({ where: { id: inv.id }, data: { status: 'CANCELLED' } });
+    const done = await clickHook(
+      c.id,
+      'complete',
+      clickForm({
+        clickTransId: 'x-1',
+        invoiceId: inv.id,
+        amount: '400000',
+        action: '1',
+        prepareId: String(p.body.merchant_prepare_id),
+      }),
+    );
+    expect(done.body.error).toBe(-9);
+    expect(
+      (await prisma.clickTransaction.findUniqueOrThrow({ where: { clickTransId: 'x-1' } })).status,
+    ).toBe('CANCELLED');
+    const rows = await prisma.webhookInbox.findMany({
+      where: { provider: 'click' },
+      orderBy: { receivedAt: 'asc' },
+    });
+    expect(rows.map((r) => r.dedupeKey.split(':').slice(0, 2).join(':'))).toEqual([
+      'prepare:x-1',
+      'complete:x-1',
+    ]);
+    expect(rows[1]!.payload).toMatchObject({ response: { error: -9 } });
+  });
+
+  it("parallel qaytarish: Click'ga bitta so'rov, bitta muvaffaqiyat", async () => {
+    const a = await createAndLogin('ADMIN');
+    const c = await connectClick(a.accessToken);
+    const inv = await makeInvoice(a.accessToken, 'CLICK');
+    const p = await clickHook(
+      c.id,
+      'prepare',
+      clickForm({ clickTransId: 'pr-1', invoiceId: inv.id, amount: '400000', action: '0' }),
+    );
+    await clickHook(
+      c.id,
+      'complete',
+      clickForm({
+        clickTransId: 'pr-1',
+        invoiceId: inv.id,
+        amount: '400000',
+        action: '1',
+        prepareId: String(p.body.merchant_prepare_id),
+      }),
+    );
+    const http = fakeHttp(async () => {
+      await new Promise((r) => setTimeout(r, 150));
+      return fakeResponse(200, { error_code: 0 });
+    });
+    cleanups.push(http.restore);
+    const url = '/api/v1/integrations/click/payments/pr-1/reversal';
+    const rs = await Promise.all([1, 2, 3].map(() => api().post(url).set(bearer(a.accessToken))));
+    expect(rs.filter((r) => r.status === 200)).toHaveLength(1);
+    expect(http.calls).toHaveLength(1);
+    expect((await invoiceRow(inv.id)).status).toBe('CANCELLED');
   });
 });

@@ -20,7 +20,7 @@ import {
   toView,
 } from '../core/integrations.service.js';
 import { verifyPaymeAuth } from '../core/signature.js';
-import { withPayLock } from './lock.js';
+import { recordPaymentRequest, withPayLock } from './lock.js';
 
 /**
  * Payme Merchant API (9.17.2). Payme bizga JSON-RPC bilan murojaat qiladi (pull modeli):
@@ -178,7 +178,8 @@ async function checkPerform(p: Record<string, unknown>) {
 async function createTransaction(integrationId: string, p: Record<string, unknown>) {
   const paymeId = str(p, 'id');
   const amount = num(p, 'amount');
-  num(p, 'time');
+  const paymeTime = num(p, 'time');
+  if (!Number.isSafeInteger(paymeTime) || paymeTime < 0) throw new PaymeError(-32600, 'time');
   const invoiceId = invoiceIdOf(p);
   return withPayLock(invoiceId, async () => {
     const ex = await prisma.paymeTransaction.findUnique({ where: { paymeId } });
@@ -193,6 +194,8 @@ async function createTransaction(integrationId: string, p: Record<string, unknow
       }
       return { create_time: n(ex.createTime), transaction: ex.id, state: ex.state };
     }
+    // Payme hujjati: tranzaksiya Payme'da yaratilganiga 12 soatdan oshgan bo'lsa — qabul qilinmaydi.
+    if (Date.now() - paymeTime >= PAYME_TIMEOUT_MS) throw new PaymeError(-31008, 'time');
     await checkInvoice(invoiceId, amount);
     const active = await prisma.paymeTransaction.findFirst({
       where: { invoiceId, state: STATE_CREATED },
@@ -214,6 +217,7 @@ async function createTransaction(integrationId: string, p: Record<string, unknow
           amountTiyin: BigInt(amount),
           state: STATE_CREATED,
           createTime: BigInt(Date.now()),
+          paymeTime: BigInt(paymeTime),
         },
       });
       return { create_time: n(t.createTime), transaction: t.id, state: t.state };
@@ -290,17 +294,22 @@ async function checkTransaction(integrationId: string, p: Record<string, unknown
   };
 }
 
+/**
+ * `GetStatement`: Payme hujjati bo'yicha oraliq Payme'dagi yaratilish vaqti (`time`) bo'yicha
+ * olinadi va javobdagi `time` ham Payme vaqti (bizning `create_time` emas).
+ */
 async function getStatement(integrationId: string, p: Record<string, unknown>) {
   const from = num(p, 'from');
   const to = num(p, 'to');
+  if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to)) throw new PaymeError(-32600);
   const rows = await prisma.paymeTransaction.findMany({
-    where: { integrationId, createTime: { gte: BigInt(from), lte: BigInt(to) } },
-    orderBy: { createTime: 'asc' },
+    where: { integrationId, paymeTime: { gte: BigInt(from), lte: BigInt(to) } },
+    orderBy: { paymeTime: 'asc' },
   });
   return {
     transactions: rows.map((t) => ({
       id: t.paymeId,
-      time: n(t.createTime),
+      time: n(t.paymeTime),
       amount: n(t.amountTiyin),
       account: { invoice_id: t.invoiceId },
       create_time: n(t.createTime),
@@ -321,12 +330,15 @@ export async function handlePaymeRpc(input: {
   invalidJson: boolean;
 }): Promise<RpcResponse> {
   const id = isObj(input.body) ? input.body.id : null;
+  let authed = false;
+  let out: RpcResponse | undefined;
   try {
     const row = await getIntegrationCached(input.integrationId);
     if (!row || row.kind !== 'PAYME' || row.status === 'DISABLED') throw new PaymeError(-32504);
     const s = await loadSecrets(row);
     const keys = row.testMode ? [s.testKey || s.key || ''] : [s.key ?? ''];
     if (!verifyPaymeAuth(input.authorization, keys)) throw new PaymeError(-32504);
+    authed = true;
     if (input.invalidJson) throw new PaymeError(-32700);
     const body = input.body;
     if (!isObj(body) || typeof body.method !== 'string' || !isObj(body.params)) {
@@ -356,12 +368,26 @@ export async function handlePaymeRpc(input: {
       default:
         throw new PaymeError(-32601, body.method.slice(0, 50));
     }
-    return { jsonrpc: '2.0', id, result };
+    out = { jsonrpc: '2.0', id, result };
   } catch (err) {
-    if (err instanceof PaymeError) return rpcError(id, err);
-    logger.error({ err, integrationId: input.integrationId }, 'Payme so‘rovi xatosi');
-    return rpcError(id, new PaymeError(-32400));
+    if (err instanceof PaymeError) out = rpcError(id, err);
+    else {
+      logger.error({ err, integrationId: input.integrationId }, 'Payme so‘rovi xatosi');
+      out = rpcError(id, new PaymeError(-32400));
+    }
   }
+  // 9.2.3: sinxron protokol ham xom so'rovni `WebhookInbox`ga yozadi (tekshiruv uchun);
+  // avtorizatsiyadan o'tmagan so'rov saqlanmaydi.
+  if (authed) {
+    const b = isObj(input.body) ? input.body : {};
+    const params = isObj(b.params) ? b.params : {};
+    await recordPaymentRequest('payme', input.integrationId, {
+      key: `${typeof b.method === 'string' ? b.method.slice(0, 50) : '?'}:${typeof params.id === 'string' ? params.id.slice(0, 100) : ''}`,
+      request: input.body ?? null,
+      response: 'error' in out ? { error: out.error.code } : { result: out.result },
+    });
+  }
+  return out;
 }
 
 // --- Adapter (4-modul registri) ---

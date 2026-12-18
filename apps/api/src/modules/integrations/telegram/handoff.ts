@@ -19,7 +19,6 @@ import type { IdentityRef } from '../../conversations/channels.js';
 
 const CODE_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ23456789';
 const NIL_UUID = '00000000-0000-0000-0000-000000000000';
-const DEFAULT_TG_NOT_FOUND_SMS = "Assalomu alaykum! Biz bilan Telegram'da yozishing: {link}";
 
 export function handoffCode(): string {
   let s = '';
@@ -174,9 +173,14 @@ export async function tryHandoff(input: {
   });
 }
 
-/** SMS matni (`sms.templates.tgNotFound`, bo'sh bo'lsa standart) `{link}` bilan. */
-export async function tgLinkSmsText(link: string): Promise<string> {
-  const tpl = (await getSetting('sms.templates')).tgNotFound.trim() || DEFAULT_TG_NOT_FOUND_SMS;
+/**
+ * SMS matni `{link}` bilan. Matn faqat `Setting sms.templates.tgNotFound`dan (standart qiymati
+ * sozlamalar registrida — kompaniyaga xos matn kodda emas). Bo'sh bo'lsa `null`: avtomatik SMS
+ * yuborilmaydi (Eskiz'da tasdiqlanmagan matn baribir rad etiladi).
+ */
+export async function tgLinkSmsText(link: string): Promise<string | null> {
+  const tpl = (await getSetting('sms.templates')).tgNotFound.trim();
+  if (!tpl) return null;
   return tpl.includes('{link}') ? tpl.replace(/\{link\}/g, link) : `${tpl} ${link}`;
 }
 
@@ -199,6 +203,7 @@ export function registerTgNotFoundListener(): void {
       });
       const phone = client?.phones[0]?.e164;
       if (!client || !phone) return;
+      if (!(await getSetting('sms.templates')).tgNotFound.trim()) return;
       let link: HandoffLink;
       try {
         link = await createHandoff(client, {
@@ -213,7 +218,7 @@ export function registerTgNotFoundListener(): void {
         refId: p.messageId,
         clientId: client.id,
         phone,
-        text: await tgLinkSmsText(link.url),
+        text: (await tgLinkSmsText(link.url)) ?? link.url,
         purpose: 'TG_NOT_FOUND',
       });
       if (r.status !== 'QUEUED') return;

@@ -379,6 +379,7 @@ CREATE TABLE "PaymeTransaction" (
     "amountTiyin" BIGINT NOT NULL,
     "state" INTEGER NOT NULL,
     "createTime" BIGINT NOT NULL,
+    "paymeTime" BIGINT NOT NULL,
     "performTime" BIGINT,
     "cancelTime" BIGINT,
     "reason" INTEGER,
@@ -541,6 +542,9 @@ CREATE INDEX "PaymeTransaction_invoiceId_state_idx" ON "PaymeTransaction"("invoi
 
 -- CreateIndex
 CREATE INDEX "PaymeTransaction_createTime_idx" ON "PaymeTransaction"("createTime");
+
+-- CreateIndex
+CREATE INDEX "PaymeTransaction_integrationId_paymeTime_idx" ON "PaymeTransaction"("integrationId", "paymeTime");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "PaymeTransaction_invoice_active_key" ON "PaymeTransaction"("invoiceId") WHERE (state = 1);
