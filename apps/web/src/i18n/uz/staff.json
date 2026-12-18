@@ -70,9 +70,7 @@
   },
   "roleShort": {
     "operator": "Operator (dona)",
-    "wholesale": "Optom menejer",
-    "master": "Usta",
-    "courier": "Kuryer"
+    "wholesale": "Optom menejer"
   },
   "team": {
     "statsLabel": "Bugungi davomat (namuna)",
@@ -99,15 +97,12 @@
     "all": "Hammasi",
     "ADMIN": "Admin",
     "OPERATOR": "Operator",
-    "WHOLESALE_MANAGER": "Optom",
-    "MASTER": "Usta",
-    "COURIER": "Kuryer"
+    "WHOLESALE_MANAGER": "Optom"
   },
   "legend": {
     "label": "Davomat usuli ranglari",
     "title": "Davomat:",
     "auto": "Wi‑Fi / GPS",
-    "bot": "Telegram bot",
     "admin": "Admin",
     "off": "O'chirilgan"
   },
@@ -121,13 +116,11 @@
     "never": "hali kirmagan",
     "kind": {
       "auto": "Avtomatik davomat",
-      "bot": "Telegram bot orqali",
       "admin": "Admin",
       "off": "O'chirilgan"
     },
     "kindHint": {
       "auto": "Wi‑Fi yoki GPS",
-      "bot": "keldim / ketdim",
       "admin": "avtomatik davomat yo'q",
       "off": "CRM'ga kira olmaydi"
     },
@@ -195,8 +188,6 @@
     "roles": {
       "OPERATOR": "Operator (dona)",
       "WHOLESALE_MANAGER": "Optom menejer",
-      "MASTER": "Usta (faqat Telegram bot)",
-      "COURIER": "Kuryer (faqat Telegram bot)",
       "ADMIN": "Admin"
     },
     "extension": "Ichki raqam",
@@ -207,7 +198,6 @@
     "inactive": "O'chirilgan",
     "phone": "Telefon",
     "phoneHint": "Xalqaro shaklda, masalan +998901234567",
-    "botBanner": "Usta va kuryer CRM'ga kira olmaydi, ular faqat Telegram bot orqali ishlaydi. Saqlagach «Botga ulash» havolasi (15 daqiqa amal qiladi) beriladi.",
     "access": "CRM'ga kirish",
     "login": "Login",
     "loginPlaceholder": "masalan: dilnoza",

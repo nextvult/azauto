@@ -79,8 +79,7 @@ export function navParentOf(pathname: string): string | null {
 // Katalog (FMSI), Pochta hisoblash, Kuryer va usta — foydalanuvchi qarori bilan olib tashlandi
 // (2026-12-16); Tovar bazasi o'shanda Katalog tabidan menyu punktiga aylandi.
 //
-// Ruxsatlar (manba 01 § 2.2 va 3.1; kalitlar `@azauto/shared` `PERMISSIONS`). Usta va kuryer
-// CRM'ga kirmaydi (ruxsatlari bo'sh, backend kirishni rad etadi) — ular uchun marshrut yo'q.
+// Ruxsatlar (manba 01 § 2.2 va 3.1; kalitlar `@azauto/shared` `PERMISSIONS`).
 //   hamma CRM roli (kalitsiz): Ish stoli (+ ichki), Suhbatlar, Savdo, Tovar bazasi, Vazifalar,
 //     Bajarilganlar, Mijozlar (+ karta), Bildirishnomalar
 //   `orders.create` (admin, operator, optom): Buyurtmalar, Yangi buyurtma, To'lovlar

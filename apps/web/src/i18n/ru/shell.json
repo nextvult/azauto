@@ -43,9 +43,7 @@
   "roles": {
     "ADMIN": "Админ",
     "OPERATOR": "Оператор",
-    "WHOLESALE_MANAGER": "Оптовый менеджер",
-    "MASTER": "Мастер",
-    "COURIER": "Курьер"
+    "WHOLESALE_MANAGER": "Оптовый менеджер"
   },
   "forbidden": {
     "title": "Нет доступа",

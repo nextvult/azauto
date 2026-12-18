@@ -26,7 +26,6 @@ export type PayrollIconName =
   | 'oy'
   | 'wifi'
   | 'joy'
-  | 'telegram'
   | 'info'
   | 'koz'
   | 'chat'
@@ -147,12 +146,6 @@ const PATHS: Record<PayrollIconName, ReactNode> = {
     <>
       <path d="M12 22s7.5-6.5 7.5-12.5a7.5 7.5 0 0 0-15 0C4.5 15.5 12 22 12 22z" />
       <circle cx="12" cy="9.5" r="2.8" />
-    </>
-  ),
-  telegram: (
-    <>
-      <path d="M21.5 3.5L2.5 11l5.5 2 2 6.5 3-4 5 3.5z" />
-      <path d="M8 13l8-5.5-5.5 7.5" />
     </>
   ),
   info: (

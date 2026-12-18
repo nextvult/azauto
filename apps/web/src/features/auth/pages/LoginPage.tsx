@@ -7,7 +7,6 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { errorMessage, isApiError, mapFieldErrors } from '@/api/errors';
 import { useLocale, useTheme } from '@/app/preferences';
-import { i18n } from '@/i18n';
 import { Banner, Button, Field, Input } from '@/ui';
 import { useLoginMutation } from '../api';
 import { BrandMark } from '../BrandMark';
@@ -38,15 +37,6 @@ const loginForm = z.object({
 type LoginForm = z.infer<typeof loginForm>;
 const LOGIN_MAX = loginBody.shape.login.maxLength ?? 200;
 const PASSWORD_MAX = loginBody.shape.password.maxLength ?? 1024;
-
-/**
- * Server xatosi matni. `AUTH_NO_CRM_ACCESS` — CRMga kira olmaydigan rol (usta, kuryer): backend bu
- * kodni hali qaytarmaydi (hozir `AUTH_INVALID_CREDENTIALS`), qo'shilganda matn tayyor (D-05).
- */
-function loginErrorText(e: unknown): string {
-  if (isApiError(e) && e.code === 'AUTH_NO_CRM_ACCESS') return i18n.t('auth:login.noCrmAccess');
-  return errorMessage(e);
-}
 
 export default function LoginPage(): ReactNode {
   const { t } = useTranslation(['account', 'auth', 'common', 'errors', 'shell']);
@@ -111,7 +101,7 @@ export default function LoginPage(): ReactNode {
 
   // Sanoq tugagach blok xabari ham olinadi (tugma ochiladi).
   const shownError =
-    formError && (blocked || !isBlockMessage(formError)) ? loginErrorText(formError) : null;
+    formError && (blocked || !isBlockMessage(formError)) ? errorMessage(formError) : null;
 
   return (
     <div className="login-page">

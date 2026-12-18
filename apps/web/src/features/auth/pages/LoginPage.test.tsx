@@ -173,15 +173,6 @@ describe('T9: login formasi', () => {
     expect(screen.queryByText("Login yoki parol noto'g'ri.")).not.toBeInTheDocument();
   });
 
-  it('D-05: AUTH_NO_CRM_ACCESS (usta, kuryer) — tushunarli matn', async () => {
-    server.use(http.post(`${API}/auth/login`, () => apiError(403, 'AUTH_NO_CRM_ACCESS')));
-    const { user } = renderLogin();
-    await user.type(loginInput(), 'usta');
-    await user.type(passwordInput(), 'parol-123');
-    await user.click(submitButton());
-    expect(await screen.findByRole('alert')).toHaveTextContent('Bu rol CRMga kira olmaydi.');
-  });
-
   it('validatsiya: ikkala maydon majburiy, so`rov ketmaydi (bo`shliqdan iborat login ham)', async () => {
     const onLogin = vi.fn();
     server.use(

@@ -57,7 +57,6 @@ describe('sana: «16-dek» (G-05, Intl uz oy nomini bermaydi)', () => {
 describe('oylik namunasi ichki mosligi (G-07)', () => {
   it('kam ishlangan vaqt summasi = daqiqa × stavka ÷ kurs (har xodim)', () => {
     for (const e of PAYROLL_DEMO.employees) {
-      if (e.calc.kind !== 'salary') continue;
       const c = e.calc;
       expect(c.underUsd, e.name).toBe(
         Math.round((c.underMin * c.underRate * 100) / PAYROLL_DEMO.rate) / 100,
@@ -67,7 +66,6 @@ describe('oylik namunasi ichki mosligi (G-07)', () => {
 
   it('«Mening oyligim» kunlik grafigi yig‘indisi = sotuvdan ulush', () => {
     const me = PAYROLL_DEMO.employees.find((e) => e.id === PAYROLL_DEMO.me.id)!;
-    if (me.calc.kind !== 'salary') throw new Error('salary');
     const sum = PAYROLL_DEMO.me.daily.reduce((a, d) => a + d.usd, 0);
     expect(Math.round(sum * 100) / 100).toBe(me.calc.salesUsd);
     expect(PAYROLL_DEMO.me.daily.reduce((a, d) => a + d.orders, 0)).toBe(me.calc.salesOrders);

@@ -2,7 +2,21 @@
 
 Har sessiyada avval [`../../FRONTEND.md`](../../FRONTEND.md), keyin shu fayl o'qiladi.
 
-## Hozir: to'liq sinov o'tkazildi va topilgan xatolar tuzatildi (2026-12-16, tun)
+## Hozir: backendning yangi holatiga moslandi, F7 loyiha egasini kutyapti (2026-12-18)
+
+`origin/miraziz` merge qilindi (`85c7e2c`; to'qnashuv faqat `pnpm-lock.yaml`, 2-bo'lim 4-qoida bo'yicha). Backendda endi 0–5, 7, 8 (faqat mobil do'kon) modullar bor.
+
+**Moslash (Moslovchi):** backend `MASTER`/`COURIER` rollarini va `canAccessCrm` ni olib tashlagani uchun merge'dan keyin typecheck (11), lint (1) va 10 test yiqildi. Frontenddan olib tashlandi: shu ikki rol, `canAccessCrm`, `AUTH_NO_CRM_ACCESS` ishlovi, usta va kuryer oyligi hamda davomati (bot orqali «Keldim»), «Usta va kuryer» guruhi, `DELIVERY_*`/`COURIER_INACTIVE`/`MASTER_WORK_PENDING` bildirishnomalari, `delivery.*`/`courier.*`/`master_work.*` socket hodisalari (tz/12 F.16.16). Oylik namunasida 6 xodim (fond $2984.37), `SalaryCalc` da `kind` yo'q; davomat usullari 3 ta (Wi‑Fi, GPS, qo'lda).
+
+**Ochiq (loyiha egasi qarori):** buyurtmadagi «Kuryerga berish» oynasi va kuryer/zona maydonlari saqlandi, lekin backend `Order` sxemasida ular yo'q (tz/06 4.25, 48-qaror) — `BACKENDGA-SOROVLAR.md` oxirida.
+
+**F7 va keyingilari BOSHLANMAGAN:** `FRONTEND.md` boshidagi xabar bo'yicha `main` ga birlashtirish tugaguncha yangi bosqich ochilmaydi; birlashtirishni Miraziz qiladi. Abdulloh `main` ga tegmaydi. Ochilgach tartib: F7 (4-modul) → F8 (5) → F10 (7); F11 (6) va F12 (9) backend tayyor bo'lgach.
+
+**Tekshiruv (2026-12-18, asosiy sessiya qayta o'tkazdi):** `typecheck` toza; `lint` 0 xato (1 eski ogohlantirish — `useVirtualizer`); `test` 151 fayl / 1563 test; `i18n:check` 33 namespace; `prettier` toza. Agent hisobotidan: `build` o'tdi; `size`: ilova 192,0/200 KB, CSS 11,9/12, ochiq forma 97,5/100, forma CSS 5,3/8, eng katta lazy CSS 3,9/4. `settings/lists.test` fokus testi bir marta yiqilgan (beqaror).
+
+**Eslatma:** `Abdulloh` (katta harfli) branchi 2026-12-18 da foydalanuvchi buyrug'i bilan o'chirildi — maket asl nusxasi (`maket/`) endi GitHub'da yo'q; pastdagi `git archive origin/Abdulloh maket` ishlamaydi.
+
+## Oldingi: to'liq sinov o'tkazildi va topilgan xatolar tuzatildi (2026-12-16, tun)
 
 Foydalanuvchi topshirig'i: (1) silliqlik ✔; (2) qolgan ishlar ✔; (3) agentlar bilan har element sinovi ✔; (4) topilgan xatolarni tuzatish ✔; (5) chuqur audit — **foydalanuvchi bekor qildi** («chuqur audit zarur emas»; xavfsizlik qismi oldin bajarilgan).
 

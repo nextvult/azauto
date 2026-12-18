@@ -191,15 +191,14 @@ describe('TaskDialog: yaratish', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("T41: egasi ro'yxati segmentga mos va CRM roli bilan cheklangan; tanlangani yuboriladi", async () => {
+  it("T41: egasi ro'yxati segmentga mos bilan cheklangan; tanlangani yuboriladi", async () => {
     const op = { id: uuid(), name: 'Operator Oliy', role: 'OPERATOR', isActive: true };
     const ws = { id: uuid(), name: 'Optom Menejer', role: 'WHOLESALE_MANAGER', isActive: true };
-    const courier = { id: uuid(), name: 'Kuryer Karim', role: 'COURIER', isActive: true };
     const admin = { id: uuid(), name: 'Admin Adolat', role: 'ADMIN', isActive: true };
     let body: { ownerId?: string } = {};
     server.use(
       http.get(`${API}/users`, () =>
-        HttpResponse.json({ items: [op, ws, courier, admin], nextCursor: null }),
+        HttpResponse.json({ items: [op, ws, admin], nextCursor: null }),
       ),
       http.post(`${API}/tasks`, async ({ request }) => {
         body = (await request.json()) as typeof body;

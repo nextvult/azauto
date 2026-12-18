@@ -1,19 +1,9 @@
-import type { Role } from '@azauto/shared';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Banner, Button, Dialog, Field, Input, Select } from '@/ui';
 import { useStaffDialogForm } from '../form';
 import { Ico } from '../icons';
 import type { StaffMember } from '../types';
-
-/** Usta va kuryer CRM'ga kirmaydi — faqat Telegram bot (maket banneri). */
-const BOT_ONLY: Record<Role, boolean> = {
-  ADMIN: false,
-  OPERATOR: false,
-  WHOLESALE_MANAGER: false,
-  MASTER: true,
-  COURIER: true,
-};
 
 type Props = {
   /** `null` — yangi xodim. */
@@ -28,8 +18,7 @@ type Props = {
 export function StaffDialog({ user, onClose, onDone, open = true }: Props) {
   const { t } = useTranslation('staff');
   const f = useStaffDialogForm(user, () => onDone(!user));
-  const { register, watch } = f.form;
-  const role = watch('role');
+  const { register } = f.form;
   const formId = user ? `st-form-${user.id}` : 'st-form-new';
   const closeRef = useRef<(() => void) | null>(null);
 
@@ -111,12 +100,6 @@ export function StaffDialog({ user, onClose, onDone, open = true }: Props) {
             <Input type="tel" placeholder="+998901234567" {...register('phone')} />
           </Field>
         </div>
-        {BOT_ONLY[role] && (
-          <div className="st-wide st-xm__banner">
-            <Ico name="telegram" />
-            <span>{t('dialog.botBanner')}</span>
-          </div>
-        )}
         <div className="st-xm__group">
           <Ico name="kalit" />
           {t('dialog.access')}

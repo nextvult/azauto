@@ -293,7 +293,6 @@ button.st-chip:hover {
 .st-legend__swatch[data-tone='auto'] {
   background: var(--color-success);
 }
-.st-legend__swatch[data-tone='bot'],
 .st-legend__swatch[data-tone='today'] {
   background: var(--color-accent);
 }
@@ -429,11 +428,6 @@ button.st-chip:hover {
   width: 9px;
   height: 9px;
   color: var(--color-success);
-}
-.st-holat[data-kind='bot'] {
-  background: var(--color-accent-soft);
-  box-shadow: inset 3px 0 0 var(--color-accent);
-  color: var(--color-accent-text);
 }
 .st-holat[data-kind='admin'] {
   box-shadow: inset 3px 0 0 var(--color-border-strong);
@@ -769,8 +763,7 @@ button.st-chip:hover {
 .st-xm__group:not(:first-child) {
   margin-top: 6px;
 }
-.st-xm__group svg,
-.st-xm__banner svg {
+.st-xm__group svg {
   flex: none;
   width: 16px;
   height: 16px;
@@ -784,16 +777,6 @@ button.st-chip:hover {
   flex: 1;
   min-width: 0;
   font-family: var(--font-family-mono);
-}
-.st-xm__banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-2);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
 }
 
 @media (max-width: 1180px) {

@@ -5,7 +5,7 @@ import { round2 } from '../calc';
 import { dayMonth, num } from '../format';
 import type { PayEmployee } from '../types';
 
-export type ActionKind = 'profit' | 'fine' | 'work' | 'close';
+export type ActionKind = 'profit' | 'fine' | 'close';
 
 type Props = {
   kind: ActionKind | null;
@@ -22,11 +22,10 @@ const toNumber = (v: string) => {
   const s = v.replace(/\s/g, '').replace(',', '.');
   return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
 };
-/** Bir amaldagi eng katta summa: dollarda va so'mda (xato kiritishdan himoya). */
+/** Bir amaldagi eng katta summa, dollarda (xato kiritishdan himoya). */
 const MAX_USD = 100_000;
-const MAX_SOM = 1_000_000_000;
 
-/** Hisob kartasidagi amallar oynasi: foyda tuzatish, jarima, ish qo'shish, oyni yopish. */
+/** Hisob kartasidagi amallar oynasi: foyda tuzatish, jarima, oyni yopish. */
 export function ActionDialog({ kind, e, month, onClose, onCloseMonth, onApply }: Props) {
   const { t } = useTranslation('payroll');
   const formId = useId();
@@ -87,10 +86,7 @@ function ActionForm({
   const { t } = useTranslation('payroll');
   const c = e.calc;
   const [text, setText] = useState('');
-  const [extra, setExtra] = useState('');
-  const [amount, setAmount] = useState(
-    c.kind === 'salary' && kind === 'profit' ? String(c.profitUsd) : '',
-  );
+  const [amount, setAmount] = useState(kind === 'profit' ? String(c.profitUsd) : '');
   const [errors, setErrors] = useState<{ text?: string; amount?: string }>({});
   const today = dayMonth(t, new Date());
 
@@ -103,53 +99,29 @@ function ActionForm({
     }
     const n = toNumber(amount);
     const next: typeof errors = {};
-    const needsText = kind === 'fine' || kind === 'work';
-    if (needsText && !text.trim()) next.text = t('action.required');
-    const max = kind === 'work' ? MAX_SOM : MAX_USD;
+    if (kind === 'fine' && !text.trim()) next.text = t('action.required');
     if (!amount.trim() || !Number.isFinite(n) || n <= 0) next.amount = t('action.positive');
-    else if (n > max) next.amount = t('action.tooLarge', { max: num(max) });
+    else if (n > MAX_USD) next.amount = t('action.tooLarge', { max: num(MAX_USD) });
     setErrors(next);
     if (next.text || next.amount) return;
 
-    onApply((target, rate) => {
+    onApply((target) => {
       const tc = target.calc;
-      if (kind === 'profit' && tc.kind === 'salary') tc.profitUsd = round2(n);
+      if (kind === 'profit') tc.profitUsd = round2(n);
       if (kind === 'fine') tc.manual.push({ date: today, reason: text.trim(), usd: round2(n) });
-      if (kind === 'work' && tc.kind === 'master') {
-        tc.works.push({
-          at: today,
-          title: text.trim(),
-          car: extra.trim(),
-          by: target.name.split(' ')[0] ?? '',
-          som: n,
-        });
-        tc.worksCount += 1;
-        tc.worksSom += n;
-        tc.worksUsd = round2(tc.worksSom / rate);
-      }
-      if (kind === 'work' && tc.kind === 'courier') {
-        tc.deliveries.push({ date: today, zone: text.trim(), som: n });
-        tc.delivered += 1;
-        tc.deliveriesUsd = round2(tc.deliveriesUsd + n / rate);
-      }
     });
     toast.success(t(`action.${kind}.done`));
     onClose();
   };
 
-  const workLabel = c.kind === 'courier' ? t('action.work.zone') : t('action.work.name');
   return (
     <form id={formId} className="pr-form" onSubmit={submit} noValidate>
       {kind === 'close' ? (
         <p className="pr-form__text">{t('action.close.text')}</p>
       ) : (
         <>
-          {(kind === 'fine' || kind === 'work') && (
-            <Field
-              label={kind === 'fine' ? t('action.fine.reason') : workLabel}
-              required
-              error={errors.text}
-            >
+          {kind === 'fine' && (
+            <Field label={t('action.fine.reason')} required error={errors.text}>
               <Input
                 value={text}
                 maxLength={200}
@@ -161,26 +133,8 @@ function ActionForm({
               />
             </Field>
           )}
-          {kind === 'work' && c.kind === 'master' && (
-            <Field label={t('action.work.car')}>
-              <Input
-                value={extra}
-                maxLength={100}
-                onChange={(ev) => {
-                  setExtra(ev.target.value);
-                  onDirty();
-                }}
-              />
-            </Field>
-          )}
           <Field
-            label={t(
-              kind === 'work'
-                ? 'action.sumSom'
-                : kind === 'profit'
-                  ? 'action.profit.label'
-                  : 'action.sumUsd',
-            )}
+            label={t(kind === 'profit' ? 'action.profit.label' : 'action.sumUsd')}
             required
             error={errors.amount}
           >

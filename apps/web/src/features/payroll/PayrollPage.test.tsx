@@ -19,8 +19,8 @@ const renderPage = (o: RenderOptions = {}) =>
 describe('/payroll — Oylik va davomat (maket 17, namuna)', () => {
   it('hisob formulasi maketdagi raqamlarni beradi', () => {
     const tot = payTotals(PAYROLL_DEMO.employees, PAYROLL_DEMO.rate);
-    expect(tot.fund).toBe(3434.93);
-    expect(tot.deductions).toBe(52.35);
+    expect(tot.fund).toBe(2984.37);
+    expect(tot.deductions).toBe(49.35);
     const dil = PAYROLL_DEMO.employees.find((e) => e.id === 'dilnoza')!;
     expect(totalUsd(dil, PAYROLL_DEMO.rate)).toBe(509.39);
   });
@@ -31,7 +31,8 @@ describe('/payroll — Oylik va davomat (maket 17, namuna)', () => {
       user: makeAdmin(),
     });
     const table = await screen.findByRole('table', { name: tp('table.title') });
-    expect(within(table).getAllByRole('row').length).toBeGreaterThan(8);
+    // Sarlavha + har xodim + jami qatori.
+    expect(within(table).getAllByRole('row')).toHaveLength(PAYROLL_DEMO.employees.length + 2);
     // Panel boshida yopiq: sahifa bir ekranga sig'adi.
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
@@ -100,9 +101,9 @@ describe('/payroll — Oylik va davomat (maket 17, namuna)', () => {
     const grid = await screen.findByRole('table', {
       name: new RegExp(tp('att.title', { month: '' }).trim().replace('·', '').trim()),
     });
-    expect(within(grid).getByText('Ulug‘bek Tursunov')).toBeInTheDocument();
+    expect(within(grid).getByText('Sardor Aliyev')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: `${tp('att.groups.operator')} 4` }));
-    expect(within(grid).queryByText('Ulug‘bek Tursunov')).not.toBeInTheDocument();
+    expect(within(grid).queryByText('Sardor Aliyev')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: tp('att.mark') }));
     expect(screen.getByRole('dialog', { name: tp('mark.title') })).toBeInTheDocument();
   });

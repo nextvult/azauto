@@ -10,7 +10,7 @@ import tseslint from 'typescript-eslint';
 import azauto from './eslint/boundaries.js';
 
 // `packages/shared/src/roles.ts` dagi ROLES bilan bir xil (lint-rules.test.ts tekshiradi).
-const ROLE_RE = '/^(ADMIN|OPERATOR|WHOLESALE_MANAGER|MASTER|COURIER)$/';
+const ROLE_RE = '/^(ADMIN|OPERATOR|WHOLESALE_MANAGER)$/';
 
 const FETCH_GLOBALS = [
   { name: 'fetch', message: 'F.2.2: tarmoq faqat `@/api/client` orqali (api.get/post…).' },

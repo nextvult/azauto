@@ -3,7 +3,7 @@
 // `queries.ts` dagi `queryFn` almashtiriladi, bu fayl o'chiriladi. Xodimlar ro'yxatining o'zi
 // (ism, rol, login, telefon) — haqiqiy `GET /users` dan.
 
-export type ScheduleRole = 'operator' | 'wholesale' | 'master' | 'courier';
+export type ScheduleRole = 'operator' | 'wholesale';
 
 export type ScheduleMember = {
   id: string;
@@ -54,7 +54,7 @@ const m = (
   norm,
   oklad,
   daysOff,
-  sundayOff: role === 'operator' || role === 'wholesale',
+  sundayOff: true,
 });
 
 export const STAFF_SCHEDULE_DEMO: ScheduleDemo = {
@@ -67,15 +67,10 @@ export const STAFF_SCHEDULE_DEMO: ScheduleDemo = {
     m('nodira', 'Nodira Qodirova', 'operator', '09:00', '19:00', '3 500 000', [21, 28]),
     m('sardor', 'Sardor Aliyev', 'wholesale', '09:00', '18:00', '4 200 000', [20, 25]),
     m('otabek', 'Otabek Nazarov', 'wholesale', '09:00', '18:00', '4 000 000', [23, 30]),
-    m('ulugbek', 'Ulug‘bek Tursunov', 'master', '09:00', '18:00', '0', [21, 28]),
-    m('farhod', 'Farhod Sobirov', 'master', '09:00', '18:00', '0', [22, 29]),
-    m('srahimov', 'Sardor Rahimov', 'courier', '09:00', '19:00', '0', [22, 27]),
-    m('btursunov', 'Bekzod Tursunov', 'courier', '09:00', '19:00', '0', [24, 31]),
-    m('doniyor', 'Doniyor Sodiqov', 'courier', '09:00', '19:00', '0', [23, 30]),
   ],
   stats: {
-    atWork: 9,
-    total: 11,
+    atWork: 4,
+    total: 6,
     late: 1,
     absent: 1,
     off: 1,

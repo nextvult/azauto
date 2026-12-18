@@ -1,7 +1,7 @@
 // Oylik va davomat (maket 17) turlari. Backend moduli hali yo'q: ma'lumot `demo.ts` dan keladi va
 // `queries.ts` orqali beriladi — haqiqiy API paydo bo'lganda faqat `queryFn` almashadi.
 
-export type PayRole = 'operator' | 'wholesale' | 'master' | 'courier';
+export type PayRole = 'operator' | 'wholesale';
 
 /** Javob kechikishi jarimasi (15+ daqiqa). `replyMin: null` — javob berilmagan. */
 export type ReplyFine = { at: string; client: string; replyMin: number | null; usd: number };
@@ -28,7 +28,6 @@ export type SaleOrder = {
 };
 
 export type SalaryCalc = {
-  kind: 'salary';
   okladSom: number;
   salesUsd: number;
   salesOrders: number;
@@ -44,35 +43,11 @@ export type SalaryCalc = {
   restOrders: { count: number; usd: number };
 };
 
-export type MasterWork = { at: string; title: string; car: string; by: string; som: number };
-export type MasterCalc = {
-  kind: 'master';
-  worksCount: number;
-  worksSom: number;
-  worksUsd: number;
-  pendingCount: number;
-  pendingSom: number;
-  manual: ManualFine[];
-  works: MasterWork[];
-};
-
-export type Delivery = { date: string; zone: string; som: number };
-export type CourierCalc = {
-  kind: 'courier';
-  delivered: number;
-  returned: number;
-  onWay: number;
-  deliveriesUsd: number;
-  cashSom: number;
-  manual: ManualFine[];
-  deliveries: Delivery[];
-};
-
 export type PayEmployee = {
   id: string;
   name: string;
   role: PayRole;
-  calc: SalaryCalc | MasterCalc | CourierCalc;
+  calc: SalaryCalc;
 };
 
 export type DayMark = 'ok' | 'kech' | 'yoq' | 'dam' | 'bosh';
@@ -82,7 +57,7 @@ export type AttendanceDay = {
   out?: string;
   /** Ishlagan vaqt, daqiqa. */
   worked?: number;
-  via?: 'wifi' | 'bot' | 'manual';
+  via?: 'wifi' | 'manual';
   late?: number;
   under?: number;
   /** Bugun: hozir ishda (ketish hali yo'q). */
@@ -110,9 +85,7 @@ export type TodayRow = {
   since?: string;
   forMin?: number;
   lateMin?: number;
-  via?: 'wifi' | 'bot';
-  /** Bot orqali kelganda do'kongacha masofa, metr. */
-  distance?: number;
+  via?: 'wifi';
 };
 
 export type ClosedMonth = {

@@ -25,7 +25,7 @@ export function MyPayView({ data }: { data: PayrollData }) {
   const { t } = useTranslation('payroll');
   const e = data.employees.find((x) => x.id === data.me.id);
   const att = data.attendance.find((x) => x.id === data.me.id);
-  if (!e || e.calc.kind !== 'salary' || !att) return null;
+  if (!e || !att) return null;
   const c = e.calc;
   const rate = data.rate;
   const oklad = okladUsd(c, rate);

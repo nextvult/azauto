@@ -43,9 +43,7 @@
   "roles": {
     "ADMIN": "Admin",
     "OPERATOR": "Operator",
-    "WHOLESALE_MANAGER": "Optom menejer",
-    "MASTER": "Usta",
-    "COURIER": "Kuryer"
+    "WHOLESALE_MANAGER": "Optom menejer"
   },
   "forbidden": {
     "title": "Ruxsat yo'q",

@@ -81,9 +81,7 @@
   },
   "roles": {
     "operator": "Operator",
-    "wholesale": "Optom menejer",
-    "master": "Usta",
-    "courier": "Kuryer"
+    "wholesale": "Optom menejer"
   },
   "filter": "Filtr",
   "som": "{{v}} so‘m",
@@ -110,8 +108,8 @@
   "stats": {
     "fund": "Oylik fondi · {{month}}",
     "fundFoot": "{{som}} so‘m · kurs {{rate}} · {{state}}",
-    "base": "Oklad va ishlar",
-    "baseFoot": "oklad {{oklad}} · usta/kuryer {{works}}",
+    "base": "Oklad",
+    "baseFoot": "hisoblangan xodimlar okladi",
     "shares": "Ulushlar",
     "sharesFoot": "sotuvdan {{sales}} · foydadan {{profit}}",
     "deductions": "Ushlanmalar",
@@ -125,15 +123,7 @@
     "wholesale_one": "{{count}} optom",
     "wholesale_few": "{{count}} optom",
     "wholesale_many": "{{count}} optom",
-    "wholesale_other": "{{count}} optom",
-    "master_one": "usta",
-    "master_few": "usta",
-    "master_many": "usta",
-    "master_other": "usta",
-    "courier_one": "kuryer",
-    "courier_few": "kuryer",
-    "courier_many": "kuryer",
-    "courier_other": "kuryer"
+    "wholesale_other": "{{count}} optom"
   },
   "table": {
     "title": "Xodimlar bo‘yicha oylik",
@@ -146,8 +136,8 @@
     "hint_many": "{{month}} oyligi hisoblangan {{count}} xodim. Qatorni bossangiz, pastda shu xodimning hisob kartasi ochiladi.",
     "hint_other": "{{month}} oyligi hisoblangan {{count}} xodim. Qatorni bossangiz, pastda shu xodimning hisob kartasi ochiladi.",
     "employee": "Xodim",
-    "base": "Oklad / ishlar",
-    "baseTip": "Oklad (operator, menejer) yoki bajarilgan ishlar summasi (usta, kuryer)",
+    "base": "Oklad",
+    "baseTip": "Oklad: so‘mdagi oklad ÷ kurs",
     "sales": "Sotuvdan",
     "salesTip": "Sotuvdan ulush: to‘lov summasidan, brend foizi bo‘yicha",
     "profit": "Foydadan",
@@ -163,15 +153,12 @@
     "total": "Jami $",
     "totalTip": "Qo‘lga tegadigan jami oylik, dollarda",
     "totalSom": "Jami so‘m",
-    "works": "ishlar",
-    "worksTip": "Bajarilgan xizmatlar · {{som}} so‘m",
-    "deliveriesTip": "Yetkazishlar · {{som}} so‘m",
     "footer_one": "Jami · hisoblangan {{count}} xodim",
     "footer_few": "Jami · hisoblangan {{count}} xodim",
     "footer_many": "Jami · hisoblangan {{count}} xodim",
     "footer_other": "Jami · hisoblangan {{count}} xodim",
     "formulaTotal": "Jami",
-    "formula": "= oklad + sotuvdan + foydadan − kam ishlangan − (javob + vazifa + qo‘lda jarimalar) + usta/kuryer ishlari ÷ kurs",
+    "formula": "= oklad + sotuvdan + foydadan − kam ishlangan − (javob + vazifa + qo‘lda jarimalar)",
     "rules": "Javob kechikishi $0.50 · vazifa kuniga $0.25, eng ko‘pi $1.00 · foydadan ulush 10%"
   },
   "closed": {
@@ -193,10 +180,8 @@
     "title": "{{name}} — {{month}} hisobi",
     "selected": "Tanlangan xodim",
     "hintSalary": "{{role}} · kurs {{rate}} so‘m (1C) · {{state}}",
-    "hintWorks": "{{role}} · hisob so‘mda, kurs {{rate}} bilan $ ga o‘giriladi",
     "fix": "Tuzatish",
     "fine": "Jarima",
-    "addWork": "Ish qo‘shish",
     "closeMonth": "Oyni yopish",
     "closedToast": "{{month}} yopildi (namuna)",
     "calcUsd": "Hisob-kitob · $",
@@ -255,33 +240,12 @@
     "restOrders_few": "Yana {{count}} ta buyurtma",
     "restOrders_many": "Yana {{count}} ta buyurtma",
     "restOrders_other": "Yana {{count}} ta buyurtma",
-    "salesTotal": "Jami sotuvdan ulush",
-    "worksDone": "Bajarilgan xizmatlar",
-    "worksDoneHint": "{{count}} ta · {{som}} so‘m · 100% ustaniki",
-    "pending": "Tasdiq kutayotgan",
-    "pendingHint": "{{count}} ta · {{som}} so‘m · oylikka kirmagan",
-    "noOklad": "belgilanmagan",
-    "worksList": "Ishlar ro‘yxati",
-    "date": "Sana",
-    "work": "Ish",
-    "addedBy": "Kim qo‘shgan",
-    "byBot": "{{name}} (bot)",
-    "sumSom": "Summa (so‘m)",
-    "deliveries": "Yetkazishlar",
-    "deliveriesHint": "{{done}} yetkazildi · {{back}} qaytdi · {{way}} yo‘lda · qaytganda zona narxining 50%",
-    "cash": "Qo‘lidagi naqd pul",
-    "cashHint": "olgan naqd − topshirgan pul",
-    "zone": "Zona",
-    "basis": "Hisob",
-    "pay": "Ish haqi (so‘m)",
-    "delivered": "yetkazildi",
-    "zonePrice": "zona narxi"
+    "salesTotal": "Jami sotuvdan ulush"
   },
   "action": {
     "required": "To'ldiring",
     "positive": "Musbat son kiriting",
     "sumUsd": "Summa ($)",
-    "sumSom": "Summa (so‘m)",
     "profit": {
       "title": "{{name}}: foyda summasi",
       "hint": "Foydadan ulush shu summaning 10% i. O'zgarish faqat namunada, serverga yozilmaydi.",
@@ -295,15 +259,6 @@
       "reason": "Sabab",
       "submit": "Jarima qo'shish",
       "done": "Jarima qo'shildi (namuna)"
-    },
-    "work": {
-      "title": "{{name}}: ish qo'shish",
-      "hint": "Ish summasi oylikka qo'shiladi. Namunada — serverga yozilmaydi.",
-      "name": "Ish",
-      "car": "Mashina",
-      "zone": "Zona",
-      "submit": "Qo'shish",
-      "done": "Ish qo'shildi (namuna)"
     },
     "close": {
       "title": "{{month}}: oyni yopish",
@@ -332,8 +287,7 @@
     "groups": {
       "all": "Hammasi",
       "operator": "Operatorlar",
-      "wholesale": "Optom",
-      "field": "Usta va kuryer"
+      "wholesale": "Optom"
     },
     "cols": {
       "days": "Kunlar",
@@ -359,7 +313,6 @@
     },
     "via": {
       "wifi": "Wi‑Fi",
-      "bot": "Telegram bot",
       "manual": "qo'lda belgilangan"
     },
     "today": {
@@ -376,12 +329,11 @@
       "offHint": "xodim botda belgilagan",
       "startedAt": "ish {{time}} da boshlangan",
       "computer": "kompyuter",
-      "location": "joylashuv · {{m}} m",
       "reminded": "Eslatma Telegramga yuborilgan"
     },
     "rules": {
       "title": "Davomat qanday belgilanadi",
-      "hint": "Tizim xodimning kelganini 4 usuldan biri bilan biladi",
+      "hint": "Tizim xodimning kelganini 3 usuldan biri bilan biladi",
       "wifi": {
         "title": "Do‘kon Wi‑Fi’si.",
         "text": "Do‘kon internetidan qilingan birinchi harakat — «keldi», oxirgisi — «ketdi». Admin uchun yozilmaydi."
@@ -389,10 +341,6 @@
       "gps": {
         "title": "GPS.",
         "text": "Joylashuv do‘kon radiusida (standart 200 m) bo‘lsa. Tepa paneldagi «Ishga keldim» tugmasi ham shu bilan tekshiriladi."
-      },
-      "bot": {
-        "title": "Telegram bot.",
-        "text": "Usta va kuryer «Keldim / Ketdim» bosib joylashuv yuboradi. 15 daqiqada eslatma, 60 daqiqada adminga xabar."
       },
       "manual": {
         "title": "Qo‘lda.",

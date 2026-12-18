@@ -138,16 +138,6 @@ export type ServerEvents = {
   'print.job.updated': Loose;
 
   // 8-modul
-  'delivery.created': Loose;
-  'delivery.delivered': Loose;
-  'delivery.returned': Loose;
-  'delivery.cancelled': Loose;
-  'delivery.updated': Loose;
-  'courier.cash_received': Loose;
-  'courier.cash_handover_deleted': Loose;
-  'master_work.created': Loose;
-  'master_work.approved': Loose;
-  'master_work.deleted': Loose;
   'shop.order_created': Loose;
   'shop.order_status_changed': Loose;
   'shop.order_cancelled': Loose;
@@ -238,16 +228,6 @@ export const SERVER_EVENT_NAMES = [
   'data.job.progress',
   'data.job.updated',
   'print.job.updated',
-  'delivery.created',
-  'delivery.delivered',
-  'delivery.returned',
-  'delivery.cancelled',
-  'delivery.updated',
-  'courier.cash_received',
-  'courier.cash_handover_deleted',
-  'master_work.created',
-  'master_work.approved',
-  'master_work.deleted',
   'shop.order_created',
   'shop.order_status_changed',
   'shop.order_cancelled',

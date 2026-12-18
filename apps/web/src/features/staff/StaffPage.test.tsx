@@ -52,8 +52,12 @@ describe('/staff — Xodimlar (maket 16)', () => {
   it('haqiqiy /users: hamma sahifa yuklanadi, kartada ism, rol, ichki raqam; chip va qidiruv filtrlaydi', async () => {
     const ali = makeStaff({ name: 'Ali Valiyev', login: 'ali', role: 'ADMIN' });
     const dil = makeStaff({ name: 'Dilnoza Yusupova', login: 'dilnoza', extension: '101' });
-    const usta = makeStaff({ name: 'Ulugbek Tursunov', login: 'ulugbek', role: 'MASTER' });
-    const log = mockUsers([[ali, dil], [usta]]);
+    const opt = makeStaff({
+      name: 'Ulugbek Tursunov',
+      login: 'ulugbek',
+      role: 'WHOLESALE_MANAGER',
+    });
+    const log = mockUsers([[ali, dil], [opt]]);
     const { user } = renderPage();
     expect(await screen.findByText('Ulugbek Tursunov')).toBeInTheDocument();
     // Kartadagi ism — shu xodimning oylik hisobi (umumiy `/payroll` emas).
@@ -66,9 +70,9 @@ describe('/staff — Xodimlar (maket 16)', () => {
     expect(log).toHaveLength(2);
     expect(log[0]!.searchParams.get('limit')).toBe('100');
     expect(screen.getByText(ts('card.ext', { n: '101' }))).toBeInTheDocument();
-    expect(screen.getByText(ts('card.kind.bot'))).toBeInTheDocument();
+    expect(screen.getAllByText(ts('card.kind.auto'))).toHaveLength(2);
 
-    await user.click(screen.getByRole('button', { name: `${ts('chips.MASTER')} 1` }));
+    await user.click(screen.getByRole('button', { name: `${ts('chips.WHOLESALE_MANAGER')} 1` }));
     expect(screen.queryByText('Dilnoza Yusupova')).not.toBeInTheDocument();
     expect(screen.getByText('Ulugbek Tursunov')).toBeInTheDocument();
 
@@ -103,12 +107,15 @@ describe('/staff — Xodimlar (maket 16)', () => {
     await user.click(within(dlg).getByRole('button', { name: ts('dialog.generate') }));
     await user.selectOptions(
       within(dlg).getByLabelText(new RegExp(`^${ts('dialog.role')}`)),
-      'COURIER',
+      'WHOLESALE_MANAGER',
     );
-    expect(within(dlg).getByText(ts('dialog.botBanner'))).toBeInTheDocument();
     await user.click(within(dlg).getByRole('button', { name: ts('dialog.save') }));
     await waitFor(() => expect(posts).toHaveLength(1));
-    expect(posts[0]).toMatchObject({ name: 'Yangi Xodim', login: 'yangi', role: 'COURIER' });
+    expect(posts[0]).toMatchObject({
+      name: 'Yangi Xodim',
+      login: 'yangi',
+      role: 'WHOLESALE_MANAGER',
+    });
     expect((posts[0] as { password: string }).password).toHaveLength(10);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });

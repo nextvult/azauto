@@ -9,9 +9,8 @@ import { MarkDialog } from './MarkDialog';
 import { Chip, Dash, FilterPanel, Person, Section } from './parts';
 import '../attendance.css';
 
-type Group = 'all' | 'operator' | 'wholesale' | 'field';
-const inGroup = (e: PayEmployee, g: Group) =>
-  g === 'all' || (g === 'field' ? e.role === 'master' || e.role === 'courier' : e.role === g);
+type Group = 'all' | 'operator' | 'wholesale';
+const inGroup = (e: PayEmployee, g: Group) => g === 'all' || e.role === g;
 
 const MARK_ICON: Record<AttendanceDay['mark'], PayrollIconName | null> = {
   ok: 'check',
@@ -53,7 +52,7 @@ export function AttendanceView({ data }: { data: PayrollData }) {
     <>
       <FilterPanel>
         <div className="pr-chips">
-          {(['all', 'operator', 'wholesale', 'field'] as const).map((g) => (
+          {(['all', 'operator', 'wholesale'] as const).map((g) => (
             <Chip key={g} pressed={group === g} count={count(g)} onClick={() => setGroup(g)}>
               {t(`att.groups.${g}`)}
             </Chip>
@@ -229,13 +228,9 @@ export function AttendanceView({ data }: { data: PayrollData }) {
                   <div className="pr-today__via">
                     {r.via ? (
                       <span className="pr-via">
-                        <Ico name={r.via === 'wifi' ? 'wifi' : 'telegram'} />
+                        <Ico name="wifi" />
                         <b>{t(`att.via.${r.via}`)}</b>
-                        <span className="pr-faint">
-                          {r.via === 'wifi'
-                            ? t('att.today.computer')
-                            : t('att.today.location', { m: r.distance })}
-                        </span>
+                        <span className="pr-faint">{t('att.today.computer')}</span>
                       </span>
                     ) : (
                       <span className="pr-faint">
@@ -250,20 +245,10 @@ export function AttendanceView({ data }: { data: PayrollData }) {
         </Section>
         <Section icon="info" title={t('att.rules.title')} hint={t('att.rules.hint')}>
           <ul className="pr-rules">
-            {(['wifi', 'gps', 'bot', 'manual'] as const).map((k) => (
+            {(['wifi', 'gps', 'manual'] as const).map((k) => (
               <li key={k}>
                 <span className="pr-rules__icon">
-                  <Ico
-                    name={
-                      k === 'wifi'
-                        ? 'wifi'
-                        : k === 'gps'
-                          ? 'joy'
-                          : k === 'bot'
-                            ? 'telegram'
-                            : 'tahrir'
-                    }
-                  />
+                  <Ico name={k === 'wifi' ? 'wifi' : k === 'gps' ? 'joy' : 'tahrir'} />
                 </span>
                 <div>
                   <b>{t(`att.rules.${k}.title`)}</b> {t(`att.rules.${k}.text`)}

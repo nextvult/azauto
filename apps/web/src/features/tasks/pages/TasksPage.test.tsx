@@ -212,19 +212,15 @@ describe('TasksPage: doska', () => {
 
   it("T20b (D-10, D-11, D-12): bo'sh natijada tozalash; mas'ul ro'yxatida faqat vazifa ola oladiganlar; «Orqaga» oldingi filtr", async () => {
     const ali = { id: uuid(), name: 'Alibek', role: 'OPERATOR', isActive: true };
-    const usta = { id: uuid(), name: 'Usta Umid', role: 'MASTER', isActive: true };
-    const kuryer = { id: uuid(), name: 'Kuryer Karim', role: 'COURIER', isActive: true };
+    const optom = { id: uuid(), name: 'Optom Olim', role: 'WHOLESALE_MANAGER', isActive: true };
     server.use(
       ...createTaskHandlers({ board: makeBoard() }),
-      http.get(`${API}/users`, () =>
-        HttpResponse.json({ items: [ali, usta, kuryer], nextCursor: null }),
-      ),
+      http.get(`${API}/users`, () => HttpResponse.json({ items: [ali, optom], nextCursor: null })),
     );
     const { user, router } = setup(`${ROUTE}?q=yo%27q`, ['tasks.readAll', 'users.readBasic']);
     const select = await screen.findByRole('combobox', { name: "Mas'ul" });
     await screen.findByRole('option', { name: 'Alibek' });
-    expect(within(select).queryByRole('option', { name: 'Usta Umid' })).not.toBeInTheDocument();
-    expect(within(select).queryByRole('option', { name: 'Kuryer Karim' })).not.toBeInTheDocument();
+    expect(within(select).queryByRole('option', { name: 'Optom Olim' })).not.toBeInTheDocument();
 
     await user.selectOptions(select, 'Alibek');
     await waitFor(() => expect(router.state.location.search).toContain(`owner=${ali.id}`));

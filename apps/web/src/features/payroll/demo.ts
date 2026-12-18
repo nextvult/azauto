@@ -50,7 +50,6 @@ function parseDays(code: string): AttendanceDay[] {
         else d.in = t;
       } else if (/^\d+$/.test(t)) d.worked = Number(t);
       else if (t === 'w') d.via = 'wifi';
-      else if (t === 'b') d.via = 'bot';
       else if (t === 'N') d.now = true;
       else if (t === 'Y') d.notYet = true;
       else if (t.startsWith('L')) d.late = Number(t.slice(1));
@@ -89,7 +88,6 @@ export const PAYROLL_DEMO: PayrollData = {
       name: 'Dilnoza Yusupova',
       role: 'operator',
       calc: {
-        kind: 'salary',
         okladSom: 3_500_000,
         salesUsd: 187.51,
         salesOrders: 41,
@@ -132,7 +130,6 @@ export const PAYROLL_DEMO: PayrollData = {
       name: 'Nodira Qodirova',
       role: 'operator',
       calc: {
-        kind: 'salary',
         okladSom: 3_500_000,
         salesUsd: 166.97,
         salesOrders: 37,
@@ -160,7 +157,6 @@ export const PAYROLL_DEMO: PayrollData = {
       name: 'Madina Ergasheva',
       role: 'operator',
       calc: {
-        kind: 'salary',
         okladSom: 3_200_000,
         salesUsd: 115.22,
         salesOrders: 29,
@@ -192,7 +188,6 @@ export const PAYROLL_DEMO: PayrollData = {
       name: 'Bekzod Rahimov',
       role: 'operator',
       calc: {
-        kind: 'salary',
         okladSom: 3_000_000,
         salesUsd: 82.14,
         salesOrders: 24,
@@ -231,7 +226,6 @@ export const PAYROLL_DEMO: PayrollData = {
       name: 'Sardor Aliyev',
       role: 'wholesale',
       calc: {
-        kind: 'salary',
         okladSom: 4_500_000,
         salesUsd: 195.72,
         salesOrders: 13,
@@ -269,7 +263,6 @@ export const PAYROLL_DEMO: PayrollData = {
       name: 'Otabek Nazarov',
       role: 'wholesale',
       calc: {
-        kind: 'salary',
         okladSom: 4_200_000,
         salesUsd: 152.94,
         salesOrders: 11,
@@ -296,94 +289,6 @@ export const PAYROLL_DEMO: PayrollData = {
           o('Z1266', '12-dek', 8_930_000, 50, 17_860_000, 'FBR 2% · MOBIS 1% · MONAER 3%', 16.31),
         ],
         restOrders: { count: 5, usd: 38.41 },
-      },
-    },
-    {
-      id: 'ulugbek',
-      name: 'Ulug‘bek Tursunov',
-      role: 'master',
-      calc: {
-        kind: 'master',
-        worksCount: 27,
-        worksSom: 4_310_000,
-        worksUsd: 340.71,
-        pendingCount: 2,
-        pendingSom: 110_000,
-        manual: [],
-        works: [
-          {
-            at: '11-dek 11:03',
-            title: 'Amortizator almashtirish',
-            car: 'Onix',
-            by: 'Ulug‘bek',
-            som: 250_000,
-          },
-          {
-            at: '12-dek 12:08',
-            title: 'Moy va filtr almashtirish',
-            car: 'Gentra',
-            by: 'Ulug‘bek',
-            som: 90_000,
-          },
-          {
-            at: '12-dek 16:17',
-            title: 'Tormoz diskini almashtirish',
-            car: 'Onix',
-            by: 'Ulug‘bek',
-            som: 180_000,
-          },
-          {
-            at: '12-dek 13:19',
-            title: 'Moy va filtr almashtirish',
-            car: 'Damas',
-            by: 'Ulug‘bek',
-            som: 90_000,
-          },
-          {
-            at: '14-dek 14:39',
-            title: 'Orqa kolodka almashtirish',
-            car: 'Onix',
-            by: 'Ulug‘bek',
-            som: 110_000,
-          },
-          {
-            at: '14-dek 16:00',
-            title: 'Rul uchi almashtirish',
-            car: 'Damas',
-            by: 'Ulug‘bek',
-            som: 150_000,
-          },
-          {
-            at: '14-dek 16:19',
-            title: 'Tormoz diskini almashtirish',
-            car: 'Tracker',
-            by: 'Ulug‘bek',
-            som: 180_000,
-          },
-        ],
-      },
-    },
-    {
-      id: 'srahimov',
-      name: 'Sardor Rahimov',
-      role: 'courier',
-      calc: {
-        kind: 'courier',
-        delivered: 48,
-        returned: 2,
-        onWay: 0,
-        deliveriesUsd: 112.85,
-        cashSom: 412_000,
-        manual: [mf('', '', 3)],
-        deliveries: [
-          { date: '12-dek', zone: 'Yakkasaroy', som: 25_000 },
-          { date: '12-dek', zone: 'Olmazor', som: 30_000 },
-          { date: '14-dek', zone: 'Mirzo Ulug‘bek', som: 30_000 },
-          { date: '14-dek', zone: 'Mirzo Ulug‘bek', som: 30_000 },
-          { date: '15-dek', zone: 'Chilonzor', som: 25_000 },
-          { date: '15-dek', zone: 'Olmazor', som: 30_000 },
-          { date: '15-dek', zone: 'Yakkasaroy', som: 25_000 },
-        ],
       },
     },
   ],
@@ -418,16 +323,6 @@ export const PAYROLL_DEMO: PayrollData = {
       'dam,kech 09:24 19:06 526 w L24,ok 09:04 18:57 538 w,ok 08:56 18:50 535 w,kech 09:32 17:25 415 w L32,ok 09:09 17:43 460 w U80,ok 09:02 19:24 563 w,dam,ok 08:58 19:23 567 w,ok 09:02 19:15 561 w,ok 09:05 18:41 522 w U18,ok 08:56 19:27 569 w,ok 09:03 18:56 532 w,ok 08:57 18:41 522 w U18,yoq Y,-,-,-,-,-,-,dam,-,-,-,-,-,-,dam,-,-',
       [12, 12, 6310, 2, 56, 255, 0],
     ),
-    att(
-      'ulugbek',
-      'ok 08:51 18:49 543 b,ok 08:57 19:18 566 b,ok 09:07 19:32 566 b,ok 09:02 18:42 523 b U17,ok 09:03 18:52 535 b,dam,ok 09:04 18:46 520 b U20,kech 09:30 18:55 505 b L30,ok 09:09 17:23 436 b U104,kech 09:14 18:58 530 b L14,ok 09:06 19:18 555 b,ok 08:54 19:19 570 b,dam,ok 09:05 19:00 539 b,ok 09:03 b N,-,-,-,-,dam,-,-,-,-,-,-,dam,-,-,-,-',
-      [12, 12, 6388, 2, 44, 176, 0],
-    ),
-    att(
-      'srahimov',
-      'ok 09:05 17:12 435 b U105,ok 08:57 18:59 549 b,ok 08:52 19:02 554 b,ok 08:57 19:20 568 b,ok 08:56 17:11 436 b U104,dam,ok 09:09 19:15 549 b,ok 09:01 18:48 529 b U11,ok 09:08 19:16 554 b,kech 09:25 19:22 538 b L25,ok 08:54 19:15 563 b,ok 08:57 18:56 546 b,dam,ok 08:56 17:47 470 b U70,ok 08:02 b N,-,-,-,-,dam,-,-,-,-,-,-,dam,-,-,-,-',
-      [12, 12, 6291, 1, 25, 290, 0],
-    ),
   ],
   todayRows: [
     { id: 'dilnoza', status: 'work', since: '09:04', forMin: 316, via: 'wifi' },
@@ -436,8 +331,6 @@ export const PAYROLL_DEMO: PayrollData = {
     { id: 'bekzod', status: 'late', since: '09:27', forMin: 293, lateMin: 27, via: 'wifi' },
     { id: 'sardor', status: 'work', since: '09:05', forMin: 315, via: 'wifi' },
     { id: 'otabek', status: 'absent' },
-    { id: 'ulugbek', status: 'work', since: '09:03', forMin: 317, via: 'bot', distance: 41 },
-    { id: 'srahimov', status: 'work', since: '08:02', forMin: 378, via: 'bot', distance: 28 },
   ],
   closed: [
     {

@@ -28,7 +28,6 @@ export type StaffIconName =
   | 'tashqi'
   | 'kalit'
   | 'info'
-  | 'telegram'
   | 'arxiv';
 
 const PATHS: Record<StaffIconName, ReactNode> = {
@@ -165,12 +164,6 @@ const PATHS: Record<StaffIconName, ReactNode> = {
       <circle cx="12" cy="12" r="9" />
       <path d="M12 11v5.5" />
       <path d="M12 7.5h.01" />
-    </>
-  ),
-  telegram: (
-    <>
-      <path d="M21.5 3.5L2.5 11l5.5 2 2 6.5 3-4 5 3.5z" />
-      <path d="M8 13l8-5.5-5.5 7.5" />
     </>
   ),
 };

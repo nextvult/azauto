@@ -9,14 +9,7 @@ import type { StaffMember } from '../types';
 import { Avatar, Chip, LegendItem, Section, Stat } from './parts';
 
 type RoleFilter = 'all' | Role;
-const ROLE_CHIPS: RoleFilter[] = [
-  'all',
-  'ADMIN',
-  'OPERATOR',
-  'WHOLESALE_MANAGER',
-  'MASTER',
-  'COURIER',
-];
+const ROLE_CHIPS: RoleFilter[] = ['all', 'ADMIN', 'OPERATOR', 'WHOLESALE_MANAGER'];
 
 type Props = {
   users: StaffMember[];
@@ -108,7 +101,6 @@ export function TeamView({ users, demo, canManage, onEdit }: Props) {
           <div className="st-legend" aria-label={t('legend.label')}>
             <span className="st-faint">{t('legend.title')}</span>
             <LegendItem tone="auto">{t('legend.auto')}</LegendItem>
-            <LegendItem tone="bot">{t('legend.bot')}</LegendItem>
             <LegendItem tone="admin">{t('legend.admin')}</LegendItem>
             <LegendItem tone="off">{t('legend.off')}</LegendItem>
           </div>
@@ -142,21 +134,18 @@ export function TeamView({ users, demo, canManage, onEdit }: Props) {
   );
 }
 
-type Kind = 'auto' | 'bot' | 'admin' | 'off';
+type Kind = 'auto' | 'admin' | 'off';
 const KIND_ICON: Record<Kind, StaffIconName> = {
   auto: 'doira-nuqta',
-  bot: 'telegram',
   admin: 'qalqon',
   off: 'chiqish',
 };
 
-/** Davomat usuli roldan (manba: usta/kuryer — bot, admin — avtomatik davomatsiz). */
+/** Davomat usuli roldan (admin — avtomatik davomatsiz). */
 const KIND_BY_ROLE: Record<Role, Kind> = {
   ADMIN: 'admin',
   OPERATOR: 'auto',
   WHOLESALE_MANAGER: 'auto',
-  MASTER: 'bot',
-  COURIER: 'bot',
 };
 const kindOf = (u: StaffMember): Kind => (u.isActive ? KIND_BY_ROLE[u.role] : 'off');
 

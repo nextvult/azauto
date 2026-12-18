@@ -12,7 +12,7 @@ import { page } from '@/app/router';
  *   Ro'yxat qatori: `./settingsSections.ts`.
  *
  * Ruxsat: inbox marshrutida `permission` yo'q — CRM roli (ADMIN/OPERATOR/WHOLESALE_MANAGER) serverda
- * tekshiriladi (2.18); CRM'ga kirmaydigan rollar (usta, kuryer) tizimga umuman kirmaydi.
+ * tekshiriladi (2.18).
  */
 export const conversationsRoutes: RouteObject[] = [
   {

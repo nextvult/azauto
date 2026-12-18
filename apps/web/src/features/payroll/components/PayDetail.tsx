@@ -16,9 +16,9 @@ import {
 import { dayMonth, duration, minusUsd, monthName, num, plain, usd } from '../format';
 import { Ico } from '../icons';
 import { usePayrollLocalUpdate } from '../queries';
-import type { CourierCalc, MasterCalc, PayEmployee, PayrollData, SalaryCalc } from '../types';
+import type { PayEmployee, PayrollData, SalaryCalc } from '../types';
 import { ActionDialog, type ActionKind } from './ActionDialog';
-import { Avatar, Dash } from './parts';
+import { Avatar } from './parts';
 
 /**
  * Tanlangan xodim hisobi (maket `.tafsilot`): hisob-kitob qatorlari va manba jadvali. O'ngdan
@@ -59,23 +59,14 @@ export function PayDetail({
 
   const actions = (
     <>
-      {c.kind === 'salary' ? (
-        <>
-          <Button size="sm" disabled={closed} onClick={() => setAction('profit')}>
-            <Ico name="tahrir" />
-            {t('detail.fix')}
-          </Button>
-          <Button size="sm" disabled={closed} onClick={() => setAction('fine')}>
-            <Ico name="plus" />
-            {t('detail.fine')}
-          </Button>
-        </>
-      ) : (
-        <Button size="sm" disabled={closed} onClick={() => setAction('work')}>
-          <Ico name="plus" />
-          {t('detail.addWork')}
-        </Button>
-      )}
+      <Button size="sm" disabled={closed} onClick={() => setAction('profit')}>
+        <Ico name="tahrir" />
+        {t('detail.fix')}
+      </Button>
+      <Button size="sm" disabled={closed} onClick={() => setAction('fine')}>
+        <Ico name="plus" />
+        {t('detail.fine')}
+      </Button>
       {closed ? (
         <Badge variant="outline">{t('state.closed')}</Badge>
       ) : (
@@ -98,25 +89,15 @@ export function PayDetail({
           <span>{t('detail.title', { name: e.name, month: monthWord })}</span>
         </span>
       }
-      description={
-        c.kind === 'salary'
-          ? t('detail.hintSalary', {
-              role: t(`roles.${e.role}`),
-              rate: num(rate),
-              state: closed ? t('state.closed') : t('state.estimate'),
-            })
-          : t('detail.hintWorks', { role: t(`roles.${e.role}`), rate: num(rate) })
-      }
+      description={t('detail.hintSalary', {
+        role: t(`roles.${e.role}`),
+        rate: num(rate),
+        state: closed ? t('state.closed') : t('state.estimate'),
+      })}
       footer={<div className="pr-detail__actions">{actions}</div>}
     >
       <div className="pr-detail__body">
-        {c.kind === 'salary' ? (
-          <SalaryDetail e={e} c={c} rate={rate} />
-        ) : c.kind === 'master' ? (
-          <MasterDetail e={e} c={c} rate={rate} />
-        ) : (
-          <CourierDetail e={e} c={c} rate={rate} />
-        )}
+        <SalaryDetail e={e} c={c} rate={rate} />
       </div>
       <ActionDialog
         kind={action}
@@ -375,145 +356,6 @@ function SalaryDetail({ e, c, rate }: { e: PayEmployee; c: SalaryCalc; rate: num
               </td>
             </tr>
           </tfoot>
-        </table>
-      </div>
-    </>
-  );
-}
-
-function MasterDetail({ e, c, rate }: { e: PayEmployee; c: MasterCalc; rate: number }) {
-  const { t } = useTranslation('payroll');
-  const ms = manualSum(e);
-  const total = totalUsd(e, rate);
-  return (
-    <>
-      <div className="pr-col">
-        <div className="pr-col__head">{t('detail.calc')}</div>
-        <Line
-          n={1}
-          name={t('detail.worksDone')}
-          hint={t('detail.worksDoneHint', { count: c.worksCount, som: num(c.worksSom) })}
-          value={usd(c.worksUsd)}
-        />
-        <Line
-          n={2}
-          name={t('detail.pending')}
-          hint={t('detail.pendingHint', { count: c.pendingCount, som: num(c.pendingSom) })}
-          value={<Dash />}
-        />
-        <Line n={3} name={t('detail.oklad')} hint={t('detail.noOklad')} value={<Dash />} />
-        <Line
-          n={4}
-          name={t('detail.manual')}
-          hint={t('pcs', { count: c.manual.length })}
-          value={ms ? minusUsd(ms) : <Dash />}
-          neg={ms > 0}
-        />
-        <Total
-          total={total}
-          rate={rate}
-          formula={ms ? `${plain(c.worksUsd)} − ${plain(ms)}` : plain(c.worksUsd)}
-        />
-      </div>
-      <div className="pr-col">
-        <div className="pr-col__head">{t('detail.worksList')}</div>
-        <table className="pr-table pr-table--dense pr-ord">
-          <caption className="pr-sr">{t('detail.worksList')}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t('detail.date')}</th>
-              <th scope="col">{t('detail.work')}</th>
-              <th scope="col">{t('detail.addedBy')}</th>
-              <th scope="col" className="pr-num">
-                {t('detail.sumSom')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {c.works.map((w, i) => (
-              <tr key={i}>
-                <td>{w.at}</td>
-                <td>
-                  {w.title} {w.car && <span className="pr-faint">· {w.car}</span>}
-                </td>
-                <td className="pr-faint">{t('detail.byBot', { name: w.by })}</td>
-                <td className="pr-num">
-                  <b>{num(w.som)}</b>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </>
-  );
-}
-
-function CourierDetail({ e, c, rate }: { e: PayEmployee; c: CourierCalc; rate: number }) {
-  const { t } = useTranslation('payroll');
-  const ms = manualSum(e);
-  const total = totalUsd(e, rate);
-  return (
-    <>
-      <div className="pr-col">
-        <div className="pr-col__head">{t('detail.calc')}</div>
-        <Line
-          n={1}
-          name={t('detail.deliveries')}
-          hint={t('detail.deliveriesHint', { done: c.delivered, back: c.returned, way: c.onWay })}
-          value={usd(c.deliveriesUsd)}
-        />
-        <Line
-          n={2}
-          name={t('detail.cash')}
-          hint={t('detail.cashHint')}
-          value={t('som', { v: num(c.cashSom) })}
-        />
-        <Line
-          n={3}
-          name={t('detail.manual')}
-          hint={
-            ms
-              ? `${t('pcs', { count: c.manual.length })} · ${t('som', { v: num(toSom(ms, rate)) })}`
-              : t('pcs', { count: 0 })
-          }
-          value={ms ? minusUsd(ms) : <Dash />}
-          neg={ms > 0}
-        />
-        <Total
-          total={total}
-          rate={rate}
-          formula={ms ? `${plain(c.deliveriesUsd)} − ${plain(ms)}` : plain(c.deliveriesUsd)}
-        />
-      </div>
-      <div className="pr-col">
-        <div className="pr-col__head">{t('detail.deliveries')}</div>
-        <table className="pr-table pr-table--dense pr-ord">
-          <caption className="pr-sr">{t('detail.deliveries')}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t('detail.date')}</th>
-              <th scope="col">{t('detail.zone')}</th>
-              <th scope="col">{t('detail.basis')}</th>
-              <th scope="col" className="pr-num">
-                {t('detail.pay')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {c.deliveries.map((d, i) => (
-              <tr key={i}>
-                <td>{d.date}</td>
-                <td>
-                  {d.zone} <Badge tone="success">{t('detail.delivered')}</Badge>
-                </td>
-                <td className="pr-faint">{t('detail.zonePrice')}</td>
-                <td className="pr-num">
-                  <b>{num(d.som)}</b>
-                </td>
-              </tr>
-            ))}
-          </tbody>
         </table>
       </div>
     </>

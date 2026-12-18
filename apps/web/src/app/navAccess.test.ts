@@ -156,14 +156,6 @@ describe('rol cheklovi (manba 01 § 2.2, 3.1)', () => {
     }
   });
 
-  it('usta va kuryer: ruxsatlari bo`sh — faqat kalitsiz sahifalar qoladi (CRM`ga kirmaydi)', () => {
-    for (const role of ['MASTER', 'COURIER'] as const) {
-      expect(menuOf(ctxOf(role))).not.toContain('/orders');
-      expect(menuOf(ctxOf(role))).not.toContain('/staff');
-      expect(menuOf(ctxOf(role))).not.toContain('/analytics');
-    }
-  });
-
   it('har menyu punkti — o`sha rolga haqiqatan ochiladi (guard bilan bir xil)', () => {
     for (const role of ['ADMIN', 'OPERATOR', 'WHOLESALE_MANAGER'] as const) {
       const ctx = ctxOf(role);

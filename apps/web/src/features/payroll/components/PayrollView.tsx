@@ -3,9 +3,9 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Banner, Button, toast } from '@/ui';
 import {
-  baseUsd,
   fundSom,
   manualSum,
+  okladUsd,
   payTotals,
   profitShare,
   replySum,
@@ -78,16 +78,15 @@ export function PayrollView({ data }: { data: PayrollData }) {
       ],
       ...data.employees.map((e) => {
         const c = e.calc;
-        const s = c.kind === 'salary';
         return [
           e.name,
-          baseUsd(e, rate).toFixed(2),
-          s ? c.salesUsd.toFixed(2) : '',
-          s ? profitShare(c).toFixed(2) : '',
+          okladUsd(c, rate).toFixed(2),
+          c.salesUsd.toFixed(2),
+          profitShare(c).toFixed(2),
           // Jadvaldagi «—» bilan bir xil: nol ushlanma — bo'sh katak.
-          s && c.underUsd ? (-c.underUsd).toFixed(2) : '',
-          s && replySum(c) ? (-replySum(c)).toFixed(2) : '',
-          s && taskSum(c) ? (-taskSum(c)).toFixed(2) : '',
+          c.underUsd ? (-c.underUsd).toFixed(2) : '',
+          replySum(c) ? (-replySum(c)).toFixed(2) : '',
+          taskSum(c) ? (-taskSum(c)).toFixed(2) : '',
           manualSum(e) ? (-manualSum(e)).toFixed(2) : '',
           totalUsd(e, rate).toFixed(2),
           String(toSom(totalUsd(e, rate), rate)),
@@ -100,8 +99,6 @@ export function PayrollView({ data }: { data: PayrollData }) {
   const roleSummary = [
     tot.byRole.operator && t('stats.operators', { count: tot.byRole.operator }),
     tot.byRole.wholesale && t('stats.wholesale', { count: tot.byRole.wholesale }),
-    tot.byRole.master && t('stats.master', { count: tot.byRole.master }),
-    tot.byRole.courier && t('stats.courier', { count: tot.byRole.courier }),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -129,8 +126,8 @@ export function PayrollView({ data }: { data: PayrollData }) {
         <Stat
           icon="karta"
           label={t('stats.base')}
-          value={usd(tot.oklad + tot.works)}
-          foot={t('stats.baseFoot', { oklad: usd(tot.oklad), works: usd(tot.works) })}
+          value={usd(tot.oklad)}
+          foot={t('stats.baseFoot')}
         />
         <Stat
           icon="foiz"
@@ -211,7 +208,7 @@ export function PayrollView({ data }: { data: PayrollData }) {
             <tfoot>
               <tr>
                 <td>{t('table.footer', { count: tot.count })}</td>
-                <td className="pr-num">{usd(tot.oklad + tot.works)}</td>
+                <td className="pr-num">{usd(tot.oklad)}</td>
                 <td className="pr-num">{usd(tot.sales)}</td>
                 <td className="pr-num">{usd(tot.profit)}</td>
                 <td className="pr-num pr-neg">{minusUsd(tot.under)}</td>
@@ -277,50 +274,18 @@ function PayRow({
           <Person name={e.name} role={e.role} />
         </button>
       </td>
-      {c.kind === 'salary' ? (
-        <>
-          <td className="pr-num">{usd(baseUsd(e, rate))}</td>
-          <td className="pr-num">{usd(c.salesUsd)}</td>
-          <td className="pr-num">{usd(profitShare(c))}</td>
-          <td className="pr-num">
-            <Neg usd={c.underUsd} sub={duration(t, c.underMin)} />
-          </td>
-          <td className="pr-num">
-            <Neg usd={replySum(c)} sub={t('pcs', { count: c.reply.length })} />
-          </td>
-          <td className="pr-num">
-            <Neg usd={taskSum(c)} sub={t('pcs', { count: c.tasks.length })} />
-          </td>
-        </>
-      ) : (
-        <>
-          <td className="pr-num">
-            <span
-              title={t(c.kind === 'master' ? 'table.worksTip' : 'table.deliveriesTip', {
-                som: num(c.kind === 'master' ? c.worksSom : Math.round(c.deliveriesUsd * rate)),
-              })}
-            >
-              {usd(baseUsd(e, rate))}
-            </span>
-            <div className="pr-sub">{t('table.works')}</div>
-          </td>
-          <td className="pr-num">
-            <Dash />
-          </td>
-          <td className="pr-num">
-            <Dash />
-          </td>
-          <td className="pr-num">
-            <Dash />
-          </td>
-          <td className="pr-num">
-            <Dash />
-          </td>
-          <td className="pr-num">
-            <Dash />
-          </td>
-        </>
-      )}
+      <td className="pr-num">{usd(okladUsd(c, rate))}</td>
+      <td className="pr-num">{usd(c.salesUsd)}</td>
+      <td className="pr-num">{usd(profitShare(c))}</td>
+      <td className="pr-num">
+        <Neg usd={c.underUsd} sub={duration(t, c.underMin)} />
+      </td>
+      <td className="pr-num">
+        <Neg usd={replySum(c)} sub={t('pcs', { count: c.reply.length })} />
+      </td>
+      <td className="pr-num">
+        <Neg usd={taskSum(c)} sub={t('pcs', { count: c.tasks.length })} />
+      </td>
       <td className="pr-num">
         <Neg usd={manual} sub={t('pcs', { count: c.manual.length })} />
       </td>

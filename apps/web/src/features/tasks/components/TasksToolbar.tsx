@@ -26,7 +26,7 @@ export function TasksToolbar({
 }) {
   const { t } = useTranslation('tasks');
   const segment = useSegment();
-  // D-11: faqat shu bo'limda vazifa egasi bo'la oladigan xodimlar (usta, kuryer, boshqa bo'lim — yo'q);
+  // D-11: faqat shu bo'limda vazifa egasi bo'la oladigan xodimlar (boshqa bo'lim — yo'q);
   // URL'dagi tanlangan xodim ro'yxatdan chiqib ketgan bo'lsa ham ko'rinib turadi.
   const ownerOptions = useMemo(() => {
     if (!owners) return null;

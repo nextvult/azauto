@@ -131,9 +131,6 @@ const TYPE_ICON: Record<string, TypeIcon> = {
   PRODUCT_REQUEST: { Icon: IconBox },
   AUTOMATION_RULE_FAILING: { Icon: IconWarning, tone: 'danger' },
   MONITOR_ALERT: { Icon: IconWarning, tone: 'danger' },
-  DELIVERY_DELIVERED: { Icon: IconBox },
-  DELIVERY_DELIVERED_SHORT: { Icon: IconBox },
-  DELIVERY_RETURNED: { Icon: IconBox, tone: 'danger' },
   SHOP_ORDER_CREATED: { Icon: IconBox },
   SHOP_ORDER_CANCELLED: { Icon: IconBox, tone: 'danger' },
 };

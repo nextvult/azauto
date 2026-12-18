@@ -98,8 +98,8 @@ describe('F.2.2: rol bilan solishtirish taqiqlangan', () => {
     const code = [
       'declare const role: string;',
       "export const a = 'OPERATOR' !== role;",
-      "switch (role) { case 'COURIER': break; }",
-      "export const b = ['ADMIN', 'MASTER'].includes(role);",
+      "switch (role) { case 'WHOLESALE_MANAGER': break; }",
+      "export const b = ['ADMIN', 'OPERATOR'].includes(role);",
     ].join('\n');
     const ids = await ruleIds(code, 'src/app/x.ts');
     // includes massividagi har rol alohida xabar beradi: 1 + 1 + 2.

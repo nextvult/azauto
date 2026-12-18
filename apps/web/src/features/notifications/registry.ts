@@ -11,11 +11,6 @@ const OTHER_MODULE_TYPES: Record<string, TypeMeta> = {
   AUTOMATION_RULE_FAILING: { push: false },
   MONITOR_ALERT: { push: true, sound: 'alert' },
   DATA_JOB_FINISHED: { push: false },
-  DELIVERY_DELIVERED: { push: false },
-  DELIVERY_DELIVERED_SHORT: { push: false },
-  DELIVERY_RETURNED: { push: false },
-  COURIER_INACTIVE: { push: false },
-  MASTER_WORK_PENDING: { push: false },
   SHOP_ORDER_CREATED: { push: true, sound: 'message' },
   SHOP_ORDER_CANCELLED: { push: false, sound: 'message' },
   COACH_DAILY_REPORT: { push: true },
@@ -54,11 +49,6 @@ const SECTION_BY_TYPE: Record<string, string> = {
   DEAL_ASSIGNED: '/clients',
   MONITOR_ALERT: '/settings/system',
   AUTOMATION_RULE_FAILING: '/settings/auto-messages',
-  // «Kuryer va usta» sahifasi olib tashlangan (2026-12-16): yetkazish holati — buyurtmada;
-  // kuryer/usta turlarining alohida bo'limi yo'q (faqat o'qildi).
-  DELIVERY_DELIVERED: '/orders',
-  DELIVERY_DELIVERED_SHORT: '/orders',
-  DELIVERY_RETURNED: '/orders',
   SHOP_ORDER_CREATED: '/orders',
   SHOP_ORDER_CANCELLED: '/orders',
   COACH_DAILY_REPORT: '/analytics',

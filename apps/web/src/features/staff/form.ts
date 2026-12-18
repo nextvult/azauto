@@ -38,8 +38,8 @@ const editSchema = schema(false);
 export type StaffFormInput = z.input<typeof createSchema>;
 type StaffFormValues = z.output<typeof createSchema>;
 
-/** Maketdagi tartib: operator, optom, usta, kuryer, admin. */
-const ROLE_ORDER: Role[] = ['OPERATOR', 'WHOLESALE_MANAGER', 'MASTER', 'COURIER', 'ADMIN'];
+/** Maketdagi tartib: operator, optom, admin. */
+const ROLE_ORDER: Role[] = ['OPERATOR', 'WHOLESALE_MANAGER', 'ADMIN'];
 const FIELD_BY_CODE: Partial<Record<string, Path<StaffFormInput>>> = {
   USER_LOGIN_TAKEN: 'login',
   USER_EXTENSION_TAKEN: 'extension',
