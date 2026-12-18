@@ -271,8 +271,9 @@ describe('Instagram (9.6.2–9.6.6)', () => {
       orderBy: { createdAt: 'asc' },
     });
     expect(out).toHaveLength(4);
-    expect(out.slice(0, 3).every((m) => m.authorType === 'EXTERNAL')).toBe(true);
-    expect(out[3]!.authorType).toBe('AUTO');
+    // Echo'lar navbatda parallel ishlanadi: tartib emas, soni muhim (4-chisi — AUTO).
+    expect(out.filter((m) => m.authorType === 'EXTERNAL')).toHaveLength(3);
+    expect(out.filter((m) => m.authorType === 'AUTO')).toHaveLength(1);
     expect(await prisma.instagramEchoStat.count()).toBe(1);
   });
 
