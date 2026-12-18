@@ -19,8 +19,6 @@ export const INTEGRATION_KINDS = [
   'PBX',
   'STT_AISHA',
   'AI_CLAUDE',
-  'PAYME',
-  'CLICK',
   'ONEC',
   'FCM',
   'DIGITALOCEAN',

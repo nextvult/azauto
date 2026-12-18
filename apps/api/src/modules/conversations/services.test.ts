@@ -325,7 +325,7 @@ describe('boshqa modullar uchun servislar (S.3.3)', () => {
       invoiceId: 'i1',
       orderId: null,
       clientId: c,
-      provider: 'PAYME',
+      provider: 'TEST',
       amountUzs: '150000.00',
     };
     await domainEvents.emit('invoice.paid', inv);

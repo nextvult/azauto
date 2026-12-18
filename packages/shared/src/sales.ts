@@ -31,9 +31,8 @@ export type InvoiceCancelReason = (typeof INVOICE_CANCEL_REASONS)[number];
 export const RECEIPT_MATCHES = ['MATCHED', 'MISMATCH', 'NO_ORDER'] as const;
 export const RECEIPT_SERVICES = ['CLICK', 'PAYME', 'UZUM', 'BANK', 'OTHER'] as const;
 /**
- * 4.21: `SETTLEMENT` to'lov usuli sifatida band. Provayder kodlari (`PAYME`, `CLICK`) standart
- * ro'yxatning o'zida qo'lda usul sifatida bor (masalan «Click»), shuning uchun ular band
- * qilinmaydi: online qator `source = ONLINE` bilan farqlanadi.
+ * 4.21: `SETTLEMENT` to'lov usuli sifatida band. Online provayder kodlari band qilinmaydi
+ * (standart ro'yxatda qo'lda «Click» usuli bor): online qator `source = ONLINE` bilan farqlanadi.
  */
 export const RESERVED_PAYMENT_CODES = ['SETTLEMENT'] as const;
 
