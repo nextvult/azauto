@@ -3,6 +3,7 @@ import { prisma } from '../../lib/prisma.js';
 import { cleanupReport, registerCleanupJob, registerHealthCheck } from '../../lib/registries.js';
 import { registerAi } from './ai/index.js';
 import { registerCoach } from './coach/index.js';
+import { registerIntegrationsMergeHook } from './core/merge.js';
 import { installSandboxHook } from './core/sandbox.js';
 import { inboxHealth } from './core/webhook.js';
 import { getSimulator, registerSimulator } from './core/registry.js';
@@ -38,6 +39,7 @@ export function registerIntegrations(): void {
   if (registered) return;
   registered = true;
   installSandboxHook();
+  registerIntegrationsMergeHook();
 
   registerHealthCheck({
     key: 'integrations.inbox',

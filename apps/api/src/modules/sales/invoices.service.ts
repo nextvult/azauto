@@ -568,3 +568,24 @@ export function closeAtProviders(
 }
 
 export const invoices = { getForPayment, markPending, markPaid, markCancelled };
+
+// --- 9-modul ---
+
+/**
+ * `invoices.releasePending` (9.17.2, 9.17.3): provayder tranzaksiyasi bekor bo'lsa (Payme
+ * `state = 1` bekor/12 soat, Click `error < 0`) hisob yana to'lanadigan `NEW` holatga qaytadi.
+ * Faqat shu `providerTxId` bilan `PENDING` bo'lsa; aks holda hech narsa o'zgarmaydi.
+ */
+export async function releasePending(invoiceId: string, input: { providerTxId: string }) {
+  return transaction(async (tx) => {
+    const { inv } = await lockInvoice(tx, invoiceId);
+    if (inv.status !== 'PENDING' || inv.providerTxId !== input.providerTxId) {
+      return { result: 'NOT_PENDING' as const };
+    }
+    await tx.invoice.update({
+      where: { id: invoiceId },
+      data: { status: 'NEW', providerTxId: null, pendingAt: null, version: { increment: 1 } },
+    });
+    return { result: 'OK' as const };
+  });
+}

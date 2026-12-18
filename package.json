@@ -17,6 +17,7 @@
     "conversations:rebuild": "pnpm --filter @azauto/api conversations:rebuild",
     "automation:rebuild-state": "pnpm --filter @azauto/api automation:rebuild-state",
     "vapid:generate": "pnpm --filter @azauto/api vapid:generate",
+    "secrets:rotate": "pnpm --filter @azauto/api secrets:rotate",
     "test": "pnpm -r --workspace-concurrency=1 test",
     "lint": "eslint . && pnpm -r --if-present --filter \"./apps/web\" lint",
     "format": "prettier --write .",

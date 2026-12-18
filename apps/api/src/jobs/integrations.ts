@@ -61,7 +61,11 @@ export async function processIntegrations(job: Job): Promise<unknown> {
         logger.warn({ name: job.name }, "noma'lum integrations job");
         return null;
       }
-      return def.handler((job.data ?? {}) as Record<string, unknown>);
+      const attempts = job.opts.attempts ?? 1;
+      return def.handler((job.data ?? {}) as Record<string, unknown>, {
+        attemptsMade: job.attemptsMade,
+        final: job.attemptsMade + 1 >= attempts,
+      });
     }
   }
 }

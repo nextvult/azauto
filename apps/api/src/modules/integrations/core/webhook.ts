@@ -162,7 +162,7 @@ export async function requeueStaleInbox(now = new Date()): Promise<number> {
   });
   const bucket = Math.floor(now.getTime() / 60_000);
   let n = 0;
-  for (const r of rows) if (await enqueue(r.id, `${r.id}:s${bucket}`)) n++;
+  for (const r of rows) if (await enqueue(r.id, `${r.id}-s${bucket}`)) n++;
   return n;
 }
 

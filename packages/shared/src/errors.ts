@@ -200,6 +200,7 @@ export const ERROR_CODES = {
   INTEGRATION_SECRET_MISSING: { status: 409, message: 'Maxfiy kalit kiritilmagan' },
   INTEGRATION_VERIFY_FAILED: { status: 400, message: "Ulanishni tekshirib bo'lmadi" },
   INTEGRATION_EXISTS: { status: 409, message: 'Bu ulanish allaqachon bor' },
+  INTERVENTION_REASON_REQUIRED: { status: 400, message: 'Aralashuv sababi kerak' },
   WEBHOOK_SIGNATURE_INVALID: { status: 401, message: "Imzo noto'g'ri" },
   SANDBOX_ONLY: { status: 409, message: 'Faqat sinov rejimida' },
   INBOX_NOT_FOUND: { status: 404, message: 'Webhook yozuvi topilmadi' },

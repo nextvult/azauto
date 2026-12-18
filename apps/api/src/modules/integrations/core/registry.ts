@@ -73,9 +73,14 @@ export function getSimulator(name: string): Simulator | undefined {
 
 // --- Davriy va bir martalik fon ishlari (`integrations` navbati) ---
 
+export interface JobCtx {
+  attemptsMade: number;
+  final: boolean;
+}
 export interface IntegrationJobDef {
   name: string;
-  handler: (data: Record<string, unknown>) => Promise<unknown>;
+  /** `ctx.final` — oxirgi urinish (xato bo'lsa qayta urinilmaydi). */
+  handler: (data: Record<string, unknown>, ctx: JobCtx) => Promise<unknown>;
   /** Takrorlanish (ms). Berilmasa faqat qo'lda/hodisa bilan qo'yiladi. */
   everyMs?: number;
   attempts?: number;
