@@ -42,6 +42,8 @@ describe('ruxsatlar (0.3)', () => {
         // --- 6-modul --- (6.11.1)
         'automation.personalReports',
         'automation.reminderSms',
+        // --- 9-modul --- (9.25)
+        'telephony.dial',
       ].sort(),
     );
     // S.5.2 (1-modul): segment almashtirish yo'nalishi rolga qarab farq qiladi; 4.20: optom

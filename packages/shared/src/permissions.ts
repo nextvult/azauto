@@ -80,6 +80,13 @@ export const PERMISSIONS = [
   'automation.adminAlerts',
   'automation.personalReports',
   'automation.reminderSms',
+  // --- 9-modul (9.25, S.5.2) ---
+  'integrations.manage',
+  'telephony.dial',
+  'telephony.devices.manage',
+  'calls.readAll',
+  'coach.readAll',
+  'telegram.linkOthers',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -112,6 +119,8 @@ const STAFF: Permission[] = [
   // --- 6-modul (6.11.1) ---
   'automation.personalReports',
   'automation.reminderSms',
+  // --- 9-modul (9.25) ---
+  'telephony.dial',
 ];
 
 export const ROLE_PERMISSIONS: Readonly<Record<Role, ReadonlySet<Permission>>> = {

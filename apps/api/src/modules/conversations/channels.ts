@@ -173,6 +173,11 @@ export interface ChannelAdapter {
   sandboxSafe?: boolean;
 }
 
+// --- 9-modul --- (9.2.7): sandbox'da yuborish `SandboxOutbox`ga yoziladi (9-modul qo'yadi).
+export const sandboxOutboundHook: {
+  record?: (req: OutboundSendRequest) => Promise<string | null>;
+} = {};
+
 const adapters = new Map<Channel, ChannelAdapter>();
 
 /** `registerChannelAdapter` (S.3.3): ilova ishga tushganda (api va worker). Bir kanalga bitta. */

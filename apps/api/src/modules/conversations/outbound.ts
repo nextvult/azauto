@@ -13,6 +13,7 @@ import {
   getAdapter,
   identityView,
   loadAccount,
+  sandboxOutboundHook,
   type OutboundSendRequest,
   type SendResult,
 } from './channels.js';
@@ -344,11 +345,15 @@ async function sendOne(
   // `payload.sandbox = true` («Maketda yuborildi»). Tekshiruv bitta joyda — yuborish chegarasida.
   if (integrationsMode() === 'sandbox' && !adapter.sandboxSafe) {
     const payload = (m.payload ?? {}) as Record<string, unknown>;
+    // --- 9-modul --- (9.2.7): `SandboxOutbox` yozuvi va `sandbox:{uuid}` tashqi ID.
+    const sandboxId = sandboxOutboundHook.record
+      ? await sandboxOutboundHook.record(req).catch(() => null)
+      : null;
     await markSent(
       { ...m, payload: { ...payload, sandbox: true } },
       {
         ok: true,
-        externalIds: [],
+        externalIds: sandboxId ? [sandboxId] : [],
         status: 'SENT',
       },
       warnings,

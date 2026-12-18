@@ -129,6 +129,14 @@ const envSchema = z.object({
   // --- 6-modul --- (S.7, egasi 9-modul): tashqariga yuborish rejimi. Standart: prod `live`,
   // boshqa muhitlarda `sandbox` (`integrationsMode()`).
   INTEGRATIONS_MODE: z.enum(['live', 'sandbox', 'off']).optional(),
+  // --- 9-modul --- (S.7, 9.2.2): webhook manzillari va maxfiy kalitlar almashtirish.
+  PUBLIC_BASE_URL: z.url().default('http://localhost:3000'),
+  ENCRYPTION_KEY_ID: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{1,20}$/)
+    .default('k1'),
+  /** `id:base64` vergul bilan: eski kalitlar (faqat o'qish uchun). */
+  ENCRYPTION_KEYS_OLD: z.string().default(''),
 });
 
 function base64UrlBytes(s: string): number {

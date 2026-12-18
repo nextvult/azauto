@@ -33,7 +33,16 @@ export type ActorType = (typeof ACTOR_TYPES)[number];
 
 export const LEAD_SOURCE_TYPES = ['CHANNEL', 'FORM', 'LEAD_ADS', 'MOBILE_APP'] as const;
 export type LeadSourceType = (typeof LEAD_SOURCE_TYPES)[number];
-export const LEAD_SOURCE_KINDS = ['SITE', 'OLX', 'UZUM', 'INSTAGRAM_BIO'] as const;
+export const LEAD_SOURCE_KINDS = [
+  'SITE',
+  'OLX',
+  'UZUM',
+  'INSTAGRAM_BIO',
+  // --- 9-modul --- (9.6.5, 9.10.2): Instagram izoh manbasi, kiruvchi va chiquvchi qo'ng'iroq.
+  'INSTAGRAM_COMMENT',
+  'PHONE_IN',
+  'PHONE_OUT',
+] as const;
 
 export const CUSTOM_FIELD_TYPES = ['TEXT', 'NUMBER', 'DATE', 'SELECT', 'PHONE', 'BOOLEAN'] as const;
 export type CustomFieldType = (typeof CUSTOM_FIELD_TYPES)[number];

@@ -18,3 +18,5 @@ export * from './analytics.js';
 export * from './shop.js';
 // --- 6-modul ---
 export * from './automation.js';
+// --- 9-modul ---
+export * from './integrations.js';

@@ -78,6 +78,24 @@ import {
   automationRouter,
   clientAutomationRouter,
 } from './modules/automation/automation.routes.js';
+// --- 9-modul ---
+import {
+  devRouter,
+  hooksRouter,
+  integrationsRouter,
+} from './modules/integrations/integrations.routes.js';
+import {
+  clientTelegramRouter,
+  telegramStaffRouter,
+  userTelegramRouter,
+} from './modules/integrations/telegram/index.js';
+import {
+  callsRouter,
+  clientTelephonyRouter,
+  deviceRouter,
+  telephonyRouter,
+} from './modules/integrations/telephony/index.js';
+import { coachRouter } from './modules/integrations/coach/index.js';
 
 export interface AppOptions {
   appVersion?: string;
@@ -100,6 +118,9 @@ export function createApp(opts: AppOptions = {}): Express {
       serializers: {
         req: (req: { url?: string }) => {
           if (req.url) req.url = req.url.replace(/([?&]t=)[^&]+/, '$1[maxfiy]');
+          // --- 9-modul --- (9.2.3): Eskiz callback yo'lidagi sir logga tushmaydi.
+          if (req.url)
+            req.url = req.url.replace(/(\/api\/hooks\/eskiz\/[^/]+\/)[^/?]+/, '$1[maxfiy]');
           return req;
         },
       },
@@ -112,6 +133,10 @@ export function createApp(opts: AppOptions = {}): Express {
   app.use('/api/public/files', publicFilesRouter);
   // --- 8-modul --- (8.3): mobil do'kon — o'z CORS'i (`SHOP_ORIGIN`) va shopAuth bilan.
   app.use('/api/v1/shop', shopRouter);
+  // --- 9-modul --- (9.2.3): tashqi webhook'lar va qurilma yo'llari — CORS'siz, xom tana bilan
+  // (`express.json` dan oldin).
+  app.use('/api/hooks', hooksRouter);
+  app.use('/api/device/v1', deviceRouter);
   app.use(
     cors({
       origin: env.WEB_ORIGIN,
@@ -194,6 +219,16 @@ export function createApp(opts: AppOptions = {}): Express {
   // --- 6-modul --- (6.8)
   api.use('/automation', automationRouter);
   api.use('/clients', clientAutomationRouter);
+  // --- 9-modul --- (9.23)
+  api.use('/integrations', integrationsRouter);
+  api.use('/dev', devRouter);
+  api.use('/telegram', telegramStaffRouter);
+  api.use('/clients', clientTelegramRouter);
+  api.use('/clients', clientTelephonyRouter);
+  api.use('/users', userTelegramRouter);
+  api.use('/telephony', telephonyRouter);
+  api.use('/calls', callsRouter);
+  api.use('/coach', coachRouter);
 
   app.use('/api/v1', api);
   app.use(notFound);
