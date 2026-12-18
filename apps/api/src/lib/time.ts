@@ -107,3 +107,34 @@ export function isWithinWorkHours(
   const t = localTime(date, tz);
   return t >= hours.start && t < hours.end;
 }
+
+// --- 6-modul --- (S.2.5, 6.4.8): oynalar. `w.start > w.end` — oyna yarim tundan o'tadi.
+
+export interface TimeWindow {
+  start: string;
+  end: string;
+}
+
+/** Yarim ochiq oyna `[start, end)` ichidami. */
+export function isWithin(w: TimeWindow, at: Date, tz: string): boolean {
+  const t = localTime(at, tz);
+  return w.start < w.end ? t >= w.start && t < w.end : t >= w.start || t < w.end;
+}
+
+/** Oyna ochiq bo'lsa `at`, aks holda keyingi ochilish lahzasi. */
+export function nextOpenAt(w: TimeWindow, at: Date, tz: string): Date {
+  if (isWithin(w, at, tz)) return at;
+  const today = zonedTimeToUtc(localDate(at, tz), w.start, tz);
+  return today.getTime() > at.getTime() ? today : tomorrowAt(w.start, at, tz);
+}
+
+/** Bugungi `time` hali kelmagan bo'lsa bugun, aks holda ertaga shu soat. */
+export function nextLocalTime(time: string, at: Date, tz: string): Date {
+  const today = zonedTimeToUtc(localDate(at, tz), time, tz);
+  return today.getTime() > at.getTime() ? today : tomorrowAt(time, at, tz);
+}
+
+/** Ertangi kun shu soat. */
+export function tomorrowAt(time: string, at: Date, tz: string): Date {
+  return zonedTimeToUtc(addDays(localDate(at, tz), 1), time, tz);
+}

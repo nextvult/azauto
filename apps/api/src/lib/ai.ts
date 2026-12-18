@@ -1,5 +1,7 @@
 import type { Segment } from '@azauto/shared';
 import type { ServiceActor } from './actor.js';
+// --- 6-modul ---
+import { integrationsMode } from '../config/env.js';
 
 /**
  * AI registri (S.2.10, egasi 9-modul). Amalga oshirishni 9-modul `registerAiProvider` bilan
@@ -58,5 +60,7 @@ export function registerAiProvider(p: AiProvider | null): void {
 
 /** Ulanmagan bo'lsa `null` (S.2.10). */
 export function getAiProvider(): AiProvider | null {
+  // --- 6-modul --- (6.4.9, S.2.10): `INTEGRATIONS_MODE=off` → ulanmagan kabi.
+  if (integrationsMode() === 'off') return null;
   return provider;
 }
