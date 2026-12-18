@@ -17,6 +17,7 @@ import { registerPayments } from './payments/index.js';
 import { registerSms } from './sms/index.js';
 import { registerTelegram } from './telegram/index.js';
 import { registerTelephony } from './telephony/index.js';
+import { registerIntegrationsExtra } from './extra.js'; // --- 9-modul (qo'shimcha) ---
 
 /**
  * 9-modul ishga tushishi (api va worker): registrlarga amalga oshirishlar (S.3.10), holat
@@ -102,6 +103,7 @@ export function registerIntegrations(): void {
   registerTelephony();
   registerOnec();
   registerCoach();
+  registerIntegrationsExtra(); // --- 9-modul (qo'shimcha) --- MTProto, Meta ruxsat/CAPI, SMS simulyatori
 }
 
 export const integrationsEnabled = () => integrationsMode() !== 'off';

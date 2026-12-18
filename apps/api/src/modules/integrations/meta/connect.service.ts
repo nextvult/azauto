@@ -28,6 +28,7 @@ import {
   type MetaChannelConfig,
 } from './app.service.js';
 import { graph, GraphError, type GraphCtx } from './graph.js';
+import { rememberMetaUserToken } from './permissions.js'; // --- 9-modul (qo'shimcha) ---
 
 /** Instagram, Facebook sahifa va WhatsApp ulanishi (9.6.2, 9.7, 9.8.1). */
 
@@ -318,6 +319,8 @@ export async function oauthCallback(body: { code: string; redirectUri: string })
       },
     });
     const userToken = long.access_token ?? short.access_token;
+    // --- 9-modul (qo'shimcha) --- ruxsat tekshiruvi va reklama akkauntlari uchun (9.20).
+    await rememberMetaUserToken(userToken);
     const accounts = await graph<{
       data?: Array<{
         id: string;

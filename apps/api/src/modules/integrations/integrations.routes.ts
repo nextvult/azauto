@@ -31,6 +31,7 @@ import { clickHooksRouter, paymeHooksRouter, paymentsAdminRouter } from './payme
 import { smsAdminRouter, smsHooksRouter } from './sms/index.js';
 import { telegramAdminRouter, telegramHooksRouter } from './telegram/index.js';
 import { pbxHooksRouter, telephonyAdminRouter } from './telephony/index.js';
+import { integrationsExtraRouter } from './extra.js'; // --- 9-modul (qo'shimcha) ---
 
 const h = (fn: RequestHandler): RequestHandler => fn;
 
@@ -48,6 +49,7 @@ integrationsRouter.use(metaAdminRouter);
 integrationsRouter.use(aiAdminRouter);
 integrationsRouter.use(telephonyAdminRouter);
 integrationsRouter.use(onecAdminRouter);
+integrationsRouter.use(integrationsExtraRouter); // --- 9-modul (qo'shimcha) ---
 
 const listReq = { query: integrationListQuery };
 integrationsRouter.get(

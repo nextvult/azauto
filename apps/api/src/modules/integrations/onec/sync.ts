@@ -9,6 +9,7 @@ import { clientBalances, fx, products } from '../../sales/sales.contract.js';
 import { getSetting } from '../../settings/settings.service.js';
 import { HttpError, httpJson } from '../core/http.js';
 import { config, findActiveByKind, loadSecrets } from '../core/integrations.service.js';
+import { importOneCOrders, type OneCOrderRow } from './orders.js'; // --- 9-modul (qo'shimcha) ---
 
 /**
  * 1C sinxroni (9.18). Standart **o'chiq** (`onec.enabled = false`): taymer ham, qo'lda
@@ -146,6 +147,12 @@ export async function runOneCSync(
         }
         await clientBalances.upsertExternal(rows);
         add('debts', rows.length);
+      }
+      // --- 9-modul (qo'shimcha) --- 1C buyurtmalari (9.18, `onec/orders.ts`).
+      const ordersPath = (conn.cfg.endpoints as { orders?: string } | undefined)?.orders;
+      if (ordersPath) {
+        const r = await get<{ items?: OneCOrderRow[] }>(conn, ordersPath);
+        await importOneCOrders(Array.isArray(r.items) ? r.items : [], add);
       }
       // O'chirish xavfsizligi: faqat to'liq va xatosiz tugaganda.
       if (complete) add('removed', (await products.removeMissingExternal(seen)).removed);
