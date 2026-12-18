@@ -1,83 +1,78 @@
 {
   "title": "To'lovlar",
-  "demoBadge": "Namuna ma'lumot",
   "description": "Mijozlar chatga tashlagan to'lov cheklari: AI o'qigan summani tekshiring, buyurtmaga bog'lang va tasdiqlang.",
   "findReceipt": "Chekni topish",
   "currency": "so'm",
-  "pcs": "ta",
-  "when": "{{day}}-dek, {{time}}",
-  "stats": {
-    "today": "Bugungi cheklar",
-    "yesterday": "kecha: {{count}} ta",
-    "total": "Bugungi jami summa",
-    "totalConfirmed": "tasdiqlangan: {{sum}} so'm",
-    "pending": "Tasdiqlanmagan",
-    "pendingSum": "{{sum}} so'm kutmoqda",
-    "unlinked": "Buyurtmaga bog'lanmagan",
-    "unlinkedHint": "mos emas / ochilmagan"
-  },
+  "currencyUsd": "$",
+  "failed": "To'lov o'tmagan",
   "help": {
     "title": "Cheklar qayerdan keladi?",
-    "text": "Mijoz to'lov chekini rasm yoki PDF qilib chatga tashlaydi, AI summa, sana va kim to'lagani o'qiydi. Summa buyurtmaga mos kelsa (±1 %) o'zi bog'lanadi; mos kelmasa shu yerda qo'lda tanlaysiz."
+    "text": "Mijoz to'lov chekini rasm yoki PDF qilib chatga tashlaydi, AI summa, sana va kim to'laganini o'qiydi. Summa buyurtmaga sozlamadagi aniqlik bilan mos kelsa, chek o'zi bog'lanadi; mos kelmasa shu yerda qo'lda tanlaysiz."
   },
   "filter": {
     "label": "Filtr",
-    "search": "Summa yoki ism bo'yicha qidirish",
+    "search": "Ism bo'yicha qidirish",
+    "amount": "Summa",
     "dateFrom": "Boshlanish sanasi",
     "dateTo": "Tugash sanasi",
-    "allSources": "Barcha manbalar",
-    "source": "Manba",
     "statusLabel": "Holati:",
-    "statusGroup": "Holat bo'yicha filtr",
+    "matchLabel": "Buyurtma:",
     "all": "Hammasi",
     "datePlaceholder": "kk.oo.yyyy",
     "dateInvalid": "Sanani kk.oo.yyyy shaklida yozing (masalan 09.12.2026)"
   },
-  "source": {
-    "chat": "Chat cheki",
-    "online": "Online to'lov"
-  },
   "status": {
-    "confirmed": "Tasdiqlangan",
-    "pending": "Tasdiqlanmagan",
-    "mismatch": "Buyurtma mos emas",
-    "noOrder": "Buyurtma ochilmagan",
-    "failed": "To'lov o'tmagan"
+    "NEW": "Tasdiqlanmagan",
+    "CONFIRMED": "Tasdiqlangan"
+  },
+  "match": {
+    "MATCHED": "Bog'langan",
+    "MISMATCH": "Buyurtma mos emas",
+    "NO_ORDER": "Buyurtma ochilmagan"
+  },
+  "matchedBy": {
+    "AUTO": "Avtomatik bog'langan",
+    "MANUAL": "Qo'lda bog'langan"
+  },
+  "service": {
+    "CLICK": "Click",
+    "PAYME": "Payme",
+    "UZUM": "Uzum",
+    "BANK": "Bank",
+    "OTHER": "Boshqa"
   },
   "list": {
     "title": "Cheklar",
     "hint": "Qator bosilsa tafsilot o'ngda ochiladi",
-    "colReceipt": "Chek",
     "colAmount": "Summa (AI)",
     "colPayer": "To'lovchi · karta",
     "colClient": "Mijoz",
     "colStatus": "Holat · buyurtma",
     "colActions": "Amallar",
-    "unlinked": "Bog'lanmagan",
     "clientFilter": "{{name}}: shu mijoz cheklarini ko'rsatish",
     "emptyTitle": "Chek topilmadi",
     "emptyText": "Qidiruv yoki filtr shartlarini o'zgartiring.",
-    "shown": "{{count}} ta chek ko'rsatilmoqda",
-    "legend": "Holat belgilari",
-    "legendConfirmed": "Tasdiqlangan",
-    "legendCheck": "Tasdiqlanmagan yoki buyurtma ochilmagan: tekshiring",
-    "legendBad": "Mos emas / o'tmagan"
+    "loadMore": "Yana yuklash"
   },
   "detail": {
     "title": "Chek tafsiloti",
     "hint": "Tanlangan chek va tasdiqlash",
     "ai": "AI o'qigan ma'lumot",
     "amount": "Summa",
-    "when": "Sana, vaqt",
+    "paidAt": "To'lov vaqti",
     "payer": "Kimdan",
+    "payee": "Kimga",
     "card": "Karta",
     "service": "Xizmat",
-    "source": "Manba",
+    "success": "To'lov",
+    "successYes": "O'tgan",
+    "createdAt": "Chek kelgan",
     "client": "Mijoz",
     "link": "Buyurtmaga bog'lash",
     "orderLabel": "Chek qaysi buyurtma uchun",
     "noOrder": "Buyurtma tanlanmagan",
     "orderOption": "{{number}} · {{sum}} so'm",
+    "openOrder": "{{order}} buyurtmasini ochish",
     "chat": "Chatga o'tish",
     "note": "Tasdiqlansa mijozga «To'lovingiz qabul qilindi» xabari ketadi. Tasdiqni bekor qilish mumkin."
   },
@@ -87,7 +82,7 @@
     "cancelShort": "Bekor"
   },
   "toast": {
-    "confirmed": "Chek tasdiqlandi, mijozga xabar ketdi",
+    "confirmed": "Chek tasdiqlandi, mijozga xabar ketadi",
     "unconfirmed": "Tasdiq bekor qilindi",
     "linked": "Chek {{order}} buyurtmasiga bog'landi",
     "unlinked": "Bog'lanish olib tashlandi"

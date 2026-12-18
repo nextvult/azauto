@@ -1,46 +1,64 @@
-/** To'lov cheklari (backend moduli hali yo'q — namuna ma'lumot shakli). */
-export type PaymentStatus = 'confirmed' | 'pending' | 'mismatch' | 'noOrder' | 'failed';
+import type { Currency, OrderStatus, RECEIPT_MATCHES, Segment } from '@azauto/shared';
 
-/** Chek qayerdan kelgan: mijoz chatga tashlagan chek yoki onlayn to'lov xizmati. */
-export type PaymentSource = 'chat' | 'payme' | 'click';
+/**
+ * To'lov cheklari (tz/06 4.11). Javob sxemasi shared'da yo'q (BACKENDGA-SOROVLAR №1), shuning uchun
+ * tur backend `receipts.service.ts` `views()` javobiga AYNAN mos yozilgan. Pul — satr (`"300000.00"`).
+ */
+export type ReceiptMatch = (typeof RECEIPT_MATCHES)[number];
+/** `ReceiptStatus` (4.22): `NEW` — tasdiqlanmagan, `CONFIRMED` — tasdiqlangan. */
+export type ReceiptStatus = 'NEW' | 'CONFIRMED';
 
-export type PaymentReceipt = {
+export type ReceiptOrderRef = {
   id: string;
-  /** Mijoz nomi (CRM dagi). */
-  client: string;
-  /** Avatar bosh harflari. */
-  initials: string;
-  /** Chekdagi to'lovchi (AI o'qigan). */
-  payer: string;
-  card: string;
-  /** Oy kuni (namuna: hammasi bir oy ichida). */
-  day: number;
-  time: string;
-  source: PaymentSource;
-  /** To'lov xizmati nomi (Payme, Click, bank…). */
-  service: string;
-  /** Summa, so'm. */
-  amount: number;
-  status: PaymentStatus;
-  /** Bog'langan buyurtma raqami; bo'sh — bog'lanmagan. */
-  order: string;
-  note: string;
+  number: number;
+  /** Prefiks bilan raqam (`Z1298`). */
+  label: string;
+  totalUzs: string;
 };
 
-export type OrderOption = { number: string; amount: number };
+export type Receipt = {
+  id: string;
+  clientId: string;
+  segment: Segment;
+  messageId: string | null;
+  fileId: string | null;
+  amount: string;
+  currency: Currency;
+  /** AI o'qigan to'lov vaqti (ISO). */
+  paidAt: string | null;
+  payerName: string | null;
+  payeeName: string | null;
+  cardLast4: string | null;
+  /** `CLICK` / `PAYME` / `UZUM` / `BANK` / `OTHER` (9-modul yozadi, satr). */
+  service: string | null;
+  isSuccessful: boolean;
+  orderId: string | null;
+  matchStatus: ReceiptMatch;
+  matchedBy: 'AUTO' | 'MANUAL' | null;
+  status: ReceiptStatus;
+  confirmedById: string | null;
+  confirmedAt: string | null;
+  createdAt: string;
+  version: number;
+  client: { id: string; name: string } | null;
+  order: ReceiptOrderRef | null;
+};
 
-export type PaymentsDemo = {
-  /** Cheklar oyi (`YYYY-MM`): `day` shu oyning kuni — sana filtri to'liq sana bilan solishtiradi. */
-  month: string;
-  /** «Bugun» — statistikadagi kun; kecha = today - 1. */
-  today: number;
-  /** Sana filtri boshlang'ich qiymatlari (dd.mm.yyyy). */
-  dateFrom: string;
-  dateTo: string;
-  /** Chek tafsilotida boshlang'ich tanlangan chek. */
-  initialSelectedId: string;
-  /** «Chekni topish» oynasidagi boshlang'ich summa. */
-  findAmount: number;
-  receipts: PaymentReceipt[];
-  orders: OrderOption[];
+/** `GET /receipts` so'rov parametrlari (shared `receiptListQuery`, `cursor`/`limit` siz). */
+export type ReceiptListFilters = {
+  q?: string;
+  amount?: string;
+  status?: ReceiptStatus;
+  match?: ReceiptMatch;
+  /** `YYYY-MM-DD` (kompaniya vaqt zonasida, backend o'giradi). */
+  from?: string;
+  to?: string;
+};
+
+/** Bog'lash tanlovi uchun mijoz buyurtmasi (`GET /orders?clientId=` qatoridan kerakli qismi). */
+export type ClientOrderOption = {
+  id: string;
+  label: string;
+  totalUzs: string;
+  status: OrderStatus;
 };

@@ -28,27 +28,6 @@ export const IconReceipt = () => (
     <path d="M9 13h6" />
   </Svg>
 );
-export const IconMoney = () => (
-  <Svg>
-    <rect x="2" y="6" width="20" height="12" rx="2" />
-    <circle cx="12" cy="12" r="2.5" />
-    <path d="M6 12h.01" />
-    <path d="M18 12h.01" />
-  </Svg>
-);
-export const IconClock = () => (
-  <Svg>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7v5l3.5 2" />
-  </Svg>
-);
-export const IconWarning = () => (
-  <Svg>
-    <path d="M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
-    <path d="M12 9.5v4.5" />
-    <path d="M12 17.5h.01" />
-  </Svg>
-);
 export const IconInfo = () => (
   <Svg>
     <circle cx="12" cy="12" r="9" />
@@ -88,18 +67,4 @@ export const IconChat = () => (
   <Svg>
     <path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.5-5A8.5 8.5 0 1 1 21 11.5z" />
   </Svg>
-);
-
-/** Chek rasmi o'rnidagi chizma (maket `.chek-svg`): haqiqiy rasm API bilan keladi. */
-export const ReceiptThumb = () => (
-  <svg className="pay-receipt-svg" viewBox="0 0 60 80" aria-hidden="true" focusable="false">
-    <rect className="pay-c-bg" x="2" y="2" width="56" height="76" rx="4" />
-    <rect className="pay-c-head" x="8" y="8" width="18" height="5" rx="2" />
-    <rect className="pay-c-line" x="8" y="20" width="30" height="3" rx="1.5" />
-    <rect className="pay-c-sum" x="8" y="28" width="38" height="7" rx="2" />
-    <rect className="pay-c-line" x="8" y="42" width="44" height="3" rx="1.5" />
-    <rect className="pay-c-line" x="8" y="49" width="36" height="3" rx="1.5" />
-    <rect className="pay-c-line" x="8" y="56" width="40" height="3" rx="1.5" />
-    <circle className="pay-c-stamp" cx="46" cy="68" r="5" />
-  </svg>
 );

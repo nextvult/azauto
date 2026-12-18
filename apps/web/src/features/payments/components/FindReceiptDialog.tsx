@@ -1,33 +1,36 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Dialog, Field, Input } from '@/ui';
-import { digits, formatSum, statusTone } from '../logic';
-import type { PaymentReceipt } from '../types';
+import { useDebouncedValue } from '@/lib/useDebouncedValue';
+import { Button, Dialog, ErrorState, Field, Input, Spinner } from '@/ui';
+import { digits, initials, receiptTime, serviceKey } from '../logic';
+import { useFindReceipts } from '../queries';
+import type { Receipt } from '../types';
+import { useFormat } from '../useFormat';
+import { StatusBadge } from './StatusBadge';
+
+/** Summa yozilgach so'rov ketguncha kutish (F.5.3). */
+const FIND_DEBOUNCE_MS = 250;
 
 type Props = {
   open: boolean;
   onClose: () => void;
-  receipts: readonly PaymentReceipt[];
-  initialAmount: number;
-  /** Topilgan chek bosilsa: ro'yxatda tanlash. */
-  onPick: (id: string) => void;
+  /** Topilgan chek bosilsa: ro'yxatda shu summa bilan ko'rsatib, chekni tanlash. */
+  onPick: (receipt: Receipt, amount: string) => void;
   /** «To'lovlar sahifasiga o'tish»: ro'yxatni shu summa bilan suzish. */
   onShowAll: (amount: string) => void;
 };
 
-/** «Chekni topish» oynasi (maket `#modal-chek-topish`): summa bo'yicha qidiradi. */
-export function FindReceiptDialog({
-  open,
-  onClose,
-  receipts,
-  initialAmount,
-  onPick,
-  onShowAll,
-}: Props) {
+/**
+ * «Chekni topish» oynasi (maket `#modal-chek-topish`, manba 06 3.4): summa bo'yicha qaysi mijoz
+ * to'laganini topadi. Server `GET /receipts?amount=` — sozlamadagi aniqlik (`tol`) ichida (4.11.4).
+ */
+export function FindReceiptDialog({ open, onClose, onPick, onShowAll }: Props) {
   const { t } = useTranslation('payments');
-  const [value, setValue] = useState(formatSum(initialAmount));
-  const n = digits(value);
-  const found = n ? receipts.filter((r) => r.amount === n) : [];
+  const fmt = useFormat();
+  const [value, setValue] = useState('');
+  const amount = useDebouncedValue(digits(value), FIND_DEBOUNCE_MS);
+  const find = useFindReceipts(amount === '0' ? '' : amount);
+  const found = find.data?.items ?? [];
   return (
     <Dialog
       open={open}
@@ -37,7 +40,7 @@ export function FindReceiptDialog({
       footer={
         <>
           <Button onClick={onClose}>{t('find.close')}</Button>
-          <Button variant="primary" onClick={() => onShowAll(value)}>
+          <Button variant="primary" disabled={!digits(value)} onClick={() => onShowAll(value)}>
             {t('find.goTo')}
           </Button>
         </>
@@ -60,31 +63,48 @@ export function FindReceiptDialog({
         </Field>
         <div>
           <div className="pay-find__label">{t('find.found')}</div>
-          <div className="pay-find__list" aria-live="polite">
-            {found.length === 0 ? (
+          <div className="pay-find__list" aria-live="polite" aria-busy={find.isFetching}>
+            {!amount || amount === '0' ? (
               <div className="pay-empty pay-empty--sm">
-                <h3>{n ? t('find.notFound') : t('find.enterAmount')}</h3>
+                <h3>{t('find.enterAmount')}</h3>
+              </div>
+            ) : find.isPending ? (
+              <div className="pay-empty pay-empty--sm">
+                <Spinner size="sm" label={t('common:loading')} />
+              </div>
+            ) : find.isError ? (
+              <ErrorState onRetry={() => void find.refetch()} />
+            ) : found.length === 0 ? (
+              <div className="pay-empty pay-empty--sm">
+                <h3>{t('find.notFound')}</h3>
               </div>
             ) : (
-              found.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  className="pay-find__row"
-                  onClick={() => onPick(r.id)}
-                >
-                  <span className="pay-avatar" aria-hidden="true">
-                    {r.initials}
-                  </span>
-                  <span className="pay-find__main">
-                    <span className="pay-find__name">{r.client}</span>
-                    <span className="pay-find__meta ui-num">
-                      {t('when', { day: r.day, time: r.time })} · {r.service} · {r.card}
+              found.map((r) => {
+                const service = serviceKey(r.service);
+                const meta = [
+                  fmt.dateTime(receiptTime(r)),
+                  fmt.money(r.amount, r.currency),
+                  service ? t(service) : r.service,
+                  r.cardLast4 ? `*${r.cardLast4}` : null,
+                ].filter(Boolean);
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    className="pay-find__row"
+                    onClick={() => onPick(r, value)}
+                  >
+                    <span className="pay-avatar" aria-hidden="true">
+                      {initials(r.client?.name ?? r.payerName ?? '')}
                     </span>
-                  </span>
-                  <Badge tone={statusTone(r.status)}>{t(`status.${r.status}`)}</Badge>
-                </button>
-              ))
+                    <span className="pay-find__main">
+                      <span className="pay-find__name">{r.client?.name ?? r.payerName ?? '—'}</span>
+                      <span className="pay-find__meta ui-num">{meta.join(' · ')}</span>
+                    </span>
+                    <StatusBadge receipt={r} />
+                  </button>
+                );
+              })
             )}
           </div>
         </div>
