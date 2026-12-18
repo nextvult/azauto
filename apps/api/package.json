@@ -26,6 +26,7 @@
     "perf:sales": "tsx scripts/perf-sales.ts",
     "perf:staff": "tsx scripts/perf-staff.ts",
     "perf:analytics": "tsx scripts/perf-analytics.ts",
+    "perf:shop": "tsx scripts/perf-shop.ts",
     "perf:automation": "tsx scripts/perf-automation.ts",
     "analytics:rebuild": "tsx src/cli/analytics-rebuild.ts",
     "backup:run": "tsx src/cli/backup.ts run",

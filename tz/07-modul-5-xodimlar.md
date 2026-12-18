@@ -192,9 +192,9 @@ Xodim haqiqatda kelgan-kelmagani tekshirilmaydi: manbada «smena» faqat jadval 
 | `REQUEST` | CRM'ga autentifikatsiyalangan so'rov (5.7.2) | Ha, IP bo'yicha (5.7.4) |
 | `GPS` | Joylashuv ping'i do'kon radiusida (5.8.3) | Har doim zonada |
 | `MESSAGE` | Xodimning o'zi yozgan chiquvchi xabari (avtomatik va ichki izoh emas), 2-modul hodisasidan | Yo'q, hamma joyda nuqta (manba 4.9) |
-| `CALL` | Xodimning qo'ng'irog'i: boshlanish va tugash paytlari, 2-modul hodisasidan | Yo'q |
+| `CALL` | Xodimning qo'ng'irog'i: boshidan oxirigacha har daqiqa, 2-modul hodisasidan | Yo'q |
 
-Qo'ng'iroqda ikki nuqta (boshlanishi va tugashi) olinadi: aks holda 50 daqiqalik suhbat 40 daqiqadan uzun «pauza» bo'lib, ish vaqtiga kirmay qoladi.
+Qo'ng'iroqning boshidan oxirigacha har daqiqasi nuqta bo'lib yoziladi: faqat boshi va oxiri olinsa, 50 daqiqalik suhbat 40 daqiqadan uzun «pauza» bo'lib, ish vaqtiga kirmay qoladi.
 
 ### 5.7.2. Qaysi so'rov faollik hisoblanadi
 Manba: «har qanday ish qilsa, fondagi avtomatik yangilanish so'rovlari hisobga olinmaydi». Biz uni so'rovning o'zidan aniqlaymiz:
@@ -208,7 +208,7 @@ Manba: «har qanday ish qilsa, fondagi avtomatik yangilanish so'rovlari hisobga 
 Frontend qoidasi (bitta joyda, API klientda): oxirgi 60 soniyada shu tabda foydalanuvchi harakati (`pointerdown`, `keydown`, `touchstart`) bo'lgan bo'lsa, `GET`ga `X-User-Action: 1` qo'shiladi. Foydalanuvchi bosmagan avtomatik `POST`larga (masalan socket hodisasidan keyin «o'qildi» belgisi) `X-User-Action: 0` qo'yiladi. Shunda TanStack Query'ning fondagi qayta so'rovlari va socket invalidatsiyasi faollik bo'lmaydi, ochiq qolgan tab kechasi «ishlab» turmaydi.
 
 ### 5.7.3. Yozish (API, arzon)
-`trackActivity` middleware `auth`dan keyin, handler'dan oldin ishlaydi. Bazaga murojaat **yo'q**.
+`trackActivity` middleware `auth`dan keyin o'rnatiladi, lekin yozishni javob yuborilgandan keyin (`finish`) bajaradi (5.25, 28-qaror). Bazaga murojaat **yo'q**.
 - `minute` = mahalliy kun ichidagi daqiqa (0–1439), `date` = mahalliy sana.
 - Redis bitmap: `act:{date}:{userId}:{kind}:{sourceKey}`, `SETBIT minute 1`. `sourceKey`: `REQUEST` uchun aniq IP, `GPS` uchun `gps`, `MESSAGE` uchun `msg`, `CALL` uchun `call`.
 - Kalit nomi `act:dirty` to'plamiga `SADD` qilinadi. Birinchi yozuvda `EXPIRE 3 kun` va `HSET actmeta:{...} deviceType` (sessiyadan: `WEB` = kompyuter, `MOBILE` = telefon).
@@ -1041,7 +1041,7 @@ Umumiy qoida: **manbada qanday yozilgan bo'lsa, shunday qilinadi; o'zimizdan qo'
 4. **Ro'yxatga shu oyda ishlagan xodimlar ham kiradi** (5.2.4), aks holda o'chirilgan xodimning oyini yopib bo'lmaydi.
 5. **Haftalik dam olishni admin jadvalda kiritadi**, sanalarni xodim o'zi (ertadan, 14 kun ichida) yoki admin (istalgan sana). Dam olish tarixi to'liq saqlanadi, «120 ta» cheklovi yo'q (5.4.3).
 6. **Faollik:** `POST/PUT/PATCH/DELETE` va `X-User-Action: 1` bilan `GET`. Fondagi qayta so'rovlar sarlavhasiz ketadi va hisoblanmaydi. Redis bitmap'da yig'iladi, worker har 60 soniyada bazaga yozadi (5.7).
-7. **Zonadagi har daqiqalik CRM faolligi ish vaqti nuqtasi** (5.9.2). Xabar va qo'ng'iroq manbadagidek zonasiz nuqta. Qo'ng'iroq ikki nuqta (boshlanish, tugash) beradi.
+7. **Zonadagi har daqiqalik CRM faolligi ish vaqti nuqtasi** (5.9.2). Xabar va qo'ng'iroq manbadagidek zonasiz nuqta. Qo'ng'iroq boshidan oxirigacha har daqiqada nuqta beradi.
 8. **Ombor muammosi:** faollik va davomat belgilari alohida. «Ochiq keldi» faqat `IN`/`OUT`dan aniqlanadi. Tashqi tizimlar faqat `recordActivity` orqali yozadi (5.7.7).
 9. **Brauzer 5 / server 10 daqiqa farqi:** hisob bitta umumiy funksiyada va faqat serverda. Frontend o'z hisobini qilmaydi (5.9.1).
 10. **Ofis tarmog'ini o'rganish aniq IP bo'yicha**, admin ro'yxati esa `/24` (IPv6 `/64`) bo'yicha (5.6.2, 5.8.2). Sanashda faqat kuzatiladigan xodimlar. `WEB` = kompyuter, `MOBILE` = telefon.
@@ -1063,3 +1063,27 @@ Umumiy qoida: **manbada qanday yozilgan bo'lsa, shunday qilinadi; o'zimizdan qo'
 
 ### Loyiha egasi qarori (16.12.2026)
 26. **16.12.2026, loyiha egasi qarori:** kuryer va usta (rollar, oylik, davomat, botlar) loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shu sababli 5-modulda: `MASTER`/`COURIER` davomati va dam olish qoidasi, botdagi «Keldim/Ketdim» (5.8.7, `BOT_GPS`), `EXTERNAL` faollik turi, «Usta/kuryer Keldim bosmadi» eslatmasi (`fieldNotCheckedIn`), oylikdagi «Usta/kuryer ishlari» qismi (`works`, `registerPayrollSource('WORKS')`, `payroll.work_changed`) olib tashlandi. `attendance.self` CRM ruxsati sifatida (operator, optom menejer) qoladi; botdagi «Dam olish kuni» (`DayOffSource.BOT`) operator va optom menejer uchun qoladi.
+
+### Kod yozishda qabul qilingan qarorlar (18.12.2026)
+27. **Qo'ng'iroq boshidan oxirigacha har daqiqada faollik nuqtasi** bo'lib yoziladi (5.7.1). Faqat boshi va oxiri yozilsa, uzun qo'ng'iroq `maxGap` (40 daqiqa) dan oshib uzilish bo'lib qolardi.
+28. **`trackActivity` javob yuborilgandan keyin (`finish`) ishlaydi**, handler'dan oldin emas: so'rovni sekinlashtirmaydi va xatosi javobni buzmaydi. 4xx/5xx javobli harakat ham faollik hisoblanadi, 401 hisoblanmaydi (5.7.2 javob kodiga qaramaydi).
+29. **Faollik flush'i atomar:** kalitlar Lua bilan `act:dirty` dan `act:processing` ga ko'chiriladi va bazaga yozilgach o'chiriladi. Jarayon o'rtada tushsa daqiqalar yo'qolmaydi; OR yozuvi idempotent.
+30. **Qotirilgan kunga (5.7.5) kech kelgan faollik yozilmaydi** (yangi qator ham). Tuzatish faqat admin belgisi bilan (5.8.6). Flush va `autoClose` bitta qulf ostida ishlaydi, shuning uchun bir-birini buzmaydi.
+31. **`autoClose` oddiy ishda faqat oxirgi 3 kunni ko'radi** (Redis TTL), worker ishga tushganda esa to'liq o'tadi: kunlik ishda bazani ortiqcha aylanmaslik uchun.
+32. **`live=true` faqat adminga ishlaydi:** boshqalar uchun e'tiborsiz, yopilgan oyda ular snapshotni ko'radi.
+33. **Oylik uchun jadval versiyasi:** oklad oy oxiridagi versiyadan, me'yor esa har kun o'z versiyasidan (5.3.2).
+34. **Rol o'zgarishi:** kuzatiladigan rolga o'tgan xodimning birinchi jadval versiyasi `validFrom = bugun` bilan ochiladi; «ishda» bo'lish o'sha kungi versiya bo'yicha aniqlanadi. Shunda o'tgan kunlar tarixi buzilmaydi.
+35. **Redis xatosida ping `204` qaytaradi** (5.8.3, 5.7.3): ping xatosi xodimga ko'rinmasin, keyingi ping qoplaydi.
+36. **Smena oynalari `dayClock` bilan** (mahalliy soat → UTC) hisoblanadi: yozgi vaqtga o'tadigan zonalarda ham to'g'ri, shablon boshqa mamlakatda ishlatilishi mumkin.
+37. **CSV eksport:** `=`, `+`, `-`, `@`, tab yoki CR bilan boshlangan ism oldiga `'` qo'yiladi (formula in'ektsiyasi), summa kataklari o'zgarmaydi. Fayl BOM bilan, sarlavha `name,month,version,USD,UZS`.
+38. **Oylik snapshot'ida davomat jamlanmasi hamma rol uchun** saqlanadi.
+39. **Eslatmalar `staff.hiddenUserIds` dagi xizmat akkauntlarini chiqarib tashlaydi** (5.2.4).
+40. **2-modulning `listInboundForPenalty` (javob jarimasi) 5-modul ehtiyoji bilan o'zgartirildi:** oy `occurredAt` bo'yicha olinadi (indeks uchun `createdAt >= from − 1 kun`); javob = `FAILED`/`FORM_SMS` va `CALL`/`EVENT` bo'lmagan chiquvchi xabar yoki gaplashilgan qo'ng'iroq (5.12.6, 5.17.2). Bu 2-modul tz'ida ham yozilgan.
+41. **`checkIn`, `checkOut`, `createAdminMark` `opts.tx` qabul qiladi** (S.1.4): chaqiruvchi tranzaksiyasiga qo'shilish uchun.
+
+**Ochiq (18.12.2026):**
+- (a) Rol o'zgargan xodim (masalan operator → admin) o'tgan oylari hisobda to'g'ri, lekin xodimlar ro'yxatida ko'rinmaydi va oyini yopib bo'lmaydi: versiyada rolni saqlash kerak (sxema qarori).
+- (b) 3 kundan eski kunga admin faqat «keldi» belgisini qo'ysa, u kun worker qayta ishga tushguncha ochiq qoladi.
+- (c) Mijoz yuborgan GPS va `X-User-Action: 1` sarlavhasiga ishoniladi: soxta geolokatsiya yoki skript bilan ish vaqtini oshirish mumkin (ochiq xavf).
+- (d) Qo'lda jarima ikki marta bosilsa ikki marta yoziladi (TZ idempotentlik talab qilmagan).
+- (e) Qishki vaqtga o'tish kunida takrorlanadigan soatdagi belgi ko'rsatishda 1 soat noaniq bo'lishi mumkin.

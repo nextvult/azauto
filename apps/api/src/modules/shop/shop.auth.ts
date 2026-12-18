@@ -5,10 +5,10 @@ import { errors as joseErrors, jwtVerify, SignJWT } from 'jose';
 import type { Segment, ShopAccountKind } from '../../generated/prisma/client.js';
 import { decodeKey, env, isProd } from '../../config/env.js';
 import { SYSTEM_ACTOR } from '../../lib/actor.js';
-import { randomToken, safeEqual, sha256 } from '../../lib/crypto.js';
+import { randomToken, sha256 } from '../../lib/crypto.js';
 import { AppError } from '../../lib/errors.js';
 import { logger } from '../../lib/logger.js';
-import { verifyPassword } from '../../lib/password.js';
+import { verifyDummy, verifyPassword } from '../../lib/password.js';
 import { isUniqueViolation, prisma, transaction } from '../../lib/prisma.js';
 import { redis } from '../../lib/redis.js';
 import { sms } from '../../lib/sms.js';
@@ -304,16 +304,36 @@ export async function requestOtp(
       logger.info({ phone, code }, "do'kon SMS kodi (SMS ulanmagan)");
     else throw new AppError('SHOP_SMS_UNAVAILABLE');
   }
-  await redis.set(
-    otpStore(purpose, phone),
-    JSON.stringify({ h: otpHash(phone, code), wrong: 0 }),
-    'EX',
-    lim.ttlMinutes * 60,
-  );
+  // Hash: `h` — kod xeshi, `wrong` — xato urinishlar (`OTP_CHECK` skriptida atomar oshiriladi).
+  const key = otpStore(purpose, phone);
+  await redis
+    .multi()
+    .del(key)
+    .hset(key, 'h', otpHash(phone, code), 'wrong', '0')
+    .expire(key, lim.ttlMinutes * 60)
+    .exec();
 }
 
 /**
- * Kodni tekshirish. `consume = false` bo'lsa kod to'g'ri bo'lsa ham sarflanmaydi (ism so'rash uchun).
+ * Kodni atomar tekshirish (Lua): xeshni solishtirish va xato sonini oshirish bitta qadamda. Aks holda
+ * parallel so'rovlar bir xil `wrong`ni o'qib, `maxWrong` chegarasini chetlab o'tardi (4 xonali kodni
+ * parallel so'rovlar bilan terib topish). Natija: 1 — to'g'ri, 0 — noto'g'ri, -1 — kod yo'q,
+ * -2 — chegaraga yetdi (kod o'chirildi).
+ */
+const OTP_CHECK = `
+local h = redis.call('HGET', KEYS[1], 'h')
+if not h then return -1 end
+if h == ARGV[1] then return 1 end
+local wrong = redis.call('HINCRBY', KEYS[1], 'wrong', 1)
+if wrong >= tonumber(ARGV[2]) then
+  redis.call('DEL', KEYS[1])
+  return -2
+end
+return 0
+`;
+
+/**
+ * Kodni tekshirish. To'g'ri kod `consume()` chaqirilmaguncha sarflanmaydi (ism so'rash uchun).
  * Kod bir marta ishlaydi: sarflash Redis `DEL` bilan (ikki parallel so'rovdan bittasi o'tadi).
  */
 async function checkOtp(
@@ -322,19 +342,10 @@ async function checkOtp(
   code: string,
 ): Promise<{ consume: () => Promise<boolean> }> {
   const key = otpStore(purpose, phone);
-  const raw = await redis.get(key);
-  if (!raw) throw new AppError('SHOP_OTP_INVALID');
-  const st = JSON.parse(raw) as { h: string; wrong: number };
-  if (!safeEqual(st.h, otpHash(phone, code))) {
-    const { maxWrong } = await getSetting('shop.otp');
-    const wrong = st.wrong + 1;
-    if (wrong >= maxWrong) {
-      await redis.del(key);
-      throw new AppError('SHOP_OTP_LOCKED');
-    }
-    await redis.set(key, JSON.stringify({ ...st, wrong }), 'KEEPTTL');
-    throw new AppError('SHOP_OTP_INVALID');
-  }
+  const { maxWrong } = await getSetting('shop.otp');
+  const r = Number(await redis.eval(OTP_CHECK, 1, key, otpHash(phone, code), maxWrong));
+  if (r === -2) throw new AppError('SHOP_OTP_LOCKED');
+  if (r !== 1) throw new AppError('SHOP_OTP_INVALID');
   return { consume: async () => (await redis.del(key)) === 1 };
 }
 
@@ -430,9 +441,11 @@ export async function wholesaleLogin(
   const login = normalizeLogin(body.login);
   await hit(`shop:login:${req.ip ?? ''}:${login}`, lim.maxAttempts, lim.windowMinutes * 60);
   const a = await prisma.shopAccount.findFirst({ where: { login } });
-  if (!a?.passwordHash || !(await verifyPassword(a.passwordHash, body.password))) {
-    throw new AppError('SHOP_INVALID_CREDENTIALS');
-  }
+  // Login yo'q bo'lsa ham bir xil vaqt (0.6.3): javob vaqtidan login borligini bilib bo'lmaydi.
+  const ok = a?.passwordHash
+    ? await verifyPassword(a.passwordHash, body.password)
+    : await verifyDummy(body.password);
+  if (!a || !ok) throw new AppError('SHOP_INVALID_CREDENTIALS');
   if (a.isBlocked) throw new AppError('SHOP_ACCOUNT_BLOCKED');
   const tokens = await issueSession(a.id, a.tokenVersion, req, res);
   const v = await accountView(a.id);

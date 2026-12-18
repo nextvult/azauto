@@ -5,15 +5,20 @@ import {
   type ShopOrderStatusCode,
 } from '@azauto/shared';
 import type { Actor } from '../../lib/actor.js';
-import { AppError } from '../../lib/errors.js';
+import { AppError, validationError } from '../../lib/errors.js';
 import { hashPassword } from '../../lib/password.js';
-import { isUniqueViolation, prisma, transaction } from '../../lib/prisma.js';
+import {
+  type Prisma,
+  isUniqueViolation,
+  prisma,
+  transaction,
+  uniqueViolationTarget,
+} from '../../lib/prisma.js';
 import { writeAudit } from '../audit/audit.service.js';
-import { decodeCursor, encodeCursor } from './common.js';
+import { cancelLinkedOrder, decodeCursor, encodeCursor } from './common.js';
 import { publish8, segmentRooms } from './shop.events.js';
 import { bufferStream, createFileFromStream, publicFileUrl } from '../files/files.service.js';
 import { money } from '../sales/money.js';
-import { orders } from '../sales/sales.contract.js';
 import { getSetting } from '../settings/settings.service.js';
 import { dropAccountState, revokeAllSessions } from './shop.auth.js';
 
@@ -57,33 +62,34 @@ export async function listOrders(
 ) {
   const prefix = await getSetting('shop.orderPrefix');
   const c = decodeCursor(q.cursor);
-  const num = q.q ? Number(q.q.replace(new RegExp(`^${prefix}`, 'i'), '')) : NaN;
+  // `S12`, `s12` va `12` bir xil topiladi; prefiks sozlamadan, shuning uchun RegExp emas.
+  const raw = q.q?.trim() ?? '';
+  const digits =
+    prefix && raw.toLowerCase().startsWith(prefix.toLowerCase()) ? raw.slice(prefix.length) : raw;
+  const num = /^\d{1,9}$/.test(digits) ? Number(digits) : NaN;
+  const and: Prisma.ShopOrderWhereInput[] = [];
+  if (q.q) {
+    const clientIds = (
+      await prisma.client.findMany({
+        where: { name: { contains: q.q, mode: 'insensitive' }, segment: actor.segment },
+        select: { id: true },
+        take: 200,
+      })
+    ).map((x) => x.id);
+    and.push({
+      OR: [
+        ...(Number.isInteger(num) && num > 0 ? [{ number: num }] : []),
+        { clientId: { in: clientIds } },
+      ],
+    });
+  }
+  // Qidiruv va kursor ikkalasi ham `OR` — ustma-ust yozilmasligi uchun `AND` ichida.
+  if (c) and.push({ OR: [{ createdAt: { lt: c.at } }, { createdAt: c.at, id: { lt: c.id } }] });
   const rows = await prisma.shopOrder.findMany({
     where: {
       segment: actor.segment,
       ...(q.status ? { status: q.status } : {}),
-      ...(q.q
-        ? {
-            OR: [
-              ...(Number.isInteger(num) && num > 0 && num < 2 ** 31 ? [{ number: num }] : []),
-              {
-                clientId: {
-                  in: (
-                    await prisma.client.findMany({
-                      where: {
-                        name: { contains: q.q, mode: 'insensitive' },
-                        segment: actor.segment,
-                      },
-                      select: { id: true },
-                      take: 200,
-                    })
-                  ).map((x) => x.id),
-                },
-              },
-            ],
-          }
-        : {}),
-      ...(c ? { OR: [{ createdAt: { lt: c.at } }, { createdAt: c.at, id: { lt: c.id } }] } : {}),
+      ...(and.length ? { AND: and } : {}),
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: q.limit + 1,
@@ -126,11 +132,19 @@ export async function setOrderStatus(
   }
   await transaction(async (tx) => {
     // Qulf tartibi: 4-modul buyurtmasi (Client → Deal → Order), keyin o'z qatori.
+    // 4-modulda «Mijozga berildi» bo'lsa bekor qilib bo'lmaydi (`order.delivered` uni `COMPLETED`
+    // qiladi) — aks holda do'kon «Bekor», 4-modul «Berildi» bo'lib qolardi.
     if (body.status === 'CANCELLED') {
-      const ord = await tx.order.findUnique({ where: { id: o.orderId }, select: { status: true } });
-      if (ord && (ord.status === 'NEW' || ord.status === 'CONFIRMED')) {
-        await orders.cancel(o.orderId, { reason: 'SHOP_STAFF' }, actor, { tx });
-      }
+      await cancelLinkedOrder(
+        o.orderId,
+        'SHOP_STAFF',
+        actor,
+        tx,
+        () =>
+          new AppError('SHOP_ORDER_INVALID_TRANSITION', {
+            details: { from: o.status, to: body.status },
+          }),
+      );
     }
     const r = await tx.shopOrder.updateMany({
       where: { id, version: body.version, status: o.status },
@@ -150,6 +164,14 @@ export async function setOrderStatus(
       { shopOrderId: id, from: o.status, to: body.status },
       segmentRooms(o.segment),
     );
+    if (body.status === 'CANCELLED') {
+      await publish8(
+        tx,
+        'shop.order_cancelled',
+        { shopOrderId: id, by: 'STAFF' },
+        segmentRooms(o.segment),
+      );
+    }
   });
   return getOrder(actor, id);
 }
@@ -181,6 +203,15 @@ export async function syncFromOrder(orderId: string, to: 'COMPLETED' | 'CANCELLE
       { shopOrderId: o.id, from: o.status, to },
       segmentRooms(o.segment),
     );
+    // CRM'da (4-modulda) bekor qilingan — xodim tomoni (8.4).
+    if (to === 'CANCELLED') {
+      await publish8(
+        tx,
+        'shop.order_cancelled',
+        { shopOrderId: o.id, by: 'STAFF' },
+        segmentRooms(o.segment),
+      );
+    }
   });
 }
 
@@ -317,6 +348,8 @@ export async function putShopAccount(actor: Actor, clientId: string, body: ShopA
   const login = normalizeLogin(body.login);
   const passwordHash = body.password ? await hashPassword(body.password) : undefined;
   const before = await prisma.shopAccount.findUnique({ where: { clientId } });
+  // Optom hisob parolsiz yaratilmaydi (kirib bo'lmaydigan hisob bo'lardi).
+  if (!before?.passwordHash && !passwordHash) throw validationError({ password: ['REQUIRED'] });
   let a;
   try {
     a = await prisma.shopAccount.upsert({
@@ -329,16 +362,23 @@ export async function putShopAccount(actor: Actor, clientId: string, body: ShopA
         isBlocked: body.isBlocked ?? false,
       },
       update: {
+        // Mijoz dona segmentidan optomga o'tgan bo'lsa, eski dona hisob optom hisobga aylanadi.
+        kind: 'WHOLESALE',
         login,
         ...(passwordHash ? { passwordHash } : {}),
         ...(body.isBlocked !== undefined ? { isBlocked: body.isBlocked } : {}),
       },
     });
   } catch (err) {
-    if (isUniqueViolation(err)) throw new AppError('SHOP_LOGIN_TAKEN');
+    if (isUniqueViolation(err) && uniqueViolationTarget(err).includes('login'))
+      throw new AppError('SHOP_LOGIN_TAKEN');
+    if (isUniqueViolation(err)) throw new AppError('CONFLICT');
     throw err;
   }
-  if (before && (passwordHash || (body.isBlocked && !before.isBlocked)))
+  if (
+    before &&
+    (passwordHash || (body.isBlocked && !before.isBlocked) || before.kind !== 'WHOLESALE')
+  )
     await revokeAllSessions(a.id);
   else await dropAccountState(a.id);
   await writeAudit(prisma, meta(actor), {

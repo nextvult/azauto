@@ -105,11 +105,27 @@ const envSchema = z.object({
    */
   WORKER_MAX_OLD_SPACE_MB: z.coerce.number().int().min(64).max(65_536).default(384),
   // --- 8-modul --- (S.7, 8.3.8): mobil do'kon tokeni (xodim kalitidan boshqa) va CORS.
-  JWT_SHOP_SECRET: z
-    .string()
-    .refine((s) => Buffer.byteLength(s, 'utf8') >= 32, { error: 'kamida 32 bayt' })
-    .optional(),
-  SHOP_ORIGIN: z.string().min(1).optional(),
+  // Bo'sh satr (`.env.example`dagi `JWT_SHOP_SECRET=`) «berilmagan» hisoblanadi: server yiqilmaydi,
+  // do'kon o'chiq qoladi. `SHOP_ORIGIN` — `WEB_ORIGIN` kabi vergul bilan ro'yxat.
+  JWT_SHOP_SECRET: z.preprocess(
+    (v) => (v === '' ? undefined : v),
+    z
+      .string()
+      .refine((s) => Buffer.byteLength(s, 'utf8') >= 32, { error: 'kamida 32 bayt' })
+      .optional(),
+  ),
+  SHOP_ORIGIN: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+    z
+      .string()
+      .transform((s) =>
+        s
+          .split(',')
+          .map((o) => o.trim())
+          .filter(Boolean),
+      )
+      .optional(),
+  ),
   // --- 6-modul --- (S.7, egasi 9-modul): tashqariga yuborish rejimi. Standart: prod `live`,
   // boshqa muhitlarda `sandbox` (`integrationsMode()`).
   INTEGRATIONS_MODE: z.enum(['live', 'sandbox', 'off']).optional(),
@@ -152,6 +168,13 @@ function loadEnv(): Env {
   ) {
     console.error(
       "Muhit o'zgaruvchilari noto'g'ri:\n  S3_*: STORAGE_DRIVER=s3 uchun hammasi kerak",
+    );
+    process.exit(1);
+  }
+  // --- 8-modul --- (S.7): do'kon kaliti xodim kalitidan boshqa bo'lishi shart.
+  if (data.JWT_SHOP_SECRET && data.JWT_SHOP_SECRET === data.JWT_ACCESS_SECRET) {
+    console.error(
+      "Muhit o'zgaruvchilari noto'g'ri:\n  JWT_SHOP_SECRET: JWT_ACCESS_SECRET bilan bir xil bo'lmasin",
     );
     process.exit(1);
   }
