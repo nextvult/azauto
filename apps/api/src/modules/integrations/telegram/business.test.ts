@@ -121,6 +121,11 @@ describe('Telegram webhook (9.2.3, 9.4)', () => {
     expect((await hook(bot.id, { update_id: 2 })).status).toBe(404);
   });
 
+  it("UUID bo'lmagan `:id` (36 ta `-`) → 404, 500 emas (ochiq yo'l)", async () => {
+    const r = await hook('-'.repeat(36), { update_id: 1 });
+    expect(r.status).toBe(404);
+  });
+
   it("noto'g'ri yoki yo'q maxfiy sarlavha → 401, bazaga yozilmaydi", async () => {
     const bot = await seedBot();
     const { u } = bizMsg(1001, 'salom');

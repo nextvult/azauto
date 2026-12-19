@@ -125,6 +125,19 @@ export function registerShop(): void {
     retention: 'LONG',
   });
   registerClientMergeHook('8.shop', mergeShopHook);
+  // Mijoz segmenti ko'chsa (1.14.5) hisob holati keshi darhol tashlanadi: tur va segment
+  // mosligi (`kindMatchesSegment`) 60 soniyalik keshni kutmasdan tekshiriladi.
+  domainEvents.on(
+    'client.segment_moved',
+    async (p) => {
+      const a = await prisma.shopAccount.findUnique({
+        where: { clientId: p.clientId },
+        select: { id: true },
+      });
+      if (a) await dropAccountState(a.id);
+    },
+    { id: '8.shop.segment_moved', mode: 'afterCommit' },
+  );
   domainEvents.on(
     'shop.order_created',
     async (p) => {

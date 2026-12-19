@@ -12,8 +12,11 @@ function toAppError(err: unknown): AppError | null {
   const e = err as { type?: string; status?: number };
   if (e?.type === 'entity.parse.failed') return validationError({ body: ['INVALID_JSON'] });
   if (e?.type === 'entity.too.large') return new AppError('PAYLOAD_TOO_LARGE');
-  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2025') {
-    return new AppError('NOT_FOUND');
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    if (err.code === 'P2025') return new AppError('NOT_FOUND');
+    // Tutilmagan noyoblik buzilishi (parallel so'rov) yoki tranzaksiya to'qnashuvi/deadlock —
+    // ziddiyat (A.5.4), 500 emas. Maydon nomi va SQL tafsiloti javobga chiqmaydi.
+    if (err.code === 'P2002' || err.code === 'P2034') return new AppError('CONFLICT');
   }
   return null;
 }

@@ -141,6 +141,57 @@ describe('Xavfsizlik', () => {
     expect(await prisma.shopAccount.count({ where: { clientId } })).toBe(0);
   });
 
+  it("mijoz segmenti ko'chsa eski turdagi hisob ishlamaydi: optom hisobga SMS kod bilan kirilmaydi", async () => {
+    // Optom mijoz + login/parolli hisob.
+    const clientId = await customer({ segment: 'WHOLESALE' });
+    const phone = (await prisma.clientPhone.findFirstOrThrow({ where: { clientId } })).e164;
+    await api()
+      .put(`/api/v1/clients/${clientId}/shop-account`)
+      .set(bearer(admin.accessToken))
+      .set('X-Segment', 'WHOLESALE')
+      .send({ login: 'optomseg', password: 'parol-12345' })
+      .expect(200);
+    const login = await api()
+      .post(`${S}/auth/login`)
+      .send({ login: 'optomseg', password: 'parol-12345' });
+    expect(login.status).toBe(200);
+    const oldToken = login.body.accessToken as string;
+    expect((await api().get(`${S}/me`).set(bearer(oldToken))).status).toBe(200);
+
+    // Admin mijozni dona segmentiga qaytaradi.
+    await api()
+      .post(`/api/v1/clients/${clientId}/move-segment`)
+      .set(bearer(admin.accessToken))
+      .set('X-Segment', 'WHOLESALE')
+      .send({ to: 'RETAIL' })
+      .expect(200);
+
+    // Eski optom tokeni va login/parol endi ishlamaydi.
+    expect((await api().get(`${S}/me`).set(bearer(oldToken))).status).toBe(401);
+    expect(
+      (await api().post(`${S}/auth/login`).send({ login: 'optomseg', password: 'parol-12345' }))
+        .status,
+    ).toBe(401);
+    // SMS kod optom hisobni ochmaydi (oldin: 200 va optom hisob tokeni).
+    expect((await api().post(`${S}/auth/otp/request`).send({ phone })).status).toBe(204);
+    const r = await api().post(`${S}/auth/otp/verify`).send({ phone, code: lastCode(), name: 'X' });
+    expect(r.status).toBe(401);
+    expect(r.body.accessToken).toBeUndefined();
+  });
+
+  it("dona hisob: mijoz optomga ko'chsa token darhol ishlamaydi (optom narx ochilmaydi)", async () => {
+    const { token, accountId } = await retailLogin('+998901112299');
+    expect((await api().get(`${S}/me`).set(bearer(token))).status).toBe(200);
+    const { clientId } = await prisma.shopAccount.findUniqueOrThrow({ where: { id: accountId } });
+    await api()
+      .post(`/api/v1/clients/${clientId}/move-segment`)
+      .set(bearer(admin.accessToken))
+      .send({ to: 'WHOLESALE' })
+      .expect(200);
+    const me = await api().get(`${S}/me`).set(bearer(token));
+    expect(me.status).toBe(401);
+  });
+
   it("boshqa mijozning buyurtmasini bekor qila olmaydi (404), u o'zgarmaydi", async () => {
     const p = await product();
     const a = await retailLogin('+998901110010', 'A');

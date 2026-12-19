@@ -3,7 +3,7 @@ import { testChannelEnabled } from '../../config/env.js';
 import { domainEvents, type ListenerContext } from '../../lib/domainEvents.js';
 import { logger } from '../../lib/logger.js';
 import { registerCleanupJob } from '../../lib/registries.js';
-import { registerSocketHandler } from '../../lib/socket.js';
+import { evictFromRooms, registerSocketHandler, rooms } from '../../lib/socket.js';
 import { registerClientMergeHook } from '../clients/merge.service.js';
 import { getSetting } from '../settings/settings.service.js';
 import { registerChannelAdapter } from './channels.js';
@@ -210,6 +210,17 @@ export function registerConversations(): void {
     after('2.socket.client_assigned'),
   );
   domainEvents.on('client.segment_moved', (p) => pub(p.clientId), after('2.socket.segment_moved'));
+  // Mijoz boshqa segmentga ko'chsa, eski segment xodimlari ochiq chat xonasidan chiqariladi:
+  // ruxsat faqat `conversation.join`da tekshiriladi, aks holda yangi xabarlarni olishda davom etardi.
+  domainEvents.on(
+    'client.segment_moved',
+    (p) =>
+      evictFromRooms(
+        [rooms.conv(p.clientId), rooms.convadm(p.clientId)],
+        (id) => id.segment === p.to,
+      ),
+    after('2.socket.segment_moved_evict'),
+  );
   domainEvents.on(
     'client.trashed',
     async (p) => {

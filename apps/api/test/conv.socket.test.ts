@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { createServer, type Server as HttpServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import sharp from 'sharp';
@@ -160,6 +161,37 @@ describe('2-modul socket (2.14, 2.17.2)', () => {
     await waitFor(() => ga.length === 2 && go.length === 1);
     expect(go.map((m) => m.type)).toEqual(['NOTE']);
     expect(ga.map((m) => m.type).sort()).toEqual(['ADMIN_NOTE', 'NOTE']);
+  });
+
+  it("mijoz optomga ko'chsa dona operatori ochiq chat xonasidan chiqadi (yangi xabar bormaydi)", async () => {
+    const op = await createAndLogin('OPERATOR');
+    const admin = await createAndLogin('ADMIN');
+    const a = await inbound();
+    const so = await open(op.accessToken);
+    expect(await emitAck(so, 'conversation.join', { clientId: a.clientId })).toMatchObject({
+      ok: true,
+    });
+    const go = collect<{ text: string | null }>(so, 'message.created');
+    await api()
+      .post(`/api/v1/clients/${a.clientId}/move-segment`)
+      .set(bearer(admin.accessToken))
+      .send({ to: 'WHOLESALE' })
+      .expect(200);
+    // Optom segmentidagi admin chatni ochadi va izoh yozadi.
+    const sa = await open(admin.accessToken);
+    await emitAck(sa, 'segment.set', { segment: 'WHOLESALE' });
+    await emitAck(sa, 'conversation.join', { clientId: a.clientId });
+    const ga = collect<{ text: string | null }>(sa, 'message.created');
+    // Ko'chirish hodisasining tizim izohi ham kelishi mumkin — faqat «ochiq» matnni kutamiz.
+    await api()
+      .post(`/api/v1/conversations/${a.clientId}/messages`)
+      .set(bearer(admin.accessToken))
+      .set('X-Segment', 'WHOLESALE')
+      .send({ clientMessageId: randomUUID(), mode: 'NOTE', text: 'ochiq', expectedOwnerId: null })
+      .expect(201);
+    await waitFor(() => ga.some((m) => m.text === 'ochiq'));
+    await new Promise((r) => setTimeout(r, 200));
+    expect(go.filter((m) => m.text === 'ochiq')).toEqual([]);
   });
 
   it("kiruvchi media tayyor bo'lganda message.updated (fayl READY) keladi", async () => {

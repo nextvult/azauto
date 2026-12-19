@@ -249,13 +249,7 @@ async function sendAsUserTx(
     location: !!input.location,
     sticker: !!input.sticker,
   });
-  if (input.replyToId) {
-    const r = await tx.message.findFirst({
-      where: { id: input.replyToId, clientId },
-      select: { id: true },
-    });
-    if (!r) throw new AppError('MESSAGE_REPLY_INVALID');
-  }
+  if (input.replyToId) await assertReplyTarget(tx, actor, clientId, input.replyToId);
 
   // 4. Eskirgan nusxa himoyasi.
   const current = client.ownerId;
@@ -413,6 +407,7 @@ async function saveNoteTx(
     where: { clientId, status: { in: [...ACTIVE] } },
     select: { id: true },
   });
+  if (body.replyToId) await assertReplyTarget(tx, actor, clientId, body.replyToId);
   const type = isAdmin ? 'ADMIN_NOTE' : 'NOTE';
   const parts: Array<{ text: string | null; fileId: string | null }> = files.length
     ? files.map((f, i) => ({ text: i === 0 ? text || null : null, fileId: f.id }))
@@ -457,6 +452,21 @@ async function saveNoteTx(
     rows.map((r) => r.id),
   );
   return { created: true, rows };
+}
+
+/**
+ * Javob qilinadigan xabar shu mijozniki bo'lishi shart (2.7.1). Admin izohiga (`ADMIN_NOTE`)
+ * `messages.adminNotes` ruxsatisiz javob qilib bo'lmaydi: aks holda `replyTo.text` orqali izoh
+ * matni ko'rinib qolardi.
+ */
+async function assertReplyTarget(tx: Tx, actor: Actor, clientId: string, replyToId: string) {
+  const r = await tx.message.findFirst({
+    where: { id: replyToId, clientId },
+    select: { type: true },
+  });
+  if (!r || (r.type === 'ADMIN_NOTE' && !canSeeAdminNotes(viewerOf(actor)))) {
+    throw new AppError('MESSAGE_REPLY_INVALID');
+  }
 }
 
 const viewerOf = (a: Actor): Viewer => ({

@@ -6,6 +6,7 @@ import { AppError } from '../../../lib/errors.js';
 import { logger } from '../../../lib/logger.js';
 import { afterCommit, prisma, transaction, withTx, type Db, type Tx } from '../../../lib/prisma.js';
 import { redis } from '../../../lib/redis.js';
+import { z } from 'zod';
 import { emitTo, rooms } from '../../../lib/socket.js';
 import { writeAudit } from '../../audit/audit.service.js';
 import '../integrations.events.js';
@@ -120,7 +121,9 @@ const cacheKey = (id: string) => `integ:row:${id}`;
 
 /** Webhook uchun: maxfiy qiymatsiz qator (Redis'ga ochiq kalit yozilmaydi). */
 export async function getIntegrationCached(id: string): Promise<IntegrationRow | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  // Ochiq webhook yo'lidagi `:id` — UUID bo'lmasa (masalan 36 ta `-`) bazaga bormaydi (aks holda
+  // P2023 → 500).
+  if (!z.uuid().safeParse(id).success) return null;
   const hit = await redis.get(cacheKey(id));
   if (hit) {
     if (hit === '-') return null;

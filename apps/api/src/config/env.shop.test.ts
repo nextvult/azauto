@@ -28,3 +28,31 @@ describe("env: do'kon kaliti (8.3.8, S.7)", () => {
     expect(JSON.parse(list.stdout).o).toEqual(['https://a.example', 'https://b.example']);
   });
 });
+
+describe('env: TRUST_PROXY (0.6.4)', () => {
+  it("production'da `true` (X-Forwarded-For soxtalashtirish) → server ishga tushmaydi; hop soni ishlaydi", () => {
+    const run = (v: string, nodeEnv: string) =>
+      spawnSync(
+        process.execPath,
+        [
+          '--import',
+          'tsx',
+          '-e',
+          "const { env } = await import('./src/config/env.ts'); console.log(JSON.stringify(env.TRUST_PROXY))",
+        ],
+        {
+          env: { ...process.env, ...TEST_ENV, NODE_ENV: nodeEnv, TRUST_PROXY: v },
+          encoding: 'utf8',
+          timeout: 30_000,
+        },
+      );
+    const bad = run('true', 'production');
+    expect(bad.status).toBe(1);
+    expect(bad.stderr).toMatch(/TRUST_PROXY/);
+    const hop = run('1', 'production');
+    expect(hop.status).toBe(0);
+    expect(JSON.parse(hop.stdout)).toBe(1);
+    expect(JSON.parse(run('loopback', 'production').stdout)).toBe('loopback');
+    expect(JSON.parse(run('true', 'test').stdout)).toBe(true);
+  });
+});

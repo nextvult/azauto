@@ -95,6 +95,26 @@ async function accountState(id: string): Promise<AccountState | null> {
   return s;
 }
 
+/**
+ * Hisob turi mijoz segmentiga mos bo'lishi shart: mijoz boshqa segmentga ko'chirilsa (1.14.5),
+ * eski turdagi hisob ishlamaydi. Aks holda optom hisobga SMS kod bilan kirish yoki dona
+ * hisobida optom narxlar ochilib qolardi (audit, 19.12.2026).
+ */
+export function kindMatchesSegment(kind: ShopAccountKind, segment: Segment): boolean {
+  return (kind === 'WHOLESALE') === (segment === 'WHOLESALE');
+}
+
+const segmentMismatch = () =>
+  new AppError('SHOP_AUTH_REQUIRED', { details: { reason: 'SEGMENT_MISMATCH' } });
+
+async function clientSegmentOf(clientId: string): Promise<Segment | null> {
+  const c = await prisma.client.findUnique({
+    where: { id: clientId },
+    select: { segment: true, deletedAt: true },
+  });
+  return c && !c.deletedAt ? c.segment : null;
+}
+
 export async function dropAccountState(id: string): Promise<void> {
   await redis.del(stateKey(id));
 }
@@ -116,6 +136,7 @@ async function readToken(req: Request): Promise<ShopCtx> {
   }
   const s = await accountState(sub);
   if (!s || s.tv !== tv || s.blocked) throw new AppError('SHOP_AUTH_REQUIRED');
+  if (!kindMatchesSegment(s.kind, s.segment)) throw segmentMismatch();
   return { accountId: sub, clientId: s.clientId, kind: s.kind, segment: s.segment };
 }
 
@@ -214,9 +235,19 @@ export async function refresh(req: Request, res: Response) {
   const now = new Date();
   const s = await prisma.shopSession.findFirst({
     where: { OR: [{ refreshTokenHash: hash }, { previousTokenHash: hash }] },
-    include: { account: { select: { tokenVersion: true, isBlocked: true } } },
+    include: {
+      account: { select: { tokenVersion: true, isBlocked: true, kind: true, clientId: true } },
+    },
   });
-  if (!s || s.revokedAt || s.expiresAt <= now || s.account.isBlocked) {
+  const segment = s ? await clientSegmentOf(s.account.clientId) : null;
+  if (
+    !s ||
+    s.revokedAt ||
+    s.expiresAt <= now ||
+    s.account.isBlocked ||
+    !segment ||
+    !kindMatchesSegment(s.account.kind, segment)
+  ) {
     res.clearCookie(SHOP_REFRESH_COOKIE, cookieBase);
     throw new AppError('SHOP_AUTH_REQUIRED');
   }
@@ -425,6 +456,8 @@ export async function verifyLogin(
     acc = { id: a.id, clientId: a.clientId };
   }
   const a = await prisma.shopAccount.findUniqueOrThrow({ where: { id: acc.id } });
+  // Optom hisobi bor mijoz dona segmentiga ko'chgan bo'lsa — SMS kod optom hisobni ochmaydi.
+  if (a.kind !== 'RETAIL') throw segmentMismatch();
   if (a.isBlocked) throw new AppError('SHOP_ACCOUNT_BLOCKED');
   const tokens = await issueSession(a.id, a.tokenVersion, req, res);
   const v = await accountView(a.id);
@@ -446,6 +479,9 @@ export async function wholesaleLogin(
     ? await verifyPassword(a.passwordHash, body.password)
     : await verifyDummy(body.password);
   if (!a || !ok) throw new AppError('SHOP_INVALID_CREDENTIALS');
+  const segment = await clientSegmentOf(a.clientId);
+  if (!segment || !kindMatchesSegment(a.kind, segment))
+    throw new AppError('SHOP_INVALID_CREDENTIALS');
   if (a.isBlocked) throw new AppError('SHOP_ACCOUNT_BLOCKED');
   const tokens = await issueSession(a.id, a.tokenVersion, req, res);
   const v = await accountView(a.id);
