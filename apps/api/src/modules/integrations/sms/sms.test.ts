@@ -347,6 +347,9 @@ describe('SMS: pul himoyasi limitlari (9.29)', () => {
     expect(await prisma.message.count({ where: { channel: 'SMS' } })).toBe(0);
     const sb = await prisma.sandboxOutbox.findFirstOrThrow({ where: { channel: 'SMS' } });
     expect(JSON.stringify(sb.payload)).not.toContain('4821');
+    // Kod SmsDispatch jadvalida ham ochiq saqlanmaydi.
+    const d = await prisma.smsDispatch.findFirstOrThrow({ where: { kind: 'SHOP_OTP' } });
+    expect(d.text).not.toContain('4821');
   });
 
   it("sandbox'da tashqi chaqiruv yo'q (/sms/test)", async () => {

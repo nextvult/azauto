@@ -36,9 +36,12 @@ const envSchema = z.object({
   TRUST_PROXY: z
     .string()
     .default('false')
-    .transform((v): boolean | number => {
-      if (/^\d+$/.test(v)) return Number(v);
-      return v === 'true';
+    // `false` | `true` | hop soni (`1`) | proxy manzillari (`loopback`, `10.0.0.1, 10.0.0.2`).
+    .transform((v): boolean | number | string => {
+      const t = v.trim();
+      if (/^\d+$/.test(t)) return Number(t);
+      if (t === 'true' || t === 'false' || t === '') return t === 'true';
+      return t;
     }),
   COOKIE_SECURE: bool.default(true),
   APP_VERSION: z.string().regex(SEMVER).default(pkg.version),
@@ -176,6 +179,15 @@ function loadEnv(): Env {
   ) {
     console.error(
       "Muhit o'zgaruvchilari noto'g'ri:\n  S3_*: STORAGE_DRIVER=s3 uchun hammasi kerak",
+    );
+    process.exit(1);
+  }
+  // `TRUST_PROXY=true` — hamma proxy'ga ishonch: `req.ip` = `X-Forwarded-For`ning eng chap
+  // (mijoz yozgan) qiymati. Production'da kirish limiti, davomat zonasi (IP) va do'kon limitlarini
+  // aldash mumkin bo'lardi, shuning uchun hop soni yoki proxy manzili talab qilinadi.
+  if (data.NODE_ENV === 'production' && data.TRUST_PROXY === true) {
+    console.error(
+      "Muhit o'zgaruvchilari noto'g'ri:\n  TRUST_PROXY: production'da `true` emas — proxy soni (masalan `1`) yoki manzili (`loopback`, `10.0.0.1`)",
     );
     process.exit(1);
   }

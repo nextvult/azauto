@@ -5,7 +5,9 @@ import { z } from 'zod';
 import { errorHandler } from '../middleware/errorHandler.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 import { decrypt, encrypt, randomToken, sha256 } from './crypto.js';
+import { csvCell } from './csv.js';
 import { AppError } from './errors.js';
+import { Prisma } from './prisma.js';
 import { ACCESS_TOKEN_TTL_SECONDS, signAccessToken, verifyAccessToken } from './jwt.js';
 import {
   addDays,
@@ -127,6 +129,19 @@ describe('errorHandler (A.5.3)', () => {
   app.post('/json', (_req, res) => {
     res.json({});
   });
+  app.get('/p2002', () => {
+    throw new Prisma.PrismaClientKnownRequestError('Unique constraint failed on "User_login_key"', {
+      code: 'P2002',
+      clientVersion: 'test',
+      meta: { target: ['login'] },
+    });
+  });
+  app.get('/p2034', () => {
+    throw new Prisma.PrismaClientKnownRequestError('write conflict or a deadlock', {
+      code: 'P2034',
+      clientVersion: 'test',
+    });
+  });
   app.use(errorHandler);
 
   it('AppError: kod, xabar, tafsilot va sarlavha', async () => {
@@ -153,6 +168,15 @@ describe('errorHandler (A.5.3)', () => {
     expect(JSON.stringify(res.body)).not.toContain('hunter2');
   });
 
+  it("tutilmagan P2002 / P2034 → 409 CONFLICT (500 emas), SQL tafsiloti yo'q", async () => {
+    for (const path of ['/p2002', '/p2034']) {
+      const res = await supertest(app).get(path);
+      expect(res.status).toBe(409);
+      expect(res.body.error.code).toBe('CONFLICT');
+      expect(JSON.stringify(res.body)).not.toMatch(/User_login_key|deadlock/);
+    }
+  });
+
   it('buzilgan JSON → 400', async () => {
     const res = await supertest(app)
       .post('/json')
@@ -160,6 +184,21 @@ describe('errorHandler (A.5.3)', () => {
       .send('{bad');
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+});
+
+describe("csvCell — formula in'ektsiyasi (7.9.2)", () => {
+  it("ishora + raqamdan keyin formula bo'lsa ham `'` qo'yiladi; son va telefon buzilmaydi", () => {
+    expect(csvCell("-1+cmd|' /C calc'!A0")).toMatch(/^"?'/);
+    expect(csvCell('+1+HYPERLINK("http://evil","x")')).toMatch(/^"?'/);
+    expect(csvCell('=SUM(A1)')).toBe("'=SUM(A1)");
+    expect(csvCell('@x')).toBe("'@x");
+    expect(csvCell('-x')).toBe("'-x");
+    expect(csvCell('+998901234567')).toBe('+998901234567');
+    expect(csvCell('+998 (90) 123-45-67')).toBe('+998 (90) 123-45-67');
+    expect(csvCell('-12.50')).toBe('-12.50');
+    // Bir nechta telefon `;` bilan (1-modul eksporti).
+    expect(csvCell('+998901112233;+998901112244')).toBe('"+998901112233;+998901112244"');
   });
 });
 

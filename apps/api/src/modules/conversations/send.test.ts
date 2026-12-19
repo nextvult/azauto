@@ -437,6 +437,52 @@ describe('yuborish (2.7)', () => {
     expect(sa.body.items).toHaveLength(1);
   });
 
+  it('replyTo: admin izohi matni operatorga chiqmaydi; begona mijoz yoki admin izohiga javob → 400', async () => {
+    const op = await createAndLogin('OPERATOR');
+    const admin = await createAndLogin('ADMIN');
+    const a = await inbound();
+    const note = await sendAs(admin.accessToken, a.clientId!, {
+      mode: 'ADMIN_NOTE',
+      text: 'maxfiy-izoh-matni',
+    });
+    expect(note.status).toBe(201);
+    const noteId = note.body.messages[0].id as string;
+    // Admin o'z izohiga oddiy izoh bilan javob qiladi (ruxsat bor).
+    const reply = await sendAs(admin.accessToken, a.clientId!, {
+      mode: 'NOTE',
+      text: 'ok',
+      replyToId: noteId,
+    });
+    expect(reply.status).toBe(201);
+    const list = await api()
+      .get(`/api/v1/conversations/${a.clientId}/messages`)
+      .set(bearer(op.accessToken));
+    expect(JSON.stringify(list.body)).not.toContain('maxfiy-izoh-matni');
+    const adminList = await api()
+      .get(`/api/v1/conversations/${a.clientId}/messages`)
+      .set(bearer(admin.accessToken));
+    expect(JSON.stringify(adminList.body)).toContain('maxfiy-izoh-matni');
+
+    // Operator admin izohiga javob qila olmaydi (NOTE ham, MESSAGE ham).
+    for (const mode of ['NOTE', 'MESSAGE']) {
+      const r = await sendAs(op.accessToken, a.clientId!, { mode, text: 'x', replyToId: noteId });
+      expect(r.status).toBe(400);
+      expect(r.body.error.code).toBe('MESSAGE_REPLY_INVALID');
+    }
+    // Boshqa mijoz xabariga izoh orqali javob — 400 (oldin: 201 va begona matn iqtibosi).
+    const b = await inbound({ text: 'begona-mijoz-matni' });
+    const foreign = await prisma.message.findFirstOrThrow({
+      where: { clientId: b.clientId!, direction: 'IN' },
+    });
+    const bad = await sendAs(op.accessToken, a.clientId!, {
+      mode: 'NOTE',
+      text: 'x',
+      replyToId: foreign.id,
+    });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error.code).toBe('MESSAGE_REPLY_INVALID');
+  });
+
   it("mentions: faol bo'lmagan xodim → 400; to'g'ri bo'lsa message.note_created belgilanganlar bilan", async () => {
     const notes = capture('message.note_created');
     const op = await createAndLogin('OPERATOR');

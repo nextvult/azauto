@@ -63,7 +63,14 @@ export async function toMessageDtos(rows: MessageRow[], viewer: Viewer | null, d
     replyIds.length
       ? db.message.findMany({
           where: { id: { in: replyIds } },
-          select: { id: true, type: true, text: true, authorType: true, clientDeletedAt: true },
+          select: {
+            id: true,
+            clientId: true,
+            type: true,
+            text: true,
+            authorType: true,
+            clientDeletedAt: true,
+          },
         })
       : Promise.resolve([]),
     accountIds.length ? loadAccounts(db, { ids: accountIds }) : Promise.resolve([]),
@@ -84,7 +91,11 @@ export async function toMessageDtos(rows: MessageRow[], viewer: Viewer | null, d
     const payload = (r.payload ?? {}) as Record<string, unknown>;
     const hidden = !!r.clientDeletedAt && policyOf(r.channelAccountId) === 'HIDE';
     const acc = r.channelAccountId ? accMap.get(r.channelAccountId) : undefined;
-    const rep = r.replyToId ? replyMap.get(r.replyToId) : undefined;
+    // Boshqa mijoz xabari iqtibos qilinmaydi; admin izohi matni ruxsatsiz ko'rinmaydi.
+    const repRow = r.replyToId ? replyMap.get(r.replyToId) : undefined;
+    const rep = repRow && repRow.clientId === r.clientId ? repRow : undefined;
+    const repHidden =
+      !!rep && (!!rep.clientDeletedAt || (rep.type === 'ADMIN_NOTE' && !canSeeAdminNotes(viewer)));
     const tr = trMap.get(r.id);
     const { warnings, ...rest } = payload as { warnings?: string[] };
     return {
@@ -107,7 +118,7 @@ export async function toMessageDtos(rows: MessageRow[], viewer: Viewer | null, d
         ? {
             id: rep.id,
             type: rep.type,
-            text: rep.clientDeletedAt ? null : (rep.text?.slice(0, 100) ?? null),
+            text: repHidden ? null : (rep.text?.slice(0, 100) ?? null),
             authorType: rep.authorType,
           }
         : null,

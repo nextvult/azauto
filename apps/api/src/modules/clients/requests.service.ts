@@ -31,6 +31,13 @@ export async function createComplaint(
 ) {
   return withTx(opts.tx, async (tx) => {
     const c = await loadClient(tx, clientId, actor);
+    // Buyurtma shu mijozniki bo'lishi shart: begona (boshqa mijoz/segment) buyurtma bog'lanmaydi.
+    if (
+      input.orderId &&
+      !(await tx.order.findFirst({ where: { id: input.orderId, clientId }, select: { id: true } }))
+    ) {
+      throw validationError({ orderId: ['INVALID'] });
+    }
     const complaint = await tx.complaint.create({
       data: {
         clientId,

@@ -127,6 +127,24 @@ export function emitTo(room: string | string[], event: string, payload: unknown)
   t.to(room).emit(event, payload);
 }
 
+/**
+ * Xona(lar)dan `keep` shartiga mos kelmaydigan socket'larni chiqarish (masalan mijoz boshqa
+ * segmentga ko'chganda ochiq chat xonasi, 2.14). Faqat API jarayonida (socket serveri bor joyda);
+ * Redis adapteri orqali hamma tugundagi socket'lar ko'riladi.
+ */
+export async function evictFromRooms(
+  roomList: string[],
+  keep: (identity: SocketIdentity) => boolean,
+): Promise<void> {
+  if (!io) return;
+  for (const room of roomList) {
+    for (const s of await io.in(room).fetchSockets()) {
+      const id = (s.data as Partial<SocketData> | undefined)?.identity;
+      if (!id || !keep(id)) s.leave(room);
+    }
+  }
+}
+
 /** Sessiya socket'larini uzish (sessiya yopilganda, 0.6.7). */
 export function disconnectSession(sessionId: string): void {
   // `false`: oldin yuborilgan `session.revoked` paketi yetib borishi uchun ulanish yopilmaydi.

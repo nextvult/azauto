@@ -63,7 +63,7 @@ async function skipRow(
       dayKey,
       clientId: input.clientId ?? null,
       phone,
-      text: input.text,
+      text: storedText(kind, input.text),
       parts: smsParts(input.text).parts,
       status: 'SKIPPED',
       skipReason: reason,
@@ -71,6 +71,14 @@ async function skipRow(
     select: { id: true },
   });
   return { status: 'SKIPPED', reason, dispatchId: d.id };
+}
+
+/**
+ * Bazaga yoziladigan matn: OTP kodi (`SHOP_OTP`) ochiq saqlanmaydi — baza yoki zaxira nusxasini
+ * o'qigan odam kod bilan do'kon hisobiga kira olmasin. Yuborishda asl matn ishlatiladi.
+ */
+function storedText(kind: SmsKind, text: string): string {
+  return kind === 'SHOP_OTP' ? text.replace(/\d{4,8}/g, (d) => '*'.repeat(d.length)) : text;
 }
 
 export async function sendAutomated(
@@ -118,7 +126,7 @@ export async function sendAutomated(
         dayKey,
         clientId: input.clientId ?? null,
         phone,
-        text: input.text,
+        text: storedText(kind, input.text),
         parts: smsParts(input.text).parts,
         status: 'QUEUED',
       },

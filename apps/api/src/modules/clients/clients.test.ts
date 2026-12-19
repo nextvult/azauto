@@ -349,6 +349,13 @@ describe('karta va tahrirlash (1.14)', () => {
       .set(bearer(op.accessToken))
       .send({ text: 'Kolodka tez yeyildi' });
     expect(comp.status).toBe(201);
+    // Begona (bu mijozga tegishli bo'lmagan) buyurtma bog'lanmaydi.
+    const foreign = await api()
+      .post(`/api/v1/clients/${r.client.id}/complaints`)
+      .set(bearer(op.accessToken))
+      .send({ text: 'Boshqa buyurtma', orderId: '00000000-0000-4000-8000-000000000000' });
+    expect(foreign.status).toBe(400);
+    expect(foreign.body.error.details.fields).toHaveProperty('orderId');
     const res = await api()
       .post(`/api/v1/complaints/${comp.body.id}/resolve`)
       .set(bearer(op.accessToken))

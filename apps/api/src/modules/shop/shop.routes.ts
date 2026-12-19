@@ -65,9 +65,9 @@ const staffCors = cors({
   credentials: true,
   exposedHeaders: ['X-Request-Id', 'Retry-After'],
 });
-shopRouter.use((req, res, next) =>
-  (req.path === '/admin' || req.path.startsWith('/admin/') ? staffCors : shopCors)(req, res, next),
-);
+// Express yo'llari katta-kichik harfni farqlamaydi (`/ADMIN/orders` ham admin yo'li) — tekshiruv ham.
+const isAdminPath = (p: string) => /^\/admin(\/|$)/i.test(p);
+shopRouter.use((req, res, next) => (isAdminPath(req.path) ? staffCors : shopCors)(req, res, next));
 shopRouter.use(express.json({ limit: '256kb' }));
 shopRouter.use(cookieParser());
 

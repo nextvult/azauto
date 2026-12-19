@@ -36,15 +36,20 @@ import { DirRemoteStore, setRemoteStore } from './s3.js';
 
 /**
  * 7-modul: zaxira (7.8, 7.19 «Zaxira»). Xavfsizlik: `pg_dump` faqat test bazasi (`*_test`,
- * masalan `azauto_test`), tiklash faqat shu test yaratgan `azauto_m7_tmp_*` bazalarga; fayllar
+ * masalan `azauto_test`), tiklash faqat shu test yaratgan `<test bazasi>_tmp_*` bazalarga; fayllar
  * faqat `/tmp/azauto-m7-*` ichida.
  */
 
-const TMP_PREFIX = 'azauto_m7_tmp_';
 const testDb = parseDbUrl(env.DATABASE_URL).database;
 if (!testDb.startsWith('azauto') || !testDb.endsWith('_test')) {
   throw new Error(`Zaxira testi faqat azauto*_test bazasida: ${testDb}`);
 }
+/**
+ * Vaqtinchalik bazalar prefiksi test bazasi nomidan olinadi: parallel ishlayotgan boshqa test
+ * to'plami (boshqa `TEST_DATABASE_URL`) bazalarini o'chirib yubormaslik uchun.
+ */
+const TMP_PREFIX = `${testDb}_tmp_`;
+const TMP_LIKE = `${TMP_PREFIX.replace(/[\\_%]/g, (c) => `\\${c}`)}%`;
 
 let workers: Worker[] = [];
 let root = '';
@@ -94,7 +99,8 @@ afterEach(async () => {
 async function dropTmpDbs() {
   await withAdminClient(env.DATABASE_URL, async (c) => {
     const r = await c.query<{ datname: string }>(
-      `SELECT datname FROM pg_database WHERE datname LIKE 'azauto\\_m7\\_tmp\\_%'`,
+      'SELECT datname FROM pg_database WHERE datname LIKE $1',
+      [TMP_LIKE],
     );
     for (const { datname } of r.rows) {
       if (!datname.startsWith(TMP_PREFIX)) continue;
@@ -123,7 +129,8 @@ async function dbExists(name: string): Promise<boolean> {
 async function listTmpDbs(): Promise<string[]> {
   return withAdminClient(env.DATABASE_URL, async (c) => {
     const r = await c.query<{ datname: string }>(
-      `SELECT datname FROM pg_database WHERE datname LIKE 'azauto\\_m7\\_tmp\\_%' ORDER BY 1`,
+      'SELECT datname FROM pg_database WHERE datname LIKE $1 ORDER BY 1',
+      [TMP_LIKE],
     );
     return r.rows.map((x) => x.datname);
   });
