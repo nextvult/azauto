@@ -1,0 +1,1175 @@
+/*
+ * Chat (F.8.2, maket 03 `sh-chat`): sarlavha, xabarlar lentasi, yozish maydoni. Faqat tokenlar.
+ * Mijoz kartasi ichida ham ishlatiladi (`ChatView embedded`).
+ */
+
+.chat {
+  /* Chiquvchi xabar foni — maxsus token. */
+  --chat-out-bg: var(--color-msg-out);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  /* F.14.4: klaviatura ochilganda sakramasin. */
+  max-height: 100dvh;
+  background: var(--color-surface-2);
+}
+/* Suhbat topilmadi (C-07): xabar o'rtada. */
+.chat--missing {
+  justify-content: center;
+  padding: var(--space-6);
+}
+.chat .cv-ico {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- Sarlavha (maket `sh-chat-bosh`) ---------- */
+.chat-header {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 60px;
+  padding: 4px 12px 4px 16px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.chat-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
+  font-size: 12px;
+  font-weight: var(--font-weight-heading);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  user-select: none;
+}
+/* Mijoz kartasida (maket `.mk-ustun-bosh`): ustun ikonkasi, nomi va izohi. */
+.chat-header[data-embedded] {
+  min-height: 54px;
+  padding: 0 10px 0 16px;
+}
+.chat-header-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.chat-header[data-embedded] .chat-title {
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+.chat-header[data-embedded] .chat-owner {
+  text-overflow: ellipsis;
+}
+/* Uzun, bo'shliqsiz ism (telefon 390 px) sarlavhadan chiqib ketmasin — o'raladi. */
+.chat-header-main {
+  flex: 1 1 8rem;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.chat-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.45;
+}
+.chat-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+a.chat-name:hover {
+  color: var(--color-accent-text);
+  text-decoration: none;
+}
+.chat-star {
+  flex: none;
+  display: inline-flex;
+  padding: 2px;
+  color: var(--color-accent-text);
+}
+/* Izoh qatori (maket `sh-chat-tag`): murojaat raqami · mas'ul */
+.chat-owner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.chat-owner > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chat-owner > i {
+  flex: none;
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+}
+.chat-deal-no {
+  flex: none;
+  font-family: var(--font-family-mono);
+  color: var(--color-text-secondary);
+}
+.chat-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-left: auto;
+}
+.chat-header-actions > .ui-menu > button {
+  min-height: var(--control-height);
+  width: var(--control-height);
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+.chat-header-actions > .ui-menu > button:hover {
+  background: var(--color-surface-3);
+  color: var(--color-text);
+}
+
+/* ---------- Lenta ---------- */
+.chat-history {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.chat-history[data-state] {
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+.chat-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overflow-anchor: none;
+  padding: 14px 24px 18px;
+}
+.chat-older {
+  display: flex;
+  justify-content: center;
+  padding-bottom: var(--space-1);
+}
+.chat-older .ui-button {
+  color: var(--color-text-muted);
+}
+.chat-rows {
+  position: relative;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+}
+/* Qator balandligi o'lchanadi (measureElement) — tashqi chekka (margin) emas, padding ishlatiladi. */
+.chat-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-block: 3px;
+}
+/* Sana ajratkichi (maket `msg-sana`) */
+.chat-day {
+  align-self: center;
+  margin: 10px 0 4px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+/* «O'qilmagan xabarlar» chizig'i (maket `sh-oqilmagan`) */
+.chat-unread {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 4px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent-text);
+}
+.chat-unread::before,
+.chat-unread::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--color-accent-text) 30%, transparent);
+}
+.chat-new {
+  position: absolute;
+  right: 18px;
+  bottom: 12px;
+  z-index: 3;
+}
+.chat-new .ui-button {
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-pop);
+}
+
+/* ---------- Pufaklar (maket `msg`) ---------- */
+.chat-bubble {
+  position: relative;
+  align-self: flex-start;
+  max-width: min(74%, 520px);
+  padding: 8px 12px 6px;
+  border-radius: 12px;
+  border-bottom-left-radius: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: var(--font-size-md);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.chat-bubble[data-kind='out'] {
+  align-self: flex-end;
+  border: 0;
+  border-radius: 12px;
+  border-bottom-right-radius: 4px;
+  background: var(--chat-out-bg);
+}
+.chat-bubble[data-kind='note'],
+.chat-bubble[data-kind='admin-note'] {
+  align-self: flex-end;
+  border-radius: 12px;
+  border-bottom-right-radius: 4px;
+  background: var(--color-warning-soft);
+  border: 1px dashed color-mix(in srgb, var(--color-warning) 45%, transparent);
+}
+/* Tizim yozuvi — o'rtada kichik «tabletka» (maket `msg-tizim`) */
+.chat-bubble[data-kind='system'] {
+  align-self: center;
+  max-width: min(90%, 560px);
+  margin-block: 3px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height);
+  text-align: center;
+}
+.chat-bubble[data-kind='system']:has(.chat-event[data-multi]) {
+  border-radius: var(--radius-lg);
+  padding: 5px 12px;
+}
+.chat-bubble[data-failed] {
+  border-color: var(--color-danger);
+}
+.chat-bubble[data-highlighted] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.chat-bubble p {
+  margin: 0;
+}
+.chat-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.chat-muted,
+.chat-deleted,
+.chat-file-state {
+  color: var(--color-text-muted);
+}
+/* Tizim hodisasi va o'chirilgan xabar: matn oldida kichik ikonka (emoji o'rniga). */
+.chat-event,
+.chat-deleted {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chat .chat-event .cv-ico {
+  width: 12px;
+  height: 12px;
+}
+.chat-event {
+  justify-content: center;
+}
+.chat .chat-deleted .cv-ico {
+  width: 14px;
+  height: 14px;
+  color: var(--color-text-muted);
+}
+.chat .chat-edited .cv-ico {
+  display: inline;
+  width: 12px;
+  height: 12px;
+  margin-left: 4px;
+  vertical-align: -1px;
+}
+.chat-author {
+  margin-bottom: 2px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-muted);
+}
+.chat-note-label,
+.chat-reason-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-warning);
+}
+.chat-bubble .chat-note-label {
+  margin-bottom: 2px;
+  font-weight: var(--font-weight-heading);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.chat .chat-note-label .cv-ico,
+.chat-reason-note .cv-ico {
+  width: 13px;
+  height: 13px;
+}
+.chat-reason-note {
+  margin: 0 0 var(--space-3);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+/* Aralashuv oynasi: «Sabab» va «Izoh» maydonlari orasida bo'shliq (yorliq select'ga yopishmasin). */
+.chat-reason-note ~ .ui-field + .ui-field {
+  margin-top: var(--space-3);
+}
+/* Javob iqtiboslari (maket `sh-iqtibos`) */
+.chat-bubble .chat-quote {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  margin: 2px 0 6px;
+  padding: 4px 9px;
+  border: 0;
+  border-left: 3px solid var(--color-accent-text);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-bubble .chat-quote:hover {
+  background: var(--color-surface-3);
+  color: var(--color-text);
+}
+/* Rasm (maket `sh-rasm`): 240×150, pastki chapda fayl nomi */
+.chat-image-link {
+  position: relative;
+  display: block;
+  width: min(100%, 240px);
+  margin: 2px 0 6px;
+  cursor: zoom-in;
+}
+.chat-image {
+  display: block;
+  width: 100%;
+  height: 150px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  background: var(--color-surface-3);
+}
+.chat-image-name {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+.chat-media {
+  display: block;
+  max-width: min(100%, 280px);
+  max-height: 260px;
+  margin: 2px 0 6px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  background: var(--color-surface-3);
+}
+.chat-bubble audio {
+  display: block;
+  max-width: 100%;
+  margin: 2px 0 4px;
+}
+.chat-file,
+.chat-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 4px;
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+.chat-call {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chat-call .cv-ico {
+  color: var(--color-text-secondary);
+}
+.chat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px 5px;
+  min-width: 0;
+  margin-top: 2px;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.chat-bubble[data-kind='in'] .chat-meta {
+  justify-content: flex-start;
+}
+.chat .chat-meta .cv-ico {
+  width: 13px;
+  height: 13px;
+}
+.chat-channel {
+  display: inline-flex;
+}
+.chat .chat-channel .cv-ico {
+  width: 12px;
+  height: 12px;
+}
+.chat-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.chat-status[data-status='read'] {
+  color: var(--color-accent-text);
+}
+.chat-status[data-status='uncertain'] {
+  color: var(--color-warning);
+}
+/* Yuborilmadi — pufak ichida bitta ixcham qator (maket `sh-xato-qator`) */
+.chat-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-top: 4px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-danger);
+}
+.chat-failed .cv-ico {
+  width: 14px;
+  height: 14px;
+}
+.chat-failed .chat-retry {
+  min-height: 0;
+  padding: 0 4px;
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-bold);
+}
+.chat-failed .chat-retry:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+.chat-warnings {
+  margin: 4px 0 0;
+  padding-left: var(--space-4);
+  font-size: var(--font-size-xs);
+  color: var(--color-warning);
+}
+
+/*
+ * Pufak amallari. Sichqonchada — hoverda pufak tepasida tezkor tugmalar (maket `sh-tez`);
+ * klaviaturada — fokusda ko'rinadigan «⋮» menyusi; sensorli ekranda — doim ko'rinadigan «⋮».
+ */
+.chat-tez {
+  position: absolute;
+  top: -14px;
+  right: -8px;
+  z-index: 2;
+  display: flex;
+  gap: 1px;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+.chat-bubble[data-kind='out'] .chat-tez,
+.chat-bubble[data-kind='note'] .chat-tez,
+.chat-bubble[data-kind='admin-note'] .chat-tez {
+  right: auto;
+  left: -8px;
+}
+.chat-bubble:hover .chat-tez {
+  opacity: 1;
+  pointer-events: auto;
+}
+.chat-tez button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.chat-tez button:hover {
+  background: var(--color-surface-3);
+  color: var(--color-text);
+}
+.chat .chat-tez .cv-ico {
+  width: 15px;
+  height: 15px;
+}
+.chat-bubble-actions {
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+.chat-bubble[data-kind='out'] .chat-bubble-actions,
+.chat-bubble[data-kind='note'] .chat-bubble-actions,
+.chat-bubble[data-kind='admin-note'] .chat-bubble-actions {
+  right: auto;
+  left: -8px;
+}
+.chat-bubble-actions:focus-within,
+.chat-bubble-actions:has([aria-expanded='true']) {
+  opacity: 1;
+}
+.chat-bubble-actions .ui-menu > button {
+  width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  box-shadow: var(--shadow-pop);
+}
+.chat-bubble-actions .ui-menu > button .cv-ico {
+  width: 15px;
+  height: 15px;
+}
+@media (hover: none) and (pointer: coarse) {
+  .chat-tez {
+    display: none;
+  }
+  .chat-bubble-actions {
+    position: static;
+    margin: -4px -6px -4px 0;
+    opacity: 1;
+  }
+  .chat-bubble-actions .ui-menu > button {
+    width: 28px;
+    min-height: 28px;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+/* «Kim ochgan / yozyapti» — yozish maydoni ustida (2.14.3) */
+.chat-presence {
+  flex: none;
+  margin: 0;
+  padding: 6px 16px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+.chat-presence:empty {
+  display: none;
+}
+.chat-presence .presence-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chat-presence .presence-badge[data-kind='typing'] {
+  color: var(--color-warning);
+}
+
+/* ---------- Yozish maydoni (maket `sh-yozish`) ---------- */
+.chat-composer {
+  flex: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 14px calc(12px + var(--safe-bottom));
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+.chat-presence:not(:empty) + .chat-composer {
+  border-top: 0;
+  padding-top: 2px;
+}
+/* Kontekst chizig'i (maket `sh-kt`): kanal cheklovi, javob */
+.chat-context {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  margin: 0;
+  padding: 2px 4px 2px 10px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+.chat .chat-context > .cv-ico {
+  width: 15px;
+  height: 15px;
+  color: var(--color-text-muted);
+}
+.chat-context b {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+}
+.chat-reply {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 2px 4px 2px 10px;
+  border-left: 3px solid var(--color-accent-text);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+.chat .chat-reply > .cv-ico {
+  width: 15px;
+  height: 15px;
+  color: var(--color-text-muted);
+}
+.chat-reply > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Ramkali maydon: matn + asboblar qatori */
+.chat-box {
+  position: relative;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease);
+}
+.chat-box:focus-within {
+  border-color: var(--color-accent-text);
+  box-shadow: var(--focus-ring);
+}
+.chat-composer[data-mode='NOTE'] .chat-box,
+.chat-composer[data-mode='ADMIN_NOTE'] .chat-box {
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-2);
+}
+.chat-box > .chat-note-label {
+  padding: 7px 12px 0;
+  color: var(--color-text-secondary);
+}
+.chat .chat-input {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  max-height: min(40vh, 160px);
+  padding: 10px 12px 4px;
+  border: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: transparent;
+  box-shadow: none;
+  resize: none;
+  field-sizing: content;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+}
+.chat .chat-input:focus,
+.chat .chat-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border: 0;
+}
+.chat-attachments,
+.chat-pick {
+  list-style: none;
+  margin: 0;
+  padding: 8px 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.chat-attachments li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 2px 2px 2px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  font-size: var(--font-size-sm);
+}
+.chat-attachments li[data-status='error'] {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+.chat-attachment-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.chat-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+.chat-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 6px 6px;
+}
+.chat-toolbar .ui-button[data-icon-only] {
+  color: var(--color-text-secondary);
+}
+/* Kanal tanlash (maket `sh-kanal-tugma`) */
+.chat-target-menu {
+  flex: none;
+  display: inline-flex;
+}
+.chat-target-menu .ui-menu > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 6px 0 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+.chat-target-menu .ui-menu > button:hover {
+  background: var(--color-surface-3);
+}
+.chat .chat-target-menu .ui-menu > button > .cv-ico {
+  width: 15px;
+  height: 15px;
+  color: var(--color-text-muted);
+}
+.chat .chat-target-menu .chat-target-chev {
+  width: 13px;
+  height: 13px;
+}
+.chat-divider {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--color-border);
+}
+.chat-slash {
+  font: 700 15px/1 var(--font-family-mono);
+}
+.chat-slash[data-active] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+/* Rejim almashtirgich (maket `segment segment-sm`) */
+.chat-modes {
+  display: inline-flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-3);
+}
+.chat-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+.chat-mode:hover {
+  color: var(--color-text);
+}
+.chat-mode[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow:
+    var(--shadow-sm),
+    0 0 0 1px var(--color-border);
+}
+.chat-mode .cv-ico {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+/* Keng joyda «Xabar» faqat yozuv bilan (maket). */
+.chat-mode[data-mode='MESSAGE'] .cv-ico {
+  display: none;
+}
+/* Sig'masa (C-03, `data-compact` — Composer o'lchaydi): faqat ikonka, yorliq ekran o'quvchi uchun
+   qoladi (nom va `title`). Hamma rejim ko'rinadi va bosiladi — avval «Admin izohi» kesilardi. */
+.chat-toolbar[data-compact] .chat-mode {
+  padding: 0 5px;
+}
+.chat-toolbar[data-compact] .chat-target-name {
+  display: none;
+}
+/* Juda tor telefon (360 px va kamroq): «/» tugmasi o'rniga maydonga «/» yoziladi (placeholder aytadi);
+   rejimlar va kanal tugmasi ixchamroq — 320 px da yuborish tugmasigacha hammasi sig'adi. */
+@media (max-width: 370px) {
+  .chat-toolbar[data-compact] .chat-slash {
+    display: none;
+  }
+  .chat-toolbar[data-compact] .chat-mode {
+    padding: 0 3px;
+  }
+  .chat-toolbar[data-compact] .chat-modes {
+    gap: 1px;
+  }
+  .chat-toolbar .chat-target-menu .ui-menu > button {
+    padding: 0 2px;
+  }
+}
+@media (min-width: 681px) {
+  .chat-toolbar[data-compact] .chat-send {
+    width: 34px;
+    min-width: 34px;
+    padding: 0;
+  }
+}
+.chat-toolbar[data-compact] .chat-mode .cv-ico {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+.chat-toolbar[data-compact] .chat-send-label,
+.chat-toolbar[data-compact] .chat-mode-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.chat-send {
+  flex: none;
+  min-height: 30px;
+  height: 30px;
+  margin-left: 6px;
+}
+.chat-send .cv-ico {
+  width: 15px;
+  height: 15px;
+}
+.chat-composer[data-mode='NOTE'] .chat-send,
+.chat-composer[data-mode='ADMIN_NOTE'] .chat-send {
+  background: var(--color-text-secondary);
+  border-color: var(--color-text-secondary);
+  color: var(--color-surface);
+}
+
+/* «/» tayyor javoblar va @mention ro'yxati — maydon ustida (maket `sh-shablon`) */
+.chat-popup {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: var(--z-dropdown);
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 100%);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-pop);
+}
+.chat-popup-head {
+  margin: 0;
+  padding: 8px 12px 6px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+.chat-popup-list {
+  max-height: min(40vh, 200px);
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  overflow-y: auto;
+}
+.chat-popup-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 10px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+.chat-popup-foot kbd {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font: 500 10px / 1 var(--font-family-mono);
+  color: var(--color-text-secondary);
+}
+@media (hover: none) and (pointer: coarse) {
+  .chat-popup-foot {
+    display: none;
+  }
+}
+.chat-popup [role='option'] {
+  display: grid;
+  grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-control);
+  cursor: pointer;
+}
+.chat-popup [role='option'] > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-popup [role='option'] code {
+  font: 600 var(--font-size-sm) / 1.6 var(--font-family-mono);
+  color: var(--color-accent-text);
+}
+.chat-popup [role='option']:hover,
+.chat-popup [role='option'][aria-selected='true'] {
+  background: var(--color-surface-3);
+}
+.chat-popup-list > li:not([role='option']) {
+  padding: 6px 8px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Moslashuv (maket 03) */
+@media (max-width: 1100px) {
+  .chat-scroll {
+    padding: 12px 16px 16px;
+  }
+  .chat-avatar,
+  .chat-target-name {
+    display: none;
+  }
+  .chat-send {
+    width: 34px;
+    min-width: 34px;
+    padding: 0;
+  }
+  .chat-send-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* F.14.4: telefonda chat to'liq kenglikda, pufak kengroq, yuborish — faqat ikonka. */
+@media (max-width: 680px) {
+  .chat-header {
+    flex-wrap: nowrap;
+    padding: 8px 8px 8px 10px;
+    gap: 6px;
+  }
+  .chat-avatar {
+    display: none;
+  }
+  .chat-header-main {
+    flex: 1 1 auto;
+  }
+  .chat-header-actions {
+    flex-wrap: nowrap;
+  }
+  .chat-scroll {
+    padding: 10px 10px 14px;
+  }
+  .chat-bubble {
+    max-width: 86%;
+  }
+  .chat-composer {
+    padding: 6px 8px calc(8px + var(--safe-bottom));
+  }
+  .chat-toolbar {
+    padding: 4px 4px 6px;
+  }
+  /* Maket: bitta qator; rejimlar sig'masa o'z ichida suriladi — yuborish tugmasi kesilmaydi. */
+  .chat-toolbar {
+    gap: 0;
+  }
+  .chat-divider {
+    display: none;
+  }
+  .chat-target-menu .ui-menu > button {
+    padding: 0 4px;
+  }
+  .chat-send {
+    width: var(--touch-target);
+    min-width: var(--touch-target);
+    padding: 0;
+  }
+  .chat-send-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* «Boshqa mijozga yuborish» oynasi: iqtibos, qidiruv natijalari ustunda, tanlangan mijoz + «O'zgartirish». */
+.chat-forward {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.chat-forward-quote {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+.chat-forward-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+.chat-forward .chat-pick {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 0;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+.chat-forward .chat-pick .ui-button {
+  width: 100%;
+  justify-content: flex-start;
+}
+.chat-forward-to {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-sm);
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+.chat-forward-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+/* Yuklanish skeleti (ChatSkeleton): `.chat-scroll` chetlari bilan, pufakchalar tepadan. */
+.chat-skeleton__history {
+  align-content: start;
+  overflow: hidden;
+  padding: 14px 24px 18px;
+}

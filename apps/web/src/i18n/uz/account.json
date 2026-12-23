@@ -1,0 +1,62 @@
+{
+  "login": {
+    "loginLabel": "Login",
+    "passwordLabel": "Parol",
+    "loginPlaceholder": "masalan, jasur.karimov",
+    "passwordPlaceholder": "Parolingiz",
+    "submit": "Kirish",
+    "showPassword": "Parolni ko'rsatish",
+    "hidePassword": "Parolni yashirish",
+    "retryIn": "{{time}}",
+    "subtitle": "Login va parolingizni kiriting.",
+    "help": "Hisobingiz yo'q yoki parolni unutdingizmi? Administratorga murojaat qiling.",
+    "retryInLabel": "Qayta urinish: {{time}}",
+    "loginRequired": "Loginni kiriting",
+    "passwordRequired": "Parolni kiriting"
+  },
+  "brand": {
+    "slogan": "Savdo, suhbat va mijozlar — bitta oynada",
+    "description": "Mijoz murojaatidan buyurtma yetkazilgunicha — hammasi bir joyda, jamoa bilan birga.",
+    "featuresLabel": "Imkoniyatlar",
+    "chats": "Suhbatlar",
+    "pipeline": "Savdo voronkasi",
+    "clients": "Mijozlar",
+    "tasks": "Vazifalar"
+  },
+  "dialog": {
+    "title": "Mening akkauntim",
+    "profile": "Ma'lumotlarim",
+    "name": "Ism",
+    "login": "Login",
+    "extension": "Ichki raqam",
+    "logout": "Chiqish"
+  },
+  "password": {
+    "title": "Parolni almashtirish",
+    "current": "Hozirgi parol",
+    "new": "Yangi parol",
+    "confirm": "Yangi parol (yana bir marta)",
+    "submit": "Parolni almashtirish",
+    "tooShort": "Yangi parol kamida {{min}} belgi bo'lsin",
+    "changed": "Parol almashtirildi. Boshqa qurilmalardagi sessiyalar yopildi.",
+    "hint": "Kamida {{min}} belgi.",
+    "note": "Parol almashgach, boshqa qurilmalardagi sessiyalaringiz yopiladi. Shu qurilmada ishlashda davom etasiz."
+  },
+  "sessions": {
+    "title": "Mening sessiyalarim",
+    "current": "Shu qurilma",
+    "currentHint": "Shu qurilmadan chiqish uchun «Chiqish» tugmasini bosing.",
+    "lastActivity": "Oxirgi faollik: {{date}}",
+    "close": "Yopish",
+    "closeLabel": "Sessiyani yopish: {{device}}, {{browser}}",
+    "closeOthers": "Boshqa hamma sessiyalarni yopish",
+    "closed": "Sessiya yopildi",
+    "othersClosed": "Boshqa sessiyalar yopildi",
+    "empty": "Ochiq sessiya yo'q",
+    "unknownBrowser": "Noma'lum brauzer",
+    "device": {
+      "WEB": "Kompyuter brauzeri",
+      "MOBILE": "Telefon"
+    }
+  }
+}

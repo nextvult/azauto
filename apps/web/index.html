@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uz" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>%APP_NAME%</title>
+    <!-- Login ortidagi ichki tizim: qidiruv tizimlariga kirmaydi (robots.txt va README X-Robots-Tag ham). -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="%APP_NAME%" />
+    <!-- Brauzer paneli rangi: tokens.css `--color-bg` (light, standart). Qorong'i temada pastdagi skript va
+         `useDocumentMeta` almashtiradi. -->
+    <meta name="theme-color" content="#edf0f5" />
+    <meta property="og:title" content="%APP_NAME%" />
+    <meta property="og:type" content="website" />
+    <!-- Neytral belgi (kompaniyaga xos emas, A.1.2); `/favicon.ico` 404 bo'lmasin. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // F.12.2: tema sahifa chizilishidan OLDIN o'rnatiladi (miltillashsiz). Kalit — src/lib/storage.ts
+      // (`azauto.theme`, JSON). Standart — yorug'. Xotira taqiqlangan bo'lsa ham jim ishlaydi.
+      (function () {
+        try {
+          var raw = window.localStorage.getItem('azauto.theme');
+          var theme = raw ? JSON.parse(raw) : null;
+          if (theme === 'system') {
+            theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          if (theme === 'light' || theme === 'dark') {
+            document.documentElement.setAttribute('data-theme', theme);
+          }
+          if (theme === 'dark') {
+            var tc = document.querySelector('meta[name="theme-color"]');
+            if (tc) tc.setAttribute('content', '#080c14');
+          }
+          var lang = window.localStorage.getItem('azauto.locale');
+          lang = lang ? JSON.parse(lang) : null;
+          if (lang === 'uz' || lang === 'ru') document.documentElement.lang = lang;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- Statik splash: JS va til fayllari yuklanguncha bo'sh oq ekran emas — `BootScreen` bilan AYNAN bir xil
+         belgi (boshlang'ich CSS'dagi `.boot-screen`/`.ui-spinner`, tema ranglarida, 300 ms dan keyin
+         chiqadi), shuning uchun React chizganda almashinuv sezilmaydi. Inline skript/uslub yo'q (CSP);
+         `createRoot().render()` bu belgini almashtiradi. -->
+    <div id="root">
+      <div class="boot-screen" aria-busy="true">
+        <span class="ui-spinner" aria-hidden="true"></span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

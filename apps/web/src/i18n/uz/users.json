@@ -1,0 +1,108 @@
+{
+  "title": "Xodimlar va loginlar",
+  "add": "Yangi xodim",
+  "filters": {
+    "search": "Qidirish",
+    "searchPlaceholder": "Ism yoki login",
+    "role": "Rol",
+    "allRoles": "Hamma rollar",
+    "status": "Holat",
+    "allStatuses": "Hammasi",
+    "reset": "Filtrni tozalash"
+  },
+  "status": {
+    "active": "Faol",
+    "inactive": "O'chirilgan"
+  },
+  "columns": {
+    "name": "Xodim",
+    "login": "Login",
+    "role": "Rol",
+    "extension": "Ichki raqam",
+    "status": "Holat",
+    "actions": "Amallar",
+    "phone": "Telefon"
+  },
+  "list": {
+    "caption": "Xodimlar ro'yxati",
+    "loading": "Xodimlar yuklanmoqda…",
+    "empty": "Hozircha xodim yo'q",
+    "emptyFiltered": "Bu filtr bo'yicha xodim topilmadi",
+    "loadMore": "Yana yuklash",
+    "you": "Siz",
+    "hint": "Qalam belgisi bosilsa, xodim tahrirlash oynasida ochiladi"
+  },
+  "actions": {
+    "edit": "Tahrirlash",
+    "editOf": "{{name}}: tahrirlash",
+    "sessions": "Sessiyalar",
+    "sessionsOf": "{{name}}: sessiyalar",
+    "delete": "O'chirish",
+    "deleteOf": "{{name}}: o'chirish"
+  },
+  "form": {
+    "createTitle": "Yangi xodim",
+    "editTitle": "Tahrirlash: {{login}}",
+    "login": "Login",
+    "loginHint": "3–32 belgi: lotin kichik harf, raqam, nuqta, pastki chiziq, defis, bo'shliq",
+    "name": "Ism",
+    "role": "Rol",
+    "rolePlaceholder": "Rolni tanlang",
+    "roleUnavailable": "{{role}} (bo'lim o'chiq)",
+    "phone": "Telefon",
+    "phonePlaceholder": "+998901234567",
+    "extension": "Ichki raqam",
+    "locale": "Xabar tili",
+    "locales": {
+      "uz": "O'zbekcha",
+      "ru": "Ruscha"
+    },
+    "password": "Parol",
+    "passwordHint": "Kamida {{min}} belgi",
+    "passwordHintEdit": "Bo'sh qoldirilsa o'zgarmaydi. Yangi parol berilsa xodimning hamma sessiyasi yopiladi",
+    "showPassword": "Parolni ko'rsatish",
+    "hidePassword": "Parolni yashirish",
+    "generatePassword": "Parol yaratish",
+    "isActive": "Faol (o'chirilsa xodim CRM'ga kira olmaydi)",
+    "selfRoleLocked": "O'z rolingizni o'zgartira olmaysiz — buni boshqa admin qiladi.",
+    "selfActiveLocked": "O'z hisobingizni o'chira olmaysiz."
+  },
+  "validation": {
+    "login": "Login 3–32 belgi bo'lsin: lotin kichik harf, raqam, nuqta, pastki chiziq, defis yoki bo'shliq.",
+    "name": "Ism majburiy (100 belgigacha).",
+    "role": "Rolni tanlang.",
+    "phone": "Telefon +998901234567 ko'rinishida bo'lsin.",
+    "extension": "Ichki raqam 20 belgigacha bo'lsin.",
+    "locale": "Tilni tanlang.",
+    "password": "Parol {{min}}–{{max}} belgi bo'lsin."
+  },
+  "delete": {
+    "title": "Xodimni o'chirish",
+    "confirm": "{{name}} ({{login}}) butunlay o'chirilsinmi? U CRM'ga kira olmaydi. Vaqtincha to'xtatish uchun tahrirlashda «Faol» belgisini olib tashlang.",
+    "submit": "Butunlay o'chirish"
+  },
+  "sessions": {
+    "title": "Sessiyalar: {{name}}",
+    "caption": "Ochiq sessiyalar",
+    "loading": "Sessiyalar yuklanmoqda…",
+    "empty": "Ochiq sessiya yo'q",
+    "device": "Qurilma",
+    "browser": "Brauzer",
+    "ip": "IP manzil",
+    "createdAt": "Kirgan vaqti",
+    "lastUsed": "Oxirgi faollik",
+    "unknownBrowser": "Noma'lum",
+    "revokeAll": "Hammasini yopish",
+    "deviceType": {
+      "WEB": "Kompyuter",
+      "MOBILE": "Telefon"
+    }
+  },
+  "toast": {
+    "created": "Xodim qo'shildi.",
+    "updated": "O'zgarishlar saqlandi.",
+    "deleted": "Xodim o'chirildi.",
+    "sessionsRevoked": "Xodimning hamma sessiyasi yopildi."
+  },
+  "intro": "CRM'ga kiruvchi xodimlar va ularning rollari. Vaqtincha to'xtatish uchun holatni «O'chirilgan» qiling."
+}

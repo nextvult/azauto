@@ -1,0 +1,203 @@
+{
+  "title": "Audit jurnali",
+  "description": "Tizimdagi texnik o'zgarishlar: kirish va chiqishlar, sessiyalar, xodim va sozlamalar o'zgarishi — kim, qachon, nimani.",
+  "loading": "Jurnal yuklanmoqda…",
+  "loadMore": "Yana yuklash",
+  "columns": {
+    "time": "Vaqt",
+    "actor": "Kim",
+    "action": "Nima qildi",
+    "entity": "Obyekt",
+    "detail": "Tafsilot"
+  },
+  "actor": {
+    "none": "Tizim yoki kirmagan foydalanuvchi",
+    "unknown": "Noma'lum xodim"
+  },
+  "filters": {
+    "title": "Jurnal filtrlari",
+    "actor": "Xodim",
+    "action": "Harakat",
+    "entityType": "Obyekt turi",
+    "entityId": "Obyekt ID",
+    "from": "Sanadan",
+    "to": "Sanagacha",
+    "all": "Hammasi",
+    "reset": "Filtrlarni tozalash"
+  },
+  "empty": {
+    "title": "Jurnal hozircha bo'sh",
+    "filtered": "Bu filtrlar bo'yicha yozuv topilmadi",
+    "filteredHint": "Filtrlarni o'zgartiring yoki tozalang."
+  },
+  "detail": {
+    "title": "O'zgargan qiymatlar",
+    "show": "Ko'rsatish",
+    "hide": "Yopish",
+    "showFor": "Tafsilotni ko'rsatish: {{action}}",
+    "field": "Maydon",
+    "before": "Eski qiymat",
+    "after": "Yangi qiymat",
+    "value": "Qiymat",
+    "noFields": "O'zgargan maydon yo'q",
+    "ip": "IP: {{ip}}",
+    "requestId": "So'rov raqami: {{id}}",
+    "added": "Qo'shildi",
+    "removed": "O'chirildi",
+    "reordered": "Yangi tartib",
+    "noChanges": "Ko'rinadigan o'zgarish yo'q",
+    "raw": "Xom ma'lumot (JSON)",
+    "items": "{{count}} ta element",
+    "yes": "Ha",
+    "no": "Yo'q"
+  },
+  "actions": {
+    "auth": {
+      "login": "Tizimga kirdi",
+      "login_failed": "Kirish urinishi muvaffaqiyatsiz",
+      "logout": "Tizimdan chiqdi",
+      "password_changed": "Parolini o'zgartirdi"
+    },
+    "session": {
+      "revoked": "Sessiya tugatildi"
+    },
+    "user": {
+      "create": "Xodim qo'shdi",
+      "update": "Xodim ma'lumotini o'zgartirdi",
+      "password_reset": "Xodim parolini almashtirdi",
+      "delete": "Xodimni o'chirdi"
+    },
+    "setting": {
+      "update": "Sozlamani o'zgartirdi",
+      "reset": "Sozlamani standart qiymatga qaytardi"
+    },
+    "pipeline": {
+      "update": "Voronka bosqichlarini o'zgartirdi"
+    },
+    "distribution": {
+      "update": "Murojaatlarni taqsimlashni o'zgartirdi"
+    },
+    "customFields": {
+      "update": "Mijoz maydonlarini o'zgartirdi"
+    },
+    "leadSource": {
+      "create": "Lid manbasini qo'shdi",
+      "update": "Lid manbasini o'zgartirdi",
+      "delete": "Lid manbasini o'chirdi"
+    },
+    "channelAccount": {
+      "create": "Kanal akkauntini ulab qo'ydi",
+      "update": "Kanal akkauntini o'zgartirdi",
+      "delete": "Kanal akkauntini o'chirdi"
+    },
+    "task": {
+      "bulk_create": "Ko'pchilikka vazifa qo'ydi"
+    }
+  },
+  "entities": {
+    "User": "Xodim",
+    "Session": "Sessiya",
+    "Setting": "Sozlama",
+    "PipelineStage": "Voronka bosqichi",
+    "DistributionConfig": "Taqsimlash sozlamasi",
+    "CustomFieldDefinition": "Mijoz maydoni",
+    "LeadSource": "Lid manbasi",
+    "ChannelAccount": "Kanal akkaunti",
+    "Task": "Vazifa"
+  },
+  "journal": "Jurnal",
+  "journalHint": "Faqat ko'rish uchun · yangilari tepada",
+  "settingKeys": {
+    "company": {
+      "name": "Kompaniya nomi",
+      "logoUrl": "Logotip",
+      "timezone": "Vaqt zonasi",
+      "workHours": "Ish vaqti",
+      "segments": "Savdo bo'limlari",
+      "defaultLocale": "Standart til",
+      "currency": "Valyuta",
+      "ownPhones": "O'z telefonlarimiz"
+    },
+    "security": {
+      "loginRateLimit": "Kirish urinishlari limiti",
+      "sessionDays": "Sessiya muddati"
+    },
+    "audit": {
+      "retentionDays": "Audit saqlash muddati"
+    },
+    "leads": {
+      "unsortedEnabled": "Saralanmagan",
+      "duplicateControl": "Dublikat nazorati"
+    },
+    "sales": {
+      "wonOnlyFromOrder": "Sotildi faqat buyurtmadan"
+    },
+    "deals": {
+      "lostReasons": "Yo'qotish sabablari"
+    },
+    "clients": {
+      "regions": "Viloyatlar",
+      "sources": "Mijoz manbalari"
+    },
+    "vehicles": {
+      "types": "Mashina turlari"
+    },
+    "wholesale": {
+      "priceTypes": "Optom narx turlari"
+    },
+    "messages": {
+      "interventionReasonRequired": "Aralashuv sababi majburiy",
+      "interventionReasons": "Aralashuv sabablari",
+      "outboundRetries": "Xabarni qayta yuborish",
+      "uncertainAfterSeconds": "Xabar holati noaniq bo'lish vaqti",
+      "savedLocations": "Saqlangan manzillar"
+    },
+    "files": {
+      "maxUploadBytes": "Fayl hajmi chegarasi"
+    },
+    "tasks": {
+      "defaultDueTime": "Vazifa standart muddati",
+      "autoInactiveDays": "Avtomatik nofaol kunlar"
+    },
+    "notifications": {
+      "retention": "Bildirishnomalar saqlanishi",
+      "adminCopy": "Adminga nusxa"
+    },
+    "push": {
+      "promptSnoozeDays": "Push taklifini kechiktirish"
+    }
+  },
+  "fieldNames": {
+    "value": "Qiymat",
+    "stages": "Bosqichlar",
+    "fields": "Maydonlar",
+    "members": "A'zolar",
+    "mode": "Rejim",
+    "login": "Login",
+    "name": "Nomi",
+    "nameUz": "Nomi (uz)",
+    "nameRu": "Nomi (ru)",
+    "role": "Rol",
+    "phone": "Telefon",
+    "extension": "Ichki raqam",
+    "locale": "Til",
+    "isActive": "Faol",
+    "color": "Rang",
+    "type": "Turi",
+    "options": "Variantlar",
+    "code": "Kod",
+    "kind": "Turi",
+    "targetStage": "Bosqich",
+    "defaultOwnerId": "Mas'ul",
+    "form": "Forma",
+    "requiresComment": "Izoh majburiy",
+    "requiresProduct": "Mahsulot majburiy",
+    "receivesLeads": "Murojaat oladi",
+    "password": "Parol",
+    "passwordHash": "Parol",
+    "start": "Boshlanishi",
+    "end": "Tugashi",
+    "days": "Kunlar",
+    "currency": "Valyuta"
+  }
+}

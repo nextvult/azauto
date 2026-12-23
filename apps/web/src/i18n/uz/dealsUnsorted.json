@@ -1,0 +1,72 @@
+{
+  "title": "Yangi kelganlar",
+  "description": "Hali hech kim qabul qilmagan murojaatlar · eng uzoq kutgan tepada",
+  "loading": "Yangi murojaatlar yuklanmoqda…",
+  "loadMore": "Yana yuklash",
+  "switch": {
+    "label": "Savdo ko'rinishi",
+    "board": "Doska",
+    "unsorted": "Yangi kelganlar"
+  },
+  "list": {
+    "label": "Yangi kelgan murojaatlar"
+  },
+  "row": {
+    "noMessage": "Xabar yo'q",
+    "needsReply": "Javob kutmoqda",
+    "lastMessageAt": "Oxirgi xabar: {{time}}",
+    "waiting": "Kutmoqda: {{wait}}",
+    "accept": "Qabul qilish",
+    "acceptFor": "{{name}} murojaatini qabul qilish",
+    "select": "{{name}} qatorini tanlash",
+    "assignFor": "{{name}}: xodimga berish",
+    "spam": "Spam",
+    "spamFor": "{{name}}: spam deb belgilash"
+  },
+  "wait": {
+    "now": "hozirgina",
+    "minutes": "{{n}} daq",
+    "hours": "{{n}} soat",
+    "days": "{{n}} kun"
+  },
+  "channels": {
+    "TELEGRAM": "Telegram",
+    "TELEGRAM_BUSINESS": "Telegram Business",
+    "INSTAGRAM": "Instagram",
+    "MESSENGER": "Messenger",
+    "WHATSAPP": "WhatsApp",
+    "SMS": "SMS",
+    "PHONE": "Telefon",
+    "FORM": "Forma",
+    "TEST": "Sinov"
+  },
+  "empty": {
+    "title": "Yangi murojaat yo'q",
+    "description": "Yangi murojaat kelsa, shu yerda paydo bo'ladi."
+  },
+  "accept": {
+    "success": "Murojaat qabul qilindi: mijoz sizga biriktirildi."
+  },
+  "select": {
+    "all": "Hammasini tanlash",
+    "count": "Tanlangan: {{n}}",
+    "assign": "Xodimga berish…",
+    "clear": "Tanlovni bekor qilish"
+  },
+  "assign": {
+    "title": "Xodimga berish",
+    "selected": "Tanlangan mijozlar: {{n}}",
+    "staff": "Xodim",
+    "staffPlaceholder": "Xodimni tanlang",
+    "staffLoading": "Xodimlar yuklanmoqda…",
+    "reason": "Sabab",
+    "reasonHint": "1–500 belgi. Mijoz tarixida saqlanadi.",
+    "submit": "Biriktirish",
+    "success": "Biriktirildi: {{n}} ta mijoz.",
+    "nothing": "Hech narsa o'zgarmadi: mijozlar allaqachon shu xodimda.",
+    "validation": {
+      "ownerId": "Xodimni tanlang.",
+      "reason": "Sababni yozing (1–500 belgi)."
+    }
+  }
+}

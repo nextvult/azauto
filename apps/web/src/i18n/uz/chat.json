@@ -1,0 +1,215 @@
+{
+  "title": "{{name}} bilan suhbat",
+  "loading": "Yuklanmoqda…",
+  "notFound": {
+    "title": "Suhbat topilmadi",
+    "description": "Suhbat o'chirilgan yoki uni ko'rishga ruxsatingiz yo'q.",
+    "back": "Suhbatlar ro‘yxatiga"
+  },
+  "history": "Xabarlar tarixi",
+  "empty": "Hali xabar yo'q",
+  "older": "Eski xabarlar",
+  "newMessages_one": "Yangi xabarlar ({{count}})",
+  "newMessages_few": "Yangi xabarlar ({{count}})",
+  "newMessages_many": "Yangi xabarlar ({{count}})",
+  "newMessages_other": "Yangi xabarlar ({{count}})",
+  "unreadDivider": "Yangi xabar",
+  "day": {
+    "today": "Bugun",
+    "yesterday": "Kecha"
+  },
+  "close": "Yopish",
+  "more": "Yana",
+  "unread": "O'qilmagan deb belgilash",
+  "owner": {
+    "is": "Mas'ul: {{name}}",
+    "none": "Mas'ul yo'q"
+  },
+  "accept": {
+    "button": "Qabul qilish",
+    "done": "Murojaat sizga o'tdi",
+    "taken": "Murojaatni {{name}} allaqachon olgan"
+  },
+  "assign": {
+    "button": "Mas'ulni o'zgartirish",
+    "title": "Mas'ulni o'zgartirish",
+    "owner": "Yangi mas'ul",
+    "placeholder": "Xodimni tanlang",
+    "none": "Mas'ulsiz",
+    "reason": "Sabab",
+    "submit": "Saqlash",
+    "done": "Mas'ul o'zgartirildi"
+  },
+  "clientTaken": "Mijozni {{name}} oldi. Xabar yuborilmadi — matn maydonda qoldi.",
+  "clientDeletedHidden": "Mijoz bu xabarni o'chirdi",
+  "clientDeletedMark": "(mijoz o'chirdi)",
+  "edited": "Tahrirlangan",
+  "ownerAtSend": "mas'ul: {{name}}",
+  "author": {
+    "ai": "AI",
+    "auto": "Avto",
+    "external": "Telefondan"
+  },
+  "action": {
+    "menu": "Xabar amallari",
+    "reply": "Javob berish",
+    "forward": "Boshqa mijozga yuborish",
+    "copy": "Nusxalash",
+    "copied": "Matn nusxalandi",
+    "copyFailed": "Nusxalab bo'lmadi: brauzer ruxsat bermadi"
+  },
+  "reply": {
+    "jump": "Asl xabarga o'tish",
+    "noText": "(matnsiz xabar)",
+    "cancel": "Javobni bekor qilish",
+    "notLoaded": "Asl xabar yuklanmagan — yuqoriga aylantiring"
+  },
+  "status": {
+    "sending": "yuborilmoqda",
+    "uncertain": "yetib bormagan bo'lishi mumkin",
+    "sent": "yuborildi",
+    "delivered": "yetkazildi",
+    "read": "o'qildi",
+    "failed": "yuborilmadi",
+    "retry": "Qayta yuborish"
+  },
+  "failReason": {
+    "WINDOW_EXPIRED": "24 soatlik oyna yopilgan",
+    "COMMENT_REPLY_EXPIRED": "Izohga javob muddati o'tgan",
+    "NO_ADDRESS": "Manzil yo'q",
+    "RECIPIENT_NOT_FOUND": "Qabul qiluvchi topilmadi",
+    "CHANNEL_DISCONNECTED": "Kanal uzilgan",
+    "CONTENT_UNSUPPORTED": "Bu turdagi xabarni kanal qabul qilmaydi",
+    "TEXT_NOT_APPROVED": "Matn tasdiqlanmagan",
+    "INSUFFICIENT_BALANCE": "Balans yetarli emas",
+    "QUIET_HOURS": "Tinch soatlar",
+    "RATE_LIMITED": "Juda ko'p so'rov",
+    "NETWORK_ERROR": "Tarmoq xatosi",
+    "PROVIDER_ERROR": "Provayder xatosi",
+    "CLIENT_DELETED": "Mijoz o'chirilgan",
+    "UNCONFIRMED": "Yetkazilgani tasdiqlanmadi"
+  },
+  "event": {
+    "INTERVENTION": "Mas'ul bo'lmagan xodim yozdi",
+    "FORM_SUBMITTED": "Yangi ariza: {{leadSourceName}}",
+    "COMPLAINT_CREATED": "Shikoyat yaratildi",
+    "PRODUCT_REQUEST_CREATED": "Mahsulot so'rovi yaratildi",
+    "SEGMENT_MOVED": "Mijoz boshqa segmentga o'tkazildi",
+    "TASK_COMPLETED": "Vazifa bajarildi",
+    "INVOICE_PAID": "Hisob to'landi",
+    "INVOICE_REFUNDED": "To'lov qaytarildi"
+  },
+  "call": {
+    "in": "Kiruvchi qo'ng'iroq",
+    "out": "Chiquvchi qo'ng'iroq",
+    "duration": "{{min}} daq {{sec}} s"
+  },
+  "callResult": {
+    "RINGING": "jiringlamoqda",
+    "ANSWERED": "javob berildi",
+    "MISSED": "o'tkazib yuborildi",
+    "NO_ANSWER": "javob berilmadi",
+    "BUSY": "band"
+  },
+  "location": {
+    "title": "Joylashuv",
+    "open": "Xaritada ochish"
+  },
+  "channel": {
+    "TELEGRAM": "Telegram",
+    "TELEGRAM_BUSINESS": "Telegram Business",
+    "INSTAGRAM": "Instagram",
+    "MESSENGER": "Messenger",
+    "WHATSAPP": "WhatsApp",
+    "SMS": "SMS",
+    "PHONE": "Telefon",
+    "FORM": "Forma",
+    "TEST": "Test"
+  },
+  "file": {
+    "pending": "Fayl tayyorlanmoqda…",
+    "failed": "Faylni yuklab bo'lmadi",
+    "loadingLink": "Fayl havolasi olinmoqda…",
+    "attach": "Fayl biriktirish",
+    "input": "Fayl tanlash",
+    "list": "Biriktirilgan fayllar",
+    "uploading": "{{name}} yuklanmoqda…",
+    "remove": "{{name}} ni olib tashlash",
+    "reject": {
+      "forbidden": "{{name}}: bu turdagi fayl taqiqlangan",
+      "tooLarge": "{{name}}: fayl juda katta (ko'pi bilan {{max}})",
+      "unsupported": "{{name}}: tanlangan kanal bu turdagi faylni qabul qilmaydi",
+      "tooMany": "Bir xabarga ko'pi bilan {{count}} ta fayl"
+    }
+  },
+  "note": {
+    "label": "Ichki izoh — mijoz ko'rmaydi",
+    "adminLabel": "Admin izohi — faqat adminlar ko'radi",
+    "bubble": "Ichki izoh",
+    "adminBubble": "Admin izohi"
+  },
+  "mode": {
+    "label": "Yozish rejimi",
+    "MESSAGE": "Xabar",
+    "NOTE": "Izoh",
+    "ADMIN_NOTE": "Admin izohi"
+  },
+  "placeholder": {
+    "message": "Xabar yozing…   /  — tayyor javoblar",
+    "note": "Faqat xodimlar ko'radi · @Ism — belgilash",
+    "adminNote": "Faqat adminlar ko'radi · @Ism — belgilash"
+  },
+  "input": "Xabar matni",
+  "send": {
+    "message": "Yuborish",
+    "note": "Saqlash",
+    "hint": "Enter — yuborish, Shift+Enter — yangi qator"
+  },
+  "target": {
+    "label": "Qaysi kanal orqali",
+    "newChat": "yangi chat",
+    "none": "Yozish uchun kanal yo'q",
+    "windowClosed": "Javob oynasi yopilgan — xabar yetib bormasligi mumkin",
+    "pick": "Qayerga: {{target}}. Kanalni almashtirish",
+    "group": "Qayerga yuboriladi"
+  },
+  "quickReply": {
+    "open": "Tayyor javoblar",
+    "list": "Tayyor javoblar",
+    "empty": "Mos tayyor javob yo'q",
+    "missing": "To'ldirilmagan maydonlar: {{names}}"
+  },
+  "mention": {
+    "list": "Xodimlar",
+    "empty": "Xodim topilmadi"
+  },
+  "reason": {
+    "title": "{{name}} mijoziga yozyapsiz — sababni tanlang",
+    "staffOnly": "Sabab mijozga yuborilmaydi, faqat xodimlar ko'radi. Mas'ul o'zgarmaydi.",
+    "label": "Sabab",
+    "placeholder": "Sababni tanlang",
+    "comment": "Izoh",
+    "commentRequired": "Bu sabab uchun izoh majburiy",
+    "submit": "Davom etish"
+  },
+  "forward": {
+    "title": "Boshqa mijozga yuborish",
+    "search": "Mijozni qidirish",
+    "results": "Topilgan mijozlar",
+    "submit": "Yuborish",
+    "done": "Xabar yuborildi",
+    "change": "O'zgartirish"
+  },
+  "cardOpen": "Mijoz kartasi",
+  "starred": "Muhim",
+  "dealNumber": "№{{number}}",
+  "popup": {
+    "pick": "tanlash",
+    "insert": "qo'yish",
+    "close": "yopish"
+  },
+  "embedded": {
+    "title": "Yozishma",
+    "hint": "Hamma kanaldagi xabar va qo'ng'iroqlar bitta lentada"
+  }
+}

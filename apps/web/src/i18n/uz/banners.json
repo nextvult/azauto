@@ -1,0 +1,15 @@
+{
+  "updateRequired": "Yangilash kerak — CRM yangi versiyasi qo'yilgan, o'zgarishlar saqlanmayapti",
+  "offline": "Internet aloqasi yo'q. Xabarlar aloqa tiklangach yuboriladi.",
+  "serverUnreachable": "Server bilan aloqa yo'q. O'zgarishlar aloqa tiklanganda saqlanadi.",
+  "timeout": "Server javob bermadi. Internetni tekshiring.",
+  "retry": "Qayta urinish",
+  "slow": "Aloqa sekin — kutilmoqda…",
+  "progress": "So'rov bajarilmoqda…",
+  "updateAvailable": "Yangi versiya bor",
+  "update": "Yangilash",
+  "fetch": {
+    "loading": "Ma'lumot yuklanmoqda…",
+    "retrying": "Ma'lumot to'liq yuklanmadi — qayta urinilmoqda…"
+  }
+}

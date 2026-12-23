@@ -1,0 +1,179 @@
+/*
+ * «Yangi kelganlar» — maketdagi navbat oynasi (`modal-savdo-yangi-kelganlar`) qatorlari sahifa
+ * ichidagi kartada. Sahifa tablari va kanal belgisi — `../deals.css`. Faqat tokenlar.
+ */
+.unsorted-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.unsorted-page > .ui-page-header {
+  margin-bottom: 6px;
+}
+
+/* Ro'yxat kartasi (maket `.modal-oyna` tanasi o'rniga sahifadagi panel). */
+.unsorted-panel {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.unsorted-panel > .ui-empty,
+.unsorted-panel > .ui-error,
+.unsorted-panel > .ui-spinner {
+  margin: var(--space-5);
+}
+
+/* Tanlash paneli (faqat `clients.assign`): kartaning tepa qatori. */
+.unsorted-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  min-height: 52px;
+  padding: var(--space-2) 20px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  font-size: var(--font-size-control);
+}
+.unsorted-toolbar [role='status'] {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+.unsorted-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.unsorted-list__item {
+  border-bottom: 1px solid var(--color-border);
+}
+.unsorted-list:not(.unsorted-list--virtual) > .unsorted-list__item:last-child {
+  border-bottom: 0;
+}
+/* Virtual rejim: qatorlar absolyut joylashadi, balandlikni `measureElement` o'lchaydi. */
+.unsorted-scroll {
+  max-height: 70vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.unsorted-list--virtual {
+  position: relative;
+  width: 100%;
+}
+.unsorted-list__item--virtual {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+/* Qator (maket `.sv-yk-qator`): kanal · matn · amallar. */
+.unsorted-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) 20px;
+  transition: background var(--duration-fast) var(--ease);
+}
+.unsorted-row:hover {
+  background: var(--color-surface-2);
+}
+.unsorted-row > .ui-checkbox,
+.unsorted-row__channel {
+  flex: none;
+  display: inline-flex;
+}
+.unsorted-row__main {
+  flex: 1;
+  min-width: 0;
+}
+.unsorted-row__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-1);
+  align-items: center;
+  min-width: 0;
+}
+.unsorted-row__head > .deal-card-reply {
+  margin-right: 3px;
+}
+.unsorted-row__client {
+  min-width: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+.unsorted-row__meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.unsorted-row__message {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unsorted-row__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.unsorted-more {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.unsorted-assign {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unsorted-row {
+    transition: none;
+  }
+}
+
+/* F.14: telefonda qator ikki qavat: matn tepada, tugma butun kenglikda. */
+@media (max-width: 680px) {
+  .unsorted-toolbar,
+  .unsorted-row {
+    padding: var(--space-3) 14px;
+  }
+  .unsorted-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .unsorted-row__actions {
+    width: 100%;
+  }
+  .unsorted-row__actions > .ui-button {
+    min-height: 34px;
+    height: 34px;
+  }
+  .unsorted-row__actions {
+    min-width: 0;
+  }
+  .unsorted-row__actions > .ui-button:first-child {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

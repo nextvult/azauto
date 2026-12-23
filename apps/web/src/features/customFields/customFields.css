@@ -1,0 +1,255 @@
+/*
+ * Mijoz maydonlari — maket «Mijoz maydonlari» (`m-soz-maydonlar.png`): chapda maydonlar kartochkasi
+ * (qatorlar, variant chiplari, «Tez qo'shish»), o'ngda «Kartada shunday ko'rinadi», pastda saqlash
+ * paneli. Kartochka/panel/ikonka tugmalari — sozlamalar umumiy qolipidan (`settings.css`). Faqat tokenlar.
+ */
+
+.cf-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+.cf-empty {
+  padding: var(--space-5) var(--space-4);
+  text-align: center;
+}
+.cf-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(240px, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.cf-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Maydon qatori (maket .soz-maydon-qator): № | nomi | turi | (bo'lim) | ↑ ↓ … ✕, variantlar pastda */
+.cf-row {
+  --cf-cols: 20px minmax(0, 1fr) 150px 100px;
+  display: grid;
+  grid-template-columns: var(--cf-cols);
+  align-items: start;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.cf-row[data-segment] {
+  --cf-cols: 20px minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 100px;
+}
+.cf-row__n {
+  padding-top: 5px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+/* Guruh nomi («Maydon N») va ustun yorliqlari — kompyuterda faqat ekran o'quvchi uchun (maketda yo'q) */
+.cf-row__legend,
+.cf-row > .ui-field > label,
+.cf-options .ui-field > label,
+.cf-options .ui-field-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cf-row .ui-field {
+  gap: 0;
+}
+/* Maket .input/.select ixcham: 28px, 12.5px */
+.cf-row .ui-input {
+  min-height: 28px;
+  height: 28px;
+  padding-block: 0;
+  font-size: var(--font-size-sm);
+}
+.cf-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+}
+.cf-row__actions .ui-button {
+  width: 28px;
+  min-width: 28px;
+  min-height: 28px;
+}
+.cf-row__actions .settings-danger-icon {
+  margin-left: auto;
+}
+.cf-row .cf-options {
+  grid-column: 2 / -1;
+}
+
+/* Variantlar: chiplar (tepada) + kiritish maydoni (maket .chip + «Variant, Enter…») */
+.cf-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.cf-options .ui-field {
+  max-width: 170px;
+}
+.cf-options__list {
+  order: -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cf-options__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  min-height: 28px;
+  padding-left: 11px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.cf-options__item > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cf-options__item .cf-options__remove {
+  width: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: var(--radius-full);
+}
+.cf-options__item .ui-icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* «Tez qo'shish» (maket .card-tana + .field-nom + .chip) */
+.cf-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: var(--space-4);
+}
+.cf-ideas__title {
+  flex-basis: 100%;
+  margin-bottom: 2px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.cf-chip.ui-button {
+  min-height: 28px;
+  padding: 0 11px;
+  gap: 6px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.cf-chip.ui-button > .ui-icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* «Kartada shunday ko'rinadi» (maket .soz-namuna) */
+.cf-preview {
+  position: sticky;
+  top: var(--space-4);
+}
+.cf-preview__caption {
+  margin: 0;
+}
+.cf-preview__card {
+  padding: var(--space-4);
+}
+.cf-preview__list {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 9px var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-control);
+}
+.cf-preview__row {
+  display: contents;
+}
+.cf-preview__row dt {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+.cf-preview__row dd {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1200px) {
+  .cf-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cf-preview {
+    position: static;
+  }
+}
+
+/* F.14.4: telefonda qator ustma-ust, yorliqlar ko'rinadi */
+@media (max-width: 680px) {
+  .cf-row,
+  .cf-row[data-segment] {
+    grid-template-columns: 20px minmax(0, 1fr);
+    padding: var(--space-3);
+  }
+  .cf-row > :not(.cf-row__n):not(.cf-row__legend) {
+    grid-column: 2;
+  }
+  .cf-row__n {
+    grid-row: 1;
+    padding-top: calc(var(--font-size-sm) * var(--line-height) + 14px);
+  }
+  .cf-row > .ui-field > label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .cf-row__actions {
+    justify-content: flex-end;
+  }
+  .cf-row .ui-input {
+    height: auto;
+    min-height: var(--control-height);
+    font-size: var(--font-size-control);
+  }
+  .cf-row__actions .ui-button {
+    width: var(--touch-target);
+    min-height: var(--touch-target);
+  }
+  .cf-ideas {
+    padding-inline: var(--space-3);
+  }
+  .cf-options .ui-field {
+    max-width: none;
+  }
+}

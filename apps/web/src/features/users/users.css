@@ -1,0 +1,224 @@
+/*
+ * Xodimlar va loginlar — maket «Xodimlar va loginlar» (`m-soz-xodimlar.png`): filtrlar qatori va
+ * «Yangi xodim», jadval kartochkasi (avatar + ism, login mono, rol/holat badge, ikonka tugmalar).
+ * Faqat tokenlar.
+ */
+
+/* Filtrlar — kartochka ichida, jadval ustida bitta qator (yorliqlar ekran o'quvchi uchun) */
+.users-filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.4fr) minmax(140px, 1fr) minmax(120px, 0.8fr);
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 10px var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.users-filters > * {
+  min-width: 0;
+}
+.users-filters .ui-field {
+  grid-template-columns: minmax(0, 1fr);
+}
+.users-filters .ui-field > label,
+.users-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.users-filters select,
+.users-filters input {
+  max-width: 100%;
+}
+.users-search {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.users-search__icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.users-search input {
+  width: 100%;
+  padding-left: 34px;
+}
+.users-card .ui-table {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.users-card .ui-empty {
+  padding-block: var(--space-6);
+}
+.users-phone {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keng jadval telefonda sahifani emas, o'zini suradi (F.14.4). */
+.users-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.users-scroll .ui-table td {
+  white-space: nowrap;
+}
+/*
+ * E-02: 1280–1440 px da sozlamalar layouti jadvalga ~710–870 px qoldiradi. Uzun ism/login
+ * kesiladi (to'liq matn `title` da), «Amallar» ustuni esa o'ngga yopishadi — jadval aylansa ham
+ * tahrirlash/seanslar/o'chirish tugmalari doim ko'rinadi.
+ */
+.users-person__name,
+.users-login {
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+.users-person__name {
+  max-width: 200px;
+}
+.users-login {
+  max-width: 150px;
+}
+/* Telefonda (≤ 680 px) yopishtirilmaydi: katta tugmali ustun tor o'ramning yarmini egallardi. */
+@media (min-width: 681px) {
+  .users-card .ui-table th:last-child,
+  .users-card .ui-table td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--color-surface);
+    box-shadow: inset 1px 0 0 var(--color-border);
+  }
+  .users-card .ui-table th:last-child {
+    background: var(--color-table-head);
+  }
+  .users-card .ui-table tbody tr:hover > td:last-child {
+    background: var(--color-surface-2);
+  }
+}
+.users-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.users-person__name {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+.users-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-heading);
+  letter-spacing: 0.02em;
+}
+.users-login {
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+}
+.users-ext {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.users-ext .ui-icon {
+  width: 13px;
+  height: 13px;
+  color: var(--color-text-muted);
+}
+/* Holat badge'i oldida nuqta (maket .badge-nuqta) */
+.users-status .ui-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.users-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+@media (min-width: 681px) {
+  .users-actions .ui-button {
+    width: 28px;
+    min-width: 28px;
+    min-height: 28px;
+  }
+}
+.users-actions .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+.users-delete:hover:not(:disabled) {
+  color: var(--color-danger);
+}
+.users-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@media (max-width: 680px) {
+  .users-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding-inline: var(--space-3);
+  }
+  .users-filters > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* «Yangi xodim» / tahrirlash oynasi: maydonlar ikki ustunda, parol to'liq qatorda */
+.users-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-3) var(--space-4);
+  min-width: 0;
+}
+.users-form > .ui-banner,
+.users-form__password,
+.users-form > .ui-checkbox-label,
+.users-form__self {
+  grid-column: 1 / -1;
+}
+.users-form__self {
+  display: grid;
+  gap: var(--space-1);
+}
+.users-form__password {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.users-form__password-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+@media (max-width: 680px) {
+  .users-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,720 @@
+/* Tovar bazasi — maket `qismlar/10-tovarlar.html` (`#ekran-tovarlar`, `#drawer-tovar`,
+ * `#modal-tovar-import`). Faqat tokenlar (F.1.2). Maket → token: --fs-sm 12.5 = --font-size-sm,
+ * --fs-md 13 = --font-size-control, --fs-base 14 = --font-size-md; --primary-text =
+ * --color-accent-text, --primary-soft = --color-accent-soft. */
+
+.pd-page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pd-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.pd-demo {
+  display: inline-flex;
+  vertical-align: 3px;
+}
+/* Nuqtali badge (maket `.badge-nuqta`) */
+.pd-dot .ui-badge::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ---------- Ko'rsatkichlar (maket `.grid-4 .stat`) ---------- */
+.pd-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.pd-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.pd-stat__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+}
+.pd-stat__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
+}
+.pd-stat__value {
+  font-size: 26px;
+  font-weight: var(--font-weight-heading);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.pd-stat__value[data-small] {
+  font-size: 20px;
+}
+.pd-stat__value small {
+  margin-left: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.pd-stat__sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* ---------- Filtr paneli (maket `.filtr-panel`) ---------- */
+.pd-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.pd-filters__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  margin-right: 2px;
+  padding-right: 10px;
+  border-right: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+}
+.pd-filters__label .pd-ico {
+  color: var(--color-text-muted);
+}
+.pd-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 280px;
+  max-width: 100%;
+}
+.pd-search > .pd-ico {
+  position: absolute;
+  left: 10px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.pd-search > .ui-input {
+  width: 100%;
+  padding-left: 34px;
+}
+.pd-filters .pd-select {
+  width: 160px;
+}
+.pd-sep {
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: var(--color-border-strong);
+}
+/* Maketda trek matndan oldin */
+.pd-switch .ui-checkbox-label {
+  flex-direction: row-reverse;
+  gap: 10px;
+  font-size: var(--font-size-control);
+}
+.pd-switch .ui-switch-input {
+  left: 0;
+  right: auto;
+}
+
+/* ---------- Bo'lim (maket `.bolim`) ---------- */
+.pd-section {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.pd-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+.pd-section__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
+}
+.pd-section__title {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.pd-section__title h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.45;
+}
+.pd-section__title p {
+  margin: 2px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+.pd-section__foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--color-surface-2);
+}
+.pd-foot-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+.pd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.pd-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pd-legend > span::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--color-danger);
+}
+.pd-legend > span[data-tone='warning']::before {
+  background: var(--color-warning);
+}
+.pd-pages {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.pd-pages > * {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+.pd-pages > button {
+  min-height: 0;
+  padding: 1px 6px;
+  cursor: pointer;
+}
+.pd-pages > [aria-current='page'] {
+  border-color: transparent;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+/* ---------- Jadval (maket `.table.table-zich`) ---------- */
+.pd-table-wrap {
+  overflow: auto;
+}
+.pd-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-size-control);
+}
+.pd-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border-strong);
+  background: var(--color-table-head);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  text-align: left;
+  white-space: nowrap;
+}
+/* Saralanadigan sarlavha: butun katak bosiladi, belgi yonida. */
+.pd-sort {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pd-sort > span {
+  opacity: 0.55;
+}
+.pd-table th[aria-sort] .pd-sort > span {
+  opacity: 1;
+  color: var(--color-accent-text);
+}
+.pd-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+.pd-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.pd-table :is(th, td):first-child {
+  padding-left: 16px;
+}
+.pd-table :is(th, td):last-child {
+  padding-right: 16px;
+}
+.pd-table .pd-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pd-narrow {
+  width: 1%;
+  white-space: nowrap;
+}
+.pd-row {
+  cursor: pointer;
+}
+.pd-row:hover td,
+.pd-row[aria-selected='true'] td {
+  background: var(--color-accent-soft);
+}
+.pd-row:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.pd-code {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.pd-name {
+  max-width: 260px;
+  font-weight: var(--font-weight-medium);
+}
+.pd-muted {
+  color: var(--color-text-secondary);
+}
+.pd-fits {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pd-table .ui-badge .pd-ico {
+  width: 12px;
+  height: 12px;
+}
+.pd-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 16px;
+  text-align: center;
+}
+.pd-empty h3 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+.pd-empty p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+}
+
+/* ---------- Tafsilot paneli (ui `Drawer`, 480 px, o'ngda) ---------- */
+.pd-d-top {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.pd-d-img {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+}
+.pd-d-img .pd-ico {
+  width: 28px;
+  height: 28px;
+}
+.pd-d-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pd-d-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* Ikkinchi («−8 %») badge'da nuqta yo'q */
+.pd-d-chips .ui-badge + .ui-badge::before {
+  display: none;
+}
+.pd-d-muted {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+.pd-d-block {
+  padding: 16px 0;
+  border-top: 1px solid var(--color-border);
+}
+.pd-d-block:last-of-type {
+  padding-bottom: 4px;
+}
+.pd-d-block h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.45;
+}
+.pd-d-block h4 .pd-ico {
+  color: var(--color-accent-text);
+}
+.pd-d-block h4 small {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+}
+.pd-d-pairs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  /* Maketda `dl` brauzer chekkasi (1em) bilan qolgan */
+  margin: 14px 0;
+}
+.pd-d-pairs dt {
+  margin-bottom: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.pd-d-pairs dd {
+  margin: 0;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+.pd-d-old {
+  margin-right: 6px;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-normal);
+}
+.pd-d-stock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pd-d-stock li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--font-size-control);
+}
+.pd-d-stock li[data-idle] {
+  opacity: 0.45;
+}
+.pd-d-wname {
+  width: 90px;
+  color: var(--color-text-secondary);
+}
+.pd-progress {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+}
+.pd-progress::before {
+  content: '';
+  display: block;
+  width: var(--v, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+}
+.pd-d-qty {
+  width: 28px;
+  font-weight: var(--font-weight-bold);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pd-d-total {
+  margin-top: 10px;
+}
+.pd-d-cross {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pd-d-cross .ui-badge {
+  height: 24px;
+  padding: 0 9px;
+}
+.pd-d-sales {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-control);
+}
+.pd-d-sales td {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.pd-d-sales tr:last-child td {
+  border-bottom: 0;
+}
+.pd-d-sales td:last-child {
+  font-weight: var(--font-weight-bold);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pd-d-lock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.pd-d-lock .pd-ico {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- Import oynasi ---------- */
+.pd-i-group {
+  padding: 16px 0;
+  border-top: 1px solid var(--color-border);
+}
+.pd-i-group:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.pd-i-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.45;
+}
+.pd-i-group h4 b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-accent);
+  font-size: var(--font-size-sm);
+}
+.pd-i-hint {
+  margin: 0 0 10px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+.pd-i-muted {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+.pd-i-note {
+  margin: 10px 0 0;
+}
+.pd-i-file {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: 10px;
+  background: var(--color-surface-2);
+}
+.pd-i-file > .pd-ico {
+  width: 28px;
+  height: 28px;
+  color: var(--color-accent-text);
+}
+.pd-i-grow {
+  flex: 1;
+  min-width: 0;
+}
+.pd-i-map {
+  display: grid;
+  grid-template-columns: 1fr 24px 1fr;
+  align-items: center;
+  gap: 8px 10px;
+}
+.pd-i-row {
+  display: contents;
+}
+.pd-i-head {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.pd-i-src {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  font-size: var(--font-size-control);
+}
+.pd-i-map > .pd-i-row > .pd-ico {
+  justify-self: center;
+  width: 14px;
+  height: 14px;
+  color: var(--color-text-muted);
+}
+.pd-i-error {
+  margin: 8px 0 0;
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+.pd-i-result {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+.pd-i-result > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+.pd-i-result dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: var(--font-weight-strong);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.pd-i-result dd[data-tone='danger'] {
+  color: var(--color-danger);
+}
+.pd-i-result dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 1100px) {
+  .pd-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .pd-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pd-table {
+    min-width: 900px;
+  }
+  .pd-name {
+    min-width: 220px;
+  }
+  .pd-d-pairs {
+    grid-template-columns: 1fr;
+  }
+  .pd-i-result {
+    grid-template-columns: 1fr 1fr;
+  }
+  /* Telefonda: qidiruv to'liq qator, ikki tanlagich teng bo'lib, kalit alohida qatorda, ajratgichlarsiz */
+  .pd-filters__label {
+    border-right: 0;
+  }
+  .pd-search {
+    width: 100%;
+  }
+  .pd-filters .pd-select {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .pd-switch {
+    flex-basis: 100%;
+  }
+  .pd-sep {
+    display: none;
+  }
+}

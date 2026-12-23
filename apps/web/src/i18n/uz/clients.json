@@ -1,0 +1,216 @@
+{
+  "title": "Mijozlar",
+  "loading": "Mijozlar yuklanmoqda…",
+  "loadingMore": "Yana yuklanmoqda…",
+  "loadMore": "Yana yuklash",
+  "loadMoreCount": "Yana {{count}} ta yuklash",
+  "tabsLabel": "Mijozlar tablari",
+  "tabsTitle": "Ro'yxat turi",
+  "tabs": {
+    "ALL": "Hammasi",
+    "BOUGHT": "Xarid qilganlar",
+    "NOT_BOUGHT": "Hali olmaganlar",
+    "REQUESTS_PENDING": "So'rovlar: kutmoqda",
+    "REQUESTS_RESOLVED": "So'rovlar: topildi",
+    "COMPLAINTS_OPEN": "Shikoyatlar: ochiq",
+    "COMPLAINTS_RESOLVED": "Shikoyatlar: hal qilingan"
+  },
+  "toolbar": {
+    "new": "Yangi mijoz",
+    "export": "Excel",
+    "trash": "Savat"
+  },
+  "search": {
+    "label": "Qidiruv",
+    "placeholder": "Ism, ID, telefon, @profil, mashina yoki davlat raqami",
+    "hint": "Kamida 2 belgi",
+    "meaningless": "Kamida 2 ta harf yoki raqam kiriting"
+  },
+  "owner": {
+    "label": "Mas'ul",
+    "all": "Barcha mas'ullar"
+  },
+  "columns": {
+    "selectAll": "Hammasini tanlash",
+    "client": "Mijoz",
+    "vehicle": "Avtomobil",
+    "channel": "Kanal",
+    "owner": "Mas'ul",
+    "purchases": "Xaridlar",
+    "lastContact": "Oxirgi aloqa",
+    "requestText": "So'rov matni",
+    "complaintText": "Shikoyat matni",
+    "status": "Holat"
+  },
+  "row": {
+    "select": "{{name}} — tanlash",
+    "noPhone": "Telefon yo'q",
+    "starred": "Muhim",
+    "moreVehicles": "+{{count}}",
+    "noPurchases": "Xarid yo'q",
+    "currency": "so'm",
+    "ownerLine": "Mas'ul: {{name}}"
+  },
+  "channels": {
+    "TELEGRAM": "Telegram",
+    "TELEGRAM_BUSINESS": "Telegram Business",
+    "INSTAGRAM": "Instagram",
+    "MESSENGER": "Messenger",
+    "WHATSAPP": "WhatsApp",
+    "SMS": "SMS",
+    "PHONE": "Telefon",
+    "FORM": "Forma",
+    "TEST": "Test"
+  },
+  "empty": {
+    "title": "Hozircha mijoz yo'q",
+    "filtered": "Bu filtr bo'yicha mijoz topilmadi"
+  },
+  "bulk": {
+    "label": "Tanlangan mijozlar bilan amallar",
+    "selected": "{{count}} ta tanlandi",
+    "assign": "Mas'ulni o'zgartirish",
+    "merge": "Birlashtirish",
+    "trash": "Savatga",
+    "clear": "Tanlovni bekor qilish",
+    "mergeNeedsTwo": "Birlashtirish uchun 2 ta karta tanlang",
+    "tooMany": "Bir martada ko'pi bilan {{max}} ta mijoz tanlash mumkin"
+  },
+  "trashConfirm": {
+    "title": "Savatga yuborish",
+    "body": "{{count}} ta mijoz. Qayta tiklash mumkin.",
+    "submit": "Savatga yuborish",
+    "done": "{{count}} ta mijoz savatga yuborildi"
+  },
+  "assign": {
+    "title": "Mas'ulni o'zgartirish ({{count}} ta mijoz)",
+    "owner": "Yangi mas'ul",
+    "ownerPlaceholder": "Xodimni tanlang",
+    "none": "Mas'ulsiz",
+    "loadingStaff": "Xodimlar yuklanmoqda…",
+    "reason": "Sabab",
+    "reasonHint": "Tarixga yoziladi",
+    "submit": "O'zgartirish",
+    "done": "{{count}} ta mijoz mas'uli o'zgardi"
+  },
+  "create": {
+    "title": "Yangi mijoz",
+    "name": "Ism",
+    "phone": "Telefon",
+    "phoneHint": "Bu raqam bazada bo'lsa, mavjud mijoz kartasi ochiladi.",
+    "vehicleModel": "Avtomobil modeli",
+    "vehicleType": "Turi",
+    "vehicleTypeNone": "Tanlanmagan",
+    "submit": "Mijozni yaratish",
+    "done": "Mijoz yaratildi",
+    "exists": "Bu telefonli mijoz bazada bor.",
+    "openExisting": "Mavjud kartani ochish"
+  },
+  "merge": {
+    "title": "Kartalarni birlashtirish",
+    "number": "ID {{number}}",
+    "primary": "Asosiy karta — ID saqlanadi",
+    "primaryBadge": "Asosiy karta",
+    "secondaryBadge": "Savatga tushadi",
+    "rulesTitle": "Birlashtirishda:",
+    "rules": {
+      "combined": "telefonlar (takrorsiz), kanallar, profillar, mashinalar va manzillar asosiy kartaga qo'shiladi;",
+      "ifEmpty": "rasm, viloyat, Telegram, optom profili va qo'shimcha maydonlar — asosiy kartada bo'sh bo'lsa olinadi;",
+      "owner": "mas'ul — asosiy kartada bo'lmasa, mijoz bilan birinchi bog'langan xodim;",
+      "name": "ism — asosiy kartaning ismi faqat raqamdan iborat bo'lsa, ikkinchisining ismi olinadi;",
+      "moved": "yozishmalar, murojaatlar, buyurtmalar, vazifalar, shikoyatlar va so'rovlar asosiy kartaga ko'chadi;",
+      "deals": "ikkita ochiq murojaat bo'lsa, voronkada yuqoriroq bo'lgani qoladi, ikkinchisi yopiladi;",
+      "secondary": "«{{name}}» kartasi savatga tushadi."
+    },
+    "warning": "Birlashtirishni qaytarib bo'lmaydi.",
+    "submit": "Birlashtirish",
+    "done": "Birlashtirildi — endi bitta karta"
+  },
+  "trash": {
+    "title": "Savat",
+    "description": "Oxirgi 30 kunda o'chirilgan mijozlar. Tiklangan mijoz ro'yxatga qaytadi.",
+    "back": "Mijozlarga qaytish",
+    "deletedAt": "Qachon o'chirildi",
+    "deletedBy": "Kim o'chirdi",
+    "mergedInto": "Birlashtirilgan kartani ochish",
+    "actions": "Amallar",
+    "restore": "Tiklash",
+    "restoreFor": "{{name}} — tiklash",
+    "restored": "«{{name}}» tiklandi",
+    "empty": "Savat bo'sh",
+    "phoneTaken": "Tiklab bo'lmaydi: {{phone}} raqami boshqa kartada.",
+    "openHolder": "O'sha kartani ochish"
+  },
+  "realtime": {
+    "assignedToMe": "Sizga {{count}} ta mijoz biriktirildi"
+  },
+  "validation": {
+    "required": "Majburiy maydon",
+    "tooLong": "Juda uzun",
+    "phone": "Telefon raqami noto'g'ri (kamida 9 raqam)"
+  },
+  "header": {
+    "description": "Hamma mijoz bitta bazada. Qatorni bossangiz mijoz kartasi ochiladi."
+  },
+  "filter": {
+    "label": "Filtr"
+  },
+  "section": {
+    "sorted": "Oxirgi aloqa bo'yicha. Qatorni bossangiz mijoz kartasi ochiladi.",
+    "sortedSelectable": "Oxirgi aloqa bo'yicha. Qatorni bossangiz mijoz kartasi ochiladi, katakchani belgilasangiz ommaviy amallar chiqadi.",
+    "requestsHint": "Mijoz so'ragan, lekin hali topib berilmagan tovarlar",
+    "complaintsHint": "Mijozlardan kelgan shikoyatlar va ularning holati",
+    "title": {
+      "ALL": "Hamma mijozlar",
+      "BOUGHT": "Xarid qilgan mijozlar",
+      "NOT_BOUGHT": "Hali xarid qilmaganlar",
+      "REQUESTS_PENDING": "Tovar so'rovlari",
+      "REQUESTS_RESOLVED": "Tovar so'rovlari",
+      "COMPLAINTS_OPEN": "Shikoyatlar",
+      "COMPLAINTS_RESOLVED": "Shikoyatlar"
+    },
+    "badge": {
+      "REQUESTS_PENDING": "{{n}} ta kutmoqda",
+      "REQUESTS_RESOLVED": "{{n}} ta topildi",
+      "COMPLAINTS_OPEN": "{{n}} ta ochiq",
+      "COMPLAINTS_RESOLVED": "{{n}} ta hal qilingan"
+    },
+    "shownLead": "{{count}} ta ko'rsatilmoqda, jami",
+    "shownTail_one": "ta mijoz",
+    "shownTail_few": "ta mijoz",
+    "shownTail_many": "ta mijoz",
+    "shownTail_other": "ta mijoz"
+  },
+  "groups": {
+    "ALL": "Hammasi",
+    "BOUGHT": "Xarid qilganlar",
+    "NOT_BOUGHT": "Hali olmaganlar",
+    "REQUESTS": "Tovar so'rovlari",
+    "COMPLAINTS": "Shikoyatlar"
+  },
+  "status": {
+    "REQUESTS_PENDING": "Kutmoqda",
+    "REQUESTS_RESOLVED": "Topildi",
+    "COMPLAINTS_OPEN": "Ochiq",
+    "COMPLAINTS_RESOLVED": "Hal qilingan"
+  },
+  "time": {
+    "today": "bugun {{time}}",
+    "yesterday": "kecha {{time}}",
+    "dayMonth": "{{day}}-{{month}} {{time}}",
+    "months": {
+      "1": "yan",
+      "2": "fev",
+      "3": "mar",
+      "4": "apr",
+      "5": "may",
+      "6": "iyn",
+      "7": "iyl",
+      "8": "avg",
+      "9": "sen",
+      "10": "okt",
+      "11": "noy",
+      "12": "dek"
+    }
+  }
+}

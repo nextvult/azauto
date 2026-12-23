@@ -1,0 +1,91 @@
+{
+  "sidebar": {
+    "label": "Asosiy menyu",
+    "collapse": "Menyuni yig'ish",
+    "expand": "Menyuni yoyish",
+    "currentSegment": "Joriy bo'lim"
+  },
+  "segment": {
+    "RETAIL": "Dona",
+    "WHOLESALE": "Optom",
+    "trade": "{{segment}} savdo"
+  },
+  "topbar": {
+    "breadcrumb": "Joylashuv",
+    "searchLabel": "Qidiruv",
+    "searchPlaceholder": "Mijoz, telefon, sahifa",
+    "order": "Buyurtma",
+    "newOrder": "Yangi buyurtma",
+    "systemStatus": "Tizim holati"
+  },
+  "userMenu": {
+    "open": "Xodim menyusi",
+    "account": "Mening akkauntim",
+    "view": "Ko'rinish",
+    "segment": "Savdo turi",
+    "language": "Til",
+    "dark": "Qorong'i fon",
+    "theme": "Mavzu",
+    "themes": {
+      "light": "Yorug'",
+      "dark": "Qorong'i",
+      "system": "Tizim"
+    },
+    "sound": "Ovozli bildirishnoma",
+    "logout": "Chiqish"
+  },
+  "languages": {
+    "uz": "UZ",
+    "ru": "RU",
+    "uzFull": "O'zbekcha",
+    "ruFull": "Русский"
+  },
+  "roles": {
+    "ADMIN": "Admin",
+    "OPERATOR": "Operator",
+    "WHOLESALE_MANAGER": "Optom menejer"
+  },
+  "forbidden": {
+    "title": "Ruxsat yo'q",
+    "text": "Bu sahifani ochish uchun ruxsatingiz yo'q. Kerak bo'lsa adminga murojaat qiling.",
+    "back": "Orqaga"
+  },
+  "notFound": {
+    "title": "Sahifa topilmadi",
+    "text": "Bunday sahifa yo'q yoki u o'chirilgan.",
+    "home": "Bosh sahifaga"
+  },
+  "desktopOnly": {
+    "title": "Bu bo'lim faqat kompyuterda"
+  },
+  "segmentUnavailable": {
+    "title": "Bu bo'lim joriy savdo turida ishlamaydi"
+  },
+  "placeholder": {
+    "text": "Bu bo'lim tayyorlanmoqda."
+  },
+  "skipToContent": "Asosiy mazmunga o'tish",
+  "attendance": {
+    "label": "Davomat",
+    "working": "Ishdaman",
+    "arrive": "Keldim",
+    "back": "Qaytib keldim",
+    "leave": "Ketdim",
+    "arrivedToast": "Keldingiz: {{time}}. Namuna rejim — davomat hali serverga yozilmaydi",
+    "backToast": "Qaytib keldingiz. Namuna rejim — davomat hali serverga yozilmaydi",
+    "leftToast": "Ketdingiz: {{time}}. Namuna rejim — davomat hali serverga yozilmaydi",
+    "confirmTitle": "Ishni tugatasizmi?",
+    "confirmText": "Bugun {{time}} da kelgansiz. Namuna rejim: vaqt faqat shu brauzerda saqlanadi, davomat jadvaliga hali yozilmaydi.",
+    "cancel": "Bekor qilish",
+    "confirm": "Ha, ketdim",
+    "sample": "Namuna",
+    "sampleHint": "Namuna rejim: davomat hali serverga yozilmaydi"
+  },
+  "search": {
+    "pages": "Sahifalar",
+    "clients": "Mijozlar",
+    "allClients": "Barcha mijozlar: «{{q}}»",
+    "empty": "«{{q}}» bo'yicha hech narsa topilmadi",
+    "loading": "Qidirilmoqda…"
+  }
+}

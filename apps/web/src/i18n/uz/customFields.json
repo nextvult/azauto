@@ -1,0 +1,79 @@
+{
+  "title": "Mijoz maydonlari",
+  "sectionDescription": "Mijoz kartasiga qo'shimcha maydonlar: matn, raqam, sana, tanlash, telefon, ha/yo'q",
+  "intro": "Mijoz kartasiga qo'shimcha maydonlar qo'shing — operator har mijoz uchun to'ldiradi. Qo'shimcha maydonlar formalarda «qayerga yozilsin» ro'yxatida ham chiqadi.",
+  "empty": "Hozircha qo'shimcha maydon yo'q.",
+  "add": "Maydon qo'shish",
+  "saved": "Mijoz maydonlari saqlandi",
+  "unsaved": "Saqlanmagan o'zgarishlar bor",
+  "unsavedLeave": "Saqlanmagan o'zgarishlar bor. Sahifadan chiqsangiz, ular yo'qoladi. Chiqilsinmi?",
+  "invalid": "Belgilangan maydonlarni tekshiring.",
+  "row": {
+    "legend": "Maydon {{n}}",
+    "name": "Nomi",
+    "type": "Turi",
+    "segment": "Bo'lim",
+    "up": "↑",
+    "down": "↓",
+    "remove": "✕",
+    "upLabel": "{{n}}-maydonni yuqoriga",
+    "downLabel": "{{n}}-maydonni pastga",
+    "removeLabel": "{{n}}-maydonni o'chirish"
+  },
+  "type": {
+    "TEXT": "Matn",
+    "NUMBER": "Raqam",
+    "DATE": "Sana",
+    "SELECT": "Tanlash",
+    "PHONE": "Telefon",
+    "BOOLEAN": "Ha/Yo'q"
+  },
+  "segment": {
+    "both": "Ikkalasi",
+    "RETAIL": "Dona",
+    "WHOLESALE": "Optom"
+  },
+  "options": {
+    "label": "Variantlar",
+    "hint": "Vergul bilan yoki Enter bosib qo'shing.",
+    "listLabel": "Qo'shilgan variantlar",
+    "remove": "«{{field}}» maydonidagi «{{option}}» variantini o'chirish",
+    "placeholder": "Variant, Enter…"
+  },
+  "ideas": {
+    "title": "Tez qo'shish",
+    "city": "Shahar / tuman",
+    "year": "Mashina yili",
+    "vin": "VIN",
+    "plate": "Davlat raqami",
+    "birthday": "Tug'ilgan kun",
+    "extraPhone": "Qo'shimcha telefon",
+    "regular": "Doimiy mijoz"
+  },
+  "preview": {
+    "title": "Kartada shunday ko'rinadi",
+    "empty": "Bu bo'limda qo'shimcha maydon yo'q.",
+    "sample": {
+      "TEXT": "Matn…",
+      "NUMBER": "0",
+      "DATE": "kk.oo.yyyy",
+      "SELECT": "Tanlang…",
+      "PHONE": "+998",
+      "BOOLEAN": "Ha"
+    }
+  },
+  "remove": {
+    "title": "Maydonni o'chirish",
+    "confirm": "«{{name}}» maydoni o'chirilsinmi? Mijozlarga yozilgan qiymatlari ham ko'rinmay qoladi. O'zgarish «Saqlash» bosilganda kuchga kiradi.",
+    "submit": "O'chirish"
+  },
+  "validation": {
+    "TOO_LONG": "Ko'pi bilan {{max}} belgi",
+    "OPTIONS_REQUIRED": "Kamida bitta variant qo'shing",
+    "TOO_MANY": "Ko'pi bilan {{fields}} ta maydon",
+    "SERVER": "Server bu qiymatni qabul qilmadi"
+  },
+  "listTitle": "Qo'shimcha maydonlar",
+  "listHint": "Nom, turi va tartibi · o'qlar bilan tartiblang",
+  "savebarNote": "Nomsiz maydonlar saqlanmaydi"
+}

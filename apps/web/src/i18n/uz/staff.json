@@ -1,0 +1,223 @@
+{
+  "title": "Xodimlar",
+  "loading": "Yuklanmoqda…",
+  "forbidden": "Xodimlar ro'yxatini ko'rishga ruxsatingiz yo'q.",
+  "demo": "Namuna ma'lumot",
+  "demoTeam": "Davomat — namuna ma'lumot",
+  "page": {
+    "title": "Xodimlar",
+    "description": "Kim ishda, kim kechikkan va kim qachon ishlaydi. Ish jadvali, oylik va davomat — yuqoridagi tablarda.",
+    "add": "Xodim qo'shish",
+    "sections": "Xodimlar bo'limlari"
+  },
+  "tabs": {
+    "team": "Jamoa",
+    "schedule": "Ish jadvali",
+    "payroll": "Oylik",
+    "attendance": "Davomat",
+    "mine": "Mening oyligim",
+    "closed": "Yopilgan oylar"
+  },
+  "months": {
+    "0": "Yanvar",
+    "1": "Fevral",
+    "2": "Mart",
+    "3": "Aprel",
+    "4": "May",
+    "5": "Iyun",
+    "6": "Iyul",
+    "7": "Avgust",
+    "8": "Sentabr",
+    "9": "Oktabr",
+    "10": "Noyabr",
+    "11": "Dekabr"
+  },
+  "monthsGen": {
+    "0": "yanvar",
+    "1": "fevral",
+    "2": "mart",
+    "3": "aprel",
+    "4": "may",
+    "5": "iyun",
+    "6": "iyul",
+    "7": "avgust",
+    "8": "sentabr",
+    "9": "oktabr",
+    "10": "noyabr",
+    "11": "dekabr"
+  },
+  "weekdays": {
+    "0": "Yak",
+    "1": "Du",
+    "2": "Se",
+    "3": "Chor",
+    "4": "Pay",
+    "5": "Ju",
+    "6": "Sha"
+  },
+  "weekdaysLong": {
+    "0": "yakshanba",
+    "1": "dushanba",
+    "2": "seshanba",
+    "3": "chorshanba",
+    "4": "payshanba",
+    "5": "juma",
+    "6": "shanba"
+  },
+  "segments": {
+    "RETAIL": "Dona",
+    "WHOLESALE": "Optom"
+  },
+  "roleShort": {
+    "operator": "Operator (dona)",
+    "wholesale": "Optom menejer"
+  },
+  "team": {
+    "statsLabel": "Bugungi davomat (namuna)",
+    "atWork": "Hozir ishda",
+    "today": "Bugun {{day}}-{{month}}, {{wd}}",
+    "late": "Kechikkan",
+    "lateFoot": "10 daqiqadan keyin hisoblanadi",
+    "absent": "Kelmagan",
+    "off": "Dam olishda",
+    "title": "Jamoa a'zolari",
+    "hint": "Kartochkani bossangiz xodimning oylik sahifasi ochiladi",
+    "hintManage": "Kartochkani bossangiz xodimning oylik sahifasi ochiladi, qalamcha — ma'lumotlarini tahrirlash",
+    "emptyTitle": "Xodim topilmadi",
+    "emptyText": "Qidiruv yoki rol filtrini o'zgartirib ko'ring.",
+    "reset": "Filtrni tozalash",
+    "demoFoot": "namuna — haqiqiy davomat hali ulanmagan"
+  },
+  "filter": {
+    "label": "Filtr",
+    "search": "Xodim ismi bo'yicha qidirish",
+    "role": "Rol"
+  },
+  "chips": {
+    "all": "Hammasi",
+    "ADMIN": "Admin",
+    "OPERATOR": "Operator",
+    "WHOLESALE_MANAGER": "Optom"
+  },
+  "legend": {
+    "label": "Davomat usuli ranglari",
+    "title": "Davomat:",
+    "auto": "Wi‑Fi / GPS",
+    "admin": "Admin",
+    "off": "O'chirilgan"
+  },
+  "card": {
+    "allAreas": "Barcha bo'limlar",
+    "ext": "Ichki {{n}}",
+    "edit": "{{name}}: tahrirlash",
+    "editShort": "Tahrirlash",
+    "noPhone": "telefon kiritilmagan",
+    "seen": "faol: {{at}}",
+    "never": "hali kirmagan",
+    "kind": {
+      "auto": "Avtomatik davomat",
+      "admin": "Admin",
+      "off": "O'chirilgan"
+    },
+    "kindHint": {
+      "auto": "Wi‑Fi yoki GPS",
+      "admin": "avtomatik davomat yo'q",
+      "off": "CRM'ga kira olmaydi"
+    },
+    "when": "{{day}}-{{month}} {{time}}"
+  },
+  "schedule": {
+    "help": "Qatorni bossangiz, o'ngda shu xodimning ish vaqti va okladi ochiladi.",
+    "helpOff": "Dam olish kunini",
+    "helpOffText": "xodim Telegram botda o'zi belgilaydi — bu yerda faqat ko'rinadi.",
+    "title": "Ish jadvali",
+    "hint": "Kim qaysi kuni, soat nechadan nechagacha ishlaydi",
+    "period": "Davr",
+    "week": "Hafta",
+    "month": "Oy",
+    "prev": "Oldingi davr",
+    "next": "Keyingi davr",
+    "today": "Bugun",
+    "weekRange": "{{from}}{{fromMonth}} – {{to}}-{{month}}, {{year}}",
+    "monthRange": "{{month}} {{year}}",
+    "employee": "Xodim",
+    "total": "Jami",
+    "off": "Dam",
+    "offTip": "Dam olish",
+    "until": "{{time}} gacha",
+    "hours": "{{h}} s",
+    "days_one": "{{count}} kun",
+    "days_few": "{{count}} kun",
+    "days_many": "{{count}} kun",
+    "days_other": "{{count}} kun",
+    "legendWork": "Ish kuni (smena vaqti)",
+    "legendOff": "Dam olish kuni",
+    "legendToday": "Bugun",
+    "form": {
+      "hint": "Tanlangan xodimning vaqti va oklad",
+      "time": "Ish vaqti",
+      "start": "Boshlanishi",
+      "end": "Tugashi",
+      "norm": "Kunlik me'yor (daqiqa)",
+      "normHint": "Bo'sh bo'lsa: (tugash − boshlanish) − 60 daqiqa tushlik = {{min}} daqiqa",
+      "pay": "Oylik hisobi",
+      "oklad": "Oklad (so'm, oyiga)",
+      "daysOff": "Dam olish kunlari",
+      "dayOff": "{{day}}-{{month}}, {{wd}}",
+      "noDaysOff": "Belgilanmagan",
+      "daysOffHint": "O'zgartirib bo'lmaydi: xodim Telegram botda o'zi belgilaydi, bu yerda faqat ko'rinadi.",
+      "rates": "Oylik stavkalari",
+      "save": "Saqlash",
+      "saved": "Jadval saqlandi (namuna, serverga yozilmadi)",
+      "badTime": "Vaqt SS:DD ko'rinishida (masalan 09:00)",
+      "endBeforeStart": "Tugash vaqti boshlanishdan keyin bo'lsin",
+      "badNumber": "Faqat raqam kiriting",
+      "ratesSoon": "Tez orada: Sozlamalarda oylik stavkalari bo‘limi qo‘shilganda ochiladi"
+    }
+  },
+  "dialog": {
+    "createTitle": "Yangi xodim",
+    "editTitle": "Tahrirlash: {{login}}",
+    "description": "Xodimning ma'lumotlari va CRM'ga kirish uchun login-paroli. Ism oylik va davomat bilan shu orqali bog'lanadi.",
+    "about": "Xodim haqida",
+    "name": "Ism",
+    "namePlaceholder": "Ism va familiya",
+    "nameHint": "Ism tizimda xodimning kaliti: oylik va davomat shu ism bilan bog'lanadi",
+    "role": "Rol",
+    "roleOff": "{{role}} (bo'lim o'chirilgan)",
+    "roles": {
+      "OPERATOR": "Operator (dona)",
+      "WHOLESALE_MANAGER": "Optom menejer",
+      "ADMIN": "Admin"
+    },
+    "extension": "Ichki raqam",
+    "extensionHint": "Telefoniya uchun",
+    "status": "Holat",
+    "statusHint": "Vaqtincha to'xtatish uchun «O'chirilgan» tanlang",
+    "active": "Faol",
+    "inactive": "O'chirilgan",
+    "phone": "Telefon",
+    "phoneHint": "Xalqaro shaklda, masalan +998901234567",
+    "access": "CRM'ga kirish",
+    "login": "Login",
+    "loginPlaceholder": "masalan: dilnoza",
+    "loginHint": "3–32 belgi: lotin kichik harf, raqam, nuqta, pastki chiziq, defis",
+    "password": "Parol",
+    "passwordMin": "Kamida 8 belgi",
+    "passwordKeep": "Bo'sh qoldirilsa o'zgarmaydi",
+    "passwordHint": "10 belgili tasodifiy parol yaratiladi, uni nusxalab xodimga bering",
+    "generate": "Parol yaratish",
+    "cancel": "Bekor qilish",
+    "save": "Saqlash",
+    "created": "Xodim qo'shildi",
+    "updated": "Xodim saqlandi",
+    "errors": {
+      "name": "Ism kiriting (1–100 belgi)",
+      "role": "Rolni tanlang",
+      "extension": "Ichki raqam 1–20 belgi",
+      "phone": "Telefon xalqaro shaklda bo'lsin, masalan +998901234567",
+      "login": "Login 3–32 belgi, faqat lotin harf, raqam, . _ -",
+      "password": "Parol kamida 8 belgi"
+    }
+  }
+}

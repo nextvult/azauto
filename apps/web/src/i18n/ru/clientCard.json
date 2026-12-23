@@ -1,0 +1,344 @@
+{
+  "title": "Карточка клиента",
+  "tab": {
+    "label": "Разделы карточки",
+    "main": "Клиент",
+    "vehicles": "Автомобиль",
+    "shop": "Магазин",
+    "purchases": "Покупки",
+    "complaints": "Жалобы",
+    "requests": "Запросы",
+    "history": "История",
+    "extra": "Дополнительно"
+  },
+  "section": {
+    "contact": "Телефоны и профили",
+    "customFields": "Дополнительные поля",
+    "details": "Основные данные",
+    "customFieldsNote": "поля компании"
+  },
+  "field": {
+    "name": "Имя",
+    "phones": "Телефоны",
+    "phone": "Телефон",
+    "extraPhone": "Доп. номер {{n}}",
+    "telegram": "Telegram",
+    "identities": "Профили в каналах",
+    "owner": "Ответственный",
+    "segment": "Отдел",
+    "addresses": "Адрес",
+    "moreAddresses": "+{{n}}",
+    "createdAt": "Создан",
+    "region": "Регион",
+    "source": "Источник",
+    "locale": "Язык",
+    "isBlocked": "Заблокирован",
+    "notSelected": "— не выбрано —"
+  },
+  "locale": {
+    "uz": "Узбекский",
+    "ru": "Русский"
+  },
+  "segment": {
+    "RETAIL": "Розница",
+    "WHOLESALE": "Опт"
+  },
+  "channel": {
+    "TELEGRAM": "Telegram",
+    "TELEGRAM_BUSINESS": "Telegram Business",
+    "INSTAGRAM": "Instagram",
+    "MESSENGER": "Messenger",
+    "WHATSAPP": "WhatsApp",
+    "SMS": "SMS",
+    "PHONE": "Телефон",
+    "FORM": "Форма",
+    "TEST": "Тест"
+  },
+  "owner": {
+    "none": "Не назначен"
+  },
+  "phone": {
+    "add": "+ Добавить номер",
+    "remove": "Удалить номер {{phone}}",
+    "call": "Позвонить",
+    "openTaken": "Открыть ту карточку",
+    "callTo": "Позвонить на {{phone}}"
+  },
+  "star": {
+    "add": "Отметить",
+    "remove": "Снять отметку"
+  },
+  "status": {
+    "label": "Статус сохранения",
+    "dealLabel": "Статус сохранения суммы обращения",
+    "vehicleLabel": "Статус сохранения {{model}}",
+    "saving": "Сохраняется…",
+    "saved": "Сохранено",
+    "conflict": "Конфликт: выберите",
+    "offline": "Нет связи — повторяем",
+    "serverError": "Ошибка сервера — повторяем попытку",
+    "invalid": "Исправьте ошибку"
+  },
+  "conflict": {
+    "title": "Данные изменены в другом месте",
+    "description": "Пока вы редактировали, другой сотрудник тоже изменил карточку. Выберите, какое значение оставить для каждого поля.",
+    "mine": "Оставить моё",
+    "theirs": "Взять с сервера",
+    "mineValue": "Ваше",
+    "theirsValue": "На сервере",
+    "pending": "Есть несохранённый конфликт.",
+    "open": "Выбрать"
+  },
+  "pending": {
+    "message": "Есть несохранённые изменения."
+  },
+  "external": {
+    "message": "Другой сотрудник изменил эту карточку. Поля, которые вы редактируете, сохранятся.",
+    "reload": "Обновить"
+  },
+  "mobile": {
+    "info": "Информация",
+    "chat": "Переписка"
+  },
+  "move": {
+    "to": {
+      "RETAIL": "Перевести в розницу",
+      "WHOLESALE": "Перевести в опт"
+    },
+    "description": {
+      "RETAIL": "Клиент перейдёт в отдел «Розница», активное обращение переместится туда же.",
+      "WHOLESALE": "Клиент перейдёт в отдел «Опт», активное обращение переместится туда же."
+    },
+    "done": {
+      "RETAIL": "Клиент переведён в розницу",
+      "WHOLESALE": "Клиент переведён в опт"
+    },
+    "confirm": "Перевести",
+    "mergeFirst": "Сначала объедините карточки."
+  },
+  "deal": {
+    "title": "Обращение",
+    "number": "Обращение M{{number}}",
+    "none": "Нет активного обращения",
+    "stage": "Этап",
+    "amount": "Сумма",
+    "needsReply": "Ждёт ответа",
+    "status": {
+      "UNSORTED": "Неразобранное",
+      "OPEN": "Открыто",
+      "WON": "Продано",
+      "LOST": "Не продано",
+      "SPAM": "Спам"
+    },
+    "accept": "Принять",
+    "accepted": "Обращение принято",
+    "markUnread": "Сделать непрочитанным",
+    "spam": "Спам",
+    "spamTitle": "Отметить как спам",
+    "spamReason": "Причина",
+    "spamReasons": {
+      "AD_SPAM": "Реклама / спам",
+      "WRONG_CHAT": "Написал по ошибке"
+    },
+    "spammed": "Отмечено как спам",
+    "win": "Продано",
+    "winTitle": "Обращение продано",
+    "wonAmount": "Сумма продажи",
+    "won": "Обращение закрыто как «Продано»",
+    "lose": "Не продано",
+    "loseTitle": "Обращение не продано",
+    "loseWarning": "Обращение будет закрыто и выйдет из воронки.",
+    "lostReason": "Причина",
+    "productText": "Какой товар был нужен",
+    "comment": "Комментарий",
+    "lost": "Обращение закрыто как «Не продано»",
+    "reopen": "Открыть заново",
+    "reopenTitle": "Открыть обращение заново",
+    "reopenReason": "Причина",
+    "reopened": "Обращение открыто заново",
+    "closed": "Закрытые обращения ({{count}})",
+    "openedAt": "Открыто",
+    "winHint": "Обращение перейдёт на этап «Продано»",
+    "spamHint": "Обращение будет убрано с доски продаж"
+  },
+  "vehicle": {
+    "add": "+ Добавить автомобиль",
+    "addTitle": "Новый автомобиль",
+    "added": "Автомобиль добавлен",
+    "delete": "Удалить",
+    "deleteTitle": "Удалить автомобиль",
+    "deleteConfirm": "Удалить «{{model}}»?",
+    "deleted": "Автомобиль удалён",
+    "empty": "Автомобили не добавлены",
+    "suggestions": "Подсказки моделей",
+    "forDeal": "Автомобиль для обращения M{{number}}",
+    "field": {
+      "model": "Модель",
+      "year": "Год",
+      "vehicleTypeCode": "Тип",
+      "mileageKm": "Пробег, км",
+      "vin": "VIN",
+      "plateNumber": "Госномер"
+    }
+  },
+  "shop": {
+    "shopName": "Название магазина",
+    "priceType": "Тип цены",
+    "market": "Рынок",
+    "forVehicles": "Для каких машин",
+    "monthlyVolume": "Месячный объём"
+  },
+  "purchases": {
+    "total": "Всего покупок",
+    "summary": "Покупок: {{count}}, {{sum}}"
+  },
+  "complaint": {
+    "add": "+ Жалоба",
+    "addTitle": "Новая жалоба",
+    "text": "Текст жалобы",
+    "added": "Жалоба добавлена",
+    "empty": "Жалоб нет",
+    "resolve": "Решить",
+    "resolveTitle": "Закрыть жалобу",
+    "resolved": "Жалоба закрыта",
+    "status": {
+      "OPEN": "Открыта",
+      "RESOLVED": "Решена"
+    },
+    "resolution": {
+      "REPLACED": "Заменили",
+      "REFUNDED": "Вернули деньги",
+      "EXPLAINED": "Объяснили",
+      "OTHER": "Другое"
+    },
+    "addHint": "Жалоба сохранится со статусом «Открыта»"
+  },
+  "request": {
+    "short": "Запрос",
+    "add": "+ Запрос товара",
+    "addTitle": "Новый запрос товара",
+    "text": "Какой товар нужен",
+    "vehicle": "Автомобиль",
+    "added": "Запрос добавлен",
+    "empty": "Запросов нет",
+    "resolve": "Решить",
+    "resolveTitle": "Закрыть запрос",
+    "resolved": "Запрос закрыт",
+    "status": {
+      "PENDING": "Ожидает",
+      "RESOLVED": "Решён"
+    },
+    "resolution": {
+      "TOLD_CLIENT": "Сообщили клиенту",
+      "CLIENT_BOUGHT": "Клиент купил",
+      "NOT_NEEDED": "Больше не нужен",
+      "OTHER": "Другое",
+      "FOUND": "Товар найден"
+    },
+    "addHint": "Детали нет на складе — запрос попадёт в Клиенты → «Запросы товара»"
+  },
+  "resolve": {
+    "resolution": "Результат",
+    "comment": "Комментарий",
+    "submit": "Решить"
+  },
+  "history": {
+    "empty": "История пуста",
+    "more": "Загрузить ещё",
+    "actor": {
+      "ai": "AI",
+      "system": "Система",
+      "user": "Сотрудник"
+    },
+    "type": {
+      "client.created": "Клиент создан",
+      "client.updated": "Данные изменены",
+      "client.phone_added": "Добавлен телефон",
+      "client.enriched": "Данные дополнены",
+      "client.imported": "Добавлен из импорта",
+      "client.merged": "Карточки объединены",
+      "client.owner_changed": "Сменился ответственный",
+      "client.paused": "Поставлена пауза",
+      "client.restored": "Восстановлен из корзины",
+      "client.trashed": "Отправлен в корзину",
+      "client.segment_moved": "Сменился отдел",
+      "client.vehicle_added": "Добавлен автомобиль",
+      "client.vehicle_updated": "Изменён автомобиль",
+      "client.vehicle_deleted": "Удалён автомобиль",
+      "complaint.created": "Добавлена жалоба",
+      "complaint.resolved": "Жалоба закрыта",
+      "deal.created": "Открыто обращение",
+      "deal.accepted": "Обращение принято",
+      "deal.amount_changed": "Изменена сумма",
+      "deal.stage_changed": "Сменился этап",
+      "deal.vehicle_selected": "Выбран автомобиль",
+      "deal.won": "Продано",
+      "deal.lost": "Не продано",
+      "deal.spam": "Отмечено как спам",
+      "deal.reopened": "Обращение открыто заново",
+      "product_request.created": "Добавлен запрос товара",
+      "product_request.resolved": "Запрос товара закрыт",
+      "task.completed": "Задача выполнена",
+      "task.due_set": "Назначен срок задачи"
+    },
+    "field": {
+      "name": "Имя",
+      "telegramUsername": "Telegram",
+      "region": "Регион",
+      "sourceCode": "Источник",
+      "locale": "Язык",
+      "isBlocked": "Заблокирован",
+      "customFields": "Доп. поля",
+      "wholesaleProfile": "Магазин",
+      "ownerId": "Ответственный",
+      "pausedUntil": "Пауза",
+      "waitingForProduct": "Ждёт товар",
+      "phones": "Телефоны"
+    }
+  },
+  "state": {
+    "loading": "Карточка загружается…",
+    "notFound": "Клиент не найден",
+    "notFoundHint": "Карточка удалена, объединена или находится в другом отделе.",
+    "forbidden": "Нет доступа к этой карточке",
+    "otherSegment": "Этот клиент в отделе «{{segment}}»",
+    "switchSegment": "Перейти в отдел «{{segment}}»",
+    "moved": "Клиент переведён в отдел «{{segment}}»",
+    "trashed": "Клиент отправлен в корзину",
+    "inTrash": "Клиент в корзине",
+    "openTrash": "Открыть корзину",
+    "merged": "Карточка объединена с другой",
+    "backToList": "К списку клиентов"
+  },
+  "validation": {
+    "required": "Обязательное поле",
+    "tooLong": "Слишком длинно",
+    "number": "Введите число",
+    "date": "Введите корректную дату",
+    "option": "Выберите из списка",
+    "phone": "Неверный номер телефона",
+    "phoneEmpty": "Введите номер или удалите его кнопкой ✕",
+    "invalid": "Неверное значение",
+    "telegram": "Неверное имя Telegram (5–32 символа: буквы, цифры, _)",
+    "phonesRequired": "Нужен хотя бы один номер",
+    "phonesTooMany": "Слишком много телефонов",
+    "money": "Введите корректную сумму",
+    "vehicle": {
+      "model": "Модель обязательна",
+      "year": "Неверный год",
+      "mileageKm": "Неверный пробег",
+      "vin": "Неверный VIN",
+      "plateNumber": "Неверный госномер",
+      "vehicleTypeCode": "Выберите тип из списка"
+    }
+  },
+  "column": {
+    "info": "Обращение и клиент",
+    "infoHint": "Этап продажи, контакт, автомобиль, покупки",
+    "infoHintShop": "Этап продажи, контакт, магазин, покупки"
+  },
+  "header": {
+    "number": "ID {{number}}",
+    "since": "клиент с {{date}}"
+  }
+}

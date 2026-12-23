@@ -1,0 +1,162 @@
+{
+  "title": "Boshqaruv sozlamalari",
+  "subtitle": "Chapdan bo'limni tanlang va o'ngda uni sozlang.",
+  "sectionsNav": "Sozlamalar bo'limlari",
+  "sectionsCount_one": "{{count}} bo'lim",
+  "sectionsCount_few": "{{count}} bo'lim",
+  "sectionsCount_many": "{{count}} bo'lim",
+  "sectionsCount_other": "{{count}} bo'lim",
+  "noSections": "Sizga ochiq sozlama bo'limi yo'q",
+  "readOnly": "Faqat ko'rish: sozlamalarni o'zgartirish uchun ruxsat yo'q.",
+  "saved": "Sozlamalar saqlandi",
+  "resetDone": "Standart qiymat tiklandi",
+  "search": {
+    "label": "Sozlama qidirish",
+    "placeholder": "Sozlama qidirish…",
+    "empty": "Hech narsa topilmadi"
+  },
+  "groups": {
+    "general": "Umumiy",
+    "sales": "Savdo",
+    "clientsTeam": "Jamoa va mijozlar",
+    "channelsAi": "Kanallar va AI",
+    "system": "Tizim"
+  },
+  "sections": {
+    "company": {
+      "title": "Kompaniya",
+      "description": "Nom, logotip, vaqt zonasi, ish vaqti, Dona/Optom bo'limlari, til va valyuta"
+    },
+    "security": {
+      "title": "Xavfsizlik",
+      "description": "Kirish urinishlari limiti va sessiya muddati"
+    },
+    "lists": {
+      "title": "Ro'yxatlar",
+      "description": "Yo'qotish sabablari, viloyatlar, manbalar, mashina turlari, optom narx turlari, o'z telefonlarimiz"
+    },
+    "users": {
+      "title": "Xodimlar va loginlar",
+      "description": "Xodim qo'shish, rol, parol va sessiyalar"
+    },
+    "audit": {
+      "title": "Audit jurnali",
+      "description": "Texnik jurnal: kirishlar, sessiyalar va sozlamalar o'zgarishi"
+    }
+  },
+  "reset": {
+    "button": "Standartga qaytarish",
+    "buttonFor": "«{{name}}» ni standartga qaytarish",
+    "title": "Standart qiymatga qaytarilsinmi?",
+    "text": "«{{name}}» sozlamasi standart qiymatga qaytariladi. Hozirgi qiymat o'chadi.",
+    "confirm": "Qaytarish"
+  },
+  "segments": {
+    "RETAIL": "Dona (chakana)",
+    "WHOLESALE": "Optom (ulgurji)"
+  },
+  "locales": {
+    "uz": "O'zbekcha",
+    "ru": "Русский"
+  },
+  "company": {
+    "mainTitle": "Asosiy",
+    "name": "Kompaniya nomi",
+    "logoUrl": "Logotip havolasi",
+    "logoUrlHint": "Rasm manzili (https://…). Bo'sh qoldirilsa logotip ko'rsatilmaydi.",
+    "logoPreview": "Logotip",
+    "timeTitle": "Vaqt",
+    "timezone": "Vaqt zonasi",
+    "workStart": "Ish boshlanishi",
+    "workEnd": "Ish tugashi",
+    "workHoursName": "Ish vaqti",
+    "segmentsTitle": "Savdo bo'limlari",
+    "segmentsHint": "Kamida bittasi yoqilgan bo'lishi kerak. Optom o'chirilsa: Dona | Optom almashtirgichi yo'qoladi, hamma joyda Dona ishlaydi va «Optom menejer» rolini berib bo'lmaydi.",
+    "localeTitle": "Til va valyuta",
+    "defaultLocale": "Standart til",
+    "defaultLocaleHint": "Xodim o'zi til tanlamagan bo'lsa shu til ishlatiladi.",
+    "currencyBase": "Asosiy valyuta",
+    "currencySecondary": "Ikkinchi valyuta",
+    "fallbackRate": "Zaxira kurs",
+    "fallbackRateHint": "1 ikkinchi valyuta = shuncha asosiy valyuta (kurs olinmay qolsa ishlatiladi).",
+    "currencyName": "Valyuta"
+  },
+  "security": {
+    "loginTitle": "Kirish urinishlari limiti",
+    "maxAttempts": "Urinishlar soni",
+    "maxAttemptsHint": "1 dan 100 gacha.",
+    "windowMinutes": "Vaqt oralig'i (daqiqa)",
+    "windowMinutesHint": "1 dan 1440 gacha. Shu oraliqdagi noto'g'ri urinishlar sanaladi.",
+    "sessionTitle": "Sessiya",
+    "sessionDays": "Sessiya muddati (kun)",
+    "sessionDaysHint": "1 dan 90 gacha. Shuncha kundan keyin qayta kirish kerak bo'ladi."
+  },
+  "lists": {
+    "code": "Kod",
+    "codeHint": "Katta lotin harflari, raqam va «_»; harf bilan boshlanadi.",
+    "name": "Nomi",
+    "nameUz": "Nomi (o'zbekcha)",
+    "nameRu": "Nomi (ruscha)",
+    "requiresComment": "Izoh majburiy",
+    "requiresProduct": "Tovar nomi majburiy",
+    "days": "Kun",
+    "currency": "Valyuta",
+    "currencyHint": "3 ta katta harf (UZS, USD…).",
+    "phone": "Telefon",
+    "empty": "Ro'yxat bo'sh",
+    "row": "{{n}}-qator",
+    "moveUp": "{{n}}-qatorni yuqoriga",
+    "moveDown": "{{n}}-qatorni pastga",
+    "remove": "{{n}}-qatorni o'chirish",
+    "addTo": "«{{list}}» ga qo'shish",
+    "lostReasons": {
+      "title": "Yo'qotish sabablari",
+      "description": "Murojaat «Sotilmadi» bo'lganda tanlanadigan sabablar."
+    },
+    "regions": {
+      "title": "Viloyatlar"
+    },
+    "sources": {
+      "title": "Mijoz manbalari"
+    },
+    "vehicleTypes": {
+      "title": "Mashina turlari",
+      "description": "«Kun» — shu turdagi mashina uchun qayta xizmat muddati."
+    },
+    "priceTypes": {
+      "title": "Optom narx turlari"
+    },
+    "ownPhones": {
+      "title": "O'z telefonlarimiz",
+      "description": "Kompaniyaning o'z raqamlari."
+    },
+    "order": "Tartib"
+  },
+  "validation": {
+    "required": "Majburiy maydon",
+    "minString": "Kamida {{min}} belgi",
+    "maxString": "Ko'pi bilan {{max}} belgi",
+    "minNumber": "Kamida {{min}}",
+    "maxNumber": "Ko'pi bilan {{max}}",
+    "minItems": "Kamida {{min}} ta bo'lishi kerak",
+    "maxItems": "Ko'pi bilan {{max}} ta",
+    "url": "Havola noto'g'ri (https://… ko'rinishida bo'lsin)",
+    "code": "Kod: katta lotin harflari, raqam va «_», harf bilan boshlanadi (2–50 belgi)",
+    "time": "Vaqt SS:DD ko'rinishida bo'lsin",
+    "currency": "Valyuta kodi 3 ta katta lotin harf (UZS, USD…)",
+    "decimal": "Musbat son (masalan 12100 yoki 12100.5)",
+    "format": "Format noto'g'ri",
+    "number": "Son kiriting",
+    "integer": "Butun son kiriting",
+    "choice": "Ro'yxatdan tanlang",
+    "invalid": "Qiymat noto'g'ri",
+    "DUPLICATE": "Takrorlanmasin",
+    "START_BEFORE_END": "Tugash vaqti boshlanishidan keyin bo'lsin",
+    "INVALID_TIMEZONE": "Vaqt zonasi noto'g'ri",
+    "MUST_BE_POSITIVE": "Musbat son bo'lsin",
+    "RESERVED_CODE": "Bu kod tizimga band (MERGED)"
+  },
+  "unsavedLeave": "Saqlanmagan o'zgarishlar bor. Sahifadan chiqsangiz, ular yo'qoladi. Chiqilsinmi?",
+  "unsaved": "Saqlanmagan o'zgarishlar bor",
+  "savebarNote": "Saqlash o'zgarishlar tarixiga yoziladi"
+}

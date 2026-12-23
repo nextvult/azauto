@@ -1,0 +1,130 @@
+/* Oylik › hisob jadvali va tanlangan xodim hisobi (`/payroll`). */
+.pr-table--pay {
+  min-width: 860px;
+}
+.pr-table--pay :is(th, td) {
+  padding-right: 6px;
+  padding-left: 6px;
+}
+.pr-table--pay :is(th, td):first-child {
+  padding-left: 6px;
+}
+.pr-table--pay td {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+.pr-table--pay td:first-child {
+  min-width: 168px;
+}
+.pr-table--pay tbody tr {
+  cursor: pointer;
+}
+.pr-table--pay tbody tr:hover td,
+.pr-table--pay tbody tr[data-selected] td {
+  background: var(--color-accent-soft);
+}
+.pr-total b {
+  font-size: var(--font-size-md);
+}
+.pr-rowbtn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+/* --- Tanlangan xodim hisobi (o'ng panel, `PayDetail`) --- */
+.pr-detail__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  margin: -20px; /* panel tanasi chetidan chetigacha: ustun chizig'i to'liq balandlikda */
+}
+.pr-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+.pr-col {
+  min-width: 0;
+  padding: var(--space-4);
+}
+.pr-col + .pr-col {
+  border-left: 1px solid var(--color-border);
+}
+.pr-col__head {
+  margin-bottom: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-heading);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.pr-more {
+  margin-top: 6px;
+}
+.pr-more summary {
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+.pr-mini {
+  width: 100%;
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+.pr-mini th {
+  padding: 4px 8px 4px 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  white-space: nowrap;
+}
+.pr-mini td {
+  padding: 5px 8px 5px 0;
+  border-bottom: 1px dashed var(--color-border);
+  color: var(--color-text-secondary);
+  vertical-align: top;
+}
+.pr-mini .pr-num {
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+.pr-ord :is(th, td),
+.pr-ord :is(th, td):first-child,
+.pr-ord :is(th, td):last-child {
+  padding-right: 8px;
+  padding-left: 8px;
+}
+.pr-ord :is(th, td):first-child {
+  padding-left: 0;
+}
+.pr-ord :is(th, td):last-child {
+  padding-right: 0;
+}
+.pr-ord__rest td {
+  background: var(--color-surface-2);
+}
+.pr-ord tfoot td,
+.pr-ord tfoot td:first-child {
+  padding: 10px 0 7px;
+  border-top: 2px solid var(--color-border-strong);
+  background: none;
+}
+@media (max-width: 900px) {
+  .pr-detail__body {
+    margin: calc(-1 * var(--space-4));
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pr-col + .pr-col {
+    border-top: 1px solid var(--color-border);
+    border-left: 0;
+  }
+}

@@ -1,0 +1,1001 @@
+/*
+ * Mijoz kartasi — tasdiqlangan maket (maket/qismlar/15-mijoz-kartasi.html, `.mk-*`).
+ * Maketdagi katta oyna real saytda sahifa: sarlavha qatori + ustunlar (chap «Murojaat va mijoz» |
+ * markaz yozishma | o'ng `orders` sloti ulanganda). Faqat tokenlar (F.1.2).
+ */
+
+.client-card {
+  container: client-card / inline-size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+/*
+ * Karta ekran balandligiga sig'adi (maket: katta oyna), ustunlar o'z ichida aylanadi. Qobiq umumiy
+ * fayliga tegmaslik uchun `:has()` bilan faqat shu sahifada (suhbatlar sahifasidagi naqsh).
+ */
+.shell:has(.shell__content > .client-card) {
+  height: 100dvh;
+  grid-template-rows: minmax(0, 1fr);
+}
+.shell:has(.shell__content > .client-card) .sidebar {
+  overflow-y: auto;
+}
+.shell:has(.shell__content > .client-card) .shell__main {
+  min-height: 0;
+}
+.shell__content:has(> .client-card) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.shell__content > .client-card {
+  flex: 1;
+}
+
+/* ---------- Sarlavha qatori (maket `.mk-bosh`) ---------- */
+.client-card__header {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: 62px;
+  padding: 10px 12px 10px 18px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.client-card__who {
+  flex: 1 1 16rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.client-card__avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-heading);
+  line-height: 1;
+  user-select: none;
+}
+.client-card__who-text {
+  min-width: 0;
+}
+.client-card__title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.client-card__title h2 {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--line-height-tight);
+  /* Uzun, bo'shliqsiz ism tor ekranda ham sig'sin */
+  overflow-wrap: anywhere;
+}
+.client-card__star {
+  color: var(--color-text-muted);
+}
+/* Maket `.mk-muhim`: 20px ixcham tugma, sarlavha qatorini cho'zmaydi */
+.client-card__title > .client-card__star {
+  min-height: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+}
+.client-card__star[aria-pressed='true'] {
+  color: var(--color-text-secondary);
+}
+.client-card__star[aria-pressed='true'] .clients-icon {
+  fill: currentColor;
+}
+.client-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 3px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.client-card__number {
+  font-variant-numeric: tabular-nums;
+}
+/* Maket `.mk-nuqta-sep`: meta qismlari orasida 3px nuqta */
+.client-card__number::before,
+.client-card__since::before,
+.client-card__channels::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin-right: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  vertical-align: middle;
+}
+.client-card__meta > :first-child::before {
+  display: none;
+}
+.client-card__channels {
+  align-items: center;
+}
+.client-card__channels {
+  display: inline-flex;
+  gap: 3px;
+}
+.client-card__channel {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  color: var(--color-text-secondary);
+}
+.client-card__channel .clients-icon {
+  width: 12px;
+  height: 12px;
+}
+.client-card__header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* Avtosaqlash holati: kichik «Saqlandi ✓» (F.11.2) */
+.client-card__save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.client-card__save-status[data-status='saved'] .clients-icon {
+  color: var(--color-success);
+}
+.client-card__save-status[data-status='error'],
+.client-card__save-status[data-status='conflict'] {
+  color: var(--color-danger);
+}
+
+.client-card__banners {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* ---------- Ustunlar (maket `.mk-tana`) ---------- */
+.client-card__body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 352px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.client-card__body[data-side] {
+  grid-template-columns: 352px minmax(0, 1fr) 384px;
+}
+
+.client-card__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.client-card__info-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Ustun sarlavhasi (maket `.mk-ustun-bosh`) */
+.client-card__col-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.client-card__col-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.client-card__col-text {
+  min-width: 0;
+}
+.client-card__col-text h3 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: var(--font-weight-heading);
+  line-height: 1.3;
+}
+.client-card__col-text p {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.client-card__center {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--color-surface-2);
+}
+.client-card__center > .client-card__slot[data-slot='tasks'] {
+  flex: none;
+  /* Vazifa qatori ustun chetiga yopishib qolmasin (chat sarlavhasi bilan bir xil ichki chekka). */
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  /* Skelet → spinner → vazifa qatori almashganda chat sakramasin: bir qator tugma balandligi. */
+  min-height: calc(var(--control-height-sm) + 2 * var(--space-2) + 1px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.client-card__center > .client-card__slot[data-slot='tasks']:empty {
+  display: none;
+}
+.client-card__center > .client-card__slot[data-slot='chat'] {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.client-card__slot[data-slot='chat'] > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.client-card__side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+/* ---------- Murojaat bloki (maket `.mk-murojaat`) ---------- */
+.client-card__deal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+.client-card__deal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+}
+.client-card__deal-head > .clients-icon {
+  color: var(--color-text-muted);
+}
+.client-card__deal-head strong {
+  color: var(--color-text);
+  font-weight: var(--font-weight-heading);
+}
+.client-card__deal-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: auto;
+}
+.client-card__deal-stage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.client-card__deal-stage .ui-field {
+  flex: 1;
+}
+/* Maketda bosqich tanlovi yorlig'siz — yorliq ekran o'quvchiga qoladi */
+.client-card__deal-stage .ui-field > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.client-card__deal-stage .ui-input {
+  min-height: max(40px, var(--touch-target));
+  padding-left: 30px;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+/* Maket `.mk-b-nuqta`: bosqich tanlovida neytral 9px nuqta */
+.client-card__deal-stage .ui-field {
+  position: relative;
+}
+.client-card__deal-stage .ui-field::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: calc(max(40px, var(--touch-target)) / 2 - 4.5px);
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-muted);
+  pointer-events: none;
+}
+.client-card__deal-date {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: 1.3;
+  text-align: right;
+}
+.client-card__deal-date time {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.client-card__progress-bar {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+.client-card__progress-bar > span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-surface-3);
+}
+.client-card__progress-bar > span[data-done] {
+  background: var(--color-accent);
+}
+:root[data-theme='dark'] .client-card__progress-bar > span[data-done] {
+  background: var(--color-accent-text);
+}
+.client-card__progress-bar[data-result='won'] > span {
+  background: var(--color-success);
+}
+.client-card__progress-bar[data-result='lost'] > span {
+  background: var(--color-danger);
+}
+.client-card__progress-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: 6px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.client-card__progress-legend > span:nth-child(2) {
+  font-variant-numeric: tabular-nums;
+}
+.client-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.client-card__actions:empty {
+  display: none;
+}
+.client-card__closed summary {
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.client-card__closed ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--font-size-sm);
+}
+.client-card__closed li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+/* ---------- Karta tablari (maket `.mk-chap-tablar`) ---------- */
+.client-card__info .ui-tabs [role='tablist'] {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  /* 6 ta tab (Tarix, So'rovlar) 344px ustunga sig'maydi; yashirin gorizontal aylantirish o'rniga
+     ikkinchi qatorga o'tadi — hamma tab ko'rinib turadi (jonli sinov Y1). */
+  flex-wrap: wrap;
+  gap: 0 14px;
+  padding: 0 16px;
+  background: var(--color-surface);
+}
+.client-card__info .ui-tabs [role='tab'] {
+  min-height: max(42px, var(--touch-target));
+  font-size: var(--font-size-control);
+}
+.client-card__info .ui-tabs [role='tabpanel'] {
+  padding: 4px 16px 24px;
+}
+
+/* ---------- Bloklar va maydon qatorlari (maket `.mk-blok`, `.mk-maydon`) ---------- */
+.client-card__main,
+.client-card__shop,
+.client-card__vehicles,
+.client-card__complaints,
+.client-card__requests,
+.client-card__purchases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-top: var(--space-3);
+}
+.client-card__main {
+  gap: 0;
+}
+.client-card__block {
+  min-width: 0;
+}
+.client-card__block + .client-card__block {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+.client-card__block-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  margin: 0 0 8px;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.45;
+}
+.client-card__block-note {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+.client-card__block-title .clients-icon {
+  width: 15px;
+  height: 15px;
+  color: var(--color-text-muted);
+}
+.client-card__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+/* Maket `.mk-maydon .input/.select`: 30px, 13px; qator kamida 34px */
+.client-card__rows .ui-field {
+  min-height: 34px;
+}
+.client-card__rows .ui-input:not(textarea),
+.client-card__phone .ui-input {
+  min-height: max(30px, var(--touch-target) - 4px);
+  height: auto;
+  font-size: var(--font-size-control);
+}
+.client-card__rows .ui-field,
+.client-card__shop > .ui-field {
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 10px;
+}
+.client-card__rows .ui-field > :not(label),
+.client-card__shop > .ui-field > :not(label) {
+  grid-column: 2;
+}
+.client-card__rows .ui-field > label,
+.client-card__shop > .ui-field > label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-normal);
+  overflow-wrap: anywhere;
+}
+/* Ha/yo'q qo'shimcha maydoni — butun qator katakcha yorlig'i */
+.client-card__rows .ui-field:has(> .ui-checkbox-label) {
+  display: block;
+}
+.client-card__deal-amount {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.client-card__deal-amount > .client-card__save-status {
+  min-height: 20px;
+  padding-left: 114px;
+}
+.client-card__deal-amount > .client-card__save-status[data-status='idle'] {
+  display: none;
+}
+.client-card__block > .ui-checkbox-label {
+  margin-top: var(--space-2);
+  font-size: var(--font-size-control);
+}
+
+.client-card__facts {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 2px 10px;
+  margin: 0 0 6px;
+  font-size: var(--font-size-control);
+}
+.client-card__facts dt {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  color: var(--color-text-muted);
+}
+.client-card__facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  min-height: 34px;
+  margin: 0;
+}
+.client-card__mini-avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
+  font-size: 9px;
+  font-weight: var(--font-weight-heading);
+}
+.client-card__address {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Telefonlar (maket `.mk-tellar`, `.mk-tel`) */
+.client-card__phones {
+  min-width: 0;
+  margin: 8px 0;
+  padding: 0;
+  border: 0;
+}
+.client-card__phone-list {
+  margin-top: 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.client-card__phone {
+  display: flex;
+  flex-wrap: wrap; /* telefonda «Qo'ng'iroq» havolasi ekran chetidan chiqib ketmasin */
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px 8px 8px 12px;
+}
+.client-card__phone + .client-card__phone {
+  border-top: 1px solid var(--color-border);
+}
+.client-card__phone .ui-field {
+  flex: 1 1 10rem;
+  min-width: 0;
+  gap: 0;
+}
+.client-card__phone .ui-field > label {
+  line-height: 1.3;
+}
+.client-card__phone .ui-input {
+  min-height: max(24px, var(--touch-target) - 10px);
+}
+.client-card__phone .ui-field > label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.client-card__phone .ui-input {
+  /* Matn yorliq bilan bir chiziqda: chegara + ichki chekka chapga suriladi */
+  margin-left: -9px;
+  padding-left: 8px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+/* Maket `.mk-tel-raqam`: raqam matn ko'rinishida; tahrirlashda chegara qaytadi */
+.client-card__phone .ui-input:hover {
+  border-color: var(--color-border);
+}
+.client-card__phone .ui-input:focus {
+  border-color: var(--color-accent-text);
+  background: var(--color-surface);
+}
+.client-card__phone .ui-input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+.client-card__phone-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.client-card__add-phone {
+  margin-top: 6px;
+}
+
+/* Kanal profillari (maket `.mk-nishonlar`) */
+.client-card__identities {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.client-card__identities li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 22px;
+  max-width: 100%;
+  padding: 0 8px 0 6px;
+  border-radius: var(--radius-full);
+  /* Maket `.mk-nishon`: kanal rangi yo'q — neytral 12% aralashma */
+  background: color-mix(in srgb, var(--color-text-muted) 12%, var(--color-surface));
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Avtomobil (maket `.mk-mashina-bosh`) ---------- */
+.client-card__vehicle {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.client-card__vehicle-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.client-card__vehicle-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.client-card__vehicle-title {
+  min-width: 0;
+  font-weight: var(--font-weight-heading);
+  overflow-wrap: anywhere;
+}
+.client-card__vehicle-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.client-card__vehicles > .ui-button {
+  align-self: flex-start;
+}
+
+/* ---------- Shikoyat / so'rov yozuvlari (maket `.mk-shikoyat`) ---------- */
+.client-card__records,
+.client-card__suggestions {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+.client-card__records li {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+.client-card__records li:has(.ui-badge[data-tone='warning']) {
+  box-shadow: inset 3px 0 0 var(--color-warning);
+}
+.client-card__records p {
+  margin: 6px 0 4px;
+  color: var(--color-text);
+  font-size: var(--font-size-control);
+  overflow-wrap: anywhere;
+}
+.client-card__records p.client-card__muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.client-card__complaints > .ui-button,
+.client-card__requests > .ui-button {
+  align-self: flex-start;
+}
+
+/* ---------- Tarix (maket `.timeline`) ---------- */
+.client-card__history ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.client-card__history[data-virtual] {
+  max-height: 70vh;
+  overflow: auto;
+}
+.client-card__history .client-card__virtual {
+  position: relative;
+  display: block;
+}
+.client-card__virtual > li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+.client-card__event {
+  position: relative;
+  padding: 0 0 14px 22px;
+  font-size: var(--font-size-control);
+}
+.client-card__event::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-accent-text);
+  background: var(--color-surface);
+}
+.client-card__event::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 17px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--color-border);
+}
+.client-card__event header {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.client-card__event p {
+  margin: 2px 0;
+  font-weight: var(--font-weight-bold);
+}
+.client-card__event ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Umumiy ---------- */
+.client-card__muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.client-card__error {
+  color: var(--color-danger);
+}
+
+/* 409 ziddiyat oynasi (F.11.5.3) */
+.client-card__conflict-intro {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-secondary);
+}
+.client-card__conflict {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+}
+.client-card__conflict h3 {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+.client-card__conflict dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+.client-card__conflict-value {
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  min-width: 0;
+}
+.client-card__conflict-value[data-side='mine'] {
+  border-color: var(--color-accent-text);
+  background: var(--color-accent-soft);
+}
+.client-card__conflict-value dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.client-card__conflict-value dd {
+  margin: 2px 0 0;
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+.client-card__conflict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ---------- Moslashuv: karta kengligi bo'yicha (menyu ochiq/yopiq, 200% zoom) ---------- */
+@container client-card (max-width: 1100px) {
+  .client-card__body[data-side] {
+    grid-template-columns: 344px minmax(0, 1fr) 300px;
+  }
+}
+/* «Xaridlar» ro'yxati: o'ng ustun ko'rinsa tabda takrorlanmaydi (ustun 900 px dan tor kartada yo'q). */
+.client-card__body[data-side] .client-card__purchases-slot {
+  display: none;
+}
+@container client-card (max-width: 900px) {
+  .client-card__body,
+  .client-card__body[data-side] {
+    grid-template-columns: 312px minmax(0, 1fr);
+  }
+  .client-card__side {
+    display: none;
+  }
+  .client-card__body[data-side] .client-card__purchases-slot {
+    display: block;
+  }
+  .client-card__info .ui-tabs [role='tablist'] {
+    gap: 0 10px;
+    padding: 0 12px;
+  }
+  .client-card__info .ui-tabs [role='tabpanel'],
+  .client-card__deal {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+/* Tor: ustunlar ustma-ust, butun tana aylanadi; chat o'qiladigan balandlikda */
+@container client-card (max-width: 700px) {
+  .client-card__body,
+  .client-card__body[data-side] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    overflow-y: auto;
+  }
+  .client-card__info {
+    min-height: auto;
+    border-right: 0;
+  }
+  .client-card__info-scroll {
+    flex: none;
+    overflow: visible;
+  }
+  .client-card__info .ui-tabs [role='tablist'] {
+    position: static;
+  }
+  .client-card__info + .client-card__center {
+    border-top: 1px solid var(--color-border);
+  }
+  .client-card__center {
+    min-height: min(36rem, 80vh);
+  }
+  .client-card__header {
+    padding: 8px 10px;
+    gap: var(--space-2);
+  }
+  .client-card__avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+  .client-card__title h2 {
+    font-size: var(--font-size-h3);
+  }
+  .client-card__meta-wide {
+    display: none;
+  }
+  .client-card__number::before {
+    display: none;
+  }
+  .client-card__header-actions {
+    margin-left: 0;
+  }
+}
+@container client-card (max-width: 360px) {
+  .client-card__rows .ui-field,
+  .client-card__shop > .ui-field,
+  .client-card__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .client-card__facts dt,
+  .client-card__facts dd {
+    min-height: 0;
+  }
+  .client-card__facts dd {
+    margin-bottom: 6px;
+  }
+  .client-card__rows .ui-field > :not(label),
+  .client-card__shop > .ui-field > :not(label) {
+    grid-column: 1;
+  }
+  .client-card__deal-amount > .client-card__save-status {
+    padding-left: 0;
+  }
+}

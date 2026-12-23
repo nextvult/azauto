@@ -1,0 +1,196 @@
+{
+  "title": "Suhbatlar",
+  "list": {
+    "label": "Suhbatlar ro'yxati",
+    "loading": "Suhbatlar yuklanmoqda…",
+    "loadMore": "Yana yuklash",
+    "loadingMore": "Yana yuklanmoqda…",
+    "empty": "Hozircha suhbat yo'q",
+    "emptyFiltered": "Bu filtrlar bo'yicha suhbat topilmadi",
+    "groupWaiting": "Javob kutayotganlar",
+    "groupOther": "Boshqa suhbatlar"
+  },
+  "filters": {
+    "label": "Suhbat filtrlari",
+    "tabs": "Suhbatlar bo'limlari",
+    "search": "Qidiruv",
+    "searchPlaceholder": "Ism, telefon, mashina yoki raqam",
+    "channel": "Kanal",
+    "channelAll": "Hamma kanal",
+    "owner": "Mas'ul",
+    "ownerAll": "Hamma mas'ul",
+    "ownerNone": "Mas'ulsiz",
+    "reset": "Filtrlarni tozalash",
+    "tab": {
+      "ALL": "Hammasi",
+      "UNSORTED": "Yangi",
+      "NEEDS_REPLY": "Javobsiz",
+      "MINE": "Meniki",
+      "STARRED": "Muhim"
+    },
+    "more": "Qo'shimcha filtrlar"
+  },
+  "item": {
+    "unnamed": "Mijoz № {{number}}",
+    "unnamedNoNumber": "Nomsiz mijoz",
+    "you": "Siz:",
+    "unread_one": "{{count}} ta o'qilmagan xabar",
+    "unread_few": "{{count}} ta o'qilmagan xabar",
+    "unread_many": "{{count}} ta o'qilmagan xabar",
+    "unread_other": "{{count}} ta o'qilmagan xabar",
+    "needsReply": "Javob kerak",
+    "owner": "Mas'ul: {{name}}",
+    "unassigned": "Mas'ulsiz",
+    "starred": "Muhim",
+    "noMessages": "Xabar yo'q",
+    "waitingSince": "Javob kutyapti · {{time}} dan",
+    "waitMin_one": "{{count}} daq",
+    "waitMin_few": "{{count}} daq",
+    "waitMin_many": "{{count}} daq",
+    "waitMin_other": "{{count}} daq",
+    "waitHour_one": "{{count}} soat",
+    "waitHour_few": "{{count}} soat",
+    "waitHour_many": "{{count}} soat",
+    "waitHour_other": "{{count}} soat",
+    "waitDay_one": "{{count}} kun",
+    "waitDay_few": "{{count}} kun",
+    "waitDay_many": "{{count}} kun",
+    "waitDay_other": "{{count}} kun"
+  },
+  "messageTypes": {
+    "TEXT": "Xabar",
+    "IMAGE": "Rasm",
+    "VIDEO": "Video",
+    "AUDIO": "Audio",
+    "VOICE": "Ovozli xabar",
+    "FILE": "Fayl",
+    "STICKER": "Stiker",
+    "LOCATION": "Joylashuv",
+    "CONTACT": "Kontakt",
+    "CALL": "Qo'ng'iroq",
+    "EVENT": "Hodisa",
+    "NOTE": "Ichki izoh",
+    "ADMIN_NOTE": "Admin izohi"
+  },
+  "channels": {
+    "TELEGRAM": "Telegram",
+    "TELEGRAM_BUSINESS": "Telegram Business",
+    "INSTAGRAM": "Instagram",
+    "MESSENGER": "Messenger",
+    "WHATSAPP": "WhatsApp",
+    "SMS": "SMS",
+    "PHONE": "Telefon",
+    "FORM": "Forma",
+    "TEST": "Sinov kanali"
+  },
+  "presence": {
+    "someone": "Xodim",
+    "viewing": "{{names}} ochgan",
+    "typing": "{{names}} yozyapti",
+    "viewingFull": "{{names}} ham shu mijozni ochgan",
+    "typingFull": "{{names}} hozir shu mijozga yozyapti — ikkalangiz yozmang"
+  },
+  "page": {
+    "back": "Suhbatlar ro'yxatiga qaytish",
+    "noChat": "Suhbatni tanlang",
+    "noChatHint": "Chap tomondagi ro'yxatdan mijozni tanlang.",
+    "loadFailed": "Suhbatlar to'liq yuklanmadi",
+    "retry": "Qayta urinish",
+    "hint": "Tanlang va javob yozing"
+  },
+  "sections": {
+    "quickReplies": {
+      "title": "Tayyor javoblar",
+      "description": "Suhbatda «/» bilan chaqiriladigan tayyor xabar shablonlari va ularning o'zgaruvchilari."
+    }
+  },
+  "quickReplies": {
+    "title": "Tayyor javoblar",
+    "description": "Chatda «/» yozilganda chiqadigan shablonlar. Matndagi {client}, {operator} kabi o'zgaruvchilar yuborishdan oldin to'ldiriladi.",
+    "loading": "Tayyor javoblar yuklanmoqda…",
+    "empty": "Tayyor javoblar hali yo'q",
+    "emptyHint": "Birinchi shablonni qo'shing.",
+    "add": "Yangi shablon",
+    "segments": {
+      "RETAIL": "Dona",
+      "WHOLESALE": "Optom"
+    },
+    "actions": {
+      "edit": "Tahrirlash",
+      "editOf": "Tahrirlash: /{{command}}",
+      "delete": "O'chirish",
+      "deleteOf": "O'chirish: /{{command}}",
+      "moveUp": "Yuqoriga",
+      "moveUpOf": "Yuqoriga ko'chirish: /{{command}}",
+      "moveDown": "Pastga",
+      "moveDownOf": "Pastga ko'chirish: /{{command}}"
+    },
+    "form": {
+      "createTitle": "Yangi tayyor javob",
+      "editTitle": "Tahrirlash: /{{command}}",
+      "command": "Buyruq",
+      "commandHint": "«/» siz, harf, raqam, «_» va «-», 32 belgigacha. Masalan: salom",
+      "name": "Nomi",
+      "segment": "Qaysi bo'limda ko'rinadi",
+      "textUz": "Matn (o'zbekcha)",
+      "textRu": "Matn (ruscha)",
+      "textHint": "Mijoz tiliga mos matn olinadi; u bo'sh bo'lsa ikkinchisi.",
+      "channels": "Kanallar",
+      "channelsHint": "Hech biri tanlanmasa, hamma kanalda ko'rinadi.",
+      "variables": "O'zgaruvchilar",
+      "variablesHint": "Yuborishdan oldin mijoz ma'lumotlari bilan to'ldiriladi. Noma'lum {nom} o'zgarmaydi.",
+      "insertVariable": "{{name}} qo'yish",
+      "textRequired": "Kamida bitta tilda matn kiriting",
+      "validation": {
+        "command": "Buyruq harf, raqam, «_» yoki «-» dan iborat bo'lsin (32 belgigacha)",
+        "name": "Nomini kiriting (100 belgigacha)",
+        "segment": "Bo'limni tanlang",
+        "textUz": "Matn 4000 belgidan oshmasin",
+        "textRu": "Matn 4000 belgidan oshmasin",
+        "channels": "Kanallar noto'g'ri"
+      }
+    },
+    "variables": {
+      "client": "Mijoz ismi",
+      "operator": "Yozayotgan xodim ismi",
+      "mashina": "Mijoz mashinasi",
+      "buyurtma": "Oxirgi buyurtma kodi",
+      "qarz": "Qarz summasi"
+    },
+    "delete": {
+      "title": "Tayyor javobni o'chirish",
+      "confirm": "«/{{command}}» o'chirilsin? Yuborilgan xabarlar o'zgarmaydi.",
+      "confirmAction": "O'chirish"
+    },
+    "toast": {
+      "created": "Tayyor javob qo'shildi",
+      "updated": "Tayyor javob saqlandi",
+      "deleted": "Tayyor javob o'chirildi",
+      "moved": "Tartib saqlandi"
+    },
+    "heading": "Tayyor javoblar (/)",
+    "listTitle": "Shablonlar",
+    "listHint": "«Tahrirlash» bosilsa shablon oynasi ochiladi va o'sha yerda saqlanadi",
+    "segmentAll": "Ikkala bo'lim"
+  },
+  "unsorted": {
+    "title": "Yangi kelganlar",
+    "hint": "Hali hech kim qabul qilmagan"
+  },
+  "aside": {
+    "title": "Mijoz haqida",
+    "id": "ID {{number}}",
+    "card": "To'liq karta",
+    "deal": "Murojaat",
+    "dealNo": "№{{number}}",
+    "status": "Holat",
+    "owner": "Mas'ul",
+    "segment": "Bo'lim",
+    "contacts": "Aloqa",
+    "dealStatus": {
+      "UNSORTED": "Yangi, qabul qilinmagan",
+      "OPEN": "Jarayonda",
+      "SPAM": "Spam"
+    }
+  }
+}

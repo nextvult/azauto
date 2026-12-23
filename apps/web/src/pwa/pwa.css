@@ -1,0 +1,36 @@
+/* PWA bloklari — minimal, faqat tokenlar bilan (dizayn keyin, F.1.2). */
+/* «Mening akkauntim»: to'liq enli tugma (maket .btn.btn-block.mt-4) */
+.pwa-install__button {
+  width: 100%;
+  margin-top: var(--space-4);
+}
+.pwa-install__hint {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
+}
+
+/* F.13.5: taklif pastda (manba 5.4). */
+.pwa-push-prompt {
+  position: fixed;
+  inset-inline: var(--space-3);
+  bottom: calc(var(--space-3) + var(--safe-bottom));
+  z-index: var(--z-banner);
+  margin-inline: auto;
+  max-width: 32rem;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.pwa-push-prompt p {
+  margin: 0 0 var(--space-2);
+}
+
+.pwa-push-prompt__actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}

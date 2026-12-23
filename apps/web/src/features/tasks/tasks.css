@@ -1,0 +1,993 @@
+/*
+ * Vazifalar — maket «Vazifalar» (13-vazifalar.html) ko'rinishi: filtr paneli, guruhlar (muddati
+ * o'tgan / bugun / keyingi kunlar) ichida qatorlar. Rang, shrift, radius, soya — faqat tokenlar.
+ */
+
+.tasks-page,
+.task-card,
+.client-tasks,
+.deal-main-task,
+.task-dialog-form {
+  /* Kompyuterda ixcham ikonka tugmalari (maket `.btn-icon.btn-sm`); telefonda F.14.4 tegish o'lchami. */
+  --tk-hit: var(--control-height-sm);
+}
+@media (max-width: 680px), (pointer: coarse) {
+  .tasks-page,
+  .task-card,
+  .client-tasks,
+  .deal-main-task,
+  .task-dialog-form {
+    --tk-hit: var(--touch-target);
+  }
+}
+
+.tk-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* Yordam chizig'i (maket `.yordam`). */
+.tasks-help {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 var(--space-4);
+  padding: 9px var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+  line-height: 1.45;
+}
+.tasks-help > .tk-ico {
+  margin-top: 1px;
+  color: var(--color-accent-text);
+}
+.tasks-help b {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+
+/* ---------- Filtr paneli ---------- */
+.tasks-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin-bottom: var(--space-4);
+  padding: 10px var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.tasks-toolbar__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  margin-inline-end: 2px;
+  padding-inline-end: 10px;
+  border-inline-end: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+.tasks-toolbar__label .tk-ico {
+  color: var(--color-text-muted);
+}
+/* Maketda maydon nomi ko'rinmaydi (ikonka va placeholder); nom ekran o'quvchi uchun qoladi. */
+.tasks-toolbar .ui-field > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tasks-toolbar__search {
+  position: relative;
+  /* Maketda 280px. Joy yetmasa avval qidiruv torayadi (shrink 6), keyin chiplar o'raladi. */
+  flex: 0 6 280px;
+  max-width: 280px;
+  min-width: 140px;
+}
+.tasks-toolbar__search > .tk-ico {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.tasks-toolbar__search .ui-input {
+  width: 100%;
+  padding-inline-start: 34px;
+}
+.tasks-toolbar__owner {
+  flex: 0 1 190px;
+  min-width: 0;
+}
+.tasks-toolbar__owner select {
+  width: 100%;
+}
+.tasks-toolbar__sep {
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: var(--color-border-strong);
+}
+.tasks-toolbar__chips {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+/* Keng ekran: panel bir qatorda (qidiruv va xodim tanlovi torayadi); torroqda qatorlarga o'raladi. */
+@media (min-width: 1201px) {
+  .tasks-toolbar {
+    flex-wrap: nowrap;
+  }
+  .tasks-toolbar__label,
+  .tasks-toolbar__sep,
+  .tasks-toolbar__chips {
+    flex: none;
+  }
+  .tasks-toolbar__chips {
+    flex-wrap: nowrap;
+  }
+  .tasks-toolbar__owner {
+    min-width: 150px;
+  }
+}
+
+/* Ko'rinish chipi (maket `.chip`): faol — urg'u rangining yumshoq foni. */
+.tasks-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tk-hit);
+  padding: 0 11px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+.tasks-chip:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+.tasks-chip .tk-ico {
+  width: 14px;
+  height: 14px;
+}
+.tasks-chip[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.tasks-chip__count {
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+.tasks-chip[aria-pressed='true'] .tasks-chip__count {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* ---------- Ikki ustun: guruhlar | o'ng yon panel (maket `.vz-tartib`) ---------- */
+.tasks-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: var(--space-4);
+  align-items: start;
+}
+.tasks-layout__main {
+  min-width: 0;
+}
+.tasks-layout__side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+@media (max-width: 1200px) {
+  .tasks-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tasks-layout__side {
+    position: static;
+  }
+}
+/* Yon karta (maket `.card` + `.card-bosh`/`.card-tana`/`.card-oyoq`). */
+.tasks-side-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.tasks-side-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 14px var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.tasks-side-card__head .tk-ico {
+  color: var(--color-text-secondary);
+}
+.tasks-side-card__head h2 {
+  margin: 0;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.45;
+}
+.tasks-side-card__body {
+  margin: 0;
+  padding: 6px var(--space-4);
+  list-style: none;
+}
+.tasks-side-card__foot {
+  margin: 0;
+  padding: 10px var(--space-4);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.tasks-owner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-control);
+}
+.tasks-owner:first-child {
+  border-top: 0;
+}
+.tasks-owner .task-card__avatar {
+  flex: none;
+}
+.tasks-owner__main {
+  flex: 1;
+  min-width: 0;
+}
+.tasks-owner__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tasks-owner__bar {
+  display: block;
+  height: 4px;
+  margin-top: 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  overflow: hidden;
+}
+.tasks-owner__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-text-muted);
+}
+.tasks-owner__count {
+  font-weight: var(--font-weight-heading);
+  font-variant-numeric: tabular-nums;
+}
+.tasks-owner__count[data-hot='true'] {
+  color: var(--color-attention-text);
+}
+
+/* ---------- Guruhlar (ustunlar) ---------- */
+.tasks-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.tasks-page .ui-tabs {
+  margin-bottom: var(--space-3);
+}
+
+.tasks-column {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.tasks-column[data-column='upcoming'] {
+  border-inline-start-color: var(--color-border-strong);
+}
+/* Maket `--accent` (qizil) = real `--color-attention` (`--color-accent` — ko'k brend). */
+.tasks-column[data-column='overdue'] {
+  border-inline-start-color: var(--color-attention);
+}
+.tasks-column[data-column='today'] {
+  border-inline-start-color: var(--color-primary);
+}
+.tasks-done {
+  border-inline-start-width: 1px;
+}
+.tasks-column[data-drop='true'] {
+  outline: 2px dashed var(--color-accent-text);
+  outline-offset: 2px;
+}
+.tasks-column__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: 13px var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.tasks-column__title {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.tasks-column__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.tasks-column__head h2 {
+  margin: 0;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+.tasks-column__hint {
+  margin: 2px 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+/* Maket `.bolim-ikon`: hamma guruhda bir xil neytral (rang qoidasi). */
+.tasks-column__icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-secondary);
+}
+.tasks-column__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tasks-column__list > li + li {
+  border-top: 1px solid var(--color-border);
+}
+/* Bajarilgan/ko'chirilgan qator so'nib chiqadi (`useLeavingItems`): faqat opacity/transform. */
+.tasks-column__list > li[data-state='closed'] {
+  opacity: 0;
+  transform: translateX(12px);
+  pointer-events: none;
+  transition:
+    opacity var(--duration-slow) var(--ease-exit),
+    transform var(--duration-slow) var(--ease-exit);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tasks-column__list > li[data-state='closed'] {
+    transition: none;
+  }
+}
+.tasks-column__empty .ui-empty {
+  padding: var(--space-5) var(--space-4);
+}
+.tasks-column__empty .ui-empty-icon {
+  display: none;
+}
+.tasks-column__empty .ui-empty-title {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-normal);
+}
+.tasks-column__error {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-danger);
+}
+.tasks-column__more {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-1) var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+/* ---------- Vazifa qatori ---------- */
+.task-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px var(--space-4);
+  transition: background-color var(--duration-fast) var(--ease);
+}
+.task-card:hover {
+  background: var(--color-surface-2);
+}
+.task-card[data-overdue='true'] {
+  box-shadow: inset 3px 0 0 var(--color-attention);
+}
+.task-card[draggable='true'] {
+  cursor: grab;
+}
+.task-card__check {
+  display: flex;
+  flex: none;
+  min-width: var(--tk-hit);
+  justify-content: center;
+  /* Ko'rinishda 16px katakcha (maket `.vz-ch`), bosiladigan joy esa `--tk-hit`. */
+  margin-inline: calc((16px - var(--tk-hit)) / 2);
+}
+.task-card__complete {
+  display: grid;
+  place-items: center;
+  width: var(--tk-hit);
+  height: var(--tk-hit);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-accent-text);
+  cursor: pointer;
+}
+.task-card__box {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--color-text-muted);
+  border-radius: 3px;
+  background: var(--color-surface);
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease);
+}
+/* Qorong'i temada maket katakchasi (brauzerning tungi `checkbox`i): to'q fon, och chegara. */
+[data-theme='dark'] .task-card__box:not([data-checked='true']) {
+  border-color: var(--color-text-muted);
+  background: var(--color-surface-3);
+}
+.task-card__box .tk-ico {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.4;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+.task-card__complete:hover .task-card__box,
+.task-card__complete:focus-visible .task-card__box {
+  border-color: var(--color-accent-text);
+  background: var(--color-accent-soft);
+}
+.task-card__complete:hover .tk-ico,
+.task-card__complete:focus-visible .tk-ico {
+  opacity: 0.7;
+}
+.task-card__box[data-checked='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-accent);
+}
+.task-card__box[data-checked='true'] .tk-ico {
+  opacity: 1;
+}
+
+.task-card__main {
+  flex: 1;
+  min-width: 0;
+}
+.task-card__text {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.task-card[data-done='true'] .task-card__text {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-normal);
+  text-decoration: line-through;
+}
+.task-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  min-height: 20px;
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.task-card__client {
+  min-width: 0;
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.task-card__client:hover {
+  text-decoration: underline;
+}
+.task-card__dot {
+  width: 3px;
+  height: 3px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+.task-card__meta .ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.task-card__meta .ui-badge .tk-ico {
+  width: 12px;
+  height: 12px;
+}
+.task-card__result {
+  color: var(--color-text);
+}
+.task-card__comment {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.task-card__due {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  width: 150px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.task-card__due b {
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+}
+.task-card__due b::first-letter {
+  text-transform: uppercase;
+}
+.task-card__due span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.task-card__due[data-overdue='true'] b,
+.task-card__due[data-overdue='true'] span {
+  color: var(--color-attention-text);
+}
+.task-card[data-done='true'] .task-card__due b {
+  color: var(--color-text-muted);
+}
+
+.task-card__owner {
+  flex: none;
+}
+.task-card__avatar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
+  font-size: 10.5px;
+  font-weight: var(--font-weight-heading);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  user-select: none;
+}
+
+.task-card__actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+/* Ikonka tugmalari (maket `.btn-icon.btn-ghost`): ko'chirish menyusi va tahrirlash. */
+.task-card__actions .ui-menu > button,
+.task-card__edit.ui-button {
+  display: grid;
+  place-items: center;
+  width: var(--tk-hit);
+  min-width: var(--tk-hit);
+  height: var(--tk-hit);
+  min-height: var(--tk-hit);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+.task-card__actions .ui-menu > button:hover,
+.task-card__actions .ui-menu > button[aria-expanded='true'],
+.task-card__edit.ui-button:hover {
+  background: var(--color-surface-3);
+  color: var(--color-text);
+}
+.task-card__icon-btn {
+  display: grid;
+  place-items: center;
+}
+.task-card__actions .ui-menu {
+  position: relative;
+}
+.task-card__open.ui-button {
+  min-height: var(--tk-hit);
+  padding: 0 var(--space-3);
+}
+.task-card[data-done='true'] .task-card__avatar {
+  opacity: 0.6;
+}
+
+/* Qator joylashuvi o'z konteyneri kengligiga qarab (sahifa, mijoz kartasining tor ustuni). */
+.tasks-column,
+.client-tasks__list {
+  container: tk-list / inline-size;
+}
+@container tk-list (max-width: 760px) {
+  .task-card__due {
+    width: 104px;
+  }
+}
+/* Tor: qator o'raladi — matn to'liq kenglikda, muddat, mas'ul va amallar pastda (maket 680 px). */
+@container tk-list (max-width: 560px) {
+  .task-card {
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+  .task-card__main {
+    flex-basis: calc(100% - var(--tk-hit) - var(--space-2));
+  }
+  .task-card__due {
+    width: auto;
+    flex: 1;
+    align-items: flex-start;
+    /* Matn bilan bir chiziqda: katakcha (16px) + bo'shliq (maket 680 px: `margin-left: 26px`). */
+    margin-inline-start: calc(16px + var(--space-2));
+    text-align: start;
+  }
+  .task-card[data-done='true'] .task-card__owner {
+    margin-inline-start: auto;
+  }
+}
+
+@media (max-width: 680px) {
+  .tasks-toolbar__sep {
+    display: none;
+  }
+  .tasks-toolbar__search,
+  .tasks-toolbar__owner {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .tasks-column__head {
+    padding: var(--space-3);
+  }
+}
+
+/* ---------- Vazifa oynasi (maket `#modal-yangi-vazifa`) ---------- */
+.task-dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* Bo'lim sarlavhasi (maket `.vz-forma-bolim`). */
+.task-dialog-section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-heading);
+}
+.task-dialog-section:not(:first-child) {
+  margin-top: 6px;
+}
+.task-dialog-section .tk-ico {
+  width: 15px;
+  height: 15px;
+  color: var(--color-accent-text);
+}
+.task-dialog-due__inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.task-dialog-due__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--space-2);
+}
+.task-dialog-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+/* Uzun variant («По умолчанию (ответственный клиента или я)») select'ni oynadan chiqarib yubormasin. */
+.task-dialog-form > *,
+.task-dialog-form select {
+  min-width: 0;
+  max-width: 100%;
+}
+.task-dialog-form select,
+.task-dialog-form textarea,
+.task-dialog-form input {
+  width: 100%;
+}
+.task-dialog-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+.task-dialog-note > .tk-ico {
+  margin-top: 2px;
+  color: var(--color-accent-text);
+}
+.task-dialog-note > span {
+  min-width: 0;
+}
+.task-dialog-note--result {
+  display: block;
+}
+.task-dialog-note--result p {
+  margin: 0;
+}
+.task-dialog-note--result p + p {
+  margin-top: var(--space-1);
+}
+.task-dialog-client {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.task-dialog-client__label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.task-dialog-client > a,
+.task-dialog-client__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-3);
+  overflow-wrap: anywhere;
+}
+.task-dialog-client__value strong {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--font-weight-medium);
+}
+.task-dialog-client > a {
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-medium);
+}
+.task-dialog__complete,
+.ui-dialog .ui-button:has(> .tk-ico) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+/* Mijoz qidiruvi (maket: maydon ichida qidiruv belgisi). */
+.task-client-picker {
+  position: relative;
+}
+.task-client-picker__icon {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  /* label qatori (~20px) + maydon balandligining yarmi */
+  top: calc(var(--font-size-md) * var(--line-height) + var(--space-1) + var(--touch-target) / 2);
+  display: flex;
+  color: var(--color-text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.task-client-picker .ui-input {
+  width: 100%;
+  padding-inline-start: calc(var(--space-3) + 16px + var(--space-2));
+}
+.task-client-picker__results {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  list-style: none;
+}
+.task-client-picker__results .ui-button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: start;
+  border-color: transparent;
+  overflow-wrap: anywhere;
+}
+
+/* Ommaviy vazifa. */
+.task-bulk__skipped-title {
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+}
+.task-bulk__skipped {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Savdo kartochkasidagi asosiy vazifa (maket `.sv-vazifa`) ---------- */
+/* Doska ostidagi izoh (DealTaskLegend): xuddi shu chiplar, bosilmaydi. */
+.deal-task-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.deal-task-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+.deal-task-chip .tk-ico {
+  width: 13px;
+  height: 13px;
+}
+.deal-task-chip[data-tone='overdue'] {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+.deal-task-chip[data-tone='empty'] {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+.deal-main-task {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.deal-main-task .ui-button {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Ko'rinish ixcham, bosiladigan joy esa F.14.4 bo'yicha kattaroq. */
+.deal-main-task .ui-button::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--tk-hit) - 22px) / -2) -4px;
+}
+.deal-main-task .ui-button .tk-ico {
+  width: 13px;
+  height: 13px;
+}
+.deal-main-task__warn {
+  display: inline-flex;
+}
+/* Tor kartochkada yorliq sig'masa — ellipsis (konteynerdan toshmaydi). */
+.deal-main-task .ui-button > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deal-main-task .ui-button:hover {
+  background: var(--color-border);
+}
+.deal-main-task[data-overdue='true'] .ui-button {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+.deal-main-task[data-empty='true'] .ui-button {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+/* ---------- Mijoz kartasidagi vazifalar (ClientTasksPanel) ---------- */
+.client-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.client-tasks__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+.client-tasks__new {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.client-tasks__list {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  list-style: none;
+  overflow: hidden;
+}
+.client-tasks__list > li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+/* ---------- `/tasks/team` ichki sahifasi: avvalgi o'ng panel kartasi, o'qishga qulay kenglikda ---------- */
+.tasks-team {
+  max-width: 720px;
+}

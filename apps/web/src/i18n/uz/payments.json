@@ -1,0 +1,100 @@
+{
+  "title": "To'lovlar",
+  "description": "Mijozlar chatga tashlagan to'lov cheklari: AI o'qigan summani tekshiring, buyurtmaga bog'lang va tasdiqlang.",
+  "findReceipt": "Chekni topish",
+  "currency": "so'm",
+  "currencyUsd": "$",
+  "failed": "To'lov o'tmagan",
+  "help": {
+    "title": "Cheklar qayerdan keladi?",
+    "text": "Mijoz to'lov chekini rasm yoki PDF qilib chatga tashlaydi, AI summa, sana va kim to'laganini o'qiydi. Summa buyurtmaga sozlamadagi aniqlik bilan mos kelsa, chek o'zi bog'lanadi; mos kelmasa shu yerda qo'lda tanlaysiz."
+  },
+  "filter": {
+    "label": "Filtr",
+    "search": "Ism bo'yicha qidirish",
+    "amount": "Summa",
+    "dateFrom": "Boshlanish sanasi",
+    "dateTo": "Tugash sanasi",
+    "statusLabel": "Holati:",
+    "matchLabel": "Buyurtma:",
+    "all": "Hammasi",
+    "datePlaceholder": "kk.oo.yyyy",
+    "dateInvalid": "Sanani kk.oo.yyyy shaklida yozing (masalan 09.12.2026)"
+  },
+  "status": {
+    "NEW": "Tasdiqlanmagan",
+    "CONFIRMED": "Tasdiqlangan"
+  },
+  "match": {
+    "MATCHED": "Bog'langan",
+    "MISMATCH": "Buyurtma mos emas",
+    "NO_ORDER": "Buyurtma ochilmagan"
+  },
+  "matchedBy": {
+    "AUTO": "Avtomatik bog'langan",
+    "MANUAL": "Qo'lda bog'langan"
+  },
+  "service": {
+    "CLICK": "Click",
+    "PAYME": "Payme",
+    "UZUM": "Uzum",
+    "BANK": "Bank",
+    "OTHER": "Boshqa"
+  },
+  "list": {
+    "title": "Cheklar",
+    "hint": "Qator bosilsa tafsilot o'ngda ochiladi",
+    "colAmount": "Summa (AI)",
+    "colPayer": "To'lovchi · karta",
+    "colClient": "Mijoz",
+    "colStatus": "Holat · buyurtma",
+    "colActions": "Amallar",
+    "clientFilter": "{{name}}: shu mijoz cheklarini ko'rsatish",
+    "emptyTitle": "Chek topilmadi",
+    "emptyText": "Qidiruv yoki filtr shartlarini o'zgartiring.",
+    "loadMore": "Yana yuklash"
+  },
+  "detail": {
+    "title": "Chek tafsiloti",
+    "hint": "Tanlangan chek va tasdiqlash",
+    "ai": "AI o'qigan ma'lumot",
+    "amount": "Summa",
+    "paidAt": "To'lov vaqti",
+    "payer": "Kimdan",
+    "payee": "Kimga",
+    "card": "Karta",
+    "service": "Xizmat",
+    "success": "To'lov",
+    "successYes": "O'tgan",
+    "createdAt": "Chek kelgan",
+    "client": "Mijoz",
+    "link": "Buyurtmaga bog'lash",
+    "orderLabel": "Chek qaysi buyurtma uchun",
+    "noOrder": "Buyurtma tanlanmagan",
+    "orderOption": "{{number}} · {{sum}} so'm",
+    "openOrder": "{{order}} buyurtmasini ochish",
+    "chat": "Chatga o'tish",
+    "note": "Tasdiqlansa mijozga «To'lovingiz qabul qilindi» xabari ketadi. Tasdiqni bekor qilish mumkin."
+  },
+  "action": {
+    "confirm": "Tasdiqlash",
+    "unconfirm": "Tasdiqni bekor qilish",
+    "cancelShort": "Bekor"
+  },
+  "toast": {
+    "confirmed": "Chek tasdiqlandi, mijozga xabar ketadi",
+    "unconfirmed": "Tasdiq bekor qilindi",
+    "linked": "Chek {{order}} buyurtmasiga bog'landi",
+    "unlinked": "Bog'lanish olib tashlandi"
+  },
+  "find": {
+    "title": "Chekni topish",
+    "description": "Mijoz aytgan summa bo'yicha qaysi mijoz to'laganini toping.",
+    "amount": "1. Summa (so'm)",
+    "found": "2. Topilgan cheklar",
+    "notFound": "Bunday summali chek topilmadi",
+    "enterAmount": "Summani kiriting",
+    "close": "Yopish",
+    "goTo": "To'lovlar sahifasiga o'tish"
+  }
+}

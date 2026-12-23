@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="uz" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>%APP_NAME%</title>
+    <!-- Ochiq forma ham indekslanmaydi (havola faqat mijozga beriladi). Sarlavha — forma nomidan. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- Standart — yorug' (maket; tokens.css `--color-bg`). Inline skript yo'q: forma CSP'si `script-src 'self'` (xeshsiz). -->
+    <meta name="theme-color" content="#edf0f5" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <!-- Ochiq forma (/f/:slug, F.8.4, F.14.1): alohida yengil kirish; Shell, auth, socket, router yo'q. -->
+    <div id="root"></div>
+    <script type="module" src="/src/publicFormMain.tsx"></script>
+  </body>
+</html>

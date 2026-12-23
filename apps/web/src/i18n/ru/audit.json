@@ -1,0 +1,203 @@
+{
+  "title": "Журнал аудита",
+  "description": "Технические изменения в системе: входы и выходы, сессии, изменения сотрудников и настроек — кто, когда и что.",
+  "loading": "Журнал загружается…",
+  "loadMore": "Загрузить ещё",
+  "columns": {
+    "time": "Время",
+    "actor": "Кто",
+    "action": "Что сделал",
+    "entity": "Объект",
+    "detail": "Подробности"
+  },
+  "actor": {
+    "none": "Система или не вошедший пользователь",
+    "unknown": "Неизвестный сотрудник"
+  },
+  "filters": {
+    "title": "Фильтры журнала",
+    "actor": "Сотрудник",
+    "action": "Действие",
+    "entityType": "Тип объекта",
+    "entityId": "ID объекта",
+    "from": "С даты",
+    "to": "По дату",
+    "all": "Все",
+    "reset": "Сбросить фильтры"
+  },
+  "empty": {
+    "title": "Журнал пока пуст",
+    "filtered": "По этим фильтрам записей не найдено",
+    "filteredHint": "Измените или сбросьте фильтры."
+  },
+  "detail": {
+    "title": "Изменённые значения",
+    "show": "Показать",
+    "hide": "Скрыть",
+    "showFor": "Показать подробности: {{action}}",
+    "field": "Поле",
+    "before": "Старое значение",
+    "after": "Новое значение",
+    "value": "Значение",
+    "noFields": "Нет изменённых полей",
+    "ip": "IP: {{ip}}",
+    "requestId": "Номер запроса: {{id}}",
+    "added": "Добавлено",
+    "removed": "Удалено",
+    "reordered": "Новый порядок",
+    "noChanges": "Видимых изменений нет",
+    "raw": "Исходные данные (JSON)",
+    "items": "Элементов: {{count}}",
+    "yes": "Да",
+    "no": "Нет"
+  },
+  "actions": {
+    "auth": {
+      "login": "Вошёл в систему",
+      "login_failed": "Неудачная попытка входа",
+      "logout": "Вышел из системы",
+      "password_changed": "Сменил пароль"
+    },
+    "session": {
+      "revoked": "Сессия завершена"
+    },
+    "user": {
+      "create": "Добавил сотрудника",
+      "update": "Изменил данные сотрудника",
+      "password_reset": "Сменил пароль сотрудника",
+      "delete": "Удалил сотрудника"
+    },
+    "setting": {
+      "update": "Изменил настройку",
+      "reset": "Вернул настройку к значению по умолчанию"
+    },
+    "pipeline": {
+      "update": "Изменил этапы воронки"
+    },
+    "distribution": {
+      "update": "Изменил распределение обращений"
+    },
+    "customFields": {
+      "update": "Изменил поля клиента"
+    },
+    "leadSource": {
+      "create": "Добавил источник лидов",
+      "update": "Изменил источник лидов",
+      "delete": "Удалил источник лидов"
+    },
+    "channelAccount": {
+      "create": "Подключил аккаунт канала",
+      "update": "Изменил аккаунт канала",
+      "delete": "Удалил аккаунт канала"
+    },
+    "task": {
+      "bulk_create": "Поставил задачу массово"
+    }
+  },
+  "entities": {
+    "User": "Сотрудник",
+    "Session": "Сессия",
+    "Setting": "Настройка",
+    "PipelineStage": "Этап воронки",
+    "DistributionConfig": "Настройка распределения",
+    "CustomFieldDefinition": "Поле клиента",
+    "LeadSource": "Источник лидов",
+    "ChannelAccount": "Аккаунт канала",
+    "Task": "Задача"
+  },
+  "journal": "Журнал",
+  "journalHint": "Только для просмотра · новые сверху",
+  "settingKeys": {
+    "company": {
+      "name": "Название компании",
+      "logoUrl": "Логотип",
+      "timezone": "Часовой пояс",
+      "workHours": "Рабочее время",
+      "segments": "Отделы продаж",
+      "defaultLocale": "Язык по умолчанию",
+      "currency": "Валюта",
+      "ownPhones": "Наши телефоны"
+    },
+    "security": {
+      "loginRateLimit": "Лимит попыток входа",
+      "sessionDays": "Срок сессии"
+    },
+    "audit": {
+      "retentionDays": "Срок хранения аудита"
+    },
+    "leads": {
+      "unsortedEnabled": "Неразобранные",
+      "duplicateControl": "Контроль дублей"
+    },
+    "sales": {
+      "wonOnlyFromOrder": "«Продано» только из заказа"
+    },
+    "deals": {
+      "lostReasons": "Причины отказа"
+    },
+    "clients": {
+      "regions": "Регионы",
+      "sources": "Источники клиентов"
+    },
+    "vehicles": {
+      "types": "Типы автомобилей"
+    },
+    "wholesale": {
+      "priceTypes": "Оптовые типы цен"
+    },
+    "messages": {
+      "interventionReasonRequired": "Причина вмешательства обязательна",
+      "interventionReasons": "Причины вмешательства",
+      "outboundRetries": "Повторная отправка сообщений",
+      "uncertainAfterSeconds": "Время до неопределённого статуса",
+      "savedLocations": "Сохранённые адреса"
+    },
+    "files": {
+      "maxUploadBytes": "Лимит размера файла"
+    },
+    "tasks": {
+      "defaultDueTime": "Срок задачи по умолчанию",
+      "autoInactiveDays": "Дни до автонеактивности"
+    },
+    "notifications": {
+      "retention": "Хранение уведомлений",
+      "adminCopy": "Копия администратору"
+    },
+    "push": {
+      "promptSnoozeDays": "Отложить предложение push"
+    }
+  },
+  "fieldNames": {
+    "value": "Значение",
+    "stages": "Этапы",
+    "fields": "Поля",
+    "members": "Участники",
+    "mode": "Режим",
+    "login": "Логин",
+    "name": "Название",
+    "nameUz": "Название (uz)",
+    "nameRu": "Название (ru)",
+    "role": "Роль",
+    "phone": "Телефон",
+    "extension": "Внутренний номер",
+    "locale": "Язык",
+    "isActive": "Активен",
+    "color": "Цвет",
+    "type": "Тип",
+    "options": "Варианты",
+    "code": "Код",
+    "kind": "Тип",
+    "targetStage": "Этап",
+    "defaultOwnerId": "Ответственный",
+    "form": "Форма",
+    "requiresComment": "Комментарий обязателен",
+    "requiresProduct": "Товар обязателен",
+    "receivesLeads": "Получает обращения",
+    "password": "Пароль",
+    "passwordHash": "Пароль",
+    "start": "Начало",
+    "end": "Конец",
+    "days": "Дни",
+    "currency": "Валюта"
+  }
+}

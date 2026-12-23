@@ -1,0 +1,30 @@
+{
+  "save": "Saqlash",
+  "cancel": "Bekor qilish",
+  "retry": "Qayta urinish",
+  "close": "Yopish",
+  "table": "Jadval",
+  "loading": "Yuklanmoqda…",
+  "yes": "Ha",
+  "no": "Yo'q",
+  "ok": "Tushunarli",
+  "delete": "O'chirish",
+  "edit": "Tahrirlash",
+  "add": "Qo'shish",
+  "search": "Qidirish",
+  "back": "Orqaga",
+  "apply": "Qo'llash",
+  "required": "Majburiy maydon",
+  "empty": "Hozircha hech narsa yo'q",
+  "error": {
+    "title": "Nimadir xato ketdi",
+    "requestId": "So'rov raqami: {{requestId}}"
+  },
+  "notifications": "Bildirishnomalar",
+  "discard": {
+    "title": "O'zgarishlar saqlanmagan",
+    "text": "Kiritilgan ma'lumotlar yo'qoladi. Oyna yopilsinmi?",
+    "keep": "Davom etish",
+    "close": "Yopish"
+  }
+}

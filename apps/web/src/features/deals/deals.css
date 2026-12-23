@@ -1,0 +1,368 @@
+/*
+ * Savdo sahifalari (doska va «Yangi kelganlar») uchun umumiy: ikonka, kanal belgisi va sahifa
+ * tablari. Hamma rang/o'lcham/soya — faqat `src/ui/tokens.css` tokenlari orqali.
+ */
+.deal-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* «Javob kerak» nuqtasi (maket `.sv-javob`) — doska va «Yangi kelganlar». */
+.deal-card-reply {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-attention);
+  box-shadow: 0 0 0 3px var(--color-attention-soft);
+}
+
+/* Kanal belgisi: neytral doira, ikonka shakli farqlaydi (maket «Rang qoidasi»). */
+.deal-channel {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  color: var(--color-text-secondary);
+}
+.deal-channel .deal-ico {
+  width: 11px;
+  height: 11px;
+}
+.deal-channel--lg {
+  width: 30px;
+  height: 30px;
+}
+.deal-channel--lg .deal-ico {
+  width: 16px;
+  height: 16px;
+}
+
+/* Sahifa tablari «Doska | Yangi kelganlar» (maket: 1-daraja havola-tablar, qalin pastki chiziq). */
+.unsorted-switch {
+  display: flex;
+  align-items: flex-end;
+  gap: 26px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.unsorted-switch::-webkit-scrollbar {
+  display: none;
+}
+.unsorted-switch__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 2px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease);
+}
+.unsorted-switch__link .deal-ico {
+  width: 18px;
+  height: 18px;
+}
+.unsorted-switch__link:hover {
+  color: var(--color-text);
+}
+.unsorted-switch__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--color-info);
+  transform: scaleX(0);
+  transition: transform var(--duration) var(--ease);
+}
+.unsorted-switch__link[aria-current='page'] {
+  color: var(--color-text);
+}
+.unsorted-switch__link[aria-current='page']::after {
+  transform: scaleX(1);
+}
+.unsorted-switch__link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+/* Urg'uli sanoq (maket `.sanoq-accent`). */
+.unsorted-switch__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-attention);
+  color: var(--color-on-accent);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sahifa tepasi: chapda tablar, o'ngda amallar; ostida chiziq (maket `.tabs` border-bottom). */
+.deal-page-head,
+.unsorted-page__header {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+.deal-page-head > .unsorted-switch,
+.unsorted-page__header > .unsorted-switch {
+  flex: 1 1 auto;
+}
+
+/* ---------- Amal oynalari (Sotildi / Olmadi / Spam / Summa / Qayta ochish) ---------- */
+.deal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.deal-form-error {
+  padding: 10px var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: var(--font-size-control);
+  overflow-wrap: anywhere;
+}
+
+/* «Mavjud mijoz» havolasi (maket: «Mavjud mijoz topildi» bloki). */
+.deal-form-note {
+  margin: 0;
+  padding: 10px var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-info) 25%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--color-info-soft);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Ikki ustunli forma (maket «Yangi murojaat»): telefonda bitta ustun. */
+/* Chat sarlavhasidagi «Murojaat» menyusi (DealQuickActions). Ikki marta sinf — chat.css dagi
+   `.chat-header-actions .ui-menu > button` dan ustun. */
+.deal-quick-actions {
+  display: contents;
+}
+/* Maket `.sh-bosqich`: bosqich `select` ko'rinishi — 148×30, o'ngda strelka. */
+.deal-quick-actions.deal-quick-actions .ui-menu > button {
+  justify-content: flex-start;
+  width: 148px;
+  min-height: 30px;
+  height: 30px;
+  margin-right: 4px;
+  padding: 0 30px 0 10px;
+  border-color: var(--color-border-control);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%),
+    linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 15px) 52%,
+    calc(100% - 10px) 52%;
+  background-size:
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  white-space: nowrap;
+}
+.deal-quick-actions.deal-quick-actions .ui-menu > button:hover {
+  background-color: var(--color-surface-3);
+}
+@media (max-width: 1100px) {
+  .deal-quick-actions.deal-quick-actions .ui-menu > button {
+    max-width: 140px;
+  }
+}
+
+.deal-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px var(--space-4);
+  /* Qo'shni maydonda xato matni chiqsa, bu maydonning input'i cho'zilib ketmasin. */
+  align-items: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unsorted-switch__link,
+  .unsorted-switch__link::after {
+    transition: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .deal-quick-actions.deal-quick-actions .ui-menu > button {
+    max-width: 116px;
+    margin-right: 0;
+  }
+  .deal-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .unsorted-switch {
+    gap: 18px;
+  }
+  .unsorted-switch__link {
+    font-size: var(--font-size-md);
+  }
+  .unsorted-switch__link .deal-ico {
+    display: none;
+  }
+}
+
+/* Oyna izohi (maket `.modal-bosh .card-izoh`) — ui Dialog'da `description` yo'q, forma tepasida. */
+/* Maket `.card-izoh.muted` — 14 px izoh. */
+.deal-dialog-desc-md {
+  font-size: var(--font-size-md);
+}
+/* Oyoqdagi «* — to'ldirish shart» (maket `.ym-majb`). */
+.deal-form-required {
+  margin-right: auto;
+  align-self: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.deal-form-required > span {
+  color: var(--color-attention-text);
+}
+
+/* Sabab ro'yxati (maket `#modal-olmadi .ol-sabab`): radio qatorlar, tanlangani urg'uli. */
+.deal-reasons {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.deal-reasons > legend {
+  padding: 0;
+  margin-bottom: 6px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.deal-reasons > legend > span {
+  margin-left: 6px;
+  color: var(--color-attention-text);
+}
+.deal-reasons__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -8px;
+}
+.deal-reason {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: var(--font-size-control);
+  cursor: pointer;
+  transition: background var(--duration) var(--ease);
+}
+.deal-reason > input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+.deal-reason:hover {
+  background: var(--color-surface-2);
+}
+.deal-reason:has(input:checked) {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-medium);
+}
+.deal-reasons[data-compact] .deal-reasons__list {
+  margin: 0;
+  gap: var(--space-2);
+}
+.deal-reasons[data-compact] .deal-reason {
+  padding: 0;
+}
+.deal-reasons[data-compact] .deal-reason:hover,
+.deal-reasons[data-compact] .deal-reason:has(input:checked) {
+  background: transparent;
+  color: var(--color-text);
+  font-weight: var(--font-weight-normal);
+}
+
+/* «Yangi murojaat» guruh sarlavhalari (maket `.ym-guruh-nom`). */
+.deal-form-group {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 6px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-heading);
+}
+.deal-form-group:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.deal-form-group .deal-ico {
+  color: var(--color-accent-text);
+}
+.deal-form-wide {
+  grid-column: 1 / -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deal-reason {
+    transition: none;
+  }
+}
+/* «Olmadi» oynasi maketda 460 px (`#modal-olmadi .modal-oyna`). */
+.ui-dialog[data-size='sm']:has(.deal-reasons:not([data-compact])) {
+  max-width: 460px;
+}
+.deal-form > .deal-form-group + .deal-reasons {
+  margin-top: -6px;
+}
+/* Ikonkali maydon (maket `.input-ico`). */
+.deal-input-ico {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.deal-input-ico > .deal-ico {
+  position: absolute;
+  left: 10px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.deal-input-ico > .ui-input {
+  width: 100%;
+  padding-left: 34px;
+}

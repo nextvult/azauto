@@ -1,0 +1,174 @@
+/*
+ * Aralashuvlar (audit) jurnali — maket «Aralashuvlar jurnali» (`m-soz-aralashuv.png`): filtrlar
+ * kartochkasi va jadval kartochkasi. Faqat tokenlar.
+ */
+
+/* Jurnal — bitta kartochka (maket «Jurnal»): sarlavha, filtrlar qatori, jadval */
+.audit-page {
+  min-width: 0;
+}
+.audit-page .ui-table {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Filtrlar: kartochka ichida, jadval ustida moslashuvchan panjara (telefonda select chiqib ketmaydi) */
+.audit-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  align-items: end;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+  padding: 10px var(--space-4) 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+.audit-filters > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.audit-filters .ui-field {
+  grid-template-columns: minmax(0, 1fr);
+}
+.audit-filters select,
+.audit-filters input {
+  max-width: 100%;
+}
+.audit-filters__reset {
+  justify-self: start;
+}
+
+/* Keng jadval telefonda sahifani emas, o'zini suradi (F.14.4). */
+.audit-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.audit-scroll .ui-table time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.audit-nowrap {
+  white-space: nowrap;
+}
+/* Harakat: belgi + kulrang matn (maket «Yozdi» / «Qo'ng'iroq») */
+.audit-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+.audit-kind .ui-icon {
+  width: 13px;
+  height: 13px;
+}
+/* Mijoz nomi — qalin oddiy matn ko'rinishida, havola ekani hover/fokusda bilinadi */
+.audit-client {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+.audit-client:hover {
+  text-decoration: underline;
+}
+.audit-more {
+  padding-bottom: var(--space-4);
+}
+.audit-code {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+}
+.audit-entity-id {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  word-break: break-all;
+}
+.audit-more {
+  margin-top: var(--space-4);
+  text-align: center;
+}
+
+/* Tafsilot (oynada): o'zgarishlar jadvali */
+.audit-detail {
+  min-width: 0;
+}
+.audit-detail .ui-table-scroll {
+  box-shadow: none;
+  border-radius: var(--radius-md);
+}
+.audit-detail .ui-table th {
+  background: var(--color-surface-2);
+}
+.audit-json {
+  margin: 0;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* E-04: ro'yxat/obyekt o'zgarishlari — «qo'shildi / o'chirildi / maydon: eski → yangi» */
+.audit-detail__group + .audit-detail__group,
+.ui-table-scroll + .audit-detail__group {
+  margin-top: var(--space-3);
+}
+.audit-detail__group-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+.audit-changes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+.audit-changes__tag {
+  font-weight: var(--font-weight-bold);
+}
+.audit-changes [data-kind='added'] .audit-changes__tag {
+  color: var(--color-success);
+}
+.audit-changes [data-kind='removed'] .audit-changes__tag,
+.audit-changes del {
+  color: var(--color-danger);
+}
+.audit-changes ins {
+  color: var(--color-success);
+  text-decoration: none;
+}
+.audit-detail__raw {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-sm);
+}
+.audit-detail__raw summary {
+  cursor: pointer;
+  color: var(--color-text-secondary);
+}
+.audit-value {
+  overflow-wrap: anywhere;
+}
+.audit-detail__meta {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+/* Aralashuvlar jurnali: izoh, xabar matni va kulrang yozuvlar */
+.audit-muted {
+  color: var(--color-text-muted);
+}
+.audit-comment {
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+.audit-text {
+  max-width: 40ch;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
