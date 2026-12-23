@@ -86,8 +86,12 @@ function LoadedForm({
         // Maket «Saqlash paneli»: har bo'limda bir joyda — pastda, yopishqoq, o'ngda «Saqlash».
         <div className="settings-savebar">
           <span className="settings-savebar__text">
-            <SettingsIcon name="history" />
-            {form.formState.isDirty ? t('unsaved') : t('savebarNote')}
+            {form.formState.isDirty && (
+              <>
+                <SettingsIcon name="history" />
+                {t('unsaved')}
+              </>
+            )}
           </span>
           <Button
             disabled={!form.formState.isDirty || saving}

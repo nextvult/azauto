@@ -10,7 +10,6 @@ export const leadSourcesSettingsSections: ReadonlyArray<{
   path: string;
   titleKey: string;
   descriptionKey: string;
-  introKey?: string;
   permission: Permission;
   group: 'sales';
 }> = [
@@ -18,7 +17,6 @@ export const leadSourcesSettingsSections: ReadonlyArray<{
     path: '/settings/lead-sources',
     titleKey: 'leadSources:title',
     descriptionKey: 'leadSources:sectionDescription',
-    introKey: 'leadSources:intro',
     permission: 'settings.manage',
     group: 'sales',
   },

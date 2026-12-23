@@ -5,7 +5,7 @@ import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useLocale } from '@/app/preferences';
 import { Button, PageHeader } from '@/ui';
 import { DoneList } from '../components/DoneList';
-import { IconList, IconPlus } from '../components/icons';
+import { IconPlus } from '../components/icons';
 import { TaskDialog } from '../components/TaskDialog';
 import { TasksTabs } from '../components/TasksTabs';
 import { TasksToolbar } from '../components/TasksToolbar';
@@ -36,9 +36,6 @@ export default function DoneTasksPage() {
   return (
     <section className="tasks-page" aria-label={t('pages.done')}>
       <PageHeader
-        icon={<IconList />}
-        title={t('title')}
-        description={t('page.hint')}
         actions={
           <Button variant="primary" onClick={() => setDialog({ kind: 'create' })}>
             <IconPlus />

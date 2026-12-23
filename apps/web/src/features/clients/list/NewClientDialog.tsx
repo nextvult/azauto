@@ -114,7 +114,6 @@ export function NewClientDialog({ open, onClose, onCreated }: NewClientDialogPro
       open={open}
       onClose={close}
       title={t('create.title')}
-      description={<span className="clients-dialog-desc-md">{t('create.phoneHint')}</span>}
       size="sm"
       dirty={formState.isDirty}
       closeRef={closeRef}

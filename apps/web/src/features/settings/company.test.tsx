@@ -105,7 +105,7 @@ describe('F.8.1 /settings/company', () => {
 
   it("F.9.4: Optom o'chirilsa segmentlar [RETAIL]; ikkalasi o'chsa — xato, so'rov yo'q", async () => {
     const { user, backend } = setup();
-    expect(await screen.findByText(/Optom o'chirilsa/)).toBeInTheDocument();
+    await screen.findByLabelText('Optom (ulgurji)');
     await user.click(screen.getByLabelText('Optom (ulgurji)'));
     await user.click(screen.getByLabelText('Dona (chakana)'));
     await user.click(screen.getByRole('button', { name: 'Saqlash' }));

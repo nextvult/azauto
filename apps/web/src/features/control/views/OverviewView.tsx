@@ -19,7 +19,7 @@ function Stat({
   icon: CtIconName;
   name: string;
   value: ReactNode;
-  sub: ReactNode;
+  sub?: ReactNode;
   danger?: boolean;
 }) {
   return (
@@ -33,7 +33,7 @@ function Stat({
       <div className={danger ? 'cn-stat__value cn-stat__value--danger' : 'cn-stat__value'}>
         {value}
       </div>
-      <div className="cn-stat__sub">{sub}</div>
+      {sub && <div className="cn-stat__sub">{sub}</div>}
     </article>
   );
 }
@@ -42,7 +42,7 @@ type Jump = {
   to: string;
   icon: CtIconName;
   title: string;
-  hint: string;
+  hint?: string;
   count?: ReactNode;
 };
 
@@ -66,14 +66,12 @@ export function OverviewView({ view }: { view: ControlView }) {
       to: '/control/staff',
       icon: 'staff',
       title: t('pages.staff'),
-      hint: t('pages.staffHint'),
       count: <Badge>{staffRows.length}</Badge>,
     },
     {
       to: '/control/alerts',
       icon: 'warning',
       title: t('pages.alerts'),
-      hint: t('pages.alertsHint'),
       count: <Badge tone={alerts.length ? 'danger' : undefined}>{alerts.length}</Badge>,
     },
     ...(canReadLog
@@ -82,7 +80,6 @@ export function OverviewView({ view }: { view: ControlView }) {
             to: '/control/interventions',
             icon: 'history' as const,
             title: t('pages.log'),
-            hint: t('pages.logHint'),
             count: log.data && (
               <Badge>
                 {log.data.items.length}
@@ -103,7 +100,6 @@ export function OverviewView({ view }: { view: ControlView }) {
       to: '/control/system',
       icon: 'shield',
       title: t('pages.system'),
-      hint: t('pages.systemHint'),
       count: warnCount > 0 && <Badge tone="warning">{warnCount}</Badge>,
     },
   ];
@@ -121,12 +117,7 @@ export function OverviewView({ view }: { view: ControlView }) {
           }
           sub={t('stats.onlineSub', { absent: data.stats.absent, dayOff: data.stats.dayOff })}
         />
-        <Stat
-          icon="reply"
-          name={t('stats.replies')}
-          value={num(data.stats.replies, locale)}
-          sub={t('stats.repliesSub')}
-        />
+        <Stat icon="reply" name={t('stats.replies')} value={num(data.stats.replies, locale)} />
         <Stat
           icon="clock"
           name={t('stats.avgReply')}
@@ -149,7 +140,6 @@ export function OverviewView({ view }: { view: ControlView }) {
           name={t('stats.overdue')}
           value={overdueCount === undefined ? '—' : num(overdueCount, locale)}
           danger={Boolean(overdueCount)}
-          sub={t('stats.overdueSub')}
         />
       </div>
 
@@ -161,7 +151,7 @@ export function OverviewView({ view }: { view: ControlView }) {
             </span>
             <span className="cn-jump__text">
               <b>{j.title}</b>
-              <span>{j.hint}</span>
+              {j.hint && <span>{j.hint}</span>}
             </span>
             <span className="cn-jump__count">{j.count}</span>
             <span className="cn-jump__more">{t('pages.open')} →</span>

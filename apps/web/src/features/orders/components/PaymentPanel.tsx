@@ -3,12 +3,10 @@ import { useId, type ComponentType } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { CASH, type Draft, type DraftTotals, type LocalState, type PaymentMethod } from '../draft';
 import {
-  IconBolt,
   IconCard,
   IconCash,
   IconCheck,
   IconInfo,
-  IconPencil,
   IconSend,
   IconShop,
   IconWallet,
@@ -118,10 +116,7 @@ export function PaymentPanel({
         </div>
       </div>
 
-      <div className="no-pay-title">
-        {t('new.payTypes')}
-        <span>{t(wholesale ? 'new.payTypesHintWholesale' : 'new.payTypesHint')}</span>
-      </div>
+      <div className="no-pay-title">{t('new.payTypes')}</div>
       <div className="no-pay">
         {methods.map((m) => {
           const Icon = ICON[m.code] ?? IconCash;
@@ -159,15 +154,9 @@ export function PaymentPanel({
                   {t(usd ? 'new.invalidUsd' : 'new.invalidSom')}
                 </div>
               )}
-              {usd && !invalid && (
+              {usd && !invalid && usdSom > 0n && (
                 <div className="no-pay__note no-num-font">
-                  {usdSom > 0n ? t('new.usdToSom', { sum: formatSum(usdSom) }) : t('new.usdHint')}
-                </div>
-              )}
-              {m.code === CASH && !wholesale && (
-                <div className="no-pay__note">
-                  {draft.cashManual ? <IconPencil /> : <IconBolt />}
-                  {t(draft.cashManual ? 'new.cashManual' : 'new.cashAuto')}
+                  {usdSom > 0n ? t('new.usdToSom', { sum: formatSum(usdSom) }) : ''}
                 </div>
               )}
             </div>

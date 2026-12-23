@@ -10,7 +10,6 @@ export const customFieldsSettingsSections: ReadonlyArray<{
   path: string;
   titleKey: string;
   descriptionKey: string;
-  introKey?: string;
   permission: Permission;
   group: 'clientsTeam';
 }> = [
@@ -18,7 +17,6 @@ export const customFieldsSettingsSections: ReadonlyArray<{
     path: '/settings/custom-fields',
     titleKey: 'customFields:title',
     descriptionKey: 'customFields:sectionDescription',
-    introKey: 'customFields:intro',
     permission: 'settings.manage',
     group: 'clientsTeam',
   },

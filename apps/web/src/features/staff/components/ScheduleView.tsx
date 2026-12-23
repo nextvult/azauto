@@ -5,7 +5,7 @@ import { Button, Field, Input, Tabs, toast } from '@/ui';
 import type { ScheduleDemo, ScheduleMember } from '../demo';
 import { Ico } from '../icons';
 import { staffKeys } from '../keys';
-import { Avatar, LegendItem, Section } from './parts';
+import { Avatar, Section } from './parts';
 
 type Mode = 'week' | 'month';
 const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -63,17 +63,10 @@ export function ScheduleView({ demo }: { demo: ScheduleDemo }) {
 
   return (
     <>
-      <p className="st-hint">
-        <Ico name="info" />
-        <span>
-          {t('schedule.help')} <b>{t('schedule.helpOff')}</b> {t('schedule.helpOffText')}
-        </span>
-      </p>
       <div className="st-joy">
         <Section
           icon="kalendar"
           title={t('schedule.title')}
-          hint={t('schedule.hint')}
           actions={
             <Tabs
               variant="segment"
@@ -88,13 +81,6 @@ export function ScheduleView({ demo }: { demo: ScheduleDemo }) {
                 { value: 'month', label: t('schedule.month') },
               ]}
             />
-          }
-          footer={
-            <div className="st-legend">
-              <LegendItem tone="work">{t('schedule.legendWork')}</LegendItem>
-              <LegendItem tone="rest">{t('schedule.legendOff')}</LegendItem>
-              <LegendItem tone="today">{t('schedule.legendToday')}</LegendItem>
-            </div>
           }
         >
           <div className="st-tb">
@@ -282,7 +268,6 @@ function MemberForm({ member, demo }: { member: ScheduleMember; demo: ScheduleDe
         </span>
         <div className="st-sec__name">
           <h3 id="st-form-name">{member.name}</h3>
-          <p>{t('schedule.form.hint')}</p>
         </div>
       </div>
       <form
@@ -313,11 +298,7 @@ function MemberForm({ member, demo }: { member: ScheduleMember; demo: ScheduleDe
             />
           </Field>
         </div>
-        <Field
-          label={t('schedule.form.norm')}
-          error={errors.norm}
-          hint={t('schedule.form.normHint', { min: defaultNorm > 0 ? defaultNorm : 540 })}
-        >
+        <Field label={t('schedule.form.norm')} error={errors.norm}>
           <Input
             className="st-numin"
             inputMode="numeric"
@@ -355,12 +336,11 @@ function MemberForm({ member, demo }: { member: ScheduleMember; demo: ScheduleDe
               <li className="st-muted">{t('schedule.form.noDaysOff')}</li>
             )}
           </ul>
-          <p className="st-field-hint">{t('schedule.form.daysOffHint')}</p>
         </div>
       </form>
       <div className="st-sec__foot">
         {/* Sozlamalarda oylik stavkalari bo'limi hali yo'q — noto'g'ri sahifaga olib bormaymiz. */}
-        <span className="st-link" aria-disabled="true" title={t('schedule.form.ratesSoon')}>
+        <span className="st-link" aria-disabled="true">
           {t('schedule.form.rates')}
         </span>
         <Button variant="soft" className="st-ml-auto" type="submit" form="st-schedule-form">

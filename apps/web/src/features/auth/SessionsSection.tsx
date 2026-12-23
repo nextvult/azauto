@@ -88,11 +88,6 @@ export function SessionsSection(props: { enabled: boolean }): ReactNode {
                       date: formatDate(s.lastUsedAt, { locale, timeZone }),
                     })}
                   </div>
-                  {s.current && (
-                    <div className="account-sessions__meta">
-                      {t('account:sessions.currentHint')}
-                    </div>
-                  )}
                 </div>
                 {!s.current && (
                   <Button

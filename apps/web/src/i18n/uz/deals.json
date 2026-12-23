@@ -84,8 +84,6 @@
       "commentTooLong": "Izoh juda uzun (1000 belgigacha)",
       "productTextTooLong": "Tovar nomi juda uzun (500 belgigacha)"
     },
-    "description": "Sababni belgilang — murojaat «Olmadi» ga o'tadi.",
-    "group": "Sabab va izoh",
     "commentPlaceholder": "Qo'shimcha izoh"
   },
   "spam": {
@@ -117,7 +115,6 @@
   "amount": {
     "title": "Summa: {{name}}",
     "amount": "Summa",
-    "hint": "Bo'sh qoldirilsa summa olib tashlanadi",
     "submit": "Summani saqlash",
     "done": "Summa saqlandi",
     "validation": {
@@ -141,24 +138,13 @@
       "vehicleModel": "Mashina modeli 100 belgigacha",
       "vehicleTypeCode": "Mashina turi noto'g'ri"
     },
-    "description": "Mijoz qo'shiladi, murojaati doskaning 1-bosqichiga tushadi.",
     "groupContact": "Aloqa",
     "groupVehicle": "Avtomobil",
     "phonePlaceholder": "+998 __ ___ __ __",
     "namePlaceholder": "Mijoz ismi",
     "vehicleModelPlaceholder": "Masalan: Cobalt 2019"
   },
-  "description": "Murojaatdan sotuvgacha: kartochkani sudrab keyingi bosqichga o'tkazing",
-  "legend": {
-    "hintPre": "Ism bosilsa",
-    "hintTarget": "mijoz kartasi",
-    "hintPost": "ochiladi"
-  },
-  "form": {
-    "requiredNote": "— to'ldirish shart"
-  },
   "board": {
-    "searchNoMatch": "«{{q}}» bo'yicha hech narsa topilmadi",
-    "searchNoMatchHint": "Qidiruvda kamida 2 ta harf yoki raqam bo'lsin"
+    "searchNoMatch": "«{{q}}» bo'yicha hech narsa topilmadi"
   }
 }

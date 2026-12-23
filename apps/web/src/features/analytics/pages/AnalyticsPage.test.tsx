@@ -58,7 +58,6 @@ describe('Analitika sahifalari', () => {
     await user.click(within(period).getByRole('button', { name: '7 kun' }));
     expect(screen.getByLabelText('Boshlanish sanasi')).toHaveValue('2026-12-09');
     expect(screen.getByLabelText('Tugash sanasi')).toHaveValue('2026-12-15');
-    expect(screen.getByText('9–15 dekabr, Dona')).toBeInTheDocument();
     const pages = screen.getByRole('navigation', { name: 'Analitika sahifalari' });
     expect(within(pages).getByRole('link', { name: 'Savdo' })).toHaveAttribute(
       'href',
@@ -66,7 +65,8 @@ describe('Analitika sahifalari', () => {
     );
 
     await user.click(within(period).getByRole('button', { name: 'Bugun' }));
-    expect(screen.getByText('15-dekabr, Dona')).toBeInTheDocument();
+    expect(screen.getByLabelText('Boshlanish sanasi')).toHaveValue('2026-12-15');
+    expect(screen.getByLabelText('Tugash sanasi')).toHaveValue('2026-12-15');
   });
 
   it('URL query filtrni tiklaydi: savdo sahifasi 7 kun bilan ochiladi', async () => {
@@ -145,7 +145,7 @@ describe('Analitika sahifalari', () => {
     expect(to).toHaveAttribute('aria-invalid', 'true');
     await user.tab();
     expect(await screen.findAllByText("Sana oralig'ini tekshiring")).toHaveLength(1);
-    expect(screen.getByText('1–15 dekabr, Dona')).toBeInTheDocument();
+    expect(screen.getByLabelText('Boshlanish sanasi')).toHaveValue('2026-12-01');
   });
 
   it("filtr raqamlarni o'zgartiradi: «Bugun», xodim va «Optom» boshqa natija beradi", async () => {

@@ -2,10 +2,6 @@
   "title": "Vazifalar",
   "page": {
     "new": "Yangi vazifa",
-    "hint": "Bugun kimga qo'ng'iroq qilish va nima qilish kerakligi shu yerda. Bajarilganini belgilang.",
-    "helpBefore": "Katakchani belgilasangiz vazifa ",
-    "helpStrong": "bajarilgan",
-    "helpAfter": " hisoblanadi. Soat tugmasi vazifani keyinga suradi.",
     "emptyFiltered": "Tanlangan filtr bo'yicha ochiq vazifa yo'q"
   },
   "filters": {
@@ -18,7 +14,6 @@
     "recontact": "Qayta aloqa",
     "doneCount": "Bajarilganlar",
     "done": "Bajarilgan vazifalar",
-    "label": "Filtr",
     "searchPlaceholder": "Mijoz yoki vazifa",
     "clear": "Filtrni tozalash"
   },
@@ -29,12 +24,7 @@
     "count": "{{n}} ta vazifa",
     "more": "Yana ko'rsatish ({{n}})",
     "empty": "Vazifa yo'q",
-    "tabs": "Vazifa ustunlari",
-    "hint": {
-      "overdue": "Birinchi bo'lib shularni bajaring.",
-      "today": "{{day}}-{{month}}, {{weekday}}.",
-      "upcoming": "Ertadan boshlab rejalashtirilganlar."
-    }
+    "tabs": "Vazifa ustunlari"
   },
   "due": {
     "today": "bugun {{time}}",
@@ -84,10 +74,8 @@
   "dialog": {
     "createTitle": "Yangi vazifa",
     "editTitle": "Vazifa va keyingi aloqa",
-    "description": "Mijozga keyingi aloqani belgilang. Qo'lda qo'yilgan sana ustun turadi.",
     "client": "Mijoz",
     "clientChange": "O'zgartirish",
-    "clientHint": "Ismi, raqami yoki telefoni (kamida 2 belgi)",
     "clientNone": "Mijoz topilmadi",
     "clientResults": "Topilgan mijozlar",
     "complete": "Bajarildi",
@@ -117,7 +105,6 @@
       "in3days": "3 kundan keyin",
       "nextWeek": "Keyingi hafta"
     },
-    "followUpHint": "Keyingi aloqa uchun mavjud vazifa yangilanadi, ortiqchalari «takror» deb yopiladi.",
     "replaceWarning": "Bu mijozda ochiq aloqa vazifasi bor: «{{text}}», muddati {{due}}. Yangi vazifa ochilmaydi — o'sha vazifa yangilanadi: muddat, matn va mas'ul shu oynadagi qiymatlarga almashadi.",
     "replaceWarningOwner": "Bu mijozda ochiq aloqa vazifasi bor: «{{text}}», mas'ul {{owner}}, muddati {{due}}. Yangi vazifa ochilmaydi — o'sha vazifa yangilanadi: muddat, matn va mas'ul shu oynadagi qiymatlarga almashadi.",
     "replaceNoText": "matnsiz"
@@ -143,7 +130,6 @@
     "resultPlaceholder": "Natijani tanlang",
     "comment": "Izoh",
     "nextDue": "Keyingi aloqa sanasi",
-    "nextDueHint": "Berilsa, yangi vazifa qo'yiladi",
     "submit": "Bajarildi"
   },
   "bulk": {
@@ -168,14 +154,12 @@
     "empty": "Bajarilgan vazifa yo'q",
     "more": "Yana yuklash",
     "emptySearch": "«{{q}}» bo'yicha hech narsa topilmadi",
-    "emptyFiltered": "Tanlangan filtr bo'yicha bajarilgan vazifa yo'q",
-    "emptySearchHint": "Boshqa so'z bilan qidiring yoki filtrni tozalang."
+    "emptyFiltered": "Tanlangan filtr bo'yicha bajarilgan vazifa yo'q"
   },
   "main": {
     "none": "Vazifa yo'q",
     "open": "Asosiy vazifa: {{due}}",
-    "create": "Vazifa qo'yish",
-    "legendNext": "Keyingi vazifa"
+    "create": "Vazifa qo'yish"
   },
   "autoLine": {
     "awaitingReply": "Mijoz javob bermadi — tekshiring",
@@ -227,33 +211,9 @@
     "11": "noy",
     "12": "dek"
   },
-  "monthsLong": {
-    "1": "yanvar",
-    "2": "fevral",
-    "3": "mart",
-    "4": "aprel",
-    "5": "may",
-    "6": "iyun",
-    "7": "iyul",
-    "8": "avgust",
-    "9": "sentabr",
-    "10": "oktabr",
-    "11": "noyabr",
-    "12": "dekabr"
-  },
-  "weekdays": {
-    "0": "yakshanba",
-    "1": "dushanba",
-    "2": "seshanba",
-    "3": "chorshanba",
-    "4": "payshanba",
-    "5": "juma",
-    "6": "shanba"
-  },
   "side": {
     "label": "Qo'shimcha ma'lumot",
-    "overdueByOwner": "Xodimlar bo'yicha muddati o'tganlar",
-    "overdueHint": "Vazifa vaqti kelganda egasiga bildirishnoma boradi."
+    "overdueByOwner": "Xodimlar bo'yicha muddati o'tganlar"
   },
   "pages": {
     "label": "Vazifalar bo'limlari",
@@ -262,7 +222,6 @@
     "team": "Xodimlar bo'yicha"
   },
   "team": {
-    "hint": "Har xodimning muddati o'tgan vazifalari soni. Kimga yordam kerakligini shu yerda ko'rasiz.",
     "empty": "Xodimlar yo'q",
     "noAccess": "Xodimlar ro'yxatini ko'rishga ruxsat yo'q"
   }

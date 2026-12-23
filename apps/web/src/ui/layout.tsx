@@ -7,7 +7,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 export type SectionProps = {
   /** Sarlavha oldidagi ikonka (30 px kvadratcha, neytral). */
   icon?: ReactNode;
-  /** `h3` (sahifa `h1` TopBar'da, `PageHeader` — `h2`). Yonida `Badge` bo'lishi mumkin. */
+  /** `h3` (sahifa nomi — faqat TopBar'da `h1`, F.1.5). Yonida `Badge` bo'lishi mumkin. */
   title?: ReactNode;
   /** Sarlavha ostidagi izoh (12.5 px). */
   hint?: ReactNode;

@@ -115,19 +115,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Sahifa tepasi: chapda tablar, o'ngda amallar; ostida chiziq (maket `.tabs` border-bottom). */
-.deal-page-head,
-.unsorted-page__header {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-}
-.deal-page-head > .unsorted-switch,
-.unsorted-page__header > .unsorted-switch {
-  flex: 1 1 auto;
-}
-
 /* ---------- Amal oynalari (Sotildi / Olmadi / Spam / Summa / Qayta ochish) ---------- */
 .deal-form {
   display: flex;
@@ -229,22 +216,6 @@
   .unsorted-switch__link .deal-ico {
     display: none;
   }
-}
-
-/* Oyna izohi (maket `.modal-bosh .card-izoh`) — ui Dialog'da `description` yo'q, forma tepasida. */
-/* Maket `.card-izoh.muted` — 14 px izoh. */
-.deal-dialog-desc-md {
-  font-size: var(--font-size-md);
-}
-/* Oyoqdagi «* — to'ldirish shart» (maket `.ym-majb`). */
-.deal-form-required {
-  margin-right: auto;
-  align-self: center;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-.deal-form-required > span {
-  color: var(--color-attention-text);
 }
 
 /* Sabab ro'yxati (maket `#modal-olmadi .ol-sabab`): radio qatorlar, tanlangani urg'uli. */

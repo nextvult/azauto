@@ -241,7 +241,6 @@ export default function UsersPage() {
               {t('list.caption')}
               {!list.hasNextPage && list.data && <Badge>{p.users.length}</Badge>}
             </h2>
-            <p className="settings-card__hint">{t('list.hint')}</p>
           </div>
         </header>
         <div role="search" className="users-filters">

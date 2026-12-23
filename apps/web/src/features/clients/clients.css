@@ -21,27 +21,9 @@
   min-width: 0;
   margin-bottom: 12px;
 }
-.clients-tabs__title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-bold);
-}
-.clients-tabs__title .clients-icon {
-  color: var(--color-text-muted);
-}
 .clients-tabs .ui-tabs {
   min-width: 0;
   max-width: 100%;
-}
-/* Sarlavha bilan tablar bir qatorga sig'masa (1024px), sarlavha o'z qatorida qoladi — maketdagidek.
-   Tablar 5 ta va sanoq joyi oldindan band, shuning uchun kenglik yuklanishda o'zgarmaydi (CLS 0). */
-@media (max-width: 1279px) {
-  .clients-tabs__title {
-    flex-basis: 100%;
-  }
 }
 /* Yashirin gorizontal aylantirish o'rniga keyingi qatorga o'tadi: 1024px da oxirgi tablar ko'rinmay
    qolardi (jonli sinov Y1), telefonda esa 5 tadan 3 tasi ekrandan tashqarida edi (B-12) — endi hamma
@@ -66,21 +48,6 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-}
-.clients-filters__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding-right: 10px;
-  margin-right: 2px;
-  border-right: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-bold);
-}
-.clients-filters__label .clients-icon {
-  color: var(--color-text-muted);
 }
 .clients-filters__search {
   flex: 1 1 240px;
@@ -534,10 +501,6 @@
 .clients-merge-card[data-primary='true'] {
   border-color: var(--color-accent-text);
   background: var(--color-accent-soft);
-}
-/* Maket `.card-izoh.muted` («Yangi mijoz») — 14 px izoh. */
-.clients-dialog-desc-md {
-  font-size: var(--font-size-md);
 }
 .clients-form {
   display: flex;

@@ -3,7 +3,6 @@
   "loading": "Yuklanmoqda…",
   "notFound": {
     "title": "Suhbat topilmadi",
-    "description": "Suhbat o'chirilgan yoki uni ko'rishga ruxsatingiz yo'q.",
     "back": "Suhbatlar ro‘yxatiga"
   },
   "history": "Xabarlar tarixi",
@@ -155,15 +154,14 @@
     "ADMIN_NOTE": "Admin izohi"
   },
   "placeholder": {
-    "message": "Xabar yozing…   /  — tayyor javoblar",
-    "note": "Faqat xodimlar ko'radi · @Ism — belgilash",
-    "adminNote": "Faqat adminlar ko'radi · @Ism — belgilash"
+    "message": "Xabar yozing…",
+    "note": "Izoh yozing…",
+    "adminNote": "Izoh yozing…"
   },
   "input": "Xabar matni",
   "send": {
     "message": "Yuborish",
-    "note": "Saqlash",
-    "hint": "Enter — yuborish, Shift+Enter — yangi qator"
+    "note": "Saqlash"
   },
   "target": {
     "label": "Qaysi kanal orqali",
@@ -203,13 +201,7 @@
   "cardOpen": "Mijoz kartasi",
   "starred": "Muhim",
   "dealNumber": "№{{number}}",
-  "popup": {
-    "pick": "tanlash",
-    "insert": "qo'yish",
-    "close": "yopish"
-  },
   "embedded": {
-    "title": "Yozishma",
-    "hint": "Hamma kanaldagi xabar va qo'ng'iroqlar bitta lentada"
+    "title": "Yozishma"
   }
 }

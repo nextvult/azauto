@@ -163,7 +163,6 @@ export default function QuickRepliesPage() {
         </span>
         <div className="quick-replies__intro">
           <h2 id="quick-replies-title">{t('quickReplies.heading')}</h2>
-          <p className="quick-replies__description">{t('quickReplies.description')}</p>
         </div>
         <Can permission="templates.manage">
           <Button variant="primary" onClick={() => setDialog({ kind: 'form', id: null })}>
@@ -191,10 +190,9 @@ export default function QuickRepliesPage() {
               {t('quickReplies.listTitle')}
               <Badge>{items.length}</Badge>
             </h3>
-            <p>{t('quickReplies.listHint')}</p>
           </div>
           {items.length === 0 ? (
-            <EmptyState title={t('quickReplies.empty')} description={t('quickReplies.emptyHint')} />
+            <EmptyState title={t('quickReplies.empty')} />
           ) : (
             <ul ref={listRef} className="quick-replies__list" aria-label={t('quickReplies.title')}>
               {items.map(row)}

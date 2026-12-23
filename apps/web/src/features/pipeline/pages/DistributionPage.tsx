@@ -95,7 +95,6 @@ export default function DistributionPage() {
                     <PipelineIcon name="sort" />
                     {t('distribution.modeTitle')}
                   </h2>
-                  <p className="settings-card__hint">{t('distribution.modeHintShort')}</p>
                 </div>
               </header>
               <div className="distribution-mode">
@@ -111,16 +110,12 @@ export default function DistributionPage() {
                         name="distribution-mode"
                         value={m}
                         checked={data.mode === m}
-                        aria-describedby={`distribution-mode-${m}`}
                         onChange={() => change({ mode: m })}
                       />
                       <span className="distribution-mode__text">
                         <span className="distribution-mode__name">
                           <PipelineIcon name={MODE_ICONS[m]} />
                           {t(`distribution.modes.${m}`)}
-                        </span>
-                        <span id={`distribution-mode-${m}`} className="distribution-mode__hint">
-                          {t(`distribution.modeHint.${m}`)}
                         </span>
                       </span>
                     </label>
@@ -141,9 +136,6 @@ export default function DistributionPage() {
                     <PipelineIcon name="staff" />
                     {t('members.title')}
                   </h2>
-                  <p className="settings-card__hint">
-                    {data.mode === 'FIRST_REPLY' ? t('members.firstReplyNote') : t('members.hint')}
-                  </p>
                 </div>
                 {canManageUsers && (
                   <Link to="/settings/users" className="distribution-link">

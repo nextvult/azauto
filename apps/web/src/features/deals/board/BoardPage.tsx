@@ -32,7 +32,7 @@ import {
 } from '../actions/DealDialogs';
 import { useMarkUnread } from '../actions/mutations';
 import { QuickAddClientDialog } from '../actions/QuickAddClientDialog';
-import { BoardIcon, InfoIcon, UserPlusIcon } from '../icons';
+import { UserPlusIcon } from '../icons';
 import { DealsViewSwitch } from '../unsorted/components/DealsViewSwitch';
 import type { BoardColumnBlock, DealCard } from '../types';
 import { BoardActionsProvider, type BoardActions, type DealActionKind } from './BoardContext';
@@ -42,7 +42,6 @@ import { BoardToolbar } from './BoardToolbar';
 import { filtersFromSearch, URL_PARAMS } from './filters';
 import { useBoardQuery, useStageMove } from './queries';
 import { useBoardDnd } from './useBoardDnd';
-import { useBoardSlots } from './slots';
 import './board.css';
 
 const DIALOGS: Record<DealActionKind, typeof WinDialog> = {
@@ -73,7 +72,6 @@ export default function BoardPage() {
   const stagesQuery = usePipelineStagesQuery(segment);
   const settings = usePublicSettingsQuery();
   const board = useBoardQuery(filters);
-  const { Legend } = useBoardSlots();
   // `mutate` barqaror (TanStack): kontekst har renderda yangilanmasin, kartochkalar memo'si saqlansin.
   const { mutate: moveMutate } = useStageMove();
   const { mutate: markUnreadMutate } = useMarkUnread();
@@ -145,12 +143,7 @@ export default function BoardPage() {
   } else if (stages.length === 0) {
     body = <EmptyState title={t('noStages')} />;
   } else if (searchNoMatch) {
-    body = (
-      <EmptyState
-        title={t('board.searchNoMatch', { q: rawQ.slice(0, 100) })}
-        description={t('board.searchNoMatchHint')}
-      />
-    );
+    body = <EmptyState title={t('board.searchNoMatch', { q: rawQ.slice(0, 100) })} />;
   } else {
     const closed: Array<[string, BoardColumnBlock | undefined, string]> = filters.includeClosed
       ? [
@@ -204,46 +197,25 @@ export default function BoardPage() {
     <BoardActionsProvider value={actions}>
       <div className="deal-page">
         <PageHeader
-          icon={<BoardIcon />}
-          title={t('title')}
-          description={t('description')}
           actions={
             <Button variant="primary" onClick={() => setQuickAdd(true)}>
               <UserPlusIcon />
               {t('quickAdd.open')}
             </Button>
           }
-        />
-        <div className="deal-page-head">
+        >
           <DealsViewSwitch
             current="board"
             unsortedCount={data?.unsortedCount}
             unsortedLabel={data ? t('unsortedLink', { count: data.unsortedCount }) : undefined}
           />
-        </div>
+        </PageHeader>
         <BoardToolbar
           canFilterOwner={canFilterOwner}
           noTaskCount={data?.noTaskCount}
           closed={data?.closed}
         />
         {body}
-        {!board.isError && !stagesQuery.isError && (stagesQuery.isPending || stages.length > 0) && (
-          <div className="deal-legend">
-            <p className="deal-legend__items" aria-hidden="true">
-              <span className="deal-legend__item">
-                <span className="deal-card-reply" />
-                {t('card.needsReply')}
-              </span>
-              {Legend && <Legend />}
-            </p>
-            <p className="deal-legend__hint">
-              <InfoIcon />
-              <span>
-                {t('legend.hintPre')} <b>{t('legend.hintTarget')}</b> {t('legend.hintPost')}
-              </span>
-            </p>
-          </div>
-        )}
       </div>
       {ActionDialog && dialog && (
         <ActionDialog open={dialogOpen} card={dialog.card} onClose={() => setDialog(null)} />

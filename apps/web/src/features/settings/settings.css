@@ -56,29 +56,6 @@ a.settings-layout__back {
 a.settings-layout__back:hover {
   background: var(--color-surface-3);
 }
-.settings-layout__title {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  min-width: 0;
-}
-.settings-layout__title h2 {
-  flex: none;
-  margin: 0;
-  color: var(--color-text);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-heading);
-  line-height: var(--line-height-tight);
-}
-.settings-layout__hint {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .settings-layout__actions {
   display: flex;
   flex: none;
@@ -338,36 +315,6 @@ a.settings-layout__back:hover {
   margin-bottom: 18px;
   min-width: 0;
 }
-.settings-head__icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--color-surface-2);
-  color: var(--color-text-secondary);
-}
-.settings-head__icon .ui-icon {
-  width: 20px;
-  height: 20px;
-}
-.settings-head__text {
-  flex: 1;
-  min-width: 0;
-}
-.settings-head__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  color: var(--color-text);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-heading);
-  line-height: var(--line-height);
-  letter-spacing: -0.01em;
-}
 .settings-head__badge:empty,
 .settings-head__actions:empty {
   display: none;
@@ -376,19 +323,17 @@ a.settings-layout__back:hover {
   display: inline-flex;
   letter-spacing: 0;
 }
-.settings-head__intro {
-  max-width: 720px;
-  margin: 3px 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
-  line-height: var(--line-height);
-}
 .settings-head__actions {
   display: flex;
   flex: none;
   align-items: center;
   gap: var(--space-2);
   margin-left: auto;
+}
+/* Bo'sh qatorlar joy egallamasin (sarlavha va izoh yo'q, F.1.5). */
+.settings-head:not(:has(> :not(:empty))),
+.settings-layout__header:not(:has(a)):has(> .settings-layout__actions:empty) {
+  display: none;
 }
 
 /* ---------- Umumiy qolip: kartochka ---------- */
@@ -742,11 +687,7 @@ body:has(.settings-savebar) .ui-toaster {
   .settings-layout__header {
     gap: var(--space-2);
   }
-  .settings-layout__hint,
   .settings-nav__toggle-count {
-    display: none;
-  }
-  .settings-head__icon {
     display: none;
   }
   .settings-head {

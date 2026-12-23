@@ -10,8 +10,6 @@ export type FormDialogProps = {
   title: string;
   /** Sarlavha ostidagi bir qatorli izoh (maket `.modal-bosh .card-izoh`). */
   description?: string;
-  /** Izoh 14 px (maket `.card-izoh.muted`: «Olmadi», «Yangi murojaat»); standart 12.5 px. */
-  descriptionMd?: boolean;
   /** Kenglik (px): maket `modal-sm` 420, «Olmadi» 460, «Yangi murojaat» 560. */
   width?: 420 | 460 | 560;
   onClose: () => void;
@@ -23,8 +21,6 @@ export type FormDialogProps = {
   submitVariant?: ButtonVariant;
   /** Tasdiqlash tugmasida belgi (maket: «Saqlash», «Murojaatni yopish» — `i-check`). */
   submitIcon?: boolean;
-  /** Oyoqda chapda «* — to'ldirish shart» (maket `.ym-majb`). */
-  requiredNote?: boolean;
   /**
    * Forma o'zgargan (`formState.isDirty`): Esc, fon, «×» va «Bekor qilish» avval tasdiq so'raydi
    * (`ui/Dialog` `dirty`). Muvaffaqiyatli saqlashdan keyin `onClose` tasdiqsiz chaqiriladi.
@@ -38,7 +34,6 @@ export type FormDialogProps = {
 /** Amal oynasi: forma + «Bekor qilish» / amal tugmasi (band holati bilan). */
 export function FormDialog(p: FormDialogProps) {
   const { t } = useTranslation('common');
-  const { t: td } = useTranslation('deals');
   const formId = useId();
   // Bir tick ichida ikki marta yuborishdan himoya: `isSubmitting` (tugma band) keyingi renderda
   // keladi, shu oraliqda ikkinchi `submit` hodisasi ikkinchi so'rovni yuborardi.
@@ -60,23 +55,12 @@ export function FormDialog(p: FormDialogProps) {
       open={p.open ?? true}
       onClose={p.onClose}
       title={p.title}
-      description={
-        p.description && p.descriptionMd ? (
-          <span className="deal-dialog-desc-md">{p.description}</span>
-        ) : (
-          p.description
-        )
-      }
+      description={p.description}
       {...(p.width ? { width: p.width } : {})}
       dirty={p.dirty ?? false}
       closeRef={closeRef}
       footer={
         <>
-          {p.requiredNote && (
-            <span className="deal-form-required">
-              <span aria-hidden="true">*</span> {td('form.requiredNote')}
-            </span>
-          )}
           <Button onClick={() => closeRef.current?.()}>{t('cancel')}</Button>
           <Button
             type="submit"

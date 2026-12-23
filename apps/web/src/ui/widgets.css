@@ -620,41 +620,12 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
-  min-height: 56px;
-  margin-bottom: 18px;
+  gap: var(--space-2);
+  margin-bottom: 14px;
 }
-.ui-page-header__icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 1px solid var(--color-border);
-  border-radius: 11px;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-  color: var(--color-accent-text);
-}
-.ui-page-header__icon > svg {
-  width: 21px;
-  height: 21px;
-}
-.ui-page-header__text {
-  flex: 1 1 280px;
+.ui-page-header__start {
+  flex: 1 1 auto;
   min-width: 0;
-}
-.ui-page-header h2 {
-  margin: 0;
-  font-size: var(--font-size-page);
-  font-weight: var(--font-weight-heading);
-  line-height: var(--line-height-tight);
-  letter-spacing: -0.012em;
-}
-.ui-page-header p {
-  margin: 3px 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-md);
 }
 .ui-page-header__actions {
   display: flex;
@@ -662,11 +633,6 @@
   align-items: center;
   gap: var(--space-2);
   margin-left: auto;
-}
-@media (max-width: 680px) {
-  .ui-page-header h2 {
-    font-size: var(--font-size-xl);
-  }
 }
 /* Yuklanish skeleti */
 .ui-skeleton {

@@ -1,7 +1,6 @@
 {
   "title": "Aralashuvlar jurnali",
   "sectionDescription": "Boshqa xodimning mijoziga kim, qachon va qaysi sabab bilan yozgani",
-  "description": "Boshqa xodimning mijoziga kim, qachon, qaysi sabab bilan yozgani yoki qo'ng'iroqni ko'targani. Mas'ul o'zgarmaydi. Mijoz nomi bosilsa, kartasi ochiladi.",
   "loading": "Jurnal yuklanmoqda…",
   "loadMore": "Yana yuklash",
   "columns": {
@@ -49,10 +48,7 @@
   },
   "empty": {
     "title": "Hozircha aralashuv yo'q",
-    "hint": "Xodim boshqa xodimning mijoziga sabab bilan yozsa, shu yerda ko'rinadi.",
-    "filtered": "Bu filtrlar bo'yicha yozuv topilmadi",
-    "filteredHint": "Filtrlarni o'zgartiring yoki tozalang."
+    "filtered": "Bu filtrlar bo'yicha yozuv topilmadi"
   },
-  "journal": "Jurnal",
-  "journalHint": "Faqat ko'rish uchun · yangilari tepada"
+  "journal": "Jurnal"
 }

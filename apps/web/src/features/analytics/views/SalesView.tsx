@@ -25,26 +25,7 @@ export function SalesView({ view }: { view: AnalyticsView }) {
   const best = daily.current.length ? daily.current.indexOf(Math.max(...daily.current)) : -1;
   return (
     <div className="an-grid">
-      <Card
-        icon="chart"
-        className="an-span-8 an-daily"
-        title={t('daily.title')}
-        description={t('daily.description')}
-        actions={
-          <div className="an-legend-inline">
-            <span>
-              <i className="an-legend-line" />
-              <span>{range}</span>
-              {`\u00a0${t('daily.current')}`}
-            </span>
-            <span>
-              <i className="an-legend-line an-legend-line--prev" />
-              {rangeLabel(t, daily.previousRange.from, daily.previousRange.to)}{' '}
-              {t('daily.previous')}
-            </span>
-          </div>
-        }
-      >
+      <Card icon="chart" className="an-span-8 an-daily" title={t('daily.title')}>
         <div className="an-card__body an-daily__body">
           <div className="an-daily__scroll">
             <DailyChart

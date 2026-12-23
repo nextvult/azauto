@@ -22,7 +22,6 @@ export function ExtraTab({ defs, form, serverErrors }: ExtraTabProps) {
         <h4 id={id} className="client-card__block-title">
           <ClientsIcon name="tag" />
           {t('section.customFields')}
-          <span className="client-card__block-note">{t('section.customFieldsNote')}</span>
         </h4>
         <div className="client-card__rows">
           {defs.map((def) => {

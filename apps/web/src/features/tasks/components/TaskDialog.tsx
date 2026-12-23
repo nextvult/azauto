@@ -371,7 +371,6 @@ function TaskForm({
         open={open}
         onClose={onClose}
         title={title}
-        description={taskId ? undefined : t('dialog.description')}
         width={520}
         dirty={!readOnly && (formState.isDirty || (!editing && client !== null))}
         closeRef={closeRef}
@@ -551,7 +550,6 @@ function TaskForm({
                 {!task.result && !task.resultComment && <EmptyState title={t('dialog.noResult')} />}
               </div>
             )}
-            {!readOnly && <p className="task-dialog-hint">{t('dialog.followUpHint')}</p>}
             {settings.isError && <Banner tone="warning">{t('dialog.settingsFailed')}</Banner>}
           </form>
         )}

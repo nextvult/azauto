@@ -144,11 +144,7 @@ function CompleteBody({ open, onClose, task, onDone }: CompleteTaskDialogProps) 
             onChange={(e) => setComment(e.target.value)}
           />
         </Field>
-        <Field
-          label={t('complete.nextDue')}
-          hint={t('complete.nextDueHint')}
-          error={errors.nextDueAt}
-        >
+        <Field label={t('complete.nextDue')} error={errors.nextDueAt}>
           <Input
             type="datetime-local"
             value={nextDue}

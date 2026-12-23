@@ -12,26 +12,11 @@ const pctWidth = (part: number, whole: number): CSSProperties => ({
 });
 
 /** «Xulosa va maslahat» — 2 ustunli ro'yxat. */
-export function Insights({
-  insights,
-  context,
-}: {
-  insights: AnalyticsReport['insights'];
-  context: string;
-}) {
+export function Insights({ insights }: { insights: AnalyticsReport['insights'] }) {
   const { t } = useTranslation('analytics');
   const { locale } = useLocale();
   return (
-    <Card
-      icon="bolt"
-      className="an-insights-card"
-      title={t('insights.title')}
-      description={
-        <>
-          {t('insights.description')} <span>{context}</span>
-        </>
-      }
-    >
+    <Card icon="bolt" className="an-insights-card" title={t('insights.title')}>
       <ul className="an-insights">
         {insights.map((it, i) => (
           <li key={i}>
@@ -79,31 +64,7 @@ export function Funnel({
     </li>
   );
   return (
-    <Card
-      icon="filter"
-      className={span}
-      title={t('funnel.title')}
-      description={t('funnel.description', { total: num(funnel.total, locale) })}
-      footer={
-        <div className="an-foot-text">
-          <div className="an-legend-row">
-            <span>
-              <i className="an-legend-dot an-legend-dot--accent" />
-              {t('funnel.inProgress')}
-            </span>
-            <span>
-              <i className="an-legend-dot an-legend-dot--success" />
-              {t('funnel.won')}
-            </span>
-            <span>
-              <i className="an-legend-dot an-legend-dot--attention" />
-              {t('funnel.lost')}
-            </span>
-          </div>
-          {t('funnel.hint')}
-        </div>
-      }
-    >
+    <Card icon="filter" className={span} title={t('funnel.title')}>
       <div className="an-card__body">
         <ul className="an-funnel">
           {funnel.stages.map((s, i) => row(s, `an-funnel__bar--t${Math.min(i + 1, 5)}`))}
@@ -142,19 +103,6 @@ export function Sources({
       icon="pin"
       className={span}
       title={t('sources.title')}
-      description={t('sources.description')}
-      actions={
-        <div className="an-legend-inline">
-          <span>
-            <i className="an-legend-sq an-legend-sq--soft" />
-            {t('sources.leads')}
-          </span>
-          <span>
-            <i className="an-legend-sq" />
-            {t('sources.sold')}
-          </span>
-        </div>
-      }
       footer={
         <div className="an-foot-text">
           {t('sources.footer', {
@@ -230,24 +178,16 @@ export function Sources({
 /** «Nega olmadi»: sabablar, eng ko'pi ajratilgan. */
 export function Reasons({
   reasons,
-  lost,
   span = 'an-span-5',
 }: {
   reasons: AnalyticsReport['reasons'];
-  lost: number;
   span?: string;
 }) {
   const { t } = useTranslation('analytics');
   const { locale } = useLocale();
   const max = Math.max(...reasons.map((r) => r.count), 1);
   return (
-    <Card
-      icon="x"
-      className={span}
-      title={t('reasons.title')}
-      description={t('reasons.description', { count: num(lost, locale) })}
-      footer={<div className="an-foot-text">{t('reasons.hint')}</div>}
-    >
+    <Card icon="x" className={span} title={t('reasons.title')}>
       <div className="an-card__body">
         <ul className="an-reasons">
           {reasons.map((r, i) => (
@@ -290,12 +230,7 @@ export function Payments({
   const { locale } = useLocale();
   const max = Math.max(...payments.map((p) => p.amount), 1);
   return (
-    <Card
-      icon="card"
-      className={span}
-      title={t('payments.title')}
-      description={t('payments.description')}
-    >
+    <Card icon="card" className={span} title={t('payments.title')}>
       <div className="an-card__body">
         <ul className="an-pay">
           {payments.map((p) => (

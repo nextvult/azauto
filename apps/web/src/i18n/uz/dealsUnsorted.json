@@ -1,6 +1,5 @@
 {
   "title": "Yangi kelganlar",
-  "description": "Hali hech kim qabul qilmagan murojaatlar · eng uzoq kutgan tepada",
   "loading": "Yangi murojaatlar yuklanmoqda…",
   "loadMore": "Yana yuklash",
   "switch": {
@@ -41,8 +40,7 @@
     "TEST": "Sinov"
   },
   "empty": {
-    "title": "Yangi murojaat yo'q",
-    "description": "Yangi murojaat kelsa, shu yerda paydo bo'ladi."
+    "title": "Yangi murojaat yo'q"
   },
   "accept": {
     "success": "Murojaat qabul qilindi: mijoz sizga biriktirildi."
@@ -60,7 +58,6 @@
     "staffPlaceholder": "Xodimni tanlang",
     "staffLoading": "Xodimlar yuklanmoqda…",
     "reason": "Sabab",
-    "reasonHint": "1–500 belgi. Mijoz tarixida saqlanadi.",
     "submit": "Biriktirish",
     "success": "Biriktirildi: {{n}} ta mijoz.",
     "nothing": "Hech narsa o'zgarmadi: mijozlar allaqachon shu xodimda.",

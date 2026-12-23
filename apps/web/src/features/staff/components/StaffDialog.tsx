@@ -30,7 +30,6 @@ export function StaffDialog({ user, onClose, onDone, open = true }: Props) {
       closeRef={closeRef}
       width={600}
       title={user ? t('dialog.editTitle', { login: user.login }) : t('dialog.createTitle')}
-      description={t('dialog.description')}
       footer={
         <>
           <Button variant="ghost" onClick={() => closeRef.current?.()}>
@@ -54,12 +53,7 @@ export function StaffDialog({ user, onClose, onDone, open = true }: Props) {
           <Ico name="foydalanuvchi" />
           {t('dialog.about')}
         </div>
-        <Field
-          label={t('dialog.name')}
-          error={f.fieldError('name')}
-          hint={t('dialog.nameHint')}
-          required
-        >
+        <Field label={t('dialog.name')} error={f.fieldError('name')} required>
           <Input
             autoComplete="off"
             placeholder={t('dialog.namePlaceholder')}
@@ -69,11 +63,7 @@ export function StaffDialog({ user, onClose, onDone, open = true }: Props) {
         <Field label={t('dialog.role')} error={f.fieldError('role')} required>
           <Select options={f.roleOptions} {...register('role')} />
         </Field>
-        <Field
-          label={t('dialog.extension')}
-          error={f.fieldError('extension')}
-          hint={t('dialog.extensionHint')}
-        >
+        <Field label={t('dialog.extension')} error={f.fieldError('extension')}>
           <Input
             className="st-numin"
             inputMode="numeric"
@@ -82,7 +72,7 @@ export function StaffDialog({ user, onClose, onDone, open = true }: Props) {
             {...register('extension')}
           />
         </Field>
-        <Field label={t('dialog.status')} hint={t('dialog.statusHint')} required>
+        <Field label={t('dialog.status')} required>
           <Select
             options={[
               { value: 'active', label: t('dialog.active') },
@@ -92,11 +82,7 @@ export function StaffDialog({ user, onClose, onDone, open = true }: Props) {
           />
         </Field>
         <div className="st-wide">
-          <Field
-            label={t('dialog.phone')}
-            error={f.fieldError('phone')}
-            hint={t('dialog.phoneHint')}
-          >
+          <Field label={t('dialog.phone')} error={f.fieldError('phone')}>
             <Input type="tel" placeholder="+998901234567" {...register('phone')} />
           </Field>
         </div>
@@ -105,12 +91,7 @@ export function StaffDialog({ user, onClose, onDone, open = true }: Props) {
           {t('dialog.access')}
         </div>
         <div className="st-wide">
-          <Field
-            label={t('dialog.login')}
-            error={f.fieldError('login')}
-            hint={t('dialog.loginHint')}
-            required
-          >
+          <Field label={t('dialog.login')} error={f.fieldError('login')} required>
             <Input
               autoComplete="off"
               placeholder={t('dialog.loginPlaceholder')}
@@ -119,12 +100,7 @@ export function StaffDialog({ user, onClose, onDone, open = true }: Props) {
           </Field>
         </div>
         <div className="st-wide">
-          <Field
-            label={t('dialog.password')}
-            error={f.fieldError('password')}
-            hint={t('dialog.passwordHint')}
-            required={!user}
-          >
+          <Field label={t('dialog.password')} error={f.fieldError('password')} required={!user}>
             {(control) => (
               <div className="st-xm__pass">
                 <Input

@@ -85,7 +85,6 @@ export function ChatView({ clientId, dealActions, embedded = false }: ChatViewPr
       <div className="chat chat--missing">
         <EmptyState
           title={t('notFound.title')}
-          description={t('notFound.description')}
           action={
             embedded ? undefined : (
               <Link

@@ -24,7 +24,6 @@ export function BottomRow({ demo, todayWeekday }: { demo: DashboardDemo; todayWe
   const short = t('weekdaysShort', { returnObjects: true }) as string[];
   const sales = demo.weeklySales;
   const max = Math.max(...sales, 1);
-  const total = sales.reduce((a, b) => a + b, 0);
   const chTotal = demo.channels.reduce((a, c) => a + c.count, 0) || 1;
 
   return (
@@ -36,7 +35,6 @@ export function BottomRow({ demo, todayWeekday }: { demo: DashboardDemo; todayWe
           </span>
           <div className="db-card__title">
             <h3 id="db-weekly-title">{t('weekly.title')}</h3>
-            <div className="db-card__hint">{t('weekly.hint', { total: comma(total) })}</div>
           </div>
         </div>
         <div className="db-card__body">
@@ -70,7 +68,6 @@ export function BottomRow({ demo, todayWeekday }: { demo: DashboardDemo; todayWe
           </span>
           <div className="db-card__title">
             <h3 id="db-channels-title">{t('channels.title')}</h3>
-            <div className="db-card__hint">{t('channels.hint', { total: chTotal })}</div>
           </div>
         </div>
         <div className="db-card__body db-channels">
@@ -100,7 +97,6 @@ export function BottomRow({ demo, todayWeekday }: { demo: DashboardDemo; todayWe
           </span>
           <div className="db-card__title">
             <h3 id="db-orders-title">{t('orders.title')}</h3>
-            <div className="db-card__hint">{t('orders.hint')}</div>
           </div>
           <div className="db-card__actions">
             <Link className="db-link" to="/orders">

@@ -6,7 +6,6 @@ import {
   type QueryKey,
 } from '@tanstack/react-query';
 import { memo, useMemo, useState, type DragEvent, type ReactNode } from 'react';
-import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, type ApiError } from '@/api/errors';
 import { useSegment } from '@/app/segmentStore';
@@ -15,7 +14,6 @@ import { NEXT_PAGE_ONCE } from '@/lib/infinite';
 import { tasksApi } from '../api';
 import type { DueContext, DuePreset } from '../due';
 import { taskKeys } from '../keys';
-import { localDay } from '../zoned';
 import type { TaskBoardColumn, TaskCardData, TaskColumnPage, TaskFilters } from '../types';
 import { IconCalendar, IconClock, IconWarning } from './icons';
 import { TASK_DRAG_TYPE, TaskCard } from './TaskCard';
@@ -60,19 +58,6 @@ const COLUMN_ICON: Record<ColumnId, () => ReactNode> = {
   today: IconCalendar,
   upcoming: IconClock,
 };
-
-/** Guruh izohi (maket `.bolim-izoh`): bugun — sana va hafta kuni kompaniya zonasida. */
-function columnHint(column: ColumnId, due: DueContext, t: TFunction): string {
-  if (column !== 'today') return t(`columns.hint.${column}`);
-  const day = localDay(due.now, due.timeZone);
-  const [y = 0, m = 1, d = 1] = day.split('-').map(Number);
-  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return t('columns.hint.today', {
-    day: d,
-    month: t(`monthsLong.${m}`),
-    weekday: t(`weekdays.${weekday}`),
-  });
-}
 
 /**
  * Doska ustuni (F.5.4): birinchi sahifa `board` javobidan; «Yana ko'rsatish» bosilganda shu
@@ -171,7 +156,6 @@ export const TaskColumn = memo(function TaskColumn({
               {data.count}
             </Badge>
           </div>
-          <p className="tasks-column__hint">{columnHint(column, due, t)}</p>
         </div>
       </header>
       {rows.length === 0 ? (

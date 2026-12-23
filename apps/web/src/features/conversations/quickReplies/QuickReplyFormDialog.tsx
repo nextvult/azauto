@@ -61,12 +61,7 @@ export function QuickReplyFormDialog({
           </Banner>
         )}
         <div className="quick-reply-form__row">
-          <Field
-            label={t('quickReplies.form.command')}
-            error={f.fieldError('command')}
-            hint={t('quickReplies.form.commandHint')}
-            required
-          >
+          <Field label={t('quickReplies.form.command')} error={f.fieldError('command')} required>
             <Input autoComplete="off" {...register('command')} />
           </Field>
           <Field label={t('quickReplies.form.name')} error={f.fieldError('name')} required>
@@ -82,11 +77,7 @@ export function QuickReplyFormDialog({
             {...register('segment')}
           />
         </Field>
-        <Field
-          label={t('quickReplies.form.textUz')}
-          error={f.fieldError('textUz')}
-          hint={t('quickReplies.form.textHint')}
-        >
+        <Field label={t('quickReplies.form.textUz')} error={f.fieldError('textUz')}>
           <Textarea rows={4} {...register('textUz')} onFocus={() => f.setTextField('textUz')} />
         </Field>
         <Field label={t('quickReplies.form.textRu')} error={f.fieldError('textRu')}>
@@ -94,7 +85,6 @@ export function QuickReplyFormDialog({
         </Field>
         <fieldset>
           <legend>{t('quickReplies.form.variables')}</legend>
-          <p>{t('quickReplies.form.variablesHint')}</p>
           <ul className="quick-reply-variables">
             {QUICK_REPLY_VARIABLES.map((name) => (
               <li key={name}>
@@ -111,7 +101,6 @@ export function QuickReplyFormDialog({
         </fieldset>
         <fieldset>
           <legend>{t('quickReplies.form.channels')}</legend>
-          <p>{t('quickReplies.form.channelsHint')}</p>
           {CHANNELS.map((c) => (
             <Checkbox key={c} label={t(`channels.${c}`)} value={c} {...register('channels')} />
           ))}

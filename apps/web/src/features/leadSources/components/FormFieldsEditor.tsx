@@ -64,12 +64,7 @@ export function FormFieldsEditor({ form, onChange, mapTargets, error }: Props) {
                 onChange={(e) => set(i, { mapTo: e.target.value })}
               />
             </Field>
-            <Field
-              label={t('fields.key')}
-              hint={t('fields.keyHint')}
-              required
-              error={error(`form.fields.${i}.key`)}
-            >
+            <Field label={t('fields.key')} required error={error(`form.fields.${i}.key`)}>
               <Input
                 value={f.key}
                 maxLength={40}

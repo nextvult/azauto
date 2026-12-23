@@ -20,7 +20,7 @@ export function ForbiddenPage(): ReactNode {
   // Ilova ichidan kelingan bo'lsa (React Router `history.state.idx` > 0) — orqaga qaytish mumkin.
   const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
   return (
-    <StatusPage icon="lock" titleId="forbidden-title" title={title} text={t('forbidden.text')}>
+    <StatusPage icon="lock" titleId="forbidden-title" title={title}>
       <div className="status-page__actions">
         <Link to={home} className="ui-button" data-variant="primary">
           {t('notFound.home')}

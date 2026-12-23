@@ -105,7 +105,6 @@ export function ImportDialog({ data, open, onClose }: Props) {
       dirty={file !== null}
       closeRef={closeRef}
       title={t('import.title')}
-      description={t('import.description')}
       footer={
         <>
           <Button variant="ghost" onClick={() => closeRef.current?.()}>
@@ -124,7 +123,6 @@ export function ImportDialog({ data, open, onClose }: Props) {
             <b>1</b>
             {t('import.step1')}
           </h4>
-          <p className="pd-i-hint">{t('import.step1Hint')}</p>
           <div className="pd-i-file">
             <Ico name="fayl" />
             <div className="pd-i-grow">
@@ -168,7 +166,6 @@ export function ImportDialog({ data, open, onClose }: Props) {
                 <b>2</b>
                 {t('import.step2')}
               </h4>
-              <p className="pd-i-hint">{t('import.step2Hint')}</p>
               <div className="pd-i-map">
                 <span className="pd-i-head">{t('import.source')}</span>
                 <span />
@@ -203,7 +200,6 @@ export function ImportDialog({ data, open, onClose }: Props) {
                   <b>3</b>
                   {t('import.step3')}
                 </h4>
-                <p className="pd-i-hint">{t('import.step3Hint')}</p>
                 <dl className="pd-i-result">
                   <div>
                     <dt>{t('import.created')}</dt>

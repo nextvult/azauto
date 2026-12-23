@@ -7,7 +7,6 @@ import type { z } from 'zod';
 import { errorMessage, isApiError, mapFieldErrors } from '@/api/errors';
 import { Banner, Field, toast } from '@/ui';
 import type { useChangePasswordMutation } from './api';
-import { Icon } from './icons';
 import { PasswordInput } from './PasswordInput';
 
 /**
@@ -131,11 +130,15 @@ export function ChangePasswordForm(props: {
       <Field
         label={t('account:password.new')}
         error={fieldError('newPassword', errors.newPassword)}
-        hint={t('account:password.hint', { min: PASSWORD_MIN })}
         required
       >
         {(control) => (
-          <PasswordInput {...control} {...register('newPassword')} autoComplete="new-password" />
+          <PasswordInput
+            {...control}
+            {...register('newPassword')}
+            autoComplete="new-password"
+            placeholder={t('account:password.hint', { min: PASSWORD_MIN })}
+          />
         )}
       </Field>
       <Field
@@ -151,10 +154,6 @@ export function ChangePasswordForm(props: {
           />
         )}
       </Field>
-      <p className="account-note">
-        <Icon name="info" size={15} />
-        <span>{t('account:password.note')}</span>
-      </p>
     </form>
   );
 }

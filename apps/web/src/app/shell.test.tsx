@@ -374,7 +374,7 @@ describe('Shell: yuqori panel va xodim menyusi', () => {
 
   it('telefonda qidiruv tugma bilan ochiladi; Esc yopadi va fokus tugmaga', async () => {
     setViewportWidth(400);
-    const { user } = renderApp({ route: '/deals' });
+    const { user } = renderApp({ route: '/settings/company', user: makeAdmin() });
     const toggle = await screen.findByRole('button', { name: 'Qidiruv' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('combobox', { name: 'Qidiruv' })).not.toBeInTheDocument();
@@ -398,7 +398,7 @@ describe('Shell: yuqori panel va xodim menyusi', () => {
 
   it("tor ekranda (≤1100) qidiruv tugma bilan ochiladi va bo'sh holda fokus ketsa yopiladi", async () => {
     setViewportWidth(1024);
-    const { user } = renderApp({ route: '/deals' });
+    const { user } = renderApp({ route: '/settings/company', user: makeAdmin() });
     const toggle = await screen.findByRole('button', { name: 'Qidiruv' });
     expect(screen.queryByRole('combobox', { name: 'Qidiruv' })).not.toBeInTheDocument();
     await user.click(toggle);
@@ -407,21 +407,19 @@ describe('Shell: yuqori panel va xodim menyusi', () => {
     act(() => search.blur());
     expect(screen.queryByRole('combobox', { name: 'Qidiruv' })).not.toBeInTheDocument();
     // Yo'l (breadcrumb) telefondan kengroq ekranda qoladi.
-    expect(screen.getByRole('navigation', { name: 'Joylashuv' })).toBeInTheDocument();
+    expect(await screen.findByRole('navigation', { name: 'Joylashuv' })).toBeInTheDocument();
   });
 
-  it("breadcrumb: guruh va sahifa nomi bir xil bo'lsa bittasi chiqadi (A-12)", async () => {
+  it("breadcrumb: menyu sahifasida nom takrorlanmaydi, guruh va savdo turi yo'lga kirmaydi (F.1.5)", async () => {
     renderApp({ route: '/deals' });
-    const crumbs = await screen.findByRole('navigation', { name: 'Joylashuv' });
-    expect(crumbs).toHaveTextContent(/^Savdo · Dona savdo$/);
+    await screen.findByRole('heading', { level: 1, name: 'Savdo' });
+    expect(screen.queryByRole('navigation', { name: 'Joylashuv' })).not.toBeInTheDocument();
   });
 
-  it('breadcrumb: ichki sozlama sahifasida «Boshqaruv › Sozlamalar › bo`lim»', async () => {
+  it('breadcrumb: ichki sozlama sahifasida faqat «Sozlamalar › bo`lim»', async () => {
     renderApp({ route: '/settings/company', user: makeAdmin() });
     const crumbs = await screen.findByRole('navigation', { name: 'Joylashuv' });
-    await waitFor(() =>
-      expect(crumbs).toHaveTextContent(/^Boshqaruv › Sozlamalar › Kompaniya · Dona savdo$/),
-    );
+    await waitFor(() => expect(crumbs).toHaveTextContent(/^Sozlamalar › Kompaniya$/));
   });
 
   it("yig'ilgan menyuda punktlar ko'rinadi (ikonka, nom esa ekran o'qish moslamasiga)", async () => {

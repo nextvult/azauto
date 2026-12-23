@@ -19,7 +19,7 @@ export function ClosedMonths({ data }: { data: PayrollData }) {
     toast.success(t('csvDone'));
   };
   return (
-    <Section icon="arxiv" title={t('closed.title')} hint={t('closed.hint')}>
+    <Section icon="arxiv" title={t('closed.title')}>
       <div className="pr-table-wrap">
         <table className="pr-table pr-table--dense">
           <caption className="pr-sr">{t('closed.title')}</caption>
@@ -85,7 +85,6 @@ export function ClosedMonths({ data }: { data: PayrollData }) {
         open={open !== null}
         onClose={() => setOpen(null)}
         title={open ? monthName(t, open.month) : ''}
-        description={t('closed.dialogHint')}
         width={460}
         footer={<Button onClick={() => setOpen(null)}>{t('close')}</Button>}
       >

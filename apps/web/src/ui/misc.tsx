@@ -33,30 +33,22 @@ export function Badge({ children, tone = 'neutral', variant, label, dot }: Badge
 }
 
 export type PageHeaderProps = {
-  /** Ikonka (bezak; plitkada 21 px, `--color-accent-text`). */
-  icon?: ReactNode;
-  /** Tarjima qilingan sahifa nomi (`h2`: sahifaning `h1` i TopBar'da). */
-  title: ReactNode;
-  /** Bir qatorli izoh. */
-  description?: ReactNode;
-  /** O'ngdagi amallar (tugmalar). */
+  /** Sahifa amallari (tugmalar). */
   actions?: ReactNode;
+  /** Chapdagi tablar yoki filtr (masalan `PageTabs`). */
+  children?: ReactNode;
 };
-/** Sahifa boshi (maket `.sahifa-bosh`): ikonka plitkasi, nom, izoh | amallar. */
-export function PageHeader({ icon, title, description, actions }: PageHeaderProps) {
+/**
+ * Sahifa tepasidagi amallar qatori (tz/12 F.1.5): sahifa nomi faqat TopBar'da,
+ * shuning uchun bu yerda sarlavha, ikonka va tavsif yo'q. Bo'sh bo'lsa chizilmaydi.
+ */
+export function PageHeader({ actions, children }: PageHeaderProps) {
+  if (!actions && !children) return null;
   return (
-    <header className="ui-page-header">
-      {icon && (
-        <span className="ui-page-header__icon" aria-hidden="true">
-          {icon}
-        </span>
-      )}
-      <div className="ui-page-header__text">
-        <h2>{title}</h2>
-        {description && <p>{description}</p>}
-      </div>
+    <div className="ui-page-header">
+      {children && <div className="ui-page-header__start">{children}</div>}
       {actions && <div className="ui-page-header__actions">{actions}</div>}
-    </header>
+    </div>
   );
 }
 

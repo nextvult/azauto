@@ -43,12 +43,6 @@
   font-weight: var(--font-weight-heading);
   letter-spacing: -0.01em;
 }
-.quick-replies__description {
-  max-width: 720px;
-  margin: 3px 0 0;
-  font-size: var(--font-size-control);
-  color: var(--color-text-secondary);
-}
 .quick-replies__head > .ui-button {
   flex: none;
   margin-left: auto;
@@ -78,11 +72,6 @@
   width: 17px;
   height: 17px;
   color: var(--color-accent-text);
-}
-.quick-replies__card-head p {
-  margin: 2px 0 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
 }
 .quick-replies__list {
   display: flex;

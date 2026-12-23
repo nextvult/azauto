@@ -10,7 +10,6 @@ import {
   IconCheck,
   IconChevronRight,
   IconFile,
-  IconInfo,
   IconPlus,
   IconSearch,
 } from '../icons';
@@ -26,7 +25,6 @@ export type ProductPickerProps = {
   vehicleId: string | null;
   cart: readonly CartLine[];
   warehouses: readonly Warehouse[];
-  priceType: string | null;
   onAdd: (p: Product, qty: number) => void;
   onQty: (productId: string, qty: number) => void;
   onPaste: () => void;
@@ -43,7 +41,6 @@ export function ProductPicker({
   vehicleId,
   cart,
   warehouses,
-  priceType,
   onAdd,
   onQty,
   onPaste,
@@ -92,7 +89,6 @@ export function ProductPicker({
           <span className="no-step">2</span>
           {t('new.step2')}
         </h3>
-        {!wholesale && <span className="no-block__hint">{t('new.step2Hint')}</span>}
         <span className="no-block__actions">
           <Button
             size="sm"
@@ -172,11 +168,6 @@ export function ProductPicker({
             onChange={(e) => setRaw(e.target.value)}
             onKeyDown={onSearchKey}
           />
-          {wholesale && (
-            <span className="no-kbd" aria-hidden="true">
-              {t('new.enterHint')}
-            </span>
-          )}
         </div>
         <select
           className="ui-input"
@@ -209,17 +200,6 @@ export function ProductPicker({
       <div className="no-results" data-mode={wholesale ? 'wholesale' : 'retail'}>
         <div className="no-results__head">
           <b>{t('new.results', { count: results.length })}</b>
-          <span className="no-results__order">
-            {wholesale
-              ? t('new.resultsWholesale', { type: priceType ?? t('new.wholesale') })
-              : vehicleId
-                ? t('new.resultsFitsFirst')
-                : t('new.resultsStock')}
-          </span>
-          <span className="no-results__note">
-            <IconInfo />
-            {t(wholesale ? 'new.wholesaleNote' : 'new.searchNote')}
-          </span>
         </div>
         {products.isPending && <Spinner label={t('common:loading')} size="sm" />}
         {products.isSuccess && results.length === 0 && (

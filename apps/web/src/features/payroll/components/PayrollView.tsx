@@ -123,12 +123,7 @@ export function PayrollView({ data }: { data: PayrollData }) {
             state: closed ? t('state.closed') : t('state.open'),
           })}
         />
-        <Stat
-          icon="karta"
-          label={t('stats.base')}
-          value={usd(tot.oklad)}
-          foot={t('stats.baseFoot')}
-        />
+        <Stat icon="karta" label={t('stats.base')} value={usd(tot.oklad)} />
         <Stat
           icon="foiz"
           label={t('stats.shares')}
@@ -140,7 +135,6 @@ export function PayrollView({ data }: { data: PayrollData }) {
           label={t('stats.deductions')}
           value={minusUsd(tot.deductions)}
           negative
-          foot={t('stats.deductionsFoot')}
         />
         <Stat
           icon="xodimlar"
@@ -159,23 +153,11 @@ export function PayrollView({ data }: { data: PayrollData }) {
             <span className="pr-badge">{t('table.count', { count: tot.count })}</span>
           </>
         }
-        hint={t('table.hint', {
-          month: t(`months.${Number(data.month.slice(5)) - 1}`),
-          count: tot.count,
-        })}
         actions={
           <Button size="sm" onClick={exportCsv}>
             <Ico name="yuklab-olish" />
             {t('csv')}
           </Button>
-        }
-        footer={
-          <>
-            <span>
-              <b>{t('table.formulaTotal')}</b> {t('table.formula')}
-            </span>
-            <span className="pr-ml-auto">{t('table.rules')}</span>
-          </>
         }
       >
         <div className="pr-table-wrap">

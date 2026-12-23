@@ -53,9 +53,7 @@ describe('PublicForm (F.8.4)', () => {
     await user.type(phone, '90 123 45 67');
     await user.click(screen.getByRole('button', { name: 'Yuborish' }));
 
-    expect(
-      await screen.findByText("Rahmat! Arizangiz qabul qilindi. Tez orada qo'ng'iroq qilamiz."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Rahmat! Arizangiz qabul qilindi.')).toBeInTheDocument();
     expect(submitted).toHaveLength(1);
     expect(submitted[0]!.body).toEqual({
       name: 'Ali',
@@ -120,9 +118,7 @@ describe('PublicForm (F.8.4)', () => {
       button.click();
       button.click();
     });
-    const success = await screen.findByText(
-      "Rahmat! Arizangiz qabul qilindi. Tez orada qo'ng'iroq qilamiz.",
-    );
+    const success = await screen.findByText('Rahmat! Arizangiz qabul qilindi.');
     expect(submitted).toHaveLength(1);
     await waitFor(() => expect(success.parentElement).toHaveFocus());
   });

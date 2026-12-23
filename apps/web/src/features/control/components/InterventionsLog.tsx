@@ -8,7 +8,7 @@ import { formatDate } from '@/lib/format';
 import { Badge, ErrorState, SkeletonTable } from '@/ui';
 import { secondsLabel } from '../helpers';
 import { CtIcon } from '../icons';
-import { INTERVENTIONS_LIMIT, useLatestInterventions, type InterventionRow } from '../queries';
+import { useLatestInterventions, type InterventionRow } from '../queries';
 import { Section } from './Section';
 
 /** «Aralashuvlar jurnali» — HAQIQIY ma'lumot (`GET /interventions`). Qator — mijoz kartasi. */
@@ -40,11 +40,7 @@ export function InterventionsLog() {
   };
 
   return (
-    <Section
-      icon="history"
-      title={t('log.title')}
-      description={t('log.description', { count: INTERVENTIONS_LIMIT })}
-    >
+    <Section icon="history" title={t('log.title')}>
       {query.isPending ? (
         <SkeletonTable rows={5} columns={6} />
       ) : query.isError ? (

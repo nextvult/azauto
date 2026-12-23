@@ -47,12 +47,10 @@
   },
   "forbidden": {
     "title": "Ruxsat yo'q",
-    "text": "Bu sahifani ochish uchun ruxsatingiz yo'q. Kerak bo'lsa adminga murojaat qiling.",
     "back": "Orqaga"
   },
   "notFound": {
     "title": "Sahifa topilmadi",
-    "text": "Bunday sahifa yo'q yoki u o'chirilgan.",
     "home": "Bosh sahifaga"
   },
   "desktopOnly": {
@@ -61,9 +59,6 @@
   "segmentUnavailable": {
     "title": "Bu bo'lim joriy savdo turida ishlamaydi"
   },
-  "placeholder": {
-    "text": "Bu bo'lim tayyorlanmoqda."
-  },
   "skipToContent": "Asosiy mazmunga o'tish",
   "attendance": {
     "label": "Davomat",
@@ -71,11 +66,11 @@
     "arrive": "Keldim",
     "back": "Qaytib keldim",
     "leave": "Ketdim",
-    "arrivedToast": "Keldingiz: {{time}}. Namuna rejim — davomat hali serverga yozilmaydi",
-    "backToast": "Qaytib keldingiz. Namuna rejim — davomat hali serverga yozilmaydi",
-    "leftToast": "Ketdingiz: {{time}}. Namuna rejim — davomat hali serverga yozilmaydi",
+    "arrivedToast": "Keldingiz: {{time}}",
+    "backToast": "Qaytib keldingiz",
+    "leftToast": "Ketdingiz: {{time}}",
     "confirmTitle": "Ishni tugatasizmi?",
-    "confirmText": "Bugun {{time}} da kelgansiz. Namuna rejim: vaqt faqat shu brauzerda saqlanadi, davomat jadvaliga hali yozilmaydi.",
+    "confirmText": "Bugun {{time}} da kelgansiz.",
     "cancel": "Bekor qilish",
     "confirm": "Ha, ketdim",
     "sample": "Namuna",

@@ -15,14 +15,7 @@ function num(v: number | null) {
 }
 
 /** «Jamoa holati» (maket: jadval, Bugun/Hafta segmenti). Namuna ma'lumot — backendda statistika yo'q. */
-export function TeamTable({
-  team,
-  dates,
-}: {
-  team: DashboardDemo['team'];
-  /** Haqiqiy bugungi sana va oxirgi 7 kun oralig'i (matn). */
-  dates: { today: string; week: string };
-}) {
+export function TeamTable({ team }: { team: DashboardDemo['team'] }) {
   const { t } = useTranslation('dashboard');
   const navigate = useNavigate();
   const [period, setPeriod] = useState<Period>('today');
@@ -36,11 +29,6 @@ export function TeamTable({
         </span>
         <div className="db-card__title">
           <h3 id="db-team-title">{t('team.title')}</h3>
-          <div className="db-card__hint">
-            {week
-              ? t('team.hintWeek', { range: dates.week })
-              : t('team.hintToday', { date: dates.today })}
-          </div>
         </div>
         <div className="db-card__actions db-segment-sm">
           <Tabs
@@ -169,7 +157,6 @@ export function Funnel({
           <h3 id="db-funnel-title">
             {t('funnel.title')} {stages && <span className="db-badge">{total}</span>}
           </h3>
-          <div className="db-card__hint">{t('funnel.hint')}</div>
         </div>
       </div>
       <div className="db-card__body db-funnel">
@@ -184,7 +171,7 @@ export function Funnel({
           </Link>
         ))}
         <hr className="db-divider" />
-        <div className="db-funnel__conv" title={t('demoHint')}>
+        <div className="db-funnel__conv">
           <span className="db-muted">{t('funnel.conversion')}</span>
           <span className="db-funnel__conv-value">
             <b className="db-num">{conversion.percent.toFixed(1).replace('.', ',')}%</b>

@@ -36,7 +36,6 @@ export function MarkDialog({
       dirty={dirty}
       closeRef={closeRef}
       title={t('mark.title')}
-      description={t('mark.hint')}
       width={520}
       footer={
         <>

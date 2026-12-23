@@ -92,7 +92,6 @@ export function ConflictDialog<T extends object>({
         title={t('conflict.title')}
         dismissOnOverlay={false}
       >
-        <p className="client-card__conflict-intro">{t('conflict.description')}</p>
         {conflicts.map((c) => {
           const name = label(c.field);
           return (

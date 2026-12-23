@@ -8,7 +8,6 @@
   min-height: 0;
 }
 /* Oraliqlar maketdagidek: sahifa boshi 18, tablar va filtr 12 (`.sv-tepa`). */
-.deal-page > .deal-page-head,
 .deal-page > .deal-toolbar {
   margin-bottom: var(--space-3);
 }
@@ -510,48 +509,6 @@
   white-space: nowrap;
 }
 
-/* Doska osti: belgi izohi (maket `.sv-oyoq`): chapda belgilar, o'ngda yordam matni. */
-.deal-legend {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) 20px;
-  padding: var(--space-2) 0 var(--space-3);
-}
-.deal-legend__items {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px var(--space-4);
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-.deal-legend__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.deal-legend__hint {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 0 auto;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-.deal-legend__hint .deal-ico {
-  width: 14px;
-  height: 14px;
-  color: var(--color-text-muted);
-}
-.deal-legend__hint b {
-  color: var(--color-text);
-  font-weight: var(--font-weight-bold);
-}
-
 /*
  * Maket `.ekran-toliq` (telefonda ham): doska ekran balandligiga sig'adi — gorizontal aylantirish
  * paneli doim ko'rinadi, har ustun o'z ichida vertikal aylanadi. Pastki chet izoh qatorining o'zida.
@@ -569,8 +526,7 @@
     gap: 6px;
   }
   .deal-toolbar-sep,
-  .deal-chip-label,
-  .deal-legend__hint {
+  .deal-chip-label {
     display: none;
   }
   .deal-chip-short {
@@ -621,10 +577,6 @@
 
   .deal-board {
     scroll-snap-type: x mandatory;
-  }
-  /* Maket: telefonda izohning birinchi 3 belgisi. */
-  .deal-legend__items > :nth-child(n + 4) {
-    display: none;
   }
 
   /* Foiz — doska kengligidan (vw emas): menyu paneli ham joy olganda ustun kesilib qolmasin,

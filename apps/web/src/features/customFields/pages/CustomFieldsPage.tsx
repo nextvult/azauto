@@ -155,7 +155,6 @@ export default function CustomFieldsPage() {
                 <CfIcon name="tag" />
                 {t('listTitle')}
               </h2>
-              <p className="settings-card__hint">{t('listHint')}</p>
             </div>
             <div className="settings-card__actions">
               <Button
@@ -214,8 +213,12 @@ export default function CustomFieldsPage() {
       </div>
       <div className="settings-savebar">
         <span className="settings-savebar__text">
-          <CfIcon name={dirty ? 'history' : 'info'} />
-          {dirty ? t('unsaved') : t('savebarNote')}
+          {dirty && (
+            <>
+              <CfIcon name="history" />
+              {t('unsaved')}
+            </>
+          )}
         </span>
         <Button
           disabled={!dirty || save.isPending}

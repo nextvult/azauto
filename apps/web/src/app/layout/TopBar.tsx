@@ -18,7 +18,6 @@ import { AttendanceControl, OrderButton, SystemStatusButton } from '@/app/layout
 import { UserMenu } from '@/app/layout/UserMenu';
 import { pageCrumbsOf, type RouteHandle, topbarHeadingOf, useNavItems } from '@/app/router';
 import { useMenuCollapsed } from '@/app/preferences';
-import { useSegment } from '@/app/segmentStore';
 import { useDocumentMeta, useStatusTitle } from '@/app/useDocumentMeta';
 import { useHotkey } from '@/lib/hotkeys';
 import { useIsMobile, useIsNarrow } from '@/lib/useIsMobile';
@@ -26,7 +25,7 @@ import { Button, Input } from '@/ui';
 
 // Maket ≤1100 px: qidiruv maydoni yashirinadi, o'rnida ikonka tugmasi (`useIsNarrow`, `@/lib/useIsMobile`).
 
-// Yuqori panel (manba 3.2, F.12.6; maket `.panel`): chapda sahifa nomi va ostida yo'l, keyin global
+// Yuqori panel (manba 3.2, F.12.6; maket `.panel`): chapda sahifa nomi (ichki sahifada ostida yo'l), keyin global
 // qidiruv (Ctrl+K), modul slotlari, bildirishnoma va xodim menyusi. Savdo turi, til va tema — xodim
 // menyusida (maketdagidek).
 
@@ -80,7 +79,7 @@ function useCrumbs(): Crumbs {
 }
 
 /**
- * «guruh › bo'lim › sahifa». Ketma-ket bir xil nom bitta chiqadi (A-12: «Savdo › Savdo» emas,
+ * «bo'lim › sahifa». Ketma-ket bir xil nom bitta chiqadi (A-12: «Savdo › Savdo» emas,
  * «Savdo»): guruh nomi sahifa nomi bilan teng bo'lsa takror ma'lumot bermaydi.
  */
 function joinCrumbs(parts: ReadonlyArray<string | null | undefined>): string[] {
@@ -90,7 +89,7 @@ function joinCrumbs(parts: ReadonlyArray<string | null | undefined>): string[] {
 }
 
 export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): ReactNode {
-  const { title, group, section, heading } = useCrumbs();
+  const { title, section, heading } = useCrumbs();
   // Tab-sahifada ota sahifa sarlavhasi boshqa (lazy) namespace'da: shu yerda yuklanadi.
   const extraNs = [heading, section]
     .map((k) => (k && k.includes(':') ? k.slice(0, k.indexOf(':')) : null))
@@ -107,7 +106,6 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
   const showSearch = !isNarrow || searchOpen;
   const { data: publicSettings } = usePublicSettingsQuery();
   const companyName = publicSettings?.['company.name'];
-  const segment = useSegment();
   const searchRef = useRef<HTMLInputElement>(null);
   // D-02: global qidiruv — sahifalar va mijozlar (`globalSearch.tsx`); Ctrl+K, ↑/↓, Enter, Esc (F.12.4).
   const [query, setQuery] = useState('');
@@ -189,15 +187,9 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
   // Telefonda yo'l satri yo'q — h1 sahifaning o'z nomi (`topbarHeadingOf`).
   const h1Key = topbarHeadingOf({ heading }, title, isMobile);
   const headingText = statusTitle ?? (h1Key ? t(h1Key) : '');
-  // Manba 3.2: «guruh › sahifa · Dona/Optom savdo».
-  const trade = t('shell:segment.trade', { segment: t(`shell:segment.${segment}`) });
-  const crumbs = statusTitle
-    ? [statusTitle]
-    : joinCrumbs([
-        group ? t(`nav:groups.${group}`) : null,
-        section && t(section) !== pageTitle ? t(section) : null,
-        pageTitle,
-      ]);
+  // F.1.5: yo'l faqat haqiqiy ichki yo'l bo'lsa («Sozlamalar › Voronka»); nom takrorlanmaydi.
+  // Guruh nomi va joriy savdo turi yo'lga kirmaydi (ular chap menyuda ko'rinadi).
+  const crumbs = statusTitle ? [] : joinCrumbs([section ? t(section) : null, pageTitle]);
 
   // Brauzer tabi: «sahifa — kompaniya» (kompaniya nomi sozlamadan, A.1.2; o'zgarsa darhol) va
   // brauzer paneli rangi (tema). Mijoz kartasi kabi sahifalar o'z nomini `useDocumentTitleOverride` bilan beradi.
@@ -216,10 +208,9 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
           {/* F.10 «Sekin aloqa (1)» belgisi olib tashlandi (silliqlik): sahifa o'tishini tepadagi chiziq,
               uzoq so'rovni pastki «Ma'lumot yuklanmoqda…» (F.5.6) ko'rsatadi — uchinchi belgi takror edi. */}
         </div>
-        {!isMobile && (
+        {!isMobile && crumbs.length > 1 && (
           <nav aria-label={t('shell:topbar.breadcrumb')} className="topbar__crumbs">
-            <span>{crumbs.join(' › ')}</span>
-            <span> · {trade}</span>
+            {crumbs.join(' › ')}
           </nav>
         )}
       </div>

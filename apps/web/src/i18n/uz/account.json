@@ -8,20 +8,9 @@
     "showPassword": "Parolni ko'rsatish",
     "hidePassword": "Parolni yashirish",
     "retryIn": "{{time}}",
-    "subtitle": "Login va parolingizni kiriting.",
-    "help": "Hisobingiz yo'q yoki parolni unutdingizmi? Administratorga murojaat qiling.",
     "retryInLabel": "Qayta urinish: {{time}}",
     "loginRequired": "Loginni kiriting",
     "passwordRequired": "Parolni kiriting"
-  },
-  "brand": {
-    "slogan": "Savdo, suhbat va mijozlar — bitta oynada",
-    "description": "Mijoz murojaatidan buyurtma yetkazilgunicha — hammasi bir joyda, jamoa bilan birga.",
-    "featuresLabel": "Imkoniyatlar",
-    "chats": "Suhbatlar",
-    "pipeline": "Savdo voronkasi",
-    "clients": "Mijozlar",
-    "tasks": "Vazifalar"
   },
   "dialog": {
     "title": "Mening akkauntim",

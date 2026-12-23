@@ -1,8 +1,6 @@
 {
   "title": "Oylik va davomat",
   "page": {
-    "title": "Xodimlar",
-    "description": "Oylik hisob-kitobi, kunlik davomat va xodimning o'z oyligi — har biri o'z tabida. Jamoa va ish jadvali ham shu yerda.",
     "sections": "Xodimlar bo'limlari"
   },
   "tabs": {
@@ -21,7 +19,6 @@
     "nextOne": "Keyingi oy",
     "next": "— keyingi oylar —",
     "emptyTitle": "{{month}}: ma'lumot yo'q",
-    "emptyText": "Namuna ma'lumot faqat joriy oy uchun. Oylik moduli ulanganda bu yerda tanlangan oy hisobi chiqadi.",
     "backTo": "{{month}} ga qaytish"
   },
   "months": {
@@ -109,11 +106,9 @@
     "fund": "Oylik fondi · {{month}}",
     "fundFoot": "{{som}} so‘m · kurs {{rate}} · {{state}}",
     "base": "Oklad",
-    "baseFoot": "hisoblangan xodimlar okladi",
     "shares": "Ulushlar",
     "sharesFoot": "sotuvdan {{sales}} · foydadan {{profit}}",
     "deductions": "Ushlanmalar",
-    "deductionsFoot": "kam ishlangan va jarimalar",
     "counted": "Hisoblangan xodimlar",
     "pcs": "ta",
     "operators_one": "{{count}} operator",
@@ -131,10 +126,6 @@
     "count_few": "{{count}} xodim",
     "count_many": "{{count}} xodim",
     "count_other": "{{count}} xodim",
-    "hint_one": "{{month}} oyligi hisoblangan {{count}} xodim. Qatorni bossangiz, pastda shu xodimning hisob kartasi ochiladi.",
-    "hint_few": "{{month}} oyligi hisoblangan {{count}} xodim. Qatorni bossangiz, pastda shu xodimning hisob kartasi ochiladi.",
-    "hint_many": "{{month}} oyligi hisoblangan {{count}} xodim. Qatorni bossangiz, pastda shu xodimning hisob kartasi ochiladi.",
-    "hint_other": "{{month}} oyligi hisoblangan {{count}} xodim. Qatorni bossangiz, pastda shu xodimning hisob kartasi ochiladi.",
     "employee": "Xodim",
     "base": "Oklad",
     "baseTip": "Oklad: so‘mdagi oklad ÷ kurs",
@@ -156,14 +147,10 @@
     "footer_one": "Jami · hisoblangan {{count}} xodim",
     "footer_few": "Jami · hisoblangan {{count}} xodim",
     "footer_many": "Jami · hisoblangan {{count}} xodim",
-    "footer_other": "Jami · hisoblangan {{count}} xodim",
-    "formulaTotal": "Jami",
-    "formula": "= oklad + sotuvdan + foydadan − kam ishlangan − (javob + vazifa + qo‘lda jarimalar)",
-    "rules": "Javob kechikishi $0.50 · vazifa kuniga $0.25, eng ko‘pi $1.00 · foydadan ulush 10%"
+    "footer_other": "Jami · hisoblangan {{count}} xodim"
   },
   "closed": {
     "title": "Yopilgan oylar",
-    "hint": "Yopilgan oy hisobi qotirib saqlanadi, keyin o'zgarmaydi",
     "month": "Oy",
     "usd": "Jami $",
     "som": "Jami so‘m",
@@ -173,8 +160,7 @@
     "from": "{{day}}-{{month}}dan",
     "open": "Ochish",
     "csv": "CSV yuklab olish",
-    "csvOf": "{{month}}: CSV yuklab olish",
-    "dialogHint": "Yopilgan oy hisobi (qotirilgan). O‘zgartirib bo‘lmaydi."
+    "csvOf": "{{month}}: CSV yuklab olish"
   },
   "detail": {
     "title": "{{name}} — {{month}} hisobi",
@@ -191,10 +177,10 @@
     "oklad": "Oklad",
     "okladHint": "{{som}} so‘m ÷ {{rate}}",
     "sales": "Sotuvdan ulush",
-    "salesHint_one": "to‘lov summasidan, brend foizi bo‘yicha · {{count}} ta buyurtma",
-    "salesHint_few": "to‘lov summasidan, brend foizi bo‘yicha · {{count}} ta buyurtma",
-    "salesHint_many": "to‘lov summasidan, brend foizi bo‘yicha · {{count}} ta buyurtma",
-    "salesHint_other": "to‘lov summasidan, brend foizi bo‘yicha · {{count}} ta buyurtma",
+    "salesHint_one": "{{count}} ta buyurtma",
+    "salesHint_few": "{{count}} ta buyurtma",
+    "salesHint_many": "{{count}} ta buyurtma",
+    "salesHint_other": "{{count}} ta buyurtma",
     "profit": "Foydadan ulush",
     "profitHint": "foyda {{profit}} × {{pct}}%",
     "under": "Kam ishlangan vaqt",
@@ -205,10 +191,10 @@
     "replyHint_many": "{{count}} ta mijoz × $0.50",
     "replyHint_other": "{{count}} ta mijoz × $0.50",
     "task": "Vazifa kechikishi",
-    "taskHint_one": "{{count}} ta vazifa · har kuni $0.25, eng ko‘pi $1.00",
-    "taskHint_few": "{{count}} ta vazifa · har kuni $0.25, eng ko‘pi $1.00",
-    "taskHint_many": "{{count}} ta vazifa · har kuni $0.25, eng ko‘pi $1.00",
-    "taskHint_other": "{{count}} ta vazifa · har kuni $0.25, eng ko‘pi $1.00",
+    "taskHint_one": "{{count}} ta vazifa",
+    "taskHint_few": "{{count}} ta vazifa",
+    "taskHint_many": "{{count}} ta vazifa",
+    "taskHint_other": "{{count}} ta vazifa",
     "manual": "Qo‘lda jarimalar",
     "more": "batafsil",
     "time": "Vaqt",
@@ -230,7 +216,6 @@
     "reason": "Sabab",
     "sum": "Summa",
     "total": "Jami oylik",
-    "formula": "Jami = Oklad + Sotuvdan ulush + Foydadan ulush − Kam ishlangan − (Javob + Vazifa + Qo‘lda jarimalar). Manfiy summa avtomatik to‘lovga o‘tmaydi.",
     "ordersTitle": "Sotuvdan ulush qaysi buyurtmalardan",
     "order": "Buyurtma",
     "paid": "To‘langan",
@@ -272,11 +257,7 @@
   "att": {
     "dayLabel": "{{day}}-{{mon}}, {{wd}}",
     "title": "Davomat to‘ri · {{month}}",
-    "hint": "Har katak — bitta kun. Katak ustiga olib boring: kelgan-ketgan vaqti, ishlagan soat va usul ko‘rinadi.",
     "mark": "Qo‘lda belgilash",
-    "footer": "Keldi/ketdi avtomatik: kunning birinchi va oxirgi harakati. 40 daqiqadan uzun pauza ish vaqtiga kirmaydi. Hisob 4-noyabrdan boshlangan.",
-    "legendLabel": "Davomat belgilari",
-    "legend": "Katakdagi belgilar:",
     "marks": {
       "ok": "Keldi",
       "kech": "Kechikdi (10 daqiqadan keyin)",
@@ -326,31 +307,13 @@
       "absentBadge": "Kelmagan",
       "offDay": "Dam olish kuni",
       "since": "dan beri · {{time}}",
-      "offHint": "xodim botda belgilagan",
       "startedAt": "ish {{time}} da boshlangan",
       "computer": "kompyuter",
       "reminded": "Eslatma Telegramga yuborilgan"
-    },
-    "rules": {
-      "title": "Davomat qanday belgilanadi",
-      "hint": "Tizim xodimning kelganini 3 usuldan biri bilan biladi",
-      "wifi": {
-        "title": "Do‘kon Wi‑Fi’si.",
-        "text": "Do‘kon internetidan qilingan birinchi harakat — «keldi», oxirgisi — «ketdi». Admin uchun yozilmaydi."
-      },
-      "gps": {
-        "title": "GPS.",
-        "text": "Joylashuv do‘kon radiusida (standart 200 m) bo‘lsa. Tepa paneldagi «Ishga keldim» tugmasi ham shu bilan tekshiriladi."
-      },
-      "manual": {
-        "title": "Qo‘lda.",
-        "text": "Admin sana, vaqt, tur va izoh bilan belgilaydi (masalan «internet o‘chgan edi»). Xodim o‘z davomatini o‘zgartira olmaydi."
-      }
     }
   },
   "mark": {
     "title": "Qo‘lda belgilash",
-    "hint": "Sana, vaqt, turi va izoh. Namunada — serverga yozilmaydi.",
     "employee": "Xodim",
     "day": "Sana",
     "kind": "Turi",
@@ -367,14 +330,13 @@
   },
   "mine": {
     "preview": "Operator ko‘rinishi",
-    "previewText": "Oddiy xodim faqat o‘z oyligi va davomatini ko‘radi, o‘zgartira olmaydi.",
     "income": "Joriy oy daromadi · {{month}}",
     "estimate": "Taxminiy · oy yopilmagan",
     "rate": "kurs {{rate}} so‘m",
-    "salesHint_one": "{{count}} ta buyurtma · to‘langan qismdan, brend foizi bo‘yicha",
-    "salesHint_few": "{{count}} ta buyurtma · to‘langan qismdan, brend foizi bo‘yicha",
-    "salesHint_many": "{{count}} ta buyurtma · to‘langan qismdan, brend foizi bo‘yicha",
-    "salesHint_other": "{{count}} ta buyurtma · to‘langan qismdan, brend foizi bo‘yicha",
+    "salesHint_one": "{{count}} ta buyurtma",
+    "salesHint_few": "{{count}} ta buyurtma",
+    "salesHint_many": "{{count}} ta buyurtma",
+    "salesHint_other": "{{count}} ta buyurtma",
     "deductions": "Ushlanmalar",
     "deductionsHint": "kam ishlangan {{under}} · jarimalar {{fines}}",
     "sumLabel": "Oklad + ulush − ushlanmalar",
@@ -389,8 +351,8 @@
     "orders_other": "{{count}} ta buyurtma",
     "noOrders": "buyurtma yo‘q",
     "finesTitle": "Ushlanmalar va jarimalar",
-    "finesHint": "Jami {{sum}} · qo‘lda bonus yo‘q, faqat jarima",
-    "underText": "{{time}} × {{rate}} so‘m/daq · kelishdagi kechikishning o‘zi jarima emas",
+    "finesHint": "Jami {{sum}}",
+    "underText": "{{time}} × {{rate}} so‘m/daq",
     "answeredIn": "{{m}} daqiqada javob berildi",
     "due": "muddat {{due}}",
     "late_one": "{{count}} kun kech",
@@ -413,7 +375,7 @@
     "latenessValue_many": "{{m}} daq · {{count}} kun",
     "latenessValue_other": "{{m}} daq · {{count}} kun",
     "underTime": "Kam ishlangan",
-    "demoOther": "Namuna: {{name}} oyligi ko‘rsatilmoqda. Sizning oyligingiz oylik moduli ulanganda shu yerda chiqadi."
+    "demoOther": "Namuna: {{name}}"
   },
-  "notInDemo": "Bu xodimning oyligi namuna ma'lumotda yo'q. Oylik moduli ulanganda shu havola uning hisobini ochadi; hozircha jadvaldan namuna xodimni tanlang."
+  "notInDemo": "Xodim namunada yo‘q"
 }

@@ -47,7 +47,6 @@ export function ProductRequestDialog({
     <TextCreateDialog
       open={open}
       title={t('request.addTitle')}
-      description={t('request.addHint')}
       label={t('request.text')}
       max={TEXT_MAX}
       pending={create.isPending}

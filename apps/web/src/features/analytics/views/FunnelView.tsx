@@ -7,7 +7,7 @@ export function FunnelView({ view }: { view: AnalyticsView }) {
   return (
     <div className="an-grid">
       <Funnel funnel={data.funnel} span="an-span-5" />
-      <Reasons reasons={data.reasons} lost={data.funnel.lost.count} span="an-span-7" />
+      <Reasons reasons={data.reasons} span="an-span-7" />
       <Sources
         span="an-span-12"
         limit={6}

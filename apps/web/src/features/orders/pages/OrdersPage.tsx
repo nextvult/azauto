@@ -79,9 +79,6 @@ export default function OrdersPage({ children }: OrdersPageProps) {
   return (
     <div className="orders-page">
       <PageHeader
-        icon={<IconReceipt />}
-        title={t('title')}
-        description={t('page.description')}
         actions={
           <Button
             variant="primary"
@@ -93,21 +90,21 @@ export default function OrdersPage({ children }: OrdersPageProps) {
             {t(segment === 'WHOLESALE' ? 'page.newList' : 'page.newOrder')}
           </Button>
         }
-      />
-
-      <nav className="or-page-tabs" aria-label={t('page.sections')}>
-        <NavLink to="/deals" end>
-          <IconBoard />
-          {t('page.tabBoard')}
-        </NavLink>
-        <NavLink to="/orders">
-          <IconReceipt />
-          {t('page.tabOrders')}
-          {counts.data && counts.data.inProgress > 0 && (
-            <Badge>{t('page.inProgressCount', { count: counts.data.inProgress })}</Badge>
-          )}
-        </NavLink>
-      </nav>
+      >
+        <nav className="or-page-tabs" aria-label={t('page.sections')}>
+          <NavLink to="/deals" end>
+            <IconBoard />
+            {t('page.tabBoard')}
+          </NavLink>
+          <NavLink to="/orders">
+            <IconReceipt />
+            {t('page.tabOrders')}
+            {counts.data && counts.data.inProgress > 0 && (
+              <Badge>{t('page.inProgressCount', { count: counts.data.inProgress })}</Badge>
+            )}
+          </NavLink>
+        </nav>
+      </PageHeader>
 
       {segment === 'WHOLESALE' && (
         <div className="or-chips" role="group" aria-label={t('page.view')}>
@@ -172,16 +169,7 @@ export default function OrdersPage({ children }: OrdersPageProps) {
             </div>
           </div>
 
-          <section className="or-section" aria-labelledby="or-list-title">
-            <header className="or-section__head">
-              <span className="or-section__icon" aria-hidden="true">
-                <IconReceipt />
-              </span>
-              <div className="or-section__title">
-                <h3 id="or-list-title">{t('list.title')}</h3>
-                <p>{t('list.description')}</p>
-              </div>
-            </header>
+          <section className="or-section" aria-label={t('title')}>
             {list.isPending ? (
               <SkeletonTable rows={14} columns={6} rowHeight={59} label={t('common:loading')} />
             ) : list.isError && !list.data ? (

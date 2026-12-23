@@ -74,13 +74,3 @@ export function Chip({ pressed, count, onClick, children }: ChipProps) {
     </button>
   );
 }
-
-/** Maket `.legend-band`: rangli kvadrat + nom. `tone` — `staff.css` dagi rang. */
-export function LegendItem({ tone, children }: { tone: string; children: ReactNode }) {
-  return (
-    <span className="st-legend__item">
-      <span className="st-legend__swatch" data-tone={tone} />
-      {children}
-    </span>
-  );
-}

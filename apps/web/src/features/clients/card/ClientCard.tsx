@@ -77,20 +77,11 @@ function show(value: unknown, t: (k: string) => string): string {
 }
 
 /** Holat sahifasi: topilmadi / ruxsat yo'q / boshqa bo'lim / ko'chirildi (F.8.3, F.9.5.3). */
-function CardState({
-  title,
-  description,
-  action,
-}: {
-  title: string;
-  description?: string;
-  action?: ReactNode;
-}) {
+function CardState({ title, action }: { title: string; action?: ReactNode }) {
   const { t } = useTranslation('clientCard');
   return (
     <EmptyState
       title={title}
-      description={description}
       action={
         <>
           {action}
@@ -150,7 +141,7 @@ export function ClientCard({ clientId, onClose, tab, onTabChange }: ClientCardPr
   }
   // Buzuq id (`/clients/abc`) — so'rovsiz darhol «topilmadi» (B-07: chat/vazifa slotlari ham so'ramaydi).
   if (!isClientId(clientId)) {
-    return <CardState title={t('state.notFound')} description={t('state.notFoundHint')} />;
+    return <CardState title={t('state.notFound')} />;
   }
   if (query.isPending) return <CardSkeleton clientId={clientId} tab={tab} />;
   if (query.isError) {
@@ -160,7 +151,7 @@ export function ClientCard({ clientId, onClose, tab, onTabChange }: ClientCardPr
     }
     // Eski backend buzuq id'ga 400 VALIDATION_ERROR qaytaradi: foydalanuvchi uchun bu ham «topilmadi».
     if (isApiError(e) && e.status === 400 && e.code === 'VALIDATION_ERROR') {
-      return <CardState title={t('state.notFound')} description={t('state.notFoundHint')} />;
+      return <CardState title={t('state.notFound')} />;
     }
     if (isApiError(e) && e.status === 403) return <CardState title={t('state.forbidden')} />;
     return (
@@ -252,7 +243,7 @@ function NotFoundState({
       />
     );
   }
-  return <CardState title={t('state.notFound')} description={t('state.notFoundHint')} />;
+  return <CardState title={t('state.notFound')} />;
 }
 
 type CardViewProps = {
@@ -415,7 +406,6 @@ function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: 
               </Button>
             </div>
             <div className="client-card__meta">
-              <span className="client-card__meta-wide">{t('title')}</span>
               <span className="client-card__number">
                 {t('header.number', { number: card.number })}
               </span>
@@ -500,7 +490,6 @@ function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: 
               </span>
               <div className="client-card__col-text">
                 <h3>{t('column.info')}</h3>
-                <p>{t(wholesale ? 'column.infoHintShop' : 'column.infoHint')}</p>
               </div>
             </div>
             <div className="client-card__info-scroll ui-reveal">

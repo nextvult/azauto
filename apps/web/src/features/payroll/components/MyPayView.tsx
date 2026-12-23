@@ -141,7 +141,7 @@ export function MyPayView({ data }: { data: PayrollData }) {
       <Hint icon="koz">
         {canAll ? (
           <>
-            {t('mine.preview')} · <b>{e.name}</b>. {t('mine.previewText')}
+            {t('mine.preview')} · <b>{e.name}</b>
           </>
         ) : (
           // Oddiy xodim: bu UNING oyligi emas — namuna xodimniki (backend kelguncha).

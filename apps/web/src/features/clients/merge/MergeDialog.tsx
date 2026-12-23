@@ -93,18 +93,6 @@ export function MergeDialog({ open, clients, onClose, onDone }: MergeDialogProps
             }))}
           />
         </Field>
-        <div>
-          <p>{t('merge.rulesTitle')}</p>
-          <ul>
-            <li>{t('merge.rules.combined')}</li>
-            <li>{t('merge.rules.ifEmpty')}</li>
-            <li>{t('merge.rules.owner')}</li>
-            <li>{t('merge.rules.name')}</li>
-            <li>{t('merge.rules.moved')}</li>
-            <li>{t('merge.rules.deals')}</li>
-            <li>{t('merge.rules.secondary', { name: secondary.name })}</li>
-          </ul>
-        </div>
         <Banner tone="warning">{t('merge.warning')}</Banner>
         {merge.isError && (
           <Banner tone="danger" role="alert">

@@ -24,7 +24,6 @@ import {
 import { AuditDetail } from '../components/AuditDetail';
 import { hasDetail } from '../detail';
 import { AuditFilters } from '../components/AuditFilters';
-import { AuditIcon } from '../icons';
 import '../audit.css';
 import {
   hasActiveFilters,
@@ -194,16 +193,7 @@ export default function AuditPage() {
   const firstLoadFailed = query.isError && items.length === 0;
 
   return (
-    <section className="audit-page settings-card" aria-labelledby="audit-title">
-      <header className="settings-card__head">
-        <div className="settings-card__heading">
-          <h2 id="audit-title" className="settings-card__title">
-            <AuditIcon name="history" />
-            {t('journal')}
-          </h2>
-          <p className="settings-card__hint">{t('journalHint')}</p>
-        </div>
-      </header>
+    <section className="audit-page settings-card" aria-label={t('journal')}>
       <AuditFilters
         value={filters}
         actors={actors}
@@ -234,7 +224,6 @@ export default function AuditPage() {
               empty={
                 <EmptyState
                   title={filtered ? t('empty.filtered') : t('empty.title')}
-                  description={filtered ? t('empty.filteredHint') : undefined}
                   action={
                     filtered ? (
                       <Button variant="secondary" onClick={reset}>

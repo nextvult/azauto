@@ -15,7 +15,7 @@ function Stat({
   icon: IcoName;
   label: string;
   value: ReactNode;
-  sub: ReactNode;
+  sub?: ReactNode;
   small?: boolean;
 }) {
   return (
@@ -29,7 +29,7 @@ function Stat({
       <div className="pd-stat__value" data-small={small || undefined}>
         {value}
       </div>
-      <div className="pd-stat__sub">{sub}</div>
+      {sub && <div className="pd-stat__sub">{sub}</div>}
     </div>
   );
 }
@@ -41,12 +41,7 @@ export function StatCards({ data }: { data: ProductsData }) {
   const percent = ((data.outOfStock / data.total) * 100).toFixed(1).replace('.', ',');
   return (
     <div className="pd-stats">
-      <Stat
-        icon="quti"
-        label={t('stats.total')}
-        value={money(data.total)}
-        sub={t('stats.totalSub')}
-      />
+      <Stat icon="quti" label={t('stats.total')} value={money(data.total)} />
       <Stat
         icon="ogohlantirish"
         label={t('stats.out')}
@@ -62,7 +57,6 @@ export function StatCards({ data }: { data: ProductsData }) {
             <small>{t('stats.sum')}</small>
           </>
         }
-        sub={t('stats.rateSub')}
       />
       <Stat
         icon="yangilash"

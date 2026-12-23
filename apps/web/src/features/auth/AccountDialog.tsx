@@ -58,7 +58,6 @@ export function AccountDialog({ open, onClose }: AccountDialogProps): ReactNode 
       closeRef={closeRef}
       size="sm"
       title={t('dialog.title')}
-      description={t('password.title')}
       footer={
         <>
           <Button

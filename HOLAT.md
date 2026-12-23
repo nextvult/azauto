@@ -4,7 +4,7 @@ Oxirgi yangilanish: 23.12.2026. Eski (ikki kishilik davr) jurnali: [docs/arxiv/H
 
 ## Hozir
 - **23.12: loyiha bitta kishilik qilindi.** Frontend (`origin/abdulloh`, F0–F7, `461a83f`) `miraziz` ga birlashtirildi. Endi bitta branch (`miraziz`), bitta holat fayli (shu), bitta sessiya jurnali (`docs/sessiyalar/`). Ikki kishilik qoidalar (`FRONTEND.md`, `BACKENDGA-SOROVLAR.md`) `docs/` ga ko'chirildi. Eski worktree'lar va birlashtirilgan branchlar o'chirildi.
-- Keyingi qadam foydalanuvchi aytgach (pastdagi «Keyingi» ro'yxatidan).
+- **23.12 (davom): toza interfeys — TUGADI.** Loyiha egasi qarori: tz/12 F.1.5 va F.16.18. `ui/PageHeader` endi faqat amallar va tablar qatori; sahifa nomi faqat TopBar'da (yo'l faqat ichki sahifada, masalan «Sozlamalar › Kompaniya»). Uchta agent (Tozalovchi-A/B/C) hamma sahifadan tavsif, yo'riq va legendalarni olib tashladi, ishlatilmay qolgan uz/ru kalitlarini o'chirdi. Qoldirilganlar: tasdiqlash oynasidagi oqibat gaplari, xato va bo'sh holat satrlari, `title` tooltip'lari, «Namuna ma'lumot» belgisi, Sozlamalar qidiruvi uchun yashirin bo'lim tavsiflari. Tekshiruv: web 1578 test, typecheck, lint, i18n, build, size toza; brauzerda ko'rildi.
 
 ## Modullar
 | Modul | TZ | Backend | Frontend |

@@ -394,7 +394,7 @@ describe('ClientsPage — ommaviy amallar', () => {
       within(dialog).getByRole('combobox', { name: 'Asosiy karta — ID saqlanadi' }),
       b.id,
     );
-    expect(within(dialog).getByText('«Ali» kartasi savatga tushadi.')).toBeInTheDocument();
+    expect(within(dialog).getByText('Savatga tushadi')).toBeInTheDocument();
 
     await user.click(within(dialog).getByRole('button', { name: 'Birlashtirish' }));
     expect(

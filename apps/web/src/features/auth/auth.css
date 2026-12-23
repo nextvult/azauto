@@ -83,48 +83,6 @@
 .login-page__brand > :not(svg) {
   position: relative;
 }
-.login-page__pitch {
-  max-width: 440px;
-}
-.login-page__pitch h2 {
-  margin: 0;
-  font-size: 30px;
-  line-height: 1.2;
-  font-weight: var(--font-weight-heading);
-  letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
-}
-.login-page__pitch p {
-  margin: var(--space-3) 0 0;
-  font-size: var(--font-size-md);
-  line-height: 1.55;
-  color: color-mix(in srgb, var(--lp-brand-fg) 72%, transparent);
-}
-.login-page__pitch ul {
-  list-style: none;
-  margin: 28px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.login-page__pitch li {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 30px;
-  padding: 0 var(--space-3) 0 10px;
-  border: 1px solid color-mix(in srgb, var(--lp-brand-fg) 18%, transparent);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-control);
-  color: color-mix(in srgb, var(--lp-brand-fg) 90%, transparent);
-  background: color-mix(in srgb, var(--lp-brand-fg) 5%, transparent);
-}
-.login-page__pitch li .auth-icon {
-  width: 15px;
-  height: 15px;
-  opacity: 0.85;
-}
 .login-page__footer {
   font-size: var(--font-size-sm);
   color: color-mix(in srgb, var(--lp-brand-fg) 50%, transparent);
@@ -243,11 +201,6 @@
   letter-spacing: -0.01em;
   line-height: 1.45;
 }
-.login-page__subtitle {
-  margin: 6px 0 0;
-  font-size: var(--font-size-md);
-  color: var(--color-text-secondary);
-}
 .login-page__notice {
   margin-top: 18px;
 }
@@ -276,20 +229,6 @@
 .login-page .auth-password__toggle {
   color: var(--color-text-secondary);
 }
-.login-page__help {
-  margin: 20px 0 0;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
-  color: var(--color-text-muted);
-}
-.login-page__help .auth-icon {
-  width: 14px;
-  height: 14px;
-  margin-top: 2px;
-}
 .login-page__mobile-brand {
   display: none;
 }
@@ -303,13 +242,8 @@
     padding: 20px var(--space-5);
     gap: var(--space-4);
   }
-  .login-page__pitch p,
-  .login-page__pitch ul,
   .login-page__footer {
     display: none;
-  }
-  .login-page__pitch h2 {
-    font-size: 20px;
   }
 }
 /* Telefon (manba 1.1, F.14.4): brend paneli yo'qoladi, belgi formaning tepasida */

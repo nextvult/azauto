@@ -57,7 +57,6 @@ export const OverdueByOwner = memo(function OverdueByOwner({
           </li>
         ))}
       </ul>
-      <p className="tasks-side-card__foot">{t('side.overdueHint')}</p>
     </section>
   );
 });

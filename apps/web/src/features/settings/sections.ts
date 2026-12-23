@@ -23,11 +23,6 @@ export type SettingsSection = {
   /** i18n kalitlari (`settings:` namespace'ida). */
   titleKey: string;
   descriptionKey: string;
-  /**
-   * Ichki sahifa sarlavhasidagi (layout) batafsil izoh. Berilmasa — `descriptionKey`;
-   * `null` — sahifa izohni o'zi chizadi (layout faqat ikonka va nomni ko'rsatadi).
-   */
-  introKey?: string | null;
   /** Hammasi kerak (AND) — marshrut `handle.permission` bilan bir xil bo'lishi shart. */
   permission: Permission | Permission[];
   group: SettingsGroup;
@@ -42,7 +37,6 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     path: '/settings/pipeline',
     titleKey: 'pipeline:title',
     descriptionKey: 'pipeline:description',
-    introKey: 'pipeline:description',
     permission: 'settings.manage',
     group: 'sales',
   },
@@ -50,7 +44,6 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     path: '/settings/distribution',
     titleKey: 'pipeline:distribution.title',
     descriptionKey: 'pipeline:distribution.description',
-    introKey: 'pipeline:distribution.description',
     permission: 'settings.manage',
     group: 'sales',
   },
@@ -59,7 +52,6 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     path: '/settings/lead-sources',
     titleKey: 'leadSources:title',
     descriptionKey: 'leadSources:sectionDescription',
-    introKey: 'leadSources:intro',
     permission: 'settings.manage',
     group: 'sales',
   },
@@ -68,7 +60,6 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     path: '/settings/templates',
     titleKey: 'conversations:sections.quickReplies.title',
     descriptionKey: 'conversations:sections.quickReplies.description',
-    introKey: null,
     permission: 'templates.manage',
     group: 'sales',
   },
@@ -77,7 +68,6 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     path: '/settings/users',
     titleKey: 'settings:sections.users.title',
     descriptionKey: 'settings:sections.users.description',
-    introKey: 'users:intro',
     permission: 'users.manage',
     group: 'clientsTeam',
   },
@@ -86,7 +76,6 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     path: '/settings/custom-fields',
     titleKey: 'customFields:title',
     descriptionKey: 'customFields:sectionDescription',
-    introKey: 'customFields:intro',
     permission: 'settings.manage',
     group: 'clientsTeam',
   },
@@ -95,7 +84,6 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     path: '/settings/interventions',
     titleKey: 'interventions:title',
     descriptionKey: 'interventions:sectionDescription',
-    introKey: 'interventions:description',
     permission: 'interventions.read',
     group: 'clientsTeam',
   },
@@ -125,7 +113,6 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     path: '/settings/audit',
     titleKey: 'settings:sections.audit.title',
     descriptionKey: 'settings:sections.audit.description',
-    introKey: 'audit:description',
     permission: 'audit.read',
     group: 'system',
   },

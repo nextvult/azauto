@@ -64,8 +64,6 @@ export function QuickAddClientDialog({
     <FormDialog
       open={open}
       title={t('quickAdd.title')}
-      description={t('quickAdd.description')}
-      descriptionMd
       width={560}
       onClose={onClose}
       onSubmit={onSubmit}
@@ -73,7 +71,6 @@ export function QuickAddClientDialog({
       dirty={isDirty}
       submitLabel={t('quickAdd.submit')}
       submitIcon
-      requiredNote
       rootError={errors.root?.server?.message}
     >
       {existing && (

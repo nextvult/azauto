@@ -26,8 +26,6 @@ export type AnalyticsView = {
   filter: AnalyticsFilter;
   /** «1–15 dekabr» */
   range: string;
-  /** «1–15 dekabr, Dona · Bekzod Rahimov» */
-  context: string;
 };
 
 /**
@@ -76,65 +74,67 @@ export function AnalyticsLayout({
   };
 
   const range = rangeLabel(t, filter.from, filter.to);
-  const staffName = data?.staff.find((s) => s.id === filter.staffId)?.name;
-  const context = `${range}, ${t(`filters.${filter.segment}`)}${staffName ? ` · ${staffName}` : ''}`;
 
   return (
     <div className="an-page">
       <PageHeader
-        icon={<AnIcon name="analytics" />}
-        title={
+        actions={
           <>
-            {t('title')}{' '}
-            <span className="an-demo" title={t('demoHint')}>
+            <span className="an-demo">
               <Badge tone="warning">{t('demoBadge')}</Badge>
             </span>
+            {data && (
+              <span className="an-updated">
+                <AnIcon name="clock" />
+                {t('updated', { time: data.updatedAt })}
+              </span>
+            )}
           </>
         }
-        description={t('description')}
-        actions={
-          data && (
-            <span className="an-updated">
-              <AnIcon name="clock" />
-              {t('updated', { time: data.updatedAt })}
-            </span>
-          )
-        }
-      />
-
-      <PageTabs
-        label={t('sections.label')}
-        items={[
-          {
-            to: '/analytics',
-            end: false,
-            label: t('sections.analytics'),
-            icon: <AnIcon name="analytics" />,
-          },
-          { to: '/control', end: false, label: t('sections.control'), icon: <AnIcon name="eye" /> },
-        ]}
-      />
-      <PageTabs
-        label={t('pages.label')}
-        items={[
-          { to: `/analytics${search}`, label: t('pages.overview'), icon: <AnIcon name="chart" /> },
-          {
-            to: `/analytics/sales${search}`,
-            label: t('pages.sales'),
-            icon: <AnIcon name="money" />,
-          },
-          {
-            to: `/analytics/funnel${search}`,
-            label: t('pages.funnel'),
-            icon: <AnIcon name="filter" />,
-          },
-          {
-            to: `/analytics/staff${search}`,
-            label: t('pages.staff'),
-            icon: <AnIcon name="staff" />,
-          },
-        ]}
-      />
+      >
+        <PageTabs
+          label={t('sections.label')}
+          items={[
+            {
+              to: '/analytics',
+              end: false,
+              label: t('sections.analytics'),
+              icon: <AnIcon name="analytics" />,
+            },
+            {
+              to: '/control',
+              end: false,
+              label: t('sections.control'),
+              icon: <AnIcon name="eye" />,
+            },
+          ]}
+        />
+        <PageTabs
+          label={t('pages.label')}
+          items={[
+            {
+              to: `/analytics${search}`,
+              label: t('pages.overview'),
+              icon: <AnIcon name="chart" />,
+            },
+            {
+              to: `/analytics/sales${search}`,
+              label: t('pages.sales'),
+              icon: <AnIcon name="money" />,
+            },
+            {
+              to: `/analytics/funnel${search}`,
+              label: t('pages.funnel'),
+              icon: <AnIcon name="filter" />,
+            },
+            {
+              to: `/analytics/staff${search}`,
+              label: t('pages.staff'),
+              icon: <AnIcon name="staff" />,
+            },
+          ]}
+        />
+      </PageHeader>
 
       <div className="an-filters" role="group" aria-label={t('filters.label')}>
         <span className="an-filters__label">
@@ -216,7 +216,7 @@ export function AnalyticsLayout({
         // Filtr almashganda eski raqamlar ko'rinib turadi, ustida yengil «yangilanmoqda» belgisi.
         <Refreshing busy={report.isPlaceholderData}>
           {/* Kalit — ichki ko'rinish: tab almashganda yangi mazmun yumshoq kiradi, filtrda esa yo'q. */}
-          <Reveal key={skeleton}>{children({ data, filter, range, context })}</Reveal>
+          <Reveal key={skeleton}>{children({ data, filter, range })}</Reveal>
         </Refreshing>
       )}
     </div>

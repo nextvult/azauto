@@ -86,10 +86,10 @@ describe('InstallSection («Mening akkauntim»)', () => {
     expect(await screen.findByText("O'rnatish bekor qilindi")).toBeInTheDocument();
   });
 
-  it("iOS: tugma emas, «Ulashish → Bosh ekranga» ko'rsatmasi", () => {
+  it("iOS: tugma ham, ko'rsatma matni ham yo'q (F.1.5)", () => {
     setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit Safari');
     renderWithProviders(<InstallSection />);
-    expect(screen.getByText(/«Bosh ekranga qo'shish»/)).toBeInTheDocument();
+    expect(screen.queryByText(/«Bosh ekranga qo'shish»/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: "Ilova qilib o'rnatish" })).not.toBeInTheDocument();
   });
 });

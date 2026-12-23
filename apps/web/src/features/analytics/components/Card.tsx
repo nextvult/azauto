@@ -4,7 +4,6 @@ import { AnIcon, type AnIconName } from '../icons';
 type CardProps = {
   icon: AnIconName;
   title: ReactNode;
-  description?: ReactNode;
   /** Sarlavha o'ngidagi qism (legend). */
   actions?: ReactNode;
   children: ReactNode;
@@ -12,16 +11,8 @@ type CardProps = {
   className?: string;
 };
 
-/** Maket `.card` (karta-bosh: ikonka + sarlavha + izoh | amallar; tana; oyoq). */
-export function Card({
-  icon,
-  title,
-  description,
-  actions,
-  children,
-  footer,
-  className,
-}: CardProps) {
+/** Maket `.card` (karta-bosh: ikonka + sarlavha | amallar; tana; oyoq). */
+export function Card({ icon, title, actions, children, footer, className }: CardProps) {
   const id = useId();
   return (
     <section className={className ? `an-card ${className}` : 'an-card'} aria-labelledby={id}>
@@ -31,7 +22,6 @@ export function Card({
             <AnIcon name={icon} />
             {title}
           </h3>
-          {description && <p className="an-card__desc">{description}</p>}
         </div>
         {actions && <div className="an-card__actions">{actions}</div>}
       </header>

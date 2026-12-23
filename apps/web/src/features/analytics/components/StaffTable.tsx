@@ -108,31 +108,7 @@ export function StaffTable({
   };
 
   return (
-    <Card
-      icon="staff"
-      className={span}
-      title={t('staff.title')}
-      description={t('staff.description')}
-      footer={
-        <div className="an-table-legend">
-          <span>
-            <Badge tone="info">
-              <AnIcon name="star" />
-              {t('staff.best')}
-            </Badge>
-            {t('staff.legendBest')}
-          </span>
-          <span>
-            <Badge>{t('staff.legendFast')}</Badge>
-            {t('staff.legendFastText')}
-          </span>
-          <span>
-            <Badge tone="danger">{t('staff.legendSlow')}</Badge>
-            {t('staff.legendSlowText')}
-          </span>
-        </div>
-      }
-    >
+    <Card icon="staff" className={span} title={t('staff.title')}>
       <div className="an-table-wrap" role="region" aria-label={t('staff.title')} tabIndex={0}>
         <table className="ui-table an-table">
           <thead>

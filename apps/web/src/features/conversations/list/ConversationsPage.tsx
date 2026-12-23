@@ -118,7 +118,6 @@ export default function ConversationsPage() {
                   </span>
                 )}
               </h2>
-              <p className="conversations__hint">{t('page.hint')}</p>
             </div>
           </header>
           <InboxFilters
@@ -145,10 +144,7 @@ export default function ConversationsPage() {
               <span className="conversations__new-icon" aria-hidden>
                 <Icon name="download" />
               </span>
-              <span className="conversations__new-text">
-                {t('unsorted.title')}
-                <small>{t('unsorted.hint')}</small>
-              </span>
+              <span className="conversations__new-text">{t('unsorted.title')}</span>
               <span className="conversations__count">{counts.data.unsorted}</span>
               <Icon name="chevronRight" className="conversations__new-chev" />
             </Link>

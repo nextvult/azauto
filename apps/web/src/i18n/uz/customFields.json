@@ -1,7 +1,6 @@
 {
   "title": "Mijoz maydonlari",
   "sectionDescription": "Mijoz kartasiga qo'shimcha maydonlar: matn, raqam, sana, tanlash, telefon, ha/yo'q",
-  "intro": "Mijoz kartasiga qo'shimcha maydonlar qo'shing — operator har mijoz uchun to'ldiradi. Qo'shimcha maydonlar formalarda «qayerga yozilsin» ro'yxatida ham chiqadi.",
   "empty": "Hozircha qo'shimcha maydon yo'q.",
   "add": "Maydon qo'shish",
   "saved": "Mijoz maydonlari saqlandi",
@@ -35,7 +34,6 @@
   },
   "options": {
     "label": "Variantlar",
-    "hint": "Vergul bilan yoki Enter bosib qo'shing.",
     "listLabel": "Qo'shilgan variantlar",
     "remove": "«{{field}}» maydonidagi «{{option}}» variantini o'chirish",
     "placeholder": "Variant, Enter…"
@@ -73,7 +71,5 @@
     "TOO_MANY": "Ko'pi bilan {{fields}} ta maydon",
     "SERVER": "Server bu qiymatni qabul qilmadi"
   },
-  "listTitle": "Qo'shimcha maydonlar",
-  "listHint": "Nom, turi va tartibi · o'qlar bilan tartiblang",
-  "savebarNote": "Nomsiz maydonlar saqlanmaydi"
+  "listTitle": "Qo'shimcha maydonlar"
 }

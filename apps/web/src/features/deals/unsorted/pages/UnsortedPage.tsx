@@ -17,7 +17,6 @@ import {
 } from '@/ui';
 import { UnsortedSkeleton } from '../components/UnsortedSkeleton';
 import { SpamDialog } from '../../actions/DealDialogs';
-import { IncomingIcon } from '../../icons';
 import type { DealCard } from '../../types';
 import { AssignDialog } from '../components/AssignDialog';
 import { DealsViewSwitch } from '../components/DealsViewSwitch';
@@ -108,8 +107,7 @@ export default function UnsortedPage() {
 
   return (
     <section aria-label={t('title')} className="unsorted-page">
-      <PageHeader icon={<IncomingIcon />} title={t('title')} description={t('description')} />
-      <div className="unsorted-page__header">
+      <PageHeader>
         <DealsViewSwitch
           current="unsorted"
           unsortedCount={unsortedCount}
@@ -117,7 +115,7 @@ export default function UnsortedPage() {
             unsortedCount === undefined ? undefined : `${t('switch.unsorted')}: ${unsortedCount}`
           }
         />
-      </div>
+      </PageHeader>
 
       <div className="unsorted-panel">
         {canAssign && items.length > 0 && (
@@ -145,7 +143,7 @@ export default function UnsortedPage() {
             onRetry={() => void query.refetch()}
           />
         ) : items.length === 0 && !query.hasNextPage ? (
-          <EmptyState title={t('empty.title')} description={t('empty.description')} />
+          <EmptyState title={t('empty.title')} />
         ) : (
           <>
             <UnsortedList

@@ -10,7 +10,6 @@ import { loadNamespaces } from '@/i18n';
 // | Joy (egasi)                                   | Ulanadi (manba)                                   |
 // |-----------------------------------------------|---------------------------------------------------|
 // | Doska kartochkasi «asosiy vazifa» (deals)     | tasks `DealMainTask` (1.6.4, 3.11)                |
-// | Doska ostidagi izoh `Legend` (deals)          | tasks `DealTaskLegend` (maket `.sv-oyoq`)         |
 // | Vazifa kartochkasi `MARK_LOST` (tasks)        | deals «❌ Sotilmadi» → yo'qotish oynasi (3.6.7)    |
 // | Mijoz kartasi presence/chat/tasks (clients)   | conversations `PresenceBadge`, `ChatView`; tasks  |
 // | Mijoz kartasi orders («Xaridlar»)              | orders `ClientPurchases` (4.16.1)                 |
@@ -52,8 +51,6 @@ export const FEATURE_WIRING: readonly FeatureRealtimeLoader[] = [
       ns(['tasks']),
     ]);
     return board.registerBoardSlots({
-      // Doska ostidagi izoh: «Vazifa yo'q», «Muddati o'tgan», «Keyingi vazifa» belgilari.
-      Legend: tasks.DealTaskLegend,
       PrimaryTask: function BoardPrimaryTask({ card }) {
         const p = card.primaryTask;
         return (

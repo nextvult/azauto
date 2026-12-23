@@ -27,7 +27,7 @@ const MAX = {
 
 function ListsFields({ api }: { api: SettingsFormApi }) {
   const { t } = useTranslation('settings');
-  const code = { name: 'code', label: t('lists.code'), hint: t('lists.codeHint') };
+  const code = { name: 'code', label: t('lists.code') };
   const name = { name: 'name', label: t('lists.name') };
   const segments = api.item('company.segments')?.value;
   // F.9.4: optom o'chiq bo'lsa optom narx turlari bo'limi ko'rinmaydi (qiymati o'zgarmaydi).
@@ -39,7 +39,6 @@ function ListsFields({ api }: { api: SettingsFormApi }) {
         api={api}
         path="deals.lostReasons"
         title={t('lists.lostReasons.title')}
-        description={t('lists.lostReasons.description')}
         max={MAX.lostReasons}
         columns={[
           code,
@@ -76,7 +75,6 @@ function ListsFields({ api }: { api: SettingsFormApi }) {
         api={api}
         path="vehicles.types"
         title={t('lists.vehicleTypes.title')}
-        description={t('lists.vehicleTypes.description')}
         max={MAX.vehicleTypes}
         columns={[code, name, { name: 'days', label: t('lists.days'), kind: 'number' }]}
         newRow={() => ({ code: '', name: '' })}
@@ -87,11 +85,7 @@ function ListsFields({ api }: { api: SettingsFormApi }) {
           path="wholesale.priceTypes"
           title={t('lists.priceTypes.title')}
           max={MAX.priceTypes}
-          columns={[
-            code,
-            name,
-            { name: 'currency', label: t('lists.currency'), hint: t('lists.currencyHint') },
-          ]}
+          columns={[code, name, { name: 'currency', label: t('lists.currency') }]}
           newRow={() => ({ code: '', name: '', currency: '' })}
         />
       )}
@@ -99,7 +93,6 @@ function ListsFields({ api }: { api: SettingsFormApi }) {
         api={api}
         path="company.ownPhones"
         title={t('lists.ownPhones.title')}
-        description={t('lists.ownPhones.description')}
         max={MAX.ownPhones}
         columns={[{ name: 'value', label: t('lists.phone') }]}
         newRow={() => ({ value: '' })}

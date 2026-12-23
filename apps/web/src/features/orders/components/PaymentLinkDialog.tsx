@@ -98,7 +98,6 @@ export function PaymentLinkDialog({
       dirty={!result && amount !== initial}
       closeRef={closeRef}
       title={t('link.title', { id: order.label })}
-      description={t('link.description')}
       footer={
         <>
           <Button onClick={() => closeRef.current?.()}>{t('link.close')}</Button>
@@ -117,12 +116,7 @@ export function PaymentLinkDialog({
       }
     >
       <div className="or-link-form">
-        <Field
-          label={t('link.amount')}
-          required
-          hint={t('link.amountHint', { min: formatSum(String(min)) })}
-          error={error}
-        >
+        <Field label={t('link.amount')} required error={error}>
           {(control) => (
             <div className="or-input-group">
               <Input

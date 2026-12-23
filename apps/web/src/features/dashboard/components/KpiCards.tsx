@@ -10,17 +10,15 @@ function Stat({
   to,
   icon,
   label,
-  hint,
   children,
 }: {
   to: string;
   icon: DashIconName;
   label: string;
-  hint: string;
   children: ReactNode;
 }) {
   return (
-    <Link className="db-stat" to={to} title={hint}>
+    <Link className="db-stat" to={to}>
       <span className="db-stat__name">
         <span className="db-stat__icon">
           <DashIcon name={icon} />
@@ -50,8 +48,8 @@ export function KpiCards({ demo, unsorted, openDeals, tasks }: KpiCardsProps) {
 
   return (
     <div className="db-grid-4">
-      <Stat to="/orders" icon="money" label={t('kpi.salesToday')} hint={t('kpi.salesTodayHint')}>
-        <span className="db-stat__value" title={t('demoHint')}>
+      <Stat to="/orders" icon="money" label={t('kpi.salesToday')}>
+        <span className="db-stat__value">
           {groupDigits(k.salesToday.amount)} <small>{t('kpi.currency')}</small>
         </span>
         <span className="db-stat__foot">
@@ -60,15 +58,8 @@ export function KpiCards({ demo, unsorted, openDeals, tasks }: KpiCardsProps) {
         <Sparkline values={k.salesToday.spark} />
       </Stat>
 
-      <Stat
-        to="/deals/unsorted"
-        icon="chat"
-        label={t('kpi.newRequests')}
-        hint={t('kpi.newRequestsHint')}
-      >
-        <span className="db-stat__value" title={t('demoHint')}>
-          {k.newRequests.today}
-        </span>
+      <Stat to="/deals/unsorted" icon="chat" label={t('kpi.newRequests')}>
+        <span className="db-stat__value">{k.newRequests.today}</span>
         <span className="db-stat__foot">
           {t('kpi.todayArrived')}
           {/* Olinmaganlar — jami (haqiqiy), bugungi namuna son bilan solishtirilmaydi (F-18). */}
@@ -81,7 +72,7 @@ export function KpiCards({ demo, unsorted, openDeals, tasks }: KpiCardsProps) {
         <Sparkline values={k.newRequests.spark} />
       </Stat>
 
-      <Stat to="/deals" icon="deals" label={t('kpi.openDeals')} hint={t('kpi.openDealsHint')}>
+      <Stat to="/deals" icon="deals" label={t('kpi.openDeals')}>
         <span className="db-stat__value">{openDeals ? openDeals.count : dash}</span>
         <span className="db-stat__foot">
           {t('kpi.total')}{' '}
@@ -93,7 +84,7 @@ export function KpiCards({ demo, unsorted, openDeals, tasks }: KpiCardsProps) {
         <Sparkline values={k.openDeals.spark} />
       </Stat>
 
-      <Stat to="/tasks" icon="tasks" label={t('kpi.overdueTasks')} hint={t('kpi.overdueTasksHint')}>
+      <Stat to="/tasks" icon="tasks" label={t('kpi.overdueTasks')}>
         <span className="db-stat__value" data-tone={tasks?.overdue ? 'attention' : undefined}>
           {tasks ? tasks.overdue : dash}
         </span>

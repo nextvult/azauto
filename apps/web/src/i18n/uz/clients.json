@@ -5,7 +5,6 @@
   "loadMore": "Yana yuklash",
   "loadMoreCount": "Yana {{count}} ta yuklash",
   "tabsLabel": "Mijozlar tablari",
-  "tabsTitle": "Ro'yxat turi",
   "tabs": {
     "ALL": "Hammasi",
     "BOUGHT": "Xarid qilganlar",
@@ -23,7 +22,6 @@
   "search": {
     "label": "Qidiruv",
     "placeholder": "Ism, ID, telefon, @profil, mashina yoki davlat raqami",
-    "hint": "Kamida 2 belgi",
     "meaningless": "Kamida 2 ta harf yoki raqam kiriting"
   },
   "owner": {
@@ -89,7 +87,6 @@
     "none": "Mas'ulsiz",
     "loadingStaff": "Xodimlar yuklanmoqda…",
     "reason": "Sabab",
-    "reasonHint": "Tarixga yoziladi",
     "submit": "O'zgartirish",
     "done": "{{count}} ta mijoz mas'uli o'zgardi"
   },
@@ -97,7 +94,6 @@
     "title": "Yangi mijoz",
     "name": "Ism",
     "phone": "Telefon",
-    "phoneHint": "Bu raqam bazada bo'lsa, mavjud mijoz kartasi ochiladi.",
     "vehicleModel": "Avtomobil modeli",
     "vehicleType": "Turi",
     "vehicleTypeNone": "Tanlanmagan",
@@ -112,23 +108,12 @@
     "primary": "Asosiy karta — ID saqlanadi",
     "primaryBadge": "Asosiy karta",
     "secondaryBadge": "Savatga tushadi",
-    "rulesTitle": "Birlashtirishda:",
-    "rules": {
-      "combined": "telefonlar (takrorsiz), kanallar, profillar, mashinalar va manzillar asosiy kartaga qo'shiladi;",
-      "ifEmpty": "rasm, viloyat, Telegram, optom profili va qo'shimcha maydonlar — asosiy kartada bo'sh bo'lsa olinadi;",
-      "owner": "mas'ul — asosiy kartada bo'lmasa, mijoz bilan birinchi bog'langan xodim;",
-      "name": "ism — asosiy kartaning ismi faqat raqamdan iborat bo'lsa, ikkinchisining ismi olinadi;",
-      "moved": "yozishmalar, murojaatlar, buyurtmalar, vazifalar, shikoyatlar va so'rovlar asosiy kartaga ko'chadi;",
-      "deals": "ikkita ochiq murojaat bo'lsa, voronkada yuqoriroq bo'lgani qoladi, ikkinchisi yopiladi;",
-      "secondary": "«{{name}}» kartasi savatga tushadi."
-    },
     "warning": "Birlashtirishni qaytarib bo'lmaydi.",
     "submit": "Birlashtirish",
     "done": "Birlashtirildi — endi bitta karta"
   },
   "trash": {
     "title": "Savat",
-    "description": "Oxirgi 30 kunda o'chirilgan mijozlar. Tiklangan mijoz ro'yxatga qaytadi.",
     "back": "Mijozlarga qaytish",
     "deletedAt": "Qachon o'chirildi",
     "deletedBy": "Kim o'chirdi",
@@ -149,17 +134,7 @@
     "tooLong": "Juda uzun",
     "phone": "Telefon raqami noto'g'ri (kamida 9 raqam)"
   },
-  "header": {
-    "description": "Hamma mijoz bitta bazada. Qatorni bossangiz mijoz kartasi ochiladi."
-  },
-  "filter": {
-    "label": "Filtr"
-  },
   "section": {
-    "sorted": "Oxirgi aloqa bo'yicha. Qatorni bossangiz mijoz kartasi ochiladi.",
-    "sortedSelectable": "Oxirgi aloqa bo'yicha. Qatorni bossangiz mijoz kartasi ochiladi, katakchani belgilasangiz ommaviy amallar chiqadi.",
-    "requestsHint": "Mijoz so'ragan, lekin hali topib berilmagan tovarlar",
-    "complaintsHint": "Mijozlardan kelgan shikoyatlar va ularning holati",
     "title": {
       "ALL": "Hamma mijozlar",
       "BOUGHT": "Xarid qilgan mijozlar",

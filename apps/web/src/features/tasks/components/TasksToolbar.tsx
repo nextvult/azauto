@@ -4,7 +4,7 @@ import { useSegment } from '@/app/segmentStore';
 import { Field, Input, Select } from '@/ui';
 import type { TaskPageState } from '../filters';
 import type { TaskOwnerOption } from '../types';
-import { IconFilter, IconSearch } from './icons';
+import { IconSearch } from './icons';
 import { canOwnTasks } from './ownerOptions';
 
 /** Filtr paneli (maket `.filtr`): qidiruv, mas'ul va (doskada) ko'rinish chiplari. */
@@ -41,10 +41,6 @@ export function TasksToolbar({
       className="tasks-toolbar"
       onSubmit={(e) => e.preventDefault()}
     >
-      <span className="tasks-toolbar__label" aria-hidden="true">
-        <IconFilter />
-        {t('filters.label')}
-      </span>
       <div className="tasks-toolbar__search">
         <IconSearch />
         <Field label={t('filters.search')}>

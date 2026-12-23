@@ -54,11 +54,7 @@ function CompanyFields({ api }: { api: SettingsFormApi }) {
           <ResetToDefault api={api} settingKey="company.name" name={t('company.name')} />
         </div>
         <div className="settings-field">
-          <Field
-            label={t('company.logoUrl')}
-            hint={t('company.logoUrlHint')}
-            error={errorAt(errors, 'company.logoUrl')}
-          >
+          <Field label={t('company.logoUrl')} error={errorAt(errors, 'company.logoUrl')}>
             <Input {...register('company.logoUrl')} type="url" inputMode="url" />
           </Field>
           {typeof logoUrl === 'string' && /^https?:\/\//.test(logoUrl) && (
@@ -104,7 +100,6 @@ function CompanyFields({ api }: { api: SettingsFormApi }) {
         id="settings-company-segments"
         icon="pipeline"
         title={t('company.segmentsTitle')}
-        hint={t('company.segmentsHint')}
       >
         <div className="settings-field settings-field--full">
           <div className="settings-checks">
@@ -129,7 +124,6 @@ function CompanyFields({ api }: { api: SettingsFormApi }) {
         <div className="settings-field">
           <Field
             label={t('company.defaultLocale')}
-            hint={t('company.defaultLocaleHint')}
             error={errorAt(errors, 'company.defaultLocale')}
           >
             <Select
@@ -168,7 +162,6 @@ function CompanyFields({ api }: { api: SettingsFormApi }) {
           </div>
           <Field
             label={t('company.fallbackRate')}
-            hint={t('company.fallbackRateHint')}
             error={errorAt(errors, 'company.currency.fallbackRate')}
           >
             <Input {...register('company.currency.fallbackRate')} inputMode="decimal" />

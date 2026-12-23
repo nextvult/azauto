@@ -1,13 +1,12 @@
 {
   "title": "Boshqaruv sozlamalari",
-  "subtitle": "Chapdan bo'limni tanlang va o'ngda uni sozlang.",
   "sectionsNav": "Sozlamalar bo'limlari",
   "sectionsCount_one": "{{count}} bo'lim",
   "sectionsCount_few": "{{count}} bo'lim",
   "sectionsCount_many": "{{count}} bo'lim",
   "sectionsCount_other": "{{count}} bo'lim",
   "noSections": "Sizga ochiq sozlama bo'limi yo'q",
-  "readOnly": "Faqat ko'rish: sozlamalarni o'zgartirish uchun ruxsat yo'q.",
+  "readOnly": "Faqat ko'rish",
   "saved": "Sozlamalar saqlandi",
   "resetDone": "Standart qiymat tiklandi",
   "search": {
@@ -63,7 +62,6 @@
     "mainTitle": "Asosiy",
     "name": "Kompaniya nomi",
     "logoUrl": "Logotip havolasi",
-    "logoUrlHint": "Rasm manzili (https://…). Bo'sh qoldirilsa logotip ko'rsatilmaydi.",
     "logoPreview": "Logotip",
     "timeTitle": "Vaqt",
     "timezone": "Vaqt zonasi",
@@ -71,29 +69,22 @@
     "workEnd": "Ish tugashi",
     "workHoursName": "Ish vaqti",
     "segmentsTitle": "Savdo bo'limlari",
-    "segmentsHint": "Kamida bittasi yoqilgan bo'lishi kerak. Optom o'chirilsa: Dona | Optom almashtirgichi yo'qoladi, hamma joyda Dona ishlaydi va «Optom menejer» rolini berib bo'lmaydi.",
     "localeTitle": "Til va valyuta",
     "defaultLocale": "Standart til",
-    "defaultLocaleHint": "Xodim o'zi til tanlamagan bo'lsa shu til ishlatiladi.",
     "currencyBase": "Asosiy valyuta",
     "currencySecondary": "Ikkinchi valyuta",
     "fallbackRate": "Zaxira kurs",
-    "fallbackRateHint": "1 ikkinchi valyuta = shuncha asosiy valyuta (kurs olinmay qolsa ishlatiladi).",
     "currencyName": "Valyuta"
   },
   "security": {
     "loginTitle": "Kirish urinishlari limiti",
     "maxAttempts": "Urinishlar soni",
-    "maxAttemptsHint": "1 dan 100 gacha.",
     "windowMinutes": "Vaqt oralig'i (daqiqa)",
-    "windowMinutesHint": "1 dan 1440 gacha. Shu oraliqdagi noto'g'ri urinishlar sanaladi.",
     "sessionTitle": "Sessiya",
-    "sessionDays": "Sessiya muddati (kun)",
-    "sessionDaysHint": "1 dan 90 gacha. Shuncha kundan keyin qayta kirish kerak bo'ladi."
+    "sessionDays": "Sessiya muddati (kun)"
   },
   "lists": {
     "code": "Kod",
-    "codeHint": "Katta lotin harflari, raqam va «_»; harf bilan boshlanadi.",
     "name": "Nomi",
     "nameUz": "Nomi (o'zbekcha)",
     "nameRu": "Nomi (ruscha)",
@@ -101,7 +92,6 @@
     "requiresProduct": "Tovar nomi majburiy",
     "days": "Kun",
     "currency": "Valyuta",
-    "currencyHint": "3 ta katta harf (UZS, USD…).",
     "phone": "Telefon",
     "empty": "Ro'yxat bo'sh",
     "row": "{{n}}-qator",
@@ -110,8 +100,7 @@
     "remove": "{{n}}-qatorni o'chirish",
     "addTo": "«{{list}}» ga qo'shish",
     "lostReasons": {
-      "title": "Yo'qotish sabablari",
-      "description": "Murojaat «Sotilmadi» bo'lganda tanlanadigan sabablar."
+      "title": "Yo'qotish sabablari"
     },
     "regions": {
       "title": "Viloyatlar"
@@ -120,15 +109,13 @@
       "title": "Mijoz manbalari"
     },
     "vehicleTypes": {
-      "title": "Mashina turlari",
-      "description": "«Kun» — shu turdagi mashina uchun qayta xizmat muddati."
+      "title": "Mashina turlari"
     },
     "priceTypes": {
       "title": "Optom narx turlari"
     },
     "ownPhones": {
-      "title": "O'z telefonlarimiz",
-      "description": "Kompaniyaning o'z raqamlari."
+      "title": "O'z telefonlarimiz"
     },
     "order": "Tartib"
   },
@@ -157,6 +144,5 @@
     "RESERVED_CODE": "Bu kod tizimga band (MERGED)"
   },
   "unsavedLeave": "Saqlanmagan o'zgarishlar bor. Sahifadan chiqsangiz, ular yo'qoladi. Chiqilsinmi?",
-  "unsaved": "Saqlanmagan o'zgarishlar bor",
-  "savebarNote": "Saqlash o'zgarishlar tarixiga yoziladi"
+  "unsaved": "Saqlanmagan o'zgarishlar bor"
 }

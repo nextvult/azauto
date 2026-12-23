@@ -44,7 +44,6 @@ export function ReceiptDetail({
         </span>
         <div className="pay-section__name">
           <h3 id="pay-detail-title">{t('detail.title')}</h3>
-          <div className="pay-section__hint">{t('detail.hint')}</div>
         </div>
         <div className="pay-section__actions">
           <StatusBadge receipt={r} />
@@ -151,7 +150,6 @@ export function ReceiptDetail({
             {t('detail.chat')}
           </Link>
         </div>
-        <div className="pay-small pay-muted">{t('detail.note')}</div>
       </div>
     </aside>
   );

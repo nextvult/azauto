@@ -78,16 +78,16 @@ describe('Sozlamalar (F.8.1) ilova ichida', () => {
     ).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByRole('navigation', { name: 'Joylashuv' })).toHaveTextContent(
-        /Boshqaruv › Sozlamalar › Xodimlar va loginlar/,
+        /^Sozlamalar › Xodimlar va loginlar$/,
       ),
     );
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(
-      within(screen.getByRole('main')).getAllByRole('heading', {
+      within(screen.getByRole('main')).queryAllByRole('heading', {
         level: 2,
         name: /Xodimlar va loginlar/,
       }),
-    ).toHaveLength(1);
+    ).toHaveLength(0);
     // «Orqaga» tarixda /settings ga qaytmaydi (replace): bo'lim tarixda bir marta
     void router.navigate(-1);
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings/pipeline'));

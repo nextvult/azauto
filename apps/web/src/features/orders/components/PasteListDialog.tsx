@@ -82,7 +82,6 @@ export function PasteListDialog({
       closeRef={closeRef}
       width={lines ? 640 : 460}
       title={t('new.paste.title')}
-      description={t('new.paste.description')}
       footer={
         <>
           <Button variant="ghost" onClick={() => closeRef.current?.()}>

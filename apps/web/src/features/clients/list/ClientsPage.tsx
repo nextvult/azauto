@@ -265,9 +265,6 @@ export default function ClientsPage() {
   return (
     <section className="clients-page" aria-label={t('title')}>
       <PageHeader
-        icon={<ClientsIcon name="users" size="lg" />}
-        title={t('title')}
-        description={t('header.description')}
         actions={
           <>
             <Can permission="clients.trash">
@@ -291,10 +288,6 @@ export default function ClientsPage() {
       />
 
       <div className="clients-tabs">
-        <span className="clients-tabs__title" aria-hidden="true">
-          <ClientsIcon name="users" />
-          {t('tabsTitle')}
-        </span>
         <Tabs
           items={tabItems}
           value={group}
@@ -306,14 +299,9 @@ export default function ClientsPage() {
       </div>
 
       <div className="clients-filters">
-        <span className="clients-filters__label" aria-hidden="true">
-          <ClientsIcon name="filter" />
-          {t('filter.label')}
-        </span>
         <div className="clients-filters__search">
           <Field
             label={t('search.label')}
-            hint={t('search.hint')}
             error={searchInvalid ? t('search.meaningless') : undefined}
           >
             {(control) => (
@@ -404,15 +392,6 @@ export default function ClientsPage() {
                 </Badge>
               )}
             </h3>
-            <p>
-              {group === 'REQUESTS'
-                ? t('section.requestsHint')
-                : group === 'COMPLAINTS'
-                  ? t('section.complaintsHint')
-                  : selectable
-                    ? t('section.sortedSelectable')
-                    : t('section.sorted')}
-            </p>
           </div>
           {segments && (
             <Tabs

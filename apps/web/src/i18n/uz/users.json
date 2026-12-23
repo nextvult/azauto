@@ -29,8 +29,7 @@
     "empty": "Hozircha xodim yo'q",
     "emptyFiltered": "Bu filtr bo'yicha xodim topilmadi",
     "loadMore": "Yana yuklash",
-    "you": "Siz",
-    "hint": "Qalam belgisi bosilsa, xodim tahrirlash oynasida ochiladi"
+    "you": "Siz"
   },
   "actions": {
     "edit": "Tahrirlash",
@@ -44,7 +43,6 @@
     "createTitle": "Yangi xodim",
     "editTitle": "Tahrirlash: {{login}}",
     "login": "Login",
-    "loginHint": "3–32 belgi: lotin kichik harf, raqam, nuqta, pastki chiziq, defis, bo'shliq",
     "name": "Ism",
     "role": "Rol",
     "rolePlaceholder": "Rolni tanlang",
@@ -59,13 +57,10 @@
     },
     "password": "Parol",
     "passwordHint": "Kamida {{min}} belgi",
-    "passwordHintEdit": "Bo'sh qoldirilsa o'zgarmaydi. Yangi parol berilsa xodimning hamma sessiyasi yopiladi",
     "showPassword": "Parolni ko'rsatish",
     "hidePassword": "Parolni yashirish",
     "generatePassword": "Parol yaratish",
-    "isActive": "Faol (o'chirilsa xodim CRM'ga kira olmaydi)",
-    "selfRoleLocked": "O'z rolingizni o'zgartira olmaysiz — buni boshqa admin qiladi.",
-    "selfActiveLocked": "O'z hisobingizni o'chira olmaysiz."
+    "isActive": "Faol"
   },
   "validation": {
     "login": "Login 3–32 belgi bo'lsin: lotin kichik harf, raqam, nuqta, pastki chiziq, defis yoki bo'shliq.",
@@ -78,7 +73,7 @@
   },
   "delete": {
     "title": "Xodimni o'chirish",
-    "confirm": "{{name}} ({{login}}) butunlay o'chirilsinmi? U CRM'ga kira olmaydi. Vaqtincha to'xtatish uchun tahrirlashda «Faol» belgisini olib tashlang.",
+    "confirm": "{{name}} ({{login}}) butunlay o'chirilsinmi? U CRM'ga kira olmaydi.",
     "submit": "Butunlay o'chirish"
   },
   "sessions": {
@@ -103,6 +98,5 @@
     "updated": "O'zgarishlar saqlandi.",
     "deleted": "Xodim o'chirildi.",
     "sessionsRevoked": "Xodimning hamma sessiyasi yopildi."
-  },
-  "intro": "CRM'ga kiruvchi xodimlar va ularning rollari. Vaqtincha to'xtatish uchun holatni «O'chirilgan» qiling."
+  }
 }

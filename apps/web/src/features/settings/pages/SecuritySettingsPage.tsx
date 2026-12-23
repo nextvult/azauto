@@ -23,7 +23,6 @@ function SecurityFields({ api }: { api: SettingsFormApi }) {
       <SettingsCard id="settings-security-login" icon="lock" title={t('security.loginTitle')}>
         <Field
           label={t('security.maxAttempts')}
-          hint={t('security.maxAttemptsHint')}
           error={errorAt(errors, 'security.loginRateLimit.maxAttempts')}
         >
           <Input
@@ -34,7 +33,6 @@ function SecurityFields({ api }: { api: SettingsFormApi }) {
         </Field>
         <Field
           label={t('security.windowMinutes')}
-          hint={t('security.windowMinutesHint')}
           error={errorAt(errors, 'security.loginRateLimit.windowMinutes')}
         >
           <Input
@@ -53,11 +51,7 @@ function SecurityFields({ api }: { api: SettingsFormApi }) {
       </SettingsCard>
 
       <SettingsCard id="settings-security-session" icon="key" title={t('security.sessionTitle')}>
-        <Field
-          label={t('security.sessionDays')}
-          hint={t('security.sessionDaysHint')}
-          error={errorAt(errors, 'security.sessionDays')}
-        >
+        <Field label={t('security.sessionDays')} error={errorAt(errors, 'security.sessionDays')}>
           <Input {...register('security.sessionDays', num)} type="number" inputMode="numeric" />
         </Field>
         <div className="settings-field settings-field--reset">

@@ -31,7 +31,7 @@ function setup(o: Setup = {}) {
   return { ...view, list, orders };
 }
 
-const ready = () => screen.findByRole('heading', { name: 'Cheklar' });
+const ready = () => screen.findByRole('region', { name: 'Cheklar' });
 const rows = () => screen.getAllByRole('row').filter((r) => r.classList.contains('pay-row'));
 const rowOf = (name: string) =>
   rows().find((r) => within(r).queryAllByText(name).length > 0) as HTMLElement;

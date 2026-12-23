@@ -32,7 +32,7 @@ export function OptionsEditor({ options, fieldName, onChange, error }: Props) {
 
   return (
     <div className="cf-options">
-      <Field label={t('options.label')} hint={t('options.hint')} error={error}>
+      <Field label={t('options.label')} error={error}>
         <Input
           value={draft}
           placeholder={t('options.placeholder')}

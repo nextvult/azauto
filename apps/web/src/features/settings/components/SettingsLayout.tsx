@@ -3,7 +3,6 @@ import { Link, Navigate, Outlet, useMatches, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { SettingsIcon } from '../icons';
-import { sectionIcon } from '../sectionIcons';
 import {
   groupSections,
   searchSections,
@@ -21,7 +20,7 @@ import '../settings.css';
  */
 const SECTION_NAMESPACES: string[] = [
   ...new Set(
-    SETTINGS_SECTIONS.flatMap((s) => [s.titleKey, s.descriptionKey, s.introKey ?? ''])
+    SETTINGS_SECTIONS.flatMap((s) => [s.titleKey, s.descriptionKey])
       .map((k) => k.split(':')[0] ?? '')
       .filter((ns) => ns !== '' && ns !== 'settings'),
   ),
@@ -45,9 +44,8 @@ export type SettingsSlots = {
 };
 
 /**
- * Sozlamalar layouti (maket `20-sozlamalar.html`): tepada ixcham sarlavha («Sozlamalar», izoh,
- * o'ngda bola sahifa joyi); chapda bo'limlar menyusi (qidiruv bilan), o'ngda bo'lim sarlavhasi
- * (ikonka, nom, izoh) + `<Outlet/>`. 1100 px dan tor ekranda menyu tepadagi tugmaga yig'iladi.
+ * Sozlamalar layouti (maket `20-sozlamalar.html`): tepada bola sahifa amallari joyi (sarlavha
+ * va izoh yo'q, F.1.5); chapda bo'limlar menyusi (qidiruv bilan), o'ngda belgi/amal qatori + `<Outlet/>`. 1100 px dan tor ekranda menyu tepadagi tugmaga yig'iladi.
  *
  * Maketda alohida bosh sahifa yo'q: kompyuterda `/settings` → birinchi ruxsatli bo'lim (URL shu
  * bo'limga `replace`). Telefonda `/settings` — bo'limlar ro'yxati sahifasi; ichki bo'limda sarlavha
@@ -81,8 +79,6 @@ export default function SettingsLayout() {
 
   const section = currentSection(redirectTo ?? pathname);
   const found = searchSections(sections, query, (k) => t(k));
-  const intro =
-    section && section.introKey !== null ? t(section.introKey ?? section.descriptionKey) : null;
   const slots: SettingsSlots = { headerActions, headBadge, headActions };
 
   const links = () => [...(listRef.current?.querySelectorAll<HTMLAnchorElement>('a[href]') ?? [])];
@@ -118,11 +114,7 @@ export default function SettingsLayout() {
   return (
     <div className="settings-layout" data-index={(isIndex && !redirectTo) || undefined}>
       <header className="settings-layout__header">
-        {isIndex || !isMobile ? (
-          <span className="settings-layout__icon">
-            <SettingsIcon name="gear" />
-          </span>
-        ) : (
+        {!isIndex && isMobile && (
           <Link
             to="/settings"
             className="settings-layout__icon settings-layout__back"
@@ -131,10 +123,6 @@ export default function SettingsLayout() {
             <SettingsIcon name="chevronLeft" />
           </Link>
         )}
-        <div className="settings-layout__title">
-          <h2>{t('nav:settings')}</h2>
-          <p className="settings-layout__hint">{t('subtitle')}</p>
-        </div>
         <div className="settings-layout__actions" ref={setHeaderActions} />
       </header>
       <div className="settings-layout__body" data-with-nav={showNav}>
@@ -174,18 +162,9 @@ export default function SettingsLayout() {
         {/* Bo'lim almashganda chap menyu joyida qoladi, faqat o'ng mazmun yumshoq paydo bo'ladi
             (kalit — bo'lim yo'li: bo'lim ichidagi o'tishlarda qayta animatsiya yo'q). */}
         <div className="settings-layout__content ui-reveal" key={section?.path ?? pathname}>
-          {section && intro && (
+          {section && (
             <div className="settings-head">
-              <span className="settings-head__icon">
-                <SettingsIcon name={sectionIcon(section.path)} />
-              </span>
-              <div className="settings-head__text">
-                <h2 className="settings-head__title">
-                  {t(section.titleKey)}
-                  <span className="settings-head__badge" ref={setHeadBadge} />
-                </h2>
-                <p className="settings-head__intro">{intro}</p>
-              </div>
+              <span className="settings-head__badge" ref={setHeadBadge} />
               <div className="settings-head__actions" ref={setHeadActions} />
             </div>
           )}

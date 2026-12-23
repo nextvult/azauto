@@ -16,7 +16,6 @@ import { errorMessage, mapFieldErrors } from '@/api/errors';
 import { Field, Input, Textarea, toast } from '@/ui';
 import type { SpamReason } from '../api';
 import type { DealCard } from '../types';
-import { InfoIcon } from '../icons';
 import { FormDialog } from './FormDialog';
 import {
   amountFormSchema,
@@ -211,8 +210,6 @@ export function LoseDialog({ card, onClose, open = true }: DealDialogProps) {
     <FormDialog
       open={open}
       title={t('lose.title', { name: card.clientName })}
-      description={t('lose.description')}
-      descriptionMd
       width={460}
       onClose={onClose}
       onSubmit={onSubmit}
@@ -220,16 +217,11 @@ export function LoseDialog({ card, onClose, open = true }: DealDialogProps) {
       dirty={dirty}
       submitLabel={t('lose.submit')}
       submitIcon
-      requiredNote
       rootError={
         errors.root?.server?.message ??
         (settings.isError ? errorMessage(settings.error) : undefined)
       }
     >
-      <p className="deal-form-group">
-        <InfoIcon />
-        {t('lose.group')}
-      </p>
       <ReasonRadios
         legend={t('lose.reason')}
         required
@@ -414,11 +406,7 @@ export function AmountDialog({ card, onClose, open = true }: DealDialogProps) {
       submitIcon
       rootError={errors.root?.server?.message}
     >
-      <Field
-        label={t('amount.amount')}
-        hint={t('amount.hint')}
-        error={fieldError('amount', 'amount', errors.amount)}
-      >
+      <Field label={t('amount.amount')} error={fieldError('amount', 'amount', errors.amount)}>
         <Input inputMode="decimal" autoComplete="off" {...form.register('amount')} />
       </Field>
     </FormDialog>

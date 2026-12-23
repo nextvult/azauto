@@ -56,14 +56,11 @@ export function PayrollLayout({
 
   return (
     <div className="pr-page">
-      <PageHeader
-        icon={<Ico name="xodimlar" />}
-        title={t('page.title')}
-        description={t('page.description')}
-      />
-      <div className="pr-tabs">
-        <PageTabs label={t('page.sections')} items={tabs} />
-      </div>
+      <PageHeader>
+        <div className="pr-tabs">
+          <PageTabs label={t('page.sections')} items={tabs} />
+        </div>
+      </PageHeader>
 
       <div className="pr-toolbar">
         <Badge variant="outline">{t('demo')}</Badge>
@@ -106,7 +103,6 @@ export function PayrollLayout({
         <div className="pr-empty-box">
           <EmptyState
             title={t('month.emptyTitle', { month: monthName(t, month) })}
-            description={t('month.emptyText')}
             action={
               <Button onClick={() => setMonth(PAYROLL_DEMO.month)}>
                 {t('month.backTo', { month: monthName(t, PAYROLL_DEMO.month) })}

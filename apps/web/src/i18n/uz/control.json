@@ -1,9 +1,6 @@
 {
   "title": "Nazorat",
-  "heading": "Xodim nazorati",
-  "description": "Kim hozir ishlayapti, kim mijozga javob bermayapti va suhbatlar qanday o'tayotganini shu yerdan kuzatasiz.",
   "demoBadge": "Namuna ma'lumot",
-  "demoHint": "Davomat, javob tezligi, qo'ng'iroqlar, suhbat bahosi va tizim holati — namuna (backendda hali yo'q). Aralashuvlar jurnali va muddati o'tgan vazifalar — haqiqiy.",
   "sections": {
     "label": "Analitika bo'limlari",
     "analytics": "Analitika",
@@ -32,14 +29,12 @@
     "online": "Onlayn xodim",
     "onlineSub": "{{absent}} kelmagan · {{dayOff}} dam olish kuni",
     "replies": "Javob berilgan",
-    "repliesSub": "bugun, turli mijozlar",
     "avgReply": "O'rtacha javob vaqti",
     "min": "daq",
     "slow": "{{count}} ta 15+ daq",
     "calls": "Qo'ng'iroqlar",
     "callsSub": "gaplashildi: {{time}}",
-    "overdue": "Muddati o'tgan vazifa",
-    "overdueSub": "ochiq vazifalar, joriy bo'lim"
+    "overdue": "Muddati o'tgan vazifa"
   },
   "duration": {
     "hm": "{{h}} s {{m}} daq",
@@ -48,7 +43,6 @@
   },
   "staff": {
     "title": "Xodimlar bugun",
-    "description": "Kim ishga kelgan va kim qanday ishlayapti. Qator bosilsa xodimning oylik sahifasi ochiladi.",
     "colStaff": "Xodim",
     "colToday": "Bugun",
     "colTodayTip": "Ishga kelgan-kelmagani va vaqti",
@@ -74,12 +68,10 @@
     "offline": "oflayn",
     "mln": "{{value}} mln",
     "minutes": "{{value}} daq",
-    "hint": "Ustun nomi ustiga olib borsangiz to'liq tushuntirish chiqadi. Sariq — e'tibor kerak, qizil — norma buzilgan.",
     "empty": "Bu xodim bo'yicha ma'lumot yo'q"
   },
   "alerts": {
     "title": "Ogohlantirishlar",
-    "description": "Mijoz yozgan, lekin xodim 15 daqiqadan ortiq javob bermagan suhbatlar.",
     "over15": "15 daqiqadan beri javobsiz",
     "over30": "30 daqiqadan ortiq javobsiz",
     "since": "{{time}} dan beri · {{min}} daq",
@@ -87,7 +79,6 @@
   },
   "coach": {
     "title": "Suhbat murabbiyi",
-    "description": "Sun'iy aql qo'ng'iroqni tinglab xodimga 100 ballik baho qo'yadi va nimani yaxshilashni yozadi.",
     "rated": "Baholangan suhbat",
     "average": "O'rtacha ball",
     "good": "Yaxshi (80+)",
@@ -99,14 +90,10 @@
     "mood": "Ohang: {{value}}",
     "accuracy": "Aniqlik: {{value}}%",
     "balance": "Muloqot balansi: xodim {{staff}}% / mijoz {{client}}%",
-    "legendGood": "60 va undan yuqori — o'rtacha (60–79) va yaxshi (80+)",
-    "legendWeak": "60 dan past — zaif",
-    "legendShare": "Chiziq — suhbatda xodim gapirgan ulush",
     "empty": "Bu davr va xodim bo'yicha baholangan suhbat yo'q"
   },
   "log": {
     "title": "Aralashuvlar jurnali",
-    "description": "Xodim boshqa xodimning mijoziga yozgan yoki uning qo'ng'irog'ini ko'targan holatlar, oxirgi {{count}} ta. Qator bosilsa mijoz kartasi ochiladi.",
     "colTime": "Vaqt",
     "colStaff": "Xodim",
     "colStaffTip": "Aralashgan xodim",
@@ -132,7 +119,7 @@
   },
   "system": {
     "title": "Tizim holati",
-    "description": "Ulangan xizmatlar, hisoblar va zaxira nusxa sog'ligi. {{ok}} tasi joyida, {{warn}} tasiga e'tibor kerak. Oxirgi tekshiruv {{last}}, keyingisi {{next}} (har 20 daqiqada).",
+    "description": "Oxirgi tekshiruv {{last}}, keyingisi {{next}}",
     "ok": "Yaxshi",
     "warning": "Ogohlantirish",
     "close": "Yopish",
@@ -159,10 +146,6 @@
     "system": "Tizim holati",
     "moreLabel": "Nazorat bo'limlari",
     "open": "Ochish",
-    "staffHint": "Kim ishga kelgan va kim qanday ishlayapti",
-    "alertsHint": "15 daqiqadan ortiq javobsiz suhbatlar",
-    "logHint": "Boshqa xodimning mijoziga yozilgan holatlar",
-    "coachHint": "Suhbatlar bahosi, o'rtacha ball {{score}}",
-    "systemHint": "Xizmatlar, hisoblar va zaxira nusxa"
+    "coachHint": "O'rtacha ball {{score}}"
   }
 }

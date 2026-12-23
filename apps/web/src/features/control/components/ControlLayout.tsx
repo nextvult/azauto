@@ -125,18 +125,11 @@ export function ControlLayout({
   return (
     <div className="cn-page">
       <PageHeader
-        icon={<CtIcon name="eye" />}
-        title={
-          <>
-            {t('heading')}{' '}
-            <span className="cn-demo" title={t('demoHint')}>
-              <Badge tone="warning">{t('demoBadge')}</Badge>
-            </span>
-          </>
-        }
-        description={t('description')}
         actions={
           <>
+            <span className="cn-demo">
+              <Badge tone="warning">{t('demoBadge')}</Badge>
+            </span>
             <Button onClick={() => navigate(tab('/system'))}>
               <CtIcon name="shield" />
               {t('actions.system')}
@@ -158,55 +151,60 @@ export function ControlLayout({
             </Button>
           </>
         }
-      />
-
-      <PageTabs
-        label={t('sections.label')}
-        items={[
-          {
-            to: '/analytics',
-            end: false,
-            label: t('sections.analytics'),
-            icon: <CtIcon name="analytics" />,
-          },
-          { to: '/control', end: false, label: t('sections.control'), icon: <CtIcon name="eye" /> },
-        ]}
-      />
-      <PageTabs
-        label={t('pages.label')}
-        items={[
-          { to: tab(''), label: t('pages.overview'), icon: <CtIcon name="eye" /> },
-          {
-            to: tab('/staff'),
-            label: t('pages.staff'),
-            icon: <CtIcon name="staff" />,
-            count: view?.staffRows.length,
-          },
-          {
-            to: tab('/alerts'),
-            label: t('pages.alerts'),
-            icon: <CtIcon name="warning" />,
-            count: view?.alerts.length || undefined,
-            countTone: 'attention',
-          },
-          ...(canReadLog
-            ? [
-                {
-                  to: tab('/interventions'),
-                  label: t('pages.log'),
-                  icon: <CtIcon name="history" />,
-                },
-              ]
-            : []),
-          { to: tab('/coach'), label: t('pages.coach'), icon: <CtIcon name="robot" /> },
-          {
-            to: tab('/system'),
-            label: t('pages.system'),
-            icon: <CtIcon name="shield" />,
-            count: view?.warnCount || undefined,
-          },
-        ]}
-      />
+      >
+        <PageTabs
+          label={t('sections.label')}
+          items={[
+            {
+              to: '/analytics',
+              end: false,
+              label: t('sections.analytics'),
+              icon: <CtIcon name="analytics" />,
+            },
+            {
+              to: '/control',
+              end: false,
+              label: t('sections.control'),
+              icon: <CtIcon name="eye" />,
+            },
+          ]}
+        />
+        <PageTabs
+          label={t('pages.label')}
+          items={[
+            { to: tab(''), label: t('pages.overview'), icon: <CtIcon name="eye" /> },
+            {
+              to: tab('/staff'),
+              label: t('pages.staff'),
+              icon: <CtIcon name="staff" />,
+              count: view?.staffRows.length,
+            },
+            {
+              to: tab('/alerts'),
+              label: t('pages.alerts'),
+              icon: <CtIcon name="warning" />,
+              count: view?.alerts.length || undefined,
+              countTone: 'attention',
+            },
+            ...(canReadLog
+              ? [
+                  {
+                    to: tab('/interventions'),
+                    label: t('pages.log'),
+                    icon: <CtIcon name="history" />,
+                  },
+                ]
+              : []),
+            { to: tab('/coach'), label: t('pages.coach'), icon: <CtIcon name="robot" /> },
+            {
+              to: tab('/system'),
+              label: t('pages.system'),
+              icon: <CtIcon name="shield" />,
+              count: view?.warnCount || undefined,
+            },
+          ]}
+        />
+      </PageHeader>
 
       {filters && (
         <div className="cn-filters" role="group" aria-label={t('filters.label')}>

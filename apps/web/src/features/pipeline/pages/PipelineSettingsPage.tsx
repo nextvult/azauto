@@ -173,7 +173,6 @@ export default function PipelineSettingsPage() {
                   <PipelineIcon name="pipeline" />
                   {t('list.title')}
                 </h2>
-                <p className="settings-card__hint">{t('list.hint')}</p>
               </div>
             </header>
             <div className="pipeline-stage pipeline-stage--head" aria-hidden="true">
@@ -251,7 +250,6 @@ export default function PipelineSettingsPage() {
                     </Field>
                     <Field
                       error={ruError}
-                      hint={t('row.nameRuHint')}
                       label={
                         <>
                           {t('row.nameRu')}
@@ -340,10 +338,7 @@ export default function PipelineSettingsPage() {
                     <PipelineIcon name="lock" />
                   </span>
                   <span className="pipeline-system__dot" data-kind={kind} aria-hidden="true" />
-                  <span className="pipeline-system__name">
-                    {t(`system.${kind}`)}
-                    <span className="pipeline-system__hint">— {t(`system.${kind}Hint`)}</span>
-                  </span>
+                  <span className="pipeline-system__name">{t(`system.${kind}`)}</span>
                   <Badge>{t('system.locked')}</Badge>
                 </li>
               ))}
@@ -369,10 +364,12 @@ export default function PipelineSettingsPage() {
 
           <div className="settings-savebar">
             <span className="settings-savebar__text">
-              <PipelineIcon name="history" />
-              {dirty
-                ? t('unsaved.title')
-                : t('savebarNote', { name: t(`shell:segment.${segment}`) })}
+              {dirty && (
+                <>
+                  <PipelineIcon name="history" />
+                  {t('unsaved.title')}
+                </>
+              )}
             </span>
             <Button disabled={!dirty || save.isPending} onClick={discard}>
               {t('actions.cancel')}

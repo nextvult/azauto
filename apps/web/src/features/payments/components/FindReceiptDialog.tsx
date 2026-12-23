@@ -36,7 +36,6 @@ export function FindReceiptDialog({ open, onClose, onPick, onShowAll }: Props) {
       open={open}
       onClose={onClose}
       title={t('find.title')}
-      description={t('find.description')}
       footer={
         <>
           <Button onClick={onClose}>{t('find.close')}</Button>

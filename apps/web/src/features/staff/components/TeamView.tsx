@@ -6,7 +6,7 @@ import { Badge, Button, EmptyState, Input } from '@/ui';
 import type { ScheduleDemo } from '../demo';
 import { Ico, type StaffIconName } from '../icons';
 import type { StaffMember } from '../types';
-import { Avatar, Chip, LegendItem, Section, Stat } from './parts';
+import { Avatar, Chip, Section, Stat } from './parts';
 
 type RoleFilter = 'all' | Role;
 const ROLE_CHIPS: RoleFilter[] = ['all', 'ADMIN', 'OPERATOR', 'WHOLESALE_MANAGER'];
@@ -49,15 +49,9 @@ export function TeamView({ users, demo, canManage, onEdit }: Props) {
             wd: t(`weekdaysLong.${today.getDay()}`),
           })}
         />
-        <Stat icon="soat" label={t('team.late')} value={s.late} foot={t('team.lateFoot')} />
-        <Stat
-          icon="ogohlantirish"
-          label={t('team.absent')}
-          value={s.absent}
-          foot={t('team.demoFoot')}
-          danger
-        />
-        <Stat icon="oy" label={t('team.off')} value={s.off} foot={t('team.demoFoot')} />
+        <Stat icon="soat" label={t('team.late')} value={s.late} />
+        <Stat icon="ogohlantirish" label={t('team.absent')} value={s.absent} danger />
+        <Stat icon="oy" label={t('team.off')} value={s.off} />
       </div>
 
       <div className="st-filter">
@@ -95,15 +89,8 @@ export function TeamView({ users, demo, canManage, onEdit }: Props) {
             {t('team.title')} <span className="st-badge">{shown.length}</span>
           </>
         }
-        hint={canManage ? t('team.hintManage') : t('team.hint')}
       >
         <div className="st-lenta">
-          <div className="st-legend" aria-label={t('legend.label')}>
-            <span className="st-faint">{t('legend.title')}</span>
-            <LegendItem tone="auto">{t('legend.auto')}</LegendItem>
-            <LegendItem tone="admin">{t('legend.admin')}</LegendItem>
-            <LegendItem tone="off">{t('legend.off')}</LegendItem>
-          </div>
           {shown.length > 0 ? (
             <ul className="st-grid">
               {shown.map((u) => (
@@ -201,10 +188,9 @@ function StaffCard({
           </Button>
         )}
       </div>
-      <div className="st-holat" data-kind={kind}>
+      <div className="st-holat" data-kind={kind} title={t(`card.kindHint.${kind}`)}>
         <Ico name={KIND_ICON[kind]} />
         {t(`card.kind.${kind}`)}
-        <small>{t(`card.kindHint.${kind}`)}</small>
       </div>
       <div className="st-card__foot">
         <div className="st-card__tel">

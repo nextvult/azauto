@@ -50,23 +50,13 @@ export function UserFormDialog({ open = true, user, onClose, onDone }: UserFormD
             {f.rootError}
           </Banner>
         )}
-        <Field
-          label={t('form.login')}
-          error={f.fieldError('login')}
-          hint={t('form.loginHint')}
-          required
-        >
+        <Field label={t('form.login')} error={f.fieldError('login')} required>
           <Input autoComplete="off" {...register('login')} />
         </Field>
         <Field label={t('form.name')} error={f.fieldError('name')} required>
           <Input autoComplete="off" {...register('name')} />
         </Field>
-        <Field
-          label={t('form.role')}
-          error={f.fieldError('role')}
-          hint={isSelf ? t('form.selfRoleLocked') : undefined}
-          required
-        >
+        <Field label={t('form.role')} error={f.fieldError('role')} required>
           {isSelf ? (
             <Select options={f.roleOptions} defaultValue={user.role} disabled />
           ) : (
@@ -90,15 +80,11 @@ export function UserFormDialog({ open = true, user, onClose, onDone }: UserFormD
           />
         </Field>
         <div className="users-form__password">
-          <Field
-            label={t('form.password')}
-            error={f.fieldError('password')}
-            hint={user ? t('form.passwordHintEdit') : t('form.passwordHint', { min: PASSWORD_MIN })}
-            required={!user}
-          >
+          <Field label={t('form.password')} error={f.fieldError('password')} required={!user}>
             <Input
               type={f.passwordVisible ? 'text' : 'password'}
               autoComplete="new-password"
+              placeholder={user ? undefined : t('form.passwordHint', { min: PASSWORD_MIN })}
               {...register('password')}
             />
           </Field>
@@ -119,7 +105,6 @@ export function UserFormDialog({ open = true, user, onClose, onDone }: UserFormD
           (isSelf ? (
             <div className="users-form__self">
               <Checkbox label={t('form.isActive')} defaultChecked={user.isActive} disabled />
-              <p className="ui-field-hint">{t('form.selfActiveLocked')}</p>
             </div>
           ) : (
             <Checkbox label={t('form.isActive')} {...register('isActive')} />

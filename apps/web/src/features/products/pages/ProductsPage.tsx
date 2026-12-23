@@ -57,18 +57,11 @@ function ProductsHeader({ onExport, onImport }: { onExport?: () => void; onImpor
   const canImport = usePermission('settings.manage');
   return (
     <PageHeader
-      icon={<Ico name="quti" />}
-      title={
-        <>
-          {t('page.title')}{' '}
-          <span className="pd-demo" title={t('demoHint')}>
-            <Badge tone="warning">{t('demo')}</Badge>
-          </span>
-        </>
-      }
-      description={t('page.description')}
       actions={
         <>
+          <span className="pd-demo">
+            <Badge tone="warning">{t('demo')}</Badge>
+          </span>
           <Button onClick={onExport} disabled={!onExport}>
             <Ico name="yuklab-olish" />
             {t('page.export')}
@@ -184,7 +177,6 @@ function Products({ data }: { data: ProductsData }) {
         </div>
         <Refreshing busy={deferredFilters !== filters}>
           <ProductsTable
-            data={data}
             rows={rows}
             selected={selected}
             onOpen={(p) => {

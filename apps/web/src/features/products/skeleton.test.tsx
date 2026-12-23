@@ -14,7 +14,7 @@ describe('Tovar bazasi yuklanayotganda', () => {
       path: '/products',
       permissions: ['settings.manage'],
     });
-    expect(screen.getByRole('heading', { name: /^Tovar bazasi/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Eksport' })).toBeDisabled();
     const group = screen.getAllByRole('status').find((el) => el.getAttribute('aria-busy'))!;
     expect(group.querySelectorAll('.pd-stat')).toHaveLength(4);
     expect(group.querySelector('.pd-section')).not.toBeNull();

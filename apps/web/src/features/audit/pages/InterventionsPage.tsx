@@ -195,7 +195,6 @@ export default function InterventionsPage() {
             <AuditIcon name="shield" />
             {t('journal')}
           </h2>
-          <p className="settings-card__hint">{t('journalHint')}</p>
         </div>
       </header>
       <InterventionFilters
@@ -225,7 +224,6 @@ export default function InterventionsPage() {
               empty={
                 <EmptyState
                   title={filtered ? t('empty.filtered') : t('empty.title')}
-                  description={filtered ? t('empty.filteredHint') : t('empty.hint')}
                   action={
                     filtered ? (
                       <Button variant="secondary" onClick={reset}>

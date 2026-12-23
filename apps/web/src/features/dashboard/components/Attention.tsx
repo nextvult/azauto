@@ -86,7 +86,6 @@ export function Attention({
         </span>
         <div className="db-card__title">
           <h3 id="db-attention-title">{t('attention.title')}</h3>
-          <div className="db-card__hint">{t('attention.hint')}</div>
         </div>
       </div>
 

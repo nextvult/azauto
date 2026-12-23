@@ -39,7 +39,6 @@ export function CheckFinderDialog({
       open={open}
       onClose={onClose}
       title={t('check.title')}
-      description={t('check.description')}
       footer={
         <>
           <Button onClick={onClose}>{t('check.close')}</Button>
@@ -99,16 +98,12 @@ export function SystemStatusDialog({
 }) {
   const { t } = useTranslation('dashboard');
   const { locale } = useLocale();
-  const all = system.groups.flatMap((g) => g.items);
-  const warn = all.filter((i) => i.status === 'warning').length;
   return (
     <Dialog
       open={open}
       onClose={onClose}
       title={t('system.title')}
       description={t('system.description', {
-        ok: all.length - warn,
-        warn,
         checked: system.checkedAt,
         next: system.nextAt,
       })}
@@ -245,7 +240,6 @@ export function NewTaskDialog({ open, onClose }: { open: boolean; onClose: () =>
       closeRef={closeRef}
       width={520}
       title={t('newTask.title')}
-      description={t('newTask.description')}
       footer={
         <>
           <Button variant="ghost" onClick={() => closeRef.current?.()}>
@@ -341,7 +335,6 @@ export function NewTaskDialog({ open, onClose }: { open: boolean; onClose: () =>
             <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
           </Field>
         </div>
-        <p className="db-form__note">{t('newTask.note')}</p>
       </form>
     </Dialog>
   );

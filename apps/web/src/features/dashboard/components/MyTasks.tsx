@@ -220,7 +220,6 @@ export function MyTasks({ board, doneToday, clock, meName, onNewTask }: MyTasksP
           <DashIcon name="calendar" />
         </span>
         <h3>{t('tasks.upcomingTitle', { count: cols.upcoming.count })}</h3>
-        <p>{t('tasks.upcomingText')}</p>
         <Link
           className="ui-button db-empty__btn"
           data-size="sm"
@@ -244,7 +243,6 @@ export function MyTasks({ board, doneToday, clock, meName, onNewTask }: MyTasksP
             <DashIcon name="tasks" />
           </span>
           <h3>{t(tab === 'overdue' ? 'tasks.emptyOverdue' : 'tasks.emptyToday')}</h3>
-          <p>{t('tasks.emptyText')}</p>
         </div>
       ) : (
         <div className="db-list">
@@ -291,7 +289,6 @@ export function MyTasks({ board, doneToday, clock, meName, onNewTask }: MyTasksP
         </span>
         <div className="db-card__title">
           <h3 id="db-tasks-title">{t('tasks.title')}</h3>
-          <div className="db-card__hint">{t('tasks.hint')}</div>
         </div>
         <div className="db-card__actions">
           <Tabs

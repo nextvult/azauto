@@ -1,9 +1,7 @@
 {
   "install": {
     "title": "Ilova qilib o'rnatish",
-    "description": "CRM'ni kompyuter yoki telefonga alohida ilova sifatida o'rnating.",
     "button": "O'rnatish",
-    "iosHint": "iPhone yoki iPad'da: Safari'da «Ulashish» tugmasini bosing, keyin «Bosh ekranga qo'shish» ni tanlang.",
     "dismissed": "O'rnatish bekor qilindi"
   },
   "system": {

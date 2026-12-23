@@ -7,12 +7,7 @@ import { StatusPage } from './StatusPage';
 export function NotFoundPage(): ReactNode {
   const { t } = useTranslation('shell');
   return (
-    <StatusPage
-      icon="search"
-      titleId="not-found-title"
-      title={t('notFound.title')}
-      text={t('notFound.text')}
-    >
+    <StatusPage icon="search" titleId="not-found-title" title={t('notFound.title')}>
       <Link to="/" className="ui-button" data-variant="primary">
         {t('notFound.home')}
       </Link>

@@ -5,22 +5,13 @@ type SectionProps = {
   icon: CtIconName;
   title: ReactNode;
   count?: ReactNode;
-  description?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
 };
 
-/** Maket `.bolim`: bosh (ikonka plitkasi, h3 + sanoq, izoh | amallar), tana, kulrang oyoq. */
-export function Section({
-  icon,
-  title,
-  count,
-  description,
-  actions,
-  children,
-  footer,
-}: SectionProps) {
+/** Maket `.bolim`: bosh (ikonka plitkasi, h3 + sanoq, amallar), tana, kulrang oyoq. */
+export function Section({ icon, title, count, actions, children, footer }: SectionProps) {
   const id = useId();
   return (
     <section className="cn-section" aria-labelledby={id}>
@@ -33,7 +24,6 @@ export function Section({
             {title}
             {count}
           </h3>
-          {description && <p className="cn-section__desc">{description}</p>}
         </div>
         {actions && <div className="cn-section__actions">{actions}</div>}
       </header>

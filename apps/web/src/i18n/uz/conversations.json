@@ -93,10 +93,8 @@
   "page": {
     "back": "Suhbatlar ro'yxatiga qaytish",
     "noChat": "Suhbatni tanlang",
-    "noChatHint": "Chap tomondagi ro'yxatdan mijozni tanlang.",
     "loadFailed": "Suhbatlar to'liq yuklanmadi",
-    "retry": "Qayta urinish",
-    "hint": "Tanlang va javob yozing"
+    "retry": "Qayta urinish"
   },
   "sections": {
     "quickReplies": {
@@ -106,10 +104,8 @@
   },
   "quickReplies": {
     "title": "Tayyor javoblar",
-    "description": "Chatda «/» yozilganda chiqadigan shablonlar. Matndagi {client}, {operator} kabi o'zgaruvchilar yuborishdan oldin to'ldiriladi.",
     "loading": "Tayyor javoblar yuklanmoqda…",
     "empty": "Tayyor javoblar hali yo'q",
-    "emptyHint": "Birinchi shablonni qo'shing.",
     "add": "Yangi shablon",
     "segments": {
       "RETAIL": "Dona",
@@ -129,16 +125,12 @@
       "createTitle": "Yangi tayyor javob",
       "editTitle": "Tahrirlash: /{{command}}",
       "command": "Buyruq",
-      "commandHint": "«/» siz, harf, raqam, «_» va «-», 32 belgigacha. Masalan: salom",
       "name": "Nomi",
       "segment": "Qaysi bo'limda ko'rinadi",
       "textUz": "Matn (o'zbekcha)",
       "textRu": "Matn (ruscha)",
-      "textHint": "Mijoz tiliga mos matn olinadi; u bo'sh bo'lsa ikkinchisi.",
       "channels": "Kanallar",
-      "channelsHint": "Hech biri tanlanmasa, hamma kanalda ko'rinadi.",
       "variables": "O'zgaruvchilar",
-      "variablesHint": "Yuborishdan oldin mijoz ma'lumotlari bilan to'ldiriladi. Noma'lum {nom} o'zgarmaydi.",
       "insertVariable": "{{name}} qo'yish",
       "textRequired": "Kamida bitta tilda matn kiriting",
       "validation": {
@@ -170,12 +162,10 @@
     },
     "heading": "Tayyor javoblar (/)",
     "listTitle": "Shablonlar",
-    "listHint": "«Tahrirlash» bosilsa shablon oynasi ochiladi va o'sha yerda saqlanadi",
     "segmentAll": "Ikkala bo'lim"
   },
   "unsorted": {
-    "title": "Yangi kelganlar",
-    "hint": "Hali hech kim qabul qilmagan"
+    "title": "Yangi kelganlar"
   },
   "aside": {
     "title": "Mijoz haqida",

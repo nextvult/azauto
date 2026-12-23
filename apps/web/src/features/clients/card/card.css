@@ -247,16 +247,6 @@
   font-weight: var(--font-weight-heading);
   line-height: 1.3;
 }
-.client-card__col-text p {
-  margin: 0;
-  overflow: hidden;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .client-card__center {
   display: flex;
   flex-direction: column;
@@ -501,12 +491,6 @@
   font-size: var(--font-size-control);
   font-weight: var(--font-weight-heading);
   line-height: 1.45;
-}
-.client-card__block-note {
-  margin-left: auto;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: 500;
 }
 .client-card__block-title .clients-icon {
   width: 15px;
@@ -852,10 +836,6 @@
 }
 
 /* 409 ziddiyat oynasi (F.11.5.3) */
-.client-card__conflict-intro {
-  margin: 0 0 var(--space-2);
-  color: var(--color-text-secondary);
-}
 .client-card__conflict {
   display: flex;
   flex-direction: column;

@@ -983,33 +983,6 @@ a.chat-name:hover {
   list-style: none;
   overflow-y: auto;
 }
-.chat-popup-foot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 6px 10px;
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface-2);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-.chat-popup-foot kbd {
-  display: inline-flex;
-  align-items: center;
-  height: 18px;
-  padding: 0 5px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  font: 500 10px / 1 var(--font-family-mono);
-  color: var(--color-text-secondary);
-}
-@media (hover: none) and (pointer: coarse) {
-  .chat-popup-foot {
-    display: none;
-  }
-}
 .chat-popup [role='option'] {
   display: grid;
   grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);

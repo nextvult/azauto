@@ -41,9 +41,6 @@ export function StaffLayout({
   return (
     <div className="st-page">
       <PageHeader
-        icon={<Ico name="xodimlar" />}
-        title={t('page.title')}
-        description={t('page.description')}
         actions={
           <>
             <Badge variant="outline">{t(demo)}</Badge>
@@ -55,10 +52,11 @@ export function StaffLayout({
             )}
           </>
         }
-      />
-      <div className="st-tabs">
-        <PageTabs label={t('page.sections')} items={tabs} />
-      </div>
+      >
+        <div className="st-tabs">
+          <PageTabs label={t('page.sections')} items={tabs} />
+        </div>
+      </PageHeader>
 
       {children((user) => setDialog({ user }))}
 

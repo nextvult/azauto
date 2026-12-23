@@ -111,7 +111,6 @@ export function AssignDialog({ clientIds, onClose, onDone, open = true }: Assign
           </Field>
           <Field
             label={t('assign.reason')}
-            hint={t('assign.reasonHint')}
             error={errors.reason ? t('assign.validation.reason') : undefined}
             required
           >

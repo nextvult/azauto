@@ -63,24 +63,13 @@ export function AttendanceView({ data }: { data: PayrollData }) {
       <Section
         icon="kalendar"
         title={t('att.title', { month: monthName(t, data.month, true) })}
-        hint={t('att.hint')}
         actions={
           <Button variant="primary" onClick={() => setMarking(true)}>
             <Ico name="tahrir" />
             {t('att.mark')}
           </Button>
         }
-        footer={<span>{t('att.footer')}</span>}
       >
-        <div className="pr-legend pr-dav-legend" aria-label={t('att.legendLabel')}>
-          <span className="pr-faint">{t('att.legend')}</span>
-          {(['ok', 'kech', 'yoq', 'dam', 'bosh'] as const).map((m) => (
-            <span key={m} className="pr-legend__item">
-              <Mark d={{ mark: m }} size="legend" />
-              {t(`att.marks.${m}`)}
-            </span>
-          ))}
-        </div>
         <div className="pr-dav-wrap">
           <table className="pr-dav">
             <caption className="pr-sr">
@@ -220,7 +209,7 @@ export function AttendanceView({ data }: { data: PayrollData }) {
                     ) : (
                       <span className="pr-faint">
                         {r.status === 'off'
-                          ? t('att.today.offHint')
+                          ? t('att.today.offDay')
                           : t('att.today.startedAt', { time: data.workStart })}
                       </span>
                     )}
@@ -241,20 +230,6 @@ export function AttendanceView({ data }: { data: PayrollData }) {
                 </li>
               );
             })}
-          </ul>
-        </Section>
-        <Section icon="info" title={t('att.rules.title')} hint={t('att.rules.hint')}>
-          <ul className="pr-rules">
-            {(['wifi', 'gps', 'manual'] as const).map((k) => (
-              <li key={k}>
-                <span className="pr-rules__icon">
-                  <Ico name={k === 'wifi' ? 'wifi' : k === 'gps' ? 'joy' : 'tahrir'} />
-                </span>
-                <div>
-                  <b>{t(`att.rules.${k}.title`)}</b> {t(`att.rules.${k}.text`)}
-                </div>
-              </li>
-            ))}
           </ul>
         </Section>
       </div>

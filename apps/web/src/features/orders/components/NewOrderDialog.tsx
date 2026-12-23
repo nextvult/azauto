@@ -113,7 +113,6 @@ export function NewOrderDialog({ onClose: close, onSaved: saved }: NewOrderDialo
       onEscape={onDismiss}
       variant="modal"
       labelledBy={`${id}-title`}
-      describedBy={`${id}-desc`}
       className="no-dialog"
       dismissOnOverlay={false}
       initialFocus=".no-dialog__body input"
@@ -121,12 +120,9 @@ export function NewOrderDialog({ onClose: close, onSaved: saved }: NewOrderDialo
       <header className="or-sheet__head no-head">
         <div className="or-sheet__heading no-head__text">
           <h2 id={`${id}-title`}>{t(wholesale ? 'new.titleWholesale' : 'new.title')}</h2>
-          <p id={`${id}-desc`} className="or-sheet__desc">
-            {t(wholesale ? 'new.descriptionWholesale' : 'new.description')}
-          </p>
         </div>
         {rate.data && (
-          <span className="no-rate" title={t('new.rateHint')}>
+          <span className="no-rate">
             <IconLock />
             {t('new.rate')}{' '}
             <b className="no-num-font">
@@ -381,7 +377,6 @@ function OrderForm({
               vehicleId={d.vehicleId}
               cart={d.cart}
               warehouses={warehouses.data ?? []}
-              priceType={priceType}
               onAdd={addProduct}
               onQty={setQty}
               onPaste={() => setPasteOpen(true)}
@@ -407,7 +402,6 @@ function OrderForm({
                 <span className="no-step">4</span>
                 {t('new.step4')}
               </h3>
-              <span className="no-block__hint">{t('new.step4Hint')}</span>
             </div>
             <div className="no-extra">
               <div className="ui-field">
@@ -439,15 +433,6 @@ function OrderForm({
                   value={d.note}
                   onChange={(e) => patch({ note: e.target.value })}
                 />
-              </div>
-              <div className="no-extra__full">
-                <Banner tone="info">
-                  <Trans
-                    t={t}
-                    i18nKey={wholesale ? 'new.noteWholesale' : 'new.noteRetail'}
-                    components={{ b: <b /> }}
-                  />
-                </Banner>
               </div>
             </div>
           </div>

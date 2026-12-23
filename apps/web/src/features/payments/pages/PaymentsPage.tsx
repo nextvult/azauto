@@ -18,7 +18,7 @@ import {
 import { FindReceiptDialog } from '../components/FindReceiptDialog';
 import { ReceiptDetail } from '../components/ReceiptDetail';
 import { MatchBadge, StatusBadge } from '../components/StatusBadge';
-import { IconFilter, IconInfo, IconPayment, IconReceipt, IconSearch } from '../icons';
+import { IconFilter, IconReceipt, IconSearch } from '../icons';
 import {
   digits,
   EMPTY_FILTERS,
@@ -75,9 +75,6 @@ export default function PaymentsPage() {
   return (
     <div className="pay-page">
       <PageHeader
-        icon={<IconPayment />}
-        title={t('title')}
-        description={t('description')}
         actions={
           <Button onClick={() => setFindOpen(true)}>
             <IconSearch />
@@ -85,13 +82,6 @@ export default function PaymentsPage() {
           </Button>
         }
       />
-
-      <div className="pay-help">
-        <IconInfo />
-        <span>
-          <b>{t('help.title')}</b> {t('help.text')}
-        </span>
-      </div>
 
       <div className="pay-filters" role="search">
         <span className="pay-filters__label">
@@ -186,16 +176,7 @@ export default function PaymentsPage() {
       ) : (
         <Reveal>
           <div className="pay-main">
-            <section className="pay-section" aria-labelledby="pay-list-title">
-              <div className="pay-section__head">
-                <span className="pay-section__icon" aria-hidden="true">
-                  <IconReceipt />
-                </span>
-                <div className="pay-section__name">
-                  <h3 id="pay-list-title">{t('list.title')}</h3>
-                  <div className="pay-section__hint">{t('list.hint')}</div>
-                </div>
-              </div>
+            <section className="pay-section" aria-label={t('list.title')}>
               <Refreshing busy={query.isPlaceholderData}>
                 <div className="pay-table-wrap">
                   <table className="ui-table pay-table">

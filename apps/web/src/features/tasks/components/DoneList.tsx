@@ -104,7 +104,6 @@ export function FilteredEmpty({
           ? t('done.emptySearch', { q })
           : t(scope === 'board' ? 'page.emptyFiltered' : 'done.emptyFiltered')
       }
-      description={t('done.emptySearchHint')}
       action={
         onClear && (
           <Button variant="ghost" onClick={onClear}>

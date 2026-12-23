@@ -25,12 +25,14 @@ export function SystemStatusSection({ system }: { system: ControlReport['system'
           </Badge>
         ) : undefined
       }
-      description={t('system.description', {
-        ok: all.length - warn,
-        warn,
-        last: system.lastCheck,
-        next: system.nextCheck,
-      })}
+      footer={
+        <span className="cn-faint">
+          {t('system.description', {
+            last: system.lastCheck,
+            next: system.nextCheck,
+          })}
+        </span>
+      }
       actions={
         <Button variant="primary" onClick={() => toast.success(t('system.rechecked'))}>
           <CtIcon name="refresh" />

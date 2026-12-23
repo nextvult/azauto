@@ -66,7 +66,6 @@ export function ProductDrawer({ data, product: current, onClose }: Props) {
           <h4>
             <Ico name="pul" />
             {t('drawer.prices')}
-            <small>{t('drawer.pricesSub')}</small>
           </h4>
           <dl className="pd-d-pairs">
             <div>
@@ -97,7 +96,6 @@ export function ProductDrawer({ data, product: current, onClose }: Props) {
           <h4>
             <Ico name="ombor" />
             {t('drawer.stock')}
-            <small>{t('drawer.stockSub')}</small>
           </h4>
           <ul className="pd-d-stock">
             {d.warehouses.map((w) => (
@@ -117,7 +115,6 @@ export function ProductDrawer({ data, product: current, onClose }: Props) {
           <h4>
             <Ico name="havola" />
             {t('drawer.cross')}
-            <small>{t('drawer.crossSub')}</small>
           </h4>
           <div className="pd-d-cross">
             {data.cross.map((c) => (
@@ -132,7 +129,6 @@ export function ProductDrawer({ data, product: current, onClose }: Props) {
           <h4>
             <Ico name="tarix" />
             {t('drawer.sales')}
-            <small>{t('drawer.salesSub')}</small>
           </h4>
           <table className="pd-d-sales">
             <tbody>
@@ -155,11 +151,6 @@ export function ProductDrawer({ data, product: current, onClose }: Props) {
             </tbody>
           </table>
         </section>
-
-        <div className="pd-d-lock">
-          <Ico name="qulf" />
-          {t('drawer.readonly')}
-        </div>
       </div>
     </Drawer>
   );

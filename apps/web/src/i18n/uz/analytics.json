@@ -1,8 +1,6 @@
 {
   "title": "Analitika",
   "demoBadge": "Namuna ma'lumot",
-  "demoHint": "Backendda analitika moduli hali yo'q: raqamlar namuna, filtrga qarab o'zgarmaydi.",
-  "description": "Savdo natijalari va xodimlar ko'rsatkichlari. Yuqoridagi filtrdan davrni tanlang, hamma raqam shunga qarab ko'rinadi.",
   "updated": "Yangilandi: bugun, {{time}}",
   "sections": {
     "label": "Analitika bo'limlari",
@@ -35,11 +33,8 @@
   },
   "kpi": {
     "leads": "Murojaatlar",
-    "leadsHint": "Davrdagi bitimlar soni",
     "sold": "Sotildi",
-    "soldHint": "Hozir «Sotildi» bosqichida",
     "conversion": "Konversiya",
-    "conversionHint": "Sotildi ÷ Murojaatlar × 100  ({{sold}} ÷ {{leads}})",
     "revenue": "Savdo summasi",
     "som": "so'm",
     "prevCount": "o'tgan davrda {{value}} ta",
@@ -50,14 +45,10 @@
     "avgCheck": "o'rtacha chek <b>{{value}}</b>"
   },
   "insights": {
-    "title": "Xulosa va maslahat",
-    "description": "Tizim shu davr natijalaridan o'zi yozgan qisqa xulosalar: nima yaxshi, nimaga e'tibor berish kerak."
+    "title": "Xulosa va maslahat"
   },
   "daily": {
     "title": "Kunlik savdo summasi",
-    "description": "Har kuni qancha so'mlik buyurtma qilingani. Chiziqlar ma'nosi o'ngda.",
-    "current": "(tanlangan davr)",
-    "previous": "(oldingi davr)",
     "unit": "mln so‘m",
     "mln": "{{value}} mln",
     "chartLabel": "Kunlik savdo summasi chiziqli grafigi: tanlangan va o'tgan davr",
@@ -73,17 +64,11 @@
   },
   "funnel": {
     "title": "Voronka",
-    "description": "Murojaatlar hozir qaysi bosqichda turibdi (jami {{total}}).",
-    "inProgress": "Jarayonda",
     "won": "Sotildi",
-    "lost": "Olmadi",
-    "hint": "Raqamlar: bosqichdagi soni va umumiy ulushi."
+    "lost": "Olmadi"
   },
   "sources": {
     "title": "Mijozlar qayerdan keldi",
-    "description": "Mijoz qaysi kanaldan yozgani va ulardan nechtasi xaridga yetgani.",
-    "leads": "Murojaat",
-    "sold": "Sotildi",
     "more": "Yana {{n}} ta manba",
     "less": "Yig‘ish",
     "colSource": "Manba",
@@ -92,13 +77,10 @@
     "footer": "Jami {{leads}} murojaat · sotildi {{sold}} · summa {{amount}} so'm"
   },
   "reasons": {
-    "title": "Nega olmadi",
-    "description": "Xarid qilmagan {{count}} ta mijoz nima sabab ko'rsatgani, eng ko'pidan boshlab.",
-    "hint": "Eng ko'p uchragan sabab qizil bilan ajratilgan."
+    "title": "Nega olmadi"
   },
   "staff": {
     "title": "Xodimlar",
-    "description": "Har xodim nechta murojaat olgani, nechtasini sotgani va qanchaga. Murojaat — mas'ul bo'yicha, summa — sotuvchi bo'yicha.",
     "colStaff": "Xodim",
     "colLeads": "Murojaat",
     "colLeadsTip": "Xodimga mas'ul qilingan murojaatlar soni",
@@ -111,16 +93,10 @@
     "colAmount": "Summa, so'm",
     "best": "Eng yaxshi",
     "minutes": "{{value}} daq",
-    "total": "Jami",
-    "legendBest": "eng ko'p sotuv va summa",
-    "legendFast": "≤ 5 daq",
-    "legendFastText": "yaxshi",
-    "legendSlow": "> 30 daq",
-    "legendSlowText": "juda sekin"
+    "total": "Jami"
   },
   "payments": {
     "title": "To'lov usullari",
-    "description": "Savdo summasi to'lov turi bo'yicha, kattasidan kichigiga (so'mda).",
     "discounts": "Chegirmalar jami",
     "rate": "Joriy kurs",
     "rateValue": "1 $ = {{value}} so'm",
@@ -134,9 +110,6 @@
     "staff": "Xodimlar",
     "moreLabel": "Batafsil sahifalar",
     "open": "Ochish",
-    "salesHint": "Kunlik savdo summasi va to'lov usullari",
-    "funnelHint": "Bosqichlar, nega olmadi va mijozlar qayerdan keldi",
-    "staffHint": "Har xodimning murojaati, sotuvi va javob tezligi",
     "funnelValue": "Sotildi {{won}} · olmadi {{lost}}",
     "staffValue": "Xodimlar: {{count}}"
   }

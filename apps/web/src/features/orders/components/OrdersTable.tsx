@@ -45,7 +45,7 @@ export function OrdersTable({ rows, selectedId, onOpen, onOpenClient }: OrdersTa
           {rows.length === 0 ? (
             <tr>
               <td colSpan={6}>
-                <EmptyState title={t('list.empty')} description={t('list.emptyHint')} />
+                <EmptyState title={t('list.empty')} />
               </td>
             </tr>
           ) : (

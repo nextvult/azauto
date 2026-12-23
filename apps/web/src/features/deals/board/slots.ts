@@ -3,15 +3,13 @@ import type { DealCard } from '../types';
 
 // Kartochkadagi «asosiy vazifa» joyi (1.6.4, F.8.5). 3-modul (F6, vazifalar) o'z komponentini
 // app qatlamida beradi — deals feature tasks'ni import qilmaydi. Ikki yo'l:
-// - `registerBoardSlots({ PrimaryTask, Legend })` — ilova bo'yicha (app/featureWiring.ts);
+// - `registerBoardSlots({ PrimaryTask })` — ilova bo'yicha (app/featureWiring.ts);
 // - `<BoardSlotsProvider value={…}>` — bitta daraxt uchun (testlar); ro'yxatdagidan ustun.
 // Berilmasa standart ko'rinish: muddat va «muddati o'tdi» belgisi (primaryTask `null` — hech narsa).
 
 export type PrimaryTaskSlotProps = { card: DealCard };
 export type BoardSlots = {
   PrimaryTask?: ComponentType<PrimaryTaskSlotProps>;
-  /** Doska ostidagi izoh qatoriga qo'shimcha belgilar (3-modul: vazifa chiplari, maket `.sv-oyoq`). */
-  Legend?: ComponentType;
 };
 
 const SlotsContext = createContext<BoardSlots>({});

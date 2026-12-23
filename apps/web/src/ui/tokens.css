@@ -76,7 +76,7 @@
   --safe-left: env(safe-area-inset-left, 0px);
 
   --font-weight-strong: 700;
-  --font-size-page: 20px; /* PageHeader h2 (maket .sahifa-bosh h2) */
+  --font-size-page: 20px; /* sahifa ichidagi bo'lim sarlavhasi */
   --font-size-h3: 15px; /* bo'lim/karta sarlavhasi */
   --radius-xl: 16px; /* chap menyu paneli */
   --icon-size: 18px;

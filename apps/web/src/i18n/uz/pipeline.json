@@ -9,14 +9,12 @@
   "list": {
     "title": "Bosqichlar ro'yxati",
     "label": "Voronka bosqichlari",
-    "minOne": "Kamida bitta bosqich qolishi shart.",
-    "hint": "Rang doirasini bosib rangni, o'qlar bilan tartibni o'zgartiring"
+    "minOne": "Kamida bitta bosqich qolishi shart."
   },
   "row": {
     "color": "Rang",
     "nameUz": "Nomi (o'zbekcha)",
     "nameRu": "Nomi (ruscha)",
-    "nameRuHint": "Bo'sh bo'lsa o'zbekcha nom ishlatiladi.",
     "role": "Vazifasi",
     "newName": "Yangi bosqich",
     "moveUp": "{{n}}-bosqichni yuqoriga",
@@ -49,9 +47,7 @@
   "system": {
     "title": "Doimiy bosqichlar",
     "won": "Sotildi",
-    "wonHint": "buyurtma berilganda avtomatik",
     "lost": "Olmadi",
-    "lostHint": "sabab tanlab yopiladi",
     "locked": "O'zgartirilmaydi"
   },
   "unsaved": {
@@ -68,13 +64,8 @@
       "ROUND_ROBIN": "Navbat bilan (avtomatik)",
       "FIRST_REPLY": "Kim birinchi javob bersa"
     },
-    "modeHint": {
-      "ROUND_ROBIN": "Har yangi murojaat smenadagi xodimlarga navbatma-navbat beriladi, hamma teng ish oladi. Smenada hech kim bo'lmasa murojaat «Yangi kelganlar»ga tushadi.",
-      "FIRST_REPLY": "Murojaat «Yangi kelganlar»da turadi; birinchi javob bergan xodimga biriktiriladi."
-    },
     "lastAssigned": "Oxirgi biriktirilgan xodim: {{name}}",
     "modeTitle": "1. Qanday taqsimlansin",
-    "modeHintShort": "Ikki rejimdan bittasi tanlanadi",
     "instant": "Darhol saqlanadi",
     "instantHint": "O'zgarish shu zahoti saqlanadi — «Saqlash» tugmasi kerak emas",
     "saved": "Taqsimlash saqlandi"
@@ -88,11 +79,8 @@
     "offShift": "Hozir smenada emas",
     "excluded": "Taqsimotdan chiqarilgan",
     "unknown": "Noma'lum xodim",
-    "firstReplyNote": "Bu rejimda ro'yxat ishlatilmaydi: u «Navbat bilan» rejimiga o'tganda kuchga kiradi.",
     "empty": "Bu savdo turida murojaat oladigan xodim yo'q.",
-    "openUsers": "Xodimlar va loginlar",
-    "hint": "Tumbler yoqilgan xodimlar murojaat oladi; smenada bo'lmagan xodimga murojaat berilmaydi"
+    "openUsers": "Xodimlar va loginlar"
   },
-  "segmentBadge": "{{name}} bo'limi",
-  "savebarNote": "{{name}} voronkasi · saqlash o'zgarishlar tarixiga yoziladi"
+  "segmentBadge": "{{name}} bo'limi"
 }

@@ -28,7 +28,7 @@ describe('Yuqori panel: maket tugmalari', () => {
     const group = await screen.findByRole('group', { name: 'Davomat' });
     expect(group).toHaveTextContent('Namuna');
     await first.user.click(within(group).getByRole('button', { name: 'Keldim' }));
-    expect(await screen.findByText(/Keldingiz: \d\d:\d\d\. Namuna rejim/)).toBeInTheDocument();
+    expect(await screen.findByText(/Keldingiz: \d\d:\d\d/)).toBeInTheDocument();
     first.unmount();
   });
 
@@ -87,7 +87,8 @@ describe('Yuqori panel: maket tugmalari', () => {
       await screen.findByRole('heading', { level: 2, name: "Ruxsat yo'q" }),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("Ruxsat yo'q");
-    expect(screen.getByRole('navigation', { name: 'Joylashuv' })).toHaveTextContent(/^Ruxsat yo'q/);
+    // F.1.5: nom takrorlanmaydi — yo'l (breadcrumb) chiqmaydi.
+    expect(screen.queryByRole('navigation', { name: 'Joylashuv' })).not.toBeInTheDocument();
     await waitFor(() => expect(document.title).toMatch(/^Ruxsat yo'q — /));
     const home = screen.getByRole('link', { name: 'Bosh sahifaga' });
     expect(home.getAttribute('href')).not.toBe('/settings/users');
@@ -141,9 +142,7 @@ describe('Menyu: maket tab-sahifalari (NAV_PARENTS)', () => {
     renderApp({ route: '/clients/trash', user: makeAdmin() });
     const link = within(await menu()).getByRole('link', { name: 'Mijozlar' });
     await waitFor(() => expect(link).toHaveAttribute('aria-current', 'page'));
-    expect(screen.getByRole('navigation', { name: 'Joylashuv' })).toHaveTextContent(
-      /^Asosiy › Mijozlar › /,
-    );
+    expect(screen.getByRole('navigation', { name: 'Joylashuv' })).toHaveTextContent(/^Mijozlar › /);
   });
 
   it('/products ochiq — «Tovar bazasi» o`zi menyu punkti, yo`l «Savdo › Tovar bazasi»', async () => {
@@ -152,9 +151,8 @@ describe('Menyu: maket tab-sahifalari (NAV_PARENTS)', () => {
     const link = within(await menu()).getByRole('link', { name: title });
     expect(link).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title);
-    expect(screen.getByRole('navigation', { name: 'Joylashuv' })).toHaveTextContent(
-      `Savdo › ${title}`,
-    );
+    // F.1.5: nom takrorlanmaydi — menyu sahifasida yo'l (breadcrumb) yo'q.
+    expect(screen.queryByRole('navigation', { name: 'Joylashuv' })).not.toBeInTheDocument();
   });
 });
 
@@ -166,7 +164,7 @@ describe('Ichki marshrutlar: sarlavha va yo`l (prefiks qoidasi)', () => {
     const own = i18n.t('control:title');
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(own));
     expect(screen.getByRole('navigation', { name: 'Joylashuv' })).toHaveTextContent(
-      `Boshqaruv › ${i18n.t('analytics:title')} › ${own}`,
+      `${i18n.t('analytics:title')} › ${own}`,
     );
   });
 
@@ -193,7 +191,7 @@ describe('Ichki marshrutlar: sarlavha va yo`l (prefiks qoidasi)', () => {
     await i18n.loadNamespaces(titleKey.split(':')[0]!);
     await waitFor(() =>
       expect(screen.getByRole('navigation', { name: 'Joylashuv' })).toHaveTextContent(
-        new RegExp(`› ${menuName} › ${i18n.t(titleKey)}( ·|$)`),
+        new RegExp(`^${menuName} › ${i18n.t(titleKey)}$`),
       ),
     );
   });

@@ -137,9 +137,9 @@ describe("F.8.1 /settings — kompyuterda (maket: chap bo'limlar + birinchi bo'l
 describe("F.8.1 /settings — telefonda ro'yxat sahifasi", () => {
   beforeEach(() => setViewportWidth(390));
 
-  it("admin: hamma bo'lim guruhlar bilan, sarlavha va izoh", async () => {
+  it("admin: hamma bo'lim guruhlar bilan, sarlavhasiz", async () => {
     renderAt('/settings');
-    expect(await screen.findByText(/Chapdan bo'limni tanlang/)).toBeInTheDocument();
+    expect(await screen.findByRole('searchbox')).toBeInTheDocument();
     const system = screen.getByRole('group', { name: 'Tizim' });
     expect(
       within(system)
@@ -177,13 +177,13 @@ describe("F.8.1 /settings — telefonda ro'yxat sahifasi", () => {
 
   it("ruxsatsiz bo'lim ko'rinmaydi (faqat `audit.read`)", async () => {
     renderAt('/settings', ['settings.read', 'audit.read']);
-    await screen.findByText(/Chapdan bo'limni tanlang/);
+    await screen.findByRole('searchbox');
     expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Audit jurnali']);
   });
 
   it('faqat `interventions.read` — faqat «Aralashuvlar jurnali»', async () => {
     renderAt('/settings', ['interventions.read']);
-    await screen.findByText(/Chapdan bo'limni tanlang/);
+    await screen.findByRole('searchbox');
     expect(screen.getAllByRole('link').map((a) => a.textContent)).toEqual(['Aralashuvlar jurnali']);
   });
 
@@ -229,7 +229,6 @@ describe('SettingsLayout — ichki sahifa', () => {
     await waitFor(() =>
       expect(screen.queryByRole('link', { name: 'Orqaga' })).not.toBeInTheDocument(),
     );
-    expect(screen.getByText(/Chapdan bo'limni tanlang/)).toBeInTheDocument();
   });
 
   it("E-09: qidiruvda Enter birinchi natijani ochadi; ↓/↑ natijalar bo'ylab yuradi", async () => {
@@ -250,11 +249,10 @@ describe('SettingsLayout — ichki sahifa', () => {
     expect(search).toHaveFocus();
   });
 
-  it("E-06: sarlavha izohi «Saqlash»ni bosishni aytmaydi (darhol saqlanadigan bo'limlar ham bor)", async () => {
+  it("F.1.5: bo'lim ichida sarlavha izohi va yo'riqnoma yo'q", async () => {
     renderAt('/settings/company');
-    expect(
-      await screen.findByText("Chapdan bo'limni tanlang va o'ngda uni sozlang."),
-    ).toBeVisible();
+    await screen.findByRole('searchbox');
+    expect(screen.queryByText(/Chapdan bo'limni tanlang/)).not.toBeInTheDocument();
     expect(screen.queryByText(/«Saqlash»ni bosing/)).not.toBeInTheDocument();
   });
 

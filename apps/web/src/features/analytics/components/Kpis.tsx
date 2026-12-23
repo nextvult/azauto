@@ -48,7 +48,6 @@ export function Kpis({ kpi }: { kpi: AnalyticsReport['kpi'] }) {
           <Delta value={leads.deltaPct} suffix={pct(leads.deltaPct)} />{' '}
           {t('kpi.prevCount', { value: num(leads.previous, locale) })}
         </p>
-        <p className="an-stat__note an-stat__note--end">{t('kpi.leadsHint')}</p>
       </article>
 
       <article className="an-stat">
@@ -61,7 +60,6 @@ export function Kpis({ kpi }: { kpi: AnalyticsReport['kpi'] }) {
           <Delta value={sold.deltaPct} suffix={pct(sold.deltaPct)} />{' '}
           {t('kpi.prevCount', { value: num(sold.previous, locale) })}
         </p>
-        <p className="an-stat__note an-stat__note--end">{t('kpi.soldHint')}</p>
       </article>
 
       <article className="an-stat">
@@ -79,12 +77,6 @@ export function Kpis({ kpi }: { kpi: AnalyticsReport['kpi'] }) {
             suffix={t('kpi.points', { value: dec1(Math.abs(conversion.deltaPt), locale) })}
           />{' '}
           {t('kpi.prevPercent', { value: num(conversion.previous, locale) })}
-        </p>
-        <p className="an-stat__note an-stat__note--end">
-          {t('kpi.conversionHint', {
-            sold: num(sold.value, locale),
-            leads: num(leads.value, locale),
-          })}
         </p>
       </article>
 

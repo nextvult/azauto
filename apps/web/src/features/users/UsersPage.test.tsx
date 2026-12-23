@@ -406,7 +406,7 @@ describe("F.8.1 /settings/users — tahrirlash, parol, o'chirish", () => {
     expect(dialog()).toBeInTheDocument();
   });
 
-  it("T-U14b (E-03): o'z hisobida rol va «Faol» o'chiq, izoh bilan; boshqa maydon saqlanadi", async () => {
+  it("T-U14b (E-03): o'z hisobida rol va «Faol» o'chiq (izohsiz); boshqa maydon saqlanadi", async () => {
     const me = makeAdmin();
     const target = makeStaff({ id: me.id, name: 'Men', role: 'ADMIN' });
     mockUsers([[target]]);
@@ -418,8 +418,6 @@ describe("F.8.1 /settings/users — tahrirlash, parol, o'chirish", () => {
     const d = dialog();
     expect(within(d).getByLabelText(tu('form.role'))).toBeDisabled();
     expect(within(d).getByLabelText(tu('form.isActive'))).toBeDisabled();
-    expect(within(d).getByText(tu('form.selfRoleLocked'))).toBeInTheDocument();
-    expect(within(d).getByText(tu('form.selfActiveLocked'))).toBeInTheDocument();
     const name = within(d).getByLabelText(new RegExp(tu('form.name')));
     await user.clear(name);
     await user.type(name, 'Yangi');

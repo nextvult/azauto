@@ -11,7 +11,7 @@ import {
   type SortKey,
 } from '../filter';
 import { Ico } from '../icons';
-import type { Product, ProductsData } from '../types';
+import type { Product } from '../types';
 
 export function StockMark({ stock }: { stock: number }) {
   const level = stockLevel(stock);
@@ -24,7 +24,6 @@ export function StockMark({ stock }: { stock: number }) {
 }
 
 type Props = {
-  data: ProductsData;
   /** Filtrlangan va saralangan hamma qator (sahifa shu yerda kesiladi). */
   rows: Product[];
   selected: string | null;
@@ -36,7 +35,7 @@ type Props = {
 };
 
 /** «Tovarlar ro'yxati» bo'limi (maket `.table.table-zich` + oyoq: son, legenda, sahifalar). */
-export function ProductsTable({ data, rows, selected, onOpen, page, onPage, sort, onSort }: Props) {
+export function ProductsTable({ rows, selected, onOpen, page, onPage, sort, onSort }: Props) {
   const { t } = useTranslation('products');
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
@@ -63,18 +62,7 @@ export function ProductsTable({ data, rows, selected, onOpen, page, onPage, sort
     }
   };
   return (
-    <section className="pd-section" aria-labelledby="pd-list-title">
-      <div className="pd-section__head">
-        <span className="pd-section__icon">
-          <Ico name="quti" />
-        </span>
-        <div className="pd-section__title">
-          <h3 id="pd-list-title">
-            {t('list.title')} <Badge>{money(data.total)}</Badge>
-          </h3>
-          <p>{t('list.description')}</p>
-        </div>
-      </div>
+    <section className="pd-section" aria-label={t('list.title')}>
       <div className="pd-table-wrap">
         <table className="pd-table">
           <caption className="ui-visually-hidden">{t('list.caption')}</caption>
@@ -147,10 +135,6 @@ export function ProductsTable({ data, rows, selected, onOpen, page, onPage, sort
               to: (current - 1) * PAGE_SIZE + shown.length,
               total: money(rows.length),
             })}
-          </span>
-          <span className="pd-legend">
-            <span data-tone="danger">{t('list.legendOut')}</span>
-            <span data-tone="warning">{t('list.legendLow')}</span>
           </span>
         </div>
         <nav className="pd-pages" aria-label={t('list.pages')}>

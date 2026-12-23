@@ -5,9 +5,9 @@ import { LEAD_SETTING_KEYS, type LeadSettingKey } from '../api';
 import { LsIcon } from '../icons';
 import { useLeadSettings, usePatchLeadSetting } from '../queries';
 
-const LABELS: Record<LeadSettingKey, { label: string; hint: string }> = {
-  'leads.unsortedEnabled': { label: 'toggles.unsorted', hint: 'toggles.unsortedHint' },
-  'leads.duplicateControl': { label: 'toggles.duplicate', hint: 'toggles.duplicateHint' },
+const LABELS: Record<LeadSettingKey, { label: string }> = {
+  'leads.unsortedEnabled': { label: 'toggles.unsorted' },
+  'leads.duplicateControl': { label: 'toggles.duplicate' },
 };
 
 /**
@@ -44,7 +44,6 @@ export function LeadToggles({ canEdit }: { canEdit: boolean }) {
             <LsIcon name="filter" />
             {t('toggles.title')}
           </h2>
-          <p className="settings-card__hint">{t('toggles.hint')}</p>
         </div>
       </header>
       {LEAD_SETTING_KEYS.map((key) => {
@@ -57,15 +56,11 @@ export function LeadToggles({ canEdit }: { canEdit: boolean }) {
               <label htmlFor={id} className="settings-row__name">
                 {t(LABELS[key].label)}
               </label>
-              <p id={`${id}-hint`} className="settings-row__hint">
-                {t(LABELS[key].hint)}
-              </p>
             </div>
             <div className="settings-row__control">
               <Checkbox
                 appearance="switch"
                 id={id}
-                aria-describedby={`${id}-hint`}
                 checked={current.value}
                 disabled={!canEdit || busy}
                 aria-busy={busy || undefined}

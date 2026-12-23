@@ -38,13 +38,7 @@ export function StaffTodaySection({ rows }: { rows: readonly Row[] }) {
     danger ? 'cn-num cn-red' : n > 0 ? 'cn-num cn-bold' : 'cn-num cn-zero';
 
   return (
-    <Section
-      icon="staff"
-      title={t('staff.title')}
-      count={<Badge>{rows.length}</Badge>}
-      description={t('staff.description')}
-      footer={<span className="cn-faint">{t('staff.hint')}</span>}
-    >
+    <Section icon="staff" title={t('staff.title')} count={<Badge>{rows.length}</Badge>}>
       <div className="cn-table-wrap" role="region" aria-label={t('staff.title')} tabIndex={0}>
         <table className="ui-table cn-table">
           <thead>

@@ -129,9 +129,6 @@ export default function TrashPage() {
   return (
     <section className="clients-page clients-trash" aria-label={t('trash.title')}>
       <PageHeader
-        icon={<ClientsIcon name="cart" size="lg" />}
-        title={t('trash.title')}
-        description={t('trash.description')}
         actions={
           <>
             <Link className="ui-button" data-variant="ghost" to="/clients">

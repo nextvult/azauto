@@ -1,8 +1,7 @@
-import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import { Reveal } from '@/ui';
 import { DashLayout } from '../components/DashLayout';
-import { HomeSummary, HomeView } from '../components/HomeView';
+import { HomeView } from '../components/HomeView';
 import { StatsView } from '../components/StatsView';
 import { TeamView } from '../components/TeamView';
 
@@ -15,7 +14,6 @@ type View = 'home' | 'team' | 'stats';
  * joyida qoladi (qayta mount yo'q), faqat pastki mazmun yumshoq almashadi (`Reveal`).
  */
 export default function DashboardSection() {
-  const { t } = useTranslation('dashboard');
   const { pathname } = useLocation();
   const view: View = /\/team\/?$/.test(pathname)
     ? 'team'
@@ -23,15 +21,7 @@ export default function DashboardSection() {
       ? 'stats'
       : 'home';
   return (
-    <DashLayout
-      description={
-        view === 'home' ? (
-          <HomeSummary />
-        ) : (
-          t(view === 'team' ? 'pages.teamHint' : 'pages.statsHint')
-        )
-      }
-    >
+    <DashLayout>
       <Reveal key={view}>
         {view === 'home' ? <HomeView /> : view === 'team' ? <TeamView /> : <StatsView />}
       </Reveal>

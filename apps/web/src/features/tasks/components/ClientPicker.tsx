@@ -41,7 +41,7 @@ export function ClientPicker({ value, onChange, error }: ClientPickerProps) {
       <span className="task-client-picker__icon" aria-hidden="true">
         <IconSearch />
       </span>
-      <Field label={t('dialog.client')} hint={t('dialog.clientHint')} error={error} required>
+      <Field label={t('dialog.client')} error={error} required>
         <Input
           type="search"
           autoComplete="off"

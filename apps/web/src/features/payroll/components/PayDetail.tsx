@@ -299,7 +299,6 @@ function SalaryDetail({ e, c, rate }: { e: PayEmployee; c: SalaryCalc; rate: num
           rate={rate}
           formula={`${plain(oklad)} + ${plain(c.salesUsd)} + ${plain(profit)} − ${plain(c.underUsd)} − (${plain(rs)} + ${plain(ts)} + ${plain(ms)})`}
         />
-        <p className="pr-fl__hint pr-mt-2">{t('detail.formula')}</p>
       </div>
       <div className="pr-col">
         <div className="pr-col__head">{t('detail.ordersTitle')}</div>

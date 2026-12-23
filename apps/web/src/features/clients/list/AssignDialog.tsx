@@ -118,12 +118,7 @@ export function AssignDialog({ open, clientIds, onClose, onDone }: AssignDialogP
             />
           </Field>
         )}
-        <Field
-          label={t('assign.reason')}
-          required
-          hint={t('assign.reasonHint')}
-          error={msg(formState.errors.reason?.message)}
-        >
+        <Field label={t('assign.reason')} required error={msg(formState.errors.reason?.message)}>
           <Textarea rows={3} maxLength={500} {...register('reason')} />
         </Field>
         {formState.errors.root?.server?.message && (

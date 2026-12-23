@@ -15,7 +15,6 @@ import {
   setupStages,
 } from '../testing/handlers';
 import BoardPage from './BoardPage';
-import { registerBoardSlots } from './slots';
 
 const ROUTE = '/deals';
 
@@ -69,19 +68,13 @@ describe("BoardPage — ko'rinish", () => {
     expect(within(column('Qiziqdi')).getByText("Murojaat yo'q")).toBeInTheDocument();
   });
 
-  it('izoh qatori: «Javob kerak» va ulangan `Legend` sloti (3-modul belgilari)', async () => {
+  it("toza interfeys: doska ostida legenda va yo'riqnoma yo'q", async () => {
     const { board } = basicBoard();
     mockBoard(board);
-    const off = registerBoardSlots({ Legend: () => <span>vazifa-belgilari</span> });
-    try {
-      setup();
-      await findColumn('Yangi');
-      const legend = document.querySelector('.deal-legend') as HTMLElement;
-      expect(legend).toHaveTextContent('Javob kerak');
-      expect(within(legend).getByText('vazifa-belgilari')).toBeInTheDocument();
-    } finally {
-      off();
-    }
+    setup();
+    await findColumn('Yangi');
+    expect(document.querySelector('.deal-legend')).toBeNull();
+    expect(screen.queryByText(/mijoz kartasi/i)).not.toBeInTheDocument();
   });
 
   it('doska yuklanmasa xato va qayta urinish', async () => {

@@ -9,7 +9,7 @@ import { useIsMobile } from '@/lib/useIsMobile';
 import { Button, ErrorState, PageHeader, Refreshing, Reveal } from '@/ui';
 import { CompleteTaskDialog } from '../components/CompleteTaskDialog';
 import { FilteredEmpty } from '../components/DoneList';
-import { IconInfo, IconList, IconPlus, IconRepeat, IconRobot } from '../components/icons';
+import { IconPlus, IconRepeat, IconRobot } from '../components/icons';
 import { TaskColumn } from '../components/TaskColumn';
 import { TaskDialog } from '../components/TaskDialog';
 import { TaskBoardSkeleton } from '../components/TasksSkeletons';
@@ -223,12 +223,9 @@ function TasksBoardPage() {
   }
 
   return (
-    // h1 Shell'ning yuqori panelida (`handle.title`); bu yerda maket `.sahifa-bosh` (h2 + izoh).
+    // Sahifa nomi Shell'ning yuqori panelida (`handle.title`); bu yerda faqat amal va tablar.
     <section className="tasks-page" aria-label={t('title')}>
       <PageHeader
-        icon={<IconList />}
-        title={t('title')}
-        description={t('page.hint')}
         actions={
           <Button variant="primary" onClick={() => setDialog({ kind: 'create' })}>
             <IconPlus />
@@ -238,14 +235,6 @@ function TasksBoardPage() {
       />
       <TasksTabs counts={c} showTeam={showTeam} search={filterSearch(state)} />
       {filtersBar}
-      <p className="tasks-help">
-        <IconInfo />
-        <span>
-          {t('page.helpBefore')}
-          <b>{t('page.helpStrong')}</b>
-          {t('page.helpAfter')}
-        </span>
-      </p>
       {content}
       <TaskDialog
         open={dialog.kind === 'create' || dialog.kind === 'edit'}

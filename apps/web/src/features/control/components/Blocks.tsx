@@ -15,7 +15,6 @@ export function AlertsSection({ alerts }: { alerts: readonly ControlAlert[] }) {
       icon="warning"
       title={t('alerts.title')}
       count={alerts.length > 0 ? <Badge tone="danger">{alerts.length}</Badge> : undefined}
-      description={t('alerts.description')}
     >
       {alerts.length === 0 ? (
         <p className="cn-empty">{t('alerts.empty')}</p>
@@ -96,27 +95,7 @@ export function CoachSection({ coach }: { coach: ControlReport['coach'] }) {
   const { locale } = useLocale();
   const { summary, calls } = coach;
   return (
-    <Section
-      icon="robot"
-      title={t('coach.title')}
-      description={t('coach.description')}
-      footer={
-        <div className="cn-legend">
-          <span>
-            <i className="cn-legend__dot cn-legend__dot--strong" />
-            {t('coach.legendGood')}
-          </span>
-          <span>
-            <i className="cn-legend__dot cn-legend__dot--danger" />
-            {t('coach.legendWeak')}
-          </span>
-          <span>
-            <i className="cn-legend__dot cn-legend__dot--accent" />
-            {t('coach.legendShare')}
-          </span>
-        </div>
-      }
-    >
+    <Section icon="robot" title={t('coach.title')}>
       <dl className="cn-mini">
         <div>
           <dt>{t('coach.rated')}</dt>

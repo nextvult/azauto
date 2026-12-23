@@ -465,8 +465,7 @@ export function Composer({ ref, ...p }: Props) {
   const targetTitle = target
     ? `${t(`channel.${target.channel}`, target.channel)} → ${target.address}`
     : '';
-  const sendTitle =
-    mode === 'MESSAGE' && target ? `${targetTitle} · ${t('send.hint')}` : t('send.hint');
+  const sendTitle = mode === 'MESSAGE' && target ? targetTitle : undefined;
 
   // Maket 03 `sh-yozish`: tepada bitta kontekst chizig'i (qayerga ketadi / javob), pastda ramkali
   // maydon — ichida matn va asboblar qatori (fayl, «/», rejim, yuborish).
@@ -564,14 +563,6 @@ export function Composer({ ref, ...p }: Props) {
                   </li>
                 ))}
             </ul>
-            <p className="chat-popup-foot" aria-hidden>
-              <kbd>↑↓</kbd>
-              {t('popup.pick')}
-              <kbd>Enter</kbd>
-              {t('popup.insert')}
-              <kbd>Esc</kbd>
-              {t('popup.close')}
-            </p>
           </div>
         )}
 

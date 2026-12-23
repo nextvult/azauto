@@ -1,14 +1,6 @@
 {
   "title": "Ish stoli",
   "demoBadge": "Namuna ma'lumot",
-  "demoHint": "Bu blokdagi raqamlar namuna: backendda hali API yo'q",
-  "greeting": {
-    "morning": "Xayrli tong, {{name}}",
-    "day": "Xayrli kun, {{name}}",
-    "evening": "Xayrli kech, {{name}}"
-  },
-  "summary": "{{date}} · bugun {{tasks}} ta vazifa va {{unsorted}} ta olinmagan murojaat bor",
-  "dateLong": "{{weekday}}, {{day}}-{{month}}",
   "weekdays": ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"],
   "weekdaysShort": ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"],
   "months": [
@@ -48,25 +40,20 @@
   },
   "kpi": {
     "salesToday": "Bugungi sotuv",
-    "salesTodayHint": "Buyurtmalar sahifasiga o'tadi",
     "currency": "so'm",
     "salesTodaySub": "{{count}} ta buyurtma, kun hali tugamagan",
     "newRequests": "Yangi murojaatlar",
-    "newRequestsHint": "Savdo doskasiga o'tadi (Yangi kelganlar)",
     "unsortedBadge": "jami {{count}} ta olinmagan",
     "todayArrived": "bugun kelgan",
     "openDeals": "Ochiq bitimlar",
-    "openDealsHint": "Savdo doskasiga o'tadi",
     "total": "Jami",
     "mln": "{{value}} mln so'm",
     "overdueTasks": "Muddati o'tgan vazifalar",
-    "overdueTasksHint": "Vazifalar sahifasiga o'tadi",
     "doneOfToday": "Bugungi {{total}} tadan {{done}} tasi bajarildi",
     "doneProgress": "Bugungi vazifalardan {{done}} tasi bajarildi"
   },
   "tasks": {
     "title": "Mening vazifalarim",
-    "hint": "Belgilang — vazifa yopiladi",
     "tabsLabel": "Vazifalar muddati",
     "overdue": "Muddati o'tgan",
     "today": "Bugun",
@@ -82,11 +69,9 @@
     "dayMonth": "{{day}}-{{month}}, {{time}}",
     "more": "Yana {{count}} ta vazifa — Vazifalar sahifasida",
     "upcomingTitle": "Keyingi kunlar uchun {{count}} ta vazifa",
-    "upcomingText": "To'liq ro'yxat va kalendar ko'rinishi Vazifalar sahifasida.",
     "upcomingOpen": "Vazifalarni ochish",
     "emptyOverdue": "Muddati o'tgan vazifa yo'q",
     "emptyToday": "Bugunga vazifa yo'q",
-    "emptyText": "Yangi vazifa qo'shish uchun «Vazifa» tugmasini bosing.",
     "doneToday": "Bugun {{count}} ta vazifa bajarildi",
     "all": "Barcha vazifalar",
     "client": "Mijoz",
@@ -114,7 +99,6 @@
   },
   "attention": {
     "title": "Hozir e'tibor kerak",
-    "hint": "Kutib turgan mijozlar va tizim ogohlantirishlari",
     "unsorted": "Olinmagan murojaatlar",
     "openInDeals": "Savdoda ochish",
     "unsortedEmpty": "Olinmagan murojaat yo'q",
@@ -135,8 +119,6 @@
   "team": {
     "section": "Jamoa va statistika",
     "title": "Jamoa holati",
-    "hintToday": "Bugun, {{date}} · qator bosilsa «Oylik va davomat» ochiladi",
-    "hintWeek": "Oxirgi 7 kun, {{range}} · qator bosilsa «Oylik va davomat» ochiladi",
     "periodLabel": "Davr",
     "today": "Bugun",
     "week": "Hafta",
@@ -159,30 +141,25 @@
   },
   "funnel": {
     "title": "Savdo voronkasi",
-    "hint": "Bosqichlar bo'yicha · bosilsa doska ochiladi",
     "conversion": "Konversiya (30 kun)",
     "empty": "Ochiq bitim yo'q"
   },
   "weekly": {
     "title": "Haftalik savdo",
-    "hint": "Oxirgi 7 kun, mln so'm · jami {{total}} mln",
     "today": "Bugun"
   },
   "channels": {
     "title": "Murojaat kanallari",
-    "hint": "Mijozlar qayerdan yozgan · oxirgi 7 kun, {{total}} ta",
     "center": "murojaat"
   },
   "orders": {
     "title": "Oxirgi buyurtmalar",
-    "hint": "Bugun · bosilsa buyurtma ochiladi",
     "all": "Hammasi",
     "inProgress": "Jarayonda",
     "delivered": "Berildi"
   },
   "check": {
     "title": "Chekni topish",
-    "description": "Mijoz aytgan summa bo'yicha qaysi mijoz to'laganini toping.",
     "amount": "1. Summa (so'm)",
     "found": "2. Topilgan cheklar",
     "notFound": "Bunday summali chek topilmadi",
@@ -197,7 +174,7 @@
   },
   "system": {
     "title": "Tizim holati",
-    "description": "Ulangan xizmatlar, hisoblar va zaxira nusxa sog'ligi. {{ok}} tasi joyida, {{warn}} tasiga e'tibor kerak. Oxirgi tekshiruv {{checked}}, keyingisi {{next}} (har 20 daqiqada).",
+    "description": "Oxirgi tekshiruv {{checked}}, keyingisi {{next}}",
     "warning": "Ogohlantirish",
     "ok": "Yaxshi",
     "close": "Yopish",
@@ -206,7 +183,6 @@
   },
   "newTask": {
     "title": "Yangi vazifa",
-    "description": "Mijozga keyingi aloqani belgilang. Qo'lda qo'yilgan sana ustun turadi.",
     "what": "Nima qilish kerak",
     "client": "Mijoz",
     "clientPlaceholder": "Ism yoki telefon (kamida 2 belgi)",
@@ -219,7 +195,6 @@
     "time": "Vaqt",
     "dateTime": "Sana va vaqt",
     "required": "Majburiy maydon",
-    "note": "Keyingi aloqa uchun mavjud vazifa yangilanadi, ortiqchalari «takror» deb yopiladi.",
     "cancel": "Bekor qilish",
     "save": "Vazifani saqlash",
     "saved": "Vazifa saqlandi"
@@ -231,10 +206,6 @@
     "stats": "Statistika",
     "moreLabel": "Jamoa va statistika sahifalari",
     "teamMore": "Jamoa holati",
-    "statsMore": "Statistika",
-    "teamHint": "Xodimlar bugun qanday ishlayapti va bitimlar qaysi bosqichda turibdi.",
-    "statsHint": "Haftalik savdo, mijozlar qayerdan yozgani va oxirgi buyurtmalar."
-  },
-  "dayMonth": "{{day}}-{{month}}",
-  "dateRange": "{{from}} – {{to}}"
+    "statsMore": "Statistika"
+  }
 }

@@ -22,7 +22,6 @@ type Props = {
   /** Forma yo'li = sozlama kaliti (`deals.lostReasons`). */
   path: string;
   title: string;
-  description?: string;
   columns: readonly ListColumn[];
   newRow: () => Record<string, unknown>;
   /** Registr sxemasidagi `max` — undan ko'p qo'shib bo'lmaydi. */
@@ -33,7 +32,7 @@ type Props = {
  * Sozlama ro'yxati muharriri (F.8.1 `/settings/lists`): qo'shish, tahrirlash, o'chirish va tartib.
  * Saqlash — umumiy «Saqlash» tugmasi bilan (F.11.1); ro'yxat tartibi qiymatdagi tartib.
  */
-export function ListEditor({ api, path, title, description, columns, newRow, max }: Props) {
+export function ListEditor({ api, path, title, columns, newRow, max }: Props) {
   const { t } = useTranslation('settings');
   const headingId = useId();
   const { control, register, formState } = api.form;
@@ -70,7 +69,6 @@ export function ListEditor({ api, path, title, description, columns, newRow, max
             <SettingsIcon name="list" />
             {title}
           </h2>
-          {description && <p className="settings-card__hint">{description}</p>}
         </div>
         {/* Boshqa bo'limlardagidek: o'zgartirilgan ro'yxatni standartga qaytarish (tasdiq bilan). */}
         <div className="settings-list__reset">

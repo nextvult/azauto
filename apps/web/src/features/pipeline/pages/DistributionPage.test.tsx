@@ -93,7 +93,6 @@ describe('DistributionPage', () => {
     expect((s.calls[0]!.body as { members: unknown[] }).members).toHaveLength(
       d.RETAIL.members.length,
     );
-    expect(await screen.findByText(/Bu rejimda ro'yxat ishlatilmaydi/)).toBeInTheDocument();
     // Darhol saqlash tasdig'i (maket «Darhol saqlanadi»)
     expect(await screen.findByText('Taqsimlash saqlandi')).toBeInTheDocument();
   });

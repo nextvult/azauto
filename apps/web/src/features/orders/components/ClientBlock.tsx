@@ -70,9 +70,6 @@ export function ClientBlock({
           <span className="no-step">1</span>
           {t(wholesale ? 'new.step1Wholesale' : 'new.step1')}
         </h3>
-        <span className="no-block__hint">
-          {t(wholesale ? 'new.step1WholesaleHint' : 'new.step1Hint')}
-        </span>
         <span className="no-block__actions">
           {wholesale && (
             <Link
@@ -253,7 +250,6 @@ function ClientSearch({
           ))}
         </ul>
       )}
-      <p className="no-hint">{t(wholesale ? 'new.clientHintWholesale' : 'new.clientHint')}</p>
     </div>
   );
 }

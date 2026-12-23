@@ -137,28 +137,6 @@ export default function LoginPage(): ReactNode {
           <circle cx="520" cy="680" r="130" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>
         <BrandMark />
-        <div className="login-page__pitch">
-          <h2>{t('account:brand.slogan')}</h2>
-          <p>{t('account:brand.description')}</p>
-          <ul aria-label={t('account:brand.featuresLabel')}>
-            <li>
-              <Icon name="chat" />
-              {t('account:brand.chats')}
-            </li>
-            <li>
-              <Icon name="kanban" />
-              {t('account:brand.pipeline')}
-            </li>
-            <li>
-              <Icon name="users" />
-              {t('account:brand.clients')}
-            </li>
-            <li>
-              <Icon name="tasks" />
-              {t('account:brand.tasks')}
-            </li>
-          </ul>
-        </div>
         <div className="login-page__footer">{brand.name}</div>
       </aside>
 
@@ -194,7 +172,6 @@ export default function LoginPage(): ReactNode {
             <BrandMark />
           </div>
           <h1 id="login-title">{t('auth:login.title')}</h1>
-          <p className="login-page__subtitle">{t('account:login.subtitle')}</p>
           {reason && (
             <div className="login-page__notice">
               <Banner tone="warning" role="alert">
@@ -254,10 +231,6 @@ export default function LoginPage(): ReactNode {
                 : t('account:login.submit')}
             </Button>
           </form>
-          <p className="login-page__help">
-            <Icon name="shield" size={14} />
-            <span>{t('account:login.help')}</span>
-          </p>
         </section>
       </div>
     </div>

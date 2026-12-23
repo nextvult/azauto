@@ -1,25 +1,19 @@
 {
   "title": "Lid manbalari",
   "sectionDescription": "Mijozlar qayerdan keladi va murojaat qaysi bosqichga, kimga tushadi; ariza formalari",
-  "intro": "Mijozlar qayerdan keladi va yangi murojaat qayerga tushadi — hammasi shu yerda.",
   "toggles": {
     "title": "Umumiy qoidalar",
     "unsorted": "Saralanmagan",
-    "unsortedHint": "Yangi murojaat avval «Saralanmagan»ga (Yangi kelganlar) tushadi, xodim qabul qilgach voronkaga o'tadi; o'chirilsa — darhol birinchi bosqichga.",
     "duplicate": "Dublikat nazorati",
-    "duplicateHint": "Arizadagi telefon bazada bor bo'lsa, yangi mijoz ochilmaydi — ariza mavjud mijoz kartasiga qo'shiladi.",
-    "saved": "Saqlandi",
-    "hint": "Hamma manbaga birdek ishlaydi"
+    "saved": "Saqlandi"
   },
   "channels": {
-    "title": "Kanallar",
-    "hint": "Kanal orqali kelgan murojaat qayerga va kimga tushadi"
+    "title": "Kanallar"
   },
   "forms": {
     "title": "Formalar va reklama",
     "add": "Forma qo'shish",
-    "empty": "Hozircha forma yo'q",
-    "emptyHint": "Sayt, Instagram bio yoki e'lon uchun ariza formasini yarating."
+    "empty": "Hozircha forma yo'q"
   },
   "table": {
     "name": "Nomi",
@@ -108,7 +102,6 @@
     "type": "Turi",
     "mapTo": "CRM'da qayerga yoziladi",
     "key": "Maydon kaliti",
-    "keyHint": "Tashqi sayt shu nom bilan yuboradi: lotin harfi, raqam va _.",
     "required": "Majburiy",
     "add": "+ Savol qo'shish",
     "up": "↑",

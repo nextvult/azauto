@@ -231,7 +231,6 @@ export default function LeadSourcesPage() {
                   <LsIcon name="chat" />
                   {t('channels.title')}
                 </h2>
-                <p className="settings-card__hint">{t('channels.hint')}</p>
               </div>
             </header>
             <ul className="ls-list" aria-label={t('channels.title')}>
@@ -271,7 +270,7 @@ export default function LeadSourcesPage() {
             )}
           </header>
           {forms.length === 0 ? (
-            <EmptyState title={t('forms.empty')} description={t('forms.emptyHint')} />
+            <EmptyState title={t('forms.empty')} />
           ) : (
             <ul className="ls-list" aria-label={t('forms.title')}>
               {forms.map((s) => (

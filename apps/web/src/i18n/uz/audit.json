@@ -1,6 +1,5 @@
 {
   "title": "Audit jurnali",
-  "description": "Tizimdagi texnik o'zgarishlar: kirish va chiqishlar, sessiyalar, xodim va sozlamalar o'zgarishi — kim, qachon, nimani.",
   "loading": "Jurnal yuklanmoqda…",
   "loadMore": "Yana yuklash",
   "columns": {
@@ -27,8 +26,7 @@
   },
   "empty": {
     "title": "Jurnal hozircha bo'sh",
-    "filtered": "Bu filtrlar bo'yicha yozuv topilmadi",
-    "filteredHint": "Filtrlarni o'zgartiring yoki tozalang."
+    "filtered": "Bu filtrlar bo'yicha yozuv topilmadi"
   },
   "detail": {
     "title": "O'zgargan qiymatlar",
@@ -106,7 +104,6 @@
     "Task": "Vazifa"
   },
   "journal": "Jurnal",
-  "journalHint": "Faqat ko'rish uchun · yangilari tepada",
   "settingKeys": {
     "company": {
       "name": "Kompaniya nomi",

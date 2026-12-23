@@ -5,8 +5,6 @@
   "demo": "Namuna ma'lumot",
   "demoTeam": "Davomat — namuna ma'lumot",
   "page": {
-    "title": "Xodimlar",
-    "description": "Kim ishda, kim kechikkan va kim qachon ishlaydi. Ish jadvali, oylik va davomat — yuqoridagi tablarda.",
     "add": "Xodim qo'shish",
     "sections": "Xodimlar bo'limlari"
   },
@@ -77,16 +75,12 @@
     "atWork": "Hozir ishda",
     "today": "Bugun {{day}}-{{month}}, {{wd}}",
     "late": "Kechikkan",
-    "lateFoot": "10 daqiqadan keyin hisoblanadi",
     "absent": "Kelmagan",
     "off": "Dam olishda",
     "title": "Jamoa a'zolari",
-    "hint": "Kartochkani bossangiz xodimning oylik sahifasi ochiladi",
-    "hintManage": "Kartochkani bossangiz xodimning oylik sahifasi ochiladi, qalamcha — ma'lumotlarini tahrirlash",
     "emptyTitle": "Xodim topilmadi",
     "emptyText": "Qidiruv yoki rol filtrini o'zgartirib ko'ring.",
-    "reset": "Filtrni tozalash",
-    "demoFoot": "namuna — haqiqiy davomat hali ulanmagan"
+    "reset": "Filtrni tozalash"
   },
   "filter": {
     "label": "Filtr",
@@ -98,13 +92,6 @@
     "ADMIN": "Admin",
     "OPERATOR": "Operator",
     "WHOLESALE_MANAGER": "Optom"
-  },
-  "legend": {
-    "label": "Davomat usuli ranglari",
-    "title": "Davomat:",
-    "auto": "Wi‑Fi / GPS",
-    "admin": "Admin",
-    "off": "O'chirilgan"
   },
   "card": {
     "allAreas": "Barcha bo'limlar",
@@ -127,11 +114,7 @@
     "when": "{{day}}-{{month}} {{time}}"
   },
   "schedule": {
-    "help": "Qatorni bossangiz, o'ngda shu xodimning ish vaqti va okladi ochiladi.",
-    "helpOff": "Dam olish kunini",
-    "helpOffText": "xodim Telegram botda o'zi belgilaydi — bu yerda faqat ko'rinadi.",
     "title": "Ish jadvali",
-    "hint": "Kim qaysi kuni, soat nechadan nechagacha ishlaydi",
     "period": "Davr",
     "week": "Hafta",
     "month": "Oy",
@@ -150,39 +133,30 @@
     "days_few": "{{count}} kun",
     "days_many": "{{count}} kun",
     "days_other": "{{count}} kun",
-    "legendWork": "Ish kuni (smena vaqti)",
-    "legendOff": "Dam olish kuni",
-    "legendToday": "Bugun",
     "form": {
-      "hint": "Tanlangan xodimning vaqti va oklad",
       "time": "Ish vaqti",
       "start": "Boshlanishi",
       "end": "Tugashi",
       "norm": "Kunlik me'yor (daqiqa)",
-      "normHint": "Bo'sh bo'lsa: (tugash − boshlanish) − 60 daqiqa tushlik = {{min}} daqiqa",
       "pay": "Oylik hisobi",
       "oklad": "Oklad (so'm, oyiga)",
       "daysOff": "Dam olish kunlari",
       "dayOff": "{{day}}-{{month}}, {{wd}}",
       "noDaysOff": "Belgilanmagan",
-      "daysOffHint": "O'zgartirib bo'lmaydi: xodim Telegram botda o'zi belgilaydi, bu yerda faqat ko'rinadi.",
       "rates": "Oylik stavkalari",
       "save": "Saqlash",
       "saved": "Jadval saqlandi (namuna, serverga yozilmadi)",
       "badTime": "Vaqt SS:DD ko'rinishida (masalan 09:00)",
       "endBeforeStart": "Tugash vaqti boshlanishdan keyin bo'lsin",
-      "badNumber": "Faqat raqam kiriting",
-      "ratesSoon": "Tez orada: Sozlamalarda oylik stavkalari bo‘limi qo‘shilganda ochiladi"
+      "badNumber": "Faqat raqam kiriting"
     }
   },
   "dialog": {
     "createTitle": "Yangi xodim",
     "editTitle": "Tahrirlash: {{login}}",
-    "description": "Xodimning ma'lumotlari va CRM'ga kirish uchun login-paroli. Ism oylik va davomat bilan shu orqali bog'lanadi.",
     "about": "Xodim haqida",
     "name": "Ism",
     "namePlaceholder": "Ism va familiya",
-    "nameHint": "Ism tizimda xodimning kaliti: oylik va davomat shu ism bilan bog'lanadi",
     "role": "Rol",
     "roleOff": "{{role}} (bo'lim o'chirilgan)",
     "roles": {
@@ -191,21 +165,16 @@
       "ADMIN": "Admin"
     },
     "extension": "Ichki raqam",
-    "extensionHint": "Telefoniya uchun",
     "status": "Holat",
-    "statusHint": "Vaqtincha to'xtatish uchun «O'chirilgan» tanlang",
     "active": "Faol",
     "inactive": "O'chirilgan",
     "phone": "Telefon",
-    "phoneHint": "Xalqaro shaklda, masalan +998901234567",
     "access": "CRM'ga kirish",
     "login": "Login",
     "loginPlaceholder": "masalan: dilnoza",
-    "loginHint": "3–32 belgi: lotin kichik harf, raqam, nuqta, pastki chiziq, defis",
     "password": "Parol",
     "passwordMin": "Kamida 8 belgi",
     "passwordKeep": "Bo'sh qoldirilsa o'zgarmaydi",
-    "passwordHint": "10 belgili tasodifiy parol yaratiladi, uni nusxalab xodimga bering",
     "generate": "Parol yaratish",
     "cancel": "Bekor qilish",
     "save": "Saqlash",

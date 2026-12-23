@@ -124,23 +124,3 @@ export function HomeView() {
     </>
   );
 }
-
-/** Ish stoli sarlavhasi ostidagi qisqa xulosa (sana, vazifalar, olinmaganlar). */
-export function HomeSummary() {
-  const { t } = useTranslation('dashboard');
-  const clock = useDashClock();
-  const cols = useMyTaskBoard().data?.columns;
-  const unsortedCount = useDealBoard().data?.unsortedCount;
-  const nowParts = zonedParts(new Date(clock.now), clock.timeZone);
-  const weekdays = t('weekdays', { returnObjects: true }) as string[];
-  const months = t('months', { returnObjects: true }) as string[];
-  return t('summary', {
-    date: t('dateLong', {
-      weekday: weekdays[nowParts.weekday] ?? '',
-      day: nowParts.day,
-      month: months[nowParts.month - 1] ?? '',
-    }),
-    tasks: cols ? cols.today.count + cols.overdue.count : 0,
-    unsorted: unsortedCount ?? 0,
-  });
-}
