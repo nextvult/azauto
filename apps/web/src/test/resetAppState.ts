@@ -7,6 +7,7 @@
 import { vi } from 'vitest';
 import { resetHotkeys } from '@/lib/hotkeys';
 import { clearAppStorage } from '@/lib/storage';
+import { resetHistoryBack } from '@/ui/historyBack';
 import { toastStore } from '@/ui/toast';
 
 type AnyModule = Record<string, unknown>;
@@ -91,6 +92,7 @@ export function resetAppState(): void {
 
   clearAppStorage();
   toastStore.clear();
+  resetHistoryBack();
   resetHotkeys();
   vi.clearAllTimers();
   vi.useRealTimers();

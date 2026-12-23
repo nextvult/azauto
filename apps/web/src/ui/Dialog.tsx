@@ -15,7 +15,9 @@ import {
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useEscStack } from '@/lib/hotkeys';
+import { useIsMobile } from '@/lib/useIsMobile';
 import { Button } from './Button';
+import { useHistoryBack } from './historyBack';
 import { Icon } from './icons';
 import { usePresence } from './presence';
 
@@ -130,6 +132,17 @@ export function Dialog(props: DialogProps) {
     closeRef.current = open ? requestClose : null;
   });
   useEscStack(requestClose, open && !confirmDiscard);
+  // B4: telefonda brauzer «Orqaga» oynani yopadi (ui/historyBack.ts). Faqat telefonda: kompyuterda
+  // «Orqaga» sahifa o'tishi deb kutiladi, oyna esa Esc/✕ bilan yopiladi va tarix ifloslanmaydi.
+  // Dirty bo'lsa tasdiq ochiladi va oyna belgisi tarixda qayta qo'yiladi (`false`).
+  const isMobile = useIsMobile();
+  useHistoryBack(open && isMobile, () => {
+    if (dirty) {
+      setConfirmDiscard(true);
+      return false;
+    }
+    onClose();
+  });
 
   useEffect(() => {
     if (!open) return;

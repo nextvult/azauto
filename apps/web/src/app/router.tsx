@@ -15,6 +15,7 @@ import { page, type NavGroup, type RouteHandle } from '@/app/routePage';
 import { useSegment } from '@/app/segmentStore';
 import { useAuthStore } from '@/auth/authStore';
 import { useIsMobile } from '@/lib/useIsMobile';
+import { setNavigationProbe } from '@/ui/historyBack';
 
 // F.7.3 / F.8 / F.16.11–12: marshrutlar jadvali. Menyu ham SHU jadvaldan (`handle.nav`) olinadi:
 // modul ulanmagan bo'lsa marshruti yo'q, demak menyu punkti ham yo'q.
@@ -640,7 +641,13 @@ export const routes: RouteObject[] = [
 export type AppRouter = ReturnType<typeof createBrowserRouter>;
 
 export function createAppRouter(): AppRouter {
-  return createBrowserRouter(routes);
+  const router = createBrowserRouter(routes);
+  // B4: oyna yopilganda `history.go(-1)` navigatsiya tugaguncha kutadi (ui/historyBack.ts).
+  setNavigationProbe({
+    busy: () => router.state.navigation.state !== 'idle',
+    subscribe: (cb) => router.subscribe(cb),
+  });
+  return router;
 }
 
 let appRouter: AppRouter | null = null;
