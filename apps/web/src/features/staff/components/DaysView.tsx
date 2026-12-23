@@ -1,7 +1,7 @@
 import type { AttendanceDay, AttendanceMarksResponse } from '@azauto/shared';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, ErrorState, Refreshing, SkeletonTable, StatCard } from '@/ui';
+import { Badge, Button, ErrorState, Refreshing, SkeletonTable } from '@/ui';
 import { useStaffFormat } from '../format';
 import { useAttendanceDays, useAttendanceMarks, useDeleteMark } from '../queries';
 import { DayStatus, TwoStepButton } from './parts';
@@ -32,21 +32,33 @@ export function DaysView({
   const rows = d.days.filter((x) => !x.flags.includes('FUTURE'));
   return (
     <Refreshing busy={q.isPlaceholderData}>
-      <div className="st-stats">
-        <StatCard label={t('days.workedDays')} value={d.totals.workedDays} />
-        <StatCard label={t('days.workedTime')} value={f.duration(d.totals.workedMinutes)} />
-        <StatCard
-          label={t('days.late')}
-          value={f.duration(d.totals.lateMinutes)}
-          footer={t('days.lateDays', { n: d.totals.lateDays })}
-        />
-        <StatCard label={t('days.undertime')} value={f.duration(d.totals.undertimeMinutes)} />
-        <StatCard
-          label={t('days.absent')}
-          value={d.totals.absentDays}
-          {...(d.totals.absentDays ? { tone: 'attention' as const } : {})}
-        />
-      </div>
+      <dl className="st-summary">
+        <div>
+          <dt>{t('days.workedDays')}</dt>
+          <dd>{d.totals.workedDays}</dd>
+        </div>
+        <div>
+          <dt>{t('days.workedTime')}</dt>
+          <dd>{f.duration(d.totals.workedMinutes)}</dd>
+        </div>
+        <div>
+          <dt>{t('days.late')}</dt>
+          <dd>
+            {f.duration(d.totals.lateMinutes)}
+            {d.totals.lateDays > 0 && (
+              <small> · {t('days.lateDays', { n: d.totals.lateDays })}</small>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>{t('days.undertime')}</dt>
+          <dd>{f.duration(d.totals.undertimeMinutes)}</dd>
+        </div>
+        <div>
+          <dt>{t('days.absent')}</dt>
+          <dd data-tone={d.totals.absentDays ? 'danger' : undefined}>{d.totals.absentDays}</dd>
+        </div>
+      </dl>
       <p className="st-muted st-days__schedule">
         {t('days.schedule', {
           start: d.schedule.start,
@@ -54,38 +66,42 @@ export function DaysView({
           norm: f.duration(d.schedule.dailyNormMinutes),
         })}
       </p>
-      <table className="st-mini st-days">
-        <thead>
-          <tr>
-            <th scope="col">{t('days.day')}</th>
-            <th scope="col">{t('days.in')}</th>
-            <th scope="col">{t('days.out')}</th>
-            <th scope="col">{t('days.worked')}</th>
-            <th scope="col">{t('days.status')}</th>
-            <th scope="col">
-              <span className="st-sr">{t('days.marks')}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((day) => (
-            <Fragment key={day.date}>
-              <DayRow
-                day={day}
-                open={openDay === day.date}
-                onToggle={() => setOpenDay((v) => (v === day.date ? null : day.date))}
-              />
-              {openDay === day.date && (
-                <tr className="st-days__marks">
-                  <td colSpan={6}>
-                    <Marks userId={userId} date={day.date} admin={admin} />
-                  </td>
-                </tr>
-              )}
-            </Fragment>
-          ))}
-        </tbody>
-      </table>
+      <div className="ui-table-scroll">
+        <table className="ui-table st-days" data-density="compact">
+          <thead>
+            <tr>
+              <th scope="col">{t('days.day')}</th>
+              <th scope="col">{t('days.in')}</th>
+              <th scope="col">{t('days.out')}</th>
+              <th scope="col" data-align="end">
+                {t('days.worked')}
+              </th>
+              <th scope="col">{t('days.status')}</th>
+              <th scope="col" data-align="end">
+                <span className="st-sr">{t('days.marks')}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((day) => (
+              <Fragment key={day.date}>
+                <DayRow
+                  day={day}
+                  open={openDay === day.date}
+                  onToggle={() => setOpenDay((v) => (v === day.date ? null : day.date))}
+                />
+                {openDay === day.date && (
+                  <tr className="st-days__marks">
+                    <td colSpan={6}>
+                      <Marks userId={userId} date={day.date} admin={admin} />
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </Refreshing>
   );
 }
@@ -102,20 +118,25 @@ function DayRow({
   const { t } = useTranslation('staff');
   const f = useStaffFormat();
   const hasPoints = !!day.firstAt;
+  const off = day.flags.includes('DAY_OFF') || day.flags.includes('NOT_EMPLOYED');
   return (
-    <tr>
-      <td>
+    <tr data-off={off ? '' : undefined}>
+      <td className="st-days__date">
         {f.day(day.date)} <span className="st-muted">{t(`weekdays.${day.weekday}`)}</span>
       </td>
-      <td>{day.firstAt ? f.time(day.firstAt) : <span className="st-muted">—</span>}</td>
-      <td>
+      <td className="st-days__time">
+        {day.firstAt ? f.time(day.firstAt) : <span className="st-muted">—</span>}
+      </td>
+      <td className="st-days__time">
         {day.open ? '…' : day.lastAt ? f.time(day.lastAt) : <span className="st-muted">—</span>}
       </td>
-      <td>{hasPoints ? f.duration(day.workedMinutes) : <span className="st-muted">—</span>}</td>
+      <td data-align="end">
+        {hasPoints ? f.duration(day.workedMinutes) : <span className="st-muted">—</span>}
+      </td>
       <td>
         <DayStatus day={day} />
       </td>
-      <td className="st-num">
+      <td data-align="end">
         <Button
           size="sm"
           variant="ghost"

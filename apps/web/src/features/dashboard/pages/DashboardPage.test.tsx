@@ -24,9 +24,20 @@ describe('/ — Ish stoli (tz/09 7.5)', () => {
       }),
     );
     renderApp({ route: '/', user: makeUser() });
-    expect(await screen.findByText("Muddati o'tgan vazifalar")).toBeInTheDocument();
-    expect(screen.getByText('Bugungi buyurtmalar')).toBeInTheDocument();
+    const queue = await screen.findByRole('region', { name: 'Navbat' });
+    // Navbat: nol qatorlar chizilmaydi; qator — havola.
+    expect(within(queue).getByRole('link', { name: /Muddati o'tgan vazifalar/ })).toHaveAttribute(
+      'href',
+      '/tasks',
+    );
+    expect(within(queue).getByRole('link', { name: /Bugungi vazifalar/ })).toBeInTheDocument();
+    expect(within(queue).queryByText('Javob kutmoqda')).not.toBeInTheDocument();
+    const kpis = screen.getByRole('region', { name: 'Bugun' });
+    expect(within(kpis).getByText('Buyurtmalar')).toBeInTheDocument();
+    expect(within(kpis).getByText('Sotuv summasi')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ish stoli');
+    // Bosqichlarda murojaat yo'q — blok chizilmaydi.
+    expect(screen.queryByRole('region', { name: 'Ochiq murojaatlar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Jamoa holati' })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Tizim holati' })).not.toBeInTheDocument();
   });
@@ -88,12 +99,27 @@ describe('/ — Ish stoli (tz/09 7.5)', () => {
       }),
     );
     const { user, router } = renderApp({ route: '/', user: makeAdmin() });
+    const queue = await screen.findByRole('region', { name: 'Navbat' });
+    expect(within(queue).getByRole('link', { name: /Javob kutmoqda/ })).toHaveAttribute(
+      'href',
+      '/inbox',
+    );
+    expect(within(queue).getByRole('link', { name: /Yangi kelganlar/ })).toHaveAttribute(
+      'href',
+      '/deals/unsorted',
+    );
     const system = await screen.findByRole('region', { name: 'Tizim holati' });
     expect(within(system).getByText("Zaxira o'chirilgan")).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Chekni topish' })).toHaveAttribute(
       'href',
       '/payments',
     );
+    // Tizim holati kartasi chizilgan — tepadagi «Tizim holati» havolasi takrorlanmaydi.
+    expect(
+      within(screen.getByRole('navigation', { name: 'Havolalar' })).queryByRole('link', {
+        name: 'Tizim holati',
+      }),
+    ).not.toBeInTheDocument();
     // «Suhbatlar tahlili» sahifasi hali yo'q (9-modul) — havola chizilmaydi.
     expect(screen.queryByRole('link', { name: 'Suhbatlar tahlili' })).not.toBeInTheDocument();
     const open = screen.getByRole('region', { name: 'Ochiq murojaatlar' });
@@ -107,9 +133,22 @@ describe('/ — Ish stoli (tz/09 7.5)', () => {
   });
 
   it('blok xatosi faqat o`sha joyda (qolganlari ishlaydi)', async () => {
-    server.use(...createDashboardHandlers({ orders: { error: { code: 'INTERNAL' } } }));
+    server.use(
+      ...createDashboardHandlers({
+        tasks: { overdue: 1, today: 0, upcoming: 0 },
+        orders: { error: { code: 'INTERNAL' } },
+      }),
+    );
     renderApp({ route: '/', user: makeUser() });
     expect(await screen.findByText("Muddati o'tgan vazifalar")).toBeInTheDocument();
     expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(screen.getByText('Yangi murojaat')).toBeInTheDocument();
+  });
+
+  it('hamma narsa nol: navbat bloki chizilmaydi, KPI qoladi', async () => {
+    server.use(...createDashboardHandlers());
+    renderApp({ route: '/', user: makeUser() });
+    expect(await screen.findByRole('region', { name: 'Bugun' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Navbat' })).not.toBeInTheDocument();
   });
 });

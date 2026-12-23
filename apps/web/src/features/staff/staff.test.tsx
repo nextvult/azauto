@@ -140,8 +140,11 @@ describe('/staff — Xodimlar (admin)', () => {
       ...payrollHandlers(),
     );
     const { user, router } = renderApp({ route: '/staff', user: makeAdmin() });
-    const cardBtn = await screen.findByRole('button', { name: /Dilnoza F8/ });
-    expect(cardBtn).toHaveTextContent('7');
+    const team = await screen.findByRole('table', { name: 'Jamoa' });
+    const cardBtn = await within(team).findByRole('button', { name: /Dilnoza F8/ });
+    const row = cardBtn.closest('tr')!;
+    expect(within(row).getByText('7')).toBeInTheDocument();
+    expect(within(row).getByText('ichki 101', { exact: false })).toBeInTheDocument();
     expect(screen.queryByText(/Namuna/)).not.toBeInTheDocument();
     await user.click(cardBtn);
     await waitFor(() => expect(router.state.location.search).toContain('tab=payroll'));

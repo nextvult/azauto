@@ -2,13 +2,13 @@ import type { PayrollClosure } from '@azauto/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePermission } from '@/auth/usePermission';
-import { Badge, Button, Chip, Dialog, ErrorState, Section, SkeletonList, Table, toast } from '@/ui';
+import { Badge, Button, Chip, Dialog, ErrorState, SkeletonList, Table, toast } from '@/ui';
 import { staffApi } from '../api';
 import { staffErrorMessage } from '../errors';
 import { useStaffFormat } from '../format';
 import { Ico } from '../icons';
 import { useClosure, useClosures, useDeleteClosure } from '../queries';
-import { TwoStepButton } from './parts';
+import { Block, TwoStepButton } from './parts';
 
 /**
  * «Yopilgan oylar» (tz/07 5.14.3, manba 5.9): oy, versiya, jami $ va so'm, yopilgan sana, kim
@@ -24,9 +24,9 @@ export function ClosuresSection({ userId }: { userId: string }) {
   const q = useClosures(userId, all && canAll);
 
   return (
-    <Section
+    <Block
       title={t('closures.title')}
-      flush
+      titleId="st-closures"
       actions={
         canAll ? (
           <Chip pressed={all} onClick={() => setAll((v) => !v)}>
@@ -39,18 +39,27 @@ export function ClosuresSection({ userId }: { userId: string }) {
         <SkeletonList rows={2} label={t('loading')} />
       ) : q.isError ? (
         <ErrorState onRetry={() => void q.refetch()} />
+      ) : !q.data.items.length ? (
+        <p className="st-muted st-empty-line">{t('closures.empty')}</p>
       ) : (
         <Table<PayrollClosure>
           aria-label={t('closures.title')}
           rows={q.data.items}
           rowKey={(r) => r.id}
-          empty={<span className="st-muted">{t('closures.empty')}</span>}
+          density="compact"
+          mobile="cards"
           columns={[
-            { key: 'month', header: t('closures.month'), cell: (r) => f.month(r.month) },
+            {
+              key: 'month',
+              header: t('closures.month'),
+              primary: true,
+              cell: (r) => f.month(r.month),
+            },
             { key: 'v', header: t('closures.version'), cell: (r) => `v${r.version}` },
             {
               key: 'sum',
               header: t('closures.total'),
+              align: 'end',
               cell: (r) => (
                 <span className="st-total">
                   <b>{f.usd(r.totalUsd)}</b>
@@ -61,6 +70,7 @@ export function ClosuresSection({ userId }: { userId: string }) {
             {
               key: 'at',
               header: t('closures.closedAt'),
+              hideOnMobile: true,
               cell: (r) => (
                 <span className="st-total">
                   {f.dateTime(r.closedAt)}
@@ -83,6 +93,7 @@ export function ClosuresSection({ userId }: { userId: string }) {
             {
               key: 'open',
               header: <span className="st-sr">{t('closures.open')}</span>,
+              align: 'end',
               cell: (r) => (
                 <Button size="sm" onClick={() => setOpenId(r.id)}>
                   {t('closures.open')}
@@ -93,7 +104,7 @@ export function ClosuresSection({ userId }: { userId: string }) {
         />
       )}
       {openId && <ClosureDialog id={openId} onClose={() => setOpenId(null)} />}
-    </Section>
+    </Block>
   );
 }
 

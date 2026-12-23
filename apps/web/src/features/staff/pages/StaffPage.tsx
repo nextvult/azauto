@@ -1,13 +1,16 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { usePermission } from '@/auth/usePermission';
-import { PageHeader, Reveal, Tabs, type TabItem } from '@/ui';
+import { Button, PageHeader, Reveal, Tabs, type TabItem } from '@/ui';
 import { AttendanceTab } from '../components/AttendanceTab';
 import { MonthPicker } from '../components/parts';
 import { PayrollTab } from '../components/PayrollTab';
 import { ScheduleTab } from '../components/ScheduleTab';
 import { TeamTab } from '../components/TeamTab';
+import { Ico } from '../icons';
 import { useMonthParam } from '../month';
+import { useAttendanceSummary } from '../queries';
 import '../staff.css';
 
 type StaffTab = 'team' | 'payroll' | 'attendance' | 'schedule';
@@ -54,9 +57,28 @@ export default function StaffPage() {
     );
 
   const monthly = tab === 'payroll' || tab === 'attendance';
+  // «Qo'lda belgilash» (5.8.6) — tablar qatorida; faqat davomatda xodim bo'lsa (kesh AttendanceTab bilan bir).
+  const [mark, setMark] = useState(false);
+  const summary = useAttendanceSummary(month, tab === 'attendance');
+  const canMark = tab === 'attendance' && !!summary.data?.items.length;
   return (
     <div className="st-page">
-      <PageHeader actions={monthly ? <MonthPicker month={month} onChange={setMonth} /> : undefined}>
+      <PageHeader
+        fab={false}
+        actions={
+          monthly ? (
+            <>
+              {canMark && (
+                <Button size="sm" onClick={() => setMark(true)}>
+                  <Ico name="tahrir" />
+                  {t('attendance.manualMark')}
+                </Button>
+              )}
+              <MonthPicker month={month} onChange={setMonth} />
+            </>
+          ) : undefined
+        }
+      >
         <Tabs label={t('tabs.label')} items={items} value={tab} onChange={(v) => go({ tab: v })} />
       </PageHeader>
       <Reveal key={tab}>
@@ -64,7 +86,9 @@ export default function StaffPage() {
         {tab === 'payroll' && (
           <PayrollTab month={month} selected={selected} onSelect={(id) => go({ xodim: id })} />
         )}
-        {tab === 'attendance' && <AttendanceTab month={month} />}
+        {tab === 'attendance' && (
+          <AttendanceTab month={month} mark={mark} onMarkClose={() => setMark(false)} />
+        )}
         {tab === 'schedule' && (
           <ScheduleTab selected={selected} onSelect={(id) => go({ xodim: id })} />
         )}

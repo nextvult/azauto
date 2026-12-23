@@ -1,7 +1,7 @@
 import type { PayrollListItem } from '@azauto/shared';
 import { useTranslation } from 'react-i18next';
 import { useSegment } from '@/app/segmentStore';
-import { Badge, EmptyState, ErrorState, Refreshing, Section, SkeletonTable, Table } from '@/ui';
+import { Badge, EmptyState, ErrorState, Refreshing, SkeletonTable, Table } from '@/ui';
 import { useStaffFormat } from '../format';
 import { usePayrollList } from '../queries';
 import { ClosuresSection } from './ClosuresSection';
@@ -44,60 +44,84 @@ export function PayrollTab({
 
   return (
     <div className="st-stack">
-      <Section title={t('list.title', { month: f.month(month) })} flush>
-        <Refreshing busy={list.isPlaceholderData}>
-          <Table<PayrollListItem>
-            aria-label={t('list.title', { month: f.month(month) })}
-            rows={items}
-            rowKey={(r) => r.userId}
-            onRowClick={(r) => onSelect(r.userId)}
-            columns={[
-              {
-                key: 'name',
-                header: t('list.employee'),
-                cell: (r) => (
-                  <span className="st-row-person" aria-current={r.userId === selected || undefined}>
-                    <Person name={r.name} role={r.role} />
-                  </span>
+      <Refreshing busy={list.isPlaceholderData}>
+        <Table<PayrollListItem>
+          aria-label={t('list.title', { month: f.month(month) })}
+          rows={items}
+          rowKey={(r) => r.userId}
+          density="compact"
+          mobile="cards"
+          onRowClick={(r) => onSelect(r.userId)}
+          columns={[
+            {
+              key: 'name',
+              header: t('list.employee'),
+              primary: true,
+              cell: (r) => (
+                <span className="st-row-person" aria-current={r.userId === selected || undefined}>
+                  <Person name={r.name} role={r.role} />
+                </span>
+              ),
+            },
+            {
+              key: 'salary',
+              header: t('list.salary'),
+              align: 'end',
+              hideOnMobile: true,
+              cell: (r) => money(r.salaryUsd),
+            },
+            {
+              key: 'sales',
+              header: t('list.sales'),
+              align: 'end',
+              hideOnMobile: true,
+              cell: (r) => money(r.salesShareUsd),
+            },
+            {
+              key: 'profit',
+              header: t('list.profit'),
+              align: 'end',
+              hideOnMobile: true,
+              cell: (r) => money(r.profitShareUsd),
+            },
+            {
+              key: 'under',
+              header: t('list.undertime'),
+              align: 'end',
+              hideOnMobile: true,
+              cell: (r) => neg(r.undertimeUsd),
+            },
+            {
+              key: 'fines',
+              header: t('list.fines'),
+              align: 'end',
+              hideOnMobile: true,
+              cell: (r) => neg(r.finesUsd),
+            },
+            {
+              key: 'total',
+              header: t('list.total'),
+              align: 'end',
+              cell: (r) => (
+                <span className="st-total">
+                  <b className={r.isNegative ? 'st-neg' : undefined}>{f.usd(r.totalUsd)}</b>
+                  <span className="st-muted">{f.som(r.totalUzs)}</span>
+                </span>
+              ),
+            },
+            {
+              key: 'state',
+              header: t('list.state'),
+              cell: (r) =>
+                r.state === 'CLOSED' ? (
+                  <Badge tone="success">{t('state.closed')}</Badge>
+                ) : (
+                  <Badge>{t('state.live')}</Badge>
                 ),
-              },
-              { key: 'salary', header: t('list.salary'), cell: (r) => money(r.salaryUsd) },
-              { key: 'sales', header: t('list.sales'), cell: (r) => money(r.salesShareUsd) },
-              { key: 'profit', header: t('list.profit'), cell: (r) => money(r.profitShareUsd) },
-              {
-                key: 'under',
-                header: t('list.undertime'),
-                cell: (r) => neg(r.undertimeUsd),
-              },
-              {
-                key: 'fines',
-                header: t('list.fines'),
-                cell: (r) => neg(r.finesUsd),
-              },
-              {
-                key: 'total',
-                header: t('list.total'),
-                cell: (r) => (
-                  <span className="st-total">
-                    <b className={r.isNegative ? 'st-neg' : undefined}>{f.usd(r.totalUsd)}</b>
-                    <span className="st-muted">{f.som(r.totalUzs)}</span>
-                  </span>
-                ),
-              },
-              {
-                key: 'state',
-                header: t('list.state'),
-                cell: (r) =>
-                  r.state === 'CLOSED' ? (
-                    <Badge tone="success">{t('state.closed')}</Badge>
-                  ) : (
-                    <Badge>{t('state.live')}</Badge>
-                  ),
-              },
-            ]}
-          />
-        </Refreshing>
-      </Section>
+            },
+          ]}
+        />
+      </Refreshing>
       {current && (
         <>
           <PayCard key={current.userId} userId={current.userId} name={current.name} month={month} />

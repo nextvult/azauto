@@ -17,6 +17,35 @@ export function Avatar({ name }: { name: string }) {
   );
 }
 
+/**
+ * Ramkasiz bo'lim (dizayn: bitta sirt + 1 px ajratgich): sarlavha 13/600 va o'ngda amallar, ostida
+ * mazmun (odatda jadval — u o'zi sirt). Sarlavha berilmasa faqat amallar qatori.
+ */
+export function Block({
+  title,
+  titleId,
+  actions,
+  children,
+}: {
+  title?: ReactNode;
+  titleId?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
+  const head = title !== undefined || actions !== undefined;
+  return (
+    <section className="st-block" aria-labelledby={title !== undefined ? titleId : undefined}>
+      {head && (
+        <header className="st-block__head">
+          {title !== undefined && <h2 id={titleId}>{title}</h2>}
+          {actions !== undefined && <div className="st-block__actions">{actions}</div>}
+        </header>
+      )}
+      {children}
+    </section>
+  );
+}
+
 /** Xodim: avatar, ism, rol nomi. */
 export function Person({ name, role }: { name: string; role: string }) {
   const { t } = useTranslation('staff');

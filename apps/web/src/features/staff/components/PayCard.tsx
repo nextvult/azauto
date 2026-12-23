@@ -295,38 +295,42 @@ function SalesOrders({ userId, month, live }: { userId: string; month: string; l
       {q.isPending ? null : !rows.length ? (
         <p className="st-muted">{t('orders.empty')}</p>
       ) : (
-        <table className="st-mini">
-          <thead>
-            <tr>
-              <th scope="col">{t('orders.order')}</th>
-              <th scope="col">{t('orders.paid')}</th>
-              <th scope="col">{t('orders.brands')}</th>
-              <th scope="col" className="st-num">
-                {t('orders.share')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr
-                key={r.orderId}
-                data-clickable={canOrders || undefined}
-                onClick={
-                  canOrders
-                    ? () => void navigate('/orders', { state: { open: r.orderId } })
-                    : undefined
-                }
-              >
-                <td>
-                  №{r.number} <span className="st-muted">{f.date(r.createdAt)}</span>
-                </td>
-                <td>{f.som(r.paidUzs)}</td>
-                <td>{r.brands.map((b) => `${b.brandName ?? '—'} ${b.percent}%`).join(', ')}</td>
-                <td className="st-num">{f.usd(r.shareUsd)}</td>
+        <div className="ui-table-scroll">
+          <table className="ui-table" data-density="compact">
+            <thead>
+              <tr>
+                <th scope="col">{t('orders.order')}</th>
+                <th scope="col" data-align="end">
+                  {t('orders.paid')}
+                </th>
+                <th scope="col">{t('orders.brands')}</th>
+                <th scope="col" data-align="end">
+                  {t('orders.share')}
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr
+                  key={r.orderId}
+                  data-clickable={canOrders || undefined}
+                  onClick={
+                    canOrders
+                      ? () => void navigate('/orders', { state: { open: r.orderId } })
+                      : undefined
+                  }
+                >
+                  <td>
+                    №{r.number} <span className="st-muted">{f.date(r.createdAt)}</span>
+                  </td>
+                  <td data-align="end">{f.som(r.paidUzs)}</td>
+                  <td>{r.brands.map((b) => `${b.brandName ?? '—'} ${b.percent}%`).join(', ')}</td>
+                  <td data-align="end">{f.usd(r.shareUsd)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {q.hasNextPage && (
         <Button size="sm" disabled={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { API, http, HttpResponse, makeAdmin, makeUser, server } from '@/test';
 import { renderApp } from '@/test/renderWithProviders';
@@ -103,10 +103,9 @@ describe('/analytics (tz/09 7.3)', () => {
     expect(await screen.findByText('Murojaatlar')).toBeInTheDocument();
     expect(screen.getByText('Spam: 4')).toBeInTheDocument();
     expect(screen.getByText(/«Yangi kelganlar»da 7 ta olinmagan murojaat/)).toBeInTheDocument();
-    expect(
-      screen.getByRole('region', { name: 'Voronka — hozir qaysi bosqichda' }),
-    ).toBeInTheDocument();
-    const sources = screen.getByRole('region', { name: 'Mijozlar qayerdan keldi' });
+    expect(screen.getByRole('region', { name: 'Xulosa' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Voronka' })).toBeInTheDocument();
+    const sources = screen.getByRole('region', { name: 'Manbalar' });
     expect(within(sources).getByText('Telegram')).toBeInTheDocument();
     expect(within(sources).getByText("Noma'lum")).toBeInTheDocument();
     const staff = screen.getByRole('region', { name: 'Xodimlar' });
@@ -114,7 +113,13 @@ describe('/analytics (tz/09 7.3)', () => {
     expect(within(staff).getByText("Mas'ulsiz")).toBeInTheDocument();
     expect(within(staff).getByText('4 daq')).toBeInTheDocument();
     expect(screen.getByText('Chegirmalar jami:', { exact: false })).toBeInTheDocument();
-    expect(screen.getByText('Sabab yozilmagan')).toBeInTheDocument();
+    const lost = screen.getByRole('region', { name: 'Rad sabablari' });
+    expect(within(lost).getByText('Sabab yozilmagan')).toBeInTheDocument();
+    // «Yangilangan» vaqti matn emas — «Qayta hisoblash» tugmasi izohida.
+    expect(screen.getByRole('button', { name: 'Qayta hisoblash' })).toHaveAttribute(
+      'title',
+      expect.stringContaining('Yangilangan:'),
+    );
     // F.1.5: sahifa nomi faqat TopBar'da.
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
@@ -123,12 +128,34 @@ describe('/analytics (tz/09 7.3)', () => {
     const seen = mockApi();
     const { user, router } = renderApp({ route: '/analytics', user: makeAdmin() });
     await screen.findByText('Murojaatlar');
-    await user.click(screen.getByRole('button', { name: '7 kun' }));
+    await user.click(screen.getByRole('radio', { name: '7 kun' }));
     await waitFor(() => expect(router.state.location.search).toBe('?preset=7d'));
     await waitFor(() => expect(seen.at(-1)?.get('preset')).toBe('7d'));
     await screen.findByRole('option', { name: 'Zafar' });
     await user.selectOptions(screen.getByRole('combobox', { name: 'Xodim' }), USER_ID);
     await waitFor(() => expect(seen.at(-1)?.get('userId')).toBe(USER_ID));
+  });
+
+  it('«Oraliq» sana maydonlarini ochadi; to`g`ri oraliq URL ga yoziladi', async () => {
+    mockApi();
+    const { user, router } = renderApp({ route: '/analytics', user: makeAdmin() });
+    await screen.findByText('Murojaatlar');
+    expect(screen.queryByLabelText('Sana (dan)')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Oraliq' }));
+    expect(screen.getByRole('radio', { name: 'Oraliq' })).toHaveAttribute('aria-checked', 'true');
+    const from = screen.getByLabelText('Sana (dan)');
+    fireEvent.change(from, { target: { value: '2026-12-05' } });
+    await waitFor(() => expect(router.state.location.search).toContain('from=2026-12-05'));
+  });
+
+  it('bo`sh bo`limlar chizilmaydi (maslahat, manba, sabab yo`q)', async () => {
+    mockApi({ advice: [], sources: [], lostReasons: [] });
+    renderApp({ route: '/analytics', user: makeAdmin() });
+    await screen.findByText('Murojaatlar');
+    expect(screen.queryByRole('region', { name: 'Xulosa' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Manbalar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Rad sabablari' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Voronka' })).toBeInTheDocument();
   });
 
   it('operatorga 403 (analytics.read faqat admin)', async () => {

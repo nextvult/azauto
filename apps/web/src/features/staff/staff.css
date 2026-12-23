@@ -85,62 +85,55 @@
   gap: var(--space-2);
 }
 
-/* Jamoa kartochkalari. */
-.st-team {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.st-team__card {
+/* Ramkasiz bo'lim (sarlavha + amallar, ostida jadval). */
+.st-block {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  width: 100%;
-  height: 100%;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: inherit;
-  font: inherit;
-  text-align: start;
+  gap: var(--space-2);
+  min-width: 0;
 }
-button.st-team__card {
-  cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease);
+.st-block__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 28px;
 }
-button.st-team__card:hover {
-  border-color: var(--color-border-strong);
+.st-block__head h2 {
+  margin: 0;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
 }
-button.st-team__card:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-.st-team__head {
+.st-block__actions {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
-.st-team__who {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
+.st-empty-line {
+  margin: 0;
 }
-.st-team__name {
-  font-weight: var(--font-weight-bold);
+
+/* Jamoa: ism — tugma (oylik tafsiloti). */
+.st-person--link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
-.st-team__stats {
-  display: flex;
-  gap: var(--space-4);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+.st-person--link:hover .st-person__name {
+  color: var(--color-accent-text);
 }
-.st-team__stats b {
-  color: var(--color-text);
+.st-person--link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+[data-align='end'] > .st-total {
+  align-items: flex-end;
 }
 
 /* Oylik kartasi. */
@@ -244,11 +237,38 @@ button.st-team__card:focus-visible {
   background: var(--color-surface-2);
 }
 
-/* Kunma-kun. */
-.st-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: var(--space-3);
+/* Kunma-kun: jamlanma (kartasiz qator) va kunlar jadvali. */
+.st-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+}
+.st-summary dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.st-summary dd {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.st-summary dd small {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.st-summary dd[data-tone='danger'] {
+  color: var(--color-danger);
+}
+.st-days__date,
+.st-days__time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.st-days tr[data-off] td {
+  color: var(--color-text-muted);
 }
 .st-days__schedule {
   margin: var(--space-3) 0;
@@ -336,8 +356,18 @@ button.st-team__card:focus-visible {
 }
 @media (max-width: 900px) {
   .st-schedule {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+.st-schedule > *,
+.st-stack > * {
+  min-width: 0;
+}
+.st-pick-wrap {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 .st-pick {
   margin: 0;
@@ -412,4 +442,24 @@ button.st-team__card:focus-visible {
 .st-rates__brand {
   min-width: 160px;
   font-weight: var(--font-weight-medium);
+}
+.st-pick li:last-child button {
+  border-bottom: 0;
+}
+
+/* Telefon: tablar birinchi qatorda (aylanadi), oy tanlash va amal — ikkinchi qatorda. */
+@media (max-width: 680px) {
+  .st-page > .ui-page-header {
+    flex-wrap: wrap;
+  }
+  .st-page > .ui-page-header > .ui-page-header__start {
+    flex: 1 1 100%;
+  }
+  .st-page > .ui-page-header > .ui-page-header__actions {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+  .st-summary {
+    gap: var(--space-3) var(--space-5);
+  }
 }

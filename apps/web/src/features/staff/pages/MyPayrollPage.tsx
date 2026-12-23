@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useAuthStore } from '@/auth/authStore';
-import { PageHeader, Reveal, Section, Tabs } from '@/ui';
+import { PageHeader, Reveal, Tabs } from '@/ui';
 import { ClosuresSection } from '../components/ClosuresSection';
 import { DaysOffEditor } from '../components/DaysOffEditor';
 import { DaysView } from '../components/DaysView';
@@ -52,9 +52,7 @@ export default function MyPayrollPage() {
           </div>
         ) : (
           <div className="st-stack">
-            <Section>
-              <DaysView userId={null} month={month} />
-            </Section>
+            <DaysView userId={null} month={month} />
             <DaysOffEditor userId={me.id} />
           </div>
         )}

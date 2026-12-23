@@ -11,7 +11,8 @@
     "presets": {
       "today": "Bugun",
       "7d": "7 kun",
-      "month": "Shu oy"
+      "month": "Shu oy",
+      "range": "Oraliq"
     },
     "from": "Sana (dan)",
     "to": "Sana (gacha)",
@@ -25,11 +26,11 @@
     "won": "Sotildi",
     "conversion": "Konversiya",
     "sales": "Savdo summasi",
-    "ordersAvg": "{{orders}} buyurtma · o'rtacha chek {{avg}}"
+    "ordersAvg": "{{orders}} buyurtma · o'rtacha chek {{avg}}",
+    "label": "Ko'rsatkichlar"
   },
   "advice": {
-    "title": "Xulosa va maslahat",
-    "empty": "Maslahat yo'q",
+    "title": "Xulosa",
     "SOURCE_COMPARE": "{{best}} eng yaxshi sotadi ({{bestPct}}). {{worst}} — {{worstDeals}} ta murojaat, lekin {{worstPct}} sotuv: javob sifati va tezligini tekshiring.",
     "FOLLOW_UP_HEAVY": "{{count}} ta mijoz «{{stage}}» bosqichida ({{pct}}) — har kuni ertalab 20–30 tasiga qo'ng'iroq qilish rejasini qo'ying.",
     "UNSORTED_WAITING": "«Yangi kelganlar»da {{count}} ta olinmagan murojaat bor — 5 daqiqada javob olsa sotuv 2–3 barobar ko'p bo'ladi.",
@@ -42,15 +43,14 @@
     "SLOW_FIRST_RESPONSE": "Birinchi javobi sekin: {{users}} — maqsad {{target}} daqiqagacha."
   },
   "funnel": {
-    "title": "Voronka — hozir qaysi bosqichda",
+    "title": "Voronka",
     "UNSORTED": "Yangi kelganlar",
     "WON": "Sotildi",
     "LOST": "Olmadi",
     "deletedStage": "O'chirilgan bosqich"
   },
   "sources": {
-    "title": "Mijozlar qayerdan keldi",
-    "empty": "Bu davrda murojaat yo'q",
+    "title": "Manbalar",
     "note": "sotildi {{won}} · {{pct}} · {{sum}}",
     "unknown": "Noma'lum",
     "ls": {
@@ -77,22 +77,20 @@
     "conversion": "Konversiya",
     "firstResponse": "Birinchi javob",
     "sales": "Summa",
-    "empty": "Bu davrda ma'lumot yo'q",
     "noOwner": "Mas'ulsiz",
     "noSeller": "Do'kon"
   },
   "payments": {
     "title": "To'lov usullari",
-    "empty": "Bu davrda to'lov yo'q",
     "rate": "Joriy kurs",
     "shortfall": {
       "DISCOUNT": "Chegirmalar jami",
       "DEBT": "Nasiya jami"
-    }
+    },
+    "rateShort": "Kurs: {{rate}}"
   },
   "lost": {
-    "title": "Nega olmadi",
-    "empty": "Bu davrda rad etilgan murojaat yo'q",
+    "title": "Rad sabablari",
     "noReason": "Sabab yozilmagan"
   },
   "units": {

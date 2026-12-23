@@ -9,17 +9,14 @@
   "deals": {
     "needsReply": "Javob kutmoqda",
     "unsorted": "Yangi kelganlar",
-    "newToday": "Bugun yangi murojaat",
-    "wonToday": "Bugun sotildi",
     "open": "Ochiq murojaatlar",
     "empty": "Bosqich yo'q"
   },
   "orders": {
-    "today": "Bugungi buyurtmalar"
+    "today": "Buyurtmalar"
   },
   "system": {
-    "title": "Tizim holati",
-    "ok": "Hammasi joyida"
+    "title": "Tizim holati"
   },
   "links": {
     "label": "Havolalar",
@@ -43,6 +40,16 @@
       "LEFT": "Ketdi",
       "NOT_ARRIVED": "Kelmadi",
       "DAY_OFF": "Dam olish"
-    }
+    },
+    "sum": "Summa"
+  },
+  "queue": {
+    "title": "Navbat"
+  },
+  "kpi": {
+    "label": "Bugun",
+    "newDeals": "Yangi murojaat",
+    "won": "Sotildi",
+    "sales": "Sotuv summasi"
   }
 }

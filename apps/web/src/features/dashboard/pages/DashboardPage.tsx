@@ -13,10 +13,9 @@ import { useSegment } from '@/app/segmentStore';
 import { usePermission } from '@/auth/usePermission';
 import { formatMoney, formatNumber } from '@/lib/format';
 import {
-  EmptyState,
   ErrorState,
+  ListRow,
   Reveal,
-  Section,
   SkeletonCards,
   SkeletonGroup,
   Skeleton,
@@ -42,6 +41,13 @@ function isError<T>(b: T | DashboardBlockError | undefined): b is DashboardBlock
   return !!b && typeof b === 'object' && 'error' in b;
 }
 
+/** Tizim holati kartochkasi chiziladimi (muammo bo'lsa yoki ma'lumot eskirgan bo'lsa). */
+function systemNeedsAttention(data: DashboardResponse): boolean {
+  const sys = data.system;
+  if (!sys) return false;
+  return isError(sys) || sys.crit + sys.warn > 0 || sys.stale;
+}
+
 /** Blok xato bergan bo'lsa (7.5.1) — o'sha joyda xato satri, qolgan bloklar ishlaydi. */
 function BlockError({ block }: { block: DashboardBlockError }) {
   const { t } = useTranslation('errors');
@@ -52,83 +58,193 @@ function BlockError({ block }: { block: DashboardBlockError }) {
   );
 }
 
-function LinkCard({ to, children }: { to?: string; children: ReactNode }) {
-  return to ? (
-    <Link to={to} className="dash-card-link">
+/** Ramkasiz bo'lim: sarlavha (13/600) + mazmun; `aside` — sarlavha o'ngidagi sanoq yoki havola. */
+function Block({
+  id,
+  title,
+  aside,
+  className,
+  children,
+}: {
+  id: string;
+  title: ReactNode;
+  aside?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className={className ? `dash-block ${className}` : 'dash-block'} aria-labelledby={id}>
+      <header className="dash-block__head">
+        <h2 id={id}>{title}</h2>
+        {aside}
+      </header>
       {children}
-    </Link>
-  ) : (
-    <div>{children}</div>
+    </section>
   );
 }
 
-function Counters({ data }: { data: DashboardResponse }) {
+/** «so'm» birligini qiymatdan ajratadi (KPI: raqam katta, birlik xira). */
+function splitMoney(v: string, locale: string): { value: string; unit?: string } {
+  const s = formatMoney(v, { locale, currency: 'UZS' });
+  const i = s.lastIndexOf('\u00a0');
+  return i > 0 ? { value: s.slice(0, i), unit: s.slice(i + 1) } : { value: s };
+}
+
+/**
+ * «Navbat» (Pipedrive «Focus»): muddati o'tgan va bugungi vazifalar, javob kutayotgan suhbatlar,
+ * olinmagan murojaatlar, keyingi kunlar — har biri bitta qator, bosilsa o'sha joyga. Nol qatorlar
+ * chizilmaydi; hammasi nol bo'lsa blok ham yo'q.
+ */
+function hasQueue(data: DashboardResponse): boolean {
+  const { tasks, deals } = data;
+  if (isError(tasks) || isError(deals)) return true;
+  return (
+    tasks.overdue + tasks.today + tasks.upcoming + deals.needsReplyCount + deals.unsortedCount > 0
+  );
+}
+
+function Queue({ data, aside }: { data: DashboardResponse; aside?: ReactNode }) {
   const { t, i18n } = useTranslation('dashboard');
   const num = (n: number) => formatNumber(n, i18n.language);
-  const { tasks, deals, orders } = data;
+  const { tasks, deals } = data;
+  const rows: { key: string; to: string; label: string; n: number; urgent?: boolean }[] = [];
+  if (!isError(tasks)) {
+    rows.push({
+      key: 'overdue',
+      to: '/tasks',
+      label: t('tasks.overdue'),
+      n: tasks.overdue,
+      urgent: true,
+    });
+    rows.push({ key: 'today', to: '/tasks', label: t('tasks.today'), n: tasks.today });
+  }
+  if (!isError(deals)) {
+    rows.push({
+      key: 'reply',
+      to: '/inbox',
+      label: t('deals.needsReply'),
+      n: deals.needsReplyCount,
+      urgent: true,
+    });
+    rows.push({
+      key: 'unsorted',
+      to: '/deals/unsorted',
+      label: t('deals.unsorted'),
+      n: deals.unsortedCount,
+    });
+  }
+  if (!isError(tasks))
+    rows.push({ key: 'upcoming', to: '/tasks', label: t('tasks.upcoming'), n: tasks.upcoming });
+  const shown = rows.filter((r) => r.n > 0);
+  const errors = [tasks, deals].filter(isError);
+  if (!hasQueue(data)) return null;
   return (
-    <div className="dash-stats">
-      {isError(tasks) ? (
-        <BlockError block={tasks} />
-      ) : (
-        <>
-          <LinkCard to="/tasks">
-            <StatCard
-              label={t('tasks.overdue')}
-              value={num(tasks.overdue)}
-              tone={tasks.overdue > 0 ? 'attention' : undefined}
+    <Block id="dash-queue" title={t('queue.title')} aside={aside}>
+      {errors.map((e, i) => (
+        <BlockError key={i} block={e} />
+      ))}
+      {shown.length > 0 && (
+        <div className="dash-queue">
+          {shown.map((r) => (
+            <ListRow
+              key={r.key}
+              to={r.to}
+              density="compact"
+              title={r.label}
+              meta={
+                <span className="dash-queue__n" data-urgent={r.urgent ? '' : undefined}>
+                  {num(r.n)}
+                </span>
+              }
             />
-          </LinkCard>
-          <LinkCard to="/tasks">
-            <StatCard label={t('tasks.today')} value={num(tasks.today)} />
-          </LinkCard>
-          <LinkCard to="/tasks">
-            <StatCard label={t('tasks.upcoming')} value={num(tasks.upcoming)} />
-          </LinkCard>
-        </>
+          ))}
+        </div>
       )}
-      {isError(deals) ? (
-        <BlockError block={deals} />
-      ) : (
-        <>
-          <LinkCard to="/inbox">
-            <StatCard
-              label={t('deals.needsReply')}
-              value={num(deals.needsReplyCount)}
-              tone={deals.needsReplyCount > 0 ? 'attention' : undefined}
-            />
-          </LinkCard>
-          <LinkCard to="/deals/unsorted">
-            <StatCard
-              label={t('deals.unsorted')}
-              value={num(deals.unsortedCount)}
-              tone={deals.unsortedCount > 0 ? 'attention' : undefined}
-            />
-          </LinkCard>
-          <LinkCard to="/deals">
-            <StatCard label={t('deals.newToday')} value={num(deals.newToday)} />
-          </LinkCard>
-          <LinkCard>
-            <StatCard label={t('deals.wonToday')} value={num(deals.wonToday)} />
-          </LinkCard>
-        </>
-      )}
-      {isError(orders) ? (
-        <BlockError block={orders} />
-      ) : (
-        <LinkCard to="/orders">
-          <StatCard
-            label={t('orders.today')}
-            value={num(orders.count)}
-            footer={formatMoney(orders.sumUzs, { locale: i18n.language, currency: 'UZS' })}
-          />
-        </LinkCard>
-      )}
-    </div>
+    </Block>
   );
 }
 
-/** Ochiq murojaatlar bosqich bo'yicha (7.5.3): tartib va nom — voronka bosqichlaridan. */
+function Kpi({
+  to,
+  label,
+  value,
+  unit,
+  zero,
+}: {
+  to?: string;
+  label: string;
+  value: string;
+  unit?: string | undefined;
+  /** Nol — qiymat xira (ko'z uchun signal emas). */
+  zero?: boolean;
+}) {
+  const card = (
+    <StatCard
+      className={zero ? 'dash-kpi dash-kpi--zero' : 'dash-kpi'}
+      label={label}
+      value={value}
+      {...(unit !== undefined ? { unit } : {})}
+    />
+  );
+  return to ? (
+    <Link to={to} className="dash-card-link">
+      {card}
+    </Link>
+  ) : (
+    card
+  );
+}
+
+/** 4 ta ko'rsatkich (bugun): yangi murojaat, sotildi, buyurtmalar, sotuv summasi. */
+function Kpis({ data, aside }: { data: DashboardResponse; aside?: ReactNode }) {
+  const { t, i18n } = useTranslation('dashboard');
+  const num = (n: number) => formatNumber(n, i18n.language);
+  const { deals, orders } = data;
+  const sum = isError(orders) ? null : splitMoney(orders.sumUzs, i18n.language);
+  return (
+    <Block id="dash-kpis" title={t('kpi.label')} aside={aside}>
+      <div className="dash-kpis">
+        {isError(deals) ? (
+          <BlockError block={deals} />
+        ) : (
+          <>
+            <Kpi
+              to="/deals"
+              label={t('kpi.newDeals')}
+              value={num(deals.newToday)}
+              zero={deals.newToday === 0}
+            />
+            <Kpi label={t('kpi.won')} value={num(deals.wonToday)} zero={deals.wonToday === 0} />
+          </>
+        )}
+        {isError(orders) ? (
+          <BlockError block={orders} />
+        ) : (
+          <>
+            <Kpi
+              to="/orders"
+              label={t('orders.today')}
+              value={num(orders.count)}
+              zero={orders.count === 0}
+            />
+            <Kpi
+              to="/orders"
+              label={t('kpi.sales')}
+              value={sum?.value ?? ''}
+              unit={sum?.unit}
+              zero={Number(orders.sumUzs) === 0}
+            />
+          </>
+        )}
+      </div>
+    </Block>
+  );
+}
+
+/**
+ * Ochiq murojaatlar bosqich bo'yicha (7.5.3): gorizontal barlar, tartib va nom — voronka
+ * bosqichlaridan. Hammasi nol bo'lsa chizilmaydi.
+ */
 function OpenDeals({ data }: { data: DashboardResponse }) {
   const { t, i18n } = useTranslation('dashboard');
   const segment = useSegment();
@@ -144,26 +260,34 @@ function OpenDeals({ data }: { data: DashboardResponse }) {
       color: s.color,
       count: count.get(s.id) ?? 0,
     }));
+  const total = rows.reduce((a, r) => a + r.count, 0);
+  if (total === 0) return null;
+  const max = Math.max(...rows.map((r) => r.count));
   return (
-    <Section
+    <Block
+      id="dash-open-deals"
       title={t('deals.open')}
-      titleId="dash-open-deals"
-      actions={<Link to="/deals">{t('open')}</Link>}
+      aside={
+        <Link to="/deals" className="dash-block__link">
+          {formatNumber(total, i18n.language)}
+        </Link>
+      }
     >
-      {rows.length === 0 ? (
-        <EmptyState title={t('deals.empty')} />
-      ) : (
-        <ul className="dash-stages">
-          {rows.map((r) => (
-            <li key={r.id}>
+      <ul className="dash-bars">
+        {rows.map((r) => (
+          <li key={r.id} data-zero={r.count === 0 ? '' : undefined}>
+            <span className="dash-bars__name" title={r.name}>
               <span className="dash-dot" style={{ background: r.color }} aria-hidden="true" />
-              <span className="dash-stages__name">{r.name}</span>
-              <b>{formatNumber(r.count, i18n.language)}</b>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Section>
+              <span className="dash-bars__text">{r.name}</span>
+            </span>
+            <span className="dash-bars__track" aria-hidden="true">
+              <span className="dash-bars__fill" style={{ width: `${(r.count / max) * 100}%` }} />
+            </span>
+            <b>{formatNumber(r.count, i18n.language)}</b>
+          </li>
+        ))}
+      </ul>
+    </Block>
   );
 }
 
@@ -176,24 +300,27 @@ function useCheckText() {
   });
 }
 
-/** Tizim holati kartochkasi (admin, 7.5.2 `system`, manba 01: 7): bosilsa sahifa ochiladi. */
+/**
+ * Tizim holati (admin, 7.5.2 `system`, manba 01: 7): faqat muammo bo'lsa chiziladi; hammasi joyida
+ * bo'lsa — sahifa tepasidagi «Tizim holati» havolasi yetarli.
+ */
 function SystemCard({ data }: { data: DashboardResponse }) {
   const { t } = useTranslation(['dashboard', 'monitor']);
   const text = useCheckText();
   const sys = data.system;
-  if (!sys) return null;
+  if (!sys || !systemNeedsAttention(data)) return null;
   return (
-    <Section
+    <Block
+      id="dash-system"
       title={t('dashboard:system.title')}
-      titleId="dash-system"
-      actions={<Link to={SYSTEM_PATH}>{t('dashboard:open')}</Link>}
+      aside={
+        <Link to={SYSTEM_PATH} className="dash-block__link">
+          {t('dashboard:open')}
+        </Link>
+      }
     >
       {isError(sys) ? (
         <BlockError block={sys} />
-      ) : sys.crit + sys.warn === 0 ? (
-        <p className="dash-system-ok" data-status="OK">
-          {t('dashboard:system.ok')}
-        </p>
       ) : (
         <ul className="dash-system">
           {sys.top.map((i) => {
@@ -207,7 +334,7 @@ function SystemCard({ data }: { data: DashboardResponse }) {
                   aria-label={t(`monitor:status.${i.status}`)}
                   role="img"
                 />
-                <span>{x.name}</span>
+                <span className="dash-system__name">{x.name}</span>
                 <span className="dash-muted">{x.reason}</span>
               </li>
             );
@@ -219,23 +346,29 @@ function SystemCard({ data }: { data: DashboardResponse }) {
           {t('monitor:stale')}
         </p>
       )}
-    </Section>
+    </Block>
   );
 }
 
-function Links({ data }: { data: DashboardResponse }) {
-  const { t } = useTranslation('dashboard');
+/** Havolalar (7.5.2 `links`) — sahifasi borlari; tizim holati kartasi chizilsa u takrorlanmaydi. */
+function linkItems(data: DashboardResponse): { k: string; to: string }[] {
   const links = data.links;
-  if (!links || isError(links)) return null;
-  const items = links.flatMap((k) => {
+  if (!links || isError(links)) return [];
+  const systemShown = systemNeedsAttention(data);
+  return links.flatMap((k) => {
     const to = LINK_PATHS[k];
-    return to ? [{ k, to }] : [];
+    if (!to || (k === 'SYSTEM_STATUS' && systemShown)) return [];
+    return [{ k, to }];
   });
-  if (items.length === 0) return null;
+}
+
+/** Havolalar — sahifa tepasida, o'ngda (`PageHeader actions`). */
+function Links({ items }: { items: { k: string; to: string }[] }) {
+  const { t } = useTranslation('dashboard');
   return (
     <nav className="dash-links" aria-label={t('links.label')}>
       {items.map((i) => (
-        <Link key={i.k} to={i.to} className="dash-link">
+        <Link key={i.k} to={i.to} className="ui-button" data-variant="secondary" data-size="sm">
           {t(`links.${i.k}`)}
         </Link>
       ))}
@@ -250,7 +383,7 @@ function Team() {
   const team = useDashboardTeam();
   const num = (n: number) => formatNumber(n, i18n.language);
   const columns: TableColumn<DashboardTeamRow>[] = [
-    { key: 'name', header: t('team.name'), cell: (r) => r.name },
+    { key: 'name', header: t('team.name'), primary: true, cell: (r) => r.name },
     {
       key: 'today',
       header: t('team.today'),
@@ -266,12 +399,31 @@ function Team() {
           '—'
         ),
     },
-    { key: 'replies', header: t('team.replies'), cell: (r) => num(r.replies) },
-    { key: 'calls', header: t('team.calls'), cell: (r) => num(r.calls) },
-    { key: 'clients', header: t('team.clients'), cell: (r) => num(r.openDeals) },
+    {
+      key: 'replies',
+      header: t('team.replies'),
+      align: 'end',
+      hideOnMobile: true,
+      cell: (r) => num(r.replies),
+    },
+    {
+      key: 'calls',
+      header: t('team.calls'),
+      align: 'end',
+      hideOnMobile: true,
+      cell: (r) => num(r.calls),
+    },
+    {
+      key: 'clients',
+      header: t('team.clients'),
+      align: 'end',
+      hideOnMobile: true,
+      cell: (r) => num(r.openDeals),
+    },
     {
       key: 'overdue',
       header: t('team.overdue'),
+      align: 'end',
       cell: (r) =>
         r.overdueTasks > 0 ? (
           <Link
@@ -288,12 +440,23 @@ function Team() {
     {
       key: 'sales',
       header: t('team.sales'),
+      align: 'end',
+      hideOnMobile: true,
+      cell: (r) => num(r.salesCount),
+    },
+    {
+      key: 'sum',
+      header: t('team.sum'),
+      align: 'end',
+      hideOnMobile: true,
       cell: (r) =>
-        `${formatMoney(r.salesSumUzs, { locale: i18n.language, currency: 'UZS' })} · ${num(r.salesCount)}`,
+        Number(r.salesSumUzs) > 0
+          ? formatMoney(r.salesSumUzs, { locale: i18n.language, currency: 'UZS' })
+          : '—',
     },
   ];
   return (
-    <Section title={t('team.title')} titleId="dash-team" flush>
+    <Block id="dash-team" title={t('team.title')}>
       {team.isPending ? (
         <SkeletonGroup>
           <Skeleton shape="block" height={160} />
@@ -307,17 +470,19 @@ function Team() {
           rowKey={(r) => r.userId}
           aria-label={t('team.title')}
           empty={t('team.empty')}
+          density="compact"
+          mobile="cards"
           onRowClick={(r) => void navigate(STAFF_PAY_PATH(r.userId))}
         />
       )}
-    </Section>
+    </Block>
   );
 }
 
 /**
- * `/` — Ish stoli (tz/09 7.5, manba 05: 7.1, 01: 7). Operator / optom menejer — o'z vazifalari,
- * mijozlari va savdosi; admin — segmentdagi hammasi, tizim holati kartochkasi, havolalar va jamoa
- * jadvali.
+ * `/` — Ish stoli (tz/09 7.5, manba 05: 7.1, 01: 7). Tartib (Pipedrive «Focus»): navbat
+ * (muddati o'tgan / bugungi ishlar), 4 ta bugungi ko'rsatkich, ochiq murojaatlar bosqich bo'yicha,
+ * admin uchun tizim holati (faqat muammo bo'lsa) va jamoa jadvali. Ma'lumoti yo'q blok chizilmaydi.
  */
 export default function DashboardPage() {
   const dash = useDashboard();
@@ -325,7 +490,8 @@ export default function DashboardPage() {
   if (dash.isPending) {
     return (
       <SkeletonGroup gap={16}>
-        <SkeletonCards count={8} height={96} />
+        <Skeleton shape="block" height={132} />
+        <SkeletonCards count={4} height={84} />
         <Skeleton shape="block" height={220} />
       </SkeletonGroup>
     );
@@ -334,10 +500,14 @@ export default function DashboardPage() {
     return <ErrorState message={errorMessage(dash.error)} onRetry={() => void dash.refetch()} />;
   }
   const data = dash.data;
+  const links = linkItems(data);
+  // Havolalar birinchi blok sarlavhasi qatorida, o'ngda (alohida qator olmaydi).
+  const linksEl = links.length > 0 ? <Links items={links} /> : undefined;
+  const queue = hasQueue(data);
   return (
     <Reveal className="dash-page">
-      <Counters data={data} />
-      <Links data={data} />
+      <Queue data={data} aside={queue ? linksEl : undefined} />
+      <Kpis data={data} aside={queue ? undefined : linksEl} />
       <div className="dash-grid">
         <OpenDeals data={data} />
         <SystemCard data={data} />

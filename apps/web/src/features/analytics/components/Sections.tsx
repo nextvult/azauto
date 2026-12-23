@@ -3,7 +3,7 @@ import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { formatMoney, formatNumber } from '@/lib/format';
-import { EmptyState, Section, StatCard, Table, type TableColumn } from '@/ui';
+import { StatCard, Table, type TableColumn } from '@/ui';
 import { formatDuration, formatPct, funnelName, sourceName } from '../format';
 
 type Report = AnalyticsResponse;
@@ -35,12 +35,44 @@ function useNames() {
   }, [t, locale, settings]);
 }
 
+/** Ramkasiz bo'lim: sarlavha (13/600, bitta-ikki so'z) + mazmun; `aside` — sarlavha o'ngida. */
+function Block({
+  id,
+  title,
+  aside,
+  wide,
+  children,
+}: {
+  id: string;
+  title: ReactNode;
+  aside?: ReactNode;
+  wide?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <section className="an-block" data-wide={wide ? '' : undefined} aria-labelledby={id}>
+      <header className="an-block__head">
+        <h2 id={id}>{title}</h2>
+        {aside}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+/** «so'm» birligini qiymatdan ajratadi (KPI: raqam katta, birlik xira). */
+function splitUnit(s: string): { value: string; unit?: string } {
+  const i = s.lastIndexOf('\u00a0');
+  return i > 0 ? { value: s.slice(0, i), unit: s.slice(i + 1) } : { value: s };
+}
+
 /** 4 asosiy ko'rsatkich (7.3.3, manba 8.2). */
 export function Kpis({ report }: { report: Report }) {
   const n = useNames();
   const { kpi } = report;
+  const sales = splitUnit(n.money(kpi.salesUzs));
   return (
-    <div className="an-kpis">
+    <div className="an-kpis" role="group" aria-label={n.t('kpi.label')}>
       <StatCard
         label={n.t('kpi.deals')}
         value={n.num(kpi.deals)}
@@ -50,7 +82,8 @@ export function Kpis({ report }: { report: Report }) {
       <StatCard label={n.t('kpi.conversion')} value={n.pct(kpi.conversionPct)} />
       <StatCard
         label={n.t('kpi.sales')}
-        value={n.money(kpi.salesUzs)}
+        value={sales.value}
+        {...(sales.unit ? { unit: sales.unit } : {})}
         footer={n.t('kpi.ordersAvg', {
           orders: n.num(kpi.orders),
           avg: kpi.avgCheckUzs ? n.money(kpi.avgCheckUzs) : '—',
@@ -115,24 +148,21 @@ export function Advice({ report }: { report: Report }) {
         return a.code;
     }
   };
+  if (report.advice.length === 0) return null;
   return (
-    <Section title={n.t('advice.title')} titleId="an-advice">
-      {report.advice.length === 0 ? (
-        <EmptyState title={n.t('advice.empty')} />
-      ) : (
-        <ul className="an-advice">
-          {report.advice.map((a, i) => (
-            <li key={`${a.code}-${i}`} data-severity={a.severity}>
-              {text(a)}
-            </li>
-          ))}
-        </ul>
-      )}
-    </Section>
+    <Block id="an-advice" title={n.t('advice.title')} wide>
+      <ul className="an-advice">
+        {report.advice.map((a, i) => (
+          <li key={`${a.code}-${i}`} data-severity={a.severity}>
+            {text(a)}
+          </li>
+        ))}
+      </ul>
+    </Block>
   );
 }
 
-/** Ulush chizig'i (bezak; qiymat yonida matn bilan). */
+/** Ulush chizig'i (bezak; qiymat yonida matn bilan): bitta urg'u rangi, `part` — ichidagi to'q qism. */
 function Bar({ value, part }: { value: number; part?: number }) {
   return (
     <span className="an-bar" aria-hidden="true">
@@ -147,36 +177,44 @@ function Bar({ value, part }: { value: number; part?: number }) {
 /** Voronka — «hozir qaysi bosqichda» (7.3.4). */
 export function Funnel({ report }: { report: Report }) {
   const n = useNames();
+  if (!report.funnel.some((f) => f.count > 0)) return null;
   return (
-    <Section title={n.t('funnel.title')} titleId="an-funnel">
+    <Block id="an-funnel" title={n.t('funnel.title')}>
       <ul className="an-rows">
-        {report.funnel.map((f) => (
-          <li key={f.key} className="an-row">
-            <span className="an-row__name">{funnelName(f, n.locale, n.t)}</span>
-            <Bar value={f.sharePct ?? 0} />
-            <span className="an-row__value">
-              {n.num(f.count)} · {n.pct(f.sharePct)}
-            </span>
-          </li>
-        ))}
+        {report.funnel.map((f) => {
+          const name = funnelName(f, n.locale, n.t);
+          return (
+            <li key={f.key} className="an-row" data-zero={f.count === 0 ? '' : undefined}>
+              <span className="an-row__name" title={name}>
+                {name}
+              </span>
+              <Bar value={f.sharePct ?? 0} />
+              <span className="an-row__value">
+                {n.num(f.count)} <span className="an-row__pct">{n.pct(f.sharePct)}</span>
+              </span>
+            </li>
+          );
+        })}
       </ul>
-    </Section>
+    </Block>
   );
 }
 
 /** «Mijozlar qayerdan keldi» (7.3.5): chiziq — murojaatlar, ichida sotilgan qism. */
 export function Sources({ report }: { report: Report }) {
   const n = useNames();
+  if (report.sources.length === 0) return null;
   const max = Math.max(1, ...report.sources.map((s) => s.deals));
   return (
-    <Section title={n.t('sources.title')} titleId="an-sources">
-      {report.sources.length === 0 ? (
-        <EmptyState title={n.t('sources.empty')} />
-      ) : (
-        <ul className="an-rows">
-          {report.sources.map((s) => (
+    <Block id="an-sources" title={n.t('sources.title')}>
+      <ul className="an-rows">
+        {report.sources.map((s) => {
+          const name = n.source(s);
+          return (
             <li key={`${s.isGroup ? 'g' : 'r'}:${s.key}`} className="an-row an-row--source">
-              <span className="an-row__name">{n.source(s)}</span>
+              <span className="an-row__name" title={name}>
+                {name}
+              </span>
               <Bar value={(s.deals / max) * 100} part={(s.won / max) * 100} />
               <span className="an-row__value">{n.num(s.deals)}</span>
               <span className="an-row__note">
@@ -187,10 +225,10 @@ export function Sources({ report }: { report: Report }) {
                 })}
               </span>
             </li>
-          ))}
-        </ul>
-      )}
-    </Section>
+          );
+        })}
+      </ul>
+    </Block>
   );
 }
 
@@ -205,12 +243,18 @@ export function Employees({ report }: { report: Report }) {
         : (e.name ?? '—');
   const columns: TableColumn<Employee>[] = [
     { key: 'name', header: n.t('staff.name'), cell: name },
-    { key: 'deals', header: n.t('staff.deals'), cell: (e) => n.num(e.deals) },
-    { key: 'won', header: n.t('staff.won'), cell: (e) => n.num(e.won) },
-    { key: 'conv', header: n.t('staff.conversion'), cell: (e) => n.pct(e.conversionPct) },
+    { key: 'deals', header: n.t('staff.deals'), align: 'end', cell: (e) => n.num(e.deals) },
+    { key: 'won', header: n.t('staff.won'), align: 'end', cell: (e) => n.num(e.won) },
+    {
+      key: 'conv',
+      header: n.t('staff.conversion'),
+      align: 'end',
+      cell: (e) => n.pct(e.conversionPct),
+    },
     {
       key: 'fr',
       header: n.t('staff.firstResponse'),
+      align: 'end',
       cell: (e): ReactNode =>
         e.firstResponse ? (
           <span className="an-grade" data-grade={e.firstResponse.grade}>
@@ -220,18 +264,24 @@ export function Employees({ report }: { report: Report }) {
           '—'
         ),
     },
-    { key: 'sum', header: n.t('staff.sales'), cell: (e) => n.money(e.salesUzs) },
+    {
+      key: 'sum',
+      header: n.t('staff.sales'),
+      align: 'end',
+      cell: (e) => (Number(e.salesUzs) > 0 ? n.money(e.salesUzs) : '—'),
+    },
   ];
+  if (report.employees.length === 0) return null;
   return (
-    <Section title={n.t('staff.title')} titleId="an-staff" flush>
+    <Block id="an-staff" title={n.t('staff.title')} wide>
       <Table
         columns={columns}
         rows={report.employees}
         rowKey={(e) => `${e.kind}:${e.userId ?? ''}`}
         aria-label={n.t('staff.title')}
-        empty={n.t('staff.empty')}
+        density="compact"
       />
-    </Section>
+    </Block>
   );
 }
 
@@ -239,59 +289,57 @@ export function Employees({ report }: { report: Report }) {
 export function Payments({ report }: { report: Report }) {
   const n = useNames();
   const p = report.payments;
+  if (p.items.length === 0 && Number(p.shortfallUzs) === 0) return null;
   return (
-    <Section
+    <Block
+      id="an-payments"
       title={n.t('payments.title')}
-      titleId="an-payments"
-      footer={
-        <div className="an-pay-foot">
-          <span>
-            {n.t(`payments.shortfall.${p.shortfallKind}`)}: <b>{n.money(p.shortfallUzs)}</b>
-          </span>
-          <span>
-            {n.t('payments.rate')}: <b>{formatNumber(p.usdRate, n.locale)}</b>
-          </span>
-        </div>
+      aside={
+        <span className="an-block__aside" title={n.t('payments.rate')}>
+          {n.t('payments.rateShort', { rate: formatNumber(p.usdRate, n.locale) })}
+        </span>
       }
     >
-      {p.items.length === 0 ? (
-        <EmptyState title={n.t('payments.empty')} />
-      ) : (
-        <ul className="an-list">
-          {p.items.map((i) => (
-            <li key={`${i.methodCode}|${i.firmName ?? ''}`}>
-              <span>
-                {i.firmName ? `${n.method(i.methodCode)} (${i.firmName})` : n.method(i.methodCode)}
-              </span>
-              <b>{n.money(i.amountUzs)}</b>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Section>
+      <ul className="an-list">
+        {p.items.map((i) => (
+          <li key={`${i.methodCode}|${i.firmName ?? ''}`}>
+            <span>
+              {i.firmName ? `${n.method(i.methodCode)} (${i.firmName})` : n.method(i.methodCode)}
+            </span>
+            <b>{n.money(i.amountUzs)}</b>
+          </li>
+        ))}
+        <li className="an-list__total">
+          <span>{n.t(`payments.shortfall.${p.shortfallKind}`)}:</span>
+          <b>{n.money(p.shortfallUzs)}</b>
+        </li>
+      </ul>
+    </Block>
   );
 }
 
 /** «Nega olmadi» (7.3.8). */
 export function LostReasons({ report }: { report: Report }) {
   const n = useNames();
+  if (report.lostReasons.length === 0) return null;
   return (
-    <Section title={n.t('lost.title')} titleId="an-lost">
-      {report.lostReasons.length === 0 ? (
-        <EmptyState title={n.t('lost.empty')} />
-      ) : (
-        <ul className="an-rows">
-          {report.lostReasons.map((r) => (
+    <Block id="an-lost" title={n.t('lost.title')}>
+      <ul className="an-rows">
+        {report.lostReasons.map((r) => {
+          const name = n.reason(r.code);
+          return (
             <li key={r.code || '-'} className="an-row">
-              <span className="an-row__name">{n.reason(r.code)}</span>
+              <span className="an-row__name" title={name}>
+                {name}
+              </span>
               <Bar value={r.sharePct ?? 0} />
               <span className="an-row__value">
-                {n.num(r.count)} · {n.pct(r.sharePct)}
+                {n.num(r.count)} <span className="an-row__pct">{n.pct(r.sharePct)}</span>
               </span>
             </li>
-          ))}
-        </ul>
-      )}
-    </Section>
+          );
+        })}
+      </ul>
+    </Block>
   );
 }

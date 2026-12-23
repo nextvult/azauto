@@ -1,4 +1,4 @@
-import { ANALYTICS_PRESETS, settingDefault } from '@azauto/shared';
+import { ANALYTICS_PRESETS, settingDefault, type AnalyticsPreset } from '@azauto/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
@@ -7,12 +7,13 @@ import { Can } from '@/auth/Can';
 import { formatDate } from '@/lib/format';
 import {
   Button,
-  Chip,
   ErrorState,
+  FilterBar,
   Input,
   PageHeader,
   Refreshing,
   Reveal,
+  Segmented,
   Select,
   SkeletonCards,
   SkeletonGroup,
@@ -31,6 +32,9 @@ import {
 import { DEFAULT_PRESET, isRangeValid, useAnalyticsFilter } from '../filter';
 import { useAnalyticsReport, useAnalyticsUsers, useRebuildAnalytics } from '../queries';
 import '../analytics.css';
+
+const RANGE = 'range';
+type Period = AnalyticsPreset | typeof RANGE;
 
 /**
  * `/analytics` — Analitika (manba 05: 8, tz/09 7.3; faqat admin). Bitta sahifa: filtrlar (davr,
@@ -60,7 +64,22 @@ export default function AnalyticsPage() {
     setDraft({ key, ...next });
     if (isRangeValid(next.from, next.to)) setRange(next.from, next.to);
   };
-  const activePreset = filter.from ? null : (filter.preset ?? DEFAULT_PRESET);
+  // Davr: tayyor variant yoki «Oraliq» (sana maydonlari faqat shunda ko'rinadi).
+  const [rangeOpen, setRangeOpen] = useState(false);
+  const period: Period = filter.from || rangeOpen ? RANGE : (filter.preset ?? DEFAULT_PRESET);
+  const onPeriod = (v: Period) => {
+    if (v === RANGE) {
+      setRangeOpen(true);
+      return;
+    }
+    setRangeOpen(false);
+    setPreset(v);
+  };
+  const asOf = data?.asOf
+    ? t('asOf', {
+        time: formatDate(data.asOf, { locale: i18n.language, timeZone, style: 'datetime' }),
+      })
+    : undefined;
 
   const onRebuild = () => {
     if (!data) return;
@@ -77,57 +96,51 @@ export default function AnalyticsPage() {
     <div className="an-page">
       <PageHeader
         actions={
-          <>
-            {data?.asOf && (
-              <span className="an-asof">
-                {t('asOf', {
-                  time: formatDate(data.asOf, {
-                    locale: i18n.language,
-                    timeZone,
-                    style: 'datetime',
-                  }),
-                })}
-              </span>
-            )}
-            <Can permission="analytics.manage">
-              <Button
-                variant="secondary"
-                size="sm"
-                loading={rebuild.isPending}
-                disabled={!data}
-                onClick={onRebuild}
-              >
-                {t('rebuild.button')}
-              </Button>
-            </Can>
-          </>
+          <Can permission="analytics.manage">
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={rebuild.isPending}
+              disabled={!data}
+              onClick={onRebuild}
+              {...(asOf ? { title: asOf } : {})}
+            >
+              {t('rebuild.button')}
+            </Button>
+          </Can>
         }
       >
-        <div className="an-filters" role="group" aria-label={t('filters.label')}>
-          <div className="ui-chips" role="group" aria-label={t('filters.period')}>
-            {ANALYTICS_PRESETS.map((p) => (
-              <Chip key={p} pressed={activePreset === p} onClick={() => setPreset(p)}>
-                {t(`filters.presets.${p}`)}
-              </Chip>
-            ))}
-          </div>
-          <Input
-            type="date"
-            className="an-date"
-            value={shown.from}
-            aria-label={t('filters.from')}
-            aria-invalid={rangeInvalid || undefined}
-            onChange={(e) => setDate('from', e.target.value)}
+        <FilterBar label={t('filters.label')} className="an-filters">
+          <Segmented<Period>
+            label={t('filters.period')}
+            value={period}
+            onChange={onPeriod}
+            options={[
+              ...ANALYTICS_PRESETS.map((p) => ({ value: p, label: t(`filters.presets.${p}`) })),
+              { value: RANGE, label: t('filters.presets.range') },
+            ]}
           />
-          <span aria-hidden="true">—</span>
-          <Input
-            type="date"
-            className="an-date"
-            value={shown.to}
-            aria-label={t('filters.to')}
-            aria-invalid={rangeInvalid || undefined}
-            onChange={(e) => setDate('to', e.target.value)}
-          />
+          {period === RANGE && (
+            <span className="an-range">
+              <Input
+                type="date"
+                className="an-date"
+                value={shown.from}
+                aria-label={t('filters.from')}
+                aria-invalid={rangeInvalid || undefined}
+                onChange={(e) => setDate('from', e.target.value)}
+              />
+              <span aria-hidden="true">–</span>
+              <Input
+                type="date"
+                className="an-date"
+                value={shown.to}
+                aria-label={t('filters.to')}
+                aria-invalid={rangeInvalid || undefined}
+                onChange={(e) => setDate('to', e.target.value)}
+              />
+            </span>
+          )}
           <Select
             className="an-user"
             aria-label={t('filters.user')}
@@ -143,7 +156,7 @@ export default function AnalyticsPage() {
               {t('filters.badRange')}
             </span>
           )}
-        </div>
+        </FilterBar>
       </PageHeader>
 
       {report.isPending ? (
@@ -162,15 +175,11 @@ export default function AnalyticsPage() {
           <Reveal className="an-body">
             <Kpis report={data} />
             <Advice report={data} />
-            <div className="an-grid">
-              <Funnel report={data} />
-              <Sources report={data} />
-            </div>
+            <Funnel report={data} />
+            <Sources report={data} />
             <Employees report={data} />
-            <div className="an-grid">
-              <Payments report={data} />
-              <LostReasons report={data} />
-            </div>
+            <Payments report={data} />
+            <LostReasons report={data} />
           </Reveal>
         </Refreshing>
       )}

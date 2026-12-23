@@ -22,7 +22,7 @@ import { Ico } from '../icons';
 import { localDay } from '../month';
 import { useSaveSchedule, useSchedule, useSchedules } from '../queries';
 import { DaysOffEditor } from './DaysOffEditor';
-import { Person } from './parts';
+import { Block, Person } from './parts';
 
 /**
  * «Jadval va stavkalar» (manba 05 § 3.4, tz/07 5.3–5.4): chapda xodimlar (ish vaqti, me'yor,
@@ -51,7 +51,7 @@ export function ScheduleTab({
 
   return (
     <div className="st-schedule">
-      <Section title={t('schedule.staff')} flush>
+      <div className="st-pick-wrap">
         <ul className="st-pick" aria-label={t('schedule.staff')}>
           {items.map((i: ScheduleListItem) => (
             <li key={i.userId}>
@@ -84,7 +84,7 @@ export function ScheduleTab({
             </Button>
           </div>
         )}
-      </Section>
+      </div>
       {current && <ScheduleEditor key={current.userId} userId={current.userId} />}
     </div>
   );
@@ -102,9 +102,9 @@ function ScheduleEditor({ userId }: { userId: string }) {
       <ScheduleForm key={q.data.current.version} data={q.data} />
       <DaysOffEditor userId={userId} admin />
       {!!q.data.versions?.length && (
-        <Section title={t('schedule.versions')} flush>
+        <Block title={t('schedule.versions')} titleId="st-versions">
           <VersionsTable versions={q.data.versions} />
-        </Section>
+        </Block>
       )}
     </div>
   );
@@ -220,36 +220,38 @@ function VersionsTable({
   const { t } = useTranslation('staff');
   const f = useStaffFormat();
   return (
-    <table className="st-mini">
-      <thead>
-        <tr>
-          <th scope="col">{t('schedule.validFrom')}</th>
-          <th scope="col">{t('schedule.time')}</th>
-          <th scope="col">{t('schedule.norm')}</th>
-          <th scope="col">{t('schedule.salary')}</th>
-          <th scope="col">{t('schedule.weeklyOff')}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {versions.map((v) => (
-          <tr key={v.id}>
-            <td>
-              {v.validFrom ? f.day(v.validFrom) : '—'}{' '}
-              {!v.active && <span className="st-muted">{t('schedule.inactive')}</span>}
-            </td>
-            <td>
-              {v.startTime}–{v.endTime}
-            </td>
-            <td>{f.duration(v.effectiveNormMinutes)}</td>
-            <td>{v.salaryUzs ? f.som(v.salaryUzs) : '—'}</td>
-            <td>
-              {v.weeklyDaysOff.length
-                ? v.weeklyDaysOff.map((d) => t(`weekdays.${d}`)).join(', ')
-                : '—'}
-            </td>
+    <div className="ui-table-scroll">
+      <table className="ui-table" data-density="compact">
+        <thead>
+          <tr>
+            <th scope="col">{t('schedule.validFrom')}</th>
+            <th scope="col">{t('schedule.time')}</th>
+            <th scope="col">{t('schedule.norm')}</th>
+            <th scope="col">{t('schedule.salary')}</th>
+            <th scope="col">{t('schedule.weeklyOff')}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {versions.map((v) => (
+            <tr key={v.id}>
+              <td>
+                {v.validFrom ? f.day(v.validFrom) : '—'}{' '}
+                {!v.active && <span className="st-muted">{t('schedule.inactive')}</span>}
+              </td>
+              <td>
+                {v.startTime}–{v.endTime}
+              </td>
+              <td>{f.duration(v.effectiveNormMinutes)}</td>
+              <td>{v.salaryUzs ? f.som(v.salaryUzs) : '—'}</td>
+              <td>
+                {v.weeklyDaysOff.length
+                  ? v.weeklyDaysOff.map((d) => t(`weekdays.${d}`)).join(', ')
+                  : '—'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

@@ -76,9 +76,11 @@
     "empty": "Faol operator yo'q",
     "emptyWholesale": "Faol optom menejeri yo'q",
     "ext": "ichki {{n}}",
-    "replies": "javob",
-    "calls": "qo'ng'iroq",
-    "sales": "sotuv"
+    "replies": "Javob",
+    "calls": "Qo'ng'iroq",
+    "sales": "Sotuv",
+    "employee": "Xodim",
+    "today": "Bugun"
   },
   "attendance": {
     "title": "Davomat · {{month}}",
