@@ -23,6 +23,7 @@ Oxirgi yangilanish: 23.12.2026. Eski (ikki kishilik davr) jurnali: [docs/arxiv/H
 Olib tashlangan (loyiha egasi qarori): pochta hisoblash, katalog (FMSI), kuryer va usta (16.12); Payme va Click (18.12).
 
 Tekshiruv natijasi (23.12, birlashtirishdan keyin): typecheck, lint (0 xato), format toza; testlar 1 marta: api 932 (+2 skip), shared 13, web 1578 — hammasi o'tdi; deadlock 0. 2-yurgizish va web `build`/`size` — `main` dan oldin.
+Jonli sinov (23.12): API + worker + web ishga tushirildi, headless Chromium'da kirish va 10 ta sahifa ochildi (ish stoli, savdo, inbox, vazifalar, buyurtmalar, to'lovlar, xodimlar, analitika, sozlamalar). API orqali yozish oqimi o'tdi: test kanalidan lid, xabar yuborish, vazifa, tovar va qoldiq, buyurtma. `azauto_dev` da foydalanuvchi yo'q edi: `db:seed` va `create-admin` (login `admin`) qilindi, sinov ma'lumotlari qo'shildi.
 
 ## Keyingi (taklif qilingan tartib)
 1. **`main` ga chiqarish:** `miraziz` → `main` (`origin/main` hali 2-modul darajasida). Oldidan: testlar 2 marta, `pnpm --filter @azauto/web build`, API + web ni ishga tushirib brauzerda asosiy oqimlar. **Push qilishdan oldin to'xtab hisobot.**
