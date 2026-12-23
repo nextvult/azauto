@@ -9,7 +9,9 @@ Oxirgi yangilanish: 23.12.2026. Eski (ikki kishilik davr) jurnali: [docs/arxiv/H
 - **23.12 (davom 2–3): F8, F10, F11, F12, backend qoldiqlari, deploy va dizayn asosi — TUGADI.** 6 agent parallel ishladi (Quruvchi-F8/F10/F11/F12, Backend-qoldiq, Deploychi), keyin Dizayn-auditor (`docs/dizayn-tizimi.md`) va Dizaynchi-asos (B0–B2: Inter, palitra, ui komponentlar). Hammasi mazmun bo'yicha commit qilindi. Bundle 257 → 196 KB (yuqori panel sxemalari lazy). TZ «Qarorlar»i yozildi (Tahrirchi-Qarorlar; tz/06–12).
 - **23.12 (davom 4): telefonda pastki tab panel** (loyiha egasi qarori, F.16.23): 4 bo'lim + «Yana», lazy.
 - **23.12 (davom 5): dizayn B3 boshlandi** (foydalanuvchi: «haqiqiy CRM'lardek, shablon emas, sodda va chiroyli»). Avval tadqiqot: **Tadqiqotchi** (Opus) — Pipedrive, HubSpot, Attio, Kommo, Bitrix24 va boshqalar → `docs/dizayn-tadqiqot.md`; **Ko'zdan kechiruvchi** (Sonnet) — hamma sahifalar kompyuter/telefon skrinshotlari → `docs/dizayn-audit-sahifalar.md`. Ikkalasi tugadi. Endi 6 agent parallel (umumiy brif `/tmp/.../b3-umumiy.md`, qarorlar tz/12 F.16.24): **Dizaynchi-UI** (Opus; `ui/`, `app/` qobiq, telefon varaq/FAB/jadval kartochka), **Dizaynchi-Doska** (Opus; deals, conversations), **Dizaynchi-Mijoz** (Opus; clients, tasks), **Dizaynchi-Sotuv** (Opus; orders, payments, products), **Dizaynchi-Panel** (Opus; dashboard, analytics, staff), **Dizaynchi-Sozlama** (Sonnet; settings, auth, automation, integrations, shop). Commit qilmaydi.
-- **Reja: dizayn B3–B5**: feature'larni yangi `ui/` ga o'tkazish (tab→Segmented, eski variantlar, ichki sarlavhalar), telefonda kartochka/bottom-sheet, qorong'i tema va axe.
+- **23.12 (davom 6): dizayn B3 — TUGADI.** 6 agent sahifalarni qayta qurdi (6 commit). Tekshiruv: web 1667 test 2 marta, typecheck, lint (0 xato), i18n, prettier toza; JS 196.8/200, CSS 11.7/12, forma 98.2/100, do'kon 132.7/140. Brauzerda kompyuter va telefon, yorug' va qorong'i.
+- **Keyingi: B3 dumi va B4–B5** (foydalanuvchi aytgach): eski `ui` variantlari hali ishlatiladi (Button `soft`/`danger-soft` ~20 joy, Badge `outline` 4, Section `icon` 3, Tabs `pills` 2, PageTabs `icon` 1) — ko'chirib, keyin o'chirish; telefonda «Orqaga» varaqni yopsin (tarix bilan); qorong'i tema va axe tekshiruvi; buyurtma/cheklar uchun `totalUzs` (filtr qatoridagi «Jami»).
+- **Reja (eski): dizayn B3–B5**: feature'larni yangi `ui/` ga o'tkazish (tab→Segmented, eski variantlar, ichki sarlavhalar), telefonda kartochka/bottom-sheet, qorong'i tema va axe.
 
 ## Modullar
 | Modul | TZ | Backend | Frontend |
@@ -54,7 +56,7 @@ Jonli sinov (23.12): API + worker + web ishga tushirildi, headless Chromium'da k
 - Protokol tafsilotlarini haqiqiy hujjat bilan solishtirish (Eskiz, Aisha, MTProto).
 
 **Texnik:**
-- Beqaror testlar: `notifications.test.ts` «bir mijozdan 5 ta xabar»; web `settings/lists.test` fokus testi.
+- Beqaror testlar: web `shop/storefront.test.tsx` (optom narxi, bir marta yiqildi); `notifications.test.ts` «bir mijozdan 5 ta xabar»; web `settings/lists.test` fokus testi.
 - Web lint: 5 ogohlantirish (`useVirtualizer` va boshqalar), xato yo'q.
 - F11: `shop.enabled` yoqilgan holda do'kon jonli sinalmadi; qoida `stats` endpointi ishlatilmagan.
 - F12: telefon raqamlari yonidagi 📞 faqat mijoz kartasi sarlavhasida (ro'yxat va doskada slot yo'q).
