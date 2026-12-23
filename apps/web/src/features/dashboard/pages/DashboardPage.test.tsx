@@ -1,153 +1,115 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { makeAdmin, server } from '@/test';
-import { renderRoutes, renderWithProviders } from '@/test/renderWithProviders';
-import { dashboardHandlers, makeTask, makeTaskBoard, NOW } from '../testing/handlers';
-import DashboardPage from './DashboardPage';
-import DashboardStatsPage from './DashboardStatsPage';
-import DashboardTeamPage from './DashboardTeamPage';
+import { screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import {
+  API,
+  createDashboardHandlers,
+  createPipelineHandlers,
+  defaultStages,
+  http,
+  HttpResponse,
+  makeAdmin,
+  makeUser,
+  server,
+} from '@/test';
+import { renderApp } from '@/test/renderWithProviders';
 
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'], now: new Date(NOW) });
-});
-afterEach(() => {
-  vi.useRealTimers();
-});
+const USER_ID = '0190a000-0000-7000-8000-0000000000c1';
 
-function setup(Page = DashboardPage, route = '/dashboard', admin = false) {
-  const overdue = makeTask({ text: "Qayta qo'ng'iroq qiling" });
-  const today = makeTask({
-    text: 'Javob bering',
-    isOverdue: false,
-    dueAt: '2026-12-15T09:30:00.000Z',
-  });
-  const { state, handlers } = dashboardHandlers(
-    makeTaskBoard({ overdue: [overdue], today: [today], upcoming: [makeTask(), makeTask()] }),
-  );
-  server.use(...handlers);
-  const r = renderWithProviders(<Page />, {
-    route,
-    path: route,
-    ...(admin ? { user: makeAdmin() } : {}),
-  });
-  return { ...r, state, overdue };
-}
-
-describe('DashboardPage', () => {
-  it("ko'rsatkichlar, vazifalar va e'tibor bloki haqiqiy ma'lumotdan", async () => {
-    setup();
-    expect(await screen.findByText("Qayta qo'ng'iroq qiling")).toBeInTheDocument();
-    expect(screen.getByText('jami 4 ta olinmagan')).toBeInTheDocument();
-    expect(screen.getByText("19,2 mln so'm")).toBeInTheDocument();
-    expect(await screen.findByText('@avto_dilshod')).toBeInTheDocument();
-    expect(await screen.findByText('Otabek Jalilov')).toBeInTheDocument();
-    expect(screen.getByText("Namuna ma'lumot")).toBeInTheDocument();
-    expect(document.getElementById('system-status')).not.toBeNull();
-    // Jamoa va statistika — alohida sahifalarda; bu yerda faqat havolalar.
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    const tabs = screen.getByRole('navigation', { name: "Ish stoli bo'limlari" });
-    expect(within(tabs).getByRole('link', { name: 'Ish stoli' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-    expect(within(tabs).getByRole('link', { name: 'Jamoa' })).toHaveAttribute(
-      'href',
-      '/dashboard/team',
-    );
-    const more = screen.getByRole('navigation', { name: 'Jamoa va statistika sahifalari' });
-    expect(within(more).getByRole('link', { name: 'Statistika' })).toHaveAttribute(
-      'href',
-      '/dashboard/stats',
-    );
-  });
-
-  it('tablar almashadi: Bugun va Keyingi kunlar', async () => {
-    setup();
-    await screen.findByText("Qayta qo'ng'iroq qiling");
-    fireEvent.click(screen.getByRole('tab', { name: /^Bugun\s*\d/ }));
-    expect(await screen.findByText('Javob bering')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: /Keyingi kunlar/ }));
-    expect(screen.getByText('Keyingi kunlar uchun 2 ta vazifa')).toBeInTheDocument();
-  });
-
-  it('katakcha vazifani yopadi (POST /tasks/:id/complete)', async () => {
-    const { state, overdue } = setup();
-    const box = await screen.findByRole('checkbox', { name: /Qayta qo'ng'iroq qiling/ });
-    fireEvent.click(box);
-    await waitFor(() => expect(state.completed).toEqual([overdue.id]));
-  });
-
-  it('Jamoa sahifasi: Hafta segmenti ustun nomini almashtiradi, voronka bor', async () => {
-    setup(DashboardTeamPage, '/dashboard/team', true);
-    expect(screen.getByRole('heading', { name: /Savdo voronkasi/ })).toBeInTheDocument();
-    const table = screen.getByRole('table');
-    expect(within(table).getByText('Keldi')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: 'Hafta' }));
-    expect(within(table).getByText("O'rtacha kelish")).toBeInTheDocument();
-  });
-
-  it('Statistika sahifasi: haftalik savdo, kanallar, oxirgi buyurtmalar', () => {
-    setup(DashboardStatsPage, '/dashboard/stats');
-    for (const h of ['Haftalik savdo', 'Murojaat kanallari', 'Oxirgi buyurtmalar']) {
-      expect(screen.getByRole('heading', { name: h })).toBeInTheDocument();
-    }
-    expect(
-      within(screen.getByRole('navigation', { name: "Ish stoli bo'limlari" })).getByRole('link', {
-        name: 'Statistika',
+describe('/ — Ish stoli (tz/09 7.5)', () => {
+  it('operator: o`z bloklari; jamoa jadvali va tizim holati yo`q', async () => {
+    server.use(
+      ...createDashboardHandlers({
+        tasks: { overdue: 2, today: 5, upcoming: 1 },
+        orders: { count: 3, sumUzs: '1500000.00' },
       }),
-    ).toHaveAttribute('aria-current', 'page');
-  });
-
-  it('oynalar: Chekni topish summa bo`yicha, Tizim holati', async () => {
-    setup();
-    fireEvent.click(screen.getByRole('button', { name: 'Chekni topish' }));
-    const dlg = await screen.findByRole('dialog', { name: 'Chekni topish' });
-    expect(within(dlg).getByText('Rustam Ergashev')).toBeInTheDocument();
-    fireEvent.change(within(dlg).getByLabelText("1. Summa (so'm)"), { target: { value: '5' } });
-    expect(within(dlg).getByText('Bunday summali chek topilmadi')).toBeInTheDocument();
-    fireEvent.click(within(dlg).getAllByRole('button', { name: 'Yopish' })[0]!);
-    fireEvent.click(screen.getByRole('button', { name: 'Batafsil' }));
-    const sys = await screen.findByRole('dialog', { name: 'Tizim holati' });
-    expect(within(sys).getByText('Server diski')).toBeInTheDocument();
-  });
-
-  it('«Vazifa» tugmasi yangi vazifa oynasini ochadi, mijozsiz saqlanmaydi', async () => {
-    setup();
-    fireEvent.click(screen.getByRole('button', { name: 'Vazifa' }));
-    const dlg = await screen.findByRole('dialog', { name: 'Yangi vazifa' });
-    fireEvent.click(within(dlg).getByRole('button', { name: 'Vazifani saqlash' }));
-    expect(await within(dlg).findByText('Majburiy maydon')).toBeInTheDocument();
-  });
-});
-
-describe("Ish stoli bo'limi — tab almashganda qobiq qayta mount bo'lmaydi", () => {
-  it('sarlavha DOM tuguni Ish stoli → Jamoa → Statistika orasida saqlanadi', async () => {
-    const { handlers } = dashboardHandlers(makeTaskBoard({ overdue: [], today: [] }));
-    server.use(...handlers);
-    const { user } = renderRoutes(
-      [
-        { path: '/dashboard', element: <DashboardPage /> },
-        { path: '/dashboard/team', element: <DashboardTeamPage /> },
-        { path: '/dashboard/stats', element: <DashboardStatsPage /> },
-      ],
-      { route: '/dashboard', user: makeAdmin() },
     );
-    const header = await screen.findByRole('navigation', { name: "Ish stoli bo'limlari" });
-    const tabs = within(header);
-    await user.click(tabs.getByRole('link', { name: 'Jamoa' }));
-    expect(await screen.findByRole('table')).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: "Ish stoli bo'limlari" })).toBe(header);
-    await user.click(tabs.getByRole('link', { name: 'Statistika' }));
-    expect(screen.queryByRole('table', { name: /Jamoa/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: "Ish stoli bo'limlari" })).toBe(header);
+    renderApp({ route: '/', user: makeUser() });
+    expect(await screen.findByText("Muddati o'tgan vazifalar")).toBeInTheDocument();
+    expect(screen.getByText('Bugungi buyurtmalar')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ish stoli');
+    expect(screen.queryByRole('region', { name: 'Jamoa holati' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Tizim holati' })).not.toBeInTheDocument();
   });
-});
 
-describe("Ish stoli › Jamoa — rol bo'yicha", () => {
-  it("operator (users.read yo'q): «Jamoa holati» jadvali yo'q, voronka butun qatorda", async () => {
-    setup(DashboardTeamPage, '/dashboard/team');
-    const funnel = await screen.findByRole('heading', { name: /Savdo voronkasi/ });
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(funnel.closest('section')).toHaveClass('db-span-12');
+  it('admin: tizim holati kartochkasi, havolalar va jamoa jadvali (kechikkan → vazifalar)', async () => {
+    const stage = defaultStages('RETAIL')[0]!;
+    server.use(
+      // Birinchi mos handler ishlaydi — jamoa javobi standart bo'sh javobdan oldin.
+      http.get(`${API}/dashboard/team`, () =>
+        HttpResponse.json({
+          date: '2026-12-23',
+          items: [
+            {
+              userId: USER_ID,
+              name: 'Zafar',
+              role: 'OPERATOR',
+              attendance: { state: 'AT_WORK', firstAt: '2026-12-23T04:00:00.000Z', lateMinutes: 0 },
+              replies: 12,
+              calls: 3,
+              openDeals: 9,
+              overdueTasks: 2,
+              salesCount: 1,
+              salesSumUzs: '500000.00',
+            },
+          ],
+        }),
+      ),
+      ...createPipelineHandlers({ RETAIL: [stage], WHOLESALE: [] }),
+      ...createDashboardHandlers({
+        view: 'ADMIN',
+        deals: {
+          byStage: [{ stageId: stage.id, count: 4 }],
+          needsReplyCount: 1,
+          unsortedCount: 2,
+          newToday: 3,
+          wonToday: 1,
+        },
+        system: {
+          overall: 'WARN',
+          crit: 0,
+          warn: 1,
+          stale: false,
+          top: [
+            {
+              key: 'backup.enabled',
+              subject: '',
+              group: 'backup',
+              status: 'WARN',
+              code: 'BACKUP_DISABLED',
+              params: null,
+              since: '2026-12-23T09:00:00.000Z',
+              checkedAt: '2026-12-23T10:00:00.000Z',
+              ignorable: false,
+              ignored: false,
+            },
+          ],
+        },
+        links: ['CONVERSATION_ANALYSIS', 'RECEIPT_SEARCH', 'SYSTEM_STATUS'],
+      }),
+    );
+    const { user, router } = renderApp({ route: '/', user: makeAdmin() });
+    const system = await screen.findByRole('region', { name: 'Tizim holati' });
+    expect(within(system).getByText("Zaxira o'chirilgan")).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Chekni topish' })).toHaveAttribute(
+      'href',
+      '/payments',
+    );
+    // «Suhbatlar tahlili» sahifasi hali yo'q (9-modul) — havola chizilmaydi.
+    expect(screen.queryByRole('link', { name: 'Suhbatlar tahlili' })).not.toBeInTheDocument();
+    const open = screen.getByRole('region', { name: 'Ochiq murojaatlar' });
+    expect(within(open).getByText(stage.nameUz)).toBeInTheDocument();
+    const team = await screen.findByRole('region', { name: 'Jamoa holati' });
+    expect(await within(team).findByText('Zafar')).toBeInTheDocument();
+    expect(within(team).getByText('Ishda')).toBeInTheDocument();
+    await user.click(within(team).getByRole('link', { name: '2' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/tasks'));
+    expect(router.state.location.search).toBe(`?owner=${USER_ID}`);
+  });
+
+  it('blok xatosi faqat o`sha joyda (qolganlari ishlaydi)', async () => {
+    server.use(...createDashboardHandlers({ orders: { error: { code: 'INTERNAL' } } }));
+    renderApp({ route: '/', user: makeUser() });
+    expect(await screen.findByText("Muddati o'tgan vazifalar")).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 });

@@ -1,164 +1,140 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import type { ComponentType } from 'react';
 import { describe, expect, it } from 'vitest';
-import { renderWithProviders } from '@/test/renderWithProviders';
-import AnalyticsFunnelPage from './AnalyticsFunnelPage';
-import AnalyticsPage from './AnalyticsPage';
-import AnalyticsSalesPage from './AnalyticsSalesPage';
-import AnalyticsStaffPage from './AnalyticsStaffPage';
+import { API, http, HttpResponse, makeAdmin, makeUser, server } from '@/test';
+import { renderApp } from '@/test/renderWithProviders';
 
-function setup(Page: ComponentType = AnalyticsPage, path = '/analytics', query = '') {
-  return renderWithProviders(<Page />, {
-    route: `${path}${query}`,
-    path,
-    permissions: ['analytics.read'],
-  });
+const USER_ID = '0190a000-0000-7000-8000-0000000000b1';
+
+function report(over: Record<string, unknown> = {}) {
+  return {
+    period: { from: '2026-12-01', to: '2026-12-23', preset: 'month', timezone: 'Asia/Tashkent' },
+    asOf: '2026-12-23T10:00:00.000Z',
+    kpi: {
+      deals: 120,
+      won: 30,
+      conversionPct: 25,
+      spam: 4,
+      salesUzs: '15000000.00',
+      orders: 32,
+      avgCheckUzs: '468750.00',
+    },
+    advice: [{ code: 'UNSORTED_WAITING', severity: 'WARN', params: { count: 7 } }],
+    funnel: [
+      { key: 'UNSORTED', kind: 'UNSORTED', stageId: null, count: 7, sharePct: 5.8 },
+      { key: 'WON', kind: 'WON', stageId: null, count: 30, sharePct: 25 },
+    ],
+    sources: [
+      {
+        key: 'TELEGRAM',
+        isGroup: true,
+        name: null,
+        nameUz: 'Telegram',
+        nameRu: 'Telegram',
+        deals: 80,
+        won: 20,
+        conversionPct: 25,
+        salesUzs: '9000000.00',
+      },
+      {
+        key: 'unknown',
+        isGroup: false,
+        name: 'unknown',
+        nameUz: null,
+        nameRu: null,
+        deals: 40,
+        won: 10,
+        conversionPct: 25,
+        salesUzs: '6000000.00',
+      },
+    ],
+    employees: [
+      {
+        kind: 'USER',
+        userId: USER_ID,
+        name: 'Zafar',
+        deals: 100,
+        won: 25,
+        conversionPct: 25,
+        firstResponse: { medianSec: 240, cases: 50, grade: 'GOOD' },
+        orders: 26,
+        salesUzs: '12000000.00',
+      },
+      {
+        kind: 'NO_OWNER',
+        userId: null,
+        name: null,
+        deals: 20,
+        won: 5,
+        conversionPct: 25,
+        firstResponse: null,
+        orders: 6,
+        salesUzs: '3000000.00',
+      },
+    ],
+    payments: {
+      items: [{ methodCode: 'CASH', firmName: null, amountUzs: '14000000.00' }],
+      shortfallUzs: '1000000.00',
+      shortfallKind: 'DISCOUNT',
+      usdRate: '12850',
+    },
+    lostReasons: [{ code: '', count: 3, sharePct: 100 }],
+    ...over,
+  };
 }
 
-describe('Analitika sahifalari', () => {
-  it('umumiy: namuna belgisi, KPI, xulosa va ichki sahifalar havolalari', async () => {
-    setup();
-    expect(await screen.findByRole('heading', { name: 'Xulosa va maslahat' })).toBeInTheDocument();
-    expect(screen.getByText("Namuna ma'lumot")).toBeInTheDocument();
-    expect(screen.getByText('412', { selector: '.an-stat__value' })).toBeInTheDocument();
-    expect(screen.getByText(/o'tgan davrda 172\s517\s000/)).toBeInTheDocument();
-    // Bo'lingan bloklar bu sahifada yo'q.
-    expect(screen.queryByRole('heading', { name: 'Voronka' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+function mockApi(over: Record<string, unknown> = {}) {
+  const seen: URLSearchParams[] = [];
+  server.use(
+    http.get(`${API}/analytics`, ({ request }) => {
+      seen.push(new URL(request.url).searchParams);
+      return HttpResponse.json(report(over));
+    }),
+    http.get(`${API}/users`, () =>
+      HttpResponse.json({ items: [{ id: USER_ID, name: 'Zafar' }], nextCursor: null }),
+    ),
+  );
+  return seen;
+}
 
-    const nav = screen.getByRole('navigation', { name: "Analitika bo'limlari" });
-    expect(within(nav).getByRole('link', { name: 'Analitika' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-    expect(within(nav).getByRole('link', { name: 'Xodim nazorati' })).toHaveAttribute(
-      'href',
-      '/control',
-    );
-    const pages = screen.getByRole('navigation', { name: 'Analitika sahifalari' });
-    expect(within(pages).getByRole('link', { name: 'Umumiy' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-    const more = screen.getByRole('navigation', { name: 'Batafsil sahifalar' });
-    expect(within(more).getByRole('link', { name: /Savdo/ })).toHaveAttribute(
-      'href',
-      '/analytics/sales',
-    );
-  });
-
-  it("davr tugmasi sanalarni yangilaydi va URL'ga yoziladi (ichki havolalar uni saqlaydi)", async () => {
-    const { user } = setup();
-    await screen.findByRole('heading', { name: 'Xulosa va maslahat' });
-    const period = screen.getByRole('group', { name: 'Davr' });
-    expect(within(period).getByRole('button', { name: 'Shu oy' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    await user.click(within(period).getByRole('button', { name: '7 kun' }));
-    expect(screen.getByLabelText('Boshlanish sanasi')).toHaveValue('2026-12-09');
-    expect(screen.getByLabelText('Tugash sanasi')).toHaveValue('2026-12-15');
-    const pages = screen.getByRole('navigation', { name: 'Analitika sahifalari' });
-    expect(within(pages).getByRole('link', { name: 'Savdo' })).toHaveAttribute(
-      'href',
-      '/analytics/sales?period=week',
-    );
-
-    await user.click(within(period).getByRole('button', { name: 'Bugun' }));
-    expect(screen.getByLabelText('Boshlanish sanasi')).toHaveValue('2026-12-15');
-    expect(screen.getByLabelText('Tugash sanasi')).toHaveValue('2026-12-15');
-  });
-
-  it('URL query filtrni tiklaydi: savdo sahifasi 7 kun bilan ochiladi', async () => {
-    setup(AnalyticsSalesPage, '/analytics/sales', '?period=week');
+describe('/analytics (tz/09 7.3)', () => {
+  it('bitta sahifa: 4 ko`rsatkich, maslahat, voronka, manbalar, xodimlar, to`lovlar, sabablar', async () => {
+    mockApi();
+    renderApp({ route: '/analytics', user: makeAdmin() });
+    expect(await screen.findByText('Murojaatlar')).toBeInTheDocument();
+    expect(screen.getByText('Spam: 4')).toBeInTheDocument();
+    expect(screen.getByText(/«Yangi kelganlar»da 7 ta olinmagan murojaat/)).toBeInTheDocument();
     expect(
-      await screen.findByRole('heading', { name: 'Kunlik savdo summasi' }),
+      screen.getByRole('region', { name: 'Voronka — hozir qaysi bosqichda' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: "To'lov usullari" })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /chiziqli grafigi/ })).toBeInTheDocument();
+    const sources = screen.getByRole('region', { name: 'Mijozlar qayerdan keldi' });
+    expect(within(sources).getByText('Telegram')).toBeInTheDocument();
+    expect(within(sources).getByText("Noma'lum")).toBeInTheDocument();
+    const staff = screen.getByRole('region', { name: 'Xodimlar' });
+    expect(within(staff).getByText('Zafar')).toBeInTheDocument();
+    expect(within(staff).getByText("Mas'ulsiz")).toBeInTheDocument();
+    expect(within(staff).getByText('4 daq')).toBeInTheDocument();
+    expect(screen.getByText('Chegirmalar jami:', { exact: false })).toBeInTheDocument();
+    expect(screen.getByText('Sabab yozilmagan')).toBeInTheDocument();
+    // F.1.5: sahifa nomi faqat TopBar'da.
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('davr tugmasi va xodim filtri URL ga yoziladi va so`rovga ketadi', async () => {
+    const seen = mockApi();
+    const { user, router } = renderApp({ route: '/analytics', user: makeAdmin() });
+    await screen.findByText('Murojaatlar');
+    await user.click(screen.getByRole('button', { name: '7 kun' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?preset=7d'));
+    await waitFor(() => expect(seen.at(-1)?.get('preset')).toBe('7d'));
+    await screen.findByRole('option', { name: 'Zafar' });
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Xodim' }), USER_ID);
+    await waitFor(() => expect(seen.at(-1)?.get('userId')).toBe(USER_ID));
+  });
+
+  it('operatorga 403 (analytics.read faqat admin)', async () => {
+    renderApp({ route: '/analytics', user: makeUser() });
     expect(
-      within(screen.getByRole('group', { name: 'Davr' })).getByRole('button', { name: '7 kun' }),
-    ).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByLabelText('Boshlanish sanasi')).toHaveValue('2026-12-09');
-  });
-
-  it('voronka sahifasi: voronka, nega olmadi, manbalar', async () => {
-    setup(AnalyticsFunnelPage, '/analytics/funnel');
-    for (const h of ['Voronka', 'Nega olmadi', 'Mijozlar qayerdan keldi']) {
-      expect(await screen.findByRole('heading', { name: h })).toBeInTheDocument();
-    }
-  });
-
-  it("voronka sahifasi: manbalar boshida 6 ta, «Yana N ta manba» yoyadi va yig'adi", async () => {
-    const { user } = setup(AnalyticsFunnelPage, '/analytics/funnel');
-    const more = await screen.findByRole('button', { name: /^Yana \d+ ta manba$/ });
-    const list = document.getElementById('an-sources-list')!;
-    expect(list.children).toHaveLength(6);
-    expect(more).toHaveAttribute('aria-expanded', 'false');
-    expect(more).toHaveAttribute('aria-controls', 'an-sources-list');
-    const extra = Number(/\d+/.exec(more.textContent ?? '')![0]);
-    await user.click(more);
-    expect(list.children).toHaveLength(6 + extra);
-    const less = screen.getByRole('button', { name: 'Yig‘ish' });
-    expect(less).toHaveAttribute('aria-expanded', 'true');
-    await user.click(less);
-    expect(list.children).toHaveLength(6);
-  });
-
-  it("xodimlar sahifasi: xodim tanlansa jadval qisqaradi, bo'lim almashadi", async () => {
-    const { user } = setup(AnalyticsStaffPage, '/analytics/staff');
-    const table = await screen.findByRole('table');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Xodim' }), 'Bekzod Rahimov');
-    expect(within(table).getByText('Bekzod Rahimov')).toBeInTheDocument();
-    expect(within(table).queryByText('Dilnoza Yusupova')).not.toBeInTheDocument();
-    expect(within(table).queryByText('Jami')).not.toBeInTheDocument();
-
-    await user.click(
-      within(screen.getByRole('group', { name: "Bo'lim" })).getByRole('button', { name: 'Optom' }),
-    );
-    expect(
-      within(screen.getByRole('group', { name: "Bo'lim" })).getByRole('button', { name: 'Optom' }),
-    ).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  it("xodimlar jadvali ustun bo'yicha saralanadi", async () => {
-    const { user } = setup(AnalyticsStaffPage, '/analytics/staff');
-    const table = await screen.findByRole('table');
-    const head = within(table).getByRole('columnheader', { name: /Birinchi javob/ });
-    await user.click(within(head).getByRole('button'));
-    expect(head).toHaveAttribute('aria-sort', 'descending');
-    const first = within(table).getAllByRole('row')[1]!;
-    expect(first).toHaveTextContent('Bekzod Rahimov');
-    await user.click(within(head).getByRole('button'));
-    expect(head).toHaveAttribute('aria-sort', 'ascending');
-    expect(within(table).getAllByRole('row')[1]).toHaveTextContent('Dilnoza Yusupova');
-  });
-
-  it("noto'g'ri sana oralig'i qabul qilinmaydi", async () => {
-    const { user } = setup();
-    await screen.findByRole('heading', { name: 'Xulosa va maslahat' });
-    const to = screen.getByLabelText('Tugash sanasi');
-    await user.clear(to);
-    await user.type(to, '2026-11-01');
-    // Yozish paytida xabar yo'q, maydon qizil; xabar maydondan chiqqanda — bir marta.
-    expect(screen.queryByText("Sana oralig'ini tekshiring")).not.toBeInTheDocument();
-    expect(to).toHaveAttribute('aria-invalid', 'true');
-    await user.tab();
-    expect(await screen.findAllByText("Sana oralig'ini tekshiring")).toHaveLength(1);
-    expect(screen.getByLabelText('Boshlanish sanasi')).toHaveValue('2026-12-01');
-  });
-
-  it("filtr raqamlarni o'zgartiradi: «Bugun», xodim va «Optom» boshqa natija beradi", async () => {
-    const { user } = setup();
-    const value = () => document.querySelector('.an-stat__value')?.textContent;
-    await screen.findByRole('heading', { name: 'Xulosa va maslahat' });
-    const month = value();
-    await user.click(
-      within(screen.getByRole('group', { name: 'Davr' })).getByRole('button', { name: 'Bugun' }),
-    );
-    await waitFor(() => expect(value()).not.toBe(month));
-    const today = value();
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Xodim' }), 'Bekzod Rahimov');
-    await waitFor(() => expect(value()).not.toBe(today));
+      await screen.findByRole('heading', { level: 2, name: "Ruxsat yo'q" }),
+    ).toBeInTheDocument();
   });
 });

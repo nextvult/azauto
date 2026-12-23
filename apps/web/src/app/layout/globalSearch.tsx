@@ -1,4 +1,4 @@
-/** Global qidiruv natijalari ro'yxati (D-02). Mantiq — `useGlobalSearch.ts`. */
+/** Global qidiruv natijalari ro'yxati (F.12.4): mijozlar va buyurtmalar. Mantiq — `useGlobalSearch.ts`. */
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShellIcon } from './icons';
@@ -17,8 +17,12 @@ export function SearchResults(props: {
   const { t } = useTranslation('shell');
   const { options, activeIndex } = props;
   const groups = [
-    { key: 'pages', label: t('search.pages'), items: options.filter((o) => o.kind === 'page') },
-    { key: 'clients', label: t('search.clients'), items: options.filter((o) => o.kind !== 'page') },
+    {
+      key: 'clients',
+      label: t('search.clients'),
+      items: options.filter((o) => o.kind === 'client'),
+    },
+    { key: 'orders', label: t('search.orders'), items: options.filter((o) => o.kind === 'order') },
   ].filter((g) => g.items.length > 0);
   return (
     <div className="topbar__results">
@@ -48,15 +52,11 @@ export function SearchResults(props: {
                     onMouseMove={() => i !== activeIndex && props.onHover(i)}
                   >
                     <ShellIcon
-                      name={
-                        o.kind === 'page' ? 'dashboard' : o.kind === 'client' ? 'user' : 'search'
-                      }
+                      name={o.kind === 'client' ? 'user' : 'orders'}
                       className="topbar__result-icon"
                     />
                     <span className="topbar__result-label">{o.label}</span>
-                    {o.kind === 'client' && o.hint && (
-                      <span className="topbar__result-hint">{o.hint}</span>
-                    )}
+                    {o.hint && <span className="topbar__result-hint">{o.hint}</span>}
                   </div>
                 );
               })}

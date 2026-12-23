@@ -1,116 +1,103 @@
 {
   "title": "Analitika",
-  "demoBadge": "Namuna ma'lumot",
-  "updated": "Yangilandi: bugun, {{time}}",
-  "sections": {
-    "label": "Analitika bo'limlari",
-    "analytics": "Analitika",
-    "control": "Xodim nazorati"
+  "asOf": "Yangilangan: {{time}}",
+  "rebuild": {
+    "button": "Qayta hisoblash",
+    "queued": "Qayta hisoblash navbatga qo'yildi"
   },
   "filters": {
     "label": "Filtr",
     "period": "Davr",
-    "today": "Bugun",
-    "week": "7 kun",
-    "month": "Shu oy",
-    "from": "dan",
-    "to": "gacha",
-    "fromLabel": "Boshlanish sanasi",
-    "toLabel": "Tugash sanasi",
-    "staff": "Xodim",
-    "allStaff": "Barcha xodimlar",
-    "segment": "Bo'lim",
-    "RETAIL": "Dona",
-    "WHOLESALE": "Optom",
+    "presets": {
+      "today": "Bugun",
+      "7d": "7 kun",
+      "month": "Shu oy"
+    },
+    "from": "Sana (dan)",
+    "to": "Sana (gacha)",
+    "user": "Xodim",
+    "allUsers": "Barcha xodimlar",
     "badRange": "Sana oralig'ini tekshiring"
   },
-  "range": {
-    "day": "{{day}}-{{month}}",
-    "span": "{{from}}–{{to}} {{month}}",
-    "cross": "{{from}}-{{fromMonth}} – {{to}}-{{toMonth}}",
-    "months": "yanvar,fevral,mart,aprel,may,iyun,iyul,avgust,sentabr,oktabr,noyabr,dekabr",
-    "monthsShort": "yan,fev,mar,apr,may,iyn,iyl,avg,sen,okt,noy,dek"
-  },
   "kpi": {
-    "leads": "Murojaatlar",
-    "sold": "Sotildi",
+    "deals": "Murojaatlar",
+    "spam": "Spam: {{n}}",
+    "won": "Sotildi",
     "conversion": "Konversiya",
-    "revenue": "Savdo summasi",
-    "som": "so'm",
-    "prevCount": "o'tgan davrda {{value}} ta",
-    "prevPercent": "o'tgan davrda {{value}}%",
-    "prevAmount": "o'tgan davrda {{value}}",
-    "points": "{{value}} punkt",
-    "orders": "<b>{{count}}</b> ta buyurtma",
-    "avgCheck": "o'rtacha chek <b>{{value}}</b>"
+    "sales": "Savdo summasi",
+    "ordersAvg": "{{orders}} buyurtma · o'rtacha chek {{avg}}"
   },
-  "insights": {
-    "title": "Xulosa va maslahat"
-  },
-  "daily": {
-    "title": "Kunlik savdo summasi",
-    "unit": "mln so‘m",
-    "mln": "{{value}} mln",
-    "chartLabel": "Kunlik savdo summasi chiziqli grafigi: tanlangan va o'tgan davr",
-    "point": "{{day}}: {{value}} mln so'm (o'tgan davr: {{previous}})",
-    "total": "Davr jami:",
-    "previousTotal": "O'tgan davr:",
-    "best": "Eng yaxshi kun:",
-    "bestValue": "{{label}}, {{value}} mln",
-    "average": "Kunlik o'rtacha:",
-    "axisDays": "Kunlar · {{range}}",
-    "axisMonths": "Oylar · {{range}}",
-    "bestMonth": "Eng yaxshi oy:"
+  "advice": {
+    "title": "Xulosa va maslahat",
+    "empty": "Maslahat yo'q",
+    "SOURCE_COMPARE": "{{best}} eng yaxshi sotadi ({{bestPct}}). {{worst}} — {{worstDeals}} ta murojaat, lekin {{worstPct}} sotuv: javob sifati va tezligini tekshiring.",
+    "FOLLOW_UP_HEAVY": "{{count}} ta mijoz «{{stage}}» bosqichida ({{pct}}) — har kuni ertalab 20–30 tasiga qo'ng'iroq qilish rejasini qo'ying.",
+    "UNSORTED_WAITING": "«Yangi kelganlar»da {{count}} ta olinmagan murojaat bor — 5 daqiqada javob olsa sotuv 2–3 barobar ko'p bo'ladi.",
+    "LOST_TOP_REASON": {
+      "PRICE": "Rad etishning asosiy sababi — «{{reason}}» ({{pct}}): arzonroq muqobil taklif skriptini tayyorlang.",
+      "NO_ANSWER": "Rad etishning asosiy sababi — «{{reason}}» ({{pct}}): birinchi javobni tezlashtiring, 2-kuni eslatma qo'ying.",
+      "GENERIC": "Rad etishning asosiy sababi — «{{reason}}» ({{pct}}): shu sabab bo'yicha skript ustida ishlang."
+    },
+    "slowUser": "{{name}} ({{min}} daq)",
+    "SLOW_FIRST_RESPONSE": "Birinchi javobi sekin: {{users}} — maqsad {{target}} daqiqagacha."
   },
   "funnel": {
-    "title": "Voronka",
-    "won": "Sotildi",
-    "lost": "Olmadi"
+    "title": "Voronka — hozir qaysi bosqichda",
+    "UNSORTED": "Yangi kelganlar",
+    "WON": "Sotildi",
+    "LOST": "Olmadi",
+    "deletedStage": "O'chirilgan bosqich"
   },
   "sources": {
     "title": "Mijozlar qayerdan keldi",
-    "more": "Yana {{n}} ta manba",
-    "less": "Yig‘ish",
-    "colSource": "Manba",
-    "colStats": "Murojaat soni · ichidan sotildi · sotuv ulushi · summa (so'm)",
-    "row": "sotildi <b>{{sold}}</b> · {{pct}}% · {{amount}}",
-    "footer": "Jami {{leads}} murojaat · sotildi {{sold}} · summa {{amount}} so'm"
-  },
-  "reasons": {
-    "title": "Nega olmadi"
+    "empty": "Bu davrda murojaat yo'q",
+    "note": "sotildi {{won}} · {{pct}} · {{sum}}",
+    "unknown": "Noma'lum",
+    "ls": {
+      "CHANNEL": "Kanal",
+      "CHANNEL_TELEGRAM": "Telegram",
+      "CHANNEL_TELEGRAM_BUSINESS": "Telegram Business",
+      "CHANNEL_INSTAGRAM": "Instagram",
+      "CHANNEL_MESSENGER": "Facebook (Messenger)",
+      "CHANNEL_WHATSAPP": "WhatsApp",
+      "CHANNEL_SMS": "SMS",
+      "CHANNEL_PHONE": "Qo'ng'iroq",
+      "CHANNEL_FORM": "Forma",
+      "CHANNEL_TEST": "Sinov kanali",
+      "FORM": "Sayt formasi",
+      "LEAD_ADS": "Reklama formasi (lid)",
+      "MOBILE_APP": "Mobil ilova"
+    }
   },
   "staff": {
     "title": "Xodimlar",
-    "colStaff": "Xodim",
-    "colLeads": "Murojaat",
-    "colLeadsTip": "Xodimga mas'ul qilingan murojaatlar soni",
-    "colSold": "Sotildi",
-    "colSoldTip": "Shundan «Sotildi» bosqichiga yetganlari",
-    "colConversion": "Konversiya",
-    "colConversionTip": "Sotildi ÷ Murojaat × 100",
-    "colReply": "Birinchi javob",
-    "colReplyTip": "Mijoz yozgandan javob berilgunicha o'tgan vaqt (mediana)",
-    "colAmount": "Summa, so'm",
-    "best": "Eng yaxshi",
-    "minutes": "{{value}} daq",
-    "total": "Jami"
+    "name": "Xodim",
+    "deals": "Murojaat",
+    "won": "Sotildi",
+    "conversion": "Konversiya",
+    "firstResponse": "Birinchi javob",
+    "sales": "Summa",
+    "empty": "Bu davrda ma'lumot yo'q",
+    "noOwner": "Mas'ulsiz",
+    "noSeller": "Do'kon"
   },
   "payments": {
     "title": "To'lov usullari",
-    "discounts": "Chegirmalar jami",
+    "empty": "Bu davrda to'lov yo'q",
     "rate": "Joriy kurs",
-    "rateValue": "1 $ = {{value}} so'm",
-    "amountSom": "{{value}} so'm"
+    "shortfall": {
+      "DISCOUNT": "Chegirmalar jami",
+      "DEBT": "Nasiya jami"
+    }
   },
-  "pages": {
-    "label": "Analitika sahifalari",
-    "overview": "Umumiy",
-    "sales": "Savdo",
-    "funnel": "Voronka va manbalar",
-    "staff": "Xodimlar",
-    "moreLabel": "Batafsil sahifalar",
-    "open": "Ochish",
-    "funnelValue": "Sotildi {{won}} · olmadi {{lost}}",
-    "staffValue": "Xodimlar: {{count}}"
+  "lost": {
+    "title": "Nega olmadi",
+    "empty": "Bu davrda rad etilgan murojaat yo'q",
+    "noReason": "Sabab yozilmagan"
+  },
+  "units": {
+    "sec": "{{n}} s",
+    "min": "{{n}} daq",
+    "hourMin": "{{h}} soat {{m}} daq"
   }
 }

@@ -1,116 +1,103 @@
 {
   "title": "Аналитика",
-  "demoBadge": "Демо-данные",
-  "updated": "Обновлено: сегодня, {{time}}",
-  "sections": {
-    "label": "Разделы аналитики",
-    "analytics": "Аналитика",
-    "control": "Контроль сотрудников"
+  "asOf": "Обновлено: {{time}}",
+  "rebuild": {
+    "button": "Пересчитать",
+    "queued": "Пересчёт поставлен в очередь"
   },
   "filters": {
     "label": "Фильтр",
     "period": "Период",
-    "today": "Сегодня",
-    "week": "7 дней",
-    "month": "Этот месяц",
-    "from": "с",
-    "to": "по",
-    "fromLabel": "Дата начала",
-    "toLabel": "Дата окончания",
-    "staff": "Сотрудник",
-    "allStaff": "Все сотрудники",
-    "segment": "Отдел",
-    "RETAIL": "Розница",
-    "WHOLESALE": "Опт",
+    "presets": {
+      "today": "Сегодня",
+      "7d": "7 дней",
+      "month": "Этот месяц"
+    },
+    "from": "Дата (с)",
+    "to": "Дата (по)",
+    "user": "Сотрудник",
+    "allUsers": "Все сотрудники",
     "badRange": "Проверьте диапазон дат"
   },
-  "range": {
-    "day": "{{day}} {{month}}",
-    "span": "{{from}}–{{to}} {{month}}",
-    "cross": "{{from}} {{fromMonth}} – {{to}} {{toMonth}}",
-    "months": "января,февраля,марта,апреля,мая,июня,июля,августа,сентября,октября,ноября,декабря",
-    "monthsShort": "янв,фев,мар,апр,май,июн,июл,авг,сен,окт,ноя,дек"
-  },
   "kpi": {
-    "leads": "Обращения",
-    "sold": "Продано",
+    "deals": "Обращения",
+    "spam": "Спам: {{n}}",
+    "won": "Продано",
     "conversion": "Конверсия",
-    "revenue": "Сумма продаж",
-    "som": "сум",
-    "prevCount": "в прошлом периоде {{value}}",
-    "prevPercent": "в прошлом периоде {{value}}%",
-    "prevAmount": "в прошлом периоде {{value}}",
-    "points": "{{value}} п.",
-    "orders": "<b>{{count}}</b> заказов",
-    "avgCheck": "средний чек <b>{{value}}</b>"
+    "sales": "Сумма продаж",
+    "ordersAvg": "{{orders}} заказов · средний чек {{avg}}"
   },
-  "insights": {
-    "title": "Выводы и советы"
-  },
-  "daily": {
-    "title": "Сумма продаж по дням",
-    "unit": "млн сум",
-    "mln": "{{value}} млн",
-    "chartLabel": "Линейный график суммы продаж по дням: выбранный и прошлый период",
-    "point": "{{day}}: {{value}} млн сум (прошлый период: {{previous}})",
-    "total": "Итого за период:",
-    "previousTotal": "Прошлый период:",
-    "best": "Лучший день:",
-    "bestValue": "{{label}}, {{value}} млн",
-    "average": "В среднем за день:",
-    "axisDays": "Дни · {{range}}",
-    "axisMonths": "Месяцы · {{range}}",
-    "bestMonth": "Лучший месяц:"
+  "advice": {
+    "title": "Выводы и советы",
+    "empty": "Советов нет",
+    "SOURCE_COMPARE": "{{best}} продаёт лучше всего ({{bestPct}}). {{worst}} — {{worstDeals}} обращений, но {{worstPct}} продаж: проверьте качество и скорость ответа.",
+    "FOLLOW_UP_HEAVY": "{{count}} клиентов на этапе «{{stage}}» ({{pct}}) — запланируйте каждое утро звонки 20–30 из них.",
+    "UNSORTED_WAITING": "В «Новых» {{count}} не взятых обращений — ответ за 5 минут даёт в 2–3 раза больше продаж.",
+    "LOST_TOP_REASON": {
+      "PRICE": "Главная причина отказа — «{{reason}}» ({{pct}}): подготовьте скрипт с более дешёвой альтернативой.",
+      "NO_ANSWER": "Главная причина отказа — «{{reason}}» ({{pct}}): ускорьте первый ответ, на 2-й день напомните.",
+      "GENERIC": "Главная причина отказа — «{{reason}}» ({{pct}}): поработайте над скриптом по этой причине."
+    },
+    "slowUser": "{{name}} ({{min}} мин)",
+    "SLOW_FIRST_RESPONSE": "Медленный первый ответ: {{users}} — цель до {{target}} минут."
   },
   "funnel": {
-    "title": "Воронка",
-    "won": "Продано",
-    "lost": "Не купил"
+    "title": "Воронка — на каком этапе сейчас",
+    "UNSORTED": "Новые",
+    "WON": "Продано",
+    "LOST": "Не купил",
+    "deletedStage": "Удалённый этап"
   },
   "sources": {
     "title": "Откуда пришли клиенты",
-    "more": "Ещё источников: {{n}}",
-    "less": "Свернуть",
-    "colSource": "Источник",
-    "colStats": "Обращений · из них продано · доля продаж · сумма (сум)",
-    "row": "продано <b>{{sold}}</b> · {{pct}}% · {{amount}}",
-    "footer": "Всего {{leads}} обращений · продано {{sold}} · сумма {{amount}} сум"
-  },
-  "reasons": {
-    "title": "Почему не купили"
+    "empty": "За период обращений нет",
+    "note": "продано {{won}} · {{pct}} · {{sum}}",
+    "unknown": "Неизвестно",
+    "ls": {
+      "CHANNEL": "Канал",
+      "CHANNEL_TELEGRAM": "Telegram",
+      "CHANNEL_TELEGRAM_BUSINESS": "Telegram Business",
+      "CHANNEL_INSTAGRAM": "Instagram",
+      "CHANNEL_MESSENGER": "Facebook (Messenger)",
+      "CHANNEL_WHATSAPP": "WhatsApp",
+      "CHANNEL_SMS": "SMS",
+      "CHANNEL_PHONE": "Звонок",
+      "CHANNEL_FORM": "Форма",
+      "CHANNEL_TEST": "Тестовый канал",
+      "FORM": "Форма сайта",
+      "LEAD_ADS": "Рекламная форма (лид)",
+      "MOBILE_APP": "Мобильное приложение"
+    }
   },
   "staff": {
     "title": "Сотрудники",
-    "colStaff": "Сотрудник",
-    "colLeads": "Обращения",
-    "colLeadsTip": "Количество обращений, где сотрудник ответственный",
-    "colSold": "Продано",
-    "colSoldTip": "Из них дошли до этапа «Продано»",
-    "colConversion": "Конверсия",
-    "colConversionTip": "Продано ÷ Обращения × 100",
-    "colReply": "Первый ответ",
-    "colReplyTip": "Время от сообщения клиента до ответа (медиана)",
-    "colAmount": "Сумма, сум",
-    "best": "Лучший",
-    "minutes": "{{value}} мин",
-    "total": "Итого"
+    "name": "Сотрудник",
+    "deals": "Обращения",
+    "won": "Продано",
+    "conversion": "Конверсия",
+    "firstResponse": "Первый ответ",
+    "sales": "Сумма",
+    "empty": "За период данных нет",
+    "noOwner": "Без ответственного",
+    "noSeller": "Магазин"
   },
   "payments": {
     "title": "Способы оплаты",
-    "discounts": "Скидки всего",
+    "empty": "За период оплат нет",
     "rate": "Текущий курс",
-    "rateValue": "1 $ = {{value}} сум",
-    "amountSom": "{{value}} сум"
+    "shortfall": {
+      "DISCOUNT": "Скидки всего",
+      "DEBT": "Долг всего"
+    }
   },
-  "pages": {
-    "label": "Страницы аналитики",
-    "overview": "Обзор",
-    "sales": "Продажи",
-    "funnel": "Воронка и источники",
-    "staff": "Сотрудники",
-    "moreLabel": "Подробные страницы",
-    "open": "Открыть",
-    "funnelValue": "Продано {{won}} · отказ {{lost}}",
-    "staffValue": "Сотрудников: {{count}}"
+  "lost": {
+    "title": "Почему не купил",
+    "empty": "За период отказов нет",
+    "noReason": "Причина не указана"
+  },
+  "units": {
+    "sec": "{{n}} с",
+    "min": "{{n}} мин",
+    "hourMin": "{{h}} ч {{m}} мин"
   }
 }
