@@ -10,7 +10,7 @@ Bandlar **F.M.K** ko'rinishida: F — frontend, M — bo'lim, K — band.
 
 ## F.1. Maqsad va chegara
 
-F.1.1. **Dizayn yo'q.** Dizayn keyin keladi. Bu hujjat faqat arxitektura, ma'lumot oqimi va xatti-harakatni belgilaydi.
+F.1.1. **Dizayn yo'q.** Dizayn keyin keladi. **23.12.2026 dan: dizaynni loyiha o'zi qiladi (F.16.19).** Bu hujjat faqat arxitektura, ma'lumot oqimi va xatti-harakatni belgilaydi.
 
 F.1.2. **Headless qoidasi.** Komponentlar dizaynga bog'lanmaydi:
 - Mantiq (hook'lar, holat, ruxsat, forma, sinxronlash) va ko'rinish (JSX + stil) alohida fayllarda.
@@ -785,3 +785,4 @@ Manbada qanday bo'lsa, shunday qilinadi (0.13 qoidasi). Quyidagilar manbada yo'q
 | F.16.16 | **16.12.2026, loyiha egasi qarori:** «Pochta hisoblash» (`/post-calc`), «Katalog (FMSI)» (`/catalog`) va «Kuryer va usta» (`/delivery`) sahifalari va menyu bandlari loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Ularning socket hodisalari (`delivery.*`, `courier.*`, `master_work.*`, `catalog.*`) ham yo'q. Oddiy tovarlar katalogi (4-modul) va mobil do'kon (8-modul) qoladi |
 | F.16.17 | **18.12.2026, loyiha egasi qarori: Payme va Click onlayn to'lov integratsiyalari loyihadan olib tashlandi.** Frontendda: `/settings/payments` («Onlayn to'lov»: Payme/Click ulash, oxirgi 15 to'lov) sahifasi va menyu bandi olib tashlandi. «To'lovlar» (`/payments`, cheklar) va buyurtmadagi qo'lda to'lovlar qoladi |
 | F.16.18 | **23.12.2026, loyiha egasi qarori: toza interfeys (F.1.5).** Sahifa ichidagi takror sarlavha, sahifa, tab va bo'lim tavsiflari, «X ni bosing» kabi yo'riqlar va doimiy legendalar olib tashlanadi. Sahifa nomi faqat yuqori panelda turadi. Sabab: tavsiflar ekranni to'ldirib, CRM'ni murakkab ko'rsatardi; ish quroli o'zi tushunarli bo'lishi kerak. Bu qoida TZ'dagi boshqa bandlardan (masalan chatdagi «Enter — yuborish» yo'rig'i) ustun |
+| F.16.19 | **23.12.2026, loyiha egasi qarori: dizayn tashqaridan kutilmaydi, loyihaning o'zida to'liq qilinadi (F13 bosqichi).** Yagona dizayn tizimi `docs/dizayn-tizimi.md` da yoziladi: ranglar, shrift, oraliqlar va komponentlarning yagona ko'rinishi (tab, filtr qatori, jadval, kartochka, tugma, oyna), telefon ko'rinishi. U `ui/tokens.css` va `ui/` komponentlariga qo'llanadi; feature kodi faqat `ui/` o'ramlarini ishlatadi (F.1.2 o'zgarmaydi). Bir xil vazifadagi elementlarning ko'rinishi bitta bo'ladi. F.1.5 toza interfeys qoidasi saqlanadi. F.16.15 dagi «dizayner tizimi kelguncha» sharti bekor |
