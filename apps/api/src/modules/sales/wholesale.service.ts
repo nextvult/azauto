@@ -66,6 +66,7 @@ interface CardRow {
   acceptedUzs: string;
   wholesaleStage: WholesaleStage;
   wholesaleStageChangedAt: Date;
+  version: number;
 }
 
 const cardView = (prefix: string) => (r: CardRow) => ({
@@ -81,6 +82,7 @@ const cardView = (prefix: string) => (r: CardRow) => ({
     ? {}
     : { debtUzs: money(max0(D(r.totalUzs).minus(r.acceptedUzs))) }),
   wholesaleStageChangedAt: r.wholesaleStageChangedAt,
+  version: r.version,
 });
 
 const enc = (t: Date, id: string) => Buffer.from(`${t.toISOString()}|${id}`).toString('base64url');
@@ -105,7 +107,7 @@ async function columnItems(
     SELECT o.id, o.number, o."createdAt", w."shopName", cl.name AS "clientName",
       o."itemsQuantity"::text AS "itemsQuantity", o."totalUzs"::text AS "totalUzs",
       o."acceptedUzs"::text AS "acceptedUzs", o."wholesaleStage"::text AS "wholesaleStage",
-      o."wholesaleStageChangedAt"
+      o."wholesaleStageChangedAt", o.version
     FROM "Order" o JOIN "Client" cl ON cl.id = o."clientId"
     LEFT JOIN "ClientWholesaleProfile" w ON w."clientId" = o."clientId"
     WHERE ${Prisma.join(conds, ' AND ')} AND o."wholesaleStage" = ${stage}::"WholesaleStage"

@@ -110,6 +110,7 @@ export type ServerEvents = {
   'invoice.refunded': Loose;
   'receipt.created': Loose;
   'receipt.confirmed': Loose;
+  'receipt.updated': { receiptId: string; clientId: string };
   'quote.saved': { quoteId: string; clientId: string };
   'product.changed': { productIds: string[] };
   'stock.changed': { productIds: string[] };
@@ -215,6 +216,7 @@ export const SERVER_EVENT_NAMES = [
   'invoice.refunded',
   'receipt.created',
   'receipt.confirmed',
+  'receipt.updated',
   'quote.saved',
   'product.changed',
   'stock.changed',

@@ -1,3 +1,10 @@
+import {
+  orderCountsResponse,
+  orderListResponse,
+  orderPreviewResponse,
+  orderViewSchema,
+  productSearchResponse,
+} from '@azauto/shared';
 import type { Worker } from 'bullmq';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -33,6 +40,30 @@ beforeEach(async () => {
 async function admin() {
   return createAndLogin('ADMIN');
 }
+
+describe("Javob sxemalari (F.3.2): backend javobi shared sxema bilan mos", () => {
+  it("buyurtma oynasi, ro'yxat, hisoblagich, preview va tovar qidiruvi", async () => {
+    const a = await admin();
+    const p = await product({ stock: '5', retailPrice: '150000' });
+    const clientId = await customer();
+    const items = [{ productId: p.id, quantity: '2' }];
+    const created = await postOrder(a.accessToken, { clientId, items });
+    expect(created.status).toBe(201);
+    const one = await api().get(`/api/v1/orders/${created.body.id}`).set(bearer(a.accessToken));
+    orderViewSchema.parse(one.body);
+    const list = await api().get('/api/v1/orders?tab=ALL').set(bearer(a.accessToken));
+    expect(orderListResponse.parse(list.body).items.length).toBeGreaterThan(0);
+    const counts = await api().get('/api/v1/orders/counts').set(bearer(a.accessToken));
+    orderCountsResponse.parse(counts.body);
+    const pv = await api()
+      .post('/api/v1/orders/preview')
+      .set(bearer(a.accessToken))
+      .send({ clientId, items });
+    expect(orderPreviewResponse.parse(pv.body).paymentState).toBe('FULL');
+    const found = await api().get('/api/v1/products?limit=5').set(bearer(a.accessToken));
+    expect(productSearchResponse.parse(found.body).items.length).toBeGreaterThan(0);
+  });
+});
 
 describe('Dona buyurtma yaratish (4.8.1)', () => {
   it('telefonsiz mijozga dona buyurtma → 400 ORDER_CLIENT_NO_PHONE', async () => {

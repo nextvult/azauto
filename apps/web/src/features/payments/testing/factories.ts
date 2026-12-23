@@ -16,6 +16,7 @@ export function makeReceipt(over: Partial<Receipt> = {}): Receipt {
     segment: 'RETAIL',
     messageId: uuid(),
     fileId: uuid(),
+    file: { url: '/api/v1/files/f/content?t=x', previewUrl: '/api/v1/files/f/content?t=x&v=preview', mime: 'image/jpeg' },
     amount: '300000.00',
     currency: 'UZS',
     paidAt: new Date(BASE_TIME - n * 60_000).toISOString(),

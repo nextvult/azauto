@@ -60,6 +60,7 @@ declare module '../../lib/domainEvents.js' {
       matchStatus: string;
       orderId?: string | null;
     };
+    'receipt.updated': { receiptId: string; clientId: string };
     'quote.saved': { quoteId: string; clientId: string };
     'product.changed': { productIds: string[] };
     'stock.changed': { productIds: string[] };

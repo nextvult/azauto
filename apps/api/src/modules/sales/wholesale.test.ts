@@ -1,4 +1,5 @@
 import type { Worker } from 'bullmq';
+import { wholesaleBoardResponse } from '@azauto/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { seedConv } from '../../../test/conv.js';
 import { api, bearer, createAndLogin, createUser } from '../../../test/helpers.js';
@@ -300,6 +301,7 @@ describe('Optom doskasi (4.9.3)', () => {
     const col = b.body.columns.find((c: { stage: string }) => c.stage === 'LIST_RECEIVED');
     expect(col).toMatchObject({ count: 3, sumUzs: '600000.00' });
     expect(col.items[0]).toMatchObject({ shopName: 'Avto Market', debtUzs: '300000.00' });
+    expect(wholesaleBoardResponse.parse(b.body).columns[0]!.items[0]?.version).toBeTypeOf('number');
     const q = await api()
       .get(`/api/v1/orders/wholesale/board?q=${encodeURIComponent('avto market')}`)
       .set(bearer(wm.accessToken));

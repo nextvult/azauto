@@ -21,6 +21,7 @@ import {
   testProviderState,
   unregisterPaymentProvider,
 } from './invoices.service.js';
+import { receiptListResponse, receiptSchema } from '@azauto/shared';
 import { ingestReceipt } from './receipts.service.js';
 
 /** 4-modul: online to'lov hisoblari va to'lov cheklari (4.10, 4.11). */
@@ -282,6 +283,72 @@ describe('Cheklar (4.11)', () => {
     expect(m.text).toBe('Ваш платёж принят. Готовим заказ к отправке.');
     const list = await api().get('/api/v1/receipts?status=CONFIRMED').set(bearer(a.accessToken));
     expect(list.body.items.map((x: { id: string }) => x.id)).toEqual([r.receiptId]);
+  });
+
+  it("chek javobida imzolangan fayl havolasi (file.url/previewUrl/mime) va shared sxemaga mos", async () => {
+    const a = await createAndLogin('ADMIN');
+    const { clientId } = await retailOrder(a.accessToken, '50000');
+    const f = await prisma.file.create({
+      data: {
+        storageKey: 'receipt-test',
+        previewKey: 'receipt-test-preview',
+        originalName: 'chek.jpg',
+        mime: 'image/jpeg',
+        sizeBytes: 10,
+        sha256: 'x',
+        kind: 'IMAGE',
+        status: 'READY',
+        purpose: 'CHAT_UPLOAD',
+        clientId,
+      },
+    });
+    const withFile = await ingestReceipt({ clientId, fileId: f.id, data: ok('50000'), raw: {} });
+    const noFile = await ingestReceipt({ clientId, data: ok('777000'), raw: {} });
+    const list = await api().get('/api/v1/receipts').set(bearer(a.accessToken));
+    expect(list.status).toBe(200);
+    const parsed = receiptListResponse.parse(list.body);
+    const a1 = parsed.items.find((x) => x.id === withFile.receiptId)!;
+    expect(a1.file).toMatchObject({ mime: 'image/jpeg' });
+    expect(a1.file!.url).toMatch(new RegExp(`^/api/v1/files/${f.id}/content\\?t=`));
+    expect(a1.file!.previewUrl).toMatch(/&v=preview$/);
+    expect(parsed.items.find((x) => x.id === noFile.receiptId)!.file).toBeNull();
+    // Havola bilan fayl ochiladi (imzo sessiyaga bog'langan).
+    const one = await api().get(`/api/v1/receipts/${withFile.receiptId}`).set(bearer(a.accessToken));
+    expect(receiptSchema.parse(one.body).file?.mime).toBe('image/jpeg');
+  });
+
+  it("receipt.updated: qo'lda bog'lash, tasdiqni bekor qilish va qayta solishtirishda chiqadi", async () => {
+    const a = await createAndLogin('ADMIN');
+    const { order: o, clientId } = await retailOrder(a.accessToken, '50000');
+    const got: Array<Record<string, unknown>> = [];
+    cleanups.push(
+      domainEvents.on('receipt.updated', (p) => void got.push(p as Record<string, unknown>)),
+    );
+    const r = await ingestReceipt({ clientId, data: ok('123000'), raw: {} });
+    expect(r.matchStatus).toBe('MISMATCH');
+    const rec = await prisma.paymentReceipt.findUniqueOrThrow({ where: { id: r.receiptId } });
+    await api()
+      .patch(`/api/v1/receipts/${r.receiptId}`)
+      .set(bearer(a.accessToken))
+      .send({ orderId: o.id, version: rec.version });
+    expect(got).toEqual([{ receiptId: r.receiptId, clientId }]);
+    await api().post(`/api/v1/receipts/${r.receiptId}/confirm`).set(bearer(a.accessToken)).send({});
+    expect(got).toHaveLength(1);
+    await api()
+      .post(`/api/v1/receipts/${r.receiptId}/unconfirm`)
+      .set(bearer(a.accessToken))
+      .send({});
+    expect(got).toHaveLength(2);
+    // Qayta solishtirish (yangi buyurtmadan keyin, sotuv tinglovchisi): chek buyurtmaga bog'lanadi.
+    const clientId2 = await customer();
+    const r2 = await ingestReceipt({ clientId: clientId2, data: ok('300000'), raw: {} });
+    const p = await product({ stock: '5', retailPrice: '300000' });
+    const o2 = await postOrder(a.accessToken, {
+      clientId: clientId2,
+      items: [{ productId: p.id, quantity: '1' }],
+    });
+    expect(o2.status).toBe(201);
+    await waitFor(() => got.some((e) => e.receiptId === r2.receiptId));
   });
 
   // `receipts.manage` kirish huquqi bor barcha rollarda bor: 403 rol orqali hosil bo'lmaydi.

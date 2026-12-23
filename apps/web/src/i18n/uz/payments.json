@@ -66,6 +66,9 @@
     "noOrder": "Buyurtma tanlanmagan",
     "orderOption": "{{number}} · {{sum}} so'm",
     "openOrder": "{{order}} buyurtmasini ochish",
+    "file": "Chek rasmi",
+    "fileOpen": "Rasmni to'liq ochish",
+    "filePdf": "PDF faylni ochish",
     "chat": "Chatga o'tish"
   },
   "action": {

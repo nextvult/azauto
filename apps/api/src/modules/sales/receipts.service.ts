@@ -5,6 +5,7 @@ import { isUniqueViolation, Prisma, prisma, transaction, type Tx } from '../../l
 import { rooms } from '../../lib/socket.js';
 import { addDays, zonedTimeToUtc } from '../../lib/time.js';
 import { recordClientEvent } from '../clients/clients.service.js';
+import { fileContentUrl, signFileToken } from '../files/files.service.js';
 import { getCompanyTimezone, getSetting } from '../settings/settings.service.js';
 import { D, money, r2, usdToUzs, type Dec } from './money.js';
 import { labelOf, orderPrefix } from './orders.core.js';
@@ -177,6 +178,12 @@ export async function rematchClientReceipts(clientId: string): Promise<void> {
           version: { increment: 1 },
         },
       });
+      await publishSales(
+        tx,
+        'receipt.updated',
+        { receiptId: r.id, clientId },
+        segRooms(r.segment),
+      );
     }
   });
 }
@@ -208,7 +215,32 @@ const receiptSelect = {
 } satisfies Prisma.PaymentReceiptSelect;
 type ReceiptRow = Prisma.PaymentReceiptGetPayload<{ select: typeof receiptSelect }>;
 
-async function views(rows: ReceiptRow[]) {
+/** Chek rasmi/PDF'i: imzolangan havola (2.11.4, S.2.4). Fayl yo'q yoki tayyor emas bo'lsa `null`. */
+async function fileLinks(actor: Actor, rows: ReceiptRow[]) {
+  const ids = [...new Set(rows.map((r) => r.fileId).filter((x): x is string => !!x))];
+  const files = ids.length
+    ? await prisma.file.findMany({
+        where: { id: { in: ids }, deletedAt: null, status: 'READY' },
+        select: { id: true, mime: true, previewKey: true },
+      })
+    : [];
+  return new Map(
+    files.map((f) => {
+      const t = signFileToken(f.id, actor);
+      return [
+        f.id,
+        {
+          url: fileContentUrl(f.id, t),
+          previewUrl: f.previewKey ? fileContentUrl(f.id, t, 'preview') : null,
+          mime: f.mime,
+        },
+      ] as const;
+    }),
+  );
+}
+
+async function views(actor: Actor, rows: ReceiptRow[]) {
+  const links = await fileLinks(actor, rows);
   const prefix = await orderPrefix();
   const orderIds = [...new Set(rows.map((r) => r.orderId).filter((x): x is string => !!x))];
   const orders = orderIds.length
@@ -228,6 +260,7 @@ async function views(rows: ReceiptRow[]) {
     return {
       ...r,
       amount: money(r.amount),
+      file: (r.fileId && links.get(r.fileId)) || null,
       client: clientById.get(r.clientId) ?? null,
       order: o
         ? {
@@ -286,7 +319,7 @@ export async function listReceipts(
     select: receiptSelect,
   });
   return {
-    items: await views(rows),
+    items: await views(actor, rows),
     nextCursor: ids.length > q.limit ? (page.at(-1) ?? null) : null,
   };
 }
@@ -298,7 +331,7 @@ async function requireReceipt(actor: Actor, id: string) {
 }
 
 export async function getReceipt(actor: Actor, id: string) {
-  return (await views([await requireReceipt(actor, id)]))[0]!;
+  return (await views(actor, [await requireReceipt(actor, id)]))[0]!;
 }
 
 async function lockReceipt(tx: Tx, actor: Actor, id: string, version?: number) {
@@ -342,6 +375,12 @@ export async function patchReceipt(
         version: { increment: 1 },
       },
     });
+    await publishSales(
+      tx,
+      'receipt.updated',
+      { receiptId: id, clientId: r.clientId },
+      segRooms(r.segment),
+    );
   });
   return getReceipt(actor, id);
 }
@@ -371,6 +410,14 @@ export async function confirmReceipt(actor: Actor, id: string, confirm: boolean)
       },
       { tx },
     );
+    if (!confirm) {
+      await publishSales(
+        tx,
+        'receipt.updated',
+        { receiptId: id, clientId: r.clientId },
+        segRooms(r.segment),
+      );
+    }
     if (confirm) {
       const c = await tx.client.findUniqueOrThrow({
         where: { id: r.clientId },

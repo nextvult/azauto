@@ -1,11 +1,11 @@
-import { WHOLESALE_STAGES } from '@azauto/shared';
+import { WHOLESALE_STAGES, type WholesaleStage } from '@azauto/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchTerm } from '@/lib/useSearchQuery';
-import { Badge, Button, ErrorState, Refreshing, SkeletonCards, toast } from '@/ui';
+import { Badge, Button, ErrorState, Refreshing, SkeletonCards } from '@/ui';
 import { IconChevronLeft, IconChevronRight, IconSearch } from '../icons';
 import { formatSum } from '../money';
-import { useFetchOrder, useWholesaleBoard } from '../queries';
+import { useWholesaleBoard } from '../queries';
 import type { WholesaleCard } from '../types';
 import { orderErrorMessage, useOrderDate } from './format';
 import { useStageFlow } from './StageFlow';
@@ -21,21 +21,20 @@ export function WholesaleBoard({ onOpen }: { onOpen: (id: string) => void }) {
   const { term, enabled } = useSearchTerm(raw);
   const [includePaid, setIncludePaid] = useState(false);
   const board = useWholesaleBoard(enabled ? term : '', includePaid);
-  const fetchOrder = useFetchOrder();
   const flow = useStageFlow();
-  const [busy, setBusy] = useState<string | null>(null);
   const paid = board.data?.columns.find((c) => c.stage === 'PAID');
 
-  const step = async (card: WholesaleCard, direction: 'FORWARD' | 'BACK') => {
-    setBusy(card.id);
-    try {
-      flow.start(await fetchOrder(card.id), direction);
-    } catch (e) {
-      toast.error(orderErrorMessage(e));
-    } finally {
-      setBusy(null);
-    }
-  };
+  const step = (card: WholesaleCard, stage: WholesaleStage, direction: 'FORWARD' | 'BACK') =>
+    flow.start(
+      {
+        id: card.id,
+        label: card.label,
+        version: card.version,
+        wholesaleStage: stage,
+        ...(card.debtUzs ? { totals: { debtUzs: card.debtUzs } } : {}),
+      },
+      direction,
+    );
 
   return (
     <section className="or-section" aria-label={t('board.title')}>
@@ -109,11 +108,11 @@ export function WholesaleBoard({ onOpen }: { onOpen: (id: string) => void }) {
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                disabled={busy === card.id || flow.pending}
+                                disabled={flow.pending}
                                 aria-label={t('stage.backLabel', {
                                   stage: t(`stage.${WHOLESALE_STAGES[idx - 1] ?? ''}`),
                                 })}
-                                onClick={() => void step(card, 'BACK')}
+                                onClick={() => step(card, c.stage, 'BACK')}
                               >
                                 <IconChevronLeft />
                               </Button>
@@ -122,9 +121,8 @@ export function WholesaleBoard({ onOpen }: { onOpen: (id: string) => void }) {
                               <Button
                                 size="sm"
                                 variant="soft"
-                                loading={busy === card.id}
                                 disabled={flow.pending}
-                                onClick={() => void step(card, 'FORWARD')}
+                                onClick={() => step(card, c.stage, 'FORWARD')}
                               >
                                 {t(`stage.${next}`)}
                                 <IconChevronRight />

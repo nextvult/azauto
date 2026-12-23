@@ -1,48 +1,13 @@
-import type { Currency, OrderStatus, RECEIPT_MATCHES, Segment } from '@azauto/shared';
+import type { OrderStatus, RECEIPT_MATCHES, ReceiptFile, ReceiptView } from '@azauto/shared';
 
-/**
- * To'lov cheklari (tz/06 4.11). Javob sxemasi shared'da yo'q (docs/frontend-sorovlar.md №1), shuning uchun
- * tur backend `receipts.service.ts` `views()` javobiga AYNAN mos yozilgan. Pul — satr (`"300000.00"`).
- */
+/** To'lov cheklari (tz/06 4.11). Javob turi `@azauto/shared` `receiptSchema` dan (F.3.2). Pul — satr. */
+export type Receipt = ReceiptView;
 export type ReceiptMatch = (typeof RECEIPT_MATCHES)[number];
 /** `ReceiptStatus` (4.22): `NEW` — tasdiqlanmagan, `CONFIRMED` — tasdiqlangan. */
-export type ReceiptStatus = 'NEW' | 'CONFIRMED';
+export type ReceiptStatus = Receipt['status'];
 
-export type ReceiptOrderRef = {
-  id: string;
-  number: number;
-  /** Prefiks bilan raqam (`Z1298`). */
-  label: string;
-  totalUzs: string;
-};
-
-export type Receipt = {
-  id: string;
-  clientId: string;
-  segment: Segment;
-  messageId: string | null;
-  fileId: string | null;
-  amount: string;
-  currency: Currency;
-  /** AI o'qigan to'lov vaqti (ISO). */
-  paidAt: string | null;
-  payerName: string | null;
-  payeeName: string | null;
-  cardLast4: string | null;
-  /** `CLICK` / `PAYME` / `UZUM` / `BANK` / `OTHER` (9-modul yozadi, satr). */
-  service: string | null;
-  isSuccessful: boolean;
-  orderId: string | null;
-  matchStatus: ReceiptMatch;
-  matchedBy: 'AUTO' | 'MANUAL' | null;
-  status: ReceiptStatus;
-  confirmedById: string | null;
-  confirmedAt: string | null;
-  createdAt: string;
-  version: number;
-  client: { id: string; name: string } | null;
-  order: ReceiptOrderRef | null;
-};
+export type ReceiptOrderRef = NonNullable<Receipt['order']>;
+export type { ReceiptFile };
 
 /** `GET /receipts` so'rov parametrlari (shared `receiptListQuery`, `cursor`/`limit` siz). */
 export type ReceiptListFilters = {

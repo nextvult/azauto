@@ -23,6 +23,7 @@ import type {
   Product,
   ProductFilters,
   StageChangeBody,
+  StageSubject,
 } from './types';
 
 export const ORDERS_PAGE = 30;
@@ -129,7 +130,7 @@ export function useChangeStage() {
   const qc = useQueryClient();
   const s = useSegment();
   return useMutation({
-    mutationFn: (v: { order: Order; body: Omit<StageChangeBody, 'version'> }) =>
+    mutationFn: (v: { order: StageSubject; body: Omit<StageChangeBody, 'version'> }) =>
       ordersApi.changeStage(v.order.id, { ...v.body, version: v.order.version }),
     meta: { silent: true },
     onSuccess: (r) => afterOrderChange(qc, s, r.order),
@@ -240,18 +241,6 @@ export function useClientDetail(id: string | null) {
     enabled: !!id,
     staleTime: 60_000,
   });
-}
-
-/** Buyurtmani olish (kesh yangi bo'lmasa so'raydi): doska kartochkasida `version` yo'q (4.9.3). */
-export function useFetchOrder() {
-  const qc = useQueryClient();
-  const s = useSegment();
-  return (id: string) =>
-    qc.fetchQuery({
-      queryKey: orderKeys.detail(s, id),
-      queryFn: ({ signal }) => ordersApi.get(id, signal),
-      staleTime: 0,
-    });
 }
 
 /** `GET /clients/:id/purchases` — «Xaridlar» (4.16.1): xulosa va takliflar birinchi sahifada. */

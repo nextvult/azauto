@@ -11,6 +11,7 @@ export function registerPaymentsRealtime(): () => void {
   return registerRealtimeHandlers({
     'receipt.created': invalidate,
     'receipt.confirmed': invalidate,
+    'receipt.updated': invalidate,
     'order.created': invalidate,
     'order.updated': invalidate,
     'order.delivered': invalidate,

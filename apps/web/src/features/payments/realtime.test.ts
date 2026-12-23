@@ -38,6 +38,7 @@ describe('payments realtime (F.6.2)', () => {
   it.each([
     ['receipt.created', { receiptId: 'r1', clientId: 'c1', matchStatus: 'NO_ORDER' }],
     ['receipt.confirmed', { receiptId: 'r1', clientId: 'c1', orderId: null, locale: 'uz' }],
+    ['receipt.updated', { receiptId: 'r1', clientId: 'c1' }],
     ['order.created', { orderId: 'o1' }],
     ['order.cancelled', { orderId: 'o1' }],
   ])("%s — to'lovlar keshi (hamma segment) bekor", (event, payload) => {

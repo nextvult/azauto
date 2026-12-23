@@ -248,6 +248,61 @@ describe('Optom (segment WHOLESALE)', () => {
     expect(bodies[1]).toEqual({ direction: 'FORWARD', version: 3, confirmUnpaid: true });
   });
 
+  it('optom doskasi: kartochkadagi version bilan bosqich o‘tadi, qo‘shimcha GET /orders/:id yo‘q', async () => {
+    const bodies: unknown[] = [];
+    let fetched = 0;
+    server.use(
+      ...orderListHandlers([]),
+      http.get(`${API}/orders/:id`, () => {
+        fetched += 1;
+        return HttpResponse.json({});
+      }),
+      http.post(`${API}/orders/:id/wholesale-stage`, async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json({
+          order: { ...makeOrder({ segment: 'WHOLESALE' }), wholesaleStage: 'PICKING' },
+        });
+      }),
+      http.get(`${API}/orders/wholesale/board`, () =>
+        HttpResponse.json({
+          columns: [
+            {
+              stage: 'LIST_RECEIVED',
+              count: 1,
+              sumUzs: '700000.00',
+              nextCursor: null,
+              items: [
+                {
+                  id: 'w1',
+                  number: 7,
+                  label: 'Z7',
+                  createdAt: '2026-12-18T09:00:00.000Z',
+                  shopName: 'Avto Do‘kon',
+                  clientName: 'Ali',
+                  itemsQuantity: '2',
+                  totalUzs: '700000.00',
+                  debtUzs: '700000.00',
+                  wholesaleStageChangedAt: '2026-12-18T09:00:00.000Z',
+                  version: 3,
+                },
+              ],
+            },
+            { stage: 'PICKING', count: 0, sumUzs: '0.00', items: [], nextCursor: null },
+            { stage: 'READY', count: 0, sumUzs: '0.00', items: [], nextCursor: null },
+            { stage: 'SHIPPED', count: 0, sumUzs: '0.00', items: [], nextCursor: null },
+            { stage: 'PAID', count: 5, sumUzs: '0.00', items: [], nextCursor: null },
+          ],
+        }),
+      ),
+    );
+    const ctx = renderRoutes(routeTree, { route: '/orders?view=board', user: wholesaleUser() });
+    const col = await screen.findByRole('region', { name: "Ro'yxat keldi" });
+    await ctx.user.click(within(col).getByRole('button', { name: /Yig'ilmoqda/ }));
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toEqual({ direction: 'FORWARD', version: 3 });
+    expect(fetched).toBe(0);
+  });
+
   it('optom doskasi: ustunlar, soni va summa (GET /orders/wholesale/board)', async () => {
     server.use(
       ...orderListHandlers([]),
@@ -271,6 +326,7 @@ describe('Optom (segment WHOLESALE)', () => {
                   totalUzs: '700000.00',
                   debtUzs: '700000.00',
                   wholesaleStageChangedAt: '2026-12-18T09:00:00.000Z',
+                  version: 3,
                 },
               ],
             },

@@ -95,7 +95,7 @@ export function ReadyDialog({
   onSubmit,
 }: {
   open: boolean;
-  order: Order;
+  order: Pick<Order, 'id' | 'label'>;
   pending: boolean;
   onClose: () => void;
   onSubmit: (notify: boolean, text: string) => void;

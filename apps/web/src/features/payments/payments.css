@@ -542,3 +542,17 @@
   align-items: center;
   gap: 8px;
 }
+
+.pay-file {
+  display: block;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+.pay-file__img {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  background: var(--color-surface-2);
+}

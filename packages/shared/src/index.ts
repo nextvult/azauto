@@ -22,3 +22,4 @@ export * from './automation.js';
 // --- 9-modul ---
 export * from './integrations.js';
 export * from './ai-tasks.js';
+export * from './responses-sales.js';

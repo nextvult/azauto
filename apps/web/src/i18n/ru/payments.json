@@ -66,6 +66,9 @@
     "noOrder": "Заказ не выбран",
     "orderOption": "{{number}} · {{sum}} сум",
     "openOrder": "Открыть заказ {{order}}",
+    "file": "Фото чека",
+    "fileOpen": "Открыть фото целиком",
+    "filePdf": "Открыть PDF",
     "chat": "Перейти в чат"
   },
   "action": {

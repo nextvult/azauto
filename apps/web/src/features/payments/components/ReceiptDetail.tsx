@@ -5,7 +5,7 @@ import { Button, Field, Select } from '@/ui';
 import { IconChat, IconCheck, IconLink, IconRobot } from '../icons';
 import { formatAmount, serviceKey } from '../logic';
 import { useClientOrders } from '../queries';
-import type { ClientOrderOption, Receipt } from '../types';
+import type { ClientOrderOption, Receipt, ReceiptFile } from '../types';
 import { useFormat } from '../useFormat';
 import { MatchBadge, StatusBadge } from './StatusBadge';
 
@@ -56,6 +56,7 @@ export function ReceiptDetail({
             <small>{r.currency === 'USD' ? t('currencyUsd') : t('currency')}</small>
           </div>
         </div>
+        {r.file && <ReceiptFileBox file={r.file} />}
         <div className="pay-box">
           <div className="pay-box__title">
             <IconRobot />
@@ -162,4 +163,30 @@ function orderOptions(list: readonly ClientOrderOption[], r: Receipt): ClientOrd
     { id: r.order.id, label: r.order.label, totalUzs: r.order.totalUzs, status: 'NEW' },
     ...list,
   ];
+}
+
+/** Chek rasmi (4.11): rasm — kichik ko'rinish, bosilsa to'liq; PDF — alohida oynada ochiladigan havola. */
+function ReceiptFileBox({ file }: { file: ReceiptFile }) {
+  const { t } = useTranslation('payments');
+  const isImage = file.mime.startsWith('image/');
+  return (
+    <div className="pay-box">
+      <div className="pay-box__title">{t('detail.file')}</div>
+      {isImage ? (
+        <a
+          className="pay-file"
+          href={file.url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={t('detail.fileOpen')}
+        >
+          <img className="pay-file__img" src={file.previewUrl ?? file.url} alt={t('detail.file')} />
+        </a>
+      ) : (
+        <a className="pay-order__link pay-small" href={file.url} target="_blank" rel="noreferrer">
+          {t('detail.filePdf')}
+        </a>
+      )}
+    </div>
+  );
 }

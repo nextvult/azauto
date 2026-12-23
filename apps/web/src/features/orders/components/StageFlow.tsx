@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { isApiError } from '@/api/errors';
 import { toast } from '@/ui';
 import { useChangeStage } from '../queries';
-import type { Order } from '../types';
+import type { StageSubject } from '../types';
 import { orderErrorMessage } from './format';
 import { PaidConfirmDialog, ReadyDialog } from './OrderDialogs';
 
-type Flow = { order: Order; step: 'ready' | 'paid'; debt: string } | null;
+type Flow = { order: StageSubject; step: 'ready' | 'paid'; debt: string } | null;
 
 /**
  * Optom bosqichini o'zgartirish oqimi (4.9.3): bitta qadam oldinga/orqaga; «Tayyor» ga — xabar
@@ -27,7 +27,7 @@ export function useStageFlow() {
   };
 
   const run = (
-    order: Order,
+    order: StageSubject,
     direction: 'FORWARD' | 'BACK',
     extra?: { confirmUnpaid?: boolean; notify?: boolean; messageText?: string },
   ) =>
@@ -44,13 +44,13 @@ export function useStageFlow() {
         onError: (e) => {
           if (isApiError(e) && e.code === 'ORDER_UNPAID_CONFIRM_REQUIRED') {
             const d = e.details as { debtUzs?: string } | undefined;
-            setFlow({ order, step: 'paid', debt: d?.debtUzs ?? order.totals.debtUzs ?? '0' });
+            setFlow({ order, step: 'paid', debt: d?.debtUzs ?? order.totals?.debtUzs ?? '0' });
           } else toast.error(orderErrorMessage(e));
         },
       },
     );
 
-  const start = (order: Order, direction: 'FORWARD' | 'BACK') => {
+  const start = (order: StageSubject, direction: 'FORWARD' | 'BACK') => {
     const idx = order.wholesaleStage ? WHOLESALE_STAGES.indexOf(order.wholesaleStage) : -1;
     if (direction === 'FORWARD' && WHOLESALE_STAGES[idx + 1] === 'READY') {
       setFlow({ order, step: 'ready', debt: '' });
