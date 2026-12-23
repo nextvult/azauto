@@ -119,7 +119,9 @@ export function Shell(): ReactNode {
       </div>
       {isMobile && (
         <Suspense fallback={null}>
-          <MobileTabBar />
+          <MobileTabBar
+            onOpenAccount={() => setAccount((a) => ({ open: true, key: (a?.key ?? 0) + 1 }))}
+          />
         </Suspense>
       )}
       <RouteProgress />

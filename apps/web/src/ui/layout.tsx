@@ -10,8 +10,6 @@ export type SectionProps = {
   icon?: ReactNode;
   /** `h3` (sahifa nomi — faqat TopBar'da `h1`, F.1.5). Yonida `Badge` bo'lishi mumkin. */
   title?: ReactNode;
-  /** Sarlavha ostidagi izoh (12.5 px). */
-  hint?: ReactNode;
   /** O'ngdagi amallar (tugmalar, filtr). */
   actions?: ReactNode;
   /** Pastki qator (kulrang fon). */
@@ -28,7 +26,6 @@ export type SectionProps = {
 export function Section({
   icon,
   title,
-  hint,
   actions,
   footer,
   flush,
@@ -49,10 +46,9 @@ export function Section({
               {icon}
             </span>
           )}
-          {(title !== undefined || hint !== undefined) && (
+          {title !== undefined && (
             <div className="ui-section__name">
-              {title !== undefined && <h3 id={titleId}>{title}</h3>}
-              {hint !== undefined && <p className="ui-section__hint">{hint}</p>}
+              <h3 id={titleId}>{title}</h3>
             </div>
           )}
           {actions && <div className="ui-section__actions">{actions}</div>}

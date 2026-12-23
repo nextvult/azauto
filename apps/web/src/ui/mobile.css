@@ -1,0 +1,254 @@
+/*
+ * ui/ o'ramlarining TELEFON ko'rinishi (≤680, F.14.4, dizayn tadqiqoti §8): pastki varaq (Dialog),
+ * to'liq ekran Drawer, kartochka-jadval (`Table mobile="cards"`), sahifa boshi va FAB, toast.
+ * Boshlang'ich CSS byudjetiga kirmaydi: telefon tab paneli (`app/layout/MobileTabBar`) bilan lazy
+ * yuklanadi — kompyuterda umuman yuklanmaydi. Qoidalar baribir media ichida (oyna kengaysa amal qilmaydi).
+ */
+@media (max-width: 680px) {
+  /* ===================== PASTKI VARAQ (Dialog): tutqich, tepada radius, ≤ 90dvh ===================== */
+  .ui-dialog-overlay {
+    place-items: end stretch;
+    padding: var(--safe-top) 0 0;
+  }
+  .ui-dialog {
+    width: 100%;
+    max-width: none !important;
+    max-height: 90dvh;
+    padding-bottom: var(--safe-bottom);
+    border-width: 1px 0 0;
+    border-radius: 16px 16px 0 0;
+    animation-name: ui-sheet-in;
+  }
+  .ui-dialog::before {
+    content: '';
+    flex: none;
+    align-self: center;
+    width: 36px;
+    height: 4px;
+    margin-top: var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--color-border-strong);
+  }
+  .ui-dialog-header {
+    min-height: 48px;
+    padding: var(--space-1) var(--space-2) var(--space-2) var(--space-4);
+  }
+  .ui-dialog-body {
+    padding: var(--space-4);
+  }
+  .ui-dialog-footer {
+    flex-wrap: nowrap;
+    padding: var(--space-3) var(--space-4);
+  }
+  .ui-dialog-footer > .ui-button {
+    flex: 1 1 0;
+  }
+  .ui-dialog-overlay[data-state='closed'] > .ui-dialog {
+    transform: translateY(100%);
+  }
+  /* Drawer — to'liq ekran (uzun mazmun: varaq emas, NN/g) */
+  .ui-dialog-overlay[data-placement='right'] {
+    place-items: stretch;
+    padding: 0;
+  }
+  .ui-dialog[data-placement='right'] {
+    height: 100dvh;
+    max-height: none;
+    padding-top: var(--safe-top);
+    border: 0;
+    border-radius: 0;
+  }
+  .ui-dialog[data-placement='right']::before {
+    content: none;
+  }
+  .ui-dialog-overlay[data-state='closed'] > .ui-dialog[data-placement='right'] {
+    transform: translateY(24px);
+  }
+
+  /* ===================== KARTOCHKA-JADVAL (Table mobile="cards", ListRow uslubi) ===================== */
+  .ui-table-scroll[data-mobile='cards'] {
+    overflow: hidden;
+  }
+  [data-mobile='cards'] > .ui-table,
+  [data-mobile='cards'] > .ui-table > tbody {
+    display: block;
+  }
+  [data-mobile='cards'] > .ui-table > thead {
+    display: none;
+  }
+  [data-mobile='cards'] > .ui-table > caption {
+    display: block;
+  }
+  [data-mobile='cards'] > .ui-table > tbody > tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px var(--space-2);
+    min-height: 60px;
+    padding: 10px var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+  [data-mobile='cards'] > .ui-table > tbody > tr:last-child {
+    border-bottom: 0;
+  }
+  /* 1-qatordan keyin majburiy uzilish: meta kataklar ikkinchi qatorga tushadi */
+  [data-mobile='cards'] > .ui-table > tbody > tr::after {
+    content: '';
+    order: 2;
+    flex-basis: 100%;
+  }
+  [data-mobile='cards'] > .ui-table > tbody > tr > td {
+    display: block;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  [data-mobile='cards'] td[data-card='primary'] {
+    order: 0;
+    flex: 1 1 0;
+    font-weight: var(--font-weight-bold);
+  }
+  [data-mobile='cards'] td[data-card='end'] {
+    order: 1;
+    flex: none;
+    max-width: 50%;
+  }
+  [data-mobile='cards'] td[data-card='meta'] {
+    order: 3;
+    flex: none;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Meta katak ichidagi bloklar bir qatorga (kartochkada 2-qator — bitta kulrang satr) */
+  [data-mobile='cards']
+    td[data-card='meta']
+    :is(div, p, span, small, b, strong, time):not([class*='ui-'], [class*='ui-'] *) {
+    display: inline;
+  }
+  [data-mobile='cards']
+    td[data-card='meta']
+    :is(div, p, span, small, b, strong)
+    + :is(div, p, span, small)::before {
+    content: ' ';
+  }
+  /* Ikkinchi va keyingi o'ngdagi kataklar — meta qatorning o'ng chetida */
+  [data-mobile='cards'] td[data-card='end'] ~ td[data-card='end'] {
+    order: 4;
+    margin-inline-start: auto;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+  [data-mobile='cards'] > .ui-table > tbody > tr > td[data-card='meta']:empty,
+  [data-mobile='cards'] > .ui-table > * > tr > [data-hide-mobile] {
+    display: none;
+  }
+  [data-mobile='cards']
+    td[data-card='meta']:not(:empty)
+    ~ td[data-card='meta']:not(:empty)::before {
+    content: '·';
+    margin-inline-end: var(--space-1-5);
+  }
+  [data-mobile='cards'] td[colspan] {
+    flex: 1 1 100%;
+  }
+
+  /* ===================== SAHIFA BOSHI: tablar aylanadi, asosiy amal — FAB ===================== */
+  .ui-page-header {
+    flex-wrap: nowrap;
+    min-height: 0;
+  }
+  .ui-page-header__start {
+    overflow: hidden;
+  }
+  .ui-page-header__actions {
+    flex-wrap: nowrap;
+  }
+  .ui-page-tabs,
+  .ui-tabs [role='tablist'] {
+    gap: var(--space-4);
+  }
+  /* Sahifa boshidagi ikonka-tugmalar («⋯» menyu va h.k.) — ramkasiz ghost, 44 px */
+  .ui-page-header__actions
+    :is(.ui-button[data-icon-only], .ui-icon-button, .ui-menu > button):not(
+      [data-variant='primary']
+    ) {
+    width: var(--touch-target);
+    min-width: var(--touch-target);
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    color: var(--color-text-secondary);
+  }
+  /* Faqat FAB qolgan sahifa boshi joy egallamaydi */
+  .ui-page-header:not([data-fab='off'], :has(> .ui-page-header__start)):not(
+      :has(> .ui-page-header__actions > :not(.ui-button[data-variant='primary']))
+    ) {
+    margin: 0;
+  }
+  .ui-page-header:not([data-fab='off'])
+    .ui-page-header__actions
+    > .ui-button[data-variant='primary'] {
+    position: fixed;
+    right: calc(var(--space-4) + var(--safe-right));
+    bottom: calc(var(--tabbar-space, var(--safe-bottom)) + var(--space-4));
+    z-index: calc(var(--z-dropdown) - 1);
+    width: 56px;
+    min-width: 56px;
+    height: 56px;
+    padding: 0;
+    gap: 0;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: var(--shadow-pop);
+    /* Matn ko'rinmaydi, lekin tugma nomi bo'lib qoladi (ekran o'qish moslamasi) */
+    font-size: 0;
+  }
+  .ui-page-header:not([data-fab='off'])
+    .ui-page-header__actions
+    > .ui-button[data-variant='primary']
+    > svg {
+    width: 24px;
+    height: 24px;
+  }
+  /* Ikonkasiz tugmaga «+» belgisi */
+  .ui-page-header:not([data-fab='off'])
+    .ui-page-header__actions
+    > .ui-button[data-variant='primary']:not(:has(svg))::before {
+    content: '';
+    width: 20px;
+    height: 20px;
+    background:
+      linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat,
+      linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+    border-radius: 1px;
+  }
+
+  /* ===================== TOAST: to'liq kenglik, tab panel ustida ===================== */
+  .ui-toaster {
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: calc(var(--space-3) + var(--safe-bottom));
+    align-items: stretch;
+  }
+  body:has(.shell[data-mobile]) .ui-toaster {
+    bottom: calc(var(--tabbar-h, 56px) + var(--safe-bottom) + var(--space-3));
+  }
+  body:has([data-hide-tabbar]) .ui-toaster {
+    bottom: calc(var(--space-3) + var(--safe-bottom));
+  }
+  .ui-toast {
+    width: auto;
+    max-width: none;
+  }
+}
+@keyframes ui-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}

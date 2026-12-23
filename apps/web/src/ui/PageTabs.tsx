@@ -1,5 +1,6 @@
 /**
- * Sahifa havola-tablari (maket `.tabs-sahifa`: 46 px, 15/600, 3 px chiziq): har tab — marshrut
+ * Sahifa havola-tablari (§4.6: 40 px, 13/500, tanlangani 600 + 2 px chiziq; telefonda gorizontal
+ * aylanadi, sinmaydi): har tab — marshrut
  * (`NavLink`, faoli `aria-current="page"`). Katalog ↔ Tovar bazasi, Xodimlar ↔ Oylik va h.k.
  * Tugma-tablar (bir sahifa ichida) — `Tabs`.
  */
@@ -19,9 +20,9 @@ const PENDING_MS = 5000;
 export type PageTabItem = {
   to: string;
   label: ReactNode;
-  /** Ikonka (16 px, bezak). */
+  /** ESKI: e'tiborsiz qoldiriladi (tablar ikonkasiz, yagona uslub). Olib tashlanadi. */
   icon?: ReactNode;
-  /** Ixtiyoriy sanoq (maket `.tab-son`); `countTone: 'attention'` — qizil diqqat tusi. */
+  /** Ixtiyoriy sanoq: nomdan keyin kulrang raqam; `countTone: 'attention'` — qizil raqam. */
   count?: ReactNode;
   countTone?: 'attention';
   /** Faqat aniq yo'lda faol (ichki yo'llarda emas). Standart `true`. */
@@ -58,7 +59,6 @@ export function PageTabs({ items, label }: PageTabsProps) {
             pending = { label, to: i.to, at: Date.now() };
           }}
         >
-          {i.icon}
           {i.label}
           {i.count !== undefined && (
             <span className="ui-tab-badge" data-tone={i.countTone}>

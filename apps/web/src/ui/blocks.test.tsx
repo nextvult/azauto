@@ -1,12 +1,25 @@
 /** Dizayn tizimi B2 (docs/dizayn-tizimi.md §4): Segmented, FilterBar, Card, Avatar, ListRow. */
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
-import { TestI18n } from '@/test';
-import { Avatar, Card, Chip, EmptyState, FilterBar, Input, ListRow, Segmented, Table } from '@/ui';
+import { setViewportWidth, TestI18n } from '@/test';
+import {
+  Avatar,
+  Button,
+  Card,
+  Chip,
+  EmptyState,
+  FilterBar,
+  Input,
+  ListRow,
+  PageHeader,
+  Segmented,
+  Table,
+} from '@/ui';
 import { avatarInitials } from './avatarInitials';
+import { formatDateInputValue } from './dateInputFormat';
 
 const wrap = (ui: React.ReactNode) =>
   render(
@@ -96,6 +109,56 @@ describe('FilterBar (§4.8)', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Tozalash' }));
     expect(onClear).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('FilterBar telefonda (§8)', () => {
+  it('qidiruv joyida, qolgan filtrlar «Filtr» varag‘ida; tugmada qo‘llanganlar soni', async () => {
+    setViewportWidth(400);
+    try {
+      const onClear = vi.fn();
+      wrap(
+        <FilterBar
+          label="Mijozlar filtri"
+          search={<Input aria-label="Qidirish" />}
+          onClear={onClear}
+          clearLabel="Tozalash"
+          activeCount={1}
+        >
+          <Chip pressed>Yangi</Chip>
+        </FilterBar>,
+      );
+      expect(screen.getByRole('textbox', { name: 'Qidirish' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Yangi' })).toBeNull();
+      const toggle = screen.getByRole('button', { name: 'Filtr 1' });
+      await userEvent.click(toggle);
+      const sheet = await screen.findByRole('dialog', { name: 'Filtr' });
+      expect(within(sheet).getByRole('button', { name: 'Yangi' })).toBeInTheDocument();
+      await userEvent.click(within(sheet).getByRole('button', { name: 'Tozalash' }));
+      expect(onClear).toHaveBeenCalledTimes(1);
+      await userEvent.click(within(sheet).getByRole('button', { name: 'Tayyor' }));
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Filtr' })).toBeNull());
+    } finally {
+      setViewportWidth(1280);
+    }
+  });
+});
+
+describe('PageHeader (F.1.5)', () => {
+  it('tablar va amal bitta qatorda; fab={false} — telefonda FAB emas', () => {
+    const { container } = wrap(
+      <>
+        <PageHeader actions={<Button variant="primary">Yangi mijoz</Button>}>
+          <span>tablar</span>
+        </PageHeader>
+        <PageHeader fab={false} actions={<Button variant="primary">Saqlash</Button>} />
+      </>,
+    );
+    const [first, second] = container.querySelectorAll('.ui-page-header');
+    expect(first).not.toHaveAttribute('data-fab');
+    expect(second).toHaveAttribute('data-fab', 'off');
+    // FAB ham oddiy tugma: nomi — matni (ekran o'qish moslamasi uchun).
+    expect(screen.getByRole('button', { name: 'Yangi mijoz' })).toBeInTheDocument();
   });
 });
 
@@ -203,5 +266,64 @@ describe('B2 qo‘shimcha (API saqlangan holda)', () => {
     );
     expect(screen.getByRole('cell', { name: '300 000' })).toHaveAttribute('data-align', 'end');
     expect(screen.getByRole('cell', { name: 'Kolodka' })).not.toHaveAttribute('data-align');
+  });
+
+  it('Table mobile="cards": asosiy ustun, o‘ngdagi va meta kataklar, telefonda yashirin ustun', () => {
+    type R = { name: string; phone: string; sum: string; id: string };
+    wrap(
+      <Table<R>
+        aria-label="Mijozlar"
+        mobile="cards"
+        columns={[
+          { key: 'id', header: 'ID', hideOnMobile: true, cell: (r) => r.id },
+          { key: 'name', header: 'Ism', primary: true, cell: (r) => r.name },
+          { key: 'phone', header: 'Telefon', cell: (r) => r.phone },
+          { key: 'sum', header: 'Summa', align: 'end', cell: (r) => r.sum },
+        ]}
+        rows={[{ id: '7', name: 'Ali', phone: '+998 90', sum: '300 000' }]}
+        rowKey={(r) => r.id}
+      />,
+    );
+    const table = screen.getByRole('table', { name: 'Mijozlar' });
+    expect(table.parentElement).toHaveAttribute('data-mobile', 'cards');
+    expect(screen.getByRole('cell', { name: 'Ali' })).toHaveAttribute('data-card', 'primary');
+    expect(screen.getByRole('cell', { name: '300 000' })).toHaveAttribute('data-card', 'end');
+    expect(screen.getByRole('cell', { name: '+998 90' })).toHaveAttribute('data-card', 'meta');
+    expect(screen.getByRole('cell', { name: '7' })).toHaveAttribute('data-hide-mobile');
+    expect(screen.getByRole('columnheader', { name: 'ID' })).toHaveAttribute('data-hide-mobile');
+  });
+});
+
+describe('Input type=date/time — ilova formati (uz/ru), brauzer locale emas', () => {
+  it('formatDateInputValue: kun.oy.yil va 24 soat', () => {
+    expect(formatDateInputValue('date', '2026-12-23')).toBe('23.12.2026');
+    expect(formatDateInputValue('time', '09:05')).toBe('09:05');
+    expect(formatDateInputValue('time', '21:30:00')).toBe('21:30');
+    expect(formatDateInputValue('datetime-local', '2026-12-23T18:40')).toBe('23.12.2026 18:40');
+    expect(formatDateInputValue('month', '2026-12')).toBe('12.2026');
+    expect(formatDateInputValue('date', '')).toBe('');
+  });
+
+  it('native maydon (qiymat ISO) joyida; ustida formatlangan matn; o‘zgarsa yangilanadi', async () => {
+    function Demo() {
+      const [v, setV] = useState('2026-12-23');
+      return (
+        <Input type="date" aria-label="Sana" value={v} onChange={(e) => setV(e.target.value)} />
+      );
+    }
+    const { container } = wrap(
+      <>
+        <Demo />
+        <Input type="time" aria-label="Vaqt" defaultValue="" />
+      </>,
+    );
+    const date = screen.getByLabelText('Sana');
+    expect(date).toHaveValue('2026-12-23');
+    const [dateText, timeText] = container.querySelectorAll('.ui-dt__text');
+    expect(dateText).toHaveTextContent('23.12.2026');
+    expect(timeText).toHaveTextContent('--:--');
+    const { fireEvent } = await import('@testing-library/react');
+    fireEvent.change(date, { target: { value: '2027-01-05' } });
+    expect(dateText).toHaveTextContent('05.01.2027');
   });
 });

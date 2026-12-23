@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from 'react';
 
-export type IconName = 'close' | 'info' | 'warning' | 'danger' | 'success' | 'inbox';
+export type IconName = 'close' | 'info' | 'warning' | 'danger' | 'success' | 'inbox' | 'filter';
 
 const PATHS: Record<IconName, ReactNode> = {
   close: <path d="M6 6l12 12M18 6L6 18" />,
@@ -38,6 +38,7 @@ const PATHS: Record<IconName, ReactNode> = {
       <path d="M5.5 5.5h13L21 13v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5z" />
     </>
   ),
+  filter: <path d="M4 6h16M7 12h10M10 18h4" />,
 };
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {

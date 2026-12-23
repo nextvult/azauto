@@ -2,11 +2,17 @@
  * Filtr qatori (dizayn tizimi §4.8) — BITTA naqsh: kartasiz, sahifa fonida bitta qator. Tartib:
  * qidiruv (`search`, ichida lupa) → selectlar va chiplar (`children`) → o'ngda «Tozalash» (faqat filtr
  * qo'llanganda: `activeCount > 0`). Yorliq («Filtr», «Holati:») va ajratgichlar yo'q (F.1.5).
- * Telefondagi pastki drawer — B4 bosqichida.
+ * Telefonda (≤680): qidiruv to'liq kenglikda + o'ngda «Filtr» tugmasi (qo'llanganlar soni bilan);
+ * selectlar va chiplar pastki varaqda (`Dialog`, telefonda bottom sheet). Holat chaqiruvchida —
+ * varaqdagi o'zgarish darhol qo'llanadi.
  */
 import './blocks.css';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useIsMobile } from '@/lib/useIsMobile';
 import { Button } from './Button';
+import { Dialog } from './Dialog';
+import { Icon } from './icons';
 
 type ClearProps =
   | { onClear?: undefined; clearLabel?: undefined }
@@ -24,7 +30,7 @@ export type FilterBarProps = ClearProps & {
   search?: ReactNode;
   /** Selectlar, chiplar, sana oralig'i. */
   children?: ReactNode;
-  /** Qo'llangan filtrlar soni: > 0 bo'lsa «Tozalash» ko'rinadi. */
+  /** Qo'llangan filtrlar soni: > 0 bo'lsa «Tozalash» ko'rinadi (telefonda — «Filtr» tugmasida son). */
   activeCount?: number;
   className?: string;
 };
@@ -38,11 +44,22 @@ export function FilterBar({
   activeCount = 0,
   className,
 }: FilterBarProps) {
+  const { t } = useTranslation('common');
+  const isMobile = useIsMobile();
+  const [sheet, setSheet] = useState(false);
+  const hasFilters = children !== undefined && children !== null && children !== false;
+  const collapsed = isMobile && hasFilters;
+  const clear = onClear && activeCount > 0 && (
+    <Button variant="ghost" size="sm" className="ui-filter-bar__clear" onClick={onClear}>
+      {clearLabel}
+    </Button>
+  );
   return (
     <div
       role="search"
       aria-label={label}
       className={className ? `ui-filter-bar ${className}` : 'ui-filter-bar'}
+      data-collapsed={collapsed ? '' : undefined}
     >
       {search !== undefined && (
         <div className="ui-filter-bar__search">
@@ -58,11 +75,45 @@ export function FilterBar({
           {search}
         </div>
       )}
-      {children}
-      {onClear && activeCount > 0 && (
-        <Button variant="ghost" size="sm" className="ui-filter-bar__clear" onClick={onClear}>
-          {clearLabel}
-        </Button>
+      {collapsed ? (
+        <>
+          <Button
+            className="ui-filter-bar__toggle"
+            aria-haspopup="dialog"
+            aria-expanded={sheet}
+            onClick={() => setSheet(true)}
+          >
+            <Icon name="filter" />
+            {t('filter')}
+            {activeCount > 0 && (
+              <>
+                {' '}
+                <span className="ui-filter-bar__count">{activeCount}</span>
+              </>
+            )}
+          </Button>
+          <Dialog
+            open={sheet}
+            onClose={() => setSheet(false)}
+            title={t('filter')}
+            size="sm"
+            footer={
+              <>
+                {clear}
+                <Button variant="primary" onClick={() => setSheet(false)}>
+                  {t('done')}
+                </Button>
+              </>
+            }
+          >
+            <div className="ui-filter-bar__sheet">{children}</div>
+          </Dialog>
+        </>
+      ) : (
+        <>
+          {children}
+          {clear}
+        </>
       )}
     </div>
   );

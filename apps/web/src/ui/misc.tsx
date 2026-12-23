@@ -33,19 +33,24 @@ export function Badge({ children, tone = 'neutral', variant, label, dot }: Badge
 }
 
 export type PageHeaderProps = {
-  /** Sahifa amallari (tugmalar). */
+  /** Sahifa amallari (tugmalar), tablar bilan bir qatorda o'ngda. */
   actions?: ReactNode;
   /** Chapdagi tablar yoki filtr (masalan `PageTabs`). */
   children?: ReactNode;
+  /**
+   * Telefonda `actions` ichidagi `variant="primary"` tugma suzuvchi tugmaga (FAB, o'ng pastda, 56 px,
+   * ikonka; nomi — tugma matni, ekran o'qish moslamasi uchun) aylanadi. `false` — aylanmaydi.
+   */
+  fab?: boolean;
 };
 /**
  * Sahifa tepasidagi amallar qatori (tz/12 F.1.5): sahifa nomi faqat TopBar'da,
  * shuning uchun bu yerda sarlavha, ikonka va tavsif yo'q. Bo'sh bo'lsa chizilmaydi.
  */
-export function PageHeader({ actions, children }: PageHeaderProps) {
+export function PageHeader({ actions, children, fab = true }: PageHeaderProps) {
   if (!actions && !children) return null;
   return (
-    <div className="ui-page-header">
+    <div className="ui-page-header" data-fab={fab ? undefined : 'off'}>
       {children && <div className="ui-page-header__start">{children}</div>}
       {actions && <div className="ui-page-header__actions">{actions}</div>}
     </div>
@@ -55,19 +60,17 @@ export function PageHeader({ actions, children }: PageHeaderProps) {
 export type EmptyStateProps = {
   /** Tarjima qilingan matn; berilmasa `common:empty`. */
   title?: ReactNode;
-  description?: ReactNode;
   action?: ReactNode;
   /** `inline` (standart) — ro'yxat/jadval/panel ichida bitta xira satr, ikonkasiz;
    *  `page` — butun sahifa bo'sh: ikonka + satr (dizayn tizimi §4.21). */
   size?: 'inline' | 'page';
 };
-export function EmptyState({ title, description, action, size }: EmptyStateProps) {
+export function EmptyState({ title, action, size }: EmptyStateProps) {
   const { t } = useTranslation('common');
   return (
     <div className="ui-empty" role="status" data-size={size === 'page' ? 'page' : undefined}>
       <Icon name="inbox" className="ui-empty-icon" />
       <p className="ui-empty-title">{title ?? t('empty')}</p>
-      {description && <p className="ui-empty-description">{description}</p>}
       {action}
     </div>
   );

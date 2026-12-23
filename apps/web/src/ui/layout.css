@@ -55,11 +55,6 @@
   font-weight: var(--font-weight-bold);
   line-height: 1.45;
 }
-.ui-section__hint {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
 .ui-section__actions {
   display: flex;
   flex-wrap: wrap;

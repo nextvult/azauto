@@ -1,9 +1,59 @@
-/* Telefon pastki tab paneli (F.16.23) — faqat telefonda, MobileTabBar bilan lazy yuklanadi. */
+/*
+ * Telefon qobig'i (F.16.23, dizayn tadqiqoti §8) — faqat telefonda, MobileTabBar bilan lazy yuklanadi:
+ * pastki tab panel (56 px + safe-area, tanlangan band — pill indikator), uning uchun pastki joy,
+ * yuqori panelning ixcham ko'rinishi va «Yana» varag'i. Sahifa ildizida `data-hide-tabbar` bo'lsa
+ * (masalan chat yozish paneli) tab panel yashiriladi va pastki joy berilmaydi.
+ */
+.shell[data-mobile] {
+  --tabbar-h: 56px;
+  /* Tab panel egallagan pastki joy (FAB, toast shunga tayanadi) */
+  --tabbar-space: calc(var(--tabbar-h) + var(--safe-bottom));
+  padding-bottom: var(--tabbar-space);
+}
+.shell[data-mobile]:has([data-hide-tabbar]) {
+  --tabbar-space: var(--safe-bottom);
+  padding-bottom: 0;
+}
+.shell:has([data-hide-tabbar]) .tabbar {
+  display: none;
+}
+.shell[data-mobile] .shell__content {
+  padding: var(--space-1) var(--page-pad-x) var(--space-4);
+}
+/* FAB oxirgi qatorni yopmasin */
+.shell[data-mobile]
+  .shell__content:has(
+    .ui-page-header:not([data-fab='off']) > .ui-page-header__actions > [data-variant='primary']
+  ) {
+  padding-bottom: 88px;
+}
+
+/* ===================== YUQORI PANEL: nom 17/600, o'ngda 40 px ghost ikonkalar (qidiruv, qo'ng'iroq) ===================== */
+.topbar[data-mobile] .topbar__title {
+  margin-right: var(--space-1);
+}
+.topbar[data-mobile] .topbar__title h1 {
+  font-size: 17px;
+}
+.topbar[data-mobile] .topbar__actions {
+  gap: 0;
+}
+.topbar[data-mobile] > .topbar__icon-button,
+.topbar[data-mobile] .topbar__actions .ui-button {
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+/* ===================== PASTKI TAB PANEL ===================== */
 .tabbar {
   position: fixed;
   inset: auto 0 0;
   z-index: var(--z-dropdown);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--safe-bottom);
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
 }
@@ -11,7 +61,7 @@
   display: flex;
   height: var(--tabbar-h);
   margin: 0;
-  padding: 0;
+  padding: 0 var(--space-1);
   list-style: none;
 }
 .tabbar__list > li {
@@ -32,16 +82,42 @@
   color: var(--color-text-muted);
   font: inherit;
   font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.tabbar__tab[aria-current='page'],
-.tabbar__tab[data-active] {
-  color: var(--color-accent);
+.tabbar__tab:hover {
+  text-decoration: none;
+}
+.tabbar__tab:focus-visible {
+  outline: none;
 }
 .tabbar__icon {
   position: relative;
-  display: inline-flex;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  transition: background-color var(--duration-fast) var(--ease);
+}
+.tabbar__icon .shell-icon {
+  width: 22px;
+  height: 22px;
+}
+.tabbar__tab:focus-visible .tabbar__icon {
+  outline: 2px solid var(--color-focus);
+}
+.tabbar__tab[aria-current='page'],
+.tabbar__tab[data-active] {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+.tabbar__tab[aria-current='page'] .tabbar__icon,
+.tabbar__tab[data-active] .tabbar__icon {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
 }
 .tabbar__label {
   max-width: 100%;
@@ -53,36 +129,161 @@
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
+  box-sizing: border-box;
   border-radius: var(--radius-full);
-  background: var(--color-danger);
-  color: #fff;
+  background: var(--color-attention);
+  color: var(--color-on-accent);
   font-size: 10px;
-  font-weight: 600;
+  font-weight: var(--font-weight-bold);
   line-height: 16px;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 .tabbar__icon > .tabbar__badge {
   position: absolute;
-  top: -6px;
-  left: 60%;
+  top: -2px;
+  left: calc(50% + 4px);
+  box-shadow: 0 0 0 2px var(--color-surface);
 }
+
+/* ===================== «YANA» VARAG'I ===================== */
+.more-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
+}
+.more-sheet__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.more-sheet__who:hover,
+.more-sheet__who[aria-expanded='true'] {
+  background: var(--color-surface-2);
+}
+.more-sheet__who-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--line-height-tight);
+}
+.more-sheet__who-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height);
+}
+.more-sheet__who-text span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.more-sheet__chevron {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  color: var(--color-text-muted);
+  transition: transform var(--duration) var(--ease);
+}
+[aria-expanded='true'] > .more-sheet__chevron {
+  transform: rotate(180deg);
+}
+.more-sheet__menu {
+  padding: 0 var(--space-1) var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+}
+.more-sheet__menu .user-menu__section:first-child,
+.more-sheet__menu .user-menu__items > .ui-button:first-child + .user-menu__section {
+  border-top: 0;
+}
+/* «+ Buyurtma» va davomat — bir qatorda, teng kenglik */
+.more-sheet__actions {
+  display: flex;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+}
+.more-sheet__actions:not(:has(button)) {
+  display: none;
+}
+.more-sheet__actions > *,
+.more-sheet__order > .ui-button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.more-sheet__order {
+  display: flex;
+}
+.more-sheet__order:empty {
+  display: none;
+}
+.more-sheet .topbar__order {
+  width: auto;
+  padding-inline: var(--space-3);
+}
+.more-sheet .topbar__order-text,
+.more-sheet .attendance__word {
+  display: inline;
+}
+.more-sheet .attendance {
+  display: inline-flex;
+  height: var(--touch-target);
+}
+.more-sheet .attendance__status {
+  flex: 1;
+}
+.more-sheet .attendance:not([data-state='in']) .attendance__button {
+  flex: 1;
+  justify-content: center;
+}
+.more-sheet .topbar__divider {
+  display: none;
+}
+/* Qolgan bo'limlar: 48 px, ikonka 20 */
 .tabbar__more {
   margin: 0;
-  padding: 0;
+  padding: var(--space-1) 0 0;
   list-style: none;
+  border-top: 1px solid var(--color-border);
 }
 .tabbar__more-link {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--touch-target);
-  padding: 0 var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
   color: var(--color-text);
+  font-size: var(--font-size-md);
   text-decoration: none;
 }
+.tabbar__more-link:hover {
+  background: var(--color-surface-2);
+  text-decoration: none;
+}
+.tabbar__more-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-muted);
+}
 .tabbar__more-link[aria-current='page'] {
-  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-bold);
+}
+.tabbar__more-link[aria-current='page'] .tabbar__more-icon {
+  color: inherit;
 }
 .tabbar__more-label {
   flex: 1;

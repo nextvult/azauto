@@ -22,10 +22,11 @@ export function OrderButton(): ReactNode {
   const location = useLocation();
   // Marshrut `/orders/new` bilan bir xil ruxsat (ruxsatsiz xodimga 403 tugmasi ko'rinmasin).
   const allowed = usePermission('orders.create');
-  if (!allowed) return null;
+  // Buyurtmalar bo'limida sahifaning o'z «Yangi buyurtma» tugmasi bor — bir amal ikki joyda bo'lmasin.
+  if (!allowed || location.pathname === '/orders' || location.pathname.startsWith('/orders/'))
+    return null;
   return (
     <Button
-      variant="primary"
       className="topbar__order"
       title={t('topbar.newOrder')}
       // `from`: «Yangi buyurtma» yopilganda kelgan sahifaga qaytiladi (NewOrderPage o'qiydi).

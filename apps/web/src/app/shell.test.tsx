@@ -16,6 +16,7 @@ import {
   type RouteHandle,
 } from '@/app/router';
 import { Shell } from '@/app/layout/Shell';
+import { TopBarPortal } from '@/app/layout/TopBarPortal';
 import { RouteErrorBoundary } from '@/app/pages/RouteErrorBoundary';
 import { useAuthStore } from '@/auth/authStore';
 import { boot, forceLogout, setNavigate } from '@/auth/session';
@@ -378,6 +379,49 @@ describe('Shell: yuqori panel va xodim menyusi', () => {
     expect(storage.get('menuCollapsed')).toBeNull();
   });
 
+  it("telefonda yuqori panelda faqat nom, qidiruv, qo'ng'iroq; xodim menyusi va «+ Buyurtma» — «Yana» varag'ida", async () => {
+    setViewportWidth(400);
+    const logout = vi.fn(() => new HttpResponse(null, { status: 204 }));
+    server.use(http.post(`${API}/auth/logout`, logout));
+    const me = makeAdmin({ name: 'Ali Valiyev' });
+    const { user, router } = renderApp({ route: '/deals', user: me });
+    const header = (await screen.findByRole('heading', { level: 1, name: 'Savdo' })).closest(
+      'header',
+    )!;
+    expect(within(header).queryByRole('button', { name: 'Ali Valiyev' })).toBeNull();
+    expect(within(header).queryByRole('button', { name: /Buyurtma/ })).toBeNull();
+    expect(within(header).getByRole('button', { name: 'Qidiruv' })).toBeInTheDocument();
+
+    const nav = screen.getByRole('navigation', { name: 'Asosiy menyu' });
+    await user.click(within(nav).getByRole('button', { name: 'Yana' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Yana' });
+    expect(within(sheet).getByRole('button', { name: /Buyurtma/ })).toBeInTheDocument();
+    // Xodim qatori bosilsa xodim menyusi bandlari ochiladi.
+    const who = within(sheet).getByRole('button', { name: /Ali Valiyev/ });
+    expect(who).toHaveAttribute('aria-expanded', 'false');
+    expect(within(sheet).queryByRole('button', { name: 'Chiqish' })).toBeNull();
+    await user.click(who);
+    const menu = within(sheet).getByRole('group', { name: 'Xodim menyusi' });
+    expect(within(menu).getByRole('button', { name: 'Mening akkauntim' })).toBeInTheDocument();
+    expect(within(menu).getByRole('group', { name: 'Mavzu' })).toBeInTheDocument();
+    await user.click(within(menu).getByRole('button', { name: 'Chiqish' }));
+    await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+  });
+
+  it("telefonda «Yana» → «+ Buyurtma»: varaq yopiladi, yangi buyurtma sahifasiga o'tadi", async () => {
+    setViewportWidth(400);
+    const { user, router } = renderApp({ route: '/deals', user: makeAdmin() });
+    const nav = await screen.findByRole('navigation', { name: 'Asosiy menyu' });
+    await user.click(within(nav).getByRole('button', { name: 'Yana' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Yana' });
+    await user.click(within(sheet).getByRole('button', { name: /Buyurtma/ }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/orders/new'));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Yana' })).not.toBeInTheDocument(),
+    );
+  });
+
   it('telefonda qidiruv tugma bilan ochiladi; Esc yopadi va fokus tugmaga', async () => {
     setViewportWidth(400);
     const { user } = renderApp({ route: '/settings/company', user: makeAdmin() });
@@ -442,6 +486,23 @@ describe('Shell: yuqori panel va xodim menyusi', () => {
     renderApp({ route: '/deals' });
     expect(await screen.findByText('Test kompaniya')).toBeInTheDocument();
     expect(screen.getByText(/Joriy bo'lim/).parentElement).toHaveTextContent('Dona');
+  });
+});
+
+describe('TopBarPortal', () => {
+  it('sahifa almashtirgichi yuqori panelda chiziladi (alohida qator emas)', async () => {
+    renderRoutes(
+      guardedRoutes(
+        {},
+        <TopBarPortal>
+          <button type="button">Dona</button>
+        </TopBarPortal>,
+      ),
+      { route: '/secret', user: makeAdmin() },
+    );
+    const btn = await screen.findByRole('button', { name: 'Dona' });
+    expect(btn.closest('header.topbar')).not.toBeNull();
+    expect(btn.closest('main')).toBeNull();
   });
 });
 

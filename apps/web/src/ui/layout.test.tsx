@@ -60,23 +60,17 @@ describe('ui: sahifa bloklari', () => {
     expect(link).toHaveFocus();
   });
 
-  it('Section: h3, izoh, amallar, oyoq; StatCard qiymat va birlik', () => {
+  it('Section: h3, amallar, oyoq; StatCard qiymat va birlik', () => {
     render(
       <>
-        <Section
-          title="Vazifalar"
-          titleId="s1"
-          hint="izoh"
-          actions={<button>Qo'shish</button>}
-          footer="oyoq"
-        >
+        <Section title="Vazifalar" titleId="s1" actions={<button>Qo'shish</button>} footer="oyoq">
           tana
         </Section>
         <StatCard label="Sotuv" value="2 495 000" unit="so'm" footer="4 ta" tone="attention" />
       </>,
     );
     expect(screen.getByRole('region', { name: 'Vazifalar' })).toHaveTextContent('tana');
-    expect(screen.getByText('izoh')).toBeInTheDocument();
+    expect(screen.getByText('oyoq')).toBeInTheDocument();
     expect(screen.getByText("so'm").parentElement).toHaveAttribute('data-tone', 'attention');
   });
 

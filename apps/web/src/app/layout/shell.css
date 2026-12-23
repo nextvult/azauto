@@ -232,8 +232,7 @@
   text-overflow: ellipsis;
 }
 .sidebar__link[aria-current='page'] {
-  background: var(--color-sidebar-active);
-  box-shadow: var(--shadow-xs);
+  background: var(--color-accent-soft);
   color: var(--color-text);
   font-weight: var(--font-weight-bold);
 }
@@ -387,7 +386,7 @@
   align-items: center;
   gap: var(--space-2);
   box-sizing: border-box;
-  min-height: var(--topbar-h);
+  height: var(--topbar-h);
   padding: 0 var(--page-pad-x);
   background: var(--color-bg);
 }
@@ -419,9 +418,33 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  margin-top: 1px;
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
   color: var(--color-text-muted);
+}
+/* Ichki sahifa: yo'l h1 o'rnida bitta qatorda (h1 ko'rinmas, joyida) — panel balandligi sakramaydi */
+.topbar__title[data-crumbs] .topbar__heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.topbar__crumb-current {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+/* Sahifa joyi (TopBarPortal): bo'sh bo'lsa joy olmaydi */
+.topbar__page {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.topbar__page:empty {
+  display: none;
 }
 /* Global qidiruv (maket .global-qidiruv): ikonka, maydon, «Ctrl K» belgisi. Joy yetmasa birinchi toraladi. */
 .topbar__search {
@@ -549,18 +572,18 @@
   color: var(--color-text-secondary);
 }
 
-/* «+ Buyurtma» (§4.19): yuqori panelda `secondary` ko'rinishda — sahifaning bitta asosiy tugmasi bilan
-   raqobat qilmasin (variant TSX'da B3 da almashtiriladi; ungacha ko'rinish shu yerda). */
+/* «+ Buyurtma» (§4.19): `secondary` — sahifaning bitta asosiy tugmasi bilan raqobat qilmaydi */
 .topbar__order {
   gap: var(--space-1-5);
   padding-inline: var(--space-3);
 }
-.topbar__order.ui-button[data-variant='primary'] {
-  border-color: var(--color-border-strong);
-  background: var(--color-surface);
-  color: var(--color-text);
+/* Qo'ng'iroq (bildirishnomalar) — ramkasiz ghost ikonka, boshqa ikonka tugmalari bilan bir xil */
+.topbar .notif-bell__button.ui-button {
+  border-color: transparent;
+  background: transparent;
 }
-.topbar__order.ui-button[data-variant='primary']:hover {
+.topbar .notif-bell__button.ui-button:hover,
+.topbar .notif-bell__button.ui-button[aria-expanded='true'] {
   background: var(--color-surface-2);
 }
 .topbar__order .shell-icon {
@@ -580,11 +603,6 @@
   background: var(--color-surface);
   font-size: var(--font-size-control);
   white-space: nowrap;
-}
-.attendance__sample {
-  margin-inline: 8px 2px;
-  font-size: var(--font-size-xs);
-  cursor: help;
 }
 .attendance__status {
   display: inline-flex;
@@ -671,18 +689,15 @@
   padding: 0 var(--space-2);
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--color-warning-soft);
+  background: transparent;
   color: var(--color-warning);
   font-size: var(--font-size-control);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
-  transition: filter var(--duration-fast) var(--ease);
+  transition: background-color var(--duration-fast) var(--ease);
 }
 .system-status:hover {
-  filter: brightness(0.97);
-}
-:root[data-theme='dark'] .system-status:hover {
-  filter: brightness(1.15);
+  background: var(--color-warning-soft);
 }
 .system-status:focus-visible {
   outline: 2px solid var(--color-focus);
@@ -810,6 +825,10 @@
   line-height: var(--line-height);
   color: var(--color-text-muted);
 }
+.user-menu__items {
+  display: flex;
+  flex-direction: column;
+}
 /* Bo'limlar orasida to'liq enli chiziq (maket .dd-ajratgich) */
 .user-menu__section,
 .user-menu__end {
@@ -830,7 +849,7 @@
   color: var(--color-text-muted);
 }
 /* Bandlar (maket .dd-band): ikonka + matn, chapga tekislangan */
-.user-menu__panel .user-menu__item,
+.user-menu__items .user-menu__item,
 .user-menu__section > .ui-button {
   justify-content: flex-start;
   gap: var(--space-2);
@@ -845,11 +864,11 @@
   font-weight: var(--font-weight-normal);
   text-align: left;
 }
-.user-menu__panel .user-menu__item:hover,
+.user-menu__items .user-menu__item:hover,
 .user-menu__section > .ui-button:hover {
   background: var(--color-surface-2);
 }
-[data-theme='dark'] .user-menu__panel .user-menu__item:hover,
+[data-theme='dark'] .user-menu__items .user-menu__item:hover,
 [data-theme='dark'] .user-menu__section > .ui-button:hover {
   background: var(--color-surface-3);
 }
@@ -860,11 +879,11 @@
   height: var(--icon-size-md);
   color: var(--color-text-muted);
 }
-.user-menu__panel .user-menu__logout,
-.user-menu__panel .user-menu__logout .shell-icon {
+.user-menu__items .user-menu__logout,
+.user-menu__items .user-menu__logout .shell-icon {
   color: var(--color-danger);
 }
-.user-menu__panel .user-menu__logout:hover {
+.user-menu__items .user-menu__logout:hover {
   background: var(--color-danger-soft);
 }
 /* Qator: ikonka, nom va o'ngda almashtirgich (maket .dd-qator) */
@@ -1050,46 +1069,16 @@
 }
 
 /*
- * Telefon (≤680, F.14.4, F.16.23; `useIsMobile` → `data-mobile`): chap menyu yo'q, pastda tab panel
- * (4 bo'lim + «Yana»), yuqori panel bitta qator, yo'l yashirin.
+ * Telefon (≤680, F.14.4, F.16.23; `useIsMobile` → `data-mobile`): chap menyu yo'q, pastda tab panel.
+ * Bu yerda faqat birinchi chizish uchun kerakli minimum; qolgani `tabbar.css` (lazy, faqat telefonda).
  */
 .shell[data-mobile] {
-  --tabbar-h: 56px;
   --shell-side-now: 0px;
   grid-template-columns: minmax(0, 1fr);
 }
-.shell[data-mobile] .shell__content {
-  padding: var(--space-1) var(--page-pad-x)
-    calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--space-3));
-}
 .topbar[data-mobile] {
   gap: var(--space-1);
-  padding: var(--safe-top) var(--space-1) 0 var(--space-3);
-}
-/* Telefonda yuqori panel tugmalari bir xil: 40 px ghost ikonka tugmasi (§4.19) */
-.topbar[data-mobile] .topbar__actions :is(.ui-button, .ui-icon-button)[data-icon-only],
-.topbar[data-mobile] .topbar__order,
-.topbar[data-mobile] > .topbar__icon-button {
-  width: 40px;
-  min-width: 40px;
-  min-height: 40px;
-  border-color: transparent;
-  background: transparent;
-  color: var(--color-text-secondary);
-}
-.topbar[data-mobile] .topbar__title {
-  margin-right: var(--space-1);
-}
-.topbar[data-mobile] .topbar__actions {
-  gap: var(--space-1);
-}
-.topbar[data-mobile] .user-menu .user-menu__trigger {
-  justify-content: center;
-  min-width: var(--touch-target);
-  padding-inline: var(--space-1);
-}
-.topbar[data-mobile] .user-menu__chevron {
-  display: none;
+  padding: var(--safe-top) var(--space-1) 0 var(--space-4);
 }
 
 .auth-layout {

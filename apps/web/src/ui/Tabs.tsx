@@ -19,22 +19,16 @@ export type TabsProps<V extends string> = {
   label: string;
   /** Tanlangan tab paneli. Berilmasa faqat tablar chiziladi (panel tashqarida). */
   children?: ReactNode;
-  /** Ko'rinish: `line` — pastki chiziqli (bo'limlar), `pills` — ixcham (maket .tabs-pill),
-   *  `segment` — kulrang quti ichida almashtirgich (maket .segment). */
-  variant?: 'line' | 'pills' | 'segment';
-  /** `pills` ni oq panel ichida chizish (maket `.mj-turlar .tabs`: sirt, chegara, r12, 4px, soya). */
+  /**
+   * Ko'rinish: `line` — pastki chiziqli (yagona uslub). ESKI: `pills` endi `line` bo'lib chiziladi;
+   * Ichki almashtirgich — `Segmented`. `pills` olib tashlanadi.
+   */
+  variant?: 'line' | 'pills';
+  /** ESKI: e'tiborsiz qoldiriladi (yagona uslub, kartasiz). Olib tashlanadi. */
   framed?: boolean;
 };
 
-export function Tabs<V extends string>({
-  items,
-  value,
-  onChange,
-  label,
-  children,
-  variant = 'line',
-  framed = false,
-}: TabsProps<V>) {
+export function Tabs<V extends string>({ items, value, onChange, label, children }: TabsProps<V>) {
   const base = useId();
   const refs = useRef(new Map<V, HTMLButtonElement>());
   const enabled = items.filter((i) => !i.disabled);
@@ -55,7 +49,7 @@ export function Tabs<V extends string>({
   };
 
   return (
-    <div className="ui-tabs" data-variant={variant} data-framed={framed || undefined}>
+    <div className="ui-tabs">
       <div role="tablist" aria-label={label} onKeyDown={onKeyDown}>
         {items.map((item) => {
           const selected = item.value === value;

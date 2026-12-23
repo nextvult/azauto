@@ -15,7 +15,7 @@ export {
 } from './inputs';
 export { Field, type FieldProps, type FieldControlProps } from './Field';
 export { Dialog, Drawer, type DialogProps, type DrawerProps } from './Dialog';
-export { Table, type TableProps, type TableColumn } from './Table';
+export { Table, type TableProps, type TableColumn, type ColumnDef } from './Table';
 export { Tabs, type TabsProps, type TabItem } from './Tabs';
 export { PageTabs, type PageTabsProps, type PageTabItem } from './PageTabs';
 export {

@@ -26,5 +26,13 @@
     "text": "Kiritilgan ma'lumotlar yo'qoladi. Oyna yopilsinmi?",
     "keep": "Davom etish",
     "close": "Yopish"
+  },
+  "filter": "Filtr",
+  "done": "Tayyor",
+  "dateInput": {
+    "date": "kk.oo.yyyy",
+    "time": "--:--",
+    "datetime": "kk.oo.yyyy --:--",
+    "month": "oo.yyyy"
   }
 }

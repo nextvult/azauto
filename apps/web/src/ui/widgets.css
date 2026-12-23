@@ -120,24 +120,6 @@
     transform: translateX(24px);
   }
 }
-@media (max-width: 680px) {
-  .ui-dialog-overlay {
-    padding: var(--space-3);
-  }
-  .ui-dialog {
-    max-height: calc(100dvh - 2 * var(--space-3));
-  }
-  .ui-dialog[data-placement='right'] {
-    max-width: 100vw !important;
-    max-height: none;
-  }
-  .ui-dialog-body {
-    padding: var(--space-4);
-  }
-  .ui-dialog-footer {
-    padding: var(--space-3) var(--space-4);
-  }
-}
 @keyframes ui-fade-in {
   from {
     opacity: 0;
@@ -266,9 +248,16 @@
 }
 
 /* =====================================================================
-   TABLAR — bitta ko'rinish: pastki chiziqli (§4.6). `pills`/`framed`/`segment` B3 da
-   Tabs/Segmented ga o'tkaziladi; ungacha yagona tizimga yaqin ko'rinishda.
+   TABLAR — bitta ko'rinish: pastki chiziqli (§4.6). Ichki almashtirgich — `Segmented`.
    ===================================================================== */
+/* Chiziq butun kenglikda (PageTabs bilan bir xil), tablar qatori sahifa kengligi bo'ylab */
+.ui-tabs {
+  width: 100%;
+  min-width: 0;
+}
+.ui-tabs:not(:has(> [role='tabpanel'])) {
+  margin-bottom: var(--space-3);
+}
 .ui-tabs [role='tablist'] {
   position: relative;
   display: flex;
@@ -300,7 +289,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
+  bottom: 0;
   height: 2px;
   background: var(--color-accent);
   transform: scaleX(0);
@@ -327,87 +316,20 @@
   color: var(--color-text-muted);
   cursor: not-allowed;
 }
-/* Tab sanog'i: neytral badge; shoshilinch — to'ldirilgan qizil */
+/* Tab sanog'i: nomdan keyin kulrang raqam (badge emas); shoshilinch — qizil raqam */
 .ui-tab-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: var(--radius-xs);
-  background: var(--color-surface-3);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  line-height: 1;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
 }
 .ui-tab-badge[data-tone='attention'] {
-  background: var(--color-attention);
-  color: var(--color-on-accent);
+  color: var(--color-attention-text);
+  font-weight: var(--font-weight-bold);
 }
 .ui-tabs [role='tabpanel'] {
   padding-top: var(--space-4);
 }
-/* Ixcham (pill) tablar — B3 da Segmented/Tabs ga o'tadi */
-.ui-tabs[data-variant='pills'] [role='tablist'] {
-  align-items: center;
-  gap: var(--space-0-5);
-  max-width: 100%;
-  border-bottom: 0;
-}
-.ui-tabs[data-variant='pills'] [role='tab'] {
-  min-height: max(28px, var(--touch-target) - 8px);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  transition:
-    background-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
-}
-.ui-tabs:is([data-variant='pills'], [data-variant='segment']) [role='tab']::after {
-  display: none;
-}
-.ui-tabs[data-variant='pills'] [role='tab']:hover {
-  background: var(--color-surface-2);
-}
-.ui-tabs[data-variant='pills'] [role='tab'][aria-selected='true'] {
-  background: var(--color-surface-3);
-  color: var(--color-text);
-}
-.ui-tabs[data-framed] [role='tablist'] {
-  padding: var(--space-0-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-/* Segment (eski nom) — Segmented bilan bir xil ko'rinish */
-.ui-tabs[data-variant='segment'] [role='tablist'] {
-  align-items: center;
-  gap: var(--space-0-5);
-  width: fit-content;
-  max-width: 100%;
-  padding: 2px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-2);
-}
-.ui-tabs[data-variant='segment'] [role='tab'] {
-  min-height: max(24px, var(--touch-target) - 8px);
-  padding: 0 10px;
-  gap: var(--space-1-5);
-  border-radius: var(--radius-xs);
-  font-size: var(--font-size-sm);
-}
-.ui-tabs[data-variant='segment'] [role='tab'][aria-selected='true'] {
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: var(--shadow-xs);
-}
-[data-theme='dark'] .ui-tabs[data-variant='segment'] [role='tab'][aria-selected='true'] {
-  background: var(--color-surface-3);
-}
-
 /* =====================================================================
    JADVAL — kartasiz sirt, sarlavha foni yo'q, qator 40 px (zich 36), raqam ustuni o'ngda
    ===================================================================== */
@@ -628,19 +550,6 @@
     transform: translateY(8px);
   }
 }
-@media (max-width: 680px) {
-  .ui-toaster {
-    left: var(--space-3);
-    right: var(--space-3);
-    bottom: calc(var(--space-3) + var(--safe-bottom));
-    align-items: stretch;
-  }
-  .ui-toast {
-    width: auto;
-    max-width: none;
-  }
-}
-
 /* =====================================================================
    KARTA, SAHIFA BOSHI, SKELET, KBD, SANOQ
    ===================================================================== */
@@ -668,11 +577,15 @@
   min-height: 40px;
   margin-bottom: var(--space-3);
 }
-.ui-page-header:has(> .ui-page-header__start > .ui-page-tabs) {
+.ui-page-header:has(> .ui-page-header__start > :is(.ui-page-tabs, .ui-tabs)) {
   border-bottom: 1px solid var(--color-border);
 }
-.ui-page-header__start > .ui-page-tabs {
+.ui-page-header__start > .ui-page-tabs,
+.ui-page-header__start > .ui-tabs {
   margin-bottom: -1px;
+  border-bottom: 0;
+}
+.ui-page-header__start > .ui-tabs [role='tablist'] {
   border-bottom: 0;
 }
 .ui-page-header__start {

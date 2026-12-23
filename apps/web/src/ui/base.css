@@ -393,6 +393,33 @@ a.ui-button {
     border-color var(--duration-fast) var(--ease),
     box-shadow var(--duration-fast) var(--ease);
 }
+/* Sana/vaqt (Input type=date|time|…): native maydon matni shaffof, ustida ilova formati (uz/ru) */
+.ui-dt {
+  position: relative;
+  display: inline-grid;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.ui-field > .ui-dt {
+  display: grid;
+}
+.ui-dt > .ui-input {
+  color: transparent;
+}
+.ui-dt__text {
+  position: absolute;
+  inset: 1px 32px 1px 11px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  font-size: var(--font-size-control);
+  white-space: nowrap;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.ui-dt[data-empty] > .ui-dt__text {
+  color: var(--color-text-muted);
+}
 .ui-input::placeholder {
   color: var(--color-text-muted);
   opacity: 1;
@@ -634,10 +661,6 @@ select.ui-input option {
 }
 .ui-error {
   padding: var(--space-8) var(--space-5);
-}
-.ui-empty-description {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
 }
 .ui-error-request {
   color: var(--color-text-muted);

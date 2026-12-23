@@ -13,6 +13,7 @@ import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { NotificationsSlot, SystemStatusSlot } from '@/app/layout/featureSlots';
 import { SearchResults } from '@/app/layout/globalSearch';
 import { ShellIcon } from '@/app/layout/icons';
+import { registerTopBarPageSlot, TOPBAR_PAGE_SLOT_ID } from '@/app/layout/topBarSlot';
 import { type SearchOption, useGlobalSearch } from '@/app/layout/useGlobalSearch';
 import { AttendanceControl, OrderButton } from '@/app/layout/TopBarActions';
 import { UserMenu } from '@/app/layout/UserMenu';
@@ -53,6 +54,7 @@ const SLOT_ORDER: readonly TopBarSlotName[] = [
   'systemStatus',
   'notifications',
 ];
+const MOBILE_SLOTS: readonly TopBarSlotName[] = ['notifications'];
 
 type Crumbs = {
   title: string | null;
@@ -183,6 +185,10 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
   // F.1.5: yo'l faqat haqiqiy ichki yo'l bo'lsa («Sozlamalar › Voronka»); nom takrorlanmaydi.
   // Guruh nomi va joriy savdo turi yo'lga kirmaydi (ular chap menyuda ko'rinadi).
   const crumbs = statusTitle ? [] : joinCrumbs([section ? t(section) : null, pageTitle]);
+  const showCrumbs = !isMobile && crumbs.length > 1;
+  // Telefonda yuqori panelda faqat nom, qidiruv va qo'ng'iroq (F.16.23): «+ Buyurtma», davomat va
+  // xodim menyusi — «Yana» varag'ida (`MobileTabBar`); tizim holati — kompyuterda.
+  const slotOrder = isMobile ? MOBILE_SLOTS : SLOT_ORDER;
 
   // Brauzer tabi: «sahifa — kompaniya» (kompaniya nomi sozlamadan, A.1.2; o'zgarsa darhol) va
   // brauzer paneli rangi (tema). Mijoz kartasi kabi sahifalar o'z nomini `useDocumentTitleOverride` bilan beradi.
@@ -195,18 +201,30 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
       data-narrow={isNarrow ? 'true' : undefined}
       data-search-open={isNarrow && searchOpen ? 'true' : undefined}
     >
-      <div className="topbar__title">
+      {/* Ichki sahifada yo'l bitta qatorda h1 o'rnida («Sozlamalar › Kompaniya»): panel balandligi
+          sakramaydi; h1 ekran o'qish moslamasi uchun joyida qoladi (ko'rinmas). */}
+      <div className="topbar__title" data-crumbs={showCrumbs ? '' : undefined}>
         <div className="topbar__heading">
           <h1>{headingText}</h1>
           {/* F.10 «Sekin aloqa (1)» belgisi olib tashlandi (silliqlik): sahifa o'tishini tepadagi chiziq,
               uzoq so'rovni pastki «Ma'lumot yuklanmoqda…» (F.5.6) ko'rsatadi — uchinchi belgi takror edi. */}
         </div>
-        {!isMobile && crumbs.length > 1 && (
+        {showCrumbs && (
           <nav aria-label={t('shell:topbar.breadcrumb')} className="topbar__crumbs">
-            {crumbs.join(' › ')}
+            {crumbs.map((c, i) =>
+              i < crumbs.length - 1 ? (
+                <span key={i}>{c} › </span>
+              ) : (
+                <b key={i} className="topbar__crumb-current">
+                  {c}
+                </b>
+              ),
+            )}
           </nav>
         )}
       </div>
+      {/* Sahifa joyi (`TopBarPortal`): masalan sozlamalardagi «Dona | Optom». */}
+      <div id={TOPBAR_PAGE_SLOT_ID} className="topbar__page" ref={registerTopBarPageSlot} />
       {isNarrow && (
         <Button
           ref={searchToggleRef}
@@ -281,7 +299,7 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
         )}
       </div>
       <div className="topbar__actions">
-        {SLOT_ORDER.map((name) => {
+        {slotOrder.map((name) => {
           const Slot = SLOTS[name];
           return Slot ? (
             <Suspense key={name} fallback={null}>
@@ -290,7 +308,7 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
           ) : null;
         })}
         {/* Ism va rol yoyilgan menyu pastidagi kartochkada bor — bu yerda faqat yig'ilganda (maket). */}
-        <UserMenu onOpenAccount={onOpenAccount} showName={!isMobile && (collapsed || isNarrow)} />
+        {!isMobile && <UserMenu onOpenAccount={onOpenAccount} showName={collapsed || isNarrow} />}
       </div>
     </header>
   );
