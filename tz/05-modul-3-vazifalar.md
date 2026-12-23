@@ -519,7 +519,7 @@ Worker kuniga bir marta (03:30 kompaniya vaqti): `retention = SHORT` (`NEW_MESSA
 
 ## 3.17. Web Push (VAPID)
 
-3.17.1. Kutubxona `web-push`. Kalitlar `.env`da: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:` yoki `https:`). Har mijoz serveri o'z kalitiga ega; `pnpm vapid:generate` buyrug'i juft kalit chiqaradi. Kalit yo'q bo'lsa server ishga tushmaydi (A.6). VAPID faqat `.env`da; 9-modul uni bazada saqlamaydi.
+3.17.1. Kutubxona `web-push`. Kalitlar `.env`da: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:` yoki `https:`). Har mijoz serveri o'z kalitiga ega; `pnpm vapid:generate` buyrug'i juft kalit chiqaradi. Kalitlar ixtiyoriy (23.12.2026): uchalasi ham berilmasa Web Push o'chiq bo'ladi. Bunda `GET /push/vapid-public-key` `{ publicKey: null }` qaytaradi, obunalarga yuborish navbatga qo'yilmaydi, frontend obuna bo'lmaydi. Qisman berilsa server ishga tushmaydi (A.6). VAPID faqat `.env`da; 9-modul uni bazada saqlamaydi.
 
 3.17.2. **`PushSubscription` jadvali:** `id`, `userId`, `sessionId` (0-modul `Session`), `type` (`PushType`: `WEBPUSH` | `FCM`, standart `WEBPUSH`), `endpoint` (noyob; Web Push endpoint yoki FCM token), `p256dh?`, `auth?` (FCM uchun bo'sh), `userAgent?`, `createdAt`, `lastSuccessAt?`, `failCount` (standart 0). Bir xodimda bir nechta qurilma bo'lishi mumkin (manba 01, 5.4).
 

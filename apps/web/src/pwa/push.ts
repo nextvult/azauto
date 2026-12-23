@@ -95,7 +95,9 @@ export async function subscribePush(): Promise<void> {
   const reg = await readyRegistration();
   let sub = await reg.pushManager.getSubscription();
   if (!sub) {
-    const { publicKey } = await api.get<{ publicKey: string }>('/push/vapid-public-key');
+    const { publicKey } = await api.get<{ publicKey: string | null }>('/push/vapid-public-key');
+    // Serverda VAPID kaliti berilmagan bo'lsa Web Push o'chiq (tz/05 3.17.1): obuna bo'lmaydi.
+    if (!publicKey) return;
     sub = await reg.pushManager.subscribe({
       userVisibleOnly: true,
       applicationServerKey: urlBase64ToUint8Array(publicKey),

@@ -1,0 +1,171 @@
+# azauto — bitta domen: web (statik dist) + API + Socket.IO + webhook'lar (Docker `web` konteyneri).
+# Bu fayl `/etc/nginx/templates/` da: nginx image'i `${DOMAIN}` ni muhitdan to'ldirib
+# `/etc/nginx/conf.d/azauto.conf` ga yozadi (faqat aniqlangan o'zgaruvchilar; `$host` kabilar tegilmaydi).
+# TLS sertifikatlari host'dagi certbot'dan (`/etc/letsencrypt` konteynerga read-only ulanadi).
+#
+# Muhim: backend `TRUST_PROXY=1` (nginx — bitta hop). Mijoz IP'si X-Forwarded-For ga $remote_addr
+# sifatida YOZILADI (qo'shilmaydi): mijoz yuborgan sarlavha ishonchsiz.
+
+# WebSocket upgrade (Socket.IO).
+map $http_upgrade $azauto_conn_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+# Log'da query yozilmaydi ($uri): imzolangan fayl havolasidagi `?t=` token loglarga tushmasin.
+log_format azauto '$remote_addr - [$time_local] "$request_method $uri" $status $body_bytes_sent '
+                  '"$http_user_agent" rt=$request_time';
+
+upstream azauto_api {
+    server api:3000;     # compose xizmati `api` (PORT=3000)
+    keepalive 32;
+}
+
+# --- HTTP -> HTTPS (certbot webroot uchun /.well-known ochiq) ---
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${DOMAIN};
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    ssl_session_timeout 1d;
+    ssl_session_cache   shared:azauto_ssl:10m;
+    ssl_session_tickets off;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    server_tokens off;
+    access_log /dev/stdout azauto;   # `docker compose logs web`
+    error_log  /dev/stderr warn;
+
+    # Web build (image ichida: apps/web/dist).
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Standart tana chegarasi (kichik). Katta yuklash yo'llariga pastda alohida ko'tariladi.
+    client_max_body_size 2m;
+
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_vary on;
+    gzip_types text/css application/javascript text/javascript application/json
+               application/manifest+json image/svg+xml text/plain;
+
+    # Veb-qatlam sarlavhalari: apps/web/README.md "Xavfsizlik sarlavhalari" bilan bir xil.
+    # nginx'da `location` ichida bitta `add_header` bo'lsa server darajasidagilar meros QOLMAYDI,
+    # shuning uchun server darajasida `add_header` YO'Q: statik `location` larning har birida
+    # ikkala snippet `include` qilinadi.
+    # API (/api, /socket.io) `location` larida snippet YO'Q: helmet (apps/api/src/app.ts) o'zi
+    # CSP, HSTS, nosniff va h.k. qo'yadi — takrorlanmasin.
+    # Snippet fayllari deploy/nginx/snippets/ da, image'ga /etc/nginx/snippets/ ga nusxalanadi.
+
+    # ---------- API ----------
+    # Umumiy qoidalar `/api/` da; `location` ichida `proxy_*` meros qolmaydi, shuning uchun har
+    # blokda `include snippets/azauto-proxy.conf` bor.
+
+    # Katta yuklashlar (oqim bilan, nginx diskka yozmaydi):
+    #  - POST /api/v1/data/imports            — data.maxImportMb (<= 500 MB)
+    #  - PUT  /api/v1/integrations/apps/:app/apk — APK <= 200 MB
+    location ~ ^/api/v1/(data/imports|integrations/apps/[^/]+/apk)$ {
+        client_max_body_size 520m;
+        proxy_request_buffering off;
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+        proxy_set_header Connection "";
+        include snippets/azauto-proxy.conf;
+        proxy_pass http://azauto_api;
+    }
+
+    # Telefoniya yozuvlari (PUT, xom oqim, <= 80 MB) va boshqa webhook'lar (JSON <= 5 MB).
+    # Maxfiy qism yo'lda (masalan /api/hooks/eskiz/<id>/<sir>): access_log o'chiq,
+    # API o'z logida sirni yashiradi.
+    location ^~ /api/hooks/ {
+        client_max_body_size 100m;
+        proxy_request_buffering off;
+        proxy_read_timeout 300s;
+        access_log off;
+        proxy_set_header Connection "";
+        include snippets/azauto-proxy.conf;
+        proxy_pass http://azauto_api;
+    }
+
+    # Ochiq forma API'si (/api/public/forms), ochiq fayllar, qurilma yo'llari, mobil do'kon
+    # (/api/v1/shop) va asosiy API. Fayl yuklash: sozlama files.maxUploadBytes (<= 100 MB).
+    location /api/ {
+        client_max_body_size 110m;
+        proxy_request_buffering off;
+        proxy_read_timeout 120s;
+        proxy_set_header Connection "";
+        include snippets/azauto-proxy.conf;
+        proxy_pass http://azauto_api;
+    }
+
+    # Socket.IO (WebSocket + long-polling zaxirasi).
+    location /socket.io/ {
+        client_max_body_size 1m;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+        proxy_buffering off;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $azauto_conn_upgrade;
+        include snippets/azauto-proxy.conf;
+        proxy_pass http://azauto_api;
+    }
+
+    # ---------- Web (statik) ----------
+
+    # Ochiq forma (F.8.4, 1.11.3): mijoz saytiga iframe bilan qo'yilishi mumkin — app-frame YO'Q.
+    location ^~ /f/ {
+        include snippets/azauto-security.conf;
+        add_header Content-Security-Policy "frame-ancestors *; object-src 'none'; base-uri 'self'" always;
+        add_header Cache-Control "no-cache" always;
+        try_files /form.html =404;
+    }
+
+    # Source map'lar ochiq tarqatilmaydi.
+    location ~* \.map$ {
+        return 404;
+    }
+
+    # Service worker va HTML doim yangisi (F.13.4).
+    location = /sw.js {
+        include snippets/azauto-security.conf;
+        include snippets/azauto-app-frame.conf;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri =404;
+    }
+    location = /index.html {
+        include snippets/azauto-security.conf;
+        include snippets/azauto-app-frame.conf;
+        add_header Cache-Control "no-cache" always;
+    }
+    # Xeshli fayllar: bir yil, o'zgarmas. Yo'q fayl uchun SPA fallback EMAS (404).
+    location /assets/ {
+        include snippets/azauto-security.conf;
+        include snippets/azauto-app-frame.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+    # Qolgan hamma narsa: statik fayl (manifest, ikonkalar, offline.html...) yoki SPA yo'li.
+    location / {
+        include snippets/azauto-security.conf;
+        include snippets/azauto-app-frame.conf;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri /index.html;
+    }
+}

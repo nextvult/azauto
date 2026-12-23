@@ -1,7 +1,7 @@
 import type { Job } from 'bullmq';
 import { sendNotification } from 'web-push';
 import { pushText, type PushPayload, type PushSubscribeBody, type PushType } from '@azauto/shared';
-import { env } from '../../config/env.js';
+import { env, webPushEnabled } from '../../config/env.js';
 import type { Actor } from '../../lib/actor.js';
 import { AppError } from '../../lib/errors.js';
 import { logger } from '../../lib/logger.js';
@@ -30,6 +30,9 @@ export interface WebPushSub {
 export type WebPushTransport = (sub: WebPushSub, body: string) => Promise<void>;
 
 const defaultTransport: WebPushTransport = async (sub, body) => {
+  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY || !env.VAPID_SUBJECT) {
+    throw new Error("Web Push o'chiq (VAPID kalitlari yo'q)");
+  }
   await sendNotification(sub, body, {
     TTL: 86_400,
     urgency: 'high',
@@ -64,8 +67,9 @@ export function registerPushSender(kind: 'FCM', sender: PushSender | null): void
 
 // --- Obunalar (3.17.3) ---
 
-export function getVapidPublicKey(): { publicKey: string } {
-  return { publicKey: env.VAPID_PUBLIC_KEY };
+/** VAPID kalitlari yo'q bo'lsa Web Push o'chiq: `publicKey: null` (xatosiz, F.16.8). */
+export function getVapidPublicKey(): { publicKey: string | null } {
+  return { publicKey: env.VAPID_PUBLIC_KEY ?? null };
 }
 
 export async function subscribePush(
@@ -134,6 +138,8 @@ async function sendPushEach(items: Array<{ userId: string; payload: PushPayload 
   const subsByUser = new Map<string, string[]>();
   for (const s of subs) {
     if (s.type === 'FCM' && !senders.has('FCM')) continue;
+    // Web Push o'chiq (VAPID yo'q) bo'lsa transport tashqi sozlangan bo'lmasa navbatga qo'yilmaydi.
+    if (s.type !== 'FCM' && !webPushEnabled && transport === defaultTransport) continue;
     subsByUser.set(s.userId, [...(subsByUser.get(s.userId) ?? []), s.id]);
   }
   const ts = Date.now();

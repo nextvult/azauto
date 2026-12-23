@@ -1,0 +1,15 @@
+# Docker build konteksti = repo ildizi (deploy/Dockerfile). Sirlar va katta/keraksiz narsalar kirmaydi.
+.git
+.claude
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+apps/api/data
+apps/api/src/generated
+docs
+tz
+*.log

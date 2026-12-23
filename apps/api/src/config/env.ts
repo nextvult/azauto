@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { z } from 'zod';
 
-// .env faqat development'da o'qiladi; production'da muhit o'zgaruvchilari tashqaridan beriladi.
+// `.env` mavjud bo'lsa o'qiladi (test'dan tashqari), lekin tashqaridan berilgan muhit o'zgaruvchilari
+// ustun (`loadEnvFile` ularni bosib o'tmaydi). Production'da (Docker) qiymatlar `env_file` orqali beriladi.
 if (process.env.NODE_ENV !== 'test' && existsSync('.env')) process.loadEnvFile('.env');
 
 const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
@@ -59,16 +60,29 @@ const envSchema = z.object({
     .string()
     .refine((s) => Buffer.byteLength(s, 'utf8') >= 32, { error: 'kamida 32 bayt' }),
   TEST_CHANNEL_ENABLED: bool.optional(),
-  // 3-modul (3.17.1, S.7): Web Push VAPID kalitlari. Yaratish: `pnpm vapid:generate`.
-  VAPID_PUBLIC_KEY: z
-    .string()
-    .refine((s) => base64UrlBytes(s) === 65, { error: '65 baytli base64url kalit' }),
-  VAPID_PRIVATE_KEY: z
-    .string()
-    .refine((s) => base64UrlBytes(s) === 32, { error: '32 baytli base64url kalit' }),
-  VAPID_SUBJECT: z
-    .string()
-    .regex(/^(mailto:|https:\/\/)\S+$/, { error: '`mailto:` yoki `https://` bilan boshlanadi' }),
+  // 3-modul (3.17.1, S.7): Web Push VAPID kalitlari (ixtiyoriy). Yaratish: `pnpm vapid:generate`.
+  // Uchalasi birga berilsa Web Push yoqiladi; hech biri berilmasa o'chiq (xatosiz). Qisman — xato.
+  VAPID_PUBLIC_KEY: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .refine((s) => base64UrlBytes(s) === 65, { error: '65 baytli base64url kalit' })
+      .optional(),
+  ),
+  VAPID_PRIVATE_KEY: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .refine((s) => base64UrlBytes(s) === 32, { error: '32 baytli base64url kalit' })
+      .optional(),
+  ),
+  VAPID_SUBJECT: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .regex(/^(mailto:|https:\/\/)\S+$/, { error: '`mailto:` yoki `https://` bilan boshlanadi' })
+      .optional(),
+  ),
   // 4-modul (4.13.3, 7.10.3): PDF dvigateli (Playwright + Chromium). Bo'lmasa Playwright o'zi
   // o'rnatgan Chromium ishlatiladi (`playwright install chromium`).
   PDF_CHROMIUM_PATH: z.string().min(1).optional(),
@@ -142,6 +156,10 @@ const envSchema = z.object({
   ENCRYPTION_KEYS_OLD: z.string().default(''),
 });
 
+function emptyToUndefined(v: unknown): unknown {
+  return typeof v === 'string' && v.trim() === '' ? undefined : v;
+}
+
 function base64UrlBytes(s: string): number {
   return /^[A-Za-z0-9_-]+$/.test(s) ? Buffer.from(s, 'base64url').length : -1;
 }
@@ -191,6 +209,16 @@ function loadEnv(): Env {
     );
     process.exit(1);
   }
+  // VAPID: uchalasi birga yoki hech biri (3.17.1). Qisman berilgan bo'lsa push jimgina buzilardi.
+  const vapidSet = [data.VAPID_PUBLIC_KEY, data.VAPID_PRIVATE_KEY, data.VAPID_SUBJECT].filter(
+    Boolean,
+  ).length;
+  if (vapidSet !== 0 && vapidSet !== 3) {
+    console.error(
+      "Muhit o'zgaruvchilari noto'g'ri:\n  VAPID_*: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY va VAPID_SUBJECT birga berilishi kerak (yoki uchalasi ham yo'q)",
+    );
+    process.exit(1);
+  }
   // --- 8-modul --- (S.7): do'kon kaliti xodim kalitidan boshqa bo'lishi shart.
   if (data.JWT_SHOP_SECRET && data.JWT_SHOP_SECRET === data.JWT_ACCESS_SECRET) {
     console.error(
@@ -202,6 +230,8 @@ function loadEnv(): Env {
 }
 
 export const env: Env = loadEnv();
+/** Web Push yoqilganmi (VAPID kalitlari to'liq berilgan). */
+export const webPushEnabled = Boolean(env.VAPID_PUBLIC_KEY);
 export const isTest = env.NODE_ENV === 'test';
 export const isProd = env.NODE_ENV === 'production';
 /** 2.10.5: standart — development va test'da yoqiq, production'da o'chiq. */

@@ -160,7 +160,7 @@ A.5.6. Qo'shimcha sarlavhalar (to'liq jadval S.2.13):
 |---|---|---|
 | `development` | `azauto_dev` | Lokal, parol `1` |
 | `test` | `azauto_test` | Testlar har ishga tushishda tozalanadi |
-| `production` | Har mijozga alohida | Docker image, `.env` mijozga xos |
+| `production` | Har mijozga alohida | Docker image, `.env` mijozga xos. Yo'riqnoma va fayllar: `deploy/` (Dockerfile, docker-compose, nginx, `deploy.sh`) |
 
 Env kalitlarining to'liq ro'yxati S.7 da. Ishga tushirishga tegishlilari: `INTEGRATIONS_MODE` (`live` | `sandbox` | `off`, tashqi xizmatlar rejimi) va `WORKER_QUEUES` (worker jarayoni qaysi navbatlarni oladi, standart `all`).
 

@@ -56,3 +56,14 @@ describe('env: TRUST_PROXY (0.6.4)', () => {
     expect(JSON.parse(run('true', 'test').stdout)).toBe(true);
   });
 });
+
+describe('env: VAPID ixtiyoriy (3.17.1)', () => {
+  const none = { VAPID_PUBLIC_KEY: '', VAPID_PRIVATE_KEY: '', VAPID_SUBJECT: '' };
+  it("hammasi bo'sh → server ishlaydi (Web Push o'chiq); qisman → ishga tushmaydi", () => {
+    expect(load(none).status).toBe(0);
+    const partial = load({ ...none, VAPID_SUBJECT: 'mailto:a@example.com' });
+    expect(partial.status).toBe(1);
+    expect(partial.stderr).toMatch(/VAPID_/);
+    expect(load({}).status).toBe(0);
+  });
+});
