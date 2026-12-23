@@ -9,7 +9,7 @@ import type {
 } from '@azauto/shared';
 
 // Javob turlari backend DTO'siga aynan mos: `apps/api/src/modules/tasks/core.ts` (`taskView`) va
-// `board.service.ts`. `packages/shared` da javob sxemalari yo'q (BACKENDGA-SOROVLAR №1), shuning
+// `board.service.ts`. `packages/shared` da javob sxemalari yo'q (docs/frontend-sorovlar.md №1), shuning
 // uchun vaqtincha shu yerda.
 
 /** `Task.autoLines` elementi (3.12.3): matn KOD ko'rinishida, frontend tarjima qiladi (A.4.10). */

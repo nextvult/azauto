@@ -1,6 +1,6 @@
 import type { Channel, DealStatus, Segment, StageRole } from '@azauto/shared';
 
-// Backend javob turlari (shared'da javob sxemalari yo'q — BACKENDGA-SOROVLAR №1).
+// Backend javob turlari (shared'da javob sxemalari yo'q — docs/frontend-sorovlar.md №1).
 // Manba: apps/api/src/modules/clients/{clients.list,clients.service,clients.admin,requests.service}.ts.
 // Sana maydonlari JSON'da ISO satr; `Decimal` maydonlar satr ("125000.00", A.4.5).
 

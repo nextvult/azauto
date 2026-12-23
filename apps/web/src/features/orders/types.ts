@@ -2,7 +2,7 @@
  * 4-modul javob turlari — backendga AYNAN mos (`apps/api/src/modules/sales/orders.core.ts`
  * `orderView`, `orders.service.ts` `listOrders`/`previewOrder`, `products.service.ts` `decorate`,
  * `wholesale.service.ts`, `invoices.service.ts`). Shared'da javob sxemalari yo'q
- * (BACKENDGA-SOROVLAR №1) — kelganda shu fayl `@azauto/shared` importiga almashadi.
+ * (docs/frontend-sorovlar.md №1) — kelganda shu fayl `@azauto/shared` importiga almashadi.
  * Pul — satr (`"125000.00"`), kurs — 4 xonali satr, son — satr (`"2"`).
  */
 import type {

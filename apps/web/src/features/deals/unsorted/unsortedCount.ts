@@ -7,7 +7,7 @@ import { fetchBoard } from '../api';
 import { dealKeys } from '../keys';
 
 // Menyudagi «Yangi kelganlar» sanog'i (tz/12 F.8.2: `board.unsortedCount` va `deal.created` /
-// `deal.accepted`). `GET /badges` da bu kalit hali yo'q (BACKENDGA-SOROVLAR), shuning uchun son
+// `deal.accepted`). `GET /badges` da bu kalit hali yo'q (docs/frontend-sorovlar.md), shuning uchun son
 // doska javobidan olinadi. Key «Yangi kelganlar» prefiksi ostida: navbatni o'zgartiradigan har
 // hodisa (`deals/realtime.ts` → `dealKeys.unsortedAll`) uni ham bekor qiladi; doskaning har
 // harakatida (bosqich, summa) esa qayta so'ralmaydi.

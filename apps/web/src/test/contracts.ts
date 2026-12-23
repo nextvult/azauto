@@ -1,6 +1,6 @@
 /**
  * Backend javoblarining Zod sxemalari — MSW handlerlari javobni shu bilan yasaydi/tekshiradi (F.15.0.2).
- * VAQTINCHA shu yerda: `packages/shared` da javob sxemalari yo'q (BACKENDGA-SOROVLAR.md №1).
+ * VAQTINCHA shu yerda: `packages/shared` da javob sxemalari yo'q (docs/frontend-sorovlar.md №1).
  * Shakl `apps/api/src/modules/{auth,settings,pipeline,clients}` kodidan aynan olingan.
  * Maydon sxemalari (`roleField`, `localeField`…) shared'dan — qayta yozilmaydi.
  */

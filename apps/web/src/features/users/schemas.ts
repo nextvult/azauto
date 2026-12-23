@@ -11,7 +11,7 @@ import {
 import { z } from 'zod';
 
 // Javob sxemalari VAQTINCHA shu yerda: `packages/shared` da javob sxemalari yo'q
-// (BACKENDGA-SOROVLAR №1). Shakl `apps/api/src/modules/users/users.service.ts` dagi
+// (docs/frontend-sorovlar.md №1). Shakl `apps/api/src/modules/users/users.service.ts` dagi
 // `userFullSelect` va `auth/session.service.ts` dagi `listOpenSessions` dan aynan olingan.
 // Maydon sxemalari (`roleField`, `localeField`…) shared'dan — qayta yozilmaydi.
 

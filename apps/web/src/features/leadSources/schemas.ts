@@ -9,7 +9,7 @@ import {
 import { z } from 'zod';
 
 // Javob sxemalari VAQTINCHA feature ichida: `packages/shared` da javob sxemalari yo'q
-// (BACKENDGA-SOROVLAR №1). Shakl `apps/api/src/modules/leads/leads.service.ts` dagi
+// (docs/frontend-sorovlar.md №1). Shakl `apps/api/src/modules/leads/leads.service.ts` dagi
 // `sourceSelect` dan aynan olingan; forma sxemasi shared'dagi `leadFormSchema`.
 
 /** `GET /lead-sources` qatori, `POST` (201) va `PATCH` javobi. */

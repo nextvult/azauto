@@ -1,7 +1,7 @@
 import type { BoardQuery, DealStatus, Segment } from '@azauto/shared';
 
 // Backend javob turlari (apps/api/src/modules/deals). Shared'da javob sxemalari yo'q
-// (BACKENDGA-SOROVLAR №1), shuning uchun backend DTO'siga aynan mos holda shu yerda.
+// (docs/frontend-sorovlar.md №1), shuning uchun backend DTO'siga aynan mos holda shu yerda.
 
 /** Doska filtri (URL'da saqlanadi): `boardQuery` (shared) bilan bir xil. */
 export type BoardFilters = Partial<BoardQuery>;

@@ -1,6 +1,6 @@
 # @azauto/web — CRM frontend
 
-React 19 + Vite + TypeScript (strict, ESM) + TanStack Query + React Router + i18next. Spetsifikatsiya: [`tz/12-frontend.md`](../../tz/12-frontend.md), ish qoidalari: [`FRONTEND.md`](../../FRONTEND.md), modullararo imzolar: [`src/SHARTNOMA.md`](src/SHARTNOMA.md).
+React 19 + Vite + TypeScript (strict, ESM) + TanStack Query + React Router + i18next. Spetsifikatsiya: [`tz/12-frontend.md`](../../tz/12-frontend.md), ish qoidalari: [`CLAUDE.md`](../../CLAUDE.md), modullararo imzolar: [`src/SHARTNOMA.md`](src/SHARTNOMA.md).
 
 ## Ishga tushirish
 

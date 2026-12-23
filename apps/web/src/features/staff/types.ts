@@ -1,7 +1,7 @@
 import { localeField, roleField } from '@azauto/shared';
 import { z } from 'zod';
 
-// Javob sxemasi VAQTINCHA shu yerda (shared'da javob sxemalari yo'q, BACKENDGA-SOROVLAR №1).
+// Javob sxemasi VAQTINCHA shu yerda (shared'da javob sxemalari yo'q, docs/frontend-sorovlar.md №1).
 // Shakl: `apps/api/src/modules/users/users.service.ts` `userFullSelect` (`users.read` bilan).
 export const staffUser = z
   .object({

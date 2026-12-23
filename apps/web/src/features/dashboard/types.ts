@@ -1,7 +1,7 @@
 import type { TaskType } from '@azauto/shared';
 
 // Ish stoli ishlatadigan backend javoblari (faqat kerakli maydonlar). Shared'da javob sxemalari
-// yo'q (BACKENDGA-SOROVLAR №1) — DTO'lar: tasks `taskView`/`board.service`, deals `board.service
+// yo'q (docs/frontend-sorovlar.md №1) — DTO'lar: tasks `taskView`/`board.service`, deals `board.service
 // card()/block()`, clients `clients.list`.
 
 /** `GET /tasks/board` va `/tasks/done` kartochkasi (tasks `taskView`). */

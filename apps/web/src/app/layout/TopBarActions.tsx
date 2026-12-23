@@ -49,7 +49,7 @@ function localDay(d: Date): string {
 }
 
 /**
- * Davomat (maket `.davomat`, manba 5-modul). Backendda davomat API HALI YO'Q (BACKENDGA-SOROVLAR) —
+ * Davomat (maket `.davomat`, manba 5-modul). Backendda davomat API HALI YO'Q (docs/frontend-sorovlar.md) —
  * NAMUNA rejim (D-01): blokda «Namuna» belgisi, toast va tasdiq matni serverga yozilmasligini aytadi.
  * Holat shu brauzerda (`storage` `attendance`) xodimga va kunga bog'lab saqlanadi — F5 dan keyin ham
  * qoladi, ertasi kuni yoki boshqa xodim kirsa boshlang'ich holat. «Keldim» → «Ishdaman · 09:12 |

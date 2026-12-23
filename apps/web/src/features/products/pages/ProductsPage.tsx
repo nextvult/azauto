@@ -50,7 +50,7 @@ export default function ProductsPage() {
 
 /**
  * «Import» (tayyor prays faylini yuklash) — faqat admin (01-hujjat, rollar jadvali). Alohida kalit
- * yo'q: `settings.manage` (BACKENDGA: `products.import` kaliti kerak).
+ * yo'q: `settings.manage` (docs/frontend-sorovlar.md: `products.import` kaliti kerak).
  */
 function ProductsHeader({ onExport, onImport }: { onExport?: () => void; onImport?: () => void }) {
   const { t } = useTranslation('products');

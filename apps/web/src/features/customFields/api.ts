@@ -12,7 +12,7 @@ import type { CustomField } from '@/app/bootQueries';
 // O'qish `useCustomFieldsQuery` (`@/app/bootQueries`, `?all=true`) orqali — kesh bitta.
 
 /**
- * Javob sxemasi VAQTINCHA shu yerda (shared'da javob sxemalari yo'q, BACKENDGA-SOROVLAR №1).
+ * Javob sxemasi VAQTINCHA shu yerda (shared'da javob sxemalari yo'q, docs/frontend-sorovlar.md №1).
  * Shakl `customFields.service.ts` dagi `FieldDef`.
  */
 const customFieldList = z

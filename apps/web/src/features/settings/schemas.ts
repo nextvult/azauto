@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 /**
  * `GET /settings` va `PATCH /settings` javobi (settings.service.ts `describe`).
- * VAQTINCHA feature ichida: shared'da javob sxemalari yo'q (BACKENDGA-SOROVLAR №1).
+ * VAQTINCHA feature ichida: shared'da javob sxemalari yo'q (docs/frontend-sorovlar.md №1).
  * Qiymat registr sxemasi bilan tekshiriladi — backend va frontend ajralsa darhol ko'rinadi (F.4.6).
  */
 export const settingItem = z

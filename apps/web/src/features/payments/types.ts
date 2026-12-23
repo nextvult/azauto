@@ -1,7 +1,7 @@
 import type { Currency, OrderStatus, RECEIPT_MATCHES, Segment } from '@azauto/shared';
 
 /**
- * To'lov cheklari (tz/06 4.11). Javob sxemasi shared'da yo'q (BACKENDGA-SOROVLAR №1), shuning uchun
+ * To'lov cheklari (tz/06 4.11). Javob sxemasi shared'da yo'q (docs/frontend-sorovlar.md №1), shuning uchun
  * tur backend `receipts.service.ts` `views()` javobiga AYNAN mos yozilgan. Pul — satr (`"300000.00"`).
  */
 export type ReceiptMatch = (typeof RECEIPT_MATCHES)[number];

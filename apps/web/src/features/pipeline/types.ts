@@ -1,7 +1,7 @@
 import { DISTRIBUTION_MODES, SEGMENTS } from '@azauto/shared';
 import { z } from 'zod';
 
-// Javob sxemalari VAQTINCHA shu yerda (`packages/shared` da javob sxemalari yo'q, BACKENDGA-SOROVLAR №1).
+// Javob sxemalari VAQTINCHA shu yerda (`packages/shared` da javob sxemalari yo'q, docs/frontend-sorovlar.md №1).
 // Shakl `apps/api/src/modules/distribution/distribution.service.ts` dagi `getDistribution` dan aynan.
 // `PipelineStage` turi `@/app/bootQueries` da (umumiy).
 

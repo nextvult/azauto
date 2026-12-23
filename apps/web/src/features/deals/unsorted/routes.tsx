@@ -5,7 +5,7 @@ import { page } from '@/app/router';
  * `router.tsx` dagi `featureRoutes` jadvaliga aynan qo'yiladigan qatorlar (asosiy sessiya ulaydi).
  * F.8.1: `/deals/unsorted` — kirgan xodim; menyu «Savdo» guruhida «Savdo» (30) dan keyin (35).
  * Menyu sanog'i: `badgeKey: 'dealsUnsorted'` (qiymat — `unsortedCount.ts`, app qatlami ulaydi). `leads.unsortedEnabled = false` bo'lsa punktni yashirish
- * hozircha mumkin emas (sozlama public emas, BACKENDGA-SOROVLAR); sahifa bo'sh ko'rinadi.
+ * hozircha mumkin emas (sozlama public emas, docs/frontend-sorovlar.md); sahifa bo'sh ko'rinadi.
  */
 export const unsortedRoutes: RouteObject[] = [
   {

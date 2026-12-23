@@ -11,7 +11,7 @@ import type {
   Segment,
 } from '@azauto/shared';
 
-// Backend javob turlari (shared'da faqat so'rov sxemalari bor — BACKENDGA-SOROVLAR №1).
+// Backend javob turlari (shared'da faqat so'rov sxemalari bor — docs/frontend-sorovlar.md №1).
 // Manba: apps/api/src/modules/conversations/{dto,inbox.service,presence,templates.service}.ts.
 // Sana maydonlari JSON'da ISO satr.
 

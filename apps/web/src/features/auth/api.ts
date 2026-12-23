@@ -15,7 +15,7 @@ export function useLoginMutation() {
 
 /**
  * `GET /auth/sessions` javobi (apps/api/src/modules/auth/session.service.ts `listOpenSessions`).
- * Javob sxemasi shared'da yo'q (BACKENDGA-SOROVLAR №1), shuning uchun tur shu yerda.
+ * Javob sxemasi shared'da yo'q (docs/frontend-sorovlar.md №1), shuning uchun tur shu yerda.
  */
 export type OwnSession = {
   id: string;

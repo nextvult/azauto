@@ -14,7 +14,7 @@ export default tseslint.config(
       'apps/api/prisma/migrations/**',
       // Parallel agentlarning vaqtinchalik worktree'lari (to'liq repo nusxalari).
       '.claude/**',
-      // Frontend o'z sozlamasi bilan tekshiriladi: apps/web/eslint.config.js (FRONTEND.md).
+      // Frontend o'z sozlamasi bilan tekshiriladi: apps/web/eslint.config.js (tz/12, F.2.2).
       'apps/web/**',
     ],
   },

@@ -16,7 +16,7 @@ Import yo'llari: `@/…` = `apps/web/src/…` (tsconfig `paths` + vite `resolve.
 
 | Agent           | Fayllar                                                                                                                                                                                                                                                                                                                                                                    |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Poydevorchi** | `package.json`, `tsconfig*.json`, `vite.config.ts`, `vitest.config.ts`, `eslint.config.js`, `index.html`, `.env.example`, `scripts/`, `src/vite-env.d.ts`, `src/ui/**`, `src/i18n/**`, `src/test/**` (`renderWithProviders.tsx` dan tashqari), `src/lib/{storage,debounce,format,useOnline,useIsMobile,hotkeys,uuid}.ts`, `HOLAT.md`, `README.md`, `BACKENDGA-SOROVLAR.md` |
+| **Poydevorchi** | `package.json`, `tsconfig*.json`, `vite.config.ts`, `vitest.config.ts`, `eslint.config.js`, `index.html`, `.env.example`, `scripts/`, `src/vite-env.d.ts`, `src/ui/**`, `src/i18n/**`, `src/test/**` (`renderWithProviders.tsx` dan tashqari), `src/lib/{storage,debounce,format,useOnline,useIsMobile,hotkeys,uuid}.ts`, `README.md` |
 | **API**         | `src/api/{client,errors,networkActivity,version}.ts`, `src/auth/{authStore,refresh,session,broadcast,jwt}.ts` + testlari                                                                                                                                                                                                                                                   |
 | **Query**       | `src/api/{queryClient,keys}.ts`, `src/lib/{infinite,useDebouncedValue,useSearchQuery}.ts`, `src/app/bootQueries.ts` + testlari                                                                                                                                                                                                                                             |
 | **Realtime**    | `src/realtime/**` + testlari                                                                                                                                                                                                                                                                                                                                               |
@@ -102,7 +102,7 @@ export function resetAppState(): void; // authStore.clear, segment, storage, tay
 //   fabrikalar: makeAdmin, makeStage, makeCustomField, makeSession, makeCompanySettings, apiErrorOf(code, details?, headers?)
 //   handlerlar: createAuthHandlers, refreshUnauthorized, createSettingsHandlers, createPipelineHandlers, createCustomFieldsHandlers, defaultStages
 //   brauzer muhiti: setOnline(bool), setViewportWidth(px), triggerIntersection(el, isIntersecting?), broadcastFromOtherTab(name, message)
-//   msw: http, HttpResponse, delay; contracts.ts (vaqtincha javob sxemalari: meResponse, loginResponse, …; BACKENDGA-SOROVLAR №1)
+//   msw: http, HttpResponse, delay; contracts.ts (vaqtincha javob sxemalari: meResponse, loginResponse, …; docs/frontend-sorovlar.md №1)
 // Standart handlerlar (setup da ulangan): POST /auth/refresh (200), GET /auth/me, POST /auth/login, POST /auth/logout (204),
 // GET /auth/sessions, GET /settings/public, GET /pipeline/stages, GET /custom-fields. Test `server.use(...)` bilan almashtiradi.
 ```
@@ -232,7 +232,7 @@ export function useMeQuery(): UseQueryResult<AuthUser, ApiError>;
 export function usePublicSettingsQuery(): UseQueryResult<PublicSettings, ApiError>;
 export function usePipelineStagesQuery(segment: Segment): UseQueryResult<PipelineStage[], ApiError>;
 export function useCustomFieldsQuery(): UseQueryResult<CustomField[], ApiError>; // `?all=true`: ikkala segment, key segmentdan mustaqil
-// Turlar (PublicSettings, PipelineStage, CustomField) shu faylda; shared'da javob sxemalari yo'q (BACKENDGA-SOROVLAR №1).
+// Turlar (PublicSettings, PipelineStage, CustomField) shu faylda; shared'da javob sxemalari yo'q (docs/frontend-sorovlar.md №1).
 ```
 
 ## Realtime agenti beradi
@@ -249,7 +249,7 @@ export function emitSegment(segment: Segment): void; // socket.emit('segment.set
 // (+) handshake: auth = { token, segment? } (SocketAuthPayload); LONG_DISCONNECT_MS = 10 s; AppSocket, SocketFactoryOptions turlari
 export function setSocketFactory(f: ((opts: SocketFactoryOptions) => AppSocket) | null): void; // test: createMockSocket
 
-// @/realtime/events    (+) SegmentSetAck = { ok: true; segment } | { ok: false; error: { code } }; SERVER_EVENT_NAMES; ClientEvents; ListenEvents/EmitEvents; hodisa nomlari S.4.2 bo'yicha (BACKENDGA-SOROVLAR №6) va payload turlari (S.4.2, F.6.2): export type ServerEvents = { 'session.revoked': { reason: string }; 'settings.updated': { keys: string[] }; 'deal.stage_changed': …; … }
+// @/realtime/events    (+) SegmentSetAck = { ok: true; segment } | { ok: false; error: { code } }; SERVER_EVENT_NAMES; ClientEvents; ListenEvents/EmitEvents; hodisa nomlari S.4.2 bo'yicha (docs/frontend-sorovlar.md №6) va payload turlari (S.4.2, F.6.2): export type ServerEvents = { 'session.revoked': { reason: string }; 'settings.updated': { keys: string[] }; 'deal.stage_changed': …; … }
 // @/realtime/registry
 export type RealtimeContext = {
   queryClient: QueryClient;
@@ -415,7 +415,7 @@ Slot registri moduli `resetForTests()` eksport qiladi.
 
 ### Menyu sanoqlari
 
-Marshrut `handle.nav.badgeKey` (masalan `tasksOverdue`, `conversationsUnread`, `unsortedCount`) → `useNavBadge(key)` (`app/navBadges.ts`). Store ko'p manbali: `setNavBadges(counts, source = 'badges')` — har manba o'z kalitlarini yozadi, boshqa manbaniki o'chmaydi; bo'sh obyekt manbani olib tashlaydi. Manbalar `app/layout/featureSlots.tsx` da (Shell ichida): `NavBadgesSync` (`notifications` `useBadges()` → `GET /badges`) va «Yangi kelganlar» soni (`unsortedCount`, `GET /deals/board` dan, vaqtincha; backend `/badges` kaliti kelguncha, BACKENDGA-SOROVLAR №44). Sidebar feature kodini import qilmaydi. 0 yoki yo'q kalit — belgi chizilmaydi.
+Marshrut `handle.nav.badgeKey` (masalan `tasksOverdue`, `conversationsUnread`, `unsortedCount`) → `useNavBadge(key)` (`app/navBadges.ts`). Store ko'p manbali: `setNavBadges(counts, source = 'badges')` — har manba o'z kalitlarini yozadi, boshqa manbaniki o'chmaydi; bo'sh obyekt manbani olib tashlaydi. Manbalar `app/layout/featureSlots.tsx` da (Shell ichida): `NavBadgesSync` (`notifications` `useBadges()` → `GET /badges`) va «Yangi kelganlar» soni (`unsortedCount`, `GET /deals/board` dan, vaqtincha; backend `/badges` kaliti kelguncha, docs/frontend-sorovlar.md №44). Sidebar feature kodini import qilmaydi. 0 yoki yo'q kalit — belgi chizilmaydi.
 
 ### `@/pwa` va `publicClient`
 
@@ -471,7 +471,7 @@ Marshrut `handle.nav.badgeKey` (masalan `tasksOverdue`, `conversationsUnread`, `
 
 ## Feature qo'shish tartibi (F7 va keyingilar)
 
-1. **Papka:** `src/features/<nom>/` — `routes.tsx`, `keys.ts`, `api.ts`/`queries.ts`, `types.ts`, `pages/`, kerak bo'lsa `realtime.ts`, `index.ts`, `testing/`. Boshqa feature'ni import qilmaydi. Javob sxemalari shared'da yo'q bo'lsa `types.ts` da vaqtincha (BACKENDGA-SOROVLAR №1).
+1. **Papka:** `src/features/<nom>/` — `routes.tsx`, `keys.ts`, `api.ts`/`queries.ts`, `types.ts`, `pages/`, kerak bo'lsa `realtime.ts`, `index.ts`, `testing/`. Boshqa feature'ni import qilmaydi. Javob sxemalari shared'da yo'q bo'lsa `types.ts` da vaqtincha (docs/frontend-sorovlar.md №1).
 2. **Marshrut:** `routes.tsx` da `page(() => import(...), handle)` qatorlari; shu qatorlarni `src/app/router.tsx` dagi `featureRoutes` ga (sozlama bo'limi bo'lsa `settingsChildren` ga, nisbiy yo'l) ko'chirish. `handle`: `title`, `permission`/`anyOf`, `segments`, `nav` (`group`, `order`, `icon`, kerak bo'lsa `badgeKey`), `listPath`. Menyu shu jadvaldan chiqadi.
 3. **Sozlama bo'limi:** `features/settings/sections.ts` ga qator (`SETTINGS_SECTIONS`); ruxsati marshrut bilan bir xil bo'lsin. Yangi ruxsat turi bo'lsa `SETTINGS_ANY_OF` ni yangilash.
 4. **Tekshiruv:** `routes.consistency.test.ts` ni ishga tushirish (farqni ushlaydi).

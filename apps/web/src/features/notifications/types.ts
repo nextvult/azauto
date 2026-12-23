@@ -1,5 +1,5 @@
 // Bildirishnoma va menyu sanoqlari javob turlari (backend 3.16.5, 3.19.1; `notifications.service.ts`
-// `listNotifications` va `badges.ts` `getBadges`). Shared'da javob sxemasi yo'q (BACKENDGA-SOROVLAR №1),
+// `listNotifications` va `badges.ts` `getBadges`). Shared'da javob sxemasi yo'q (docs/frontend-sorovlar.md №1),
 // shuning uchun shu yerda — backend DTO'siga aynan mos.
 import { SEGMENTS } from '@azauto/shared';
 import { z } from 'zod';
