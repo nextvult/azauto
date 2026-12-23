@@ -1,21 +1,19 @@
+import { loadTopBarSchemas } from './loadTopBarSchemas';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
-import { create } from 'zustand';
+import { api } from '@/api/client';
+import { errorMessage, isApiError } from '@/api/errors';
+import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { ShellIcon } from '@/app/layout/icons';
-import { onSessionEnd } from '@/auth/session';
-import { useAuthStore } from '@/auth/authStore';
 import { usePermission } from '@/auth/usePermission';
-import { storage } from '@/lib/storage';
-import { Button, Dialog, toast, VisuallyHidden } from '@/ui';
+import { i18n } from '@/i18n';
+import { formatDate } from '@/lib/format';
+import { Button, Dialog, toast } from '@/ui';
 
 // Yuqori paneldagi maket tugmalari (`.panel-ong`): «+ Buyurtma», davomat bloki, tizim holati
 // belgisi. `TopBar.slots` ga ulanadi (manba 3.2 tartibi).
-
-/** Hozirgi vaqt «09:12» (xodim brauzeri vaqti). */
-function hhmm(d: Date): string {
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-}
 
 /** «+ Buyurtma» (maket `#yangi-buyurtma-tugma`): yangi buyurtma sahifasi. ≤1280 px faqat ikonka. */
 export function OrderButton(): ReactNode {
@@ -43,91 +41,174 @@ export function OrderButton(): ReactNode {
   );
 }
 
-/** Mahalliy sana `YYYY-MM-DD` (xodim brauzeri vaqti). */
-function localDay(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/**
+ * `GET /attendance/me` kaliti. 5-modul feature'ining `staffKeys.me` bilan bir xil (app qatlami
+ * feature'ni import qilmaydi, F.3.1): `attendance.state` socket hodisasi (features/staff/realtime.ts)
+ * shu kalitni bekor qiladi.
+ */
+const ATTENDANCE_ME_KEY = ['staff', 'attendance-me'] as const;
+
+type CheckBody = { lat?: number; lng?: number; accuracyM?: number };
+
+/** Brauzer GPS (bir martalik). `null` — ruxsat yo'q yoki aniqlab bo'lmadi. */
+function readPosition(): Promise<GeolocationPosition | null> {
+  if (typeof navigator === 'undefined' || !('geolocation' in navigator))
+    return Promise.resolve(null);
+  return new Promise((resolve) =>
+    navigator.geolocation.getCurrentPosition(resolve, () => resolve(null), {
+      enableHighAccuracy: true,
+      timeout: 15_000,
+      maximumAge: 60_000,
+    }),
+  );
+}
+
+const toBody = (p: GeolocationPosition): CheckBody => ({
+  lat: p.coords.latitude,
+  lng: p.coords.longitude,
+  accuracyM: Math.round(p.coords.accuracy),
+});
+
+/** Joylashuv ruxsati AVVAL berilganmi (so'ralmaydi, 5.8.3). */
+async function geolocationGranted(): Promise<boolean> {
+  try {
+    if (!('permissions' in navigator) || !('geolocation' in navigator)) return false;
+    const st = await navigator.permissions.query({ name: 'geolocation' });
+    return st.state === 'granted';
+  } catch {
+    return false;
+  }
 }
 
 /**
- * Davomat (maket `.davomat`, manba 5-modul). Backendda davomat API HALI YO'Q (docs/frontend-sorovlar.md) —
- * NAMUNA rejim (D-01): blokda «Namuna» belgisi, toast va tasdiq matni serverga yozilmasligini aytadi.
- * Holat shu brauzerda (`storage` `attendance`) xodimga va kunga bog'lab saqlanadi — F5 dan keyin ham
- * qoladi, ertasi kuni yoki boshqa xodim kirsa boshlang'ich holat. «Keldim» → «Ishdaman · 09:12 |
- * Ketdim»; «Ketdim» tasdiq oynasidan keyin → «Qaytib keldim». API kelganda store so'rov/javobga
- * almashtiriladi (komponent o'zgarmaydi).
+ * Joylashuv ping'i (tz/07 5.8.3, manba 4.2): ruxsat avval berilgan bo'lsa, birinchi marta
+ * `attendance.ping.firstDelaySeconds` (8) dan keyin, keyin har `intervalMinutes` (10) daqiqada
+ * jimgina yuboriladi. Avtomatik so'rov — `X-User-Action: 0` (faollik emas, 5.7.2).
  */
-type AttendanceState = { status: 'out' | 'in' | 'left'; since: string | null };
-const useAttendanceStore = create<AttendanceState>(() => ({ status: 'out', since: null }));
-// Xavfsizlik (audit X-4): chiqishda/sessiya tugaganda tozalanadi — shu tabda boshqa xodim kirsa
-// oldingi xodimning «Ishdaman · 09:12» holati ko'rinmasin.
-onSessionEnd(() => {
-  useAttendanceStore.setState({ status: 'out', since: null });
-  storage.remove('attendance');
-});
-
-function loadAttendance(userId: string): AttendanceState {
-  const rec = storage.get('attendance');
-  if (!rec || rec.userId !== userId || rec.day !== localDay(new Date()))
-    return { status: 'out', since: null };
-  return { status: rec.status, since: rec.since };
+function useLocationPing(enabled: boolean): void {
+  const { data: settings } = usePublicSettingsQuery();
+  // Sozlama kelguncha ping boshlanmaydi (standart qiymat uchun zod sxemalarini erta yuklamaslik — F.16.9).
+  const cfg = settings?.['attendance.ping'];
+  const firstDelaySeconds = cfg?.firstDelaySeconds;
+  const intervalMinutes = cfg?.intervalMinutes;
+  useEffect(() => {
+    if (!enabled || firstDelaySeconds === undefined || intervalMinutes === undefined) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const tick = async () => {
+      if (stopped) return;
+      if (await geolocationGranted()) {
+        const pos = await readPosition();
+        if (pos && !stopped) {
+          const { pingBody } = await loadTopBarSchemas();
+          await api
+            .post('/attendance/ping', { body: pingBody.parse(toBody(pos)), userAction: false })
+            .catch(() => undefined);
+        }
+      }
+      if (!stopped) timer = setTimeout(() => void tick(), intervalMinutes * 60_000);
+    };
+    timer = setTimeout(() => void tick(), firstDelaySeconds * 1000);
+    return () => {
+      stopped = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [enabled, firstDelaySeconds, intervalMinutes]);
 }
 
-function saveAttendance(userId: string, status: 'in' | 'left', since: string): void {
-  useAttendanceStore.setState({ status, since });
-  storage.set('attendance', { userId, day: localDay(new Date()), status, since });
+/** 5-modul davomat xatosi → matn (`shell:attendance.errors.*`), qolgani umumiy (F.4.7). */
+function attendanceError(e: unknown): string {
+  if (isApiError(e)) {
+    const key = `shell:attendance.errors.${e.code}`;
+    const d = (e.details ?? {}) as { distanceM?: number };
+    if (i18n.exists(key)) return i18n.t(key, { distance: d.distanceM ?? '' });
+  }
+  return errorMessage(e);
 }
 
+/**
+ * Davomat (manba 05 § 4.3, tz/07 5.8.4, F.12.6): «Ishga keldim» / «● Ishdaman · 09:05 | Ketdim» /
+ * «Qaytib keldim». Holat serverdan (`GET /attendance/me`). Avval do'kon internetidan yuboriladi;
+ * server `ATTENDANCE_NOT_IN_ZONE` desa brauzer GPS'i so'raladi va qayta yuboriladi; GPS berilmasa
+ * «Do'kon internetida emassiz…». «Ketdim» — tasdiq oynasi bilan. Faqat `attendance.self` (admin yo'q).
+ */
 export function AttendanceControl(): ReactNode {
   const { t } = useTranslation('shell');
-  const { status, since } = useAttendanceStore();
-  const userId = useAuthStore((s) => s.user?.id ?? null);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  // Manba 01 § 2: admin davomat belgilamaydi — blok faqat `attendance.self` bilan (operator, optom).
+  const qc = useQueryClient();
   const allowed = usePermission('attendance.self');
-  useEffect(() => {
-    if (userId) useAttendanceStore.setState(loadAttendance(userId));
-  }, [userId]);
-  if (!allowed || !userId) return null;
-
-  const arrive = (message: string) => {
-    saveAttendance(userId, 'in', hhmm(new Date()));
-    toast.success(message);
-  };
-  const leave = () => {
-    const time = hhmm(new Date());
-    saveAttendance(userId, 'left', time);
-    setConfirmOpen(false);
-    toast.success(t('attendance.leftToast', { time }));
-  };
+  const { data: settings } = usePublicSettingsQuery();
+  // Sozlama kelguncha brauzer zonasi (ochiq sozlamalar boot'da yuklanadi — amalda darhol keladi).
+  const timeZone =
+    settings?.['company.timezone'] ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const me = useQuery({
+    queryKey: ATTENDANCE_ME_KEY,
+    queryFn: async ({ signal }) => {
+      const { attendanceMeResponse } = await loadTopBarSchemas();
+      return api.get('/attendance/me', { signal, schema: attendanceMeResponse });
+    },
+    staleTime: 30_000,
+    enabled: allowed,
+  });
+  const tracked = allowed && me.data?.tracked === true;
+  useLocationPing(tracked);
+  const check = useMutation({
+    mutationFn: async (kind: 'in' | 'out') => {
+      const { checkBody, attendanceMarkSchema } = await loadTopBarSchemas();
+      const send = (body: CheckBody) =>
+        api.post(`/attendance/check-${kind}`, {
+          body: checkBody.parse(body),
+          schema: attendanceMarkSchema,
+        });
+      try {
+        return await send({});
+      } catch (e) {
+        if (!isApiError(e) || e.code !== 'ATTENDANCE_NOT_IN_ZONE') throw e;
+        const pos = await readPosition();
+        if (!pos) throw e;
+        return send(toBody(pos));
+      }
+    },
+    meta: { silent: true },
+    onSuccess: (mark, kind) => {
+      const time = formatDate(mark.at, { locale: i18n.language, timeZone, style: 'time' });
+      toast.success(
+        kind === 'out'
+          ? t('attendance.leftToast', { time })
+          : me.data?.leftToday
+            ? t('attendance.backToast', { time })
+            : t('attendance.arrivedToast', { time }),
+      );
+    },
+    onError: (e) => toast.error(attendanceError(e)),
+    onSettled: () => qc.invalidateQueries({ queryKey: ATTENDANCE_ME_KEY }),
+  });
+  if (!tracked || !me.data) return null;
+  const { open, since, leftToday } = me.data;
+  const sinceTime = since
+    ? formatDate(since, { locale: i18n.language, timeZone, style: 'time' })
+    : '';
 
   return (
     <>
       <div
         className="attendance"
-        data-state={status}
+        data-state={open ? 'in' : leftToday ? 'left' : 'out'}
         role="group"
         aria-label={t('attendance.label')}
+        aria-busy={check.isPending || undefined}
       >
-        {/* D-01: API yo'q — holat faqat shu brauzerda; xodim aldanmasin. */}
-        <span
-          className="ui-badge attendance__sample"
-          data-tone="warning"
-          data-variant="outline"
-          title={t('attendance.sampleHint')}
-        >
-          {t('attendance.sample')}
-          <VisuallyHidden>: {t('attendance.sampleHint')}</VisuallyHidden>
-        </span>
-        {status === 'in' ? (
+        {open ? (
           <>
             <span className="attendance__status">
               <span className="attendance__dot" aria-hidden="true" />
               <span className="attendance__word">{t('attendance.working')} ·</span>{' '}
-              <b className="attendance__time">{since}</b>
+              <b className="attendance__time">{sinceTime}</b>
             </span>
             <button
               type="button"
               className="attendance__button"
+              disabled={check.isPending}
               onClick={() => setConfirmOpen(true)}
             >
               {t('attendance.leave')}
@@ -137,16 +218,11 @@ export function AttendanceControl(): ReactNode {
           <button
             type="button"
             className="attendance__button"
-            onClick={() =>
-              arrive(
-                status === 'left'
-                  ? t('attendance.backToast')
-                  : t('attendance.arrivedToast', { time: hhmm(new Date()) }),
-              )
-            }
+            disabled={check.isPending}
+            onClick={() => check.mutate('in')}
           >
             <ShellIcon name="check" />
-            {status === 'left' ? t('attendance.back') : t('attendance.arrive')}
+            {leftToday ? t('attendance.back') : t('attendance.arrive')}
           </button>
         )}
       </div>
@@ -157,11 +233,18 @@ export function AttendanceControl(): ReactNode {
         onClose={() => setConfirmOpen(false)}
         size="sm"
         title={t('attendance.confirmTitle')}
-        description={t('attendance.confirmText', { time: since ?? '' })}
+        description={sinceTime ? t('attendance.confirmText', { time: sinceTime }) : undefined}
         footer={
           <>
             <Button onClick={() => setConfirmOpen(false)}>{t('attendance.cancel')}</Button>
-            <Button variant="primary" onClick={leave}>
+            <Button
+              variant="primary"
+              disabled={check.isPending}
+              onClick={() => {
+                setConfirmOpen(false);
+                check.mutate('out');
+              }}
+            >
               {t('attendance.confirm')}
             </Button>
           </>
@@ -170,31 +253,5 @@ export function AttendanceControl(): ReactNode {
         {null}
       </Dialog>
     </>
-  );
-}
-
-/** Tizim holati sahifasi — belgi shu yerga olib boradi. */
-const SYSTEM_STATUS_PATH = '/control/system';
-
-/**
- * Tizim holati belgisi (maket `.tizim-belgi`). Ko'rinishi sahifa ruxsati bilan bir xil
- * (`analytics.read`). Tizim holati API hali yo'q: ogohlantirishlar soni ko'rsatilmaydi (soxta raqam
- * yo'q).
- */
-export function SystemStatusButton(): ReactNode {
-  const { t } = useTranslation('shell');
-  const navigate = useNavigate();
-  const allowed = usePermission('analytics.read');
-  if (!allowed) return null;
-  return (
-    <button
-      type="button"
-      className="system-status"
-      title={t('topbar.systemStatus')}
-      onClick={() => void navigate(SYSTEM_STATUS_PATH)}
-    >
-      <ShellIcon name="warning" />
-      <VisuallyHidden>{t('topbar.systemStatus')}</VisuallyHidden>
-    </button>
   );
 }

@@ -1,9 +1,18 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createSettingsHandlers, makeAdmin, makeCompanySettings, makeUser, server } from '@/test';
+import {
+  API,
+  createAttendanceHandlers,
+  createSettingsHandlers,
+  createSystemSummaryHandlers,
+  http,
+  HttpResponse,
+  makeAdmin,
+  makeCompanySettings,
+  makeUser,
+  server,
+} from '@/test';
 import { navParentOf } from '@/app/router';
-import { storage } from '@/lib/storage';
-import { forceLogout } from '@/auth/session';
 import { i18n } from '@/i18n';
 import { renderApp } from '@/test/renderWithProviders';
 
@@ -12,6 +21,29 @@ afterEach(() => {
 });
 
 const menu = () => screen.findByRole('navigation', { name: 'Asosiy menyu' });
+
+/** `POST /attendance/check-in|out` javobi (`attendanceMarkSchema`). */
+const markJson = (kind: 'IN' | 'OUT', at: string) => ({
+  id: '01a2a226-0000-7000-8000-000000000001',
+  userId: '01a2a226-0000-7000-8000-000000000002',
+  date: at.slice(0, 10),
+  at,
+  kind,
+  method: 'MANUAL_NETWORK',
+  deviceType: 'WEB',
+  ip: '127.0.0.1',
+  lat: null,
+  lng: null,
+  accuracyM: null,
+  distanceM: null,
+  locationId: null,
+  locationName: null,
+  comment: null,
+  createdById: null,
+  createdAt: at,
+  deletedAt: null,
+  deletedById: null,
+});
 
 describe('Yuqori panel: maket tugmalari', () => {
   it('«+ Buyurtma» yangi buyurtma sahifasini ochadi', async () => {
@@ -22,63 +54,78 @@ describe('Yuqori panel: maket tugmalari', () => {
     expect(router.state.location.state).toEqual({ from: '/settings' });
   });
 
-  it('D-01 davomat: namuna belgisi, halol matn; F5 dan keyin (shu kun, shu xodim) saqlanadi', async () => {
-    const user = makeUser();
-    const first = renderApp({ route: '/tasks', user });
-    const group = await screen.findByRole('group', { name: 'Davomat' });
-    expect(group).toHaveTextContent('Namuna');
-    await first.user.click(within(group).getByRole('button', { name: 'Keldim' }));
-    expect(await screen.findByText(/Keldingiz: \d\d:\d\d/)).toBeInTheDocument();
-    first.unmount();
-  });
-
-  it('D-01 davomat: F5 dan keyin storage dan tiklanadi — faqat shu xodim va shu kun', async () => {
-    const user = makeUser();
-    const d = new Date();
-    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    storage.set('attendance', { userId: user.id, day, status: 'in', since: '09:12' });
-    const a = renderApp({ route: '/tasks', user });
-    const g0 = await screen.findByRole('group', { name: 'Davomat' });
-    await waitFor(() => expect(g0).toHaveTextContent(/Ishdaman · 09:12/));
-    a.unmount();
-    // Kechagi yozuv — boshlang'ich holat
-    storage.set('attendance', { userId: user.id, day: '2000-01-01', status: 'in', since: '09:12' });
-    const b = renderApp({ route: '/tasks', user });
-    const g = await screen.findByRole('group', { name: 'Davomat' });
-    expect(await within(g).findByRole('button', { name: 'Keldim' })).toBeInTheDocument();
-    b.unmount();
-    // Chiqishda o'chadi (X-4)
-    storage.set('attendance', { userId: user.id, day, status: 'in', since: '09:12' });
-    act(() => forceLogout());
-  });
-
-  it('davomat: Keldim → «Ishdaman · HH:MM | Ketdim» → tasdiq → Qaytib keldim', async () => {
+  it('davomat: «Ishga keldim» → serverga check-in → «Ishdaman · HH:MM | Ketdim»', async () => {
+    let state = { tracked: true, zoneConfigured: true, open: false, leftToday: false } as Record<
+      string,
+      unknown
+    >;
+    const at = '2026-12-23T04:05:00.000Z';
+    server.use(
+      http.get(`${API}/attendance/me`, () => HttpResponse.json(state)),
+      http.post(`${API}/attendance/check-in`, () => {
+        state = { ...state, open: true, since: at };
+        return HttpResponse.json(markJson('IN', at), { status: 201 });
+      }),
+    );
     const { user } = renderApp({ route: '/tasks', user: makeUser() });
     const group = await screen.findByRole('group', { name: 'Davomat' });
-    await user.click(within(group).getByRole('button', { name: 'Keldim' }));
-    expect(group).toHaveTextContent(/Ishdaman · \d\d:\d\d/);
-    await user.click(within(group).getByRole('button', { name: 'Ketdim' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Ishni tugatasizmi?' });
-    await user.click(within(dialog).getByRole('button', { name: 'Ha, ketdim' }));
-    expect(await within(group).findByRole('button', { name: 'Qaytib keldim' })).toBeInTheDocument();
-    await user.click(within(group).getByRole('button', { name: 'Qaytib keldim' }));
+    expect(group).not.toHaveTextContent('Namuna');
+    await user.click(within(group).getByRole('button', { name: 'Ishga keldim' }));
+    expect(await screen.findByText(/Keldingiz: \d\d:\d\d/)).toBeInTheDocument();
+    await waitFor(() => expect(group).toHaveTextContent(/Ishdaman · \d\d:\d\d/));
     expect(within(group).getByRole('button', { name: 'Ketdim' })).toBeInTheDocument();
   });
 
-  it('davomat holati sessiya tugaganda tozalanadi (boshqa xodim kirsa eski holat ko`rinmaydi)', async () => {
-    // Oldingi testdan qolgan holat ham shu yo'l bilan tozalanadi (store modul darajasida).
-    renderApp({ route: '/tasks', user: makeUser() }).unmount();
-    act(() => forceLogout());
-    const first = renderApp({ route: '/tasks', user: makeUser() });
+  it('davomat: «Ketdim» tasdiq so`raydi → check-out → «Qaytib keldim»', async () => {
+    let state = {
+      tracked: true,
+      zoneConfigured: true,
+      open: true,
+      since: '2026-12-23T04:05:00.000Z',
+      leftToday: false,
+    } as Record<string, unknown>;
+    let outCalls = 0;
+    server.use(
+      http.get(`${API}/attendance/me`, () => HttpResponse.json(state)),
+      http.post(`${API}/attendance/check-out`, () => {
+        outCalls += 1;
+        state = { ...state, open: false, since: undefined, leftToday: true };
+        return HttpResponse.json(markJson('OUT', '2026-12-23T13:00:00.000Z'), { status: 201 });
+      }),
+    );
+    const { user } = renderApp({ route: '/tasks', user: makeUser() });
     const group = await screen.findByRole('group', { name: 'Davomat' });
-    await first.user.click(within(group).getByRole('button', { name: 'Keldim' }));
-    expect(group).toHaveTextContent(/Ishdaman/);
-    act(() => forceLogout());
-    first.unmount();
+    await user.click(await within(group).findByRole('button', { name: 'Ketdim' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Ishni tugatyapsizmi?' });
+    expect(outCalls).toBe(0);
+    await user.click(within(dialog).getByRole('button', { name: 'Ha, ketdim' }));
+    expect(await within(group).findByRole('button', { name: 'Qaytib keldim' })).toBeInTheDocument();
+    expect(outCalls).toBe(1);
+  });
+
+  it('davomat: do`kon internetida emas va GPS yo`q — tushunarli xato (5.8.4)', async () => {
+    server.use(
+      http.post(`${API}/attendance/check-in`, () =>
+        HttpResponse.json(
+          { error: { code: 'ATTENDANCE_NOT_IN_ZONE', message: 'x' } },
+          { status: 409 },
+        ),
+      ),
+    );
+    const { user } = renderApp({ route: '/tasks', user: makeUser() });
+    const group = await screen.findByRole('group', { name: 'Davomat' });
+    await user.click(within(group).getByRole('button', { name: 'Ishga keldim' }));
+    expect(
+      await screen.findByText("Do'kon internetida emassiz. Telefonda joylashuvga ruxsat bering"),
+    ).toBeInTheDocument();
+  });
+
+  it('davomat: rol kuzatilmasa (`tracked: false`) blok ko`rinmaydi', async () => {
+    server.use(...createAttendanceHandlers({ tracked: false }));
     renderApp({ route: '/tasks', user: makeUser() });
-    const again = await screen.findByRole('group', { name: 'Davomat' });
-    expect(within(again).getByRole('button', { name: 'Keldim' })).toBeInTheDocument();
-    expect(again).not.toHaveTextContent(/Ishdaman/);
+    await menu();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.queryByRole('group', { name: 'Davomat' })).not.toBeInTheDocument();
   });
 
   it('D-08: 403 — yuqori panel h1 va tab «Ruxsat yo`q», «Bosh sahifaga» havolasi bor', async () => {
@@ -94,10 +141,20 @@ describe('Yuqori panel: maket tugmalari', () => {
     expect(home.getAttribute('href')).not.toBe('/settings/users');
   });
 
-  it('tizim holati belgisi (`analytics.read`) tizim holati sahifasini ochadi', async () => {
+  it('tizim holati belgisi (`monitor.read`, muammo bo`lsa) soni bilan, /settings/system ni ochadi', async () => {
+    server.use(...createSystemSummaryHandlers({ overall: 'WARN', warn: 2 }));
     const { user, router } = renderApp({ route: '/settings', user: makeAdmin() });
-    await user.click(await screen.findByRole('button', { name: 'Tizim holati' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/control/system'));
+    const badge = await screen.findByRole('button', { name: 'Tizim holati: 2' });
+    expect(badge).toHaveTextContent('2');
+    await user.click(badge);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/system'));
+  });
+
+  it('tizim holati belgisi muammo bo`lmasa ko`rinmaydi (manba 01: 3.2)', async () => {
+    renderApp({ route: '/tasks', user: makeAdmin() });
+    await menu();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByRole('button', { name: /^Tizim holati/ })).not.toBeInTheDocument();
   });
 
   it('adminda davomat bloki yo`q (manba 01 § 2: admin davomat belgilamaydi)', async () => {
@@ -109,7 +166,7 @@ describe('Yuqori panel: maket tugmalari', () => {
   it("operatorda tizim holati belgisi yo'q", async () => {
     renderApp({ route: '/tasks', user: makeUser() });
     await menu();
-    expect(screen.queryByRole('button', { name: 'Tizim holati' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Tizim holati/ })).not.toBeInTheDocument();
   });
 });
 
@@ -120,7 +177,7 @@ describe('Menyu: maket tab-sahifalari (NAV_PARENTS)', () => {
     expect(nav.getByRole('group', { name: 'Shaxsiy' })).toBeInTheDocument();
     expect(nav.getByRole('link', { name: 'Mening oyligim' })).toHaveAttribute(
       'href',
-      '/payroll/my',
+      '/staff/payroll',
     );
   });
 
@@ -131,11 +188,10 @@ describe('Menyu: maket tab-sahifalari (NAV_PARENTS)', () => {
   });
 
   it('navParentOf: ildiz va ichki yo`llar prefiks bo`yicha', () => {
-    expect(navParentOf('/payroll')).toBe('/staff');
-    expect(navParentOf('/payroll/attendance')).toBe('/staff');
     expect(navParentOf('/products/abc/history')).toBeNull(); // o'zi menyu punkti
-    expect(navParentOf('/payrollx')).toBeNull();
-    expect(navParentOf('/dashboard/team')).toBeNull(); // menyu punkti o'zi prefiks — NavLink faol
+    expect(navParentOf('/staff/payroll')).toBeNull(); // o'zi menyu punkti (Shaxsiy)
+    expect(navParentOf('/payroll')).toBeNull(); // eski tab-sahifa olib tashlandi (F.8.2)
+    expect(navParentOf('/analytics')).toBeNull(); // o'zi menyu punkti
   });
 
   it('ichki marshrut (`/clients/:id`): menyuda ota punkt faol, yo`l «guruh › ota»', async () => {
@@ -157,33 +213,9 @@ describe('Menyu: maket tab-sahifalari (NAV_PARENTS)', () => {
 });
 
 describe('Ichki marshrutlar: sarlavha va yo`l (prefiks qoidasi)', () => {
-  it('/control — sarlavha o`z nomi («Nazorat»), menyuda Analitika faol', async () => {
-    renderApp({ route: '/control', user: makeAdmin() });
-    const link = within(await menu()).getByRole('link', { name: 'Analitika' });
-    await waitFor(() => expect(link).toHaveAttribute('aria-current', 'page'));
-    const own = i18n.t('control:title');
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(own));
-    expect(screen.getByRole('navigation', { name: 'Joylashuv' })).toHaveTextContent(
-      `${i18n.t('analytics:title')} › ${own}`,
-    );
-  });
-
-  it('/control/alerts — sarlavha «Nazorat», yo`lda ichki sahifa nomi', async () => {
-    renderApp({ route: '/control/alerts', user: makeAdmin() });
-    await menu();
-    await waitFor(() =>
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(i18n.t('control:title')),
-    );
-    expect(screen.getByRole('navigation', { name: 'Joylashuv' })).toHaveTextContent(
-      i18n.t('control:pages.alerts'),
-    );
-  });
-
   it.each([
-    ['/dashboard/team', 'Ish stoli', 'dashboard:pages.team'],
-    ['/analytics/sales', 'Analitika', 'analytics:pages.sales'],
+    ['/settings/system', 'Sozlamalar', 'settings:sections.system.title'],
     ['/tasks/done', 'Vazifalar', 'tasks:pages.done'],
-    ['/payroll/attendance', 'Xodimlar', 'payroll:tabs.attendance'],
   ])('%s — menyuda «%s» faol, yo`l oxirida sahifa nomi', async (route, menuName, titleKey) => {
     renderApp({ route, user: makeAdmin() });
     const link = within(await menu()).getByRole('link', { name: menuName });

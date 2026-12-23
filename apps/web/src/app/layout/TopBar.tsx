@@ -10,11 +10,11 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useLocation, useMatches, useNavigate } from 'react-router';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
-import { NotificationsSlot } from '@/app/layout/featureSlots';
+import { NotificationsSlot, SystemStatusSlot } from '@/app/layout/featureSlots';
 import { SearchResults } from '@/app/layout/globalSearch';
 import { ShellIcon } from '@/app/layout/icons';
 import { type SearchOption, useGlobalSearch } from '@/app/layout/useGlobalSearch';
-import { AttendanceControl, OrderButton, SystemStatusButton } from '@/app/layout/TopBarActions';
+import { AttendanceControl, OrderButton } from '@/app/layout/TopBarActions';
 import { UserMenu } from '@/app/layout/UserMenu';
 import { pageCrumbsOf, type RouteHandle, topbarHeadingOf, useNavItems } from '@/app/router';
 import { useMenuCollapsed } from '@/app/preferences';
@@ -44,7 +44,7 @@ export type TopBarSlotName = 'order' | 'attendance' | 'systemStatus' | 'notifica
 const SLOTS: Record<TopBarSlotName, ComponentType | null> = {
   order: OrderButton, // «+ Buyurtma» → `/orders/new` (maket)
   attendance: AttendanceControl, // davomat bloki (API yo'q — tab xotirasida, `TopBarActions.tsx`)
-  systemStatus: SystemStatusButton, // tizim holati belgisi (admin) → Ish stolidagi blok
+  systemStatus: SystemStatusSlot, // tizim holati belgisi (admin, faqat muammo bo'lsa) → /settings/system (lazy)
   notifications: NotificationsSlot, // bildirishnoma qo'ng'irog'i — 3-modul (lazy)
 };
 const SLOT_ORDER: readonly TopBarSlotName[] = [
@@ -107,7 +107,7 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
   const { data: publicSettings } = usePublicSettingsQuery();
   const companyName = publicSettings?.['company.name'];
   const searchRef = useRef<HTMLInputElement>(null);
-  // D-02: global qidiruv — sahifalar va mijozlar (`globalSearch.tsx`); Ctrl+K, ↑/↓, Enter, Esc (F.12.4).
+  // Global qidiruv — mijozlar va buyurtmalar (`GET /search`, `globalSearch.tsx`); Ctrl+K, ↑/↓, Enter, Esc (F.12.4).
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(-1);
@@ -115,12 +115,8 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
   const listboxId = `${searchId}-results`;
   const search = useGlobalSearch(query, focused);
   const panelOpen = focused && query.trim().length > 0;
-  // Qo'lda tanlanmagan bo'lsa — birinchi natija (sahifa/mijoz), faqat «Barcha mijozlar» bo'lsa — o'sha.
-  const firstHit = search.options.findIndex(
-    (o) => o.kind === 'page' || (o.kind === 'client' && !search.stale),
-  );
-  const defaultIndex =
-    firstHit >= 0 ? firstHit : search.options.findIndex((o) => o.kind === 'allClients');
+  // Qo'lda tanlanmagan bo'lsa — birinchi natija (F.12.4), ro'yxat joriy so'zniki bo'lsa.
+  const defaultIndex = search.options.length > 0 && !search.stale ? 0 : -1;
   const activeIndex = active >= 0 ? active : defaultIndex;
   const activeOption = activeIndex >= 0 ? search.options[activeIndex] : undefined;
 
@@ -149,9 +145,9 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
     }
   };
 
-  const pick = (o: Pick<SearchOption, 'path'>) => {
+  const pick = (o: SearchOption) => {
     closeSearch(searchRef.current);
-    void navigate(o.path);
+    void navigate(o.path, o.kind === 'order' && o.state ? { state: o.state } : undefined);
   };
 
   const onSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -168,11 +164,8 @@ export function TopBar({ onOpenAccount }: { onOpenAccount?: () => void }): React
       const q = query.trim();
       if (!q) return;
       e.preventDefault();
-      // Ajratilgan band (standart — birinchi natija); hech narsa mos kelmasa — mijozlar ro'yxati shu so'z bilan.
-      const target =
-        activeOption ??
-        (search.canSearchClients ? { path: `/clients?q=${encodeURIComponent(q)}` } : undefined);
-      if (target) pick(target);
+      // Ajratilgan band (standart — birinchi natija, F.12.4).
+      if (activeOption) pick(activeOption);
       return;
     }
     if (e.key !== 'Escape') return;
