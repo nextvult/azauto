@@ -17,6 +17,13 @@ import { loadNamespaces } from '@/i18n';
 // | Chat sarlavhasi murojaat amallari (conv.)     | deals `DealQuickActions` (manba 2.1)              |
 // | Mijozlar ro'yxati ommaviy amallari (clients)  | tasks `BulkTaskButton` (`tasks.bulk`, 3.9)         |
 // | TopBar qo'ng'irog'i, menyu sanoqlari (app)    | notifications — `layout/featureSlots.tsx`          |
+// | Doska kartochkasi zanjir qadami (deals)       | automation `ChainStep` (6.6.3, F.8.2)              |
+// | Vazifa kartochkasi «SMS eslatma» (tasks)      | automation `ReminderSmsAction` (6.6.16)            |
+// | Mijoz kartasi automation (clients)            | automation `ClientAutomationBlock` (6.7)           |
+// | Mijoz kartasi shopAccount (clients)           | shop `ShopAccountPanel` (8.3.1)                    |
+// | Chat yozish maydoni AI tugmalari (conv.)      | integrations `ComposerAi` ✨ 📝 🔎 (2.15.1, 9.12.6) |
+// | Chat xabari ostida (conv.)                    | integrations `MessageAssist` 📝 🤖 🎯 (9.11, 9.13)  |
+// | Mijoz kartasi telephony (clients)             | integrations `ClientCall` 📞 (9.10.5, 9.10.6)      |
 
 /** Slot ichidagi matnlar xom kalit bo'lib miltillamasin: namespace komponent bilan birga. */
 const ns = (list: string[]) => loadNamespaces(list).catch(() => undefined);
@@ -167,6 +174,61 @@ export const FEATURE_WIRING: readonly FeatureRealtimeLoader[] = [
     return slots.registerChatDealActions(deals.DealQuickActions);
   },
 
+  // 6-modul: doska kartochkasida «Qayta aloqa» qadami (6.6.3), vazifa oynasida «SMS eslatma»
+  // (6.6.16, faqat «Xariddan keyingi aloqa»), mijoz kartasida «Avtomatika» bloki (6.7).
+  async () => {
+    const [board, tasks, card] = await Promise.all([
+      import('@/features/deals/board/slots'),
+      import('@/features/tasks'),
+      import('@/features/clients/card/slotRegistry'),
+    ]);
+    const automation = Promise.all([import('@/features/automation'), ns(['automation'])]).then(
+      ([m]) => m,
+    );
+    automation.catch(() => undefined);
+    const Chain = lazySlot(async () => (await automation).ChainStep, null);
+    const Sms = lazySlot(async () => (await automation).ReminderSmsAction, null);
+    const offs = [
+      board.registerBoardSlots({
+        ChainStep: function BoardChainStep({ card: c }) {
+          return <Chain dealId={c.dealId} />;
+        },
+      }),
+      tasks.registerTaskCardAction((task) =>
+        task.autoKind === 'PURCHASE_REMINDER' ? <Sms taskId={task.id} /> : null,
+      ),
+      card.registerClientCardSlot(
+        'automation',
+        lazySlot(async () => {
+          const m = await automation;
+          return function CardAutomation({ clientId }: ClientCardSlotProps) {
+            return <m.ClientAutomationBlock clientId={clientId} />;
+          };
+        }, null),
+      ),
+    ];
+    return () => {
+      for (const off of offs) off();
+    };
+  },
+
+  // 8-modul: optom mijozning do'kon hisobi (mijoz kartasi «Do'kon» tabi, 8.3.1).
+  async () => {
+    const card = await import('@/features/clients/card/slotRegistry');
+    return card.registerClientCardSlot(
+      'shopAccount',
+      lazySlot(async () => {
+        const [m] = await Promise.all([import('@/features/shop'), ns(['shop'])]);
+        return function CardShopAccount({
+          clientId,
+          segment,
+        }: ClientCardSlotProps & { segment: 'RETAIL' | 'WHOLESALE' }) {
+          return <m.ShopAccountPanel clientId={clientId} segment={segment} />;
+        };
+      }, null),
+    );
+  },
+
   // Mijozlar ro'yxati: ommaviy «Vazifa qo'yish».
   async () => {
     const [bulk, tasks] = await Promise.all([
@@ -179,5 +241,50 @@ export const FEATURE_WIRING: readonly FeatureRealtimeLoader[] = [
       permission: 'tasks.bulk',
       Component: tasks.BulkTaskButton,
     });
+  },
+
+  // 9-modul: chatdagi AI tugmalari va ovoz/qo'ng'iroq ostidagi bloklar, kartadagi qo'ng'iroq.
+  async () => {
+    const [slots, card] = await Promise.all([
+      import('@/features/conversations/chat/slots'),
+      import('@/features/clients/card/slotRegistry'),
+    ]);
+    const chunk = Promise.all([import('@/features/integrations/chat'), ns(['integrations'])]).then(
+      ([m]) => m,
+    );
+    chunk.catch(() => undefined);
+    const Ai = lazySlot(async () => (await chunk).ComposerAi, null);
+    const Assist = lazySlot(async () => (await chunk).MessageAssist, null);
+    const Call = lazySlot(async () => (await chunk).ClientCall, null);
+    const offs = [
+      slots.registerChatComposerTools(Ai),
+      slots.registerChatMessageExtra(function ChatMessageAssist({
+        message: m,
+        transcriberAvailable,
+      }) {
+        const payload = m.payload;
+        return (
+          <Assist
+            messageId={m.id}
+            type={m.type}
+            hasFile={!!m.file}
+            callId={typeof payload.callId === 'string' ? payload.callId : null}
+            ownerId={
+              typeof payload.answeredById === 'string'
+                ? payload.answeredById
+                : (m.author?.id ?? null)
+            }
+            transcript={m.transcript}
+            transcriberAvailable={transcriberAvailable}
+          />
+        );
+      }),
+      card.registerClientCardSlot('telephony', function CardTelephony({ clientId }) {
+        return <Call clientId={clientId} />;
+      }),
+    ];
+    return () => {
+      for (const off of offs) off();
+    };
   },
 ];

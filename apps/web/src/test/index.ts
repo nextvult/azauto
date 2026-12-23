@@ -22,7 +22,10 @@ export {
   createPipelineHandlers,
   createCustomFieldsHandlers,
   createBadgesHandlers,
+  createAttendanceHandlers,
   createUnsortedCountHandlers,
+  createDashboardHandlers,
+  createSystemSummaryHandlers,
   defaultStages,
 } from './handlers';
 export { createTestQueryClient } from './queryClient';

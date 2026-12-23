@@ -1,8 +1,9 @@
 import type { Permission } from '@azauto/shared';
 import { useMemo } from 'react';
 import { createBrowserRouter, type RouteObject } from 'react-router';
+import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { checkAccess, type AccessContext } from '@/app/guards/access';
-import { HomeRedirect, RequireAnonymous, RequireAuth } from '@/app/guards/RequireAuth';
+import { RequireAnonymous, RequireAuth } from '@/app/guards/RequireAuth';
 import { StatusLayout } from '@/app/guards/StatusLayout';
 import { AuthLayout } from '@/app/layout/AuthLayout';
 import { Shell } from '@/app/layout/Shell';
@@ -25,31 +26,28 @@ export { page };
 export type { NavGroup, RouteHandle };
 
 /**
- * Bosh sahifa (F.16.11, maket): kirgandan keyin Ish stoli (ruxsat kaliti yo'q — har CRM xodimi
- * ochadi). Ruxsat yoki segment yo'l bermasa — `homePathFor`: menyudagi birinchi ochiq punkt.
+ * Bosh sahifa (F.16.11, tz/09 7.5): kirgandan keyin Ish stoli `/` (`dashboard.read` — har CRM
+ * roli). Ruxsat yoki segment yo'l bermasa — `homePathFor`: menyudagi birinchi ochiq punkt.
  */
-export const HOME_PATH = '/dashboard';
+export const HOME_PATH = '/';
 
 /**
- * Menyu faolligi va yo'l satri umumiy qoida bilan (prefiks): `/a/b…` (masalan `/dashboard/team`,
+ * Menyu faolligi va yo'l satri umumiy qoida bilan (prefiks): `/a/b…` (masalan `/tasks/done`,
  * `/clients/:id/cars`) ochiq bo'lsa menyudagi `/a` faol (`NavLink`), yo'l «guruh › ota › sahifa»
  * (`TopBar` eng uzun mos menyu punktini oladi) — ichki marshrutlar ro'yxatga yozilmaydi.
  * Bu jadval faqat menyuda punkti yo'q va boshqa punkt PREFIKSI bo'lmagan ildiz sahifalar uchun
- * (maketda boshqa sahifaning tabi, `data-menyu`); ularning ichki yo'llari ham shu qoida bilan. Oylik va
- * davomat — Xodimlar tabi, Xodim nazorati — Analitika tabi.
+ * (maketda boshqa sahifaning tabi, `data-menyu`); ularning ichki yo'llari ham shu qoida bilan.
+ * Hozir bunday sahifa yo'q.
  */
-export const NAV_PARENTS: Readonly<Record<string, string>> = {
-  '/payroll': '/staff',
-  '/control': '/analytics',
-};
+export const NAV_PARENTS: Readonly<Record<string, string>> = {};
 
 /**
  * Tab-sahifalardan qaysilarining `<h1>` i ota sahifa nomi EMAS, o'z ildiz sahifasining nomi (maket
- * `data-sarlavha`): Oylik → «Xodimlar», lekin Nazorat → «Nazorat».
+ * `data-sarlavha`). Hozir bo'sh.
  */
-export const NAV_PARENT_OWN_HEADING: ReadonlySet<string> = new Set(['/control']);
+export const NAV_PARENT_OWN_HEADING: ReadonlySet<string> = new Set<string>();
 
-/** Yo'l `NAV_PARENTS` dagi sahifa (yoki uning ichki yo'li) bo'lsa — o'sha ildiz yo'l (`/control`). */
+/** Yo'l `NAV_PARENTS` dagi sahifa (yoki uning ichki yo'li) bo'lsa — o'sha ildiz yo'l. */
 export function navParentRootOf(pathname: string): string | null {
   for (const path of Object.keys(NAV_PARENTS)) {
     if (pathname === path || pathname.startsWith(`${path}/`)) return path;
@@ -75,7 +73,7 @@ export function navParentOf(pathname: string): string | null {
 //   sales:  30 Savdo, 40 Buyurtmalar, 50 To'lovlar, 60 Tovar bazasi
 //   manage: 100 Xodimlar, 105 Mening oyligim (faqat admin bo'lmaganlarga), 110 Analitika,
 //           120 Sozlamalar
-// Menyuda yo'q (maketda tab): Oylik va davomat, Xodim nazorati — `NAV_PARENTS`.
+// Menyuda yo'q (maketda tab): Xodim nazorati — `NAV_PARENTS`. Oylik, Davomat, Jadval — `/staff` tablari.
 // Katalog (FMSI), Pochta hisoblash, Kuryer va usta — foydalanuvchi qarori bilan olib tashlandi
 // (2026-12-16); Tovar bazasi o'shanda Katalog tabidan menyu punktiga aylandi.
 //
@@ -84,11 +82,12 @@ export function navParentOf(pathname: string): string | null {
 //     Bajarilganlar, Mijozlar (+ karta), Bildirishnomalar
 //   `orders.create` (admin, operator, optom): Buyurtmalar, Yangi buyurtma
 //   `receipts.manage` (tz/06 4.20): To'lovlar
-//   `users.read` (admin): Xodimlar, Ish jadvali
-//   `payroll.readAll` | `attendance.self`: Oylik (admin bo'lmaganni `/payroll/my` ga o'tkazadi),
-//     Mening oyligim; `attendance.manage` (admin): Davomat; `payroll.readAll` (admin): Yopilgan oylar
+//   `dashboard.team` | `payroll.readAll` | `attendance.manage` | `schedule.manage` (admin): Xodimlar
+//   `payroll.readOwn` + `attendance.self` (oylik oladigan rollar, admin emas): Mening oyligim
 //   `tasks.readAll` (admin): Vazifalar › Jamoa
-//   `analytics.read` (admin): Analitika va Nazorat (+ ichki); Aralashuvlar — `+ interventions.read`
+//   `dashboard.read` (hamma CRM roli): Ish stoli (`/`, tz/09 7.5)
+//   `analytics.read` (admin): Analitika (bitta sahifa, tz/09 7.3)
+//   `monitor.read` (admin): Sozlamalar › Tizim holati; `backup.read` (admin): Ma'lumot va tiklash
 //   Sozlamalar: `SETTINGS_ANY_OF` (bo'limlar ruxsatlari birlashmasi; amalda admin)
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -104,6 +103,13 @@ export const SETTINGS_ANY_OF: Permission[] = [
   'audit.read',
   'interventions.read',
   'templates.manage',
+  'monitor.read',
+  'backup.read',
+  'automation.manage',
+  'automation.read',
+  'integrations.manage',
+  'telephony.devices.manage',
+  'coach.readAll',
 ];
 
 const settingsChildren: RouteObject[] = [
@@ -147,6 +153,22 @@ const settingsChildren: RouteObject[] = [
     ...page(() => import('@/features/users/pages/UsersPage'), {
       title: 'users:title',
       permission: 'users.manage',
+    }),
+  },
+  // features/staff (5.6.1 Davomat zonasi, manba 5.5 Oylik stavkalari)
+  {
+    path: 'attendance',
+    ...page(() => import('@/features/staff/pages/AttendanceZonePage'), {
+      title: 'staff:zone.title',
+      permission: 'settings.manage',
+    }),
+  },
+  {
+    path: 'payroll',
+    ...page(() => import('@/features/staff/pages/PayrollRatesPage'), {
+      title: 'payroll:rates.title',
+      permission: 'settings.manage',
+      namespaces: ['staff'],
     }),
   },
   // features/audit
@@ -203,29 +225,143 @@ const settingsChildren: RouteObject[] = [
       permission: 'templates.manage',
     }),
   },
+  // features/settings: 7-modul (tz/09 7.7–7.10; manba 01: 4.7, 4.21, 6, 7; 06: 3.9)
+  {
+    path: 'system',
+    ...page(() => import('@/features/settings/pages/SystemStatusPage'), {
+      title: 'settings:sections.system.title',
+      permission: 'monitor.read',
+      namespaces: ['monitor'],
+    }),
+  },
+  {
+    path: 'backup',
+    ...page(() => import('@/features/settings/pages/BackupPage'), {
+      title: 'settings:sections.backup.title',
+      permission: 'backup.read',
+      namespaces: ['monitor'],
+      desktopOnly: true,
+    }),
+  },
+  {
+    path: 'rules-book',
+    ...page(() => import('@/features/settings/pages/RulesBookPage'), {
+      title: 'settings:sections.rulesBook.title',
+      permission: 'settings.manage',
+    }),
+  },
+  // features/automation (6-modul, F.8.2; tz/08 6.7)
+  {
+    path: 'auto-messages',
+    ...page(() => import('@/features/automation/pages/AutoMessagesPage'), {
+      title: 'automation:autoMessages.title',
+      permission: 'automation.manage',
+    }),
+  },
+  {
+    path: 'reminders',
+    ...page(() => import('@/features/automation/pages/RemindersPage'), {
+      title: 'automation:reminders.title',
+      permission: 'settings.manage',
+    }),
+  },
+  {
+    path: 'automation',
+    ...page(() => import('@/features/automation/pages/AutomationRulesPage'), {
+      title: 'automation:title',
+      permission: 'automation.read',
+    }),
+  },
+  // features/shop (8-modul, tz/10 8.7, 8.3.3)
+  {
+    path: 'shop',
+    ...page(() => import('@/features/shop/pages/ShopSettingsPage'), {
+      title: 'shop:settings.title',
+      permission: 'settings.manage',
+    }),
+  },
+  // features/integrations (9-modul, F.8.2; manba 01-4 «Kanallar va AI»)
+  {
+    path: 'channels/telegram',
+    ...page(() => import('@/features/integrations/pages/TelegramPage'), {
+      title: 'integrations:title.telegram',
+      permission: 'integrations.manage',
+      desktopOnly: true,
+    }),
+  },
+  {
+    path: 'channels/telegram-accounts',
+    ...page(() => import('@/features/integrations/pages/TelegramAccountsPage'), {
+      title: 'integrations:title.telegramAccounts',
+      permission: 'integrations.manage',
+      desktopOnly: true,
+    }),
+  },
+  {
+    path: 'channels/whatsapp',
+    ...page(() => import('@/features/integrations/pages/WhatsappPage'), {
+      title: 'integrations:title.whatsapp',
+      permission: 'integrations.manage',
+      desktopOnly: true,
+    }),
+  },
+  {
+    path: 'channels/instagram',
+    ...page(() => import('@/features/integrations/pages/InstagramPage'), {
+      title: 'integrations:title.instagram',
+      permission: 'integrations.manage',
+      desktopOnly: true,
+    }),
+  },
+  {
+    path: 'channels/messenger',
+    ...page(() => import('@/features/integrations/pages/MessengerPage'), {
+      title: 'integrations:title.messenger',
+      permission: 'integrations.manage',
+      desktopOnly: true,
+    }),
+  },
+  {
+    path: 'channels/sms',
+    ...page(() => import('@/features/integrations/pages/SmsPage'), {
+      title: 'integrations:title.sms',
+      permission: 'integrations.manage',
+      desktopOnly: true,
+    }),
+  },
+  {
+    path: 'phone',
+    ...page(() => import('@/features/integrations/pages/PhonePage'), {
+      title: 'integrations:title.phone',
+      permission: 'telephony.devices.manage',
+    }),
+  },
+  {
+    path: 'ai',
+    ...page(() => import('@/features/integrations/pages/AiPage'), {
+      title: 'integrations:title.ai',
+      permission: 'integrations.manage',
+      desktopOnly: true,
+    }),
+  },
+  {
+    path: 'stt',
+    ...page(() => import('@/features/integrations/pages/SttPage'), {
+      title: 'integrations:title.stt',
+      permission: 'integrations.manage',
+      desktopOnly: true,
+    }),
+  },
+  {
+    path: 'coach',
+    ...page(() => import('@/features/integrations/pages/CoachPage'), {
+      title: 'integrations:title.coach',
+      permission: 'coach.readAll',
+    }),
+  },
 ];
 
 const featureRoutes: RouteObject[] = [
-  // features/dashboard
-  {
-    path: 'dashboard',
-    ...page(() => import('@/features/dashboard/pages/DashboardPage'), {
-      title: 'dashboard:title',
-      nav: { group: 'main', order: 10, icon: 'dashboard', label: 'nav:dashboard' },
-    }),
-  },
-  {
-    path: 'dashboard/team',
-    ...page(() => import('@/features/dashboard/pages/DashboardTeamPage'), {
-      title: 'dashboard:pages.team',
-    }),
-  },
-  {
-    path: 'dashboard/stats',
-    ...page(() => import('@/features/dashboard/pages/DashboardStatsPage'), {
-      title: 'dashboard:pages.stats',
-    }),
-  },
   // features/conversations
   {
     path: 'inbox',
@@ -287,6 +423,21 @@ const featureRoutes: RouteObject[] = [
       permission: 'orders.create',
       listPath: '/orders',
       namespaces: ['orders'],
+    }),
+  },
+  // features/shop (8-modul xodim tomoni, tz/10 8.3.7)
+  {
+    path: 'shop-orders',
+    ...page(() => import('@/features/shop/pages/ShopOrdersPage'), {
+      title: 'shop:orders.title',
+      permission: 'shop.orders',
+      nav: {
+        group: 'sales',
+        order: 55,
+        icon: 'store',
+        label: 'nav:shop',
+        requiresSetting: 'shop.enabled',
+      },
     }),
   },
   // features/payments
@@ -361,58 +512,29 @@ const featureRoutes: RouteObject[] = [
       namespaces: ['clients', 'clientCard'],
     }),
   },
-  // features/staff
+  // features/staff (5-modul: Xodimlar va Mening oyligim, F.8.2)
   {
     path: 'staff',
     ...page(() => import('@/features/staff/pages/StaffPage'), {
       title: 'staff:title',
-      permission: 'users.read',
+      anyOf: ['dashboard.team', 'payroll.readAll', 'attendance.manage', 'schedule.manage'],
       nav: { group: 'manage', order: 100, icon: 'users', label: 'nav:staff' },
+      namespaces: ['payroll'],
     }),
   },
   {
-    path: 'staff/schedule',
-    ...page(() => import('@/features/staff/pages/StaffSchedulePage'), {
-      title: 'staff:tabs.schedule',
-      permission: 'users.read',
-    }),
-  },
-  // features/payroll
-  {
-    path: 'payroll',
-    ...page(() => import('@/features/payroll/pages/PayrollPage'), {
+    path: 'staff/payroll',
+    ...page(() => import('@/features/staff/pages/MyPayrollPage'), {
       title: 'payroll:title',
-      anyOf: ['payroll.readAll', 'attendance.self'],
-    }),
-  },
-  {
-    path: 'payroll/attendance',
-    ...page(() => import('@/features/payroll/pages/PayrollAttendancePage'), {
-      title: 'payroll:tabs.attendance',
-      permission: 'attendance.manage',
-    }),
-  },
-  {
-    path: 'payroll/my',
-    ...page(() => import('@/features/payroll/pages/MyPayPage'), {
-      title: 'payroll:tabs.mine',
-      anyOf: ['payroll.readAll', 'attendance.self'],
-      // Oddiy xodimga menyuda «Shaxsiy › Mening oyligim» (adminga — Xodimlar tablari orqali).
+      permission: ['payroll.readOwn', 'attendance.self'],
       nav: {
         group: 'manage',
         order: 105,
         icon: 'payments',
         personal: true,
         label: 'nav:myPayroll',
-        hiddenFor: 'payroll.readAll',
       },
-    }),
-  },
-  {
-    path: 'payroll/closed',
-    ...page(() => import('@/features/payroll/pages/ClosedMonthsPage'), {
-      title: 'payroll:tabs.closed',
-      permission: 'payroll.readAll',
+      namespaces: ['staff'],
     }),
   },
   // features/analytics
@@ -422,70 +544,6 @@ const featureRoutes: RouteObject[] = [
       title: 'analytics:title',
       permission: 'analytics.read',
       nav: { group: 'manage', order: 110, icon: 'analytics', label: 'nav:analytics' },
-    }),
-  },
-  {
-    path: 'analytics/sales',
-    ...page(() => import('@/features/analytics/pages/AnalyticsSalesPage'), {
-      title: 'analytics:pages.sales',
-      permission: 'analytics.read',
-    }),
-  },
-  {
-    path: 'analytics/funnel',
-    ...page(() => import('@/features/analytics/pages/AnalyticsFunnelPage'), {
-      title: 'analytics:pages.funnel',
-      permission: 'analytics.read',
-    }),
-  },
-  {
-    path: 'analytics/staff',
-    ...page(() => import('@/features/analytics/pages/AnalyticsStaffPage'), {
-      title: 'analytics:pages.staff',
-      permission: 'analytics.read',
-    }),
-  },
-  // features/control
-  {
-    path: 'control',
-    ...page(() => import('@/features/control/pages/ControlPage'), {
-      title: 'control:title',
-      permission: 'analytics.read',
-    }),
-  },
-  {
-    path: 'control/staff',
-    ...page(() => import('@/features/control/pages/ControlStaffPage'), {
-      title: 'control:pages.staff',
-      permission: 'analytics.read',
-    }),
-  },
-  {
-    path: 'control/alerts',
-    ...page(() => import('@/features/control/pages/ControlAlertsPage'), {
-      title: 'control:pages.alerts',
-      permission: 'analytics.read',
-    }),
-  },
-  {
-    path: 'control/interventions',
-    ...page(() => import('@/features/control/pages/ControlInterventionsPage'), {
-      title: 'control:pages.log',
-      permission: ['analytics.read', 'interventions.read'],
-    }),
-  },
-  {
-    path: 'control/coach',
-    ...page(() => import('@/features/control/pages/ControlCoachPage'), {
-      title: 'control:pages.coach',
-      permission: 'analytics.read',
-    }),
-  },
-  {
-    path: 'control/system',
-    ...page(() => import('@/features/control/pages/ControlSystemPage'), {
-      title: 'control:pages.system',
-      permission: 'analytics.read',
     }),
   },
   // features/notifications (menyu punkti yo'q: TopBar qo'ng'irog'i → «Hammasi»)
@@ -538,7 +596,16 @@ export const routes: RouteObject[] = [
           </RequireAuth>
         ),
         children: [
-          { index: true, element: <HomeRedirect /> },
+          // features/dashboard — bosh sahifa `/` (Ish stoli, F.16.11, tz/09 7.5)
+          {
+            index: true,
+            ...page(() => import('@/features/dashboard/pages/DashboardPage'), {
+              title: 'dashboard:title',
+              permission: 'dashboard.read',
+              namespaces: ['monitor'],
+              nav: { group: 'main', order: 10, icon: 'dashboard', label: 'nav:dashboard' },
+            }),
+          },
           ...featureRoutes,
           {
             path: '403',
@@ -613,40 +680,9 @@ export function getNavItems(): NavItem[] {
   return navCache;
 }
 
-/** Global qidiruvdagi sahifa: statik yo'l, sarlavha kaliti va ota-bola `handle` zanjiri (ruxsat uchun). */
-export type SearchablePage = {
-  path: string;
-  title: string;
-  handles: ReadonlyArray<RouteHandle | undefined>;
-};
-let searchableCache: SearchablePage[] | null = null;
-
-/**
- * Sarlavhali, parametrsiz (`:id`, `*` yo'q) hamma sahifa — menyu punktlari va ichki/tab-sahifalar
- * (D-02 global qidiruv). Filtrsiz; ruxsat `checkAccessAll(handles, ctx)` bilan tekshiriladi.
- */
-export function getSearchablePages(): SearchablePage[] {
-  if (!searchableCache) {
-    const out = new Map<string, SearchablePage>();
-    const walk = (list: readonly RouteObject[], base: string, chain: RouteHandle[]) => {
-      for (const r of list) {
-        const full = trimSlash(joinPath(base, r.path));
-        const handle = r.handle as RouteHandle | undefined;
-        const handles = handle ? [...chain, handle] : chain;
-        if (handle?.title && !/[:*]/.test(full) && !out.has(full))
-          out.set(full, { path: full, title: handle.title, handles });
-        if (r.children) walk(r.children, full, handles);
-      }
-    };
-    walk(routes, '/', []);
-    searchableCache = [...out.values()];
-  }
-  return searchableCache;
-}
-
 let titleCache: Map<string, string> | null = null;
 
-/** Marshrut yo'li bo'yicha sarlavha kaliti (`/control` → `control:title`). Topilmasa `null`. */
+/** Marshrut yo'li bo'yicha sarlavha kaliti (`/analytics` → `analytics:title`). Topilmasa `null`. */
 export function routeTitleOf(path: string): string | null {
   if (!titleCache) {
     const out = new Map<string, string>();
@@ -681,9 +717,9 @@ function trimSlash(path: string): string {
 /**
  * Umumiy qoida (maket `data-sarlavha` / `data-yol`), ko'ringan menyu punktlari bo'yicha:
  * - menyu sahifasining o'zi (`/a`): h1 — o'z nomi, yo'l «guruh › sahifa»;
- * - ichki sahifa (`/a/b`, `/a/:id`) va tab-sahifa (`NAV_PARENTS`: `/payroll` → `/staff`):
+ * - ichki sahifa (`/a/b`, `/a/:id`) va tab-sahifa (`NAV_PARENTS`: `/a` → `/b`):
  *   menyuda `/a` (ota) faol, yo'l «guruh › ota › sahifa», h1 — OTA sahifa nomi;
- * - istisno `NAV_PARENT_OWN_HEADING` (`/control` va ichkilari): h1 — o'sha ildiz sahifa nomi.
+ * - istisno `NAV_PARENT_OWN_HEADING` (ildiz va ichkilari): h1 — o'sha ildiz sahifa nomi.
  * Ota punkt xodimga ko'rinmasa (ruxsat yo'q) — eng uzun mos ko'ringan punkt; u ham yo'q bo'lsa
  * h1 — sahifa nomi, guruh va ota yo'q.
  */
@@ -730,22 +766,30 @@ export function topbarHeadingOf(
 }
 
 /** Menyu filtri — guard'lar bilan bir xil `checkAccess` (F.7.3): ko'ringan punkt ochiladi. */
-export function filterNavItems(items: readonly NavItem[], ctx: AccessContext): NavItem[] {
+export function filterNavItems(
+  items: readonly NavItem[],
+  ctx: AccessContext,
+  settings?: Partial<Record<'shop.enabled', unknown>>,
+): NavItem[] {
   return items.filter((i) => {
     const hiddenFor = i.handle.nav?.hiddenFor;
     if (hiddenFor && ctx.permissions.has(hiddenFor)) return false;
+    // `requiresSetting`: ochiq sozlama `true` bo'lmaguncha (yuklanmagan bo'lsa ham) menyuda yo'q.
+    const required = i.handle.nav?.requiresSetting;
+    if (required && settings?.[required] !== true) return false;
     return checkAccess(i.handle, ctx) === 'ok';
   });
 }
 
-/** Joriy xodimga ko'rinadigan punktlar: ruxsat, segment va telefonda `desktopOnly`. */
+/** Joriy xodimga ko'rinadigan punktlar: ruxsat, segment, telefonda `desktopOnly` va `requiresSetting`. */
 export function useNavItems(): NavItem[] {
   const permissions = useAuthStore((s) => s.permissions);
   const segment = useSegment();
   const isMobile = useIsMobile();
+  const settings = usePublicSettingsQuery().data;
   return useMemo(
-    () => filterNavItems(getNavItems(), { permissions, segment, isMobile }),
-    [permissions, segment, isMobile],
+    () => filterNavItems(getNavItems(), { permissions, segment, isMobile }, settings),
+    [permissions, segment, isMobile, settings],
   );
 }
 

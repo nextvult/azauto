@@ -41,6 +41,24 @@
     "audit": {
       "title": "Audit jurnali",
       "description": "Texnik jurnal: kirishlar, sessiyalar va sozlamalar o'zgarishi"
+    },
+    "system": {
+      "title": "Tizim holati",
+      "description": "Server, zaxira, kanallar va balanslar nazorati"
+    },
+    "backup": {
+      "title": "Ma'lumot va tiklash",
+      "description": "Server zaxirasi, CSV import va eksport, savat"
+    },
+    "rulesBook": {
+      "title": "Kelishilgan qoidalar",
+      "description": "Qoidalar kitobi matni va chop etish"
+    },
+    "attendance": {
+      "description": "Do'kon IP manzili va GPS zonasi"
+    },
+    "payroll": {
+      "description": "Rol va xodim bo'yicha oylik stavkalari"
     }
   },
   "reset": {
@@ -144,5 +162,137 @@
     "RESERVED_CODE": "Bu kod tizimga band (MERGED)"
   },
   "unsavedLeave": "Saqlanmagan o'zgarishlar bor. Sahifadan chiqsangiz, ular yo'qoladi. Chiqilsinmi?",
-  "unsaved": "Saqlanmagan o'zgarishlar bor"
+  "unsaved": "Saqlanmagan o'zgarishlar bor",
+  "system": {
+    "checks": "Tekshiruvlar",
+    "status": "Holat",
+    "check": "Tekshiruv",
+    "group": "Bo'lim",
+    "reason": "Sabab",
+    "since": "Qachondan",
+    "checkedAt": "Oxirgi tekshiruv: {{time}}",
+    "checkNow": "Hozir tekshirish",
+    "checkQueued": "Tekshiruv boshlandi",
+    "ignore": "Kuzatmaslik",
+    "unignore": "Kuzatishni yoqish",
+    "empty": "Ma'lumot yo'q",
+    "settingsTitle": "Nazorat sozlamalari",
+    "intervalMinutes": "Tekshiruv oralig'i (daqiqa)",
+    "alertCooldownHours": "Takroriy xabar oralig'i (soat)",
+    "diskWarn": "Disk: ogohlantirish (bo'sh joy, %)",
+    "diskCrit": "Disk: jiddiy (bo'sh joy, %)",
+    "cleanup": {
+      "title": "Avtomatik tozalash",
+      "job": "Ish",
+      "module": "Modul",
+      "every": "Davriyligi",
+      "hours": "har {{n}} soatda",
+      "lastRun": "Oxirgi ishga tushish",
+      "result": "Natija",
+      "deleted": "{{n}} ta o'chirildi"
+    }
+  },
+  "backup": {
+    "serverTitle": "Server zaxirasi",
+    "runNow": "Hozir zaxira olish",
+    "running": "Zaxira olinmoqda…",
+    "started": "Zaxira olish boshlandi",
+    "lastOk": "Oxirgi zaxira",
+    "never": "Zaxira hali olinmagan",
+    "lastError": "Oxirgi xato",
+    "interval": "Avtomatik zaxira",
+    "everyMin": "har {{n}} daqiqada",
+    "disabled": "O'chirilgan",
+    "remoteTitle": "Tashqi joy",
+    "remoteEncrypted": "Sozlangan, shifrlangan",
+    "remoteOn": "Sozlangan",
+    "remoteOff": "Sozlanmagan — faqat serverda",
+    "localCount": "Serverdagi nusxalar",
+    "preRestore": "Tiklashdan oldingi nusxalar",
+    "download": "Yuklab olish",
+    "links": "Havolalar",
+    "trash": "Savat",
+    "recent": "Oxirgi o'zgarishlar",
+    "remote": {
+      "NOT_CONFIGURED": "faqat serverda",
+      "PENDING": "tashqi joyga yuborilmoqda",
+      "OK": "tashqi joyda ✓",
+      "FAILED": "tashqi joyga yuborilmadi"
+    },
+    "kind": {
+      "SCHEDULED": "Avtomatik",
+      "MANUAL": "Qo'lda",
+      "PRE_RESTORE": "Tiklashdan oldin",
+      "PRE_DEPLOY": "Yangilashdan oldin",
+      "VERIFY": "Tekshiruv"
+    },
+    "status": {
+      "RUNNING": "Olinmoqda",
+      "OK": "Tayyor",
+      "FAILED": "Xato"
+    },
+    "history": {
+      "title": "Zaxira tarixi",
+      "at": "Vaqt",
+      "kind": "Turi",
+      "status": "Holat",
+      "size": "Hajm",
+      "remote": "Tashqi joy",
+      "empty": "Zaxira yo'q",
+      "more": "Yana ko'rsatish"
+    }
+  },
+  "data": {
+    "title": "CSV import va eksport",
+    "entityLabel": "Ma'lumot",
+    "onExisting": "Bazada bor bo'lsa",
+    "import": "CSV yuklash",
+    "template": "Shablon",
+    "export": "Eksport",
+    "importQueued": "Fayl tekshirilmoqda",
+    "exportQueued": "Eksport boshlandi",
+    "apply": "Saqlash",
+    "result": "Faylni yuklab olish",
+    "errorsFile": "Xatolar (CSV)",
+    "entity": {
+      "CLIENTS": "Mijozlar",
+      "PRODUCTS": "Tovarlar"
+    },
+    "existing": {
+      "FILL_EMPTY": "Bo'sh maydonlarni to'ldirish",
+      "UPDATE": "Yangilash",
+      "SKIP": "Tegmaslik"
+    },
+    "kind": {
+      "IMPORT": "Import",
+      "EXPORT": "Eksport"
+    },
+    "status": {
+      "QUEUED": "Navbatda",
+      "RUNNING": "Bajarilmoqda",
+      "AWAITING_CONFIRM": "Tasdiq kutilmoqda",
+      "DONE": "Tayyor",
+      "FAILED": "Xato",
+      "CANCELLED": "Bekor qilingan"
+    },
+    "jobs": {
+      "title": "Ishlar",
+      "at": "Vaqt",
+      "what": "Ish",
+      "status": "Holat",
+      "counts": "Natija",
+      "rows": "{{n}} qator",
+      "importCounts": "{{total}} qator: yangi {{created}}, yangilandi {{updated}}, o'tkazildi {{skipped}}, xato {{failed}}",
+      "empty": "Ish yo'q"
+    }
+  },
+  "rulesBook": {
+    "print": "Chop etish",
+    "titleField": "Sarlavha",
+    "body": "Matn",
+    "lang": {
+      "uz": "O'zbekcha",
+      "ru": "Ruscha"
+    }
+  }
 }

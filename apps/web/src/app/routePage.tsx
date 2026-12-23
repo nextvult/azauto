@@ -47,6 +47,11 @@ export type RouteHandle = {
      * xodimga menyuda, adminga esa Xodimlar tabi orqali (`payroll.readAll`).
      */
     hiddenFor?: Permission;
+    /**
+     * Faqat shu ochiq (public) mantiqiy sozlama `true` bo'lsa menyuda (masalan `/shop` —
+     * `shop.enabled`, tz/10 8.7: do'kon standart o'chiq). Sahifa havola orqali ochilaveradi.
+     */
+    requiresSetting?: 'shop.enabled';
   };
   /** Telefonda (≤ 680 px) menyuda yo'q, havola orqali ochilsa «faqat kompyuterda» (F.14.4). */
   desktopOnly?: boolean;

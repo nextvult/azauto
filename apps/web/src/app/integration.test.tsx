@@ -62,6 +62,9 @@ describe('Sozlamalar (F.8.1) ilova ichida', () => {
       '/settings/distribution',
       '/settings/lead-sources',
       '/settings/templates',
+      '/settings/auto-messages',
+      '/settings/reminders',
+      '/settings/shop',
     ]);
     // Kompyuterda «Orqaga» yo'q — chap menyu bor (maket)
     expect(screen.queryByRole('link', { name: 'Orqaga' })).not.toBeInTheDocument();
@@ -147,7 +150,7 @@ describe('Menyu (manba 3.1) va yuqori panel', () => {
       .map((a) => a.getAttribute('href'));
     // Maket `.menyu`: Asosiy, Savdo, Boshqaruv — aynan shu tartibda.
     expect(links).toEqual([
-      '/dashboard',
+      '/',
       '/inbox',
       '/tasks',
       '/clients',

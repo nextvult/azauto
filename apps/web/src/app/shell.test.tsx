@@ -82,7 +82,7 @@ describe('T10: boot', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Ish stoli' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Asosiy menyu' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/dashboard'); // F.16.11 bosh sahifa (maket)
+    expect(router.state.location.pathname).toBe('/'); // F.16.11 bosh sahifa — Ish stoli `/`
     await waitFor(() => expect(socket.connected).toBe(true)); // F.6.1
   });
 
@@ -123,7 +123,7 @@ describe('T6: login sahifasi sababi (ko`rinish qismi)', () => {
   it('authenticated foydalanuvchi /login dan bosh sahifaga', async () => {
     const { router } = renderApp({ route: '/login' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Ish stoli' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/dashboard');
+    expect(router.state.location.pathname).toBe('/');
   });
 
   it('kirmagan xodim himoyalangan sahifadan /login ga', async () => {

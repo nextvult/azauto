@@ -13,7 +13,7 @@
   "topbar": {
     "breadcrumb": "Расположение",
     "searchLabel": "Поиск",
-    "searchPlaceholder": "Клиент, телефон, страница",
+    "searchPlaceholder": "Клиент, телефон, номер заказа",
     "order": "Заказ",
     "newOrder": "Новый заказ",
     "systemStatus": "Состояние системы"
@@ -63,23 +63,28 @@
   "attendance": {
     "label": "Посещаемость",
     "working": "На работе",
-    "arrive": "Пришёл",
+    "arrive": "Пришёл на работу",
     "back": "Вернулся",
     "leave": "Ушёл",
     "arrivedToast": "Приход: {{time}}",
-    "backToast": "Вы вернулись",
+    "backToast": "Вы вернулись: {{time}}",
     "leftToast": "Уход: {{time}}",
-    "confirmTitle": "Завершить работу?",
+    "confirmTitle": "Завершаете работу?",
     "confirmText": "Вы пришли сегодня в {{time}}.",
     "cancel": "Отмена",
     "confirm": "Да, ушёл",
-    "sample": "Демо",
-    "sampleHint": "Демо-режим: посещаемость пока не сохраняется на сервере"
+    "errors": {
+      "ATTENDANCE_ALREADY_IN": "Сегодня «пришёл» уже отмечено",
+      "ATTENDANCE_NOT_IN": "Сначала нажмите «Пришёл на работу»",
+      "ATTENDANCE_TOO_FAR": "Вы далеко от магазина ({{distance}} м)",
+      "ATTENDANCE_NOT_IN_ZONE": "Вы не в сети магазина. Разрешите доступ к геолокации на телефоне",
+      "ATTENDANCE_ZONE_NOT_CONFIGURED": "Администратор ещё не указал сеть/место магазина",
+      "ATTENDANCE_NOT_TRACKED": "Для вашей роли посещаемость не ведётся"
+    }
   },
   "search": {
-    "pages": "Страницы",
     "clients": "Клиенты",
-    "allClients": "Все клиенты: «{{q}}»",
+    "orders": "Заказы",
     "empty": "По запросу «{{q}}» ничего не найдено",
     "loading": "Поиск…"
   }

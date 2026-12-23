@@ -1,3 +1,5 @@
+import { analyticsHandlers } from './analytics';
+import { attendanceHandlers } from './attendance';
 import { authHandlers } from './auth';
 import { badgesHandlers } from './badges';
 import { customFieldsHandlers } from './customFields';
@@ -11,10 +13,14 @@ export const handlers = [
   ...pipelineHandlers,
   ...customFieldsHandlers,
   ...badgesHandlers,
+  ...attendanceHandlers,
+  ...analyticsHandlers,
 ];
 
 export { createAuthHandlers, refreshUnauthorized } from './auth';
 export { createSettingsHandlers } from './settings';
 export { createPipelineHandlers, defaultStages } from './pipeline';
 export { createCustomFieldsHandlers } from './customFields';
+export { createAttendanceHandlers } from './attendance';
+export { createDashboardHandlers, createSystemSummaryHandlers } from './analytics';
 export { createBadgesHandlers, createUnsortedCountHandlers } from './badges';

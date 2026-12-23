@@ -6,14 +6,18 @@
 import type { RouteObject } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { auditRoutes } from '@/features/audit/routes';
+import { automationSettingsRoutes } from '@/features/automation/routes';
+import { automationSettingsSections } from '@/features/automation/settingsSections';
+import { shopRoutes, shopSettingsRoutes } from '@/features/shop/routes';
+import { shopSettingsSections } from '@/features/shop/settingsSections';
+import { integrationsSettingsRoutes } from '@/features/integrations/routes';
+import { integrationsSettingsSections } from '@/features/integrations/settingsSections';
 import { authRoutes } from '@/features/auth/routes';
-import { staffRoutes } from '@/features/staff/routes';
+import { staffRoutes, staffSettingsRoutes } from '@/features/staff/routes';
 import { productsRoutes } from '@/features/products/routes';
-import { payrollRoutes } from '@/features/payroll/routes';
 import { paymentsRoutes } from '@/features/payments/routes';
 import { ordersRoutes } from '@/features/orders/routes';
 import { dashboardRoutes } from '@/features/dashboard/routes';
-import { controlRoutes } from '@/features/control/routes';
 import { analyticsRoutes } from '@/features/analytics/routes';
 import { clientsRoutes } from '@/features/clients/routes';
 import { conversationsRoutes, conversationsSettingsRoutes } from '@/features/conversations/routes';
@@ -85,13 +89,16 @@ const FEATURES: Array<[string, RouteObject[], string]> = [
   ['customFields', customFieldsRoutes, '/'],
   ['publicForm', publicFormRoutes, '/'],
   ['analytics', analyticsRoutes, '/'],
-  ['control', controlRoutes, '/'],
   ['dashboard', dashboardRoutes, '/'],
   ['orders', ordersRoutes, '/'],
   ['payments', paymentsRoutes, '/'],
-  ['payroll', payrollRoutes, '/'],
   ['products', productsRoutes, '/'],
   ['staff', staffRoutes, '/'],
+  ['staff (sozlama)', staffSettingsRoutes, '/'],
+  ['automation (sozlama)', automationSettingsRoutes, '/settings'],
+  ['shop', shopRoutes, '/'],
+  ['shop (sozlama)', shopSettingsRoutes, '/settings'],
+  ['integrations (sozlama)', integrationsSettingsRoutes, '/settings'],
 ];
 
 describe('router.tsx ↔ features/*/routes.tsx', () => {
@@ -129,6 +136,9 @@ describe('router.tsx ↔ features/*/routes.tsx', () => {
       ...leadSourcesSettingsSections,
       ...customFieldsSettingsSections,
       ...conversationsSettingsSections,
+      ...automationSettingsSections,
+      ...shopSettingsSections,
+      ...integrationsSettingsSections,
     ]) {
       // `introKey` (ichki sahifa sarlavhasi izohi) — faqat layout uchun, registrda qo'shimcha bo'lishi mumkin.
       expect(

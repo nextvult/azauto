@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, act } from '@testing-library/react';
-import { Navigate, Outlet, type RouteObject } from 'react-router';
+import { Outlet, type RouteObject } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RequireAnonymous } from '@/app/guards/RequireAuth';
 import { useAuthStore } from '@/auth/authStore';
@@ -29,9 +29,8 @@ function tree(page: RouteObject[] = [{ path: 'login', element: <LoginPage /> }])
       ),
       children: page,
     },
-    // Ilovadagi `HomeRedirect` o'rnida: `/` → rolga mos bosh sahifa.
-    { path: '/', element: <Navigate to="/dashboard" replace /> },
-    { path: '/dashboard', element: <p>{HOME}</p> },
+    // Ilovadagi bosh sahifa `/` (Ish stoli, F.16.11).
+    { path: '/', element: <p>{HOME}</p> },
   ];
 }
 
@@ -79,7 +78,7 @@ describe('T9: login formasi', () => {
     await user.type(passwordInput(), 'parol-123{Enter}');
 
     expect(await screen.findByText(HOME)).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/dashboard');
+    expect(router.state.location.pathname).toBe('/');
     expect(useAuthStore.getState().status).toBe('authenticated');
   });
 
@@ -264,6 +263,6 @@ describe('marshrut (routes.tsx)', () => {
   it('ruxsat: allaqachon kirgan xodim /login dan bosh sahifaga', async () => {
     const { router } = renderRoutes(tree(), { route: '/login' });
     expect(await screen.findByText(HOME)).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/dashboard');
+    expect(router.state.location.pathname).toBe('/');
   });
 });

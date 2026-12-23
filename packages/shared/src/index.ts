@@ -17,9 +17,14 @@ export * from './analytics.js';
 // --- 8-modul ---
 export * from './shop.js';
 export * from './responses.js';
+export * from './responses-staff.js';
+export * from './responses-analytics.js';
+export * from './responses-sales.js';
+export * from './responses-shop.js';
+export * from './responses-automation.js';
 // --- 6-modul ---
 export * from './automation.js';
 // --- 9-modul ---
 export * from './integrations.js';
 export * from './ai-tasks.js';
-export * from './responses-sales.js';
+export * from './responses-integrations.js';

@@ -37,7 +37,7 @@ type Row = { path: string; handles: Array<RouteHandle | undefined>; title: strin
 
 /** Shell ichidagi hamma sarlavhali marshrut: yo'l va ota-bola zanjiridagi `handle` lar. */
 function shellRows(): Row[] {
-  const shell = routes[0]!.children!.find((r) => r.children?.some((c) => c.path === 'dashboard'))!;
+  const shell = routes[0]!.children!.find((r) => r.children?.some((c) => c.path === 'inbox'))!;
   const out: Row[] = [];
   const walk = (
     list: readonly RouteObject[],
@@ -68,7 +68,7 @@ const access = (role: Role, path: string, segment: Segment = 'RETAIL') => {
 describe('rol cheklovi (manba 01 § 2.2, 3.1)', () => {
   it('menyu: admin — hamma 11 punkt («Mening oyligim» yo`q)', () => {
     expect(menuOf(ctxOf('ADMIN'))).toEqual([
-      '/dashboard',
+      '/',
       '/inbox',
       '/deals',
       '/orders',
@@ -84,7 +84,7 @@ describe('rol cheklovi (manba 01 § 2.2, 3.1)', () => {
 
   it('menyu: operator — admin sahifalarisiz, «Mening oyligim» bilan', () => {
     expect(menuOf(ctxOf('OPERATOR'))).toEqual([
-      '/dashboard',
+      '/',
       '/inbox',
       '/deals',
       '/orders',
@@ -92,7 +92,7 @@ describe('rol cheklovi (manba 01 § 2.2, 3.1)', () => {
       '/products',
       '/tasks',
       '/clients',
-      '/payroll/my',
+      '/staff/payroll',
     ]);
   });
 
@@ -108,29 +108,31 @@ describe('rol cheklovi (manba 01 § 2.2, 3.1)', () => {
       '/post',
       '/delivery',
       '/delivery/works',
+      // tz/12 F.8.2: Ish stoli — `/`, Analitika — bitta sahifa, «Xodim nazorati» yo'q (F10).
+      '/dashboard',
+      '/dashboard/team',
+      '/dashboard/stats',
+      '/analytics/sales',
+      '/analytics/funnel',
+      '/analytics/staff',
+      '/control',
+      '/control/system',
     ])
       expect(paths, gone).not.toContain(gone);
   });
 
   it.each([
     '/staff',
-    '/staff/schedule',
-    '/payroll/attendance',
-    '/payroll/closed',
     '/tasks/team',
     '/analytics',
-    '/analytics/sales',
-    '/analytics/funnel',
-    '/analytics/staff',
-    '/control',
-    '/control/staff',
-    '/control/alerts',
-    '/control/interventions',
-    '/control/coach',
-    '/control/system',
     '/settings/company',
+    '/settings/system',
+    '/settings/backup',
+    '/settings/rules-book',
     '/settings/users',
     '/settings/audit',
+    '/settings/attendance',
+    '/settings/payroll',
   ])('%s — operator va optom menejerga 403, adminga ochiq', (path) => {
     expect(access('OPERATOR', path)).toBe('forbidden');
     expect(access('WHOLESALE_MANAGER', path, 'WHOLESALE')).toBe('forbidden');
@@ -138,22 +140,24 @@ describe('rol cheklovi (manba 01 § 2.2, 3.1)', () => {
   });
 
   it.each([
-    '/dashboard',
-    '/dashboard/team',
-    '/dashboard/stats',
+    '/',
     '/orders',
     '/orders/new',
     '/payments',
     '/products',
     '/tasks/done',
-    '/payroll',
-    '/payroll/my',
     '/deals/unsorted',
     '/notifications',
   ])('%s — hamma CRM roliga ochiq', (path) => {
     for (const role of ['ADMIN', 'OPERATOR', 'WHOLESALE_MANAGER'] as const) {
       expect(access(role, path, ROLE_SEGMENT[role] ?? 'RETAIL'), role).toBe('ok');
     }
+  });
+
+  it('/staff/payroll («Mening oyligim», 5.12.1) — oylik oladigan rollarga ochiq, adminga 403', () => {
+    expect(access('OPERATOR', '/staff/payroll')).toBe('ok');
+    expect(access('WHOLESALE_MANAGER', '/staff/payroll', 'WHOLESALE')).toBe('ok');
+    expect(access('ADMIN', '/staff/payroll')).toBe('forbidden');
   });
 
   it('har menyu punkti — o`sha rolga haqiqatan ochiladi (guard bilan bir xil)', () => {
@@ -203,7 +207,7 @@ describe('pageCrumbsOf: h1 va yo`l (umumiy qoida)', () => {
 
   it('har ichki va tab-sahifa: menyuda ota, yo`l «guruh › ota › sahifa», h1 — ota nomi', () => {
     const rows = shellRows().filter((r) => !navPaths.has(r.path) && !standalone.has(r.path));
-    expect(rows.length).toBeGreaterThan(30);
+    expect(rows.length).toBeGreaterThan(20);
     for (const r of rows) {
       const path = concrete(r.path);
       const c = pageCrumbsOf(path, adminItems, r.title ?? null);
@@ -225,16 +229,11 @@ describe('pageCrumbsOf: h1 va yo`l (umumiy qoida)', () => {
   });
 
   it.each([
-    ['/control', 'control:title', 'analytics:title'],
-    ['/control/alerts', 'control:title', 'analytics:title'],
-    ['/control/interventions', 'control:title', 'analytics:title'],
-    ['/payroll/attendance', 'staff:title', 'staff:title'],
-    ['/dashboard/team', 'dashboard:title', 'dashboard:title'],
-    ['/analytics/sales', 'analytics:title', 'analytics:title'],
     ['/tasks/done', 'nav:tasks', 'nav:tasks'],
     ['/orders/new', 'orders:title', 'orders:title'],
     ['/clients/x1/cars', 'nav:clients', 'nav:clients'],
     ['/settings/company', 'nav:settings', 'nav:settings'],
+    ['/settings/system', 'nav:settings', 'nav:settings'],
   ])('%s — h1 %s, ota %s', (path, heading, section) => {
     const c = pageCrumbsOf(path, adminItems, 'x:title');
     expect(c).toMatchObject({ heading, section });
@@ -243,20 +242,12 @@ describe('pageCrumbsOf: h1 va yo`l (umumiy qoida)', () => {
     expect(topbarHeadingOf(c, 'x:title', true)).toBe('x:title');
   });
 
-  it('telefonda `/payroll` h1 — «Oylik» (payroll:title), kompyuterda — «Xodimlar»', () => {
-    const c = pageCrumbsOf('/payroll', adminItems, 'payroll:title');
-    expect(topbarHeadingOf(c, 'payroll:title', false)).toBe('staff:title');
-    expect(topbarHeadingOf(c, 'payroll:title', true)).toBe('payroll:title');
-    // Nomi yo'q marshrut: ikkala holatda ham `heading`.
-    expect(topbarHeadingOf(c, null, true)).toBe('staff:title');
-  });
-
-  it('ota punkt ko`rinmasa (operator, `/payroll/my`): o`z punkti, «Shaxsiy» guruhi', () => {
+  it('«Mening oyligim» (operator, `/staff/payroll`): o`z punkti, «Shaxsiy» guruhi', () => {
     const items = filterNavItems(getNavItems(), ctxOf('OPERATOR'));
-    expect(pageCrumbsOf('/payroll/my', items, 'payroll:tabs.mine')).toEqual({
+    expect(pageCrumbsOf('/staff/payroll', items, 'payroll:title')).toEqual({
       group: 'personal',
-      section: 'payroll:tabs.mine',
-      heading: 'payroll:tabs.mine',
+      section: 'payroll:title',
+      heading: 'payroll:title',
     });
   });
 

@@ -54,6 +54,30 @@ export const settingsChildRoutes: RouteObject[] = [
       title: 'settings:sections.lists.title',
       permission: 'settings.manage',
     }),
+  }, // 7-modul (tz/09 7.7–7.10; manba 01: 4.7, 4.21, 6, 7; 06: 3.9)
+  {
+    path: 'system',
+    ...page(() => import('./pages/SystemStatusPage'), {
+      title: 'settings:sections.system.title',
+      permission: 'monitor.read',
+      namespaces: ['monitor'],
+    }),
+  },
+  {
+    path: 'backup',
+    ...page(() => import('./pages/BackupPage'), {
+      title: 'settings:sections.backup.title',
+      permission: 'backup.read',
+      namespaces: ['monitor'],
+      desktopOnly: true,
+    }),
+  },
+  {
+    path: 'rules-book',
+    ...page(() => import('./pages/RulesBookPage'), {
+      title: 'settings:sections.rulesBook.title',
+      permission: 'settings.manage',
+    }),
   },
 ];
 

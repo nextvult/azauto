@@ -13,7 +13,7 @@
   "topbar": {
     "breadcrumb": "Joylashuv",
     "searchLabel": "Qidiruv",
-    "searchPlaceholder": "Mijoz, telefon, sahifa",
+    "searchPlaceholder": "Mijoz, telefon, buyurtma raqami",
     "order": "Buyurtma",
     "newOrder": "Yangi buyurtma",
     "systemStatus": "Tizim holati"
@@ -63,23 +63,28 @@
   "attendance": {
     "label": "Davomat",
     "working": "Ishdaman",
-    "arrive": "Keldim",
+    "arrive": "Ishga keldim",
     "back": "Qaytib keldim",
     "leave": "Ketdim",
     "arrivedToast": "Keldingiz: {{time}}",
-    "backToast": "Qaytib keldingiz",
+    "backToast": "Qaytib keldingiz: {{time}}",
     "leftToast": "Ketdingiz: {{time}}",
-    "confirmTitle": "Ishni tugatasizmi?",
+    "confirmTitle": "Ishni tugatyapsizmi?",
     "confirmText": "Bugun {{time}} da kelgansiz.",
     "cancel": "Bekor qilish",
     "confirm": "Ha, ketdim",
-    "sample": "Namuna",
-    "sampleHint": "Namuna rejim: davomat hali serverga yozilmaydi"
+    "errors": {
+      "ATTENDANCE_ALREADY_IN": "Bugun allaqachon “keldim” bosilgan",
+      "ATTENDANCE_NOT_IN": "Avval “Ishga keldim” bosing",
+      "ATTENDANCE_TOO_FAR": "Siz do'kondan uzoqdasiz ({{distance}} m)",
+      "ATTENDANCE_NOT_IN_ZONE": "Do'kon internetida emassiz. Telefonda joylashuvga ruxsat bering",
+      "ATTENDANCE_ZONE_NOT_CONFIGURED": "Admin hali do'kon internetini/joyini belgilamagan",
+      "ATTENDANCE_NOT_TRACKED": "Sizning rolingiz uchun davomat yuritilmaydi"
+    }
   },
   "search": {
-    "pages": "Sahifalar",
     "clients": "Mijozlar",
-    "allClients": "Barcha mijozlar: «{{q}}»",
+    "orders": "Buyurtmalar",
     "empty": "«{{q}}» bo'yicha hech narsa topilmadi",
     "loading": "Qidirilmoqda…"
   }

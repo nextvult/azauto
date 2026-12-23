@@ -53,6 +53,13 @@ describe("sections.ts — bo'limlar jadvali", () => {
     'audit.read',
     'interventions.read',
     'templates.manage',
+    'monitor.read',
+    'backup.read',
+    'automation.manage',
+    'automation.read',
+    'integrations.manage',
+    'telephony.devices.manage',
+    'coach.readAll',
   ]);
 
   it("ruxsat bo'yicha filtrlanadi; desktopOnly telefonda yashiriladi", () => {
@@ -82,10 +89,11 @@ describe("sections.ts — bo'limlar jadvali", () => {
     ];
     expect(searchSections(list, '  LOGO ', tr)).toHaveLength(1);
     expect(searchSections(list, '', tr)).toHaveLength(2);
-    // Maket ichki menyusi: Savdo → Jamoa va mijozlar → Tizim
+    // Maket ichki menyusi: Savdo → Jamoa va mijozlar → Kanallar va AI → Tizim
     expect(groupSections(SETTINGS_SECTIONS).map((g) => g.group)).toEqual([
       'sales',
       'clientsTeam',
+      'channelsAi',
       'system',
     ]);
   });
@@ -104,6 +112,13 @@ describe("sections.ts — bo'limlar jadvali", () => {
       'audit.read',
       'interventions.read',
       'templates.manage',
+      'monitor.read',
+      'backup.read',
+      'automation.manage',
+      'automation.read',
+      'integrations.manage',
+      'telephony.devices.manage',
+      'coach.readAll',
     ]);
     expect(index.nav).toMatchObject({ group: 'manage', order: 120 });
   });
@@ -145,7 +160,16 @@ describe("F.8.1 /settings — telefonda ro'yxat sahifasi", () => {
       within(system)
         .getAllByRole('link')
         .map((a) => a.textContent),
-    ).toEqual(['Kompaniya', 'Xavfsizlik', "Ro'yxatlar", 'Audit jurnali']);
+    ).toEqual([
+      'Kompaniya',
+      'Xavfsizlik',
+      "Ro'yxatlar",
+      'Audit jurnali',
+      'Tizim holati',
+      // «Ma'lumot va tiklash» — faqat kompyuterda (manba 01: 4.7), bu yerda telefon kengligi.
+      'Kelishilgan qoidalar',
+      'Avtomatika',
+    ]);
     const team = screen.getByRole('group', { name: 'Jamoa va mijozlar' });
     expect(within(team).getByRole('link', { name: 'Xodimlar va loginlar' })).toHaveAttribute(
       'href',
@@ -155,6 +179,15 @@ describe("F.8.1 /settings — telefonda ro'yxat sahifasi", () => {
     expect(within(team).getByRole('link', { name: 'Aralashuvlar jurnali' })).toHaveAttribute(
       'href',
       '/settings/interventions',
+    );
+    // 5-modul: davomat zonasi va oylik stavkalari — «Jamoa va mijozlar»da.
+    expect(within(team).getByRole('link', { name: "Davomat (do'kon IP/GPS)" })).toHaveAttribute(
+      'href',
+      '/settings/attendance',
+    );
+    expect(within(team).getByRole('link', { name: 'Oylik stavkalari' })).toHaveAttribute(
+      'href',
+      '/settings/payroll',
     );
     expect(within(system).getByRole('link', { name: 'Audit jurnali' })).toHaveAttribute(
       'href',

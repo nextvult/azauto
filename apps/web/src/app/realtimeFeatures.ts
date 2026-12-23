@@ -29,6 +29,12 @@ export const FEATURE_REALTIME: readonly FeatureRealtimeLoader[] = [
   () => import('@/features/leadSources/realtime').then((m) => m.registerLeadSourcesRealtime()),
   () => import('@/features/orders/realtime').then((m) => m.registerOrdersRealtime()),
   () => import('@/features/payments/realtime').then((m) => m.registerPaymentsRealtime()),
+  () => import('@/features/dashboard/realtime').then((m) => m.registerDashboardRealtime()),
+  () => import('@/features/staff/realtime').then((m) => m.registerStaffRealtime()),
+  () => import('@/features/settings/opsRealtime').then((m) => m.registerSettingsOpsRealtime()),
+  () => import('@/features/automation/realtime').then((m) => m.registerAutomationRealtime()),
+  () => import('@/features/shop/realtime').then((m) => m.registerShopRealtime()),
+  () => import('@/features/integrations/realtime').then((m) => m.registerIntegrationsRealtime()),
 ];
 
 /**
