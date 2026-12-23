@@ -1,10 +1,6 @@
 {
   "title": "Boshqaruv sozlamalari",
   "sectionsNav": "Sozlamalar bo'limlari",
-  "sectionsCount_one": "{{count}} bo'lim",
-  "sectionsCount_few": "{{count}} bo'lim",
-  "sectionsCount_many": "{{count}} bo'lim",
-  "sectionsCount_other": "{{count}} bo'lim",
   "noSections": "Sizga ochiq sozlama bo'limi yo'q",
   "readOnly": "Faqat ko'rish",
   "saved": "Sozlamalar saqlandi",

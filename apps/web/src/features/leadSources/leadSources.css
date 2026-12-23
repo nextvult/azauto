@@ -52,8 +52,8 @@
 /* Kanallar | Formalar — ikki teng ustun (maket .soz-ikki.teng), ro'yxat qatorlari (.list-qator) */
 .ls-columns {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
   align-items: start;
   min-width: 0;
 }
@@ -126,11 +126,6 @@
 .ls-row .ls-actions {
   gap: 0;
 }
-@media (max-width: 1200px) {
-  .ls-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 @media (max-width: 680px) {
   .ls-row {
     flex-wrap: wrap;
@@ -166,10 +161,9 @@
   gap: var(--space-3);
   min-width: 0;
   margin: 0;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  padding: 0 0 var(--space-4);
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
 }
 .ls-editor__legend {
   float: left;
@@ -310,32 +304,5 @@
   }
   .ls-editor__group {
     padding: var(--space-3);
-  }
-}
-
-/* Dona | Optom (maket «Qaysi savdo uchun:» + .segment-sm) — voronka sahifasidagi bilan bir xil */
-.segment-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.segment-switch__label {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  white-space: nowrap;
-}
-.segment-switch__label::after {
-  content: ':';
-}
-.segment-switch .ui-tabs [role='tab'] {
-  min-height: max(22px, var(--touch-target) - 12px);
-  padding: 0 9px;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-}
-@media (max-width: 680px) {
-  .segment-switch__label {
-    display: none;
   }
 }

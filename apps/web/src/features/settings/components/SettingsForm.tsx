@@ -82,29 +82,17 @@ function LoadedForm({
       <fieldset disabled={!canManage} className="settings-form__fields">
         {children(api)}
       </fieldset>
-      {canManage && (
+      {canManage && form.formState.isDirty && (
         // Maket «Saqlash paneli»: har bo'limda bir joyda — pastda, yopishqoq, o'ngda «Saqlash».
         <div className="settings-savebar">
-          <span className="settings-savebar__text">
-            {form.formState.isDirty && (
-              <>
-                <SettingsIcon name="history" />
-                {t('unsaved')}
-              </>
-            )}
-          </span>
+          <span className="settings-savebar__text">{t('unsaved')}</span>
           <Button
-            disabled={!form.formState.isDirty || saving}
+            disabled={saving}
             onClick={() => form.reset(undefined, { keepDirtyValues: false })}
           >
             {t('common:cancel')}
           </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            loading={saving}
-            disabled={!form.formState.isDirty}
-          >
+          <Button type="submit" variant="primary" loading={saving}>
             {t('common:save')}
           </Button>
         </div>

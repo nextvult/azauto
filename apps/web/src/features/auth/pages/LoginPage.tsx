@@ -12,7 +12,6 @@ import { useLoginMutation } from '../api';
 import { BrandMark } from '../BrandMark';
 import { Icon } from '../icons';
 import { PasswordInput } from '../PasswordInput';
-import { useBrand } from '../useBrand';
 import { formatCountdown, useCountdown } from '../useCountdown';
 import '../auth.css';
 
@@ -42,7 +41,6 @@ export default function LoginPage(): ReactNode {
   const { t } = useTranslation(['account', 'auth', 'common', 'errors', 'shell']);
   const { locale, setLocale } = useLocale();
   const { theme, toggle: toggleTheme } = useTheme();
-  const brand = useBrand();
   const [params] = useSearchParams();
   const reason = parseReason(params.get('reason'));
   const navigate = useNavigate();
@@ -105,41 +103,6 @@ export default function LoginPage(): ReactNode {
 
   return (
     <div className="login-page">
-      {/* Brend paneli (maket): faqat bezak; kompaniya nomi/logotipi sozlamadan, kodda yo'q. */}
-      <aside className="login-page__brand">
-        <svg
-          className="login-page__pattern"
-          aria-hidden="true"
-          focusable="false"
-          preserveAspectRatio="xMidYMid slice"
-          viewBox="0 0 600 800"
-        >
-          <defs>
-            <pattern id="login-hex" width="60" height="104" patternUnits="userSpaceOnUse">
-              <path
-                d="M30 0 L60 17.3 V52 L30 69.3 L0 52 V17.3 Z M30 69.3 V104 M0 52 L-30 69.3 M60 52 L90 69.3"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1"
-              />
-            </pattern>
-          </defs>
-          <rect width="600" height="800" fill="url(#login-hex)" />
-          <circle
-            cx="520"
-            cy="680"
-            r="190"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeDasharray="3 11"
-          />
-          <circle cx="520" cy="680" r="130" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
-        <BrandMark />
-        <div className="login-page__footer">{brand.name}</div>
-      </aside>
-
       <div className="login-page__side">
         <div className="login-page__toolbar">
           <div className="login-lang" role="group" aria-label={t('shell:userMenu.language')}>
@@ -168,9 +131,7 @@ export default function LoginPage(): ReactNode {
         </div>
 
         <section className="login-page__box" aria-labelledby="login-title">
-          <div className="login-page__mobile-brand">
-            <BrandMark />
-          </div>
+          <BrandMark />
           <h1 id="login-title">{t('auth:login.title')}</h1>
           {reason && (
             <div className="login-page__notice">

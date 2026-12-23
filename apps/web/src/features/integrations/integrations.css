@@ -26,7 +26,7 @@
 .settings-card__body > .int-error,
 .settings-card__body > .int-ok,
 .settings-card__body > .int-actions {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) 0;
 }
 .int-metrics {
   display: grid;

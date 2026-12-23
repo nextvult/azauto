@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { Link, Navigate, Outlet, useMatches, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { TopBarPortal } from '@/app/layout/TopBarPortal';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { SettingsIcon } from '../icons';
 import {
@@ -62,7 +63,8 @@ export default function SettingsLayout() {
   // Kompyuterda bosh sahifa o'rniga birinchi ruxsatli bo'lim (menyudagi tartib bo'yicha)
   const firstPath = groupSections(sections)[0]?.sections[0]?.path;
   const redirectTo = isIndex && !isMobile ? firstPath : undefined;
-  const showNav = (!isIndex || redirectTo !== undefined) && sections.length > 0;
+  // Telefonda ichki bo'limda menyu yo'q (orqaga tugma ro'yxatga qaytaradi): nom ×3 takrorlanmasin.
+  const showNav = (!isIndex || redirectTo !== undefined) && !isMobile && sections.length > 0;
   const [query, setQuery] = useState('');
   // Yig'iladigan menyu qaysi bo'limda ochilgan: bo'lim almashsa o'z-o'zidan yopiq bo'ladi
   const [navOpenAt, setNavOpenAt] = useState<string | null>(null);
@@ -123,7 +125,10 @@ export default function SettingsLayout() {
             <SettingsIcon name="chevronLeft" />
           </Link>
         )}
-        <div className="settings-layout__actions" ref={setHeaderActions} />
+        {/* «Dona | Optom» kabi sahifa almashtirgichlari yuqori panelda — alohida qator ochmaydi (F.16.24). */}
+        <TopBarPortal>
+          <div className="settings-layout__actions" ref={setHeaderActions} />
+        </TopBarPortal>
       </header>
       <div className="settings-layout__body" data-with-nav={showNav}>
         {showNav && (
@@ -139,12 +144,8 @@ export default function SettingsLayout() {
               aria-expanded={navOpen}
               onClick={() => setNavOpenAt(navOpen ? null : pathname)}
             >
-              <SettingsIcon name="gear" />
               <span className="settings-nav__toggle-name">
                 {section ? t(section.titleKey) : t('sectionsNav')}
-              </span>
-              <span className="settings-nav__toggle-count">
-                {t('sectionsCount', { count: sections.length })}
               </span>
               <SettingsIcon name="chevronDown" className="settings-nav__chevron" />
             </button>

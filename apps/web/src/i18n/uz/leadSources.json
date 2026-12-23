@@ -146,8 +146,6 @@
     "FIELDS_MAX": "Ko'pi bilan 20 ta savol",
     "SERVER": "Server bu qiymatni qabul qilmadi"
   },
-  "instant": "Darhol saqlanadi",
-  "instantHint": "O'zgarish shu zahoti saqlanadi — «Saqlash» tugmasi kerak emas",
   "addSource": "Manba qo'shish",
   "list": {
     "submissions_one": "{{count}} ariza",

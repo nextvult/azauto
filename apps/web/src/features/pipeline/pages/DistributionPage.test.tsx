@@ -130,7 +130,7 @@ describe('DistributionPage', () => {
       permissions: ['settings.manage', 'segment.switch'],
     });
     await screen.findByText('Alibek Karimov', { selector: '.distribution-member__name' });
-    await user.click(screen.getByRole('tab', { name: 'Optom' }));
+    await user.click(screen.getByRole('radio', { name: 'Optom' }));
     expect(
       await screen.findByText('Optom Menejer', { selector: '.distribution-member__name' }),
     ).toBeInTheDocument();

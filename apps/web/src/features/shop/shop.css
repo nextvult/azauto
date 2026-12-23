@@ -86,11 +86,8 @@
     grid-template-columns: 1fr;
   }
 }
-.settings-card.shop-form {
-  padding-bottom: var(--space-4);
-}
 .settings-card.shop-form > :not(.settings-card__head) {
-  margin-inline: var(--space-4);
+  margin-inline: 0;
 }
 .shop-list > li.shop-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto;

@@ -283,14 +283,10 @@
   margin-inline: auto;
 }
 .notif-page {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 .notif-page .notif-panel__header {
-  background: var(--color-surface);
+  background: transparent;
 }
 
 .notif-page .notif-list {

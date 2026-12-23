@@ -3,12 +3,10 @@ import { NavLink } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Field, Input } from '@/ui';
 import { SettingsIcon } from '../icons';
-import { sectionIcon } from '../sectionIcons';
 import { groupSections, type SettingsSection } from '../sections';
 
 /**
- * Bo'limlar guruhlar bo'yicha (manba 4 tartibi), maket ichki menyusi (`.soz-band`): ikonka + nom,
- * guruh sarlavhasida sanoq. Kompyuterda chap menyu, telefonda `/settings` ro'yxati.
+ * Bo'limlar guruhlar bo'yicha (manba 4 tartibi), maket ichki menyusi (`.soz-band`): nom (ikonkasiz, sanoqsiz). Kompyuterda chap menyu, telefonda `/settings` ro'yxati.
  */
 export function SectionLinks({ sections }: { sections: readonly SettingsSection[] }) {
   const { t } = useTranslation('settings');
@@ -25,15 +23,11 @@ export function SectionLinks({ sections }: { sections: readonly SettingsSection[
         >
           <div className="settings-group__head">
             <h2>{t(`groups.${group}`)}</h2>
-            <span className="settings-group__count" aria-hidden="true">
-              {list.length}
-            </span>
           </div>
           <ul>
             {list.map((s) => (
               <li key={s.path}>
                 <NavLink to={s.path} className="settings-nav__link">
-                  <SettingsIcon name={sectionIcon(s.path)} />
                   <span className="settings-nav__name">{t(s.titleKey)}</span>
                 </NavLink>
               </li>

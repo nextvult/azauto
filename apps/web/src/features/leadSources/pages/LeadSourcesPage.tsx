@@ -303,12 +303,6 @@ export default function LeadSourcesPage() {
         <SegmentSwitch />
       </SettingsSlot>
       <SettingsSlot name="headActions">
-        <span title={t('instantHint')}>
-          <Badge>
-            <LsIcon name="check" />
-            {t('instant')}
-          </Badge>
-        </span>
         {canManage && (
           <Button variant="primary" onClick={() => setEditing({})}>
             <LsIcon name="plus" />

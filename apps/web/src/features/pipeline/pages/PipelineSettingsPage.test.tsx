@@ -57,7 +57,7 @@ describe('PipelineSettingsPage', () => {
     expect(screen.getByLabelText('Vazifasi 2')).toHaveValue('INTERESTED');
     expect(screen.getByText('Sotildi')).toBeInTheDocument();
     expect(screen.getByText('Olmadi')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Saqlash' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Saqlash' })).not.toBeInTheDocument();
   });
 
   it("tartibni o'zgartirish va butun ro'yxat bilan PUT; muvaffaqiyatda qayta yuklanadi", async () => {
@@ -85,7 +85,7 @@ describe('PipelineSettingsPage', () => {
     });
     // nameRu bo'sh bo'lsa null yuboriladi
     expect(s.calls[0]!.body.stages[2]!.nameRu).toBeNull();
-    expect(screen.getByRole('button', { name: 'Saqlash' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Saqlash' })).not.toBeInTheDocument();
     expect(s.gets.length).toBeGreaterThanOrEqual(2); // pipelineKeys.all bekor qilindi
   });
 
@@ -242,7 +242,7 @@ describe('PipelineSettingsPage', () => {
     it("«Optom» tanlansa Optom voronkasi so'raladi va PUT ham Optom segmenti bilan ketadi", async () => {
       const { user, s } = setupSwitch();
       await ready();
-      await user.click(screen.getByRole('tab', { name: 'Optom' }));
+      await user.click(screen.getByRole('radio', { name: 'Optom' }));
       expect(await screen.findByDisplayValue('Prays yuborildi')).toBeInTheDocument();
       expect(s.gets).toContain('WHOLESALE');
 
@@ -258,11 +258,11 @@ describe('PipelineSettingsPage', () => {
       const { user } = setupSwitch();
       await ready();
       await user.click(screen.getByRole('button', { name: '1-bosqichni pastga' }));
-      await user.click(screen.getByRole('tab', { name: 'Optom' }));
+      await user.click(screen.getByRole('radio', { name: 'Optom' }));
       const dialog = await screen.findByRole('dialog');
       await user.click(within(dialog).getByRole('button', { name: 'Qolish' }));
-      expect(screen.getByRole('tab', { name: 'Dona' })).toHaveAttribute('aria-selected', 'true');
-      await user.click(screen.getByRole('tab', { name: 'Optom' }));
+      expect(screen.getByRole('radio', { name: 'Dona' })).toHaveAttribute('aria-checked', 'true');
+      await user.click(screen.getByRole('radio', { name: 'Optom' }));
       await user.click(
         within(await screen.findByRole('dialog')).getByRole('button', {
           name: "O'zgarishlarni tashlash",

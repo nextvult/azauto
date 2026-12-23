@@ -35,8 +35,8 @@ describe('F.8.1 /settings/company', () => {
     expect(screen.getByLabelText('Optom (ulgurji)')).toBeChecked();
     expect(screen.getByLabelText('Standart til')).toHaveValue('uz');
     expect(screen.getByLabelText('Zaxira kurs')).toHaveValue('12100');
-    // O'zgarmagan forma: «Saqlash» o'chiq.
-    expect(screen.getByRole('button', { name: 'Saqlash' })).toBeDisabled();
+    // O'zgarmagan forma: saqlash paneli chiqmaydi.
+    expect(screen.queryByRole('button', { name: 'Saqlash' })).not.toBeInTheDocument();
   });
 
   it("F.11.1: «Saqlash» faqat o'zgargan kalitni to'g'ri qiymat va version bilan yuboradi", async () => {
@@ -53,7 +53,9 @@ describe('F.8.1 /settings/company', () => {
     // settingsKeys bekor qilindi → qayta olindi.
     await waitFor(() => expect(backend.getCount).toBeGreaterThanOrEqual(2));
     await waitFor(() => expect(input).toHaveValue('Yangi nom'));
-    expect(screen.getByRole('button', { name: 'Saqlash' })).toBeDisabled();
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Saqlash' })).not.toBeInTheDocument(),
+    );
   });
 
   it("logotip bo'sh → null; ish vaqti va valyuta bir PATCH da (bitta tranzaksiya)", async () => {
@@ -204,7 +206,7 @@ describe('F.8.1 /settings/company', () => {
     );
     expect(input).toHaveValue('Tab1');
 
-    await user.click(screen.getByRole('button', { name: 'Saqlash' }));
+    await user.click(await screen.findByRole('button', { name: 'Saqlash' }));
     expect(await screen.findByText(/boshqa xodim tomonidan o'zgartirildi/)).toBeInTheDocument();
     expect(backend.patches[0]).toEqual([
       { key: 'company.name', scope: 'GLOBAL', value: 'Tab1', version: 1 },
@@ -233,7 +235,7 @@ describe('F.8.1 /settings/company', () => {
     await waitFor(() =>
       expect(screen.getByLabelText('Logotip havolasi')).toHaveValue('https://x.uz/tab2.png'),
     );
-    await user.click(screen.getByRole('button', { name: 'Saqlash' }));
+    await user.click(await screen.findByRole('button', { name: 'Saqlash' }));
     await screen.findByText('Sozlamalar saqlandi');
     expect(backend.patches).toEqual([
       [{ key: 'company.name', scope: 'GLOBAL', value: 'Tab1', version: 0 }],

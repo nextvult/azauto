@@ -2,7 +2,7 @@ import { SEGMENTS, type Segment } from '@azauto/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSegmentSwitch } from '@/app/segmentStore';
-import { Tabs } from '@/ui';
+import { Segmented } from '@/ui';
 
 /**
  * Manba 4: «Dona | Optom almashtirgichi Avtoxabarlar bo'limi uchun ham» (F.9.5.6): sahifaning o'z
@@ -23,12 +23,11 @@ export function SegmentTabs({
 }) {
   const { t } = useTranslation(['automation', 'shell']);
   return (
-    <Tabs
-      variant="segment"
+    <Segmented
       label={t('automation:segment.label')}
       value={value}
       onChange={onChange}
-      items={SEGMENTS.map((s) => ({ value: s, label: t(`shell:segment.${s}`) }))}
+      options={SEGMENTS.map((s) => ({ value: s, label: t(`shell:segment.${s}`) }))}
     />
   );
 }

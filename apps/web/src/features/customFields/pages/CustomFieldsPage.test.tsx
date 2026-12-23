@@ -83,7 +83,7 @@ describe('CustomFieldsPage', () => {
     expect(within(preview).getByText('VIN')).toBeInTheDocument();
     expect(within(preview).queryByText('Optom INN')).toBeNull();
     // Saqlanmagan o'zgarish yo'q — tugma o'chiq.
-    expect(screen.getByRole('button', { name: 'Saqlash' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Saqlash' })).not.toBeInTheDocument();
   });
 
   it("bitta segmentli kompaniyada bo'lim tanlovi yo'q", async () => {

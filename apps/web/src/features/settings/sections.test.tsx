@@ -248,12 +248,8 @@ describe('SettingsLayout — ichki sahifa', () => {
     const { user, router } = renderAt('/settings/company');
     expect(await screen.findByRole('link', { name: 'Orqaga' })).toBeInTheDocument();
     expect(await screen.findByLabelText('Kompaniya nomi')).toBeInTheDocument();
-    const nav = screen.getByRole('navigation', { name: "Sozlamalar bo'limlari" });
-    await user.click(within(nav).getByRole('link', { name: 'Xavfsizlik' }));
-    expect(await screen.findByLabelText('Sessiya muddati (kun)')).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/settings/security');
-    expect(await screen.findByLabelText('Sessiya muddati (kun)')).toBeInTheDocument();
-
+    // Telefonda ichki bo'limda menyu yo'q (nom takrori yo'q): faqat orqaga tugma
+    expect(screen.queryByRole('navigation', { name: "Sozlamalar bo'limlari" })).toBeNull();
     await user.click(screen.getByRole('link', { name: 'Orqaga' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings'));
     // Izoh matni ichki bo'limda ham bor (layout sarlavhasi), shuning uchun u o'tish tugaganini

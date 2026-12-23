@@ -362,22 +362,17 @@ export default function PipelineSettingsPage() {
             </div>
           </section>
 
-          <div className="settings-savebar">
-            <span className="settings-savebar__text">
-              {dirty && (
-                <>
-                  <PipelineIcon name="history" />
-                  {t('unsaved.title')}
-                </>
-              )}
-            </span>
-            <Button disabled={!dirty || save.isPending} onClick={discard}>
-              {t('actions.cancel')}
-            </Button>
-            <Button variant="primary" loading={save.isPending} disabled={!dirty} onClick={submit}>
-              {t('actions.save')}
-            </Button>
-          </div>
+          {dirty && (
+            <div className="settings-savebar">
+              <span className="settings-savebar__text">{t('unsaved.title')}</span>
+              <Button disabled={save.isPending} onClick={discard}>
+                {t('actions.cancel')}
+              </Button>
+              <Button variant="primary" loading={save.isPending} onClick={submit}>
+                {t('actions.save')}
+              </Button>
+            </div>
+          )}
         </>
       )}
 

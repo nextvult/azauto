@@ -234,7 +234,7 @@ export default function UsersPage() {
         </Button>
       </SettingsSlot>
       <section className="settings-card users-card" aria-labelledby="users-list-title">
-        <header className="settings-card__head">
+        <header className="settings-card__head users-sr">
           <div className="settings-card__heading">
             <h2 id="users-list-title" className="settings-card__title">
               <UsersIcon name="staff" />

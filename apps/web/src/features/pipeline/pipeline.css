@@ -4,28 +4,6 @@
  * bu yerda faqat shu sahifalarga xos elementlar. Faqat tokenlar.
  */
 
-/* Dona | Optom (maket «Qaysi savdo uchun:» + .segment.segment-sm) — sahifa sarlavhasining o'ngida */
-.segment-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.segment-switch__label {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  white-space: nowrap;
-}
-.segment-switch__label::after {
-  content: ':';
-}
-.segment-switch .ui-tabs [role='tab'] {
-  min-height: max(22px, var(--touch-target) - 12px);
-  padding: 0 9px;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-}
-
 /* ---------- Bosqichlar jadvali (maket .soz-bosqich) ---------- */
 .pipeline-stages {
   margin: 0;
@@ -360,9 +338,6 @@
 }
 
 @media (max-width: 680px) {
-  .segment-switch__label {
-    display: none;
-  }
   .pipeline-stage--head {
     display: none;
   }

@@ -211,30 +211,25 @@ export default function CustomFieldsPage() {
         </section>
         <CardPreview rows={rows} segment={segment} />
       </div>
-      <div className="settings-savebar">
-        <span className="settings-savebar__text">
-          {dirty && (
-            <>
-              <CfIcon name="history" />
-              {t('unsaved')}
-            </>
-          )}
-        </span>
-        <Button
-          disabled={!dirty || save.isPending}
-          onClick={() => {
-            setEdited(null);
-            setSubmitted(false);
-            setServerErrors({});
-            setFormError(null);
-          }}
-        >
-          {t('common:cancel')}
-        </Button>
-        <Button variant="primary" loading={save.isPending} disabled={!dirty} onClick={onSave}>
-          {t('common:save')}
-        </Button>
-      </div>
+      {dirty && (
+        <div className="settings-savebar">
+          <span className="settings-savebar__text">{t('unsaved')}</span>
+          <Button
+            disabled={save.isPending}
+            onClick={() => {
+              setEdited(null);
+              setSubmitted(false);
+              setServerErrors({});
+              setFormError(null);
+            }}
+          >
+            {t('common:cancel')}
+          </Button>
+          <Button variant="primary" loading={save.isPending} onClick={onSave}>
+            {t('common:save')}
+          </Button>
+        </div>
+      )}
 
       <Dialog
         open={removeOpen}

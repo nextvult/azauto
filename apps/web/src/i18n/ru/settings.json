@@ -1,10 +1,6 @@
 {
   "title": "Настройки управления",
   "sectionsNav": "Разделы настроек",
-  "sectionsCount_one": "{{count}} раздел",
-  "sectionsCount_few": "{{count}} раздела",
-  "sectionsCount_many": "{{count}} разделов",
-  "sectionsCount_other": "{{count}} раздела",
   "noSections": "Нет доступных разделов настроек",
   "readOnly": "Только просмотр",
   "saved": "Настройки сохранены",
