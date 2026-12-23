@@ -22,6 +22,20 @@ F.1.3. **Kompaniyaga xos narsa kodga yozilmaydi** (A.1.2): nom, logotip, voronka
 
 F.1.4. **Kirmaydi:** Android qobiq ilovalari (manba 5.1, 5.2) va telefoniya ilovasi. Bu loyihada faqat brauzer va PWA.
 
+F.1.5. **Toza interfeys (23.12.2026, loyiha egasi qarori).** CRM o'zi tushunarli bo'lishi kerak: ekranda faqat ma'lumot va amallar turadi, ularni tushuntiradigan doimiy matn bo'lmaydi.
+1. **Sahifa nomi bir marta**, yuqori panelda (F.12.6). Sahifa ichida sarlavha takrorlanmaydi: sarlavha, ikonka va tavsifli «sahifa boshi» bloki yo'q. Sahifaning amal tugmalari («Yangi murojaat», «+ Mijoz») va tablari sahifa tepasidagi bitta qatorda turadi.
+2. **Tavsif va yo'riqnoma matnlari yo'q.** Sahifa, tab, bo'lim, kartochka, jadval va oyna ostidagi tushuntirishlar ham, «X ni bosing», «tanlang va javob yozing», «sudrab o'tkazing», «Enter — yuborish» kabi yo'riqlar ham bo'lmaydi. Ranglar va belgilar ma'nosini tushuntiradigan doimiy legenda ham yo'q.
+3. **Ruxsat etilgan matnlar:**
+   - maydon nomi va tugma nomi;
+   - sanoq va qiymat;
+   - xato xabari (faqat xato bo'lganda);
+   - maydon cheklovi, masalan «Kamida 8 belgi» (faqat xato chiqqanda yoki maydon ichidagi `placeholder` sifatida);
+   - bo'sh holat: bitta qisqa satr, masalan «Murojaat yo'q»;
+   - tasdiqlash oynasida amal oqibati haqida bitta gap (o'chirish, qaytarib bo'lmaydigan amal);
+   - namuna ma'lumot belgisi (modul ulanguncha).
+4. **Belgi va ikonka ma'nosi** faqat `title`/`aria-label` (sichqoncha olib borilganda) orqali beriladi. Ikonkali tugma nomi `aria-label` da majburiy (F.15 kirish imkoniyati).
+5. Yangi sahifa va komponentlar shu qoida bo'yicha yoziladi. Tekshiruvda sahifadagi har matn uchun «bu ma'lumotmi, amalmi yoki xatomi?» deb so'raladi: hech biri bo'lmasa, matn olib tashlanadi.
+
 ---
 
 ## F.2. Stack
@@ -623,7 +637,7 @@ F.11.6. Bir formada ikki xodim bir vaqtda yozishining oldini olish alohida: «sh
 
 ### F.12.6. Yuqori panel va menyu
 - Chap menyu: guruhlar **Asosiy**, **Savdo**, **Boshqaruv** (admin bo'lmaganlarga «Shaxsiy», faqat «Mening oyligim», 5-modul). Yig'ish tugmasi (tanlov brauzerda eslab qolinadi). Ekran ≤ 680 px da avtomatik ikonka ko'rinishi. Pastki qism: kompaniya nomi (`company.name`) va joriy bo'lim (Dona/Optom). Manbadagi «KALODKA.UZ CRM» yozuvi kodga yozilmaydi (A.1.2).
-- Yuqori panel: sahifa nomi va yo'l (breadcrumb, `route.handle.title`), global qidiruv, «+ Buyurtma» (4-modul), davomat tugmasi (5-modul), tizim holati belgisi (9-modul, faqat admin), bildirishnoma qo'ng'irog'i (3-modul), xodim menyusi.
+- Yuqori panel: sahifa nomi va yo'l (breadcrumb, `route.handle.title`) — sahifa nomi ko'rinadigan yagona joy (F.1.5), global qidiruv, «+ Buyurtma» (4-modul), davomat tugmasi (5-modul), tizim holati belgisi (9-modul, faqat admin), bildirishnoma qo'ng'irog'i (3-modul), xodim menyusi.
 - Xodim menyusi: ism va rol; Mening akkauntim; Ko'rinish (Savdo turi — faqat `segment.switch`, Til, Qorong'i fon, Ovozli bildirishnoma); Tizim («Yangilash», «Ilova qilib o'rnatish» kerak bo'lganda); Chiqish.
 - Hozirgi modullarda ishlaydigan qismi: sahifa nomi, qidiruv, xodim menyusi, segment almashtirgichi. Qolgan joylar modul ulanganda to'ldiriladigan **slot**lar (`TopBar.slots`).
 
@@ -770,3 +784,4 @@ Manbada qanday bo'lsa, shunday qilinadi (0.13 qoidasi). Quyidagilar manbada yo'q
 | F.16.15 | UI kutubxonasi tanlanmaydi: dizayner tizimi kelguncha `ui/` oddiy HTML + tokenlar; dizayn tizimi `ui/` ichini almashtiradi, feature kodi o'zgarmaydi (F.1.2) |
 | F.16.16 | **16.12.2026, loyiha egasi qarori:** «Pochta hisoblash» (`/post-calc`), «Katalog (FMSI)» (`/catalog`) va «Kuryer va usta» (`/delivery`) sahifalari va menyu bandlari loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Ularning socket hodisalari (`delivery.*`, `courier.*`, `master_work.*`, `catalog.*`) ham yo'q. Oddiy tovarlar katalogi (4-modul) va mobil do'kon (8-modul) qoladi |
 | F.16.17 | **18.12.2026, loyiha egasi qarori: Payme va Click onlayn to'lov integratsiyalari loyihadan olib tashlandi.** Frontendda: `/settings/payments` («Onlayn to'lov»: Payme/Click ulash, oxirgi 15 to'lov) sahifasi va menyu bandi olib tashlandi. «To'lovlar» (`/payments`, cheklar) va buyurtmadagi qo'lda to'lovlar qoladi |
+| F.16.18 | **23.12.2026, loyiha egasi qarori: toza interfeys (F.1.5).** Sahifa ichidagi takror sarlavha, sahifa, tab va bo'lim tavsiflari, «X ni bosing» kabi yo'riqlar va doimiy legendalar olib tashlanadi. Sahifa nomi faqat yuqori panelda turadi. Sabab: tavsiflar ekranni to'ldirib, CRM'ni murakkab ko'rsatardi; ish quroli o'zi tushunarli bo'lishi kerak. Bu qoida TZ'dagi boshqa bandlardan (masalan chatdagi «Enter — yuborish» yo'rig'i) ustun |
