@@ -299,7 +299,7 @@ function ProductRow({
       </div>
       <div className="no-product__action">
         {noPrice ? null : out ? (
-          <Badge variant="outline">{t('new.outOfStock')}</Badge>
+          <Badge>{t('new.outOfStock')}</Badge>
         ) : wholesale ? (
           <>
             <input
@@ -313,7 +313,7 @@ function ProductRow({
             />
             <Button
               size="sm"
-              variant="soft"
+              variant="secondary"
               aria-label={t('new.addLabel', { name: `${p.name} ${p.code}` })}
               onClick={onAdd}
             >
@@ -326,7 +326,7 @@ function ProductRow({
         ) : (
           <Button
             size="sm"
-            variant="soft"
+            variant="secondary"
             aria-label={t('new.addLabel', { name: `${p.name} ${p.code}` })}
             onClick={onAdd}
           >

@@ -12,6 +12,7 @@
     "viewBoard": "Optom doskasi"
   },
   "filter": {
+    "summary": "{{count}} ta · {{amount}}",
     "label": "Holat",
     "ALL": "Hammasi",
     "IN_PROGRESS": "Jarayonda",

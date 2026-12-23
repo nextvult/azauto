@@ -108,7 +108,7 @@ export function ClientBlock({
                   )}
                 </>
               ) : (
-                <Badge variant="outline">{t('new.clientId', { n: c.number })}</Badge>
+                <Badge>{t('new.clientId', { n: c.number })}</Badge>
               )}
             </div>
             <div className="no-client__meta">
@@ -203,7 +203,7 @@ function ClientSearch({
             onChange={(e) => setRaw(e.target.value)}
           />
         </div>
-        <Link className="ui-button" data-variant="soft" to="/clients">
+        <Link className="ui-button" data-variant="secondary" to="/clients">
           <IconUserPlus />
           {t('new.newClient')}
         </Link>

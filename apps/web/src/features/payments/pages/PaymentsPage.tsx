@@ -51,6 +51,13 @@ export default function PaymentsPage() {
   const request = toRequestFilters({ ...filters, amount }, search.enabled ? search.term : '');
   const { query, items } = useReceiptsList(request);
   const action = useReceiptAction();
+  const summary = query.data?.pages[0]?.summary;
+  const summaryText = summary
+    ? t('filter.summary', {
+        count: summary.count,
+        amount: fmt.money(summary.totalUzs, 'UZS'),
+      })
+    : undefined;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [findOpen, setFindOpen] = useState(false);
   const sentinelRef = useInfiniteScroll({
@@ -88,6 +95,7 @@ export default function PaymentsPage() {
       >
         <FilterBar
           label={t('filter.label')}
+          summary={summaryText}
           className="pay-filters"
           activeCount={activeCount}
           onClear={() => setFilters(EMPTY_FILTERS)}
@@ -362,7 +370,7 @@ function ReceiptRow({
         ) : (
           <Button
             size="sm"
-            variant="soft"
+            variant="secondary"
             loading={busy}
             aria-label={`${t('action.confirm')}: ${clientName}`}
             onClick={onConfirm}

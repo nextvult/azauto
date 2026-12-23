@@ -303,19 +303,28 @@ export async function listReceipts(
     if (q.to)
       conds.push(Prisma.sql`r."createdAt" < ${zonedTimeToUtc(addDays(q.to, 1), '00:00', tz)}`);
   }
+  const summaryConds = [...conds];
   if (q.cursor) conds.push(Prisma.sql`r.id < ${q.cursor}::uuid`);
   const ids = await prisma.$queryRaw<Array<{ id: string }>>`
     SELECT r.id FROM "PaymentReceipt" r WHERE ${Prisma.join(conds, ' AND ')}
     ORDER BY r.id DESC LIMIT ${q.limit + 1}`;
   const page = ids.slice(0, q.limit).map((x) => x.id);
-  const rows = await prisma.paymentReceipt.findMany({
-    where: { id: { in: page } },
-    orderBy: { id: 'desc' },
-    select: receiptSelect,
-  });
+  const [rows, agg] = await Promise.all([
+    prisma.paymentReceipt.findMany({
+      where: { id: { in: page } },
+      orderBy: { id: 'desc' },
+      select: receiptSelect,
+    }),
+    // Sahifalashsiz jami (kursorsiz). Summa faqat so'mdagi cheklardan.
+    prisma.$queryRaw<Array<{ count: number; total: Prisma.Decimal | null }>>`
+      SELECT COUNT(*)::int AS count,
+        SUM(r.amount) FILTER (WHERE r.currency = 'UZS') AS total
+      FROM "PaymentReceipt" r WHERE ${Prisma.join(summaryConds, ' AND ')}`,
+  ]);
   return {
     items: await views(actor, rows),
     nextCursor: ids.length > q.limit ? (page.at(-1) ?? null) : null,
+    summary: { count: agg[0]!.count, totalUzs: money(D(agg[0]!.total ?? 0)) },
   };
 }
 

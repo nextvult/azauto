@@ -5,6 +5,7 @@
   "currencyUsd": "$",
   "failed": "Оплата не прошла",
   "filter": {
+    "summary": "{{count}} шт. · {{amount}}",
     "label": "Фильтр",
     "search": "Поиск по имени",
     "amount": "Сумма",

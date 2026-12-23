@@ -191,9 +191,14 @@ export const orderListItemSchema = z.object({
 });
 export type OrderListItem = z.infer<typeof orderListItemSchema>;
 
+/** Ro'yxat jami: joriy filtrlar bo'yicha, sahifalashsiz (4-modul, 54-qaror). */
+export const listSummarySchema = z.object({ count: z.number().int(), totalUzs: money });
+export type ListSummary = z.infer<typeof listSummarySchema>;
+
 export const orderListResponse = z.object({
   items: z.array(orderListItemSchema),
   nextCursor: z.string().nullable(),
+  summary: listSummarySchema,
 });
 export type OrderListResponse = z.infer<typeof orderListResponse>;
 
@@ -399,5 +404,6 @@ export type ReceiptView = z.infer<typeof receiptSchema>;
 export const receiptListResponse = z.object({
   items: z.array(receiptSchema),
   nextCursor: z.string().nullable(),
+  summary: listSummarySchema,
 });
 export type ReceiptListResponse = z.infer<typeof receiptListResponse>;

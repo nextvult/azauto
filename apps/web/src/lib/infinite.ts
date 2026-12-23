@@ -14,7 +14,12 @@ import type { ApiError } from '@/api/errors';
 import { cleanParams } from '@/api/keys';
 
 /** A.5.2 kursorli sahifa shakli. */
-export type Page<T> = { items: T[]; nextCursor: string | null };
+export type Page<T> = {
+  items: T[];
+  nextCursor: string | null;
+  /** Joriy filtr bo'yicha sahifalashsiz jami (faqat ba'zi ro'yxatlarda, masalan buyurtma va cheklar). */
+  summary?: { count: number; totalUzs: string };
+};
 
 export type InfiniteListOptions<T> = {
   queryKey: QueryKey;

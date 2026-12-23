@@ -32,6 +32,8 @@ export type FilterBarProps = ClearProps & {
   children?: ReactNode;
   /** Qo'llangan filtrlar soni: > 0 bo'lsa «Tozalash» ko'rinadi (telefonda — «Filtr» tugmasida son). */
   activeCount?: number;
+  /** O'ng chekkada xira jami («12 ta · 1 250 000 so'm»); telefonda qator ostida. */
+  summary?: ReactNode;
   className?: string;
 };
 
@@ -42,6 +44,7 @@ export function FilterBar({
   onClear,
   clearLabel,
   activeCount = 0,
+  summary,
   className,
 }: FilterBarProps) {
   const { t } = useTranslation('common');
@@ -114,6 +117,11 @@ export function FilterBar({
           {children}
           {clear}
         </>
+      )}
+      {summary != null && summary !== false && (
+        <span className="ui-filter-bar__summary" aria-live="polite">
+          {summary}
+        </span>
       )}
     </div>
   );

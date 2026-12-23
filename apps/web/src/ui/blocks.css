@@ -109,6 +109,16 @@
 .ui-filter-bar__clear {
   margin-left: auto;
 }
+.ui-filter-bar__summary {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ui-filter-bar__clear ~ .ui-filter-bar__summary {
+  margin-left: 0;
+}
 /* Telefon: qidiruv + «Filtr» tugmasi bitta qatorda; qolgan filtrlar pastki varaqda */
 .ui-filter-bar__count {
   min-width: 18px;
@@ -132,15 +142,20 @@
   min-width: 0;
 }
 @media (max-width: 680px) {
-  .ui-filter-bar[data-collapsed] {
-    flex-wrap: nowrap;
-  }
   .ui-filter-bar__search {
     flex: 1 1 100%;
     min-width: 0;
   }
+  .ui-filter-bar[data-collapsed] .ui-filter-bar__search {
+    flex: 1 1 0;
+  }
   .ui-filter-bar__toggle {
     flex: none;
+  }
+  .ui-filter-bar__summary {
+    flex: 1 1 100%;
+    margin-left: 0;
+    font-size: var(--font-size-xs);
   }
 }
 

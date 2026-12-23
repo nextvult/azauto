@@ -515,15 +515,16 @@ export async function listOrders(actor: Actor, q: OrderListQuery) {
   if (q.tab === 'CANCELLED' && !actor.permissions.has('orders.deliver'))
     throw new AppError('FORBIDDEN');
   const conds = await listConditions(actor, q);
-  if (!conds) return { items: [], nextCursor: null };
+  if (!conds) return { items: [], nextCursor: null, summary: { count: 0, totalUzs: '0.00' } };
   conds.push(TAB_SQL[q.tab]);
+  const summaryConds = [...conds];
   const cur = decodeCursor(q.cursor);
   if (cur) conds.push(Prisma.sql`(o."createdAt", o.id) < (${cur.t}, ${cur.i}::uuid)`);
   const ids = await prisma.$queryRaw<Array<{ id: string }>>`
     SELECT o.id FROM "Order" o WHERE ${Prisma.join(conds, ' AND ')}
     ORDER BY o."createdAt" DESC, o.id DESC LIMIT ${q.limit + 1}`;
   const pageIds = ids.slice(0, q.limit).map((r) => r.id);
-  const [rows, prefix] = await Promise.all([
+  const [rows, prefix, agg] = await Promise.all([
     prisma.order.findMany({
       where: { id: { in: pageIds } },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -551,6 +552,10 @@ export async function listOrders(actor: Actor, q: OrderListQuery) {
       },
     }),
     orderPrefix(),
+    // Sahifalashsiz jami: ro'yxat bilan bir xil shartlar (kursorsiz).
+    prisma.$queryRaw<Array<{ count: number; total: Prisma.Decimal | null }>>`
+      SELECT COUNT(*)::int AS count, SUM(o."totalUzs") AS total
+      FROM "Order" o WHERE ${Prisma.join(summaryConds, ' AND ')}`,
   ]);
   const items = rows.map((o) => {
     const t = orderTotals(o);
@@ -576,6 +581,7 @@ export async function listOrders(actor: Actor, q: OrderListQuery) {
   return {
     items,
     nextCursor: ids.length > q.limit && last ? encodeCursor(last.createdAt, last.id) : null,
+    summary: { count: agg[0]!.count, totalUzs: money(D(agg[0]!.total ?? 0)) },
   };
 }
 

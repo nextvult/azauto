@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useSegment } from '@/app/segmentStore';
 import { usePermission } from '@/auth/usePermission';
+import { useLocale } from '@/app/preferences';
+import { formatMoney } from '@/lib/format';
 import { NEXT_PAGE_ONCE, useFlatItems, useInfiniteScroll } from '@/lib/infinite';
 import { useSearchTerm } from '@/lib/useSearchQuery';
 import {
@@ -63,6 +65,14 @@ export default function OrdersPage({ children }: OrdersPageProps) {
   const list = useOrderList(tab, q);
   const counts = useOrderCounts(q);
   const rows = useFlatItems(list.data);
+  const { locale } = useLocale();
+  const summary = list.data?.pages[0]?.summary;
+  const summaryText = summary
+    ? t('filter.summary', {
+        count: summary.count,
+        amount: formatMoney(summary.totalUzs, { locale, currency: 'UZS' }),
+      })
+    : undefined;
   const sentinel = useInfiniteScroll({
     hasNextPage: list.hasNextPage,
     isFetchingNextPage: list.isFetchingNextPage,
@@ -130,6 +140,7 @@ export default function OrdersPage({ children }: OrdersPageProps) {
         <>
           <FilterBar
             label={t('filter.search')}
+            summary={summaryText}
             search={
               <Input
                 type="search"

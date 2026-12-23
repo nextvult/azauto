@@ -423,7 +423,7 @@ function DrawerContent({
         <Button onClick={onClose}>{t('drawer.close')}</Button>
         <span className="or-grow" />
         {o.can.cancel && (
-          <Button variant="danger-soft" onClick={() => setOverlay('cancel')}>
+          <Button variant="danger-ghost" onClick={() => setOverlay('cancel')}>
             {t('drawer.cancel')}
           </Button>
         )}

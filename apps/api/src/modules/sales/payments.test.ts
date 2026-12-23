@@ -215,6 +215,22 @@ describe('Cheklar (4.11)', () => {
     expect(r2).toMatchObject({ matchStatus: 'MATCHED', orderId: o.id });
   });
 
+  it("ro'yxat summary: filtr bilan va filtrsiz, sahifalashsiz", async () => {
+    const a = await createAndLogin('ADMIN');
+    const { clientId } = await retailOrder(a.accessToken, '1000000');
+    await ingestReceipt({ clientId, data: ok('985000'), raw: {} });
+    await ingestReceipt({ clientId, data: ok('992000'), raw: {} });
+    await ingestReceipt({ clientId, data: ok('30000'), raw: {} });
+    const l = await api().get('/api/v1/receipts?limit=1').set(bearer(a.accessToken));
+    expect(l.body.items).toHaveLength(1);
+    expect(l.body.summary).toEqual({ count: 3, totalUzs: '2007000.00' });
+    expect(receiptListResponse.parse(l.body).summary.count).toBe(3);
+    const m = await api().get('/api/v1/receipts?match=MATCHED').set(bearer(a.accessToken));
+    expect(m.body.summary).toEqual({ count: 1, totalUzs: '992000.00' });
+    const none = await api().get('/api/v1/receipts?status=CONFIRMED').set(bearer(a.accessToken));
+    expect(none.body.summary).toEqual({ count: 0, totalUzs: '0.00' });
+  });
+
   it('50 000 buyurtma, chek 49 100 → MATCHED (tol 1 000)', async () => {
     const a = await createAndLogin('ADMIN');
     const { order: o, clientId } = await retailOrder(a.accessToken, '50000');

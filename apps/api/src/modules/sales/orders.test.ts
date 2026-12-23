@@ -687,6 +687,36 @@ describe("Ro'yxat va ko'rish (4.3, 4.8.7)", () => {
     expect(f.body.items.map((x: { id: string }) => x.id)).toEqual([r1.body.id]);
   });
 
+  it("summary: filtr va ruxsat bo'yicha jami, sahifalashsiz", async () => {
+    const op1 = await createAndLogin('OPERATOR');
+    const op2 = await createAndLogin('OPERATOR');
+    const p = await product({ stock: '10', retailPrice: '100000' });
+    const clientId = await customer();
+    for (const t of [op1, op1, op2]) {
+      const r = await postOrder(t.accessToken, {
+        clientId,
+        items: [{ productId: p.id, quantity: '1' }],
+      });
+      expect(r.status).toBe(201);
+    }
+    const l = await api().get('/api/v1/orders?limit=1').set(bearer(op1.accessToken));
+    expect(l.body.items).toHaveLength(1);
+    expect(l.body.nextCursor).not.toBeNull();
+    expect(l.body.summary).toEqual({ count: 2, totalUzs: '200000.00' });
+    expect(orderListResponse.parse(l.body).summary.count).toBe(2);
+    const adm = await admin();
+    const all = await api().get('/api/v1/orders').set(bearer(adm.accessToken));
+    expect(all.body.summary).toEqual({ count: 3, totalUzs: '300000.00' });
+    const f = await api()
+      .get(`/api/v1/orders?sellerId=${op2.user.id}`)
+      .set(bearer(adm.accessToken));
+    expect(f.body.summary).toEqual({ count: 1, totalUzs: '100000.00' });
+    const none = await api()
+      .get('/api/v1/orders?from=2000-01-01&to=2000-01-02')
+      .set(bearer(adm.accessToken));
+    expect(none.body.summary).toEqual({ count: 0, totalUzs: '0.00' });
+  });
+
   it("optom menejer optom segmentidagi hammasini ko'radi, dona buyurtmani ko'rmaydi", async () => {
     const a = await admin();
     const wm = await createAndLogin('WHOLESALE_MANAGER');

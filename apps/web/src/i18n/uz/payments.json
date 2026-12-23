@@ -5,6 +5,7 @@
   "currencyUsd": "$",
   "failed": "To'lov o'tmagan",
   "filter": {
+    "summary": "{{count}} ta · {{amount}}",
     "label": "Filtr",
     "search": "Ism bo'yicha qidirish",
     "amount": "Summa",

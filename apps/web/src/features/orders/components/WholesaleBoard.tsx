@@ -122,7 +122,7 @@ export function WholesaleBoard({ onOpen }: { onOpen: (id: string) => void }) {
                             {next && (
                               <Button
                                 size="sm"
-                                variant="soft"
+                                variant="secondary"
                                 disabled={flow.pending}
                                 onClick={() => step(card, c.stage, 'FORWARD')}
                               >

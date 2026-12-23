@@ -12,6 +12,7 @@
     "viewBoard": "Оптовая доска"
   },
   "filter": {
+    "summary": "{{count}} шт. · {{amount}}",
     "label": "Статус",
     "ALL": "Все",
     "IN_PROGRESS": "В работе",
