@@ -1,5 +1,5 @@
 // F.16.9: boshlang'ich JS va CSS byudjeti (gzip). `pnpm build` dan keyin `pnpm size`.
-// Har kirish HTML'i (`dist/index.html`, `dist/form.html`) yuklaydigan JS: `<script src>` va
+// Har kirish HTML'i (`dist/index.html`, `dist/form.html`, `dist/shop.html`) yuklaydigan JS: `<script src>` va
 // `modulepreload` + ularning STATIK importlari (rekursiv; `import()` — lazy, hisobga kirmaydi).
 // Byudjetdan oshsa ro'yxatni chiqaradi va exit 1. `--verbose` — har chunk hajmi, `--dist=<papka>` —
 // boshqa yig'ilma papkasi.
@@ -17,6 +17,7 @@ const verbose = process.argv.includes('--verbose');
 const BUDGETS = [
   { html: 'index.html', label: 'Asosiy ilova', budgetKb: 200, cssBudgetKb: 12 },
   { html: 'form.html', label: 'Ochiq forma (/f/:slug)', budgetKb: 100, cssBudgetKb: 8 },
+  { html: 'shop.html', label: "Mijozlar do'koni (/shop-app)", budgetKb: 140, cssBudgetKb: 10 },
 ];
 /** Har bir lazy (marshrut) CSS fayli, gzip — dizayn CSS'i bir sahifada haddan oshmasin. */
 const ROUTE_CSS_BUDGET_KB = 4;

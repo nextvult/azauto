@@ -62,6 +62,10 @@ function publicFormEntry(): Plugin {
   const rewrite: Connect.NextHandleFunction = (req, _res, next) => {
     if (req.method === 'GET' && /^\/f\/[^/?#]+\/?(\?|#|$)/.test(req.url ?? ''))
       req.url = '/form.html';
+    // Mijozlar do'koni (tz/10 8.3): `/shop-app` va ichidagi har yo'l — `shop.html` (o'z marshrutlovchisi).
+    // Nuqtali so'nggi bo'lak (fayl) emas — nginx: `location ^~ /shop-app { try_files … /shop.html; }`.
+    else if (req.method === 'GET' && /^\/shop-app(\/[^.?#]*)?(\?|#|$)/.test(req.url ?? ''))
+      req.url = '/shop.html';
     next();
   };
   return {
@@ -83,7 +87,8 @@ function cspMeta(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler: (html, ctx) =>
-        applyCsp(html, ctx.filename.endsWith('form.html') ? 'form' : 'app', sha256),
+        // Do'kon (`shop.html`) ochiq forma siyosatida: service worker va media yo'q.
+        applyCsp(html, /(form|shop)\.html$/.test(ctx.filename) ? 'form' : 'app', sha256),
     },
   };
 }
@@ -148,6 +153,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => ({
       input: {
         index: fileURLToPath(new URL('./index.html', import.meta.url)),
         form: fileURLToPath(new URL('./form.html', import.meta.url)),
+        shop: fileURLToPath(new URL('./shop.html', import.meta.url)),
       },
       output: { manualChunks },
       // F.16.9: `@azauto/shared` (barrel, `package.json` da `sideEffects` yo'q) yon ta'sirsiz —

@@ -1,0 +1,169 @@
+{
+  "loading": "Yuklanmoqda",
+  "disabled": "Do'kon vaqtincha ishlamayapti",
+  "testMode": "sinov",
+  "offline": "Internet yo'q. Qayta urinib ko'ring.",
+  "notFound": "Sahifa topilmadi",
+  "save": "Saqlash",
+  "saved": "Saqlandi",
+  "cancel": "Bekor qilish",
+  "nav": {
+    "label": "Do'kon",
+    "home": "Bosh sahifa",
+    "catalog": "Katalog",
+    "cart": "Savatcha",
+    "cartCount": "Savatchada {{count}} ta",
+    "orders": "Buyurtmalarim",
+    "account": "Kabinet"
+  },
+  "search": {
+    "label": "Qidiruv",
+    "placeholder": "Nomi, katalog raqami yoki kodi",
+    "submit": "Qidirish"
+  },
+  "home": {
+    "vehicles": "Mashinangizni tanlang",
+    "types": "Turi bo'yicha",
+    "featured": "Tavsiya etamiz",
+    "banners": "Aksiyalar",
+    "banner": "Aksiya"
+  },
+  "contacts": {
+    "call": "Qo'ng'iroq qilish",
+    "telegram": "Telegram"
+  },
+  "filters": {
+    "vehicle": "Mashina",
+    "type": "Turi",
+    "brand": "Brend",
+    "quality": "Sifat",
+    "any": "Hammasi"
+  },
+  "catalog": {
+    "empty": "Hech narsa topilmadi",
+    "more": "Yana ko'rsatish"
+  },
+  "price": {
+    "none": "Narx yo'q",
+    "old": "Eski narx"
+  },
+  "stock": {
+    "IN_STOCK": "Bor",
+    "LOW": "Kam qoldi",
+    "ON_ORDER": "Buyurtma bilan",
+    "count": "Omborda: {{count}}",
+    "out": "Tugagan"
+  },
+  "product": {
+    "catalogNumber": "Katalog raqami",
+    "code": "Kod",
+    "brand": "Brend",
+    "quality": "Sifat",
+    "manufacturer": "Ishlab chiqaruvchi",
+    "type": "Turi",
+    "fits": "Mos mashinalar"
+  },
+  "cart": {
+    "add": "Savatchaga",
+    "addNamed": "{{name}} — savatchaga",
+    "added": "Savatchaga qo'shildi",
+    "qty": "Soni",
+    "less": "Kamaytirish",
+    "more": "Ko'paytirish",
+    "remove": "O'chirish",
+    "removeNamed": "{{name}} — o'chirish",
+    "empty": "Savatcha bo'sh",
+    "unavailable": "Tovar mavjud emas",
+    "total": "Jami",
+    "checkout": "Buyurtma berish"
+  },
+  "auth": {
+    "signIn": "Kirish",
+    "signOut": "Chiqish",
+    "required": "Buyurtmalaringizni ko'rish uchun kiring",
+    "retail": "Telefon",
+    "wholesale": "Optom mijoz",
+    "phone": "Telefon",
+    "sendCode": "Kod olish",
+    "code": "SMS kod",
+    "name": "Ism",
+    "resend": "Kodni qayta yuborish",
+    "changePhone": "Boshqa raqam",
+    "login": "Login",
+    "password": "Parol"
+  },
+  "checkout": {
+    "method": "Qanday olasiz?",
+    "address": "Manzil",
+    "comment": "Izoh",
+    "submit": "Buyurtmani yuborish",
+    "placed": "Buyurtma №{{number}}",
+    "SHOP_ORDER_ACCEPTED": "Buyurtma qabul qilindi. Tez orada bog'lanamiz."
+  },
+  "orders": {
+    "empty": "Buyurtmalar yo'q",
+    "number": "Buyurtma №{{number}}",
+    "cancel": "Bekor qilish",
+    "cannotCancel": "Buyurtmani endi bekor qilib bo'lmaydi, qo'ng'iroq qiling"
+  },
+  "status": {
+    "NEW": "Yangi",
+    "CONFIRMED": "Tasdiqlandi",
+    "READY": "Tayyor",
+    "SHIPPED": "Yo'lda",
+    "COMPLETED": "Yakunlandi",
+    "CANCELLED": "Bekor qilindi"
+  },
+  "account": {
+    "changePhone": "Telefonni almashtirish",
+    "newPhone": "Yangi telefon",
+    "confirm": "Tasdiqlash"
+  },
+  "balance": {
+    "title": "Hisob",
+    "debt": "Qarz",
+    "credit": "Qoldiq"
+  },
+  "reconciliation": {
+    "title": "Akt sverka",
+    "from": "Dan",
+    "to": "Gacha",
+    "show": "Ko'rsatish",
+    "empty": "Bu davrda harakat yo'q",
+    "date": "Sana",
+    "doc": "Hujjat",
+    "amount": "Summa",
+    "balance": "Qoldiq",
+    "closing": "Davr oxiriga"
+  },
+  "docType": {
+    "OPENING": "Boshlang'ich qoldiq",
+    "PURCHASE": "Xarid",
+    "RETURN": "Qaytarish",
+    "PAYMENT": "To'lov"
+  },
+  "errors": {
+    "UNKNOWN": "Xatolik yuz berdi. Qayta urinib ko'ring.",
+    "SHOP_DISABLED": "Do'kon vaqtincha ishlamayapti",
+    "SHOP_AUTH_REQUIRED": "Buyurtmalaringizni ko'rish uchun kiring",
+    "AUTH_TOKEN_EXPIRED": "Qaytadan kiring",
+    "SHOP_INVALID_CREDENTIALS": "Login yoki parol noto'g'ri",
+    "SHOP_ACCOUNT_BLOCKED": "Hisob bloklangan",
+    "SHOP_OTP_INVALID": "Kod noto'g'ri yoki muddati o'tgan",
+    "SHOP_OTP_LOCKED": "Urinishlar ko'p. Keyinroq qayta urining.",
+    "SHOP_NAME_REQUIRED": "Ismingizni kiriting",
+    "SHOP_SMS_UNAVAILABLE": "SMS yuborib bo'lmadi. Keyinroq urinib ko'ring.",
+    "SHOP_CART_EMPTY": "Savatcha bo'sh",
+    "SHOP_ADDRESS_REQUIRED": "Manzilni kiriting",
+    "SHOP_ORDER_CANNOT_CANCEL": "Buyurtmani endi bekor qilib bo'lmaydi, qo'ng'iroq qiling",
+    "RATE_LIMITED": "Juda ko'p urinish. {{minutes}} daqiqadan keyin qayta urining.",
+    "PRODUCT_NOT_FOUND": "Tovar topilmadi",
+    "PRODUCT_NO_PRICE": "Tovarning narxi yo'q",
+    "CLIENT_PHONE_INVALID": "Telefon raqami noto'g'ri",
+    "CLIENT_PHONE_TAKEN": "Bu raqam boshqa hisobga bog'langan",
+    "FORBIDDEN": "Bu bo'lim siz uchun emas",
+    "NOT_FOUND": "Topilmadi",
+    "VALIDATION_ERROR": "Ma'lumotlarni tekshiring",
+    "INTERNAL": "Serverda xatolik. Keyinroq urinib ko'ring."
+  }
+}

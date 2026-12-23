@@ -19,7 +19,8 @@ import {
   orders,
   productLookup,
 } from '../sales/sales.contract.js';
-import { getSetting } from '../settings/settings.service.js';
+import { getCompanyTimezone, getSetting } from '../settings/settings.service.js';
+import { localDate } from '../../lib/time.js';
 import { accountView, type ShopCtx } from './shop.auth.js';
 
 /** Mobil do'kon: katalog, savatcha, buyurtma, kabinet (8.3.3–8.3.6). */
@@ -174,6 +175,9 @@ export async function home(ctx: ShopCtx | null) {
     banners: b,
     featured: list.items.filter((i) => i.imageUrl).slice(0, n),
     types: facets.categories,
+    // 8.3.3 filtrlari «brend, sifat» uchun qiymatlar (boshqa do'kon yo'lida yo'q).
+    brands: facets.brands.map((x) => ({ id: x.id, name: x.name })),
+    qualities: facets.qualities.map((x) => x.quality),
     contacts,
   };
 }
@@ -547,8 +551,14 @@ export async function changePhone(ctx: ShopCtx, phone: string) {
 
 export async function balance(ctx: ShopCtx) {
   if (ctx.kind !== 'WHOLESALE') throw new AppError('FORBIDDEN');
-  const { source: _s, ...b } = await getClientBalance(ctx.clientId);
-  return b;
+  // 4-modul qarzni musbat beradi; 8.3.6: manfiy — qarz, musbat — ortiqcha to'lov.
+  const b = await getClientBalance(ctx.clientId);
+  const { balanceUzs } = b;
+  const balanceUsd = 'balanceUsd' in b ? b.balanceUsd : undefined;
+  return {
+    balanceUzs: money(D(0).minus(balanceUzs)),
+    ...(balanceUsd ? { balanceUsd: money(D(0).minus(balanceUsd)) } : {}),
+  };
 }
 
 export async function reconciliation(
@@ -572,6 +582,36 @@ export async function reconciliation(
   // Davr ≤ 366 kun (8.3.6), ikkala chet ham kiradi.
   if (b.to.getTime() - a.from.getTime() > 366 * 86400_000)
     throw validationError({ to: ['PERIOD_TOO_LONG'] });
-  const r = await getReconciliation(ctx.clientId, a.from, b.to);
-  return { from, to, ...r };
+  const [r, prefix, tz] = await Promise.all([
+    getReconciliation(ctx.clientId, a.from, b.to),
+    getSetting('orders.numberPrefix'),
+    getCompanyTimezone(),
+  ]);
+  // 8.3.6 shakli: `docType`, `docNumber`, ishorali summa; qoldiq mijoz tomonidan (manfiy — qarz).
+  const neg = (v: string) => money(D(0).minus(v));
+  const rows = r.rows.length
+    ? [
+        {
+          date: from,
+          docType: 'OPENING' as const,
+          docNumber: null,
+          amountUzs: neg(r.openingBalanceUzs),
+          balanceUzs: neg(r.openingBalanceUzs),
+        },
+        ...r.rows.map((x) => ({
+          date: localDate(x.at, tz),
+          docType: x.type === 'ORDER' ? ('PURCHASE' as const) : ('PAYMENT' as const),
+          docNumber: `${prefix}${x.number}`,
+          amountUzs: x.type === 'ORDER' ? neg(x.amountUzs) : money(x.amountUzs),
+          balanceUzs: neg(x.balanceUzs),
+        })),
+      ]
+    : [];
+  return {
+    from,
+    to,
+    openingBalanceUzs: neg(r.openingBalanceUzs),
+    rows,
+    closingBalanceUzs: neg(r.closingBalanceUzs),
+  };
 }

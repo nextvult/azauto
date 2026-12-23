@@ -48,7 +48,7 @@ export const DealCardView = memo(function DealCardView({ card, column }: DealCar
   const { t } = useTranslation('deals');
   const { locale } = useLocale();
   const actions = useBoardActions();
-  const { PrimaryTask = DefaultPrimaryTask } = useBoardSlots();
+  const { PrimaryTask = DefaultPrimaryTask, ChainStep } = useBoardSlots();
   const closed = column === 'WON' || column === 'LOST';
   const navigate = useNavigate();
 
@@ -180,6 +180,7 @@ export const DealCardView = memo(function DealCardView({ card, column }: DealCar
           </p>
         )}
         <PrimaryTask card={card} />
+        {ChainStep && <ChainStep card={card} />}
       </div>
       <div className="deal-card-meta">
         {(channelName || lastAtShort) && <ChannelIcon channel={card.channel} />}

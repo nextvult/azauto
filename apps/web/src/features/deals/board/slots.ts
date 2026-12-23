@@ -10,6 +10,8 @@ import type { DealCard } from '../types';
 export type PrimaryTaskSlotProps = { card: DealCard };
 export type BoardSlots = {
   PrimaryTask?: ComponentType<PrimaryTaskSlotProps>;
+  /** F.8.2: «Qayta aloqa» zanjiri qadami (6-modul, 6.6.3); berilmasa hech narsa. */
+  ChainStep?: ComponentType<PrimaryTaskSlotProps>;
 };
 
 const SlotsContext = createContext<BoardSlots>({});

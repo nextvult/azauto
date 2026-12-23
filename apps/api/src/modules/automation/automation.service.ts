@@ -11,7 +11,8 @@ import { domainEvents } from '../../lib/domainEvents.js';
 import { integrationsMode } from '../../config/env.js';
 import { AppError, validationError } from '../../lib/errors.js';
 import { getAiProvider } from '../../lib/ai.js';
-import { type Prisma, prisma, transaction } from '../../lib/prisma.js';
+import { afterCommit, type Prisma, prisma, transaction } from '../../lib/prisma.js';
+import { emitTo, rooms } from '../../lib/socket.js';
 import { redis } from '../../lib/redis.js';
 import { sms } from '../../lib/sms.js';
 import { addDays, zonedTimeToUtc, localDate } from '../../lib/time.js';
@@ -249,11 +250,10 @@ export async function patchRule(actor: Actor, key: string, body: AutomationRuleP
       before: { key, enabled: before.enabled, dryRun: before.dryRun },
       after: { key, enabled: after.enabled, dryRun: after.dryRun },
     });
-    await domainEvents.emit(
-      'automation.rule_changed',
-      { key, enabled: after.enabled, dryRun: after.dryRun, actorId: actor.userId },
-      { tx },
-    );
+    const payload = { key, enabled: after.enabled, dryRun: after.dryRun, actorId: actor.userId };
+    // 6.9.1: rejalovchi (domen hodisasi) va `admins` xonasi (panel boshqa admin oynasida yangilansin).
+    afterCommit(tx, () => emitTo(rooms.admins, 'automation.rule_changed', payload));
+    await domainEvents.emit('automation.rule_changed', payload, { tx });
     return after;
   });
   await invalidatePanel();

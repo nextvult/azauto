@@ -137,6 +137,14 @@ server {
         try_files /form.html =404;
     }
 
+    # Mijozlar uchun mobil do'kon (tz/10 8.3): alohida yengil kirish `shop.html`, yo'llar `/shop-app/*`.
+    location ^~ /shop-app {
+        include snippets/azauto-security.conf;
+        include snippets/azauto-app-frame.conf;
+        add_header Cache-Control "no-cache" always;
+        try_files $uri /shop.html;
+    }
+
     # Source map'lar ochiq tarqatilmaydi.
     location ~* \.map$ {
         return 404;

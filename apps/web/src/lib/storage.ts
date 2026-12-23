@@ -22,7 +22,12 @@ export interface LocalValues {
    * bog'langan (`userId`), chiqishda o'chiriladi (audit X-4); boshqa kun yoki boshqa xodim — e'tiborsiz.
    */
   attendance: AttendanceRecord;
+  /** Mijozlar do'koni (8.3.4): mehmon savatchasi qurilmada; kirgach serverga qo'shiladi. */
+  shopCart: ShopCartLine[];
+  /** Do'kon OTP limiti uchun qurilma belgisi (8.3.2, `deviceId`). */
+  shopDeviceId: string;
 }
+export type ShopCartLine = { productId: string; qty: number };
 export type AttendanceRecord = {
   userId: string;
   /** Mahalliy sana `YYYY-MM-DD`. */
@@ -60,6 +65,18 @@ const localGuards: { [K in LocalKey]: Guard<LocalValues[K]> } = {
     (v.status === 'in' || v.status === 'left') &&
     typeof v.since === 'string' &&
     /^\d{2}:\d{2}$/.test(v.since),
+  shopCart: (v): v is ShopCartLine[] =>
+    Array.isArray(v) &&
+    v.length <= 100 &&
+    v.every(
+      (l) =>
+        isObject(l) &&
+        typeof l.productId === 'string' &&
+        Number.isInteger(l.qty) &&
+        (l.qty as number) >= 1 &&
+        (l.qty as number) <= 999,
+    ),
+  shopDeviceId: (v): v is string => typeof v === 'string' && v.length > 0 && v.length <= 100,
 };
 
 /** F.11.4: sessiya majburan yopilganda saqlanmay qolgan o'zgarish (parolsiz, faqat maydonlar). */

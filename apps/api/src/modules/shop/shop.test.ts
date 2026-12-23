@@ -567,4 +567,43 @@ describe('Kabinet (8.3.6)', () => {
       (await api().get(`${S}/reconciliation?from=2025-01-01&to=2026-06-01`).set(wt)).status,
     ).toBe(400);
   });
+
+  it('optom: qoldiq manfiy — qarz; akt sverka 8.3.6 shaklida (OPENING, PURCHASE, ishorali summa)', async () => {
+    const p = await product({ name: 'Optom disk', retailPrice: '100000', wholesalePriceUsd: '10' });
+    const w = await wholesaleAccount('optom2');
+    const wl = await api().post(`${S}/auth/login`).send({ login: w.login, password: w.password });
+    const wt = bearer(wl.body.accessToken);
+    await settings({ 'shop.testMode': false });
+    expect(
+      (
+        await api()
+          .put(`${S}/cart`)
+          .set(wt)
+          .send({ items: [{ productId: p.id, qty: 2 }] })
+      ).status,
+    ).toBe(200);
+    const o = await api()
+      .post(`${S}/orders`)
+      .set(wt)
+      .set('Idempotency-Key', 'rec-1')
+      .send({ delivery: { method: 'PICKUP' } });
+    expect(o.status).toBe(201);
+    const bal = await api().get(`${S}/balance`).set(wt);
+    expect(bal.status).toBe(200);
+    expect(bal.body.balanceUzs.startsWith('-')).toBe(true);
+    const rec = await api().get(`${S}/reconciliation`).set(wt);
+    expect(rec.status).toBe(200);
+    expect(rec.body.rows.map((r: { docType: string }) => r.docType)).toEqual([
+      'OPENING',
+      'PURCHASE',
+    ]);
+    const buy = rec.body.rows[1];
+    expect(buy.amountUzs.startsWith('-')).toBe(true);
+    expect(buy.balanceUzs).toBe(rec.body.closingBalanceUzs);
+    expect(buy.docNumber).toMatch(/\d+$/);
+    expect(buy.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const home = await api().get(`${S}/home`);
+    expect(home.body).toHaveProperty('brands');
+    expect(home.body).toHaveProperty('qualities');
+  });
 });

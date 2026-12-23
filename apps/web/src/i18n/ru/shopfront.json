@@ -1,0 +1,169 @@
+{
+  "loading": "Загрузка",
+  "disabled": "Магазин временно не работает",
+  "testMode": "тест",
+  "offline": "Нет интернета. Попробуйте ещё раз.",
+  "notFound": "Страница не найдена",
+  "save": "Сохранить",
+  "saved": "Сохранено",
+  "cancel": "Отмена",
+  "nav": {
+    "label": "Магазин",
+    "home": "Главная",
+    "catalog": "Каталог",
+    "cart": "Корзина",
+    "cartCount": "В корзине: {{count}}",
+    "orders": "Мои заказы",
+    "account": "Кабинет"
+  },
+  "search": {
+    "label": "Поиск",
+    "placeholder": "Название, каталожный номер или код",
+    "submit": "Найти"
+  },
+  "home": {
+    "vehicles": "Выберите машину",
+    "types": "По типу",
+    "featured": "Рекомендуем",
+    "banners": "Акции",
+    "banner": "Акция"
+  },
+  "contacts": {
+    "call": "Позвонить",
+    "telegram": "Telegram"
+  },
+  "filters": {
+    "vehicle": "Машина",
+    "type": "Тип",
+    "brand": "Бренд",
+    "quality": "Качество",
+    "any": "Все"
+  },
+  "catalog": {
+    "empty": "Ничего не найдено",
+    "more": "Показать ещё"
+  },
+  "price": {
+    "none": "Нет цены",
+    "old": "Старая цена"
+  },
+  "stock": {
+    "IN_STOCK": "Есть",
+    "LOW": "Осталось мало",
+    "ON_ORDER": "Под заказ",
+    "count": "На складе: {{count}}",
+    "out": "Нет в наличии"
+  },
+  "product": {
+    "catalogNumber": "Каталожный номер",
+    "code": "Код",
+    "brand": "Бренд",
+    "quality": "Качество",
+    "manufacturer": "Производитель",
+    "type": "Тип",
+    "fits": "Подходит для"
+  },
+  "cart": {
+    "add": "В корзину",
+    "addNamed": "{{name}} — в корзину",
+    "added": "Добавлено в корзину",
+    "qty": "Количество",
+    "less": "Уменьшить",
+    "more": "Увеличить",
+    "remove": "Удалить",
+    "removeNamed": "{{name}} — удалить",
+    "empty": "Корзина пуста",
+    "unavailable": "Товар недоступен",
+    "total": "Итого",
+    "checkout": "Оформить заказ"
+  },
+  "auth": {
+    "signIn": "Войти",
+    "signOut": "Выйти",
+    "required": "Войдите, чтобы увидеть свои заказы",
+    "retail": "Телефон",
+    "wholesale": "Оптовый клиент",
+    "phone": "Телефон",
+    "sendCode": "Получить код",
+    "code": "Код из SMS",
+    "name": "Имя",
+    "resend": "Отправить код ещё раз",
+    "changePhone": "Другой номер",
+    "login": "Логин",
+    "password": "Пароль"
+  },
+  "checkout": {
+    "method": "Как получите?",
+    "address": "Адрес",
+    "comment": "Комментарий",
+    "submit": "Отправить заказ",
+    "placed": "Заказ №{{number}}",
+    "SHOP_ORDER_ACCEPTED": "Заказ принят. Скоро свяжемся с вами."
+  },
+  "orders": {
+    "empty": "Заказов нет",
+    "number": "Заказ №{{number}}",
+    "cancel": "Отменить",
+    "cannotCancel": "Заказ уже нельзя отменить, позвоните нам"
+  },
+  "status": {
+    "NEW": "Новый",
+    "CONFIRMED": "Подтверждён",
+    "READY": "Готов",
+    "SHIPPED": "В пути",
+    "COMPLETED": "Выполнен",
+    "CANCELLED": "Отменён"
+  },
+  "account": {
+    "changePhone": "Сменить телефон",
+    "newPhone": "Новый телефон",
+    "confirm": "Подтвердить"
+  },
+  "balance": {
+    "title": "Счёт",
+    "debt": "Долг",
+    "credit": "Остаток"
+  },
+  "reconciliation": {
+    "title": "Акт сверки",
+    "from": "С",
+    "to": "По",
+    "show": "Показать",
+    "empty": "За этот период движений нет",
+    "date": "Дата",
+    "doc": "Документ",
+    "amount": "Сумма",
+    "balance": "Остаток",
+    "closing": "На конец периода"
+  },
+  "docType": {
+    "OPENING": "Начальный остаток",
+    "PURCHASE": "Покупка",
+    "RETURN": "Возврат",
+    "PAYMENT": "Оплата"
+  },
+  "errors": {
+    "UNKNOWN": "Произошла ошибка. Попробуйте ещё раз.",
+    "SHOP_DISABLED": "Магазин временно не работает",
+    "SHOP_AUTH_REQUIRED": "Войдите, чтобы увидеть свои заказы",
+    "AUTH_TOKEN_EXPIRED": "Войдите снова",
+    "SHOP_INVALID_CREDENTIALS": "Неверный логин или пароль",
+    "SHOP_ACCOUNT_BLOCKED": "Аккаунт заблокирован",
+    "SHOP_OTP_INVALID": "Неверный или просроченный код",
+    "SHOP_OTP_LOCKED": "Слишком много попыток. Попробуйте позже.",
+    "SHOP_NAME_REQUIRED": "Введите имя",
+    "SHOP_SMS_UNAVAILABLE": "Не удалось отправить SMS. Попробуйте позже.",
+    "SHOP_CART_EMPTY": "Корзина пуста",
+    "SHOP_ADDRESS_REQUIRED": "Введите адрес",
+    "SHOP_ORDER_CANNOT_CANCEL": "Заказ уже нельзя отменить, позвоните нам",
+    "RATE_LIMITED": "Слишком много попыток. Повторите через {{minutes}} мин.",
+    "PRODUCT_NOT_FOUND": "Товар не найден",
+    "PRODUCT_NO_PRICE": "У товара нет цены",
+    "CLIENT_PHONE_INVALID": "Неверный номер телефона",
+    "CLIENT_PHONE_TAKEN": "Этот номер привязан к другому аккаунту",
+    "FORBIDDEN": "Этот раздел не для вас",
+    "NOT_FOUND": "Не найдено",
+    "VALIDATION_ERROR": "Проверьте данные",
+    "INTERNAL": "Ошибка сервера. Попробуйте позже."
+  }
+}
