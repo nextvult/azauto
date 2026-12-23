@@ -36,6 +36,8 @@ export type TaskCardProps = {
   /** «Bajarilganlar» ro'yxatida: natija ko'rsatiladi, «bajarildi» va «ko'chirish» yo'q. */
   variant?: 'open' | 'done';
   onComplete?: (task: TaskCardData) => void;
+  /** «Bajarildi» bosilgan: ✓ chiziladi, qator xiralashadi (natija oynasi ochiq yoki bajarildi). */
+  checked?: boolean;
   onEdit: (task: TaskCardData) => void;
   onMove?: (task: TaskCardData, preset: DuePreset | 'custom') => void;
   /** HTML5 sudrash (faqat kompyuter, ochiq vazifa). */
@@ -51,6 +53,7 @@ export const TaskCard = memo(function TaskCard({
   due,
   variant = 'open',
   onComplete,
+  checked,
   onEdit,
   onMove,
   draggable = false,
@@ -84,6 +87,7 @@ export const TaskCard = memo(function TaskCard({
       className="task-card"
       data-overdue={(!isDone && task.isOverdue) || undefined}
       data-done={isDone || undefined}
+      data-checked={(!isDone && checked) || undefined}
       aria-label={text}
       draggable={draggable && !isDone}
       onDragStart={(e) => {

@@ -109,10 +109,20 @@ export default function BoardPage() {
         markUnreadMutate({ dealId: card.dealId }, { onError: (e) => toast.error(errorMessage(e)) }),
       cardDragProps: dnd.cardProps,
       draggingId: dnd.draggingId,
+      droppedId: dnd.droppedId,
       currency: settings.data?.['company.currency']?.base,
       timeZone: settings.data?.['company.timezone'] ?? DEFAULT_TIME_ZONE,
     }),
-    [stages, stageName, moveMutate, markUnreadMutate, dnd.cardProps, dnd.draggingId, settings.data],
+    [
+      stages,
+      stageName,
+      moveMutate,
+      markUnreadMutate,
+      dnd.cardProps,
+      dnd.draggingId,
+      dnd.droppedId,
+      settings.data,
+    ],
   );
 
   const data = board.data;

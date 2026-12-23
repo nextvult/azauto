@@ -73,11 +73,10 @@
   opacity: 0.92;
 }
 
-/* Sudrab kelinganda: tashlash joyi ajralib turadi. */
+/* Sudrab kelinganda: tashlash joyi yengil urg'u foni va yumshoq chegara bilan ajraladi. */
 .deal-column[data-over] {
-  border-color: var(--color-accent);
-  border-style: dashed;
-  background: var(--color-accent-soft);
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 7%, var(--color-surface-2));
 }
 
 /* Sarlavha — bitta qator, 36 px: nuqta · nom · son · o'ngda summa. */
@@ -233,10 +232,15 @@
   font-size: var(--font-size-sm);
   transition:
     border-color var(--duration-fast) var(--ease),
-    background var(--duration-fast) var(--ease);
+    background var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease),
+    transform var(--duration-fast) var(--ease-out, var(--ease));
 }
+/* Hover: 1 px ko'tariladi, soya chuqurlashadi (menyu portalda — transform unga ta'sir qilmaydi). */
 .deal-card:hover {
   border-color: var(--color-border-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-hover, var(--shadow-xs));
 }
 [data-theme='dark'] .deal-card:hover {
   background: var(--color-surface-raised);
@@ -245,8 +249,41 @@
   cursor: grab;
 }
 .deal-card[data-dragging] {
-  opacity: 0.4;
+  opacity: 0.5;
   border-style: dashed;
+  border-color: color-mix(in srgb, var(--color-accent) 50%, var(--color-border));
+  box-shadow: none;
+  transform: none;
+}
+/* Sudrash rasmi (useBoardDnd `setGhost`): ekrandan tashqarida, qiyshaygan va chuqur soyali. */
+.deal-card-ghost {
+  position: fixed;
+  top: -200vh;
+  left: 0;
+  transform: rotate(1.75deg) scale(1.02);
+  box-shadow: var(--shadow-pop);
+}
+/* Tashlangan joyiga yumshoq tushadi; jonli kelgani yuqoridan kirib, 1.5 s urg'u foni bilan yonadi. */
+.deal-card[data-enter='drop'] {
+  animation: deal-drop var(--duration-slow) var(--ease-spring, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+.deal-card[data-enter='fresh'] {
+  animation:
+    ui-pop-in var(--duration-slow) var(--ease),
+    deal-glow 1.5s var(--ease);
+}
+@keyframes deal-drop {
+  from {
+    transform: rotate(1deg) scale(1.02);
+    box-shadow: var(--shadow-pop);
+  }
+}
+@keyframes deal-glow {
+  from,
+  30% {
+    border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+    background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
+  }
 }
 
 .deal-card-head {
@@ -313,6 +350,9 @@
   color: var(--color-text-secondary);
   box-shadow: none;
   opacity: 0;
+  transition:
+    opacity var(--duration-fast) var(--ease),
+    background var(--duration-fast) var(--ease);
 }
 .deal-card:hover .deal-card-head > .ui-menu > button,
 .deal-card:focus-within .deal-card-head > .ui-menu > button,
@@ -433,9 +473,16 @@
 }
 
 @media (max-width: 1100px) {
-  .deal-chip-label,
   .deal-chip-extra {
     display: none;
+  }
+  .deal-chip-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .deal-chip-short {
     display: inline;
@@ -481,6 +528,10 @@
   .deal-card,
   .deal-column-old__chevron {
     transition: none;
+  }
+  .deal-card:hover,
+  .deal-card-ghost {
+    transform: none;
   }
 }
 

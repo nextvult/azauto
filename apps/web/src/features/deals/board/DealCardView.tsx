@@ -23,6 +23,8 @@ export type DealCardViewProps = {
   card: DealCard;
   /** Kartochka turgan ustun: bosqich `id` si yoki `WON`/`LOST`. */
   column: string;
+  /** Ustunga hozirgina jonli kelgan: yuqoridan paydo bo'lib, qisqa urg'u foni bilan «yonadi». */
+  fresh?: boolean;
 };
 
 /** Standart «asosiy vazifa» ko'rinishi (F.8.5: `primaryTask` `null` bo'lishi mumkin). */
@@ -51,7 +53,7 @@ function DefaultPrimaryTask({ card }: { card: DealCard }) {
 }
 
 /** F.14.3: `React.memo`, `key = dealId` — socket yangilanishi faqat o'zgargan kartochkani chizadi. */
-export const DealCardView = memo(function DealCardView({ card, column }: DealCardViewProps) {
+export const DealCardView = memo(function DealCardView({ card, column, fresh }: DealCardViewProps) {
   const { t } = useTranslation('deals');
   const { locale } = useLocale();
   const actions = useBoardActions();
@@ -162,6 +164,7 @@ export const DealCardView = memo(function DealCardView({ card, column }: DealCar
       aria-label={card.clientName}
       data-dragging={actions.draggingId === card.dealId || undefined}
       data-closed={closed || undefined}
+      data-enter={actions.droppedId === card.dealId ? 'drop' : fresh ? 'fresh' : undefined}
       {...actions.cardDragProps({ dealId: card.dealId, fromColumn: column }, !closed)}
     >
       {/* 1-qator: «Javob kerak» nuqtasi · ism · summa · menyu (hover'da). */}

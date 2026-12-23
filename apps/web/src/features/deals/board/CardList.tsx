@@ -5,6 +5,7 @@ import { NEXT_PAGE_ONCE, useInfiniteScroll } from '@/lib/infinite';
 import { Button } from '@/ui';
 import type { DealCard } from '../types';
 import { DealCardView } from './DealCardView';
+import { useFreshIds } from './freshIds';
 
 /** F.14.2: ustun 20 dan ko'p kartochka to'plasa virtual ro'yxat. */
 export const VIRTUAL_THRESHOLD = 20;
@@ -40,12 +41,19 @@ function LoadMore(p: Pick<CardListProps, 'hasNextPage' | 'isFetchingNextPage' | 
   );
 }
 
-function PlainList({ cards, column, label }: Pick<CardListProps, 'cards' | 'column' | 'label'>) {
+type Fresh = { fresh: ReadonlySet<string> };
+
+function PlainList({
+  cards,
+  column,
+  label,
+  fresh,
+}: Pick<CardListProps, 'cards' | 'column' | 'label'> & Fresh) {
   return (
     <ul className="deal-list" aria-label={label}>
       {cards.map((c, i) => (
         <li key={c.dealId} aria-posinset={i + 1} aria-setsize={cards.length}>
-          <DealCardView card={c} column={column} />
+          <DealCardView card={c} column={column} fresh={fresh.has(c.dealId)} />
         </li>
       ))}
     </ul>
@@ -56,8 +64,9 @@ function PlainList({ cards, column, label }: Pick<CardListProps, 'cards' | 'colu
  * Virtual ro'yxat (`@tanstack/react-virtual`, balandlik o'zgaruvchan — `measureElement`).
  * Ekran o'qish moslamasi uchun har qatorda `aria-posinset`/`aria-setsize` (to'liq son).
  */
-function VirtualList(p: CardListProps & { scrollRef: RefObject<HTMLDivElement | null> }) {
-  const { cards, column, label, hasNextPage, isFetchingNextPage, fetchNextPage, scrollRef } = p;
+function VirtualList(p: CardListProps & Fresh & { scrollRef: RefObject<HTMLDivElement | null> }) {
+  const { cards, column, label, hasNextPage, isFetchingNextPage, fetchNextPage, scrollRef, fresh } =
+    p;
   // Virtualizer funksiyalari memo qilinmaydi — bu komponent React Compiler'siz ishlaydi (kutilgan).
   // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
@@ -94,7 +103,7 @@ function VirtualList(p: CardListProps & { scrollRef: RefObject<HTMLDivElement | 
             aria-setsize={cards.length}
             style={{ transform: `translateY(${v.start}px)` }}
           >
-            <DealCardView card={c} column={column} />
+            <DealCardView card={c} column={column} fresh={fresh.has(c.dealId)} />
           </li>
         );
       })}
@@ -109,12 +118,13 @@ function VirtualList(p: CardListProps & { scrollRef: RefObject<HTMLDivElement | 
  */
 export function CardList(p: CardListProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const fresh = useFreshIds(p.cards);
   return (
     <div ref={scrollRef} className="deal-list-scroll">
       {p.cards.length > VIRTUAL_THRESHOLD ? (
-        <VirtualList {...p} scrollRef={scrollRef} />
+        <VirtualList {...p} scrollRef={scrollRef} fresh={fresh} />
       ) : (
-        <PlainList cards={p.cards} column={p.column} label={p.label} />
+        <PlainList cards={p.cards} column={p.column} label={p.label} fresh={fresh} />
       )}
       <LoadMore
         hasNextPage={p.hasNextPage}

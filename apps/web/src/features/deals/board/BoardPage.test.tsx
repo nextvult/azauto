@@ -64,7 +64,7 @@ describe("BoardPage — ko'rinish", () => {
       'href',
       '/deals/unsorted',
     );
-    expect(screen.getByLabelText("Vazifa qo'yilmaganlar (2)")).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: "Vazifa qo'yilmaganlar 2" })).toBeInTheDocument();
     // Bo'sh ustun — matnsiz (F.1.5): kartochka ham, «Murojaat yo'q» yozuvi ham yo'q.
     expect(within(column('Qiziqdi')).queryByRole('article')).toBeNull();
     expect(within(column('Qiziqdi')).queryByText("Murojaat yo'q")).toBeNull();
@@ -134,7 +134,7 @@ describe("BoardPage — filtrlar URL'da", () => {
     expect(seen[0]!.url.searchParams.get('noTask')).toBe('true');
     expect(screen.getByLabelText('Qidirish')).toHaveValue('ali');
 
-    await user.click(screen.getByLabelText('Yopilganlar'));
+    await user.click(screen.getByRole('button', { name: /^Yopilganlar/ }));
     expect(router.state.location.search).toContain('closed=1');
     const wonCol = await findColumn('Sotildi');
     expect(cardIn(wonCol, 'Sotilgan Mijoz')).toBeInTheDocument();

@@ -115,6 +115,43 @@
   max-width: 360px;
   margin: auto;
   padding: var(--space-5) 0 var(--space-6);
+  animation: login-in var(--duration-slow) var(--ease-out, var(--ease)) backwards;
+}
+@keyframes login-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* Xato: forma bir marta yengil chayqaladi (1/2 almashib — har xatoda qayta boshlanadi). */
+.login-page__form[data-shake='1'] {
+  animation: login-shake-1 300ms var(--ease);
+}
+.login-page__form[data-shake='2'] {
+  animation: login-shake-2 300ms var(--ease);
+}
+@keyframes login-shake-1 {
+  25%,
+  75% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+@keyframes login-shake-2 {
+  25%,
+  75% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+.login-page__submit .ui-spinner {
+  animation:
+    ui-spin 0.7s linear infinite,
+    ui-fade-in var(--duration) var(--ease);
 }
 .login-page__box h1 {
   margin: var(--space-4) 0 0;

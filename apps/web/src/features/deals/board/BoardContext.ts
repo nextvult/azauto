@@ -14,6 +14,8 @@ export type BoardActions = {
   markUnread: (card: DealCard) => void;
   cardDragProps: (card: DragCard, draggable: boolean) => object;
   draggingId: string | null;
+  /** Hozirgina boshqa ustunga tashlangan kartochka (joyiga «tushish» animatsiyasi uchun). */
+  droppedId?: string | null;
   currency: string | undefined;
   /** Kompaniya vaqt zonasi (`company.timezone`). */
   timeZone: string;

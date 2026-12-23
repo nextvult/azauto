@@ -594,3 +594,13 @@
     font-size: var(--font-size-sm);
   }
 }
+
+/* Effekt: birinchi 12 qator yengil ketma-ket paydo bo'ladi (24 ms qadam, faqat opacity), keyingilari
+   darhol; qator hover/tanlanish foni silliq. */
+.pd-table > tbody > tr:nth-child(-n + 12) {
+  animation: ui-fade-in var(--duration-slow) var(--ease) backwards;
+  animation-delay: calc((sibling-index() - 1) * 24ms);
+}
+.pd-row td {
+  transition: background-color var(--duration-fast) var(--ease);
+}

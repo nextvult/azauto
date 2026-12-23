@@ -68,22 +68,20 @@ export function BoardToolbar({ canFilterOwner, noTaskCount, closed }: BoardToolb
       <Chip
         className="deal-chip"
         pressed={noTask}
-        aria-label={
-          noTaskCount === undefined
-            ? t('filters.noTask')
-            : `${t('filters.noTask')} (${noTaskCount})`
-        }
         count={noTaskCount}
         onClick={() => toggle(URL_PARAMS.noTask, !noTask)}
       >
         <WarningIcon />
         <span className="deal-chip-label">{t('filters.noTask')}</span>
-        <span className="deal-chip-short">{t('filters.noTaskShort')}</span>
+        {/* Nom ko'rinadigan matndan (axe label-content-name-mismatch): tor ekranda to'liq yorliq
+            ko'zdan yashirin, lekin nomda qoladi; qisqasi faqat ko'rinish uchun. */}
+        <span className="deal-chip-short" aria-hidden="true">
+          {t('filters.noTaskShort')}
+        </span>{' '}
       </Chip>
       <Chip
         className="deal-chip"
         pressed={includeClosed}
-        aria-label={t('filters.includeClosed')}
         onClick={() => toggle(URL_PARAMS.closed, !includeClosed)}
       >
         {t('filters.includeClosed')}

@@ -1,5 +1,5 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { memo, useEffect, useRef, type MouseEvent } from 'react';
+import { memo, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Badge, Checkbox, Skeleton, SkeletonGroup, VisuallyHidden } from '@/ui';
@@ -21,6 +21,8 @@ export type ClientsRowStatus = { label: string; tone: 'neutral' | 'success' | 'd
 /** Qator taxminiy balandligi; haqiqiysi `measureElement` bilan o'lchanadi (F.14.2). */
 const ROW_ESTIMATE_PX = 48;
 const OVERSCAN = 10;
+/** Birinchi yuklanishdagi qatorlar kirish animatsiyasi belgisi (12 × 24 ms + 200 ms). */
+const ENTER_MS = 600;
 /** F.14.2: oxirgi 5 qator ko'ringanda keyingi sahifa. */
 const NEXT_PAGE_THRESHOLD = 5;
 /** F.5.6: hover/focus'dan keyin 200 ms o'tib karta oldindan yuklanadi. */
@@ -60,6 +62,12 @@ export function ClientsTable(p: ClientsTableProps) {
     getItemKey: (i) => p.items[i]?.id ?? i,
   });
   const virtualRows = virtualizer.getVirtualItems();
+  // Birinchi yuklanishda qatorlar ketma-ket paydo bo'ladi (clients.css); keyin belgi olinadi.
+  const [entering, setEntering] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setEntering(false), ENTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
   const lastIndex = virtualRows.at(-1)?.index ?? -1;
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = p;
@@ -96,6 +104,7 @@ export function ClientsTable(p: ClientsTableProps) {
           <div
             role="rowgroup"
             className="clients-scroll__inner"
+            data-enter={entering || undefined}
             style={{ height: virtualizer.getTotalSize() }}
           >
             {virtualRows.map((v) => {

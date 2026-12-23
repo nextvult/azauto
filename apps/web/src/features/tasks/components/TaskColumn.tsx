@@ -30,6 +30,8 @@ export type TaskColumnProps = {
   /** Bo'sh guruhni ham chizish (sudrash paytida tashlash nishoni). Standart — bo'sh guruh yo'q. */
   showEmpty?: boolean;
   onComplete: (task: TaskCardData) => void;
+  /** «Bajarildi» belgilangan vazifa (natija oynasi ochiq yoki hozirgina bajarildi). */
+  checkedId?: string | undefined;
   onEdit: (task: TaskCardData) => void;
   onMove: (task: TaskCardData, preset: DuePreset | 'custom') => void;
   onDropTask: (taskId: string, column: ColumnId) => void;
@@ -63,6 +65,7 @@ export const TaskColumn = memo(function TaskColumn({
   droppable,
   showEmpty = false,
   onComplete,
+  checkedId,
   onEdit,
   onMove,
   onDropTask,
@@ -159,6 +162,7 @@ export const TaskColumn = memo(function TaskColumn({
               due={due}
               draggable={dnd}
               onComplete={onComplete}
+              checked={task.id === checkedId}
               onEdit={onEdit}
               onMove={onMove}
             />

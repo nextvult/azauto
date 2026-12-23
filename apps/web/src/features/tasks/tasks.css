@@ -247,7 +247,7 @@
 /* Bajarilgan/ko'chirilgan qator so'nib chiqadi (`useLeavingItems`): faqat opacity/transform. */
 .tasks-column__list > li[data-state='closed'] {
   opacity: 0;
-  transform: translateX(12px);
+  transform: translateX(8px);
   pointer-events: none;
   transition:
     opacity var(--duration-slow) var(--ease-exit),
@@ -333,13 +333,32 @@
 .task-card__complete:focus-visible .tk-ico {
   opacity: 0.8;
 }
-.task-card__box[data-checked='true'] {
+.task-card__box[data-checked='true'],
+.task-card[data-checked] .task-card__box {
   border-color: var(--color-success, var(--color-primary));
   background: var(--color-success, var(--color-primary));
   color: var(--color-on-accent);
 }
-.task-card__box[data-checked='true'] .tk-ico {
+.task-card__box[data-checked='true'] .tk-ico,
+.task-card[data-checked] .tk-ico {
   opacity: 1;
+}
+/* «Bajarildi» bosildi: ✓ chizilib chiqadi, qator xiralashadi (yopilsa li[data-state=closed] so'nadi). */
+.task-card[data-checked] .tk-ico {
+  stroke-dasharray: 23;
+  animation: tk-draw var(--duration-slow) var(--ease) 40ms backwards;
+}
+@keyframes tk-draw {
+  from {
+    stroke-dashoffset: 23;
+  }
+}
+.task-card__main,
+.task-card__due {
+  transition: opacity var(--duration) var(--ease);
+}
+.task-card[data-checked] :is(.task-card__main, .task-card__due) {
+  opacity: 0.5;
 }
 
 /* Matn va meta bitta qatorda (keng ekran); tor konteynerda ikki qatorga o'raladi. */

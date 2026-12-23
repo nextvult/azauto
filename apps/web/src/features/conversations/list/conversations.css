@@ -388,6 +388,46 @@
 .conv-item[data-selected]::before {
   background: var(--color-accent);
 }
+.conv-item::before {
+  transition: background var(--duration-fast) var(--ease);
+}
+/* Yangi kiruvchi xabar kelib tepaga ko'tarilgan qator — qisqa urg'u foni. */
+.conv-item[data-bump] .conv-item__link {
+  animation: cv-bump 1.2s var(--ease);
+}
+@keyframes cv-bump {
+  from,
+  25% {
+    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  }
+}
+/* O'qilmagan sanog'i paydo bo'lganda yumshoq kattalashadi. */
+.conv-item__unread {
+  animation: cv-pop var(--duration) var(--ease-spring, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+@keyframes cv-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+/* Chat (ChatPane shu sahifa ichida, uning CSS'i 4 KB chegarasida — kichik effektlar shu yerda):
+   yangi xabar pastdan 6 px ko'tarilib kiradi; yuborilayotgani xira, yetkazilgach to'liq. */
+.chat-row[data-enter] > .chat-bubble {
+  animation: cv-msg-in var(--duration-slow) var(--ease-out, var(--ease)) backwards;
+}
+@keyframes cv-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.chat-bubble {
+  transition: opacity var(--duration) var(--ease);
+}
+.chat-bubble[data-sending] {
+  opacity: 0.6;
+}
 /* Qator 64 px: avatar 36 (burchagida kanal) · ism + vaqt / oxirgi xabar + sanoq. */
 .conv-item__link {
   display: grid;

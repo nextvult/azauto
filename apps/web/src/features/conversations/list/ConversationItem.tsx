@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { safeImageUrl } from '@/lib/safeUrl';
@@ -24,6 +24,28 @@ export type ConversationItemProps = {
   position: number;
   total: number;
 };
+
+/** Yangi kiruvchi xabar kelgan qator urg'u foni bilan «yonib» turadigan vaqt (conversations.css). */
+const BUMP_MS = 1200;
+
+/**
+ * Qatorga yangi kiruvchi xabar keldi (`lastMessage.at` o'zgardi): qisqa vaqt `true`. Birinchi
+ * chizilishda (ro'yxat yuklanganda, virtual qator qayta ulanganda) — `false`.
+ */
+function useBump(at: string, inbound: boolean): boolean {
+  const [seenAt, setSeenAt] = useState(at);
+  const [bump, setBump] = useState(false);
+  if (seenAt !== at) {
+    setSeenAt(at);
+    if (inbound) setBump(true);
+  }
+  useEffect(() => {
+    if (!bump) return;
+    const timer = setTimeout(() => setBump(false), BUMP_MS);
+    return () => clearTimeout(timer);
+  }, [bump, seenAt]);
+  return bump;
+}
 
 /**
  * Inbox qatori (F.8.2, maket 03 `sh-qator`): avatar + kanal belgisi, ism, «Muhim», vaqt; oxirgi
@@ -59,6 +81,7 @@ export const ConversationItem = memo(function ConversationItem({
   const channelName = row.channel ? t(`channels.${row.channel}`) : null;
   const owner = row.ownerName ? t('item.owner', { name: row.ownerName }) : t('item.unassigned');
   const unread = row.unreadCount > 0 ? t('item.unread', { count: row.unreadCount }) : null;
+  const bump = useBump(last.at, last.direction === 'IN');
 
   return (
     <div
@@ -68,6 +91,7 @@ export const ConversationItem = memo(function ConversationItem({
       data-unread={row.unreadCount > 0 || undefined}
       data-waiting={row.needsReply || undefined}
       data-wait={wait}
+      data-bump={bump || undefined}
       aria-posinset={position}
       aria-setsize={total}
     >

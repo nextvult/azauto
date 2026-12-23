@@ -334,20 +334,32 @@
 .client-card__progress-bar > span {
   flex: 1;
   height: 6px;
+  overflow: hidden;
   border-radius: 3px;
   background: var(--color-surface-3);
 }
-.client-card__progress-bar > span[data-done] {
-  background: var(--color-accent);
+/* To'lgan qism — ustidagi qatlam: bosqich o'zgarganda chapdan to'ladi/bo'shaydi (scaleX, ketma-ket). */
+.client-card__progress-bar > span::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--bar, var(--color-accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-slow) var(--ease-out, var(--ease));
+  transition-delay: calc((sibling-index() - 1) * 30ms);
 }
-:root[data-theme='dark'] .client-card__progress-bar > span[data-done] {
-  background: var(--color-accent-text);
+.client-card__progress-bar > span[data-done]::after {
+  transform: none;
 }
-.client-card__progress-bar[data-result='won'] > span {
-  background: var(--color-success);
+[data-theme='dark'] .client-card__progress-bar {
+  --bar: var(--color-accent-text);
 }
-.client-card__progress-bar[data-result='lost'] > span {
-  background: var(--color-danger);
+.client-card__progress-bar[data-result='won'] {
+  --bar: var(--color-success);
+}
+.client-card__progress-bar[data-result='lost'] {
+  --bar: var(--color-danger);
 }
 .client-card__actions {
   display: flex;
@@ -449,6 +461,18 @@
   border-color: transparent;
   background-color: transparent;
   box-shadow: none;
+}
+/* Chegara va fon hover/fokusda silliq paydo bo'ladi (ui-input faqat chegarani silliqlaydi). */
+.client-card__rows .ui-input,
+.client-card__shop > .ui-field .ui-input,
+.client-card__phone .ui-input {
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease);
+}
+.client-card__tab-fade {
+  animation: ui-fade-in var(--duration) var(--ease);
 }
 .client-card__rows .ui-input:hover,
 .client-card__shop > .ui-field .ui-input:hover {

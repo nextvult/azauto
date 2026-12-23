@@ -189,7 +189,7 @@ describe("Kartadagi qo'ng'iroq (9.10.5, 9.10.6)", () => {
       http.post(`${API}/telephony/dial`, () => apiErrorOf('INTERVENTION_REASON_REQUIRED')),
     );
     renderWithProviders(<ClientCall clientId={CLIENT} />, { user: admin() });
-    const btn = screen.getByRole('button', { name: "📞 Qo'ng'iroq qilish" });
+    const btn = screen.getByRole('button', { name: "Qo'ng'iroq qilish" });
     await waitFor(() => expect(btn).toBeEnabled());
     fireEvent.click(btn);
     expect(await screen.findByText("Boshqa xodim mijoziga qo'ng'iroq")).toBeInTheDocument();

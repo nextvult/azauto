@@ -1,5 +1,5 @@
 import { settingDefault, TASK_COLUMNS, type TaskColumn as ColumnId } from '@azauto/shared';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useSearchParams } from 'react-router';
 import { errorMessage, isApiError } from '@/api/errors';
@@ -20,6 +20,9 @@ import { useMoveTask, useTaskBoard, useTaskCounts, useTaskOwners } from '../quer
 import { filterSearch, useTasksPageState } from './useTasksPageState';
 import type { TaskBoard, TaskCardData } from '../types';
 import '../tasks.css';
+
+/** Bajarilgan vazifaning ✓ belgisi qator so'nib chiqquncha turadi (chiqish 2 × EXIT_MS). */
+const CHECK_HOLD_MS = 600;
 
 type Dialogs =
   | { kind: 'none' }
@@ -69,6 +72,14 @@ function TasksBoardPage() {
   const [dragging, setDragging] = useState(false);
 
   const close = () => setDialog({ kind: 'none' });
+  // «Bajarildi» doirasi bosilgan vazifa: oyna ochiq turganda ✓ chizilgan, qator xira. Bekor qilinsa
+  // qaytadi; bajarilsa qator ro'yxatdan so'nib chiqquncha ✓ qoladi (keyin belgi tozalanadi).
+  const [checking, setChecking] = useState<{ id: string; done: boolean } | null>(null);
+  useEffect(() => {
+    if (!checking?.done) return;
+    const timer = setTimeout(() => setChecking(null), CHECK_HOLD_MS);
+    return () => clearTimeout(timer);
+  }, [checking]);
 
   const due = useMemo(
     () => ({ now: board.data ? new Date(board.data.now) : new Date(), timeZone, locale }),
@@ -110,7 +121,10 @@ function TasksBoardPage() {
     [boardData, moveTo, timeZone, defaultTime],
   );
 
-  const onComplete = useCallback((task: TaskCardData) => setDialog({ kind: 'complete', task }), []);
+  const onComplete = useCallback((task: TaskCardData) => {
+    setChecking({ id: task.id, done: false });
+    setDialog({ kind: 'complete', task });
+  }, []);
   const onEdit = useCallback(
     (task: TaskCardData) => setDialog({ kind: 'edit', taskId: task.id }),
     [],
@@ -241,6 +255,7 @@ function TasksBoardPage() {
                 droppable={DROP_TARGETS[col]}
                 showEmpty={dragging && DROP_TARGETS[col]}
                 onComplete={onComplete}
+                checkedId={checking?.id}
                 onEdit={onEdit}
                 onMove={onMove}
                 onDropTask={onDropTask}
@@ -275,7 +290,11 @@ function TasksBoardPage() {
       {/* Doim chiziladi (yopiq — hech narsa): yopilganda chiqish animatsiyasi oxirgi vazifa bilan. */}
       <CompleteTaskDialog
         open={dialog.kind === 'complete'}
-        onClose={close}
+        onDone={() => setChecking((c) => c && { ...c, done: true })}
+        onClose={() => {
+          setChecking((c) => (c?.done ? c : null));
+          close();
+        }}
         task={
           dialog.kind === 'complete'
             ? { id: dialog.task.id, version: dialog.task.version }

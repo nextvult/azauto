@@ -49,6 +49,9 @@ export default function LoginPage(): ReactNode {
   // Xato OBYEKTI saqlanadi (matn emas): matn har chizishda koddan tarjima qilinadi — til
   // almashtirilsa banner ham yangi tilga o'tadi (D-07).
   const [formError, setFormError] = useState<unknown>(null);
+  // Xato bo'lganda forma bir marta yengil chayqaladi: har xatoda 1 ↔ 2 almashadi (animatsiya qayta boshlanadi).
+  const [shake, setShake] = useState<0 | 1 | 2>(0);
+  const nudge = () => setShake((s) => (s === 1 ? 2 : 1));
 
   const {
     register,
@@ -85,16 +88,23 @@ export default function LoginPage(): ReactNode {
         // `/` — `HomeRedirect` rolga mos bosh sahifani tanlaydi (ruxsat/segment bo'yicha).
         void navigate('/', { replace: true });
       } catch (e) {
-        if (mapFieldErrors(e, setError)) return;
+        if (mapFieldErrors(e, setError)) {
+          nudge();
+          return;
+        }
         // F.4.8: `429` — daqiqa `Retry-After` dan (matnda), tugmada teskari sanoq.
         if (isApiError(e) && e.code === 'AUTH_TOO_MANY_ATTEMPTS' && e.retryAfter) {
           countdown.start(e.retryAfter);
         }
         setFormError(e);
+        nudge();
       }
     },
     // Mijoz validatsiyasi yiqilsa — oldingi server xatosi banneri olinadi (ikki xabar birga turmasin).
-    () => setFormError(null),
+    () => {
+      setFormError(null);
+      nudge();
+    },
   );
 
   // Sanoq tugagach blok xabari ham olinadi (tugma ochiladi).
@@ -140,7 +150,12 @@ export default function LoginPage(): ReactNode {
               </Banner>
             </div>
           )}
-          <form className="login-page__form" noValidate onSubmit={(e) => void onSubmit(e)}>
+          <form
+            className="login-page__form"
+            data-shake={shake || undefined}
+            noValidate
+            onSubmit={(e) => void onSubmit(e)}
+          >
             {shownError && (
               <Banner tone="danger" role="alert">
                 {shownError}

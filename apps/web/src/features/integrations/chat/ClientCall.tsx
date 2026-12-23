@@ -18,11 +18,30 @@ import {
 import { prettyPhone } from './phone';
 import '../integrations.css';
 
+/** Qo'ng'iroq tugmasi ikonkasi (loyiha uslubi: 24×24, chiziq 1.6; emoji emas). */
+function PhoneIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 4h3.5l1.8 4.5-2.3 1.5a11 11 0 0 0 5 5l1.5-2.3L19 14.5V18a2 2 0 0 1-2 2A13 13 0 0 1 3 6a2 2 0 0 1 2-2z" />
+    </svg>
+  );
+}
+
 type Reason = { code: string; nameUz: string; nameRu: string; requiresComment: boolean };
 type ReasonValue = { code: string; comment?: string };
 
 /**
- * Mijoz kartasi sarlavhasidagi qo'ng'iroq (manba 06-1.5; tz/11 9.10.5, 9.10.6): «📞» raqamni
+ * Mijoz kartasi sarlavhasidagi qo'ng'iroq (manba 06-1.5; tz/11 9.10.5, 9.10.6): «Qo'ng'iroq» tugmasi raqamni
  * teradi (`POST /telephony/dial`, `via: AUTO`) va natija xabarini ko'rsatadi; «Qo'ng'iroq natijasi»
  * oynasi — gaplashildi yoki boshqa + keyingi aloqa sanasi. Ruxsat `telephony.dial`.
  */
@@ -78,7 +97,7 @@ export function ClientCall({ clientId }: { clientId: string }) {
       {list.length > 1 ? (
         <Menu
           label={t('dial.call')}
-          trigger={<span aria-hidden="true">📞</span>}
+          trigger={<PhoneIcon />}
           items={list.map((ph) => ({
             key: ph.e164,
             label: prettyPhone(ph.e164),
@@ -95,7 +114,7 @@ export function ClientCall({ clientId }: { clientId: string }) {
           loading={run.isPending}
           onClick={() => list[0] && call(list[0].e164)}
         >
-          <span aria-hidden="true">📞</span>
+          <PhoneIcon />
         </Button>
       )}
       <Button size="sm" onClick={() => setResultOpen(true)}>

@@ -445,3 +445,10 @@
     font-size: var(--font-size-md);
   }
 }
+
+/* Effekt: birinchi yuklanishda (ClientsTable `data-enter`) 12 ta qator yengil ketma-ket paydo bo'ladi.
+   Virtual ro'yxat: faqat shu vaqtda — aylantirganda qayta ulangan qatorlar animatsiyasiz. */
+.clients-scroll__inner[data-enter] > .clients-scroll__row:nth-child(-n + 12) {
+  animation: ui-fade-in var(--duration-slow) var(--ease) backwards;
+  animation-delay: calc((sibling-index() - 1) * 24ms);
+}

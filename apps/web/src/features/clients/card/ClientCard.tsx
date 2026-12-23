@@ -509,7 +509,10 @@ function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: 
               {/* «Keyingi qadam» — eng yaqin vazifa, maydonlar ustida (kompyuterda). */}
               {!isMobile && <ClientCardSlot name="tasks" {...slotProps} />}
               <Tabs items={tabs} value={current} onChange={setTab} label={t('tab.label')}>
-                {panel(current)}
+                {/* Tab almashganda mazmun yumshoq paydo bo'ladi (kalit — yangi mount). */}
+                <div key={current} className="client-card__tab-fade">
+                  {panel(current)}
+                </div>
               </Tabs>
               <ClientCardSlot name="automation" {...slotProps} />
             </div>

@@ -431,7 +431,7 @@
     "open": "Kartani ochish"
   },
   "dial": {
-    "call": "📞 Qo'ng'iroq qilish",
+    "call": "Qo'ng'iroq qilish",
     "device": "📱 Telefoningiz raqam termoqda — telefonni oling",
     "softphone": "📞 MicroSIP raqam termoqda: {{phone}}",
     "pbx": "📞 Stansiya ichki raqamingizni jiringlatmoqda — trubkani ko'taring",

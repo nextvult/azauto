@@ -323,6 +323,7 @@ function BubbleImpl(p: Props) {
       data-kind={kind}
       data-highlighted={p.highlighted || undefined}
       data-failed={failed || undefined}
+      data-sending={(m.local ? m.local.status === 'sending' : m.status === 'QUEUED') || undefined}
       aria-label={snippet ?? undefined}
     >
       {kind === 'note' && <p className="chat-note-label">{t('note.bubble')}</p>}

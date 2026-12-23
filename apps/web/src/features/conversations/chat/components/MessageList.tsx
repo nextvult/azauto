@@ -35,6 +35,12 @@ type Props = Omit<BubbleActions, 'onJumpTo'> & {
   onNewInbound: () => void;
 };
 
+/** Yangi xabar kirish animatsiyasi belgisi turadigan vaqt (conversations.css `cv-msg-in`). */
+const ENTER_MS = 600;
+/** Bir yo'la shundan ko'p xabar qo'shilsa (qayta ulanish, sinxron) animatsiya yo'q. */
+const ENTER_MAX = 3;
+const NONE: ReadonlySet<string> = new Set();
+
 const isMine = (m: ChatMessage, me: string | undefined) =>
   !!m.local || (m.authorType === 'USER' && !!me && m.author?.id === me);
 
@@ -51,6 +57,13 @@ export function MessageList(p: Props) {
   const atBottom = useRef(true);
   const [newCount, setNewCount] = useState(0);
   const [highlight, setHighlight] = useState<string | null>(null);
+  // Pastdan kirib keladigan yangi xabarlar (qator kaliti). Tarix (birinchi ochilish, eski sahifa) — yo'q.
+  const [entering, setEntering] = useState<ReadonlySet<string>>(NONE);
+  useEffect(() => {
+    if (entering.size === 0) return;
+    const timer = setTimeout(() => setEntering(NONE), ENTER_MS);
+    return () => clearTimeout(timer);
+  }, [entering]);
 
   // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual: memo'lanmaydigan hook (rasmiy naqsh).
   const virtualizer = useVirtualizer({
@@ -133,6 +146,12 @@ export function MessageList(p: Props) {
       const startIdx = before.last ? messages.findIndex((m) => m.id === before.last) + 1 : 0;
       const added = messages.slice(Math.max(0, startIdx));
       if (added.some((m) => m.direction === 'IN')) p.onNewInbound();
+      // O'zimiz yuborganimizning server nusxasi optimistic xabar o'rniga keladi — qayta kirmaydi.
+      const fresh = added.filter((m) => m.local || !isMine(m, p.myUserId));
+      if (fresh.length > 0 && added.length <= ENTER_MAX)
+        setEntering(
+          new Set(fresh.map((m) => (m.local ? `local:${m.local.clientMessageId}` : m.id))),
+        );
       if (atBottom.current || added.some((m) => isMine(m, p.myUserId))) scrollToBottom();
       else setNewCount((n) => n + added.length);
     }
@@ -250,6 +269,7 @@ export function MessageList(p: Props) {
                 data-index={vi.index}
                 ref={virtualizer.measureElement}
                 className="chat-row"
+                data-enter={entering.has(r.key) || undefined}
                 style={{ transform: `translateY(${vi.start}px)` }}
               >
                 {r.kind === 'day' && (
