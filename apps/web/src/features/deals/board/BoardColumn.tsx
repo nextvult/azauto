@@ -102,27 +102,25 @@ export function BoardColumn(p: BoardColumnProps) {
       style={style}
       {...p.dropProps}
     >
+      {/* Bitta qator (36 px): rang nuqta · nom · son (kulrang) · o'ngda summa (0 bo'lsa — yo'q). */}
       <header className="deal-column-head">
-        <div className="deal-column-title">
-          <span className="deal-column-dot" aria-hidden="true" />
-          <h2>{title}</h2>
+        <span className="deal-column-dot" aria-hidden="true" />
+        <h2>{title}</h2>
+        <span
+          className="deal-column-count"
+          aria-label={t('column.countLabel', { count: block.count })}
+        >
+          {formatNumber(block.count, locale)}
+        </span>
+        {Number(block.sumUzs) > 0 && (
           <span
-            className="deal-column-count"
-            aria-label={t('column.countLabel', { count: block.count })}
+            className="deal-column-sum"
+            title={t('column.sumLabel')}
+            aria-label={`${t('column.sumLabel')}: ${formatMoney(block.sumUzs, { locale, currency: SUM_CURRENCY })}`}
           >
-            {formatNumber(block.count, locale)}
+            <MoneyText value={formatMoney(block.sumUzs, { locale, currency: SUM_CURRENCY })} />
           </span>
-        </div>
-        <p className="deal-column-sum" aria-label={t('column.sumLabel')}>
-          {Number(block.sumUzs) > 0 ? (
-            <MoneyText
-              value={formatMoney(block.sumUzs, { locale, currency: SUM_CURRENCY })}
-              strong
-            />
-          ) : (
-            t('column.noSum')
-          )}
-        </p>
+        )}
       </header>
       {expanded ? (
         <ExpandedList {...p} />
@@ -137,9 +135,6 @@ export function BoardColumn(p: BoardColumnProps) {
             if (!p.stale) setExpanded(true);
           }}
         />
-      )}
-      {block.items.length === 0 && block.oldCount === 0 && (
-        <p className="deal-column-empty">{t('column.empty')}</p>
       )}
       {block.oldCount > 0 && (
         // «Eskilar (N)»: ustun tagida o'z sarlavhasi bilan bo'lim. Ochilganda ichida alohida

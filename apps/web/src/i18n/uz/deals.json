@@ -9,7 +9,8 @@
     "actionsFor": "{{name}}: amallar",
     "taskDue": "Vazifa: {{due}}",
     "taskNoDue": "Vazifa bor",
-    "taskOverdue": "Vazifa muddati o'tdi: {{due}}"
+    "taskOverdue": "Vazifa muddati o'tdi: {{due}}",
+    "noTask": "Vazifa yo'q"
   },
   "channels": {
     "TELEGRAM": "Telegram",
@@ -41,12 +42,10 @@
     "sumLabel": "Summa (oxirgi 30 kun)",
     "loadMore": "Yana yuklash",
     "loading": "Yuklanmoqda…",
-    "empty": "Murojaat yo'q",
     "old": "Eskilar ({{count}})",
     "oldList": "{{stage}}: eskilar",
     "won": "Sotildi",
-    "lost": "Olmadi",
-    "noSum": "summa hali yo'q"
+    "lost": "Olmadi"
   },
   "filters": {
     "title": "Filtr",
@@ -145,6 +144,7 @@
     "vehicleModelPlaceholder": "Masalan: Cobalt 2019"
   },
   "board": {
-    "searchNoMatch": "«{{q}}» bo'yicha hech narsa topilmadi"
+    "searchNoMatch": "«{{q}}» bo'yicha hech narsa topilmadi",
+    "stages": "Bosqichlar"
   }
 }

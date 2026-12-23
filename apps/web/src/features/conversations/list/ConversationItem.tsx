@@ -17,6 +17,8 @@ export type ConversationItemProps = {
   time: string;
   /** Vaqt maslahati (javob kutayotganda — «14:05 dan beri kutyapti»). */
   timeTitle?: string | undefined;
+  /** Javob kutish darajasi (15 daq+ — `warn`, 1 soat+ — `danger`): vaqt rangi. */
+  wait?: 'warn' | 'danger' | undefined;
   selected: boolean;
   /** `aria-posinset` / `aria-setsize`. */
   position: number;
@@ -33,6 +35,7 @@ export const ConversationItem = memo(function ConversationItem({
   to,
   time,
   timeTitle,
+  wait,
   selected,
   position,
   total,
@@ -64,6 +67,7 @@ export const ConversationItem = memo(function ConversationItem({
       data-selected={selected || undefined}
       data-unread={row.unreadCount > 0 || undefined}
       data-waiting={row.needsReply || undefined}
+      data-wait={wait}
       aria-posinset={position}
       aria-setsize={total}
     >
@@ -71,7 +75,7 @@ export const ConversationItem = memo(function ConversationItem({
         <span className="conv-item__pic">
           <span className="conv-item__avatar" aria-hidden>
             {avatar ? (
-              <img src={avatar} alt="" width={40} height={40} loading="lazy" />
+              <img src={avatar} alt="" width={36} height={36} loading="lazy" />
             ) : (
               initials(name)
             )}

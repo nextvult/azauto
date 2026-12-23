@@ -9,7 +9,8 @@
     "actionsFor": "{{name}}: действия",
     "taskDue": "Задача: {{due}}",
     "taskNoDue": "Есть задача",
-    "taskOverdue": "Задача просрочена: {{due}}"
+    "taskOverdue": "Задача просрочена: {{due}}",
+    "noTask": "Нет задачи"
   },
   "channels": {
     "TELEGRAM": "Telegram",
@@ -41,12 +42,10 @@
     "sumLabel": "Сумма (последние 30 дней)",
     "loadMore": "Загрузить ещё",
     "loading": "Загрузка…",
-    "empty": "Нет обращений",
     "old": "Старые ({{count}})",
     "oldList": "{{stage}}: старые",
     "won": "Продано",
-    "lost": "Не купил",
-    "noSum": "суммы пока нет"
+    "lost": "Не купил"
   },
   "filters": {
     "title": "Фильтр",
@@ -145,6 +144,7 @@
     "vehicleModelPlaceholder": "Например: Cobalt 2019"
   },
   "board": {
-    "searchNoMatch": "По запросу «{{q}}» ничего не найдено"
+    "searchNoMatch": "По запросу «{{q}}» ничего не найдено",
+    "stages": "Этапы"
   }
 }

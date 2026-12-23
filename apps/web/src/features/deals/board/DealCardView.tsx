@@ -11,6 +11,7 @@ import {
   ExpandIcon,
   MoneyIcon,
   ShieldIcon,
+  WarningIcon,
   XIcon,
 } from '../icons';
 import type { DealCard } from '../types';
@@ -30,7 +31,13 @@ function DefaultPrimaryTask({ card }: { card: DealCard }) {
   const { locale } = useLocale();
   const { timeZone } = useBoardActions();
   const task = card.primaryTask;
-  if (!task) return null;
+  if (!task)
+    return (
+      <span className="deal-card-notask" title={t('card.noTask')}>
+        <WarningIcon />
+        <VisuallyHidden>{t('card.noTask')}</VisuallyHidden>
+      </span>
+    );
   const due = task.dueAt ? formatDate(task.dueAt, { locale, timeZone, style: 'datetime' }) : null;
   return (
     <p className="deal-card-task">
@@ -157,7 +164,8 @@ export const DealCardView = memo(function DealCardView({ card, column }: DealCar
       data-closed={closed || undefined}
       {...actions.cardDragProps({ dealId: card.dealId, fromColumn: column }, !closed)}
     >
-      <header className="deal-card-head">
+      {/* 1-qator: «Javob kerak» nuqtasi · ism · summa · menyu (hover'da). */}
+      <div className="deal-card-head">
         {card.needsReply && (
           <span className="deal-card-reply" title={t('card.needsReply')}>
             <VisuallyHidden>{t('card.needsReply')}</VisuallyHidden>
@@ -166,35 +174,41 @@ export const DealCardView = memo(function DealCardView({ card, column }: DealCar
         <Link to={`/clients/${card.clientId}`} className="deal-card-name">
           {card.clientName}
         </Link>
+        {card.amount !== null && (
+          <span className="deal-card-amount">
+            <MoneyText value={formatMoney(card.amount, { locale, currency: actions.currency })} />
+          </span>
+        )}
         <Menu
           trigger={<DotsIcon />}
           label={t('card.actionsFor', { name: card.clientName })}
           items={items}
         />
-      </header>
-      {card.lastInboundText && <p className="deal-card-text">{card.lastInboundText}</p>}
-      <div className="deal-card-mid">
-        {card.amount !== null && (
-          <p className="deal-card-amount">
-            <MoneyText value={formatMoney(card.amount, { locale, currency: actions.currency })} />
-          </p>
-        )}
-        <PrimaryTask card={card} />
-        {ChainStep && <ChainStep card={card} />}
       </div>
+      {/* 2-qator: oxirgi kiruvchi xabar (bo'lmasa qator yo'q). */}
+      {card.lastInboundText && <p className="deal-card-text">{card.lastInboundText}</p>}
+      {/* 3-qator: kanal · vaqt · raqam … o'ngda bitta holat belgisi (vazifa). */}
       <div className="deal-card-meta">
-        {(channelName || lastAtShort) && <ChannelIcon channel={card.channel} />}
-        {channelName && <span className="deal-card-channel">{channelName}</span>}
+        {(channelName || lastAtShort) && (
+          <span className="deal-card-channel" title={channelName ?? undefined}>
+            <ChannelIcon channel={card.channel} />
+            {channelName && <VisuallyHidden>{channelName}</VisuallyHidden>}
+          </span>
+        )}
         {lastAtShort && card.lastInboundAt && (
           <time
             className="deal-card-time"
             dateTime={card.lastInboundAt}
             title={lastAt ?? undefined}
           >
-            {channelName ? `· ${lastAtShort}` : lastAtShort}
+            {lastAtShort}
           </time>
         )}
         <span className="deal-card-number">{t('card.number', { number: card.number })}</span>
+        <span className="deal-card-status">
+          <PrimaryTask card={card} />
+          {ChainStep && <ChainStep card={card} />}
+        </span>
       </div>
     </article>
   );

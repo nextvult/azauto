@@ -17,6 +17,8 @@ import {
 } from '@/ui';
 import { UnsortedSkeleton } from '../components/UnsortedSkeleton';
 import { SpamDialog } from '../../actions/DealDialogs';
+import { QuickAddClientDialog } from '../../actions/QuickAddClientDialog';
+import { UserPlusIcon } from '../../icons';
 import type { DealCard } from '../../types';
 import { AssignDialog } from '../components/AssignDialog';
 import { DealsViewSwitch } from '../components/DealsViewSwitch';
@@ -56,6 +58,9 @@ export default function UnsortedPage() {
   const assignOneShown = usePresenceValue(assignOne);
   const spamShown = usePresenceValue(spamCard);
   const assigningPresence = usePresence(assigning);
+  // «Yangi murojaat» — doskadagidek sahifa amali (tablar qatorida o'ngda, telefonda FAB).
+  const [quickAdd, setQuickAdd] = useState(false);
+  const quickAddPresence = usePresence(quickAdd);
   const onAssignOne = useCallback((c: DealCard) => setAssignOne(c.clientId), []);
   const onSpam = useCallback((c: DealCard) => setSpamCard(c), []);
 
@@ -107,7 +112,14 @@ export default function UnsortedPage() {
 
   return (
     <section aria-label={t('title')} className="unsorted-page">
-      <PageHeader>
+      <PageHeader
+        actions={
+          <Button variant="primary" onClick={() => setQuickAdd(true)}>
+            <UserPlusIcon />
+            {t('deals:quickAdd.open')}
+          </Button>
+        }
+      >
         <DealsViewSwitch
           current="unsorted"
           unsortedCount={unsortedCount}
@@ -117,74 +129,77 @@ export default function UnsortedPage() {
         />
       </PageHeader>
 
-      <div className="unsorted-panel">
-        {canAssign && items.length > 0 && (
-          <div className="unsorted-toolbar">
-            <Checkbox label={t('select.all')} checked={allSelected} onChange={toggleAll} />
-            {selectedCards.length > 0 && (
-              <>
-                <span role="status">{t('select.count', { n: selectedCards.length })}</span>
-                <Button variant="primary" onClick={() => setAssigning(true)}>
-                  {t('select.assign')}
-                </Button>
-                <Button variant="ghost" onClick={() => setSelected(new Set())}>
-                  {t('select.clear')}
-                </Button>
-              </>
-            )}
-          </div>
-        )}
-        {query.isPending ? (
-          <UnsortedSkeleton selectable={canAssign} />
-        ) : firstLoadFailed ? (
-          <ErrorState
-            message={errorMessage(query.error)}
-            requestId={isApiError(query.error) ? query.error.requestId : undefined}
-            onRetry={() => void query.refetch()}
-          />
-        ) : items.length === 0 && !query.hasNextPage ? (
-          <EmptyState title={t('empty.title')} />
-        ) : (
-          <>
-            <UnsortedList
-              items={items}
-              label={t('list.label')}
-              onNearEnd={fetchNext}
-              renderRow={(card) => (
-                <UnsortedRow
-                  card={card}
-                  now={now}
-                  timeZone={timeZone}
-                  selectable={canAssign}
-                  selected={selected.has(card.dealId)}
-                  onToggle={toggle}
-                  accepting={pending.has(card.dealId)}
-                  onAccept={accept}
-                  onAssign={onAssignOne}
-                  onSpam={onSpam}
+      {!query.isPending && !firstLoadFailed && items.length === 0 && !query.hasNextPage ? (
+        // Bo'sh holat — sahifa fonida bitta xira satr (karta/ramkasiz).
+        <EmptyState title={t('empty.title')} />
+      ) : (
+        <div className="unsorted-panel">
+          {canAssign && items.length > 0 && (
+            <div className="unsorted-toolbar">
+              <Checkbox label={t('select.all')} checked={allSelected} onChange={toggleAll} />
+              {selectedCards.length > 0 && (
+                <>
+                  <span role="status">{t('select.count', { n: selectedCards.length })}</span>
+                  <Button variant="primary" onClick={() => setAssigning(true)}>
+                    {t('select.assign')}
+                  </Button>
+                  <Button variant="ghost" onClick={() => setSelected(new Set())}>
+                    {t('select.clear')}
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+          {query.isPending ? (
+            <UnsortedSkeleton selectable={canAssign} />
+          ) : firstLoadFailed ? (
+            <ErrorState
+              message={errorMessage(query.error)}
+              requestId={isApiError(query.error) ? query.error.requestId : undefined}
+              onRetry={() => void query.refetch()}
+            />
+          ) : (
+            <>
+              <UnsortedList
+                items={items}
+                label={t('list.label')}
+                onNearEnd={fetchNext}
+                renderRow={(card) => (
+                  <UnsortedRow
+                    card={card}
+                    now={now}
+                    timeZone={timeZone}
+                    selectable={canAssign}
+                    selected={selected.has(card.dealId)}
+                    onToggle={toggle}
+                    accepting={pending.has(card.dealId)}
+                    onAccept={accept}
+                    onAssign={onAssignOne}
+                    onSpam={onSpam}
+                  />
+                )}
+              />
+              {query.isError && (
+                <ErrorState
+                  message={errorMessage(query.error)}
+                  onRetry={() => void query.fetchNextPage()}
                 />
               )}
-            />
-            {query.isError && (
-              <ErrorState
-                message={errorMessage(query.error)}
-                onRetry={() => void query.fetchNextPage()}
-              />
-            )}
-            {query.hasNextPage && (
-              <div ref={sentinelRef} className="unsorted-more">
-                <Button
-                  variant="secondary"
-                  loading={query.isFetchingNextPage}
-                  onClick={() => void query.fetchNextPage(NEXT_PAGE_ONCE)}
-                >
-                  {t('loadMore')}
-                </Button>
-              </div>
-            )}
-          </>
-        )}
-      </div>
+              {query.hasNextPage && (
+                <div ref={sentinelRef} className="unsorted-more">
+                  <Button
+                    variant="secondary"
+                    loading={query.isFetchingNextPage}
+                    onClick={() => void query.fetchNextPage(NEXT_PAGE_ONCE)}
+                  >
+                    {t('loadMore')}
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       {assignOneShown.value && (
         <AssignDialog
@@ -200,6 +215,9 @@ export default function UnsortedPage() {
           card={spamShown.value}
           onClose={() => setSpamCard(null)}
         />
+      )}
+      {quickAddPresence.mounted && (
+        <QuickAddClientDialog open={quickAdd} onClose={() => setQuickAdd(false)} />
       )}
       {assigningPresence.mounted && (
         <AssignDialog

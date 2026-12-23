@@ -2,7 +2,15 @@ import { CHANNELS, INBOX_FILTERS, type Channel, type InboxFilter } from '@azauto
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useEscStack } from '@/lib/hotkeys';
-import { Button, Field, Input, Select, Tabs, type SelectOption, type TabItem } from '@/ui';
+import {
+  Button,
+  Field,
+  Input,
+  Segmented,
+  Select,
+  type SegmentedOption,
+  type SelectOption,
+} from '@/ui';
 import { Icon } from '../icons';
 import type { ConversationCounts } from '../types';
 import { hasActiveFilters, type InboxFilterState } from './filters';
@@ -22,7 +30,7 @@ export type InboxFiltersProps = {
 
 /**
  * Maket 03 `sh-royxat-bosh`: qidiruv + filtr tugmasi (kanal, mas'ul — ochiladigan panelda),
- * ostida bir qator chiplar (Hammasi / Yangi / Javobsiz / Meniki / ★ Muhim).
+ * ostida segmentli almashtirgich (Hammasi / Yangi / Javobsiz / Meniki / ★ Muhim, `ui/Segmented`).
  */
 export function InboxFilters({
   state,
@@ -57,7 +65,7 @@ export function InboxFilters({
   // (sanoqlar kelganda tablar kengayadi — qayta tekshiriladi).
   useEffect(() => {
     const tab = rootRef.current?.querySelector<HTMLElement>(
-      '.inbox-filters__tabs [role="tab"][aria-selected="true"]',
+      '.inbox-filters__tabs [role="radio"][aria-checked="true"]',
     );
     const list = tab?.parentElement;
     if (!tab || !list || list.scrollWidth <= list.clientWidth) return;
@@ -72,18 +80,12 @@ export function InboxFilters({
     if (f === 'UNSORTED') return counts?.unsorted;
     return undefined;
   };
-  const tabs: TabItem<InboxFilter>[] = INBOX_FILTERS.map((f) => {
+  const tabs: SegmentedOption<InboxFilter>[] = INBOX_FILTERS.map((f) => {
     const n = badgeOf(f);
-    const label =
-      f === 'STARRED' ? (
-        <>
-          <Icon name="star" />
-          <span className="ui-visually-hidden">{t(`filters.tab.${f}`)}</span>
-        </>
-      ) : (
-        t(`filters.tab.${f}`)
-      );
-    return { value: f, label, ...(n ? { badge: n } : {}) };
+    const name = t(`filters.tab.${f}`);
+    if (f === 'STARRED')
+      return { value: f, label: null, icon: <Icon name="star" />, ariaLabel: name };
+    return { value: f, label: name, ...(n ? { count: n } : {}) };
   });
 
   const channelOptions: SelectOption[] = CHANNELS.map((c) => ({
@@ -153,12 +155,12 @@ export function InboxFilters({
         </div>
       </div>
       <div className="inbox-filters__tabs">
-        <Tabs
+        <Segmented
           label={t('filters.tabs')}
-          items={tabs}
+          options={tabs}
           value={state.filter}
           onChange={(filter) => onChange({ filter })}
-          variant="pills"
+          size="sm"
         />
       </div>
     </div>

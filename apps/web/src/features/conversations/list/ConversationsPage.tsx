@@ -96,30 +96,14 @@ export default function ConversationsPage() {
   const showChat = !isMobile || !!id;
 
   return (
-    <div className="conversations" data-has-chat={id ? 'true' : 'false'}>
+    <div
+      className="conversations"
+      data-has-chat={id ? 'true' : 'false'}
+      // Telefonda chat ochiq: pastki tab panel yashiriladi (yozish paneli pastda to'liq ko'rinadi).
+      data-hide-tabbar={isMobile && id ? '' : undefined}
+    >
       {showList && (
         <section className="conversations__list" aria-label={t('title')}>
-          <header className="conversations__head">
-            <span className="conversations__head-icon" aria-hidden>
-              <Icon name="chat" />
-            </span>
-            <div className="conversations__head-text">
-              <h2 className="conversations__title">
-                {t('title')}
-                {!!counts.data?.unread && (
-                  <span
-                    className="conversations__count"
-                    title={t('item.unread', { count: counts.data.unread })}
-                  >
-                    <span aria-hidden>{counts.data.unread}</span>
-                    <span className="ui-visually-hidden">
-                      {t('item.unread', { count: counts.data.unread })}
-                    </span>
-                  </span>
-                )}
-              </h2>
-            </div>
-          </header>
           <InboxFilters
             state={state}
             search={search}

@@ -9,17 +9,16 @@
   min-width: 0;
 }
 .unsorted-page > .ui-page-header {
-  margin-bottom: 6px;
+  margin-bottom: 0;
 }
 
-/* Ro'yxat kartasi (maket `.modal-oyna` tanasi o'rniga sahifadagi panel). */
+/* Ro'yxat — sahifadagi yagona sirt: 1 px chegara, soyasiz (karta ichida karta yo'q). */
 .unsorted-panel {
   min-width: 0;
   overflow: hidden;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 .unsorted-panel > .ui-empty,
 .unsorted-panel > .ui-error,
@@ -33,10 +32,9 @@
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-3);
   align-items: center;
-  min-height: 52px;
-  padding: var(--space-2) 20px;
+  min-height: 44px;
+  padding: var(--space-1-5) var(--space-4);
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface-2);
   font-size: var(--font-size-control);
 }
 .unsorted-toolbar [role='status'] {
@@ -77,7 +75,7 @@
   display: flex;
   gap: var(--space-3);
   align-items: center;
-  padding: var(--space-3) 20px;
+  padding: var(--space-2) var(--space-4);
   transition: background var(--duration-fast) var(--ease);
 }
 .unsorted-row:hover {

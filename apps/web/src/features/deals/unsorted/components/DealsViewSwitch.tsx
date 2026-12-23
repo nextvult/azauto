@@ -1,7 +1,5 @@
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
-import { BoardIcon, IncomingIcon } from '../../icons';
+import { PageTabs, VisuallyHidden, type PageTabItem } from '@/ui';
 import '../../deals.css';
 
 export type DealsView = 'board' | 'unsorted';
@@ -17,38 +15,32 @@ export type DealsViewSwitchProps = {
 };
 
 /**
- * F.8.6: sahifa tepasidagi «Doska | Yangi kelganlar» o'tishi (maketdagi sahifa tablari). Oddiy
- * havola (marshrut almashadi), joriy ko'rinish `aria-current="page"`. Doska sahifasi ham shuni
- * ishlatadi.
+ * F.8.6: sahifa tepasidagi «Doska | Yangi kelganlar» o'tishi — umumiy sahifa tablari (`PageTabs`,
+ * dizayn tizimi §4.6). Har tab — marshrut, joriysi `aria-current="page"`.
  */
-export function DealsViewSwitch({ current, unsortedCount, unsortedLabel }: DealsViewSwitchProps) {
+export function DealsViewSwitch({ unsortedCount, unsortedLabel }: DealsViewSwitchProps) {
   const { t } = useTranslation('dealsUnsorted');
-  const items: Array<{ view: DealsView; to: string; icon: ReactNode }> = [
-    { view: 'board', to: '/deals', icon: <BoardIcon /> },
-    { view: 'unsorted', to: '/deals/unsorted', icon: <IncomingIcon /> },
+  const unsorted = t('switch.unsorted');
+  const counted = unsortedCount !== undefined && !!unsortedLabel;
+  const items: PageTabItem[] = [
+    { to: '/deals', label: t('switch.board') },
+    {
+      to: '/deals/unsorted',
+      // Ko'rinishda «Yangi kelganlar ③», ekran o'quvchiga «Yangi kelganlar: 3».
+      label: counted ? (
+        <>
+          <span aria-hidden="true">{unsorted}</span>
+          <VisuallyHidden>{unsortedLabel}</VisuallyHidden>
+          {unsortedCount > 0 && (
+            <span className="ui-tab-badge" data-tone="attention" aria-hidden="true">
+              {unsortedCount}
+            </span>
+          )}
+        </>
+      ) : (
+        unsorted
+      ),
+    },
   ];
-  return (
-    <nav className="unsorted-switch" aria-label={t('switch.label')}>
-      {items.map(({ view, to, icon }) => {
-        const counted = view === 'unsorted' && unsortedCount !== undefined;
-        return (
-          <Link
-            key={view}
-            to={to}
-            className="unsorted-switch__link"
-            aria-current={view === current ? 'page' : undefined}
-            aria-label={counted ? unsortedLabel : undefined}
-          >
-            {icon}
-            {t(`switch.${view}`)}
-            {counted && unsortedCount > 0 && (
-              <span className="unsorted-switch__count" aria-hidden="true">
-                {unsortedCount}
-              </span>
-            )}
-          </Link>
-        );
-      })}
-    </nav>
-  );
+  return <PageTabs items={items} label={t('switch.label')} />;
 }

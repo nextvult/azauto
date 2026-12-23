@@ -7,141 +7,32 @@
   flex-direction: column;
   min-height: 0;
 }
-/* Oraliqlar maketdagidek: sahifa boshi 18, tablar va filtr 12 (`.sv-tepa`). */
-.deal-page > .deal-toolbar {
-  margin-bottom: var(--space-3);
-}
-
-/* ---------- Filtr paneli (maket `.filtr-panel`) ---------- */
-.deal-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 10px var(--space-3);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-}
-
-.deal-toolbar-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding-right: 10px;
-  margin-right: 2px;
-  border-right: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-bold);
-}
-.deal-toolbar-label .deal-ico {
-  color: var(--color-text-muted);
-}
-
-.deal-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 280px;
-  min-width: 0;
-}
-.deal-search > .deal-ico {
-  position: absolute;
-  left: 10px;
-  color: var(--color-text-muted);
-  pointer-events: none;
-}
-.deal-search > .ui-input {
-  width: 100%;
-  padding-left: 34px;
-}
-
+/* ---------- Filtr qatori: `ui/FilterBar` (kartasiz). Bu yerda faqat o'lcham moslash. ---------- */
 .deal-toolbar .deal-owner {
   width: auto;
-  min-width: 170px;
-  max-width: 240px;
-}
-
-.deal-toolbar-sep {
-  width: 1px;
-  height: 22px;
-  margin: 0 6px;
-  background: var(--color-border-strong);
-}
-
-.deal-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-width: 0;
-}
-
-/* Chip (maket `.chip`): ichidagi checkbox ko'rinmaydi, fokus va holat chip'ning o'zida. */
-.deal-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: var(--control-height-sm);
-  padding: 0 11px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  cursor: pointer;
-  user-select: none;
-  transition:
-    background var(--duration-fast) var(--ease),
-    border-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
+  min-width: 160px;
+  max-width: 220px;
 }
 .deal-chip .deal-ico {
-  width: 14px;
-  height: 14px;
-  color: var(--color-text-muted);
+  width: 12px;
+  height: 12px;
+  color: var(--color-warning);
 }
-.deal-chip:hover {
-  border-color: var(--color-border-strong);
-  color: var(--color-text);
-}
-.deal-chip:has(.deal-chip-input:checked) {
-  background: var(--color-accent-soft);
-  border-color: transparent;
-  color: var(--color-accent-text);
-}
-.deal-chip:has(.deal-chip-input:checked) .deal-ico {
+.deal-chip[aria-pressed='true'] .deal-ico {
   color: inherit;
 }
-.deal-chip:has(.deal-chip-input:focus-visible) {
-  box-shadow: var(--focus-ring);
-  border-color: var(--color-focus);
-}
-.deal-chip-count {
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-.deal-chip:has(.deal-chip-input:checked) .deal-chip-count {
-  color: inherit;
-  opacity: 0.8;
-}
-.deal-chip-short {
+.deal-chip-short,
+.deal-chip-extra::before {
   display: none;
 }
-.deal-chip-input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
+.deal-chip-extra {
+  display: inline-flex;
+  gap: var(--space-1);
+  margin-left: var(--space-1);
+  color: var(--color-text-muted);
+}
+.deal-chip-extra::before {
+  content: '·';
 }
 
 /* ---------- Doska ---------- */
@@ -149,26 +40,24 @@
   display: flex;
   flex: 1;
   min-height: 0;
-  gap: 14px;
+  gap: var(--space-3);
   overflow-x: auto;
   align-items: stretch;
-  padding-bottom: 6px;
+  padding-bottom: var(--space-1-5);
   scroll-snap-type: x proximity;
 }
 
+/* Ustun: fonsiz-ramkasiz yengil sirt, tepada chiziq yo'q; bosqich rangi faqat 8 px nuqtada. */
 .deal-column {
-  flex: 0 0 284px;
+  flex: 0 0 280px;
   display: flex;
   flex-direction: column;
   min-width: 0;
   max-height: 100%;
   min-height: 0;
   background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  /* Ustun tepasidagi 3px chiziq: ochiq bosqichlarda neytral (maket «bosqichga alohida rang yo'q»),
-     yopilganlarda holat rangi. Bosqich rangi (Sozlamalar → Voronka) — faqat nuqtada. */
-  box-shadow: inset 0 3px 0 var(--column-line, var(--color-text-muted));
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
   scroll-snap-align: start;
   transition:
     border-color var(--duration) var(--ease),
@@ -176,11 +65,9 @@
 }
 .deal-column[data-closed='won'] {
   --stage-color: var(--color-success);
-  --column-line: var(--color-success);
 }
 .deal-column[data-closed='lost'] {
   --stage-color: var(--color-danger);
-  --column-line: var(--color-danger);
 }
 .deal-column[data-closed] .deal-card {
   opacity: 0.92;
@@ -188,27 +75,24 @@
 
 /* Sudrab kelinganda: tashlash joyi ajralib turadi. */
 .deal-column[data-over] {
-  border-color: var(--color-accent-text);
+  border-color: var(--color-accent);
+  border-style: dashed;
   background: var(--color-accent-soft);
 }
 
+/* Sarlavha — bitta qator, 36 px: nuqta · nom · son · o'ngda summa. */
 .deal-column-head {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  flex: none;
-  padding: 13px var(--space-3) 10px;
-  border-bottom: 1px solid var(--color-border);
-}
-.deal-column-title {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  flex: none;
   min-width: 0;
+  height: 36px;
+  padding: 0 var(--space-3);
 }
 .deal-column-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--stage-color, var(--color-text-muted));
   flex: none;
@@ -216,51 +100,36 @@
 .deal-column-head h2 {
   min-width: 0;
   margin: 0;
+  overflow: hidden;
   color: var(--color-text);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-heading);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
   line-height: var(--line-height);
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .deal-column-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   flex: none;
-  min-width: 20px;
-  height: 18px;
-  margin-left: auto;
-  padding: 0 6px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-3);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-heading);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
 }
 .deal-column-sum {
-  margin: 0;
-  padding-left: 17px;
+  flex: none;
+  margin-left: auto;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.deal-column-sum b {
-  color: var(--color-text);
-  font-weight: var(--font-weight-heading);
-}
-
-.deal-column-empty {
-  margin: 0;
-  padding: var(--space-5) var(--space-3);
+.deal-column-sum .deal-money-unit {
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  text-align: center;
+  font-size: inherit;
+  font-weight: inherit;
 }
 
-/* «Eskilar (N)» bo'limi: ustun tagida. Yopiq — faqat sarlavha tugmasi (maket `.sv-eski`).
-   Ochiq — sarlavha + o'z aylanadigan ro'yxati; bo'lim ustunning ~yarmidan oshmaydi, asosiy
-   ro'yxat qolgan joyda aylanadi (eski kartochkalar tagda siqilib qolmaydi). */
+/* «Eskilar (N)» bo'limi: ustun tagida. Yopiq — faqat sarlavha tugmasi.
+   Ochiq — sarlavha + o'z aylanadigan ro'yxati; ustun yarmidan oshmaydi. */
 .deal-column-oldsec {
   flex: none;
   display: flex;
@@ -269,19 +138,14 @@
   margin-top: auto;
 }
 .deal-column-oldsec[data-open] {
-  /* Bo'lim siqilmaydi (aks holda uzun asosiy ro'yxat uni ~30 px ga siqib qo'yardi), lekin ustun
-     yarmidan oshmaydi: qolgan joyda asosiy ro'yxat o'zi aylanadi. */
   flex: 0 0 auto;
   max-height: 50%;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: var(--color-surface-3);
+  border-top: 1px solid var(--color-border);
 }
 .deal-column-oldsec[data-open] > .deal-list-scroll {
   flex: 1 1 auto;
 }
 .deal-column-oldsec[data-open] .deal-column-old {
-  border-radius: 0;
-  border-bottom: 1px solid var(--color-border);
   color: var(--color-text);
 }
 .deal-column-old__chevron {
@@ -294,13 +158,17 @@
   flex: none;
   justify-content: flex-start;
   width: 100%;
-  min-height: 0;
-  padding: 9px var(--space-3);
+  min-height: 32px;
+  padding: 0 var(--space-3);
   border: 0;
-  border-top: 1px solid var(--color-border);
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: transparent;
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
+}
+.deal-column .deal-column-old:hover {
+  background: var(--color-surface-3);
 }
 .deal-column-old .deal-ico {
   width: 14px;
@@ -313,7 +181,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 10px var(--space-2);
+  padding: 0 var(--space-2) var(--space-2);
 }
 
 .deal-list {
@@ -322,7 +190,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1-5);
 }
 
 .deal-list-virtual {
@@ -335,13 +203,13 @@
   top: 0;
   left: 0;
   width: 100%;
-  padding-bottom: var(--space-2);
+  padding-bottom: var(--space-1-5);
 }
 
 .deal-list-more {
   display: flex;
   justify-content: center;
-  padding-top: var(--space-2);
+  padding-top: var(--space-1-5);
 }
 .deal-list-more .ui-button {
   width: 100%;
@@ -352,46 +220,50 @@
   margin: var(--space-2);
 }
 
-/* ---------- Kartochka (maket `.sv-karta`) ---------- */
+/* ---------- Kartochka: 2–3 qator (≈56–72 px), ajratgichsiz ---------- */
 .deal-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 11px 11px 9px var(--space-3);
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
   transition:
     border-color var(--duration-fast) var(--ease),
-    box-shadow var(--duration-fast) var(--ease);
+    background var(--duration-fast) var(--ease);
 }
 .deal-card:hover {
   border-color: var(--color-border-strong);
-  box-shadow: var(--shadow-sm);
+}
+[data-theme='dark'] .deal-card:hover {
+  background: var(--color-surface-raised);
 }
 .deal-card[draggable='true'] {
   cursor: grab;
 }
 .deal-card[data-dragging] {
-  opacity: 0.35;
+  opacity: 0.4;
   border-style: dashed;
-  box-shadow: none;
 }
 
 .deal-card-head {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-1-5);
   min-width: 0;
+  min-height: 20px;
 }
 .deal-card-name {
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   color: var(--color-text);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-heading);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+  line-height: 20px;
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -405,29 +277,46 @@
   border-radius: var(--radius-sm);
   box-shadow: var(--focus-ring);
 }
+.deal-card-amount {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.deal-money-unit {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+}
 
-/* Kartochka menyusi: kichik ikonka-tugma (maket `.sv-k-menyu`). O'ram div yo'q (DOM ixcham). */
+/* Kartochka menyusi: kichik ikonka-tugma, faqat hover/fokusda ko'rinadi. */
 .deal-card-head > .ui-menu {
   flex: none;
   margin-left: auto;
-  margin-right: -4px;
+  margin-right: -2px;
+}
+.deal-card-amount + .ui-menu {
+  margin-left: 0;
 }
 .deal-card-head > .ui-menu > button {
-  width: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  height: 24px;
+  width: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  height: 20px;
   padding: 0;
   border-color: transparent;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   box-shadow: none;
-  opacity: 0.7;
+  opacity: 0;
 }
 .deal-card:hover .deal-card-head > .ui-menu > button,
-.deal-card-head > .ui-menu > button[aria-expanded='true'],
-.deal-card-head > .ui-menu > button:focus-visible {
+.deal-card:focus-within .deal-card-head > .ui-menu > button,
+.deal-card-head > .ui-menu > button[aria-expanded='true'] {
   opacity: 1;
 }
 .deal-card-head > .ui-menu > button:hover {
@@ -437,76 +326,100 @@
 
 .deal-card-text {
   margin: 0;
-  color: var(--color-text);
-  font-size: var(--font-size-control);
-  line-height: var(--line-height);
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
   overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Summa (chapda) va asosiy vazifa sloti (o'ngda) — maket `.sv-k-orta`. */
-.deal-card-mid {
+/* Meta qatori: kanal · vaqt · №, o'ngda bitta holat belgisi (vazifa). */
+.deal-card-meta {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: 22px;
+  gap: var(--space-1-5);
+  min-width: 0;
+  min-height: 20px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
 }
-.deal-card-amount {
-  margin: 0;
-  color: var(--color-text);
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-heading);
+.deal-card-channel {
+  display: inline-flex;
+  flex: none;
+}
+.deal-card-meta .deal-channel {
+  width: 14px;
+  height: 14px;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+.deal-card-meta .deal-channel .deal-ico {
+  width: 13px;
+  height: 13px;
+}
+.deal-card-time,
+.deal-card-number {
+  flex: none;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* Asosiy vazifa (slot) — o'ram div'siz, o'ngga suriladi. */
-.deal-card-mid > :not(.deal-card-amount) {
+.deal-card-time + .deal-card-number::before {
+  content: '·';
+  margin-right: var(--space-1-5);
+}
+.deal-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   min-width: 0;
   margin-left: auto;
 }
-.deal-money-unit {
+.deal-card-status:empty {
+  display: none;
+}
+
+/* Asosiy vazifa (tasks sloti) — kartochkada bitta ixcham belgi:
+   muddati o'tgan → qizil soat + vaqt; bugun/kelajak → neytral soat + vaqt;
+   vazifa yo'q → faqat 14 px sariq ⚠ (matn ekran o'quvchi uchun nomda qoladi). */
+.deal-card-status .deal-main-task .ui-button {
+  min-height: 20px;
+  height: 20px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+.deal-card-status .deal-main-task[data-overdue] .ui-button {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+.deal-card-status .deal-main-task[data-empty] .ui-button {
+  width: 20px;
+  padding: 0;
+  justify-content: center;
+  color: var(--color-warning);
+}
+.deal-card-status .deal-main-task[data-empty] .ui-button > span:not(.deal-main-task__warn) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.deal-card-status .deal-main-task .ui-button:hover {
+  background: var(--color-surface-3);
 }
 
 /* Standart (slot ulanmagan) vazifa belgisi. */
 .deal-card-task {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-/* Oyoq: kanal · vaqt ... raqam (maket `.sv-k-oyoq`). */
-.deal-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-  min-width: 0;
-  margin-top: 1px;
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-.deal-card-channel {
-  font-weight: var(--font-weight-medium);
-}
-.deal-card-time {
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.deal-card-number {
-  margin-left: auto;
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  font-size: var(--font-size-xs);
 }
 
 /*
@@ -519,86 +432,51 @@
   margin-bottom: calc(-1 * var(--page-pad-y));
 }
 
-/* Torroq kompyuter: filtr paneli bir qatorda qolishga harakat qiladi (maket 1100px). */
 @media (max-width: 1100px) {
-  .deal-toolbar {
-    flex-wrap: nowrap;
-    gap: 6px;
-  }
-  .deal-toolbar-sep,
-  .deal-chip-label {
+  .deal-chip-label,
+  .deal-chip-extra {
     display: none;
   }
   .deal-chip-short {
     display: inline;
   }
-  .deal-chip:not(:has(.deal-chip-short)) .deal-chip-label {
-    display: inline;
-  }
-  .deal-chip-extra {
-    display: none;
-  }
-  .deal-chips {
-    flex-wrap: nowrap;
-  }
-  .deal-search {
-    flex: 1 1 150px;
-    width: auto;
-    min-width: 130px;
-  }
-  .deal-toolbar .deal-owner {
-    flex: none;
-    min-width: 0;
-    width: 150px;
-  }
-  .deal-chip {
-    flex: none;
-  }
 }
 
-/* F.14.4: telefonda ustunlar gorizontal aylantiriladi (scroll-snap). */
+/* F.14.4: telefonda bitta to'liq kenglikdagi ustun, scroll-snap; tepada bosqichlar chiplari. */
 @media (max-width: 680px) {
-  .deal-toolbar {
-    flex-wrap: wrap;
-    padding: 10px;
-  }
-  .deal-chips {
-    flex-wrap: wrap;
-  }
-  .deal-toolbar-label {
-    display: none;
-  }
-  .deal-search,
   .deal-toolbar .deal-owner {
-    flex: 1 1 100%;
-    width: 100%;
+    flex: 1 1 0;
     max-width: none;
   }
-
   .deal-board {
+    gap: var(--space-2);
     scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
-
-  /* Foiz — doska kengligidan (vw emas): menyu paneli ham joy olganda ustun kesilib qolmasin,
-     keyingi ustun chetda ko'rinib tursin (aylantirish mumkinligi seziladi). */
+  .deal-board::-webkit-scrollbar {
+    display: none;
+  }
   .deal-column {
-    flex-basis: 86%;
+    flex-basis: 100%;
     min-width: 0;
     scroll-snap-align: start;
+    scroll-snap-stop: always;
   }
-
+  .deal-card {
+    padding: 10px var(--space-2) 10px var(--space-3);
+  }
   /* Telefonda menyu doim ko'rinadi (hover yo'q) va barmoq uchun kattaroq. */
   .deal-card-head > .ui-menu > button {
     width: 32px;
     min-width: 32px;
     height: 32px;
     min-height: 32px;
+    margin-block: -6px;
     opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .deal-chip,
   .deal-column,
   .deal-card,
   .deal-column-old__chevron {
@@ -622,4 +500,56 @@
 .deal-skeleton .deal-list-scroll,
 .deal-list-scroll.deal-skeleton {
   overflow: hidden;
+}
+
+/* Telefon: bosqichlar qatori (BoardStageNav) — gorizontal chiplar, tanlangani urg'uli. */
+.deal-stage-nav {
+  display: flex;
+  flex: none;
+  gap: var(--space-1-5);
+  margin: 0 calc(-1 * var(--page-pad-x)) var(--space-2);
+  padding: 0 var(--page-pad-x);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.deal-stage-nav::-webkit-scrollbar {
+  display: none;
+}
+.deal-stage-nav__item {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.deal-stage-nav__item[aria-current='true'] {
+  border-color: transparent;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.deal-stage-nav__count {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.deal-stage-nav__item[aria-current='true'] .deal-stage-nav__count {
+  color: inherit;
+}
+/* Standart «Vazifa yo'q» belgisi (slot ulanmagan): faqat 14 px sariq ⚠. */
+.deal-card-notask {
+  display: inline-flex;
+  color: var(--color-warning);
+}
+.deal-card-notask .deal-ico {
+  width: 14px;
+  height: 14px;
 }

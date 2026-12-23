@@ -32,15 +32,10 @@ export function ClientAside({ clientId }: { clientId: string }) {
   return (
     <aside className="conv-aside" aria-label={t('aside.title')}>
       <header className="conv-aside__head">
-        <span className="conversations__head-icon" aria-hidden>
-          <Icon name="user" />
-        </span>
-        <div className="conversations__head-text">
-          <h2 className="conversations__title">{t('aside.title')}</h2>
-          {client.number !== null && (
-            <p className="conversations__hint">{t('aside.id', { number: client.number })}</p>
-          )}
-        </div>
+        <h2 className="conv-aside__title">{t('aside.title')}</h2>
+        {client.number !== null && (
+          <span className="conv-aside__id">{t('aside.id', { number: client.number })}</span>
+        )}
       </header>
       <div className="conv-aside__actions">
         <Link className="ui-button" data-size="sm" to={`/clients/${client.id}`}>

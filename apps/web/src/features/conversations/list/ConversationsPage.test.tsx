@@ -145,19 +145,19 @@ describe('ConversationsPage — ro`yxat (F.8.2)', () => {
     expect(url.searchParams.get('limit')).toBe('50');
     expect(url.searchParams.has('segment')).toBe(false);
     expect(url.searchParams.has('filter')).toBe(false);
-    expect(await screen.findByRole('tab', { name: /Javobsiz/ })).toHaveTextContent('3');
-    expect(screen.getByRole('tab', { name: /Yangi/ })).toHaveTextContent('2');
+    expect(await screen.findByRole('radio', { name: /Javobsiz/ })).toHaveTextContent('3');
+    expect(screen.getByRole('radio', { name: /Yangi/ })).toHaveTextContent('2');
   });
 
   it("tab tanlansa filtr so'rovga va URL'ga yoziladi", async () => {
     const { list, user, router } = setup({ pages: [[makeConversation({ name: 'Ali' })]] });
     await screen.findByText('Ali');
-    await user.click(screen.getByRole('tab', { name: 'Meniki' }));
+    await user.click(screen.getByRole('radio', { name: 'Meniki' }));
     await waitFor(() =>
       expect(list.seen.some((u) => u.searchParams.get('filter') === 'MINE')).toBe(true),
     );
     expect(router.state.location.search).toContain('filter=MINE');
-    expect(screen.getByRole('tab', { name: 'Meniki' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('radio', { name: 'Meniki' })).toHaveAttribute('aria-checked', 'true');
   });
 
   it("qidiruv: 2 belgidan kam so'rovga kirmaydi, 2+ belgi debounce bilan `q` bo'lib ketadi", async () => {
@@ -260,7 +260,7 @@ describe('ConversationsPage — realtime (F.6.2)', () => {
     const b = makeConversation({ name: 'Vali' });
     const { socket, counts, queryClient } = setup({ pages: [[b, a]] });
     await screen.findByText('Ali');
-    await screen.findByRole('tab', { name: /Javobsiz/ });
+    await screen.findByRole('radio', { name: /Javobsiz/ });
     const before = counts.seen.length;
     // Menyu sanog'i (`GET /badges`): server `badges.changed` yubormaydi — shu hodisadan keyin eskiradi.
     const badgesKey = [...conversationKeys.navBadges, 'RETAIL'];
@@ -426,6 +426,21 @@ describe('ConversationsPage — telefon (F.14.4)', () => {
       'href',
       '/inbox?filter=MINE',
     );
+    // Chat ochiq: pastki tab panel yashiriladi — yozish paneli ekran pastida to'liq ko'rinadi.
+    expect(document.querySelector('.conversations')).toHaveAttribute('data-hide-tabbar');
+  });
+
+  it('javob kutish vaqti rangi: 15 daqiqadan — ogohlantirish, 1 soatdan — xavf', async () => {
+    const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+    const fresh = makeConversation({ name: 'Botir', needsReply: true, lastInboundAt: ago(5) });
+    const warn = makeConversation({ name: 'Kamol', needsReply: true, lastInboundAt: ago(20) });
+    const late = makeConversation({ name: 'Sardor', needsReply: true, lastInboundAt: ago(90) });
+    setup({ pages: [[fresh, warn, late]] });
+    const item = async (name: string) =>
+      (await screen.findByRole('link', { name: new RegExp(name) })).closest('[role="listitem"]');
+    expect(await item('Botir')).not.toHaveAttribute('data-wait');
+    expect(await item('Kamol')).toHaveAttribute('data-wait', 'warn');
+    expect(await item('Sardor')).toHaveAttribute('data-wait', 'danger');
   });
 
   it("kompyuterda ro'yxat va chat yonma-yon; havola filtr query'ini saqlaydi", async () => {
@@ -435,5 +450,6 @@ describe('ConversationsPage — telefon (F.14.4)', () => {
     const link = await screen.findByRole('link', { name: /Ali/ });
     expect(link).toHaveAttribute('href', `/inbox/${a.clientId}?filter=MINE`);
     expect(link).toHaveAttribute('aria-current', 'page');
+    expect(document.querySelector('.conversations')).not.toHaveAttribute('data-hide-tabbar');
   });
 });

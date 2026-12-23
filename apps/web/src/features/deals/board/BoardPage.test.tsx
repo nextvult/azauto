@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Permission } from '@azauto/shared';
-import { apiErrorOf, delay, HttpResponse, makeAdmin, makeUser } from '@/test';
+import { apiErrorOf, delay, HttpResponse, makeAdmin, makeUser, setViewportWidth } from '@/test';
 import { renderRoutes, renderWithProviders } from '@/test/renderWithProviders';
 import { dealsRoutes } from '../routes';
 import { registerDealsRealtime, resetForTests as resetDealsRealtime } from '../realtime';
@@ -65,7 +65,33 @@ describe("BoardPage — ko'rinish", () => {
       '/deals/unsorted',
     );
     expect(screen.getByLabelText("Vazifa qo'yilmaganlar (2)")).toBeInTheDocument();
-    expect(within(column('Qiziqdi')).getByText("Murojaat yo'q")).toBeInTheDocument();
+    // Bo'sh ustun — matnsiz (F.1.5): kartochka ham, «Murojaat yo'q» yozuvi ham yo'q.
+    expect(within(column('Qiziqdi')).queryByRole('article')).toBeNull();
+    expect(within(column('Qiziqdi')).queryByText("Murojaat yo'q")).toBeNull();
+    // Ustun summasi bitta qatorda; summasiz ustunda «summa hali yo'q» yozilmaydi.
+    expect(within(first).getByTitle('Summa (oxirgi 30 kun)')).toBeInTheDocument();
+    expect(within(column('Qiziqdi')).queryByTitle('Summa (oxirgi 30 kun)')).toBeNull();
+    expect(screen.queryByText("summa hali yo'q")).toBeNull();
+  });
+
+  it("telefonda: tepada bosqichlar qatori (joriy ustun belgilangan), kompyuterda yo'q", async () => {
+    const { board } = basicBoard();
+    mockBoard(board);
+    const desk = setup();
+    await findColumn('Yangi');
+    expect(screen.queryByRole('navigation', { name: 'Bosqichlar' })).toBeNull();
+    desk.unmount();
+
+    setViewportWidth(500);
+    try {
+      setup();
+      const nav = await screen.findByRole('navigation', { name: 'Bosqichlar' });
+      const items = within(nav).getAllByRole('button');
+      expect(items.map((b) => b.textContent)).toEqual(['Yangi2', 'Qiziqdi0']);
+      expect(items[0]).toHaveAttribute('aria-current', 'true');
+    } finally {
+      setViewportWidth(1280);
+    }
   });
 
   it("toza interfeys: doska ostida legenda va yo'riqnoma yo'q", async () => {

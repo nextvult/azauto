@@ -49,6 +49,14 @@ function waitParts(
   return { unit: 'waitDay', count: Math.floor(h / 24) };
 }
 
+/** Javob kutish darajasi: 15 daqiqadan — ogohlantirish (sariq), 1 soatdan — xavf (qizil). */
+function waitLevel(at: string, now: number): 'warn' | 'danger' | undefined {
+  const min = (now - new Date(at).getTime()) / 60_000;
+  if (min >= 60) return 'danger';
+  if (min >= 15) return 'warn';
+  return undefined;
+}
+
 /**
  * Ro'yxat qayerda turgani (filtr bo'yicha). Telefonda chat ochilganda ro'yxat yopiladi (F.14.4);
  * «Orqaga» bosilganda u yana tepadan boshlanardi — xodim joyini yo'qotardi (jonli sinov).
@@ -199,6 +207,7 @@ export function ConversationList({
                       })
                     : undefined
                 }
+                wait={waiting ? waitLevel(row.lastInboundAt!, now) : undefined}
                 selected={row.clientId === selectedId}
                 position={v.index + 1}
                 total={items.length}

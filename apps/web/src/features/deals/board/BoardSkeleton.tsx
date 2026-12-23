@@ -2,8 +2,8 @@ import type { CSSProperties } from 'react';
 import type { PipelineStage } from '@/app/bootQueries';
 import { Skeleton, SkeletonGroup } from '@/ui';
 
-/** Kartochka skeletlari balandligi (px) — haqiqiy kartochkalar (~110–150) aralashmasi. */
-const CARD_HEIGHTS = [118, 142, 106] as const;
+/** Kartochka skeletlari balandligi (px) — haqiqiy kartochkalar (2–3 qator, ~56–72) aralashmasi. */
+const CARD_HEIGHTS = [72, 56, 72] as const;
 const FALLBACK_COLUMNS = 4;
 
 type Props = {
@@ -22,7 +22,7 @@ export function BoardSkeleton({ stages, stageName }: Props) {
       ? stages.map((s) => ({ id: s.id, title: stageName ? stageName(s) : null, color: s.color }))
       : Array.from({ length: FALLBACK_COLUMNS }, (_, i) => ({ id: String(i), title: null }));
   return (
-    <SkeletonGroup className="deal-board deal-skeleton" gap={14} style={{ display: 'flex' }}>
+    <SkeletonGroup className="deal-board deal-skeleton" gap={12} style={{ display: 'flex' }}>
       {cols.map((c, ci) => (
         <section
           key={c.id}
@@ -31,11 +31,8 @@ export function BoardSkeleton({ stages, stageName }: Props) {
           style={c.color ? ({ '--stage-color': c.color } as CSSProperties) : undefined}
         >
           <header className="deal-column-head">
-            <div className="deal-column-title">
-              <span className="deal-column-dot" />
-              {c.title ? <h2>{c.title}</h2> : <Skeleton width="60%" height={14} />}
-            </div>
-            <Skeleton width="40%" height={12} style={{ margin: '4px 0 2px 17px' }} />
+            <span className="deal-column-dot" />
+            {c.title ? <h2>{c.title}</h2> : <Skeleton width="60%" height={14} />}
           </header>
           <div className="deal-list-scroll">
             <ul className="deal-list">
@@ -44,7 +41,7 @@ export function BoardSkeleton({ stages, stageName }: Props) {
                   <Skeleton
                     shape="block"
                     height={CARD_HEIGHTS[(i + ci) % CARD_HEIGHTS.length] ?? h}
-                    style={{ borderRadius: 10 }}
+                    style={{ borderRadius: 'var(--radius-md)' }}
                   />
                 </li>
               ))}
@@ -59,9 +56,9 @@ export function BoardSkeleton({ stages, stageName }: Props) {
 /** Ustun ichidagi qo'shimcha ro'yxat («Eskilar») yuklanayotganda — 2 ta kartochka skeleti. */
 export function CardListSkeleton({ label }: { label: string }) {
   return (
-    <SkeletonGroup className="deal-list-scroll deal-skeleton" label={label} gap={8}>
+    <SkeletonGroup className="deal-list-scroll deal-skeleton" label={label} gap={6}>
       {CARD_HEIGHTS.slice(0, 2).map((h, i) => (
-        <Skeleton key={i} shape="block" height={h} style={{ borderRadius: 10 }} />
+        <Skeleton key={i} shape="block" height={h} style={{ borderRadius: 'var(--radius-md)' }} />
       ))}
     </SkeletonGroup>
   );

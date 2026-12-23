@@ -107,9 +107,6 @@ export function ChatHeader({ detail, segment, onClose, dealActions, embedded = f
         // Mijoz kartasida (maket `.mk-ustun-bosh`): ism, yulduz va mas'ul kartaning o'zida — bu yerda
         // faqat ustun nomi.
         <>
-          <span className="chat-header-icon" aria-hidden>
-            <Icon name="chat" />
-          </span>
           <div className="chat-header-main">
             <h3 className="chat-title">{t('embedded.title')}</h3>
           </div>

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { hashKey } from '@tanstack/react-query';
@@ -38,6 +38,7 @@ import type { BoardColumnBlock, DealCard } from '../types';
 import { BoardActionsProvider, type BoardActions, type DealActionKind } from './BoardContext';
 import { BoardColumn } from './BoardColumn';
 import { BoardSkeleton } from './BoardSkeleton';
+import { BoardStageNav, type BoardStageNavItem } from './BoardStageNav';
 import { BoardToolbar } from './BoardToolbar';
 import { filtersFromSearch, URL_PARAMS } from './filters';
 import { useBoardQuery, useStageMove } from './queries';
@@ -125,6 +126,8 @@ export default function BoardPage() {
 
   const ActionDialog = dialog ? DIALOGS[dialog.kind] : null;
 
+  const pageRef = useRef<HTMLDivElement>(null);
+  let stageNav: BoardStageNavItem[] = [];
   let body;
   if (board.isPending || stagesQuery.isPending) {
     body = <BoardSkeleton stages={stagesQuery.data} stageName={stageName} />;
@@ -151,6 +154,24 @@ export default function BoardPage() {
           ['LOST', data?.lost, t('column.lost')],
         ]
       : [];
+    stageNav = [
+      ...stages.flatMap((s) => {
+        const block = blockOf.get(s.id);
+        return block ? [{ id: s.id, title: stageName(s), color: s.color, count: block.count }] : [];
+      }),
+      ...closed.flatMap(([id, block, title]) =>
+        block
+          ? [
+              {
+                id,
+                title,
+                color: id === 'WON' ? 'var(--color-success)' : 'var(--color-danger)',
+                count: block.count,
+              },
+            ]
+          : [],
+      ),
+    ];
     body = (
       // Birinchi chizilishda yumshoq paydo bo'ladi; filtr almashganda eski doska joyida, ustida chiziq.
       <Refreshing busy={board.isPlaceholderData} className="deal-board ui-reveal">
@@ -195,7 +216,7 @@ export default function BoardPage() {
 
   return (
     <BoardActionsProvider value={actions}>
-      <div className="deal-page">
+      <div className="deal-page" ref={pageRef}>
         <PageHeader
           actions={
             <Button variant="primary" onClick={() => setQuickAdd(true)}>
@@ -215,6 +236,7 @@ export default function BoardPage() {
           noTaskCount={data?.noTaskCount}
           closed={data?.closed}
         />
+        {isMobile && stageNav.length > 0 && <BoardStageNav items={stageNav} rootRef={pageRef} />}
         {body}
       </div>
       {ActionDialog && dialog && (

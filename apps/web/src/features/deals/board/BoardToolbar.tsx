@@ -1,9 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useSearchTerm } from '@/lib/useSearchQuery';
-import { Input, Select } from '@/ui';
-import { FilterIcon, SearchIcon, WarningIcon } from '../icons';
+import { Chip, FilterBar, Input, Select } from '@/ui';
+import { WarningIcon } from '../icons';
 import { URL_PARAMS, withParam } from './filters';
 import { useOwnersQuery } from './queries';
 
@@ -34,14 +34,15 @@ export function BoardToolbar({ canFilterOwner, noTaskCount, closed }: BoardToolb
   const toggle = (name: typeof URL_PARAMS.noTask | typeof URL_PARAMS.closed, on: boolean) =>
     setSp((cur) => withParam(cur, name, on ? '1' : null), { replace: true });
 
+  const noTask = sp.get(URL_PARAMS.noTask) === '1';
+  const includeClosed = sp.get(URL_PARAMS.closed) === '1';
+
   return (
-    <div className="deal-toolbar" role="search">
-      <span className="deal-toolbar-label" aria-hidden="true">
-        <FilterIcon />
-        {t('filters.title')}
-      </span>
-      <span className="deal-search">
-        <SearchIcon />
+    // Kartasiz bitta qator (dizayn tizimi §4.8): qidiruv → mas'ul → chiplar. «Filtr» yorlig'i yo'q.
+    <FilterBar
+      label={t('filters.title')}
+      className="deal-toolbar"
+      search={
         <Input
           type="search"
           aria-label={t('filters.search')}
@@ -49,7 +50,8 @@ export function BoardToolbar({ canFilterOwner, noTaskCount, closed }: BoardToolb
           placeholder={t('filters.searchPlaceholder')}
           onChange={(e) => setRaw(e.target.value)}
         />
-      </span>
+      }
+    >
       {canFilterOwner && (
         <Select
           className="deal-owner"
@@ -63,76 +65,36 @@ export function BoardToolbar({ canFilterOwner, noTaskCount, closed }: BoardToolb
           }
         />
       )}
-      <span className="deal-toolbar-sep" aria-hidden="true" />
-      <div className="deal-chips">
-        <FilterChip
-          icon={<WarningIcon />}
-          label={t('filters.noTask')}
-          short={t('filters.noTaskShort')}
-          count={noTaskCount}
-          checked={sp.get(URL_PARAMS.noTask) === '1'}
-          onChange={(on) => toggle(URL_PARAMS.noTask, on)}
-        />
-        <FilterChip
-          label={t('filters.includeClosed')}
-          extra={
-            closed && (
-              <span className="deal-chip-extra">
-                {': '}
-                {t('filters.closedWon')} <span className="deal-chip-count">{closed.wonCount}</span>
-                {' · '}
-                {t('filters.closedLost')}{' '}
-                <span className="deal-chip-count">{closed.lostCount}</span>
-              </span>
-            )
-          }
-          checked={sp.get(URL_PARAMS.closed) === '1'}
-          onChange={(on) => toggle(URL_PARAMS.closed, on)}
-        />
-      </div>
-    </div>
-  );
-}
-
-/**
- * Filtr «chip»i (maket): ichida haqiqiy checkbox (ko'rinmas, lekin fokuslanadi va label bilan
- * nomlanadi — `getByLabelText`, ekran o'qish moslamasi), tashqi ko'rinish — yoqilganda urg'uli.
- */
-function FilterChip(p: {
-  label: string;
-  /** Tor ekran (≤ 1100 px) uchun qisqa yorliq (maket `.sv-qisqa`). */
-  short?: string;
-  icon?: ReactNode;
-  count?: number | undefined;
-  /** Yorliqdan keyingi qo'shimcha (faqat ko'rinish; nom — `label`). */
-  extra?: ReactNode;
-  checked: boolean;
-  onChange: (on: boolean) => void;
-}) {
-  return (
-    <label className="deal-chip">
-      <input
-        type="checkbox"
-        className="deal-chip-input"
-        aria-label={p.count === undefined ? p.label : `${p.label} (${p.count})`}
-        checked={p.checked}
-        onChange={(e) => p.onChange(e.target.checked)}
-      />
-      {p.icon}
-      <span className="deal-chip-label" aria-hidden="true">
-        {p.label}
-        {p.extra}
-      </span>
-      {p.short && (
-        <span className="deal-chip-short" aria-hidden="true">
-          {p.short}
-        </span>
-      )}
-      {p.count !== undefined && (
-        <span className="deal-chip-count" aria-hidden="true">
-          {p.count}
-        </span>
-      )}
-    </label>
+      <Chip
+        className="deal-chip"
+        pressed={noTask}
+        aria-label={
+          noTaskCount === undefined
+            ? t('filters.noTask')
+            : `${t('filters.noTask')} (${noTaskCount})`
+        }
+        count={noTaskCount}
+        onClick={() => toggle(URL_PARAMS.noTask, !noTask)}
+      >
+        <WarningIcon />
+        <span className="deal-chip-label">{t('filters.noTask')}</span>
+        <span className="deal-chip-short">{t('filters.noTaskShort')}</span>
+      </Chip>
+      <Chip
+        className="deal-chip"
+        pressed={includeClosed}
+        aria-label={t('filters.includeClosed')}
+        onClick={() => toggle(URL_PARAMS.closed, !includeClosed)}
+      >
+        {t('filters.includeClosed')}
+        {closed && (
+          <span className="deal-chip-extra">
+            {t('filters.closedWon')} <span className="ui-chip__count">{closed.wonCount}</span>
+            {' · '}
+            {t('filters.closedLost')} <span className="ui-chip__count">{closed.lostCount}</span>
+          </span>
+        )}
+      </Chip>
+    </FilterBar>
   );
 }

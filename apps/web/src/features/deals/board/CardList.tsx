@@ -8,7 +8,7 @@ import { DealCardView } from './DealCardView';
 
 /** F.14.2: ustun 20 dan ko'p kartochka to'plasa virtual ro'yxat. */
 export const VIRTUAL_THRESHOLD = 20;
-const ESTIMATED_CARD_PX = 112;
+const ESTIMATED_CARD_PX = 72;
 /** F.14.2: oxirgi 5 qator ko'ringanda keyingi sahifa. */
 const PREFETCH_ROWS = 5;
 
