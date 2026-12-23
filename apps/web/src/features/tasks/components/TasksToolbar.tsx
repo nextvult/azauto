@@ -1,13 +1,12 @@
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSegment } from '@/app/segmentStore';
-import { Field, Input, Select } from '@/ui';
+import { FilterBar, Input, Select } from '@/ui';
 import type { TaskPageState } from '../filters';
 import type { TaskOwnerOption } from '../types';
-import { IconSearch } from './icons';
 import { canOwnTasks } from './ownerOptions';
 
-/** Filtr paneli (maket `.filtr`): qidiruv, mas'ul va (doskada) ko'rinish chiplari. */
+/** Filtr qatori (`ui/FilterBar`, kartasiz): qidiruv, mas'ul va (doskada) ko'rinish chiplari. */
 export function TasksToolbar({
   state,
   update,
@@ -35,44 +34,32 @@ export function TasksToolbar({
       .map((o) => ({ value: o.id, label: o.name }));
   }, [owners, segment, state.owner]);
   return (
-    <form
-      role="search"
-      aria-label={t('filters.title')}
-      className="tasks-toolbar"
-      onSubmit={(e) => e.preventDefault()}
+    <FilterBar
+      label={t('filters.title')}
+      search={
+        <Input
+          type="search"
+          aria-label={t('filters.search')}
+          placeholder={t('filters.searchPlaceholder')}
+          value={rawQ}
+          onChange={(e) => {
+            setRawQ(e.target.value);
+            update({ q: e.target.value });
+          }}
+        />
+      }
     >
-      <div className="tasks-toolbar__search">
-        <IconSearch />
-        <Field label={t('filters.search')}>
-          <Input
-            type="search"
-            placeholder={t('filters.searchPlaceholder')}
-            value={rawQ}
-            onChange={(e) => {
-              setRawQ(e.target.value);
-              update({ q: e.target.value });
-            }}
-          />
-        </Field>
-      </div>
       {ownerOptions && (
-        <div className="tasks-toolbar__owner">
-          <Field label={t('filters.owner')}>
-            <Select
-              options={ownerOptions}
-              placeholder={t('filters.allOwners')}
-              value={state.owner ?? ''}
-              onChange={(e) => update({ owner: e.target.value || undefined })}
-            />
-          </Field>
-        </div>
+        <Select
+          className="tasks-toolbar__owner"
+          aria-label={t('filters.owner')}
+          options={ownerOptions}
+          placeholder={t('filters.allOwners')}
+          value={state.owner ?? ''}
+          onChange={(e) => update({ owner: e.target.value || undefined })}
+        />
       )}
-      {children && (
-        <>
-          <span className="tasks-toolbar__sep" aria-hidden="true" />
-          {children}
-        </>
-      )}
-    </form>
+      {children}
+    </FilterBar>
   );
 }

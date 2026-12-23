@@ -17,9 +17,11 @@
   "toolbar": {
     "new": "Новый клиент",
     "export": "Excel",
-    "trash": "Корзина"
+    "trash": "Корзина",
+    "more": "Ещё"
   },
   "search": {
+    "region": "Фильтр клиентов",
     "label": "Поиск",
     "placeholder": "Имя, ID, телефон, @профиль, машина или госномер",
     "meaningless": "Введите минимум 2 буквы или цифры"
@@ -133,28 +135,6 @@
     "required": "Обязательное поле",
     "tooLong": "Слишком длинно",
     "phone": "Неверный номер телефона (минимум 9 цифр)"
-  },
-  "section": {
-    "title": {
-      "ALL": "Все клиенты",
-      "BOUGHT": "Покупавшие клиенты",
-      "NOT_BOUGHT": "Ещё не покупали",
-      "REQUESTS_PENDING": "Запросы товаров",
-      "REQUESTS_RESOLVED": "Запросы товаров",
-      "COMPLAINTS_OPEN": "Жалобы",
-      "COMPLAINTS_RESOLVED": "Жалобы"
-    },
-    "badge": {
-      "REQUESTS_PENDING": "Ожидают: {{n}}",
-      "REQUESTS_RESOLVED": "Найдено: {{n}}",
-      "COMPLAINTS_OPEN": "Открыто: {{n}}",
-      "COMPLAINTS_RESOLVED": "Решено: {{n}}"
-    },
-    "shownLead": "Показано: {{count}} из",
-    "shownTail_one": "клиента",
-    "shownTail_few": "клиентов",
-    "shownTail_many": "клиентов",
-    "shownTail_other": "клиента"
   },
   "groups": {
     "ALL": "Все",

@@ -3,23 +3,21 @@ import { useTranslation } from 'react-i18next';
 import { Skeleton, SkeletonGroup } from '@/ui';
 
 /**
- * Vazifalar sahifalarining yuklanish skeletlari (silliqlik): haqiqiy ustun/qator klasslari bilan
- * chiziladi — ramka, chap rangli chiziq va balandliklar (ustun boshi 69 px, qator 63 px) mazmun
- * bilan bir xil, shuning uchun ma'lumot kelganda sahifa siljimaydi.
+ * Vazifalar sahifalarining yuklanish skeletlari (silliqlik): haqiqiy guruh/qator klasslari bilan
+ * chiziladi — guruh sarlavhasi 28 px, qator 44 px, shuning uchun ma'lumot kelganda sahifa siljimaydi.
  */
 
 const TEXT_WIDTHS = ['46%', '58%', '38%', '52%'];
 
 function CardRow({ i }: { i: number }) {
   return (
-    <div className="task-card" data-skeleton="" style={{ minHeight: 63 }}>
-      <Skeleton shape="circle" width={20} />
-      <div className="task-card__main" style={{ display: 'grid', gap: 8 }}>
-        <Skeleton width={TEXT_WIDTHS[i % TEXT_WIDTHS.length]} height={13} />
-        <Skeleton width="28%" height={10} />
+    <div className="task-card" data-skeleton="">
+      <Skeleton shape="circle" width={16} />
+      <div className="task-card__main">
+        <Skeleton width={TEXT_WIDTHS[i % TEXT_WIDTHS.length]} height={12} />
       </div>
-      <Skeleton width={64} height={12} />
-      <Skeleton shape="circle" width={28} />
+      <Skeleton width={72} height={11} />
+      <Skeleton shape="circle" width={22} />
     </div>
   );
 }
@@ -29,16 +27,14 @@ function ColumnShell({ column, rows }: { column?: TaskColumn; rows: number }) {
     <div className={column ? 'tasks-column' : 'tasks-column tasks-done'} data-column={column}>
       {column && (
         <div className="tasks-column__head">
-          <Skeleton shape="block" width={30} height={30} />
-          <div style={{ display: 'grid', gap: 8, flex: 1 }}>
-            <Skeleton width={140} height={14} />
-            <Skeleton width={220} height={10} />
-          </div>
+          <Skeleton width={110} height={11} />
         </div>
       )}
       <div className="tasks-column__list">
         {Array.from({ length: rows }, (_, i) => (
-          <CardRow key={i} i={i} />
+          <div key={i} className="tasks-column__row">
+            <CardRow i={i} />
+          </div>
         ))}
       </div>
     </div>

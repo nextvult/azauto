@@ -34,7 +34,11 @@ export function TextField({
   const error = useFieldError({ form, serverErrors })(field);
   return (
     <Field label={label} error={error} required={required}>
-      <Input value={form.value(field)} onChange={(e) => form.set(field, e.target.value)} />
+      <Input
+        value={form.value(field)}
+        placeholder="—"
+        onChange={(e) => form.set(field, e.target.value)}
+      />
     </Field>
   );
 }
@@ -116,7 +120,12 @@ function PhonesEditor({
         {list.map((phone, i) => (
           <div key={i} className="client-card__phone">
             <Field label={i === 0 ? t('field.phone') : t('field.extraPhone', { n: i })}>
-              <Input type="tel" value={phone} onChange={(e) => update(i, e.target.value)} />
+              <Input
+                type="tel"
+                value={phone}
+                placeholder="—"
+                onChange={(e) => update(i, e.target.value)}
+              />
             </Field>
             <span className="client-card__phone-actions">
               {phone && (

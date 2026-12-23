@@ -17,9 +17,11 @@
   "toolbar": {
     "new": "Yangi mijoz",
     "export": "Excel",
-    "trash": "Savat"
+    "trash": "Savat",
+    "more": "Yana"
   },
   "search": {
+    "region": "Mijozlar filtri",
     "label": "Qidiruv",
     "placeholder": "Ism, ID, telefon, @profil, mashina yoki davlat raqami",
     "meaningless": "Kamida 2 ta harf yoki raqam kiriting"
@@ -133,28 +135,6 @@
     "required": "Majburiy maydon",
     "tooLong": "Juda uzun",
     "phone": "Telefon raqami noto'g'ri (kamida 9 raqam)"
-  },
-  "section": {
-    "title": {
-      "ALL": "Hamma mijozlar",
-      "BOUGHT": "Xarid qilgan mijozlar",
-      "NOT_BOUGHT": "Hali xarid qilmaganlar",
-      "REQUESTS_PENDING": "Tovar so'rovlari",
-      "REQUESTS_RESOLVED": "Tovar so'rovlari",
-      "COMPLAINTS_OPEN": "Shikoyatlar",
-      "COMPLAINTS_RESOLVED": "Shikoyatlar"
-    },
-    "badge": {
-      "REQUESTS_PENDING": "{{n}} ta kutmoqda",
-      "REQUESTS_RESOLVED": "{{n}} ta topildi",
-      "COMPLAINTS_OPEN": "{{n}} ta ochiq",
-      "COMPLAINTS_RESOLVED": "{{n}} ta hal qilingan"
-    },
-    "shownLead": "{{count}} ta ko'rsatilmoqda, jami",
-    "shownTail_one": "ta mijoz",
-    "shownTail_few": "ta mijoz",
-    "shownTail_many": "ta mijoz",
-    "shownTail_other": "ta mijoz"
   },
   "groups": {
     "ALL": "Hammasi",

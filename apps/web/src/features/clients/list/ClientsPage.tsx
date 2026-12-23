@@ -14,17 +14,17 @@ import { formatNumber } from '@/lib/format';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { useSearchTerm } from '@/lib/useSearchQuery';
 import {
-  Badge,
   Banner,
   Button,
   EmptyState,
   ErrorState,
-  Field,
+  FilterBar,
   Input,
+  Menu,
   PageHeader,
-  Select,
   Refreshing,
-  Skeleton,
+  Segmented,
+  Select,
   Tabs,
   toast,
 } from '@/ui';
@@ -107,7 +107,7 @@ export default function ClientsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const mobile = useIsMobile();
-  const sectionTitleId = useId();
+  const searchErrorId = useId();
   const settings = usePublicSettingsQuery();
   const timeZone = settings.data?.['company.timezone'] ?? settingDefault('company.timezone');
 
@@ -115,6 +115,7 @@ export default function ClientsPage() {
   const canAssign = usePermission('clients.assign');
   const canTrash = usePermission('clients.trash');
   const canMerge = usePermission('clients.merge');
+  const canExport = usePermission('clients.export');
   const canUsersBasic = usePermission('users.readBasic');
   const canUsersFull = usePermission('users.read');
   const canReadUsers = canUsersBasic || canUsersFull;
@@ -262,76 +263,75 @@ export default function ClientsPage() {
   const firstLoadFailed = query.isError && items.length === 0;
   const total = counts.data?.[url.tab];
 
+  const toolbarSecondary = mobile ? (
+    canTrash || canExport ? (
+      <Menu
+        label={t('toolbar.more')}
+        trigger={<ClientsIcon name="more" />}
+        items={[
+          ...(canTrash
+            ? [
+                {
+                  key: 'trash',
+                  label: t('toolbar.trash'),
+                  icon: <ClientsIcon name="cart" />,
+                  onSelect: () => void navigate('/clients/trash'),
+                },
+              ]
+            : []),
+          ...(canExport
+            ? [
+                {
+                  key: 'export',
+                  label: t('toolbar.export'),
+                  icon: <ClientsIcon name="download" />,
+                  onSelect: exportCsv,
+                },
+              ]
+            : []),
+        ]}
+      />
+    ) : null
+  ) : (
+    <>
+      <Can permission="clients.trash">
+        <Link className="ui-button" data-variant="secondary" to="/clients/trash">
+          <ClientsIcon name="cart" />
+          {t('toolbar.trash')}
+        </Link>
+      </Can>
+      <Can permission="clients.export">
+        <Button variant="secondary" loading={exporter.isPending} onClick={exportCsv}>
+          {!exporter.isPending && <ClientsIcon name="download" />}
+          {t('toolbar.export')}
+        </Button>
+      </Can>
+    </>
+  );
+
   return (
     <section className="clients-page" aria-label={t('title')}>
+      {/* Tablar va amallar bitta qatorda (F.1.5-1); tab sanog'i — takror sarlavha bloki yo'q. */}
       <PageHeader
         actions={
           <>
-            <Can permission="clients.trash">
-              <Link className="ui-button" data-variant="secondary" to="/clients/trash">
-                <ClientsIcon name="cart" />
-                {t('toolbar.trash')}
-              </Link>
-            </Can>
-            <Can permission="clients.export">
-              <Button variant="secondary" loading={exporter.isPending} onClick={exportCsv}>
-                {!exporter.isPending && <ClientsIcon name="download" />}
-                {t('toolbar.export')}
-              </Button>
-            </Can>
+            {toolbarSecondary}
             <Button variant="primary" onClick={() => setDialog('new')}>
               <ClientsIcon name="userPlus" />
               {t('toolbar.new')}
             </Button>
           </>
         }
-      />
-
-      <div className="clients-tabs">
+      >
         <Tabs
           items={tabItems}
           value={group}
           onChange={(g) => update({ tab: GROUP_TAB[g] })}
           label={t('tabsLabel')}
-          variant="pills"
-          framed
         />
-      </div>
+      </PageHeader>
 
-      <div className="clients-filters">
-        <div className="clients-filters__search">
-          <Field
-            label={t('search.label')}
-            error={searchInvalid ? t('search.meaningless') : undefined}
-          >
-            {(control) => (
-              <span className="clients-search">
-                <ClientsIcon name="search" />
-                <Input
-                  {...control}
-                  type="search"
-                  value={searchInput}
-                  placeholder={t('search.placeholder')}
-                  onChange={(e) => setSearchInput(e.currentTarget.value)}
-                />
-              </span>
-            )}
-          </Field>
-        </div>
-        {canReadAll && canReadUsers && (
-          <div className="clients-filters__owner">
-            <Field label={t('owner.label')}>
-              <Select
-                value={ownerId ?? ''}
-                options={ownerOptions}
-                onChange={(e) => update({ ownerId: e.currentTarget.value || undefined })}
-              />
-            </Field>
-          </div>
-        )}
-      </div>
-
-      {selectable && selected.size > 0 && (
+      {selectable && selected.size > 0 ? (
         <div className="clients-bulk" role="region" aria-label={t('bulk.label')}>
           <span role="status" className="clients-bulk__count">
             {t('bulk.selected', { count: selected.size })}
@@ -369,49 +369,50 @@ export default function ClientsPage() {
             </Button>
           </span>
         </div>
-      )}
-
-      <section className="clients-section" aria-labelledby={sectionTitleId}>
-        <header className="clients-section__head">
-          <span className="clients-section__icon" aria-hidden="true">
-            <ClientsIcon
-              name={group === 'REQUESTS' ? 'catalog' : group === 'COMPLAINTS' ? 'warning' : 'users'}
+      ) : (
+        <FilterBar
+          label={t('search.region')}
+          search={
+            <Input
+              type="search"
+              aria-label={t('search.label')}
+              aria-invalid={searchInvalid || undefined}
+              aria-describedby={searchInvalid ? searchErrorId : undefined}
+              value={searchInput}
+              placeholder={t('search.placeholder')}
+              onChange={(e) => setSearchInput(e.currentTarget.value)}
             />
-          </span>
-          <div className="clients-section__title">
-            <h3 id={sectionTitleId}>
-              {t(`section.title.${url.tab}`)}
-              {total !== undefined && (
-                <Badge tone={url.tab === 'COMPLAINTS_OPEN' && total > 0 ? 'danger' : 'neutral'}>
-                  {segments
-                    ? t(`section.badge.${url.tab}`, {
-                        count: total,
-                        n: formatNumber(total, locale),
-                      })
-                    : formatNumber(total, locale)}
-                </Badge>
-              )}
-            </h3>
-          </div>
+          }
+        >
+          {canReadAll && canReadUsers && (
+            <Select
+              aria-label={t('owner.label')}
+              className="clients-filter-owner"
+              value={ownerId ?? ''}
+              options={ownerOptions}
+              onChange={(e) => update({ ownerId: e.currentTarget.value || undefined })}
+            />
+          )}
           {segments && (
-            <Tabs
-              items={segments.map((tab) => ({ value: tab, label: t(`status.${tab}`) }))}
+            <Segmented
+              className="clients-filter-segment"
+              options={segments.map((tab) => ({ value: tab, label: t(`status.${tab}`) }))}
               value={url.tab}
               onChange={(tab) => update({ tab })}
               label={t(`groups.${group}`)}
-              variant="segment"
             />
           )}
-        </header>
+        </FilterBar>
+      )}
+      {searchInvalid && (
+        <p id={searchErrorId} className="clients-filter-error" role="alert">
+          {t('search.meaningless')}
+        </p>
+      )}
+
+      <div className="clients-section">
         {query.isPending ? (
-          <>
-            <ClientsTableSkeleton columns={columns} selectable={selectable} />
-            {(columns === 'full' || columns === 'mobile') && (
-              <footer className="clients-section__foot" aria-hidden="true">
-                <Skeleton width={180} height={13} />
-              </footer>
-            )}
-          </>
+          <ClientsTableSkeleton columns={columns} selectable={selectable} />
         ) : firstLoadFailed ? (
           <ErrorState
             message={errorMessage(query.error)}
@@ -419,17 +420,7 @@ export default function ClientsPage() {
             onRetry={() => void query.refetch()}
           />
         ) : items.length === 0 ? (
-          <EmptyState
-            title={filtered ? t('empty.filtered') : t('empty.title')}
-            action={
-              filtered ? undefined : (
-                <Button variant="secondary" onClick={() => setDialog('new')}>
-                  <ClientsIcon name="userPlus" />
-                  {t('toolbar.new')}
-                </Button>
-              )
-            }
-          />
+          <EmptyState title={filtered ? t('empty.filtered') : t('empty.title')} />
         ) : (
           <>
             {/* Tab/qidiruv almashganda eski ro'yxat joyida, ustida ingichka chiziq (placeholderData). */}
@@ -461,29 +452,22 @@ export default function ClientsPage() {
                 {errorMessage(query.error)}
               </Banner>
             )}
-            {(columns === 'full' || columns === 'mobile' || query.hasNextPage) && (
-              <footer className="clients-section__foot">
-                <span>
-                  {t('section.shownLead', { count: items.length })}{' '}
-                  <b>{formatNumber(total ?? items.length, locale)}</b>
-                  {` ${t('section.shownTail', { count: total ?? items.length })}`}
-                </span>
-                {query.hasNextPage && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    loading={query.isFetchingNextPage}
-                    onClick={() => void query.fetchNextPage()}
-                  >
-                    {t('loadMoreCount', { count: CLIENTS_PAGE_SIZE })}
-                    {!query.isFetchingNextPage && <ClientsIcon name="chevronDown" />}
-                  </Button>
-                )}
-              </footer>
+            {query.hasNextPage && (
+              <div className="clients-section__foot">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  loading={query.isFetchingNextPage}
+                  onClick={() => void query.fetchNextPage()}
+                >
+                  {t('loadMoreCount', { count: CLIENTS_PAGE_SIZE })}
+                  {!query.isFetchingNextPage && <ClientsIcon name="chevronDown" />}
+                </Button>
+              </div>
             )}
           </>
         )}
-      </section>
+      </div>
 
       <NewClientDialog
         open={dialog === 'new'}

@@ -22,7 +22,7 @@ export type DealMainTaskProps = {
   dealId?: string | undefined;
   /**
    * Doska kartochkasi ichida (maket `.sv-vazifa` chipi): bugungi vazifa — faqat vaqt («14:20»),
-   * boshqa kunlar — sana bilan; vazifa yo'q — belgi va «Vazifa yo'q».
+   * boshqa kunlar — sana bilan; vazifa yo'q — faqat kichik sariq ⚠ (nomi `aria-label`/`title` da).
    */
   compact?: boolean;
 };
@@ -61,6 +61,7 @@ export function DealMainTask({ primaryTask, clientId, dealId, compact }: DealMai
         className="deal-main-task"
         data-overdue={primaryTask?.isOverdue || undefined}
         data-empty={!primaryTask || undefined}
+        data-compact={compact || undefined}
       >
         <Button
           variant="ghost"
@@ -69,6 +70,8 @@ export function DealMainTask({ primaryTask, clientId, dealId, compact }: DealMai
           aria-label={
             primaryTask ? t('main.open', { due: label }) : `${label} — ${t('main.create')}`
           }
+          // Doska kartochkasida «Vazifa yo'q» — faqat kichik ⚠ ikonka; matn sichqoncha ostida (title).
+          title={compact && !primaryTask ? label : undefined}
           onClick={() => setOpen(true)}
         >
           {primaryTask ? (
@@ -78,7 +81,7 @@ export function DealMainTask({ primaryTask, clientId, dealId, compact }: DealMai
               <IconWarning />
             </span>
           )}
-          <span>{shown}</span>
+          {!(compact && !primaryTask) && <span>{shown}</span>}
         </Button>
       </span>
       <TaskDialog

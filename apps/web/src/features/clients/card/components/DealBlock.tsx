@@ -1,10 +1,9 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '@/api/errors';
 import { usePipelineStagesQuery, usePublicSettingsQuery } from '@/app/bootQueries';
 import { usePermission } from '@/auth/usePermission';
 import { Badge, Button, Field, Select, toast, usePresenceValue, type BadgeProps } from '@/ui';
-import { ClientsIcon } from '../../icons';
 import type { ClientCard, ClientCardDeal } from '../../types';
 import { cardApi, type DealLose, type DealReopen, type DealSpam, type DealWin } from '../api';
 import { useCardFormat } from '../format';
@@ -95,23 +94,40 @@ export function DealBlock({ card }: { card: ClientCard }) {
   // Maket `.mk-chiziq`: bosqich chizig'i — doska bosqichlari ro'yxatidan (yangi so'rov yo'q).
   const stageIndex = deal?.stageId ? stages.findIndex((s) => s.id === deal.stageId) : -1;
   const progress = deal?.status === 'WON' ? 'won' : deal?.status === 'LOST' ? 'lost' : undefined;
-  const firstStage = stages[0];
-  const lastStage = stages.at(-1);
+  const currentStage = stageIndex >= 0 ? stages[stageIndex] : undefined;
 
   return (
     <section className="client-card__deal" aria-label={t('deal.title')}>
       {deal ? (
         <>
           <header className="client-card__deal-head">
-            <ClientsIcon name="deal" />
             <strong>{t('deal.number', { number: deal.number })}</strong>
             <span className="client-card__deal-badges">
               <Badge tone={TONE[deal.status]}>{t(`deal.status.${deal.status}`)}</Badge>
               {deal.needsReply && <Badge tone="danger">{t('deal.needsReply')}</Badge>}
             </span>
           </header>
+          {/* Bosqich chizig'i (Pipedrive): o'tgan va joriy bosqichlar urg'u rangida, keyingilari kulrang. */}
+          {stages.length > 1 && (isOpen || progress) && (
+            <div className="client-card__progress-bar" data-result={progress} aria-hidden="true">
+              {stages.map((s, i) => (
+                <span
+                  key={s.id}
+                  title={stageName(s)}
+                  data-done={progress || i <= stageIndex ? '' : undefined}
+                />
+              ))}
+            </div>
+          )}
           {isOpen && (
-            <div className="client-card__deal-stage">
+            <div
+              className="client-card__deal-stage"
+              style={
+                currentStage
+                  ? ({ '--stage-color': currentStage.color } as CSSProperties)
+                  : undefined
+              }
+            >
               <Field label={t('deal.stage')}>
                 <Select
                   value={deal.status === 'UNSORTED' ? '' : (deal.stageId ?? '')}
@@ -129,24 +145,6 @@ export function DealBlock({ card }: { card: ClientCard }) {
                 {t('deal.openedAt')}
                 <time dateTime={deal.createdAt}>{fmt.date(deal.createdAt, 'date')}</time>
               </div>
-            </div>
-          )}
-          {stages.length > 1 && (isOpen || progress) && (
-            <div className="client-card__progress" aria-hidden="true">
-              <div className="client-card__progress-bar" data-result={progress}>
-                {stages.map((s, i) => (
-                  <span key={s.id} data-done={progress || i <= stageIndex ? '' : undefined} />
-                ))}
-              </div>
-              {firstStage && lastStage && (
-                <div className="client-card__progress-legend">
-                  <span>{stageName(firstStage)}</span>
-                  <span>
-                    {Math.max(stageIndex + 1, 0)} / {stages.length}
-                  </span>
-                  <span>{stageName(lastStage)}</span>
-                </div>
-              )}
             </div>
           )}
           <div className="client-card__actions">

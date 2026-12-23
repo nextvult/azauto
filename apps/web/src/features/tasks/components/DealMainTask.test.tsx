@@ -85,10 +85,11 @@ describe('DealMainTask: doska kartochkasidagi asosiy vazifa (3.11)', () => {
     expect(await screen.findByLabelText('Nima qilish kerak')).toHaveValue('Bevosita');
   });
 
-  it("T62: ixcham (doska kartochkasi) — vazifa yo'q: belgi `aria-hidden` span ichida va «Vazifa yo'q»", () => {
+  it("T62: ixcham (doska kartochkasi) — vazifa yo'q: faqat ⚠ belgi, «Vazifa yo'q» nom va `title` da", () => {
     renderWithProviders(<DealMainTask primaryTask={null} clientId={clientId} compact />);
     const button = screen.getByRole('button', { name: "Vazifa yo'q — Vazifa qo'yish" });
-    expect(button).toHaveTextContent("Vazifa yo'q");
+    expect(button).toHaveAttribute('title', "Vazifa yo'q");
+    expect(button).not.toHaveTextContent("Vazifa yo'q");
     expect(button.querySelector('span[aria-hidden="true"] svg')).not.toBeNull();
   });
 

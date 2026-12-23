@@ -131,7 +131,7 @@ describe('TasksPage: doska', () => {
     ).toBeInTheDocument();
   });
 
-  it("T17: bo'sh ustun, xato holati va qayta urinish", async () => {
+  it("T17: bo'sh doska — bitta satr (bo'sh guruh chizilmaydi), xato holati va qayta urinish", async () => {
     let fail = true;
     server.use(
       http.get(`${API}/tasks/board`, () =>
@@ -143,14 +143,16 @@ describe('TasksPage: doska', () => {
     const retry = await screen.findByRole('button', { name: 'Qayta urinish' });
     fail = false;
     await user.click(retry);
-    expect(await screen.findByRole('region', { name: 'Bugun' })).toBeInTheDocument();
-    expect(screen.getAllByText("Vazifa yo'q")).toHaveLength(3);
+    // Bo'sh guruhlar chizilmaydi: uchta bo'sh karta o'rniga bitta qisqa satr.
+    expect(await screen.findByText("Vazifa yo'q")).toBeInTheDocument();
+    expect(screen.getAllByText("Vazifa yo'q")).toHaveLength(1);
+    expect(screen.queryByRole('region', { name: 'Bugun' })).not.toBeInTheDocument();
   });
 
   it("T18: filtrlar URL'da: qidiruv, «Avtomatik», «Qayta aloqa»; so'rovga ketadi", async () => {
     const state = stateful(makeBoard());
     const { user, router } = setup();
-    await screen.findByRole('region', { name: 'Bugun' });
+    await screen.findByText("Vazifa yo'q");
 
     await user.type(screen.getByRole('searchbox', { name: 'Qidirish' }), 'ali');
     await waitFor(() =>
@@ -410,7 +412,9 @@ describe("TasksPage: muddatni ko'chirish", () => {
         within(column('Keyingi kunlar')).getByRole('article', { name: "Ko'chiriladigan" }),
       ).toBeInTheDocument(),
     );
-    expect(within(column('Bugun')).queryByRole('article')).not.toBeInTheDocument();
+    // «Bugun» guruhi bo'shadi: qator so'nib chiqadi, keyin guruh umuman chizilmaydi.
+    const todayGroup = screen.queryByRole('region', { name: 'Bugun' });
+    if (todayGroup) expect(within(todayGroup).queryByRole('article')).not.toBeInTheDocument();
     release();
     await waitFor(() => expect(body).toMatchObject({ version: 5 }));
     // standart vaqt 14:00 Toshkent = 09:00Z, ertaga
@@ -446,7 +450,7 @@ describe("TasksPage: muddatni ko'chirish", () => {
   });
 
   it("T31: HTML5 sudrash: «Keyingi kunlar» ga tashlansa PATCH; «Muddati o'tgan» ga tashlab bo'lmaydi", async () => {
-    const { task } = await setupMove();
+    const { task, card } = await setupMove();
     const calls: unknown[] = [];
     server.use(
       http.patch(`${API}/tasks/:id`, async ({ request }) => {
@@ -454,10 +458,15 @@ describe("TasksPage: muddatni ko'chirish", () => {
         return HttpResponse.json(makeTaskDetail({ id: task.id }));
       }),
     );
-    const data = { types: [TASK_DRAG_TYPE], getData: () => task.id };
-    fireEvent.drop(column("Muddati o'tgan"), { dataTransfer: data });
+    const data = { types: [TASK_DRAG_TYPE], getData: () => task.id, setData: () => {} };
+    // Bo'sh guruhlar faqat sudrash paytida chiziladi; «Muddati o'tgan» ga tashlab bo'lmaydi — u yo'q.
+    expect(screen.queryByRole('region', { name: 'Keyingi kunlar' })).not.toBeInTheDocument();
+    fireEvent.dragStart(card, { dataTransfer: data });
+    expect(screen.queryByRole('region', { name: "Muddati o'tgan" })).not.toBeInTheDocument();
     expect(calls).toHaveLength(0);
-    fireEvent.drop(column('Keyingi kunlar'), { dataTransfer: data });
+    fireEvent.drop(await screen.findByRole('region', { name: 'Keyingi kunlar' }), {
+      dataTransfer: data,
+    });
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(calls[0]).toMatchObject({ version: 5, dueAt: '2026-12-15T09:00:00.000Z' });
   });
@@ -589,7 +598,7 @@ describe('TasksPage: ichki sahifalar (havola-tablar)', () => {
     unmount();
 
     setup(ROUTE, []);
-    await screen.findByRole('region', { name: 'Bugun' });
+    await screen.findByText("Vazifa yo'q");
     expect(screen.queryByRole('link', { name: "Xodimlar bo'yicha" })).not.toBeInTheDocument();
   });
 });
@@ -609,7 +618,7 @@ describe('TasksPage: silliq yuklanish', () => {
     // Skelet haqiqiy ustun klasslari bilan: ramka va balandlik bir xil (CLS ≈ 0).
     expect(skeleton.querySelectorAll('.tasks-column')).toHaveLength(3);
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
-    expect(await screen.findByRole('region', { name: "Muddati o'tgan" })).toBeInTheDocument();
+    expect(await screen.findByText("Vazifa yo'q")).toBeInTheDocument();
     expect(screen.queryByRole('status', { name: 'Yuklanmoqda…' })).not.toBeInTheDocument();
   });
 
@@ -619,7 +628,7 @@ describe('TasksPage: silliq yuklanish', () => {
     setSession({ accessToken: makeAccessToken(), user: makeUser() });
     await prefetchTasksBoard(queryClient);
     renderRoutes([{ path: ROUTE, element: <TasksPage /> }], { route: ROUTE, queryClient });
-    expect(screen.getByRole('region', { name: "Muddati o'tgan" })).toBeInTheDocument();
+    expect(screen.getByText("Vazifa yo'q")).toBeInTheDocument();
     expect(screen.queryByRole('status', { name: 'Yuklanmoqda…' })).not.toBeInTheDocument();
   });
 });

@@ -5,17 +5,16 @@ import {
   type InfiniteData,
   type QueryKey,
 } from '@tanstack/react-query';
-import { memo, useMemo, useState, type DragEvent, type ReactNode } from 'react';
+import { memo, useMemo, useState, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, type ApiError } from '@/api/errors';
 import { useSegment } from '@/app/segmentStore';
-import { Badge, Button, EmptyState } from '@/ui';
+import { Button, VisuallyHidden } from '@/ui';
 import { NEXT_PAGE_ONCE } from '@/lib/infinite';
 import { tasksApi } from '../api';
 import type { DueContext, DuePreset } from '../due';
 import { taskKeys } from '../keys';
 import type { TaskBoardColumn, TaskCardData, TaskColumnPage, TaskFilters } from '../types';
-import { IconCalendar, IconClock, IconWarning } from './icons';
 import { TASK_DRAG_TYPE, TaskCard } from './TaskCard';
 import { useLeavingItems } from './useLeavingItems';
 
@@ -28,6 +27,8 @@ export type TaskColumnProps = {
   dnd: boolean;
   /** Ustunga tashlash mumkinmi («Muddati o'tgan» ga qo'lda ko'chirib bo'lmaydi). */
   droppable: boolean;
+  /** Bo'sh guruhni ham chizish (sudrash paytida tashlash nishoni). Standart — bo'sh guruh yo'q. */
+  showEmpty?: boolean;
   onComplete: (task: TaskCardData) => void;
   onEdit: (task: TaskCardData) => void;
   onMove: (task: TaskCardData, preset: DuePreset | 'custom') => void;
@@ -49,16 +50,6 @@ const flatten = (data: InfiniteData<TaskColumnPage>): TaskCardData[] => {
 
 const COLUMN_STALE_MS = 30_000;
 
-/** Guruh sarlavhasidagi belgi (maket: muddati o'tgan — ogohlantirish, bugun — kalendar). */
-/** Son belgisi rangi (maket: muddati o'tgan — qizil, bugun — urg'u, keyingi — neytral). */
-const COLUMN_TONE = { overdue: 'danger', today: 'info', upcoming: 'neutral' } as const;
-
-const COLUMN_ICON: Record<ColumnId, () => ReactNode> = {
-  overdue: IconWarning,
-  today: IconCalendar,
-  upcoming: IconClock,
-};
-
 /**
  * Doska ustuni (F.5.4): birinchi sahifa `board` javobidan; «Yana ko'rsatish» bosilganda shu
  * ustun uchun kursorli query yoqiladi va boshlang'ich ma'lumot sifatida `board` dagi sahifa olinadi.
@@ -70,6 +61,7 @@ export const TaskColumn = memo(function TaskColumn({
   due,
   dnd,
   droppable,
+  showEmpty = false,
   onComplete,
   onEdit,
   onMove,
@@ -130,7 +122,8 @@ export const TaskColumn = memo(function TaskColumn({
     onDropTask(id, column);
   };
 
-  const Icon = COLUMN_ICON[column];
+  // Bo'sh guruh chizilmaydi (sarlavha ham): ro'yxat — faqat bor vazifalar guruhlari.
+  if (rows.length === 0 && !hasMore && !showEmpty) return null;
   return (
     <section
       className="tasks-column"
@@ -142,47 +135,36 @@ export const TaskColumn = memo(function TaskColumn({
       onDrop={onDrop}
     >
       <header className="tasks-column__head">
-        <span className="tasks-column__icon" aria-hidden="true">
-          <Icon />
+        <h2>{t(`columns.${column}`)}</h2>
+        <span
+          className="tasks-column__count"
+          data-tone={column === 'overdue' ? 'danger' : undefined}
+          aria-hidden="true"
+        >
+          {data.count}
         </span>
-        <div className="tasks-column__title">
-          <div className="tasks-column__name">
-            <h2>{t(`columns.${column}`)}</h2>
-            <Badge
-              tone={COLUMN_TONE[column]}
-              {...(column === 'upcoming' ? { variant: 'outline' as const } : {})}
-              label={t('columns.count', { n: data.count })}
-            >
-              {data.count}
-            </Badge>
-          </div>
-        </div>
+        <VisuallyHidden>{t('columns.count', { n: data.count })}</VisuallyHidden>
       </header>
-      {rows.length === 0 ? (
-        <div className="tasks-column__empty">
-          <EmptyState title={t('columns.empty')} />
-        </div>
-      ) : (
-        <ul className="tasks-column__list">
-          {rows.map(({ item: task, leaving }) => (
-            <li
-              key={task.id}
-              data-state={leaving ? 'closed' : undefined}
-              aria-hidden={leaving || undefined}
-              inert={leaving}
-            >
-              <TaskCard
-                task={task}
-                due={due}
-                draggable={dnd}
-                onComplete={onComplete}
-                onEdit={onEdit}
-                onMove={onMove}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      {rows.length === 0 && <div className="tasks-column__drop" aria-hidden="true" />}
+      <ul className="tasks-column__list">
+        {rows.map(({ item: task, leaving }) => (
+          <li
+            key={task.id}
+            data-state={leaving ? 'closed' : undefined}
+            aria-hidden={leaving || undefined}
+            inert={leaving}
+          >
+            <TaskCard
+              task={task}
+              due={due}
+              draggable={dnd}
+              onComplete={onComplete}
+              onEdit={onEdit}
+              onMove={onMove}
+            />
+          </li>
+        ))}
+      </ul>
       {query.isError && expanded && (
         <p className="tasks-column__error" role="alert">
           {errorMessage(query.error)}

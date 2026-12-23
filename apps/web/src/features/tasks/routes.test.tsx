@@ -15,7 +15,7 @@ describe('/tasks marshruti (F.8.2)', () => {
       permissions: [],
     });
     expect(await screen.findByRole('heading', { level: 1, name: 'Vazifalar' })).toBeInTheDocument();
-    expect(await screen.findByRole('region', { name: 'Bugun' })).toBeInTheDocument();
+    expect(await screen.findByText("Vazifa yo'q")).toBeInTheDocument();
     expect(tasksRoutes[0]!.handle).toMatchObject({
       title: 'nav:tasks',
       nav: { group: 'main', order: 80 },

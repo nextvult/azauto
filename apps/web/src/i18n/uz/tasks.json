@@ -184,6 +184,7 @@
     "PURCHASE_REMINDER": "Xariddan keyingi aloqa"
   },
   "clientPanel": {
+    "next": "Keyingi qadam",
     "label": "Mijoz vazifalari",
     "loading": "Vazifalar yuklanmoqda…"
   },

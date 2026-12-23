@@ -6,7 +6,7 @@ import { errorMessage, isApiError } from '@/api/errors';
 import { usePublicSettingsQuery } from '@/app/bootQueries';
 import { useLocale } from '@/app/preferences';
 import { useIsMobile } from '@/lib/useIsMobile';
-import { Button, ErrorState, PageHeader, Refreshing, Reveal } from '@/ui';
+import { Button, EmptyState, ErrorState, PageHeader, Refreshing, Reveal } from '@/ui';
 import { CompleteTaskDialog } from '../components/CompleteTaskDialog';
 import { FilteredEmpty } from '../components/DoneList';
 import { IconPlus, IconRepeat, IconRobot } from '../components/icons';
@@ -66,6 +66,7 @@ function TasksBoardPage() {
   const owners = useTaskOwners();
   const move = useMoveTask();
   const [dialog, setDialog] = useState<Dialogs>({ kind: 'none' });
+  const [dragging, setDragging] = useState(false);
 
   const close = () => setDialog({ kind: 'none' });
 
@@ -119,7 +120,7 @@ function TasksBoardPage() {
   const showTeam = readsAll && owners.canPick && (owners.query.data?.length ?? 0) > 0;
   const c = counts.data;
 
-  /** Ko'rinish chipi (maket `.chip`): faol holat `aria-pressed`, son alohida belgida. */
+  /** Ko'rinish chipi (`ui/Chip` uslubi): faol holat `aria-pressed`; 0 bo'lsa (tanlanmagan) chizilmaydi. */
   const chip = (
     key: string,
     pressed: boolean,
@@ -127,15 +128,41 @@ function TasksBoardPage() {
     icon: ReactNode,
     text: string,
     n?: number,
-  ) => (
-    <button key={key} type="button" className="tasks-chip" aria-pressed={pressed} onClick={onClick}>
-      {icon}
-      {text}
-      {/* Bo'shliq — nom «Avtomatik 3» bo'lsin («Avtomatik3» emas); flex ichida ko'rinmaydi. */}
-      {n !== undefined && ' '}
-      {n !== undefined && <span className="tasks-chip__count">{n}</span>}
-    </button>
-  );
+  ) =>
+    !pressed && !n ? null : (
+      <button
+        key={key}
+        type="button"
+        className="tasks-chip"
+        aria-pressed={pressed}
+        onClick={onClick}
+      >
+        {icon}
+        {text}
+        {/* Bo'shliq — nom «Avtomatik 3» bo'lsin («Avtomatik3» emas); flex ichida ko'rinmaydi. */}
+        {n !== undefined && ' '}
+        {n !== undefined && <span className="tasks-chip__count">{n}</span>}
+      </button>
+    );
+
+  const viewChips = [
+    chip(
+      'auto',
+      state.only === 'AUTO',
+      () => update({ only: state.only === 'AUTO' ? undefined : 'AUTO' }),
+      <IconRobot />,
+      t('filters.auto'),
+      c?.auto ?? 0,
+    ),
+    chip(
+      'recontact',
+      state.only === 'RECONTACT',
+      () => update({ only: state.only === 'RECONTACT' ? undefined : 'RECONTACT' }),
+      <IconRepeat />,
+      t('filters.recontact'),
+      c?.recontact ?? 0,
+    ),
+  ];
 
   const filtersBar = (
     <TasksToolbar
@@ -145,24 +172,11 @@ function TasksBoardPage() {
       setRawQ={setRawQ}
       owners={readsAll && owners.canPick ? (owners.query.data ?? []) : null}
     >
-      <div className="tasks-toolbar__chips" role="group" aria-label={t('filters.view')}>
-        {chip(
-          'auto',
-          state.only === 'AUTO',
-          () => update({ only: state.only === 'AUTO' ? undefined : 'AUTO' }),
-          <IconRobot />,
-          t('filters.auto'),
-          c?.auto ?? 0,
-        )}
-        {chip(
-          'recontact',
-          state.only === 'RECONTACT',
-          () => update({ only: state.only === 'RECONTACT' ? undefined : 'RECONTACT' }),
-          <IconRepeat />,
-          t('filters.recontact'),
-          c?.recontact ?? 0,
-        )}
-      </div>
+      {viewChips.some(Boolean) && (
+        <div className="tasks-toolbar__chips" role="group" aria-label={t('filters.view')}>
+          {viewChips}
+        </div>
+      )}
     </TasksToolbar>
   );
 
@@ -196,28 +210,44 @@ function TasksBoardPage() {
         />
       </Reveal>
     );
+  } else if (
+    board.data &&
+    !board.isPlaceholderData &&
+    TASK_COLUMNS.every((col) => board.data.columns[col].count === 0)
+  ) {
+    // Bo'sh guruhlar chizilmaydi; hammasi bo'sh bo'lsa — bitta qisqa satr.
+    content = <EmptyState title={t('columns.empty')} />;
   } else if (board.data) {
     const b = board.data;
     content = (
       // Filtr/qidiruv almashganda eski doska qoladi (`keepPreviousData`), ustida yengil belgi.
       <Refreshing busy={board.isPlaceholderData}>
-        <Reveal className="tasks-board">
-          {TASK_COLUMNS.map((col) => (
-            <TaskColumn
-              key={`${col}:${filterKey}`}
-              column={col}
-              data={b.columns[col]}
-              filters={filters}
-              due={due}
-              dnd={!isMobile}
-              droppable={DROP_TARGETS[col]}
-              onComplete={onComplete}
-              onEdit={onEdit}
-              onMove={onMove}
-              onDropTask={onDropTask}
-            />
-          ))}
-        </Reveal>
+        {/* Sudrash paytida bo'sh (tashlab bo'ladigan) guruhlar ham chiziladi — nishon bo'lsin. */}
+        <div
+          className="tasks-board-dnd"
+          onDragStart={() => setDragging(true)}
+          onDragEnd={() => setDragging(false)}
+          onDrop={() => setDragging(false)}
+        >
+          <Reveal className="tasks-board">
+            {TASK_COLUMNS.map((col) => (
+              <TaskColumn
+                key={`${col}:${filterKey}`}
+                column={col}
+                data={b.columns[col]}
+                filters={filters}
+                due={due}
+                dnd={!isMobile}
+                droppable={DROP_TARGETS[col]}
+                showEmpty={dragging && DROP_TARGETS[col]}
+                onComplete={onComplete}
+                onEdit={onEdit}
+                onMove={onMove}
+                onDropTask={onDropTask}
+              />
+            ))}
+          </Reveal>
+        </div>
       </Refreshing>
     );
   }
@@ -232,8 +262,9 @@ function TasksBoardPage() {
             {t('page.new')}
           </Button>
         }
-      />
-      <TasksTabs counts={c} showTeam={showTeam} search={filterSearch(state)} />
+      >
+        <TasksTabs counts={c} showTeam={showTeam} search={filterSearch(state)} />
+      </PageHeader>
       {filtersBar}
       {content}
       <TaskDialog

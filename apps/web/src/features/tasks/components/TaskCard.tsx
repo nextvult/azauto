@@ -1,7 +1,7 @@
-import { memo } from 'react';
+import { memo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { Badge, Button, Menu, VisuallyHidden, type MenuItem } from '@/ui';
+import { Button, Menu, VisuallyHidden, type MenuItem } from '@/ui';
 import { DUE_PRESETS, dueLabel, dueRelative, type DueContext, type DuePreset } from '../due';
 import { renderTaskCardActions } from '../slots';
 import type { TaskCardData } from '../types';
@@ -16,6 +16,16 @@ import {
   IconRobot,
 } from './icons';
 import '../tasks.css';
+
+/** Vazifa belgisi: 14 px xira ikonka, nomi `title` (sichqoncha) va ekran o'quvchi uchun matn. */
+function Flag({ icon, label, tone }: { icon: ReactNode; label: string; tone?: 'warning' }) {
+  return (
+    <span className="task-card__flag" data-tone={tone} title={label}>
+      {icon}
+      <VisuallyHidden>{label}</VisuallyHidden>
+    </span>
+  );
+}
 
 /** Kartochkani ustunlar orasida sudrash uchun `dataTransfer` turi. */
 export const TASK_DRAG_TYPE = 'application/x-azauto-task';
@@ -33,8 +43,8 @@ export type TaskCardProps = {
 };
 
 /**
- * Vazifa qatori (maket «Vazifalar» `.vz-qator`): chapda «bajarildi» katakchasi, o'rtada matn va
- * mijoz · tur · belgilar, o'ngda muddat, mas'ul va amallar (ko'chirish, tahrirlash, slotlar).
+ * Vazifa qatori (~44 px, kartasiz): chapda «bajarildi» doirasi, o'rtada matn · mijoz · tur · belgilar
+ * (bir qatorda), o'ngda muddat (muddati o'tgan — qizil), mas'ul va amallar (kompyuterda hover'da).
  */
 export const TaskCard = memo(function TaskCard({
   task,
@@ -109,34 +119,14 @@ export const TaskCard = memo(function TaskCard({
           <Link className="task-card__client" to={`/clients/${task.client.id}`}>
             {clientName}
           </Link>
-          <span className="task-card__dot" aria-hidden="true" />
           <span className="task-card__type">{t(`types.${task.type}`)}</span>
-          {task.origin === 'AUTO' ? (
-            <Badge>
-              <IconRobot />
-              {t('card.auto')}
-            </Badge>
-          ) : (
-            <Badge variant="outline">{t('card.manual')}</Badge>
-          )}
+          {/* Belgilar — kichik xira ikonka (nomi `title` va ekran o'quvchida), chip emas. */}
+          {task.origin === 'AUTO' && <Flag icon={<IconRobot />} label={t('card.auto')} />}
           {task.isRecontact && (
-            <Badge tone="warning">
-              <IconRepeat />
-              {t('card.recontact')}
-            </Badge>
+            <Flag icon={<IconRepeat />} label={t('card.recontact')} tone="warning" />
           )}
-          {task.closeOnlyByCall && (
-            <Badge>
-              <IconPhone />
-              {t('card.callOnly')}
-            </Badge>
-          )}
-          {task.hasPreparedMessage && (
-            <Badge>
-              <IconMessage />
-              {t('card.prepared')}
-            </Badge>
-          )}
+          {task.closeOnlyByCall && <Flag icon={<IconPhone />} label={t('card.callOnly')} />}
+          {task.hasPreparedMessage && <Flag icon={<IconMessage />} label={t('card.prepared')} />}
           {isDone && (
             <span className="task-card__result">
               {task.result ? t(`results.${task.result}`) : t('card.doneNoResult')}
@@ -146,7 +136,11 @@ export const TaskCard = memo(function TaskCard({
         {isDone && task.resultComment && <p className="task-card__comment">{task.resultComment}</p>}
       </div>
 
-      <div className="task-card__due" data-overdue={(!isDone && task.isOverdue) || undefined}>
+      <div
+        className="task-card__due"
+        data-overdue={(!isDone && task.isOverdue) || undefined}
+        title={dueSub || undefined}
+      >
         <b>{dueMain}</b>
         {dueSub && <span>{dueSub}</span>}
       </div>

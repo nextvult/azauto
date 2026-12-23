@@ -42,8 +42,9 @@ export default function DoneTasksPage() {
             {t('page.new')}
           </Button>
         }
-      />
-      <TasksTabs counts={counts.data} showTeam={showTeam} search={filterSearch(state)} />
+      >
+        <TasksTabs counts={counts.data} showTeam={showTeam} search={filterSearch(state)} />
+      </PageHeader>
       <TasksToolbar
         state={state}
         update={update}

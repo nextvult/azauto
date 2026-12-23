@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { usePermission } from '@/auth/usePermission';
-import { EmptyState, Reveal } from '@/ui';
+import { EmptyState, PageHeader, Reveal } from '@/ui';
 import { OverdueByOwner } from '../components/OverdueByOwner';
 import { TaskTeamSkeleton } from '../components/TasksSkeletons';
 import { TasksTabs } from '../components/TasksTabs';
@@ -31,7 +31,9 @@ export default function TeamTasksPage() {
 
   return (
     <section className="tasks-page" aria-label={t('pages.team')}>
-      <TasksTabs counts={counts.data} showTeam={readsAll && owners.canPick} />
+      <PageHeader>
+        <TasksTabs counts={counts.data} showTeam={readsAll && owners.canPick} />
+      </PageHeader>
       <div className="tasks-team">{content}</div>
     </section>
   );

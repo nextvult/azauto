@@ -19,7 +19,7 @@ export type ClientsColumns = 'full' | 'requests' | 'complaints' | 'mobile';
 export type ClientsRowStatus = { label: string; tone: 'neutral' | 'success' | 'danger' };
 
 /** Qator taxminiy balandligi; haqiqiysi `measureElement` bilan o'lchanadi (F.14.2). */
-const ROW_ESTIMATE_PX = 52;
+const ROW_ESTIMATE_PX = 48;
 const OVERSCAN = 10;
 /** F.14.2: oxirgi 5 qator ko'ringanda keyingi sahifa. */
 const NEXT_PAGE_THRESHOLD = 5;
@@ -430,7 +430,9 @@ const ClientRow = memo(function ClientRow({
           <span role="cell">{owner}</span>
           <span role="cell" className="clients-num">
             {noPurchases ? (
-              <span className="clients-faint">{t('row.noPurchases')}</span>
+              <span className="clients-faint" title={t('row.noPurchases')}>
+                —
+              </span>
             ) : (
               <>
                 <b>{formatMoney(item.purchasesSumUzs, { locale })}</b>{' '}

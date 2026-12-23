@@ -12,79 +12,28 @@
   min-width: 0;
 }
 
-/* ---------- Ro'yxat turi (maket `.mj-turlar`) ---------- */
-.clients-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  margin-bottom: 12px;
+/* ---------- Tablar + amallar bitta qatorda (`PageHeader`): tab chizig'i butun qator bo'ylab ---------- */
+.clients-page > .ui-page-header {
+  border-bottom: 1px solid var(--color-border);
 }
-.clients-tabs .ui-tabs {
+.clients-page > .ui-page-header .ui-tabs {
+  align-self: flex-end;
   min-width: 0;
   max-width: 100%;
 }
-/* Yashirin gorizontal aylantirish o'rniga keyingi qatorga o'tadi: 1024px da oxirgi tablar ko'rinmay
-   qolardi (jonli sinov Y1), telefonda esa 5 tadan 3 tasi ekrandan tashqarida edi (B-12) — endi hamma
-   tab (diqqat sanoqlari bilan) ko'rinadi, telefonda ixchamroq oraliq bilan. */
-.clients-tabs .ui-tabs [role='tablist'] {
-  flex-wrap: wrap;
+.clients-page > .ui-page-header .ui-tabs [role='tablist'] {
+  border-bottom: 0;
 }
-@media (max-width: 680px) {
-  .clients-tabs .ui-tabs [role='tablist'] {
-    gap: 6px;
-  }
-}
-/* ---------- Filtr paneli (maket `.filtr-panel`) ---------- */
-.clients-filters {
-  margin-bottom: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 10px 12px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-}
-.clients-filters__search {
-  flex: 1 1 240px;
-  min-width: 0;
-  max-width: 460px;
-}
-.clients-filters__owner {
-  flex: 0 0 auto;
+
+/* ---------- Filtr qatori (`ui/FilterBar`) ---------- */
+.clients-filter-owner {
+  width: auto;
   min-width: 170px;
 }
-/* Yorliq va izoh ko'rinmaydi (maketda placeholder), lekin ekran o'quvchiga qoladi. */
-.clients-filters .ui-field > label,
-.clients-filters .ui-field-hint {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-.clients-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.clients-search > .clients-icon {
-  position: absolute;
-  left: 10px;
-  color: var(--color-text-muted);
-  pointer-events: none;
-}
-.clients-search > .ui-input {
-  width: 100%;
-  padding-left: 34px;
+.clients-filter-error {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
 }
 
 /* ---------- Ommaviy amallar (maket `.mj-tanlov`) ---------- */
@@ -92,12 +41,12 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 4px 8px 4px 12px;
   background: var(--color-accent-soft);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  margin-bottom: 16px;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-3);
 }
 .clients-bulk__count {
   color: var(--color-accent-text);
@@ -111,77 +60,25 @@
   margin-left: auto;
 }
 
-/* ---------- Bo'lim kartochkasi (maket `.bolim`) ---------- */
+/* ---------- Jadval sirti: yagona karta, ustida boshqa karta yo'q ---------- */
 .clients-section {
   display: flex;
   flex-direction: column;
   min-width: 0;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-}
-.clients-section__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 56px;
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--color-border);
-}
-.clients-section__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
   border-radius: var(--radius-md);
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
-}
-.clients-section__title {
-  flex: 1;
-  min-width: 0;
-}
-.clients-section__title h3 {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--font-size-h3);
-  font-weight: var(--font-weight-bold);
-  line-height: 1.45;
-}
-.clients-section__title p {
-  margin: 2px 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  overflow: hidden;
 }
 .clients-section__foot {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-height: 49px;
-  padding: 10px 16px;
+  justify-content: center;
+  padding: var(--space-1);
   border-top: 1px solid var(--color-border);
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: var(--color-surface-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-md);
-}
-.clients-section__foot b {
-  color: var(--color-text);
-  font-weight: var(--font-weight-bold);
 }
 .clients-section__foot .ui-button .clients-icon {
   margin-left: 2px;
 }
-
 .clients-section > .ui-empty,
 .clients-section > .ui-error,
 .clients-section > .ui-spinner {
@@ -238,10 +135,10 @@
 .clients-row > [role='cell'],
 .clients-row > [role='columnheader'] {
   min-width: 0;
-  padding: 7px 9px;
+  padding: 4px 9px;
 }
 .clients-row--body {
-  min-height: 52px;
+  min-height: 48px;
 }
 /* Sarlavha balandligi matn qatoridan (maket 42px): katakcha uni cho'zmaydi. */
 .clients-row--header > :first-child {
@@ -254,19 +151,18 @@
 .clients-row > :first-child {
   padding-left: 12px;
 }
+/* Sarlavha 32 px, 12/500 kulrang, fonsiz (tadqiqot §5). */
 .clients-row--header {
-  background: var(--color-table-head);
-  border-bottom-color: var(--color-border-strong);
-  color: var(--color-text-secondary);
+  min-height: 32px;
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
 }
 .clients-row--header > [role='columnheader'] {
-  /* Maket `th`: 42px qator (10px padding + 18.85px qator + sticky chegara). */
-  padding-top: 11px;
-  padding-bottom: 11px;
-  line-height: 19px;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 32px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -275,7 +171,9 @@
   transition: background-color var(--duration-fast) var(--ease);
 }
 .clients-row--body:hover,
-.clients-row--body:focus-within,
+.clients-row--body:focus-within {
+  background: var(--color-surface-2);
+}
 .clients-row[aria-selected='true'] {
   background: var(--color-accent-soft);
 }
@@ -285,7 +183,7 @@
   white-space: nowrap;
 }
 .clients-row--body > .clients-num b {
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
 }
 .clients-row--body > .clients-num .clients-faint {
   font-size: var(--font-size-sm);
@@ -305,16 +203,9 @@
   flex: none;
 }
 .clients-more {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 8px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-full);
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  line-height: 1;
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
 }
 .clients-contact {
@@ -338,9 +229,8 @@
   overflow-x: hidden;
   /* Maket `.table-wrap`: max-height calc(100vh - 460px), sarlavha (42px) shu ichida. */
   /* Kam qator bo'lsa jadval qisqaradi (maket `max-height`), ko'p bo'lsa shu balandlikda aylanadi. */
-  min-height: 218px;
-  max-height: max(218px, calc(100vh - 502px));
-  max-height: max(218px, calc(100dvh - 502px));
+  max-height: max(240px, calc(100vh - 220px));
+  max-height: max(240px, calc(100dvh - 220px));
 }
 .clients-scroll__inner {
   position: relative;
@@ -357,8 +247,7 @@
 }
 @media (max-width: 680px) {
   .clients-scroll {
-    max-height: 70vh;
-    max-height: 70dvh;
+    max-height: none;
   }
 }
 
@@ -371,8 +260,8 @@
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-full);
   background: var(--color-avatar-bg);
   color: var(--color-avatar-fg);
@@ -415,7 +304,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--color-text);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
 }
 .clients-star {
   display: inline-flex;
@@ -446,8 +336,6 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-3);
   color: var(--color-text-secondary);
 }
 .clients-channel .clients-icon {
@@ -508,22 +396,12 @@
   gap: var(--space-3);
 }
 
-@media (max-width: 680px) {
-  .clients-filters__search,
-  .clients-filters__owner {
-    flex: 1 1 100%;
-    max-width: none;
-  }
-}
 .clients-trash__name {
   font-weight: var(--font-weight-bold);
 }
-/* Sanoq nishoni 3 xonagacha bir xil kenglikda (sanoq kelguncha ham): tablar eniga sakramaydi. */
-.clients-tabs .ui-tab-badge {
-  min-width: calc(3ch + 12px);
-}
 .clients-tab-pending {
   display: inline-block;
+  min-width: 2ch;
 }
 
 /* Yuklanish skeleti (ClientsTableSkeleton): haqiqiy grid va 52px qatorlar; ortig'i o'ramda yashirin. */
@@ -531,9 +409,39 @@
   overflow: hidden;
 }
 .clients-row--skeleton {
-  min-height: 52px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--color-border);
 }
 .clients-row--skeleton > span {
   min-width: 0;
-  padding: 7px 9px;
+  padding: 4px 9px;
+}
+
+/* ---------- Telefon: har qator — kartochka-qator (ListRow uslubi), sarlavha qatori yo'q ---------- */
+@media (max-width: 680px) {
+  .clients-section {
+    margin-inline: calc(-1 * var(--page-pad-x));
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .clients-table[data-columns='mobile'] > [role='rowgroup']:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .clients-row[data-columns='mobile'] {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+  .clients-row--body[data-columns='mobile'] {
+    min-height: 64px;
+  }
+  .clients-row[data-columns='mobile'] .clients-avatar {
+    width: 36px;
+    height: 36px;
+  }
+  .clients-row[data-columns='mobile'] .clients-cell-client__name a {
+    font-size: var(--font-size-md);
+  }
 }

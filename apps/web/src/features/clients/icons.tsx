@@ -143,6 +143,13 @@ const PATHS = {
       <path d="M9 7.5h6" />
     </>
   ),
+  more: (
+    <>
+      <circle cx="5.5" cy="12" r="1.2" />
+      <circle cx="12" cy="12" r="1.2" />
+      <circle cx="18.5" cy="12" r="1.2" />
+    </>
+  ),
   check: <path d="M4.5 12.5l5 5 10-11" />,
   chat: <path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.5-5A8.5 8.5 0 1 1 21 11.5z" />,
   file: (

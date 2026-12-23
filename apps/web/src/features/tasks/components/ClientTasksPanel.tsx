@@ -9,6 +9,7 @@ import { useClientTasks } from '../queries';
 import type { TaskCardData } from '../types';
 import { CompleteTaskDialog } from './CompleteTaskDialog';
 import { DealMainTask } from './DealMainTask';
+import { taskText } from './format';
 import { IconPlus } from './icons';
 import { TaskCard } from './TaskCard';
 import { TaskDialog } from './TaskDialog';
@@ -24,8 +25,8 @@ export type ClientTasksPanelProps = {
 };
 
 /**
- * Mijoz kartasidagi vazifa qatori (manba 6.8, 3.11): asosiy vazifa (muddat yoki «Vazifa yo'q»),
- * «+ Vazifa» va qolgan ochiq vazifalar (`GET /clients/:id/tasks`). Yaratishda mijoz va murojaat
+ * Mijoz kartasidagi «Keyingi qadam» qatori (manba 6.8, 3.11): asosiy vazifa (muddat + matn yoki
+ * «Vazifa yo'q»), «+» (yangi vazifa) va qolgan ochiq vazifalar (`GET /clients/:id/tasks`). Yaratishda mijoz va murojaat
  * oldindan beriladi (`TaskDialog.defaults`).
  */
 export function ClientTasksPanel({ clientId, dealId }: ClientTasksPanelProps) {
@@ -67,6 +68,7 @@ export function ClientTasksPanel({ clientId, dealId }: ClientTasksPanelProps) {
   return (
     <section className="client-tasks" aria-label={t('clientPanel.label')}>
       <div className="client-tasks__row">
+        <span className="client-tasks__label">{t('clientPanel.next')}</span>
         <DealMainTask
           primaryTask={
             primary ? { id: primary.id, dueAt: primary.dueAt, isOverdue: primary.isOverdue } : null
@@ -74,14 +76,18 @@ export function ClientTasksPanel({ clientId, dealId }: ClientTasksPanelProps) {
           clientId={clientId}
           dealId={deal}
         />
+        {primary && <span className="client-tasks__text">{taskText(primary, t)}</span>}
         {primary && (
           <Button
-            variant="secondary"
+            variant="ghost"
+            size="sm"
+            data-icon-only=""
             className="client-tasks__new"
+            aria-label={t('page.new')}
+            title={t('page.new')}
             onClick={() => setCreating(true)}
           >
             <IconPlus />
-            {t('page.new')}
           </Button>
         )}
       </div>

@@ -80,7 +80,7 @@ describe("ClientsPage — ro'yxat, tablar, qidiruv", () => {
 
     expect(await screen.findByRole('link', { name: 'Ali Valiyev' })).toBeInTheDocument();
     const tabs = screen.getByRole('tablist', { name: 'Mijozlar tablari' });
-    // Maket: 5 ta tab; so'rov/shikoyat holati — bo'lim sarlavhasidagi segmentda.
+    // 5 ta tab; so'rov/shikoyat holati — filtr qatoridagi `Segmented` da.
     expect(within(tabs).getAllByRole('tab')).toHaveLength(5);
     await waitFor(() =>
       expect(within(tabs).getByRole('tab', { name: /Hammasi\s*42/ })).toBeInTheDocument(),
@@ -99,16 +99,17 @@ describe("ClientsPage — ro'yxat, tablar, qidiruv", () => {
     expect(counts).toHaveLength(1);
   });
 
-  it("«Tovar so'rovlari» tabi va holat segmenti: kutmoqda → topildi (maket `.segment`)", async () => {
+  it("«Tovar so'rovlari» tabi va holat segmenti: kutmoqda → topildi (`Segmented`)", async () => {
     const item = makeClientListItem({ name: 'Ali', text: 'Moy filtri' });
     const { list, user, router } = setup({ items: [item] });
     const tabs = await screen.findByRole('tablist', { name: 'Mijozlar tablari' });
     await user.click(within(tabs).getByRole('tab', { name: /Tovar so'rovlari/ }));
     await waitFor(() => expect(list.at(-1)!.searchParams.get('tab')).toBe('REQUESTS_PENDING'));
     expect(await screen.findByText('Moy filtri')).toBeInTheDocument();
-    const pending = screen.getByRole('tab', { name: 'Kutmoqda' });
-    expect(pending).toHaveAttribute('aria-selected', 'true');
-    await user.click(screen.getByRole('tab', { name: 'Topildi' }));
+    // Holat almashtirgichi — `Segmented` (radio guruh) filtr qatorida.
+    const pending = screen.getByRole('radio', { name: 'Kutmoqda' });
+    expect(pending).toHaveAttribute('aria-checked', 'true');
+    await user.click(screen.getByRole('radio', { name: 'Topildi' }));
     await waitFor(() => expect(list.at(-1)!.searchParams.get('tab')).toBe('REQUESTS_RESOLVED'));
     expect(router.state.location.search).toBe('?tab=REQUESTS_RESOLVED');
     // Tab o'zi tanlangan holda qoladi.

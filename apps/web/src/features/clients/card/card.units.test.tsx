@@ -336,6 +336,28 @@ describe('B-11: `?open=chat` telefonda chat ustunini ochadi', () => {
   });
 });
 
+describe('Telefon: kartadagi chat ochiq — pastki tab panel yashiriladi (`data-hide-tabbar`)', () => {
+  afterEach(() => setViewportWidth(1280));
+  it("chat ko'rinishida atribut bor, «Ma'lumot» ga o'tilsa — yo'q; kompyuterda hech qachon", async () => {
+    setViewportWidth(390);
+    const card = makeCard();
+    const { user, unmount } = renderCard({ store: { card } });
+    const toggle = await screen.findByRole('button', { name: "Ma'lumot" }, { timeout: 3000 });
+    const article = screen.getByRole('article', { name: card.name });
+    expect(article).toHaveAttribute('data-hide-tabbar');
+    await user.click(toggle);
+    expect(await screen.findByRole('button', { name: 'Yozishma' })).toBeInTheDocument();
+    expect(article).not.toHaveAttribute('data-hide-tabbar');
+    unmount();
+
+    setViewportWidth(1280);
+    renderCard({ store: { card } });
+    expect(await screen.findByRole('article', { name: card.name })).not.toHaveAttribute(
+      'data-hide-tabbar',
+    );
+  });
+});
+
 describe('B-02: formali oynalar «dirty» — Esc yozilganni tasdiqsiz tashlamaydi', () => {
   it("«Shikoyat qo'shish»: matn yozilgach Esc — tasdiq so'raladi, oyna qoladi", async () => {
     const onClose = vi.fn();

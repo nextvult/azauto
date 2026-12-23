@@ -54,6 +54,7 @@ export function DealAmountField({ clientId, deal }: { clientId: string; deal: Cl
       <Field label={t('deal.amount')} error={error ? t(error) : undefined}>
         <Input
           inputMode="decimal"
+          placeholder="—"
           value={form.value('amount')}
           onChange={(e) => form.set('amount', e.target.value)}
         />

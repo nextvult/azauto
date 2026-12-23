@@ -22,7 +22,7 @@ import {
   type TabItem,
 } from '@/ui';
 import { ClientsIcon } from '../icons';
-import { channelIcon, initials } from '../iconUtils';
+import { channelIcon } from '../iconUtils';
 import { formatPhone } from '../list/format';
 import type { ClientCard as ClientCardData } from '../types';
 import { ConflictDialog, PendingChangesBanner, SaveStatus } from './components/AutosaveUi';
@@ -382,85 +382,98 @@ function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: 
   const showChat = !isMobile || !infoOpen;
   const channels = [...new Set(card.identities.map((i) => i.channel))];
 
-  return (
-    <article className="client-card" aria-label={card.name} data-layout="full">
-      <header className="client-card__header">
-        <div className="client-card__who">
-          <span className="client-card__avatar" aria-hidden="true">
-            {initials(card.name)}
-          </span>
-          <div className="client-card__who-text">
-            <div className="client-card__title">
-              {/* Sahifaning yagona `<h1>` i — TopBar'da (RouteHandle.title); bu yerda `<h2>`. */}
-              <h2>{card.name}</h2>
+  const primaryPhone = card.phones.find((p) => p.isPrimary) ?? card.phones[0];
+
+  // Kimligi: ism, telefon, ID — kompyuterda chap panel tepasida, telefonda sahifa tepasida (Pipedrive/Attio).
+  const head = (
+    <header className="client-card__header">
+      <div className="client-card__who">
+        <div className="client-card__title">
+          {/* Sahifaning yagona `<h1>` i — TopBar'da (RouteHandle.title); bu yerda `<h2>`. */}
+          <h2>{card.name}</h2>
+          <Button
+            variant="ghost"
+            size="sm"
+            data-icon-only=""
+            className="client-card__star"
+            aria-pressed={card.starred}
+            aria-label={card.starred ? t('star.remove') : t('star.add')}
+            disabled={star.isPending}
+            onClick={() =>
+              star.mutate(!card.starred, {
+                onError: (e) => toast.error(errorMessage(e)),
+              })
+            }
+          >
+            <ClientsIcon name="star" />
+          </Button>
+          <span className="client-card__title-end">
+            {isMobile && (
               <Button
                 variant="ghost"
                 size="sm"
                 data-icon-only=""
-                className="client-card__star"
-                aria-pressed={card.starred}
-                aria-label={card.starred ? t('star.remove') : t('star.add')}
-                disabled={star.isPending}
-                onClick={() =>
-                  star.mutate(!card.starred, {
-                    onError: (e) => toast.error(errorMessage(e)),
-                  })
-                }
+                aria-label={infoOpen ? t('mobile.chat') : t('mobile.info')}
+                aria-expanded={infoOpen}
+                onClick={() => setInfoOpen((v) => !v)}
               >
-                <ClientsIcon name="star" />
+                <ClientsIcon name={infoOpen ? 'chat' : 'info'} />
               </Button>
-            </div>
-            <div className="client-card__meta">
-              <span className="client-card__number">
-                {t('header.number', { number: card.number })}
-              </span>
-              <span className="client-card__meta-wide client-card__since">
-                {t('header.since', { date: fmt.date(card.createdAt, 'date') })}
-              </span>
-              {channels.length > 0 && (
-                <span className="client-card__channels client-card__meta-wide" aria-hidden="true">
-                  {channels.map((c) => (
-                    <span key={c} className="client-card__channel" title={t(`channel.${c}`)}>
-                      <ClientsIcon name={channelIcon(c)} size="sm" />
-                    </span>
-                  ))}
-                </span>
-              )}
-            </div>
-          </div>
+            )}
+            {onClose && (
+              <Button
+                variant="ghost"
+                size="sm"
+                data-icon-only=""
+                aria-label={t('common:close')}
+                onClick={onClose}
+              >
+                <ClientsIcon name="close" />
+              </Button>
+            )}
+          </span>
         </div>
+        <div className="client-card__meta">
+          {primaryPhone && (
+            <span className="client-card__phone-main">{formatPhone(primaryPhone.e164)}</span>
+          )}
+          <span className="client-card__number">{t('header.number', { number: card.number })}</span>
+          <span className="client-card__since">
+            {t('header.since', { date: fmt.date(card.createdAt, 'date') })}
+          </span>
+          {channels.length > 0 && (
+            <span className="client-card__channels" aria-hidden="true">
+              {channels.map((c) => (
+                <span key={c} className="client-card__channel" title={t(`channel.${c}`)}>
+                  <ClientsIcon name={channelIcon(c)} size="sm" />
+                </span>
+              ))}
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="client-card__header-actions">
+        <Button variant="secondary" size="sm" onClick={() => setRequesting(true)}>
+          <ClientsIcon name="search" />
+          {t('request.short')}
+        </Button>
+        <ClientCardSlot name="telephony" {...slotProps} />
+        <ClientCardSlot name="headerActions" {...slotProps} />
         <ClientCardSlot name="presence" {...slotProps} />
         <SaveStatus status={form.status} serverError={form.serverError} onRetry={form.flush} />
-        <div className="client-card__header-actions">
-          <Button size="sm" onClick={() => setRequesting(true)}>
-            <ClientsIcon name="search" />
-            {t('request.short')}
-          </Button>
-          <ClientCardSlot name="telephony" {...slotProps} />
-          <ClientCardSlot name="headerActions" {...slotProps} />
-          {isMobile && (
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-expanded={infoOpen}
-              onClick={() => setInfoOpen((v) => !v)}
-            >
-              <ClientsIcon name={infoOpen ? 'chat' : 'user'} />
-              {infoOpen ? t('mobile.chat') : t('mobile.info')}
-            </Button>
-          )}
-          {onClose && (
-            <Button
-              variant="ghost"
-              data-icon-only=""
-              aria-label={t('common:close')}
-              onClick={onClose}
-            >
-              <ClientsIcon name="close" />
-            </Button>
-          )}
-        </div>
-      </header>
+      </div>
+    </header>
+  );
+
+  return (
+    <article
+      className="client-card"
+      aria-label={card.name}
+      data-layout="full"
+      // Telefonda chat ko'rinadi: pastki tab panel yashiriladi — yozish paneli ekran pastida to'liq.
+      data-hide-tabbar={isMobile && showChat ? '' : undefined}
+    >
+      {isMobile && head}
 
       {(pending.fields || (external && form.isDirty) || form.conflicts.length > 0) && (
         <div className="client-card__banners">
@@ -490,16 +503,11 @@ function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: 
       <div className="client-card__body" data-side={hasSide || undefined}>
         {showInfo && (
           <div className="client-card__info">
-            <div className="client-card__col-head">
-              <span className="client-card__col-icon" aria-hidden="true">
-                <ClientsIcon name="user" />
-              </span>
-              <div className="client-card__col-text">
-                <h3>{t('column.info')}</h3>
-              </div>
-            </div>
+            {!isMobile && head}
             <div className="client-card__info-scroll ui-reveal">
               <DealBlock card={card} />
+              {/* «Keyingi qadam» — eng yaqin vazifa, maydonlar ustida (kompyuterda). */}
+              {!isMobile && <ClientCardSlot name="tasks" {...slotProps} />}
               <Tabs items={tabs} value={current} onChange={setTab} label={t('tab.label')}>
                 {panel(current)}
               </Tabs>
@@ -509,7 +517,7 @@ function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: 
         )}
         {showChat && (
           <div className="client-card__center">
-            <ClientCardSlot name="tasks" {...slotProps} />
+            {isMobile && <ClientCardSlot name="tasks" {...slotProps} />}
             <ClientCardSlot name="chat" {...slotProps} />
           </div>
         )}
