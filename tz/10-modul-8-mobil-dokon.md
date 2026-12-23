@@ -317,3 +317,10 @@ Umumiy qoida: manbada qanday bo'lsa shunday; quyidagilar manba aniq aytmagan joy
 15. **Bekor qilish** faqat 4-modul `orders.cancel` orqali (S.1.2); 4-modul buyurtmasi bekor qilib bo'lmaydigan holatda bo'lsa — xodimga `409 SHOP_ORDER_INVALID_TRANSITION`, mijozga `409 SHOP_ORDER_CANNOT_CANCEL`. `shop.order_cancelled` hodisasi va `SHOP_ORDER_CANCELLED` bildirishnomasi mijoz, xodim va 4-modul `order.cancelled` (`by: 'STAFF'`) holatlarida chiqadi.
 16. **Buyurtmasi bor optom hisobni «o'chirish» = bloklash** (login va parol tozalanadi, sessiyalar yopiladi, buyurtma tarixi saqlanadi); buyurtmasizi to'liq o'chiriladi. «Ishlab chiqarilgan joyi» uchun 4-modul `shopGet` `manufacturer` qaytaradi, «partiya» = `quality`.
 17. **Ochiq (mayda):** `/api/v1/shop` umumiy `api` routeridan tashqarida — `X-App-Version`/426 tekshiruvi tegmaydi (S.2.13); `PATCH /me` auditida `after.shopAccountId` yo'q (audit 1-modul `updateClient` ichida).
+
+### Kod yozishda qabul qilingan qarorlar (23.12.2026)
+18. **Xodim tomoni buyurtmalari `/shop-orders`**: Vite dev'da `/shop` `shop.html` ga ketadi, shuning uchun nom ajratildi.
+19. **Mijozlar do'koni alohida kirish `shop.html`**, yo'llari `/shop-app/*` (nginx: `location ^~ /shop-app`); bundle byudjeti 140 KB gzip.
+20. **Do'kon menyusi** `shop.enabled` yoqilganda ko'rinadi (`requiresSetting`). `/settings/shop` uchun `settings.manage`, bannerlar uchun qo'shimcha `shop.manage`.
+21. **Tuzatishlar:** `home` brend va sifatlarni qaytaradi; qoldiq ishorasi (qarz manfiy, 8.3.6); akt sverka 8.3.6 shaklida.
+22. **Javob Zod sxemalari** `packages/shared/src/responses-shop.ts` da (F.3.2).

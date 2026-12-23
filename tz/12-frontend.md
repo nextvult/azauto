@@ -470,20 +470,25 @@ Har biri o'z TZ'si tasdiqlangach batafsil yoziladi. Quyidagi yo'llar menyu manba
 
 | Yo'l | Sahifa | Qaysi modul API'si |
 |---|---|---|
-| `/` (7-moduldan keyin) | Ish stoli | 7-modul (analitika, ish stoli) |
+| `/` | Ish stoli (bosh sahifa) | 7-modul (analitika, ish stoli) |
 | `/inbox`, `/inbox/:clientId` | Suhbatlar (yagona inbox, chat, ichki izoh, shablonlar) | 2-modul |
 | `/tasks` | Vazifalar, eslatmalar | 3-modul |
 | `/notifications` (oyna) | Bildirishnomalar (qo'ng'iroq) | 3-modul |
 | `/orders`, `/orders/new` | Savdo: buyurtmalar, yangi buyurtma | 4-modul |
 | `/payments` | To'lovlar (cheklar) | 4-modul / 9-modul (AI o'qishi) |
 | `/staff`, `/staff/payroll` (Mening oyligim) | Xodimlar, davomat, oylik | 5-modul |
+| `/settings/attendance`, `/settings/payroll` | Davomat zonalari, oylik stavkalari | 5-modul |
+| `/shop-orders` | Mobil do'kon buyurtmalari (xodim tomoni) | 8-modul |
+| `/shop-app/*` | Mijozlar do'koni (alohida kirish `shop.html`) | 8-modul |
+| `/settings/shop` | Do'kon sozlamalari, bannerlar | 8-modul |
 | `/analytics` | Analitika | 7-modul |
-| `/settings/auto-messages`, `/settings/templates`, `/settings/reminders` | Avtoxabarlar, tayyor javoblar, eslatma va smena | 6-modul (2-modul shablonlar) |
-| `/settings/channels/*`, `/settings/ai`, `/settings/phone`, `/settings/backup`, `/settings/system` | Kanallar, AI, telefoniya, zaxira, tizim holati (`/settings/payments` «Onlayn to'lov» — olib tashlandi, F.16.17) | 9-modul (integratsiyalar) |
+| `/settings/auto-messages`, `/settings/templates`, `/settings/reminders`, `/settings/automation` | Avtoxabarlar, tayyor javoblar, eslatma va smena, avtomatika qoidalari | 6-modul (2-modul shablonlar) |
+| `/settings/channels/{telegram,telegram-accounts,whatsapp,instagram,messenger,sms}`, `/settings/ai`, `/settings/stt`, `/settings/coach`, `/settings/phone` | Kanallar, AI, nutq matnga o'girish, murabbiy, telefoniya (`/settings/payments` «Onlayn to'lov» — olib tashlandi, F.16.17) | 9-modul (integratsiyalar) |
+| `/settings/backup`, `/settings/system`, `/settings/rules-book` | Zaxira va CSV import/eksport, tizim holati, kelishilgan qoidalar | 7-modul |
 
 Savdo doskasi kartochkasidagi zanjir qadami 6-modul API'sidan olinadi: `GET /api/v1/automation/follow-up-chains?dealIds=` (1-modul 6-modulni chaqirmaydi). Vazifa oynasidagi «SMS eslatma» ham 6-modulniki: `GET|POST /api/v1/automation/reminder-sms/:taskId`.
 
-Hozircha ular menyuda **ko'rinmaydi** (modul bo'lmasa menyu punkti qo'shilmaydi). Menyu punkti sanoq belgisi (o'qilmagan, muddati o'tgan) modul ulanganda `NavItem.badge` hook'i orqali qo'shiladi.
+Bu sahifalar tegishli modul ulangan bo'lsa menyuda ko'rinadi (modul bo'lmasa menyu punkti qo'shilmaydi). Menyu punkti sanoq belgisi (o'qilmagan, muddati o'tgan) modul ulanganda `NavItem.badge` hook'i orqali qo'shiladi.
 
 ### F.8.3. Mijoz kartasi (`/clients/:id`)
 - Doskadan, ro'yxatdan, qidiruvdan ochilganda sahifa ustida **oyna (modal route)** sifatida: `/clients/:id` URL'i o'zgaradi, orqaga tugmasi oynani yopadi. To'g'ridan-to'g'ri havolada to'liq sahifa.
@@ -636,7 +641,7 @@ F.11.6. Bir formada ikki xodim bir vaqtda yozishining oldini olish alohida: «sh
 `lib/hotkeys.ts` (bitta markaziy ro'yxatdan). **Ctrl+K** — qidiruv; **Esc** — eng ustki ochiq oyna/qidiruv yopiladi (oyna steki). Chatdagi `/` va Ctrl+V — 2-modul. Matn maydonida yozilayotganda harf klavishlari qisqartmalari ishlamaydi.
 
 ### F.12.6. Yuqori panel va menyu
-- Chap menyu: guruhlar **Asosiy**, **Savdo**, **Boshqaruv** (admin bo'lmaganlarga «Shaxsiy», faqat «Mening oyligim», 5-modul). Yig'ish tugmasi (tanlov brauzerda eslab qolinadi). Ekran ≤ 680 px da avtomatik ikonka ko'rinishi. Pastki qism: kompaniya nomi (`company.name`) va joriy bo'lim (Dona/Optom). Manbadagi «KALODKA.UZ CRM» yozuvi kodga yozilmaydi (A.1.2).
+- Chap menyu: guruhlar **Asosiy**, **Savdo**, **Boshqaruv** (admin bo'lmaganlarga «Shaxsiy», faqat «Mening oyligim», 5-modul). Yig'ish tugmasi (tanlov brauzerda eslab qolinadi). Ekran ≤ 1100 px da ikonka ko'rinishi; telefonda (≤ 680 px) chap menyu yo'q, uning o'rnida pastki tab panel (F.14.4, F.16.23). Pastki qism: kompaniya nomi (`company.name`) va joriy bo'lim (Dona/Optom). Manbadagi «KALODKA.UZ CRM» yozuvi kodga yozilmaydi (A.1.2).
 - Yuqori panel: sahifa nomi va yo'l (breadcrumb, `route.handle.title`) — sahifa nomi ko'rinadigan yagona joy (F.1.5), global qidiruv, «+ Buyurtma» (4-modul), davomat tugmasi (5-modul), tizim holati belgisi (9-modul, faqat admin), bildirishnoma qo'ng'irog'i (3-modul), xodim menyusi.
 - Xodim menyusi: ism va rol; Mening akkauntim; Ko'rinish (Savdo turi — faqat `segment.switch`, Til, Qorong'i fon, Ovozli bildirishnoma); Tizim («Yangilash», «Ilova qilib o'rnatish» kerak bo'lganda); Chiqish.
 - Hozirgi modullarda ishlaydigan qismi: sahifa nomi, qidiruv, xodim menyusi, segment almashtirgichi. Qolgan joylar modul ulanganda to'ldiriladigan **slot**lar (`TopBar.slots`).
@@ -701,7 +706,7 @@ Ovozli bildirishnoma yoqilgan, sahifa orqa fonda (`document.hidden`) bo'lsa sock
 
 ### F.14.4. Telefon ko'rinishi (≤ 680 px, manba 3.10)
 - Breakpoint **680 px** `ui/tokens.css`da bitta o'zgaruvchi va `useIsMobile()` hook'ida (`matchMedia('(max-width: 680px)')`).
-- Menyu avtomatik ikonka ko'rinishida. Mijoz kartasida chap panel «ⓘ» tugmasi bilan ochiladi. Chat to'liq kenglikda, xabarga bosganda javob/nusxa tugmalari (2-modul). Yozish maydoni o'zi kattalashadi; klaviatura ochilganda chat sakramaydi (`visualViewport` va `100dvh`).
+- **Pastki tab panel** (F.16.23): ekran pastida 4 ta asosiy bo'lim (Suhbatlar, Savdo, Vazifalar, Mijozlar — xodimga ruxsat berilganlari; yetmasa menyudagi keyingi punktlar) va «Yana» tugmasi. «Yana» pastdan ochiladigan ro'yxatda qolgan barcha menyu punktlarini ko'rsatadi. Sanoq belgilari tab ikonkasida ham chiqadi, «Yana» ichidagilar yig'indisi «Yana» ustida. Panel iPhone pastki chizig'i uchun `safe-area-inset-bottom` ni hisobga oladi. Mijoz kartasida chap panel «ⓘ» tugmasi bilan ochiladi. Chat to'liq kenglikda, xabarga bosganda javob/nusxa tugmalari (2-modul). Yozish maydoni o'zi kattalashadi; klaviatura ochilganda chat sakramaydi (`visualViewport` va `100dvh`).
 - **Doska:** ustunlar gorizontal aylantiriladi (scroll-snap). Sudrash o'rniga kartochka menyusi (F.8.5).
 - **Telefonda yashiriladigan Sozlamalar bo'limlari:** Telegram, Telegram akkaunt, WhatsApp, Instagram, Messenger, SMS, AI yordamchi, Ovoz → matn, Zaxira va tarix (manba 3.10; «Onlayn to'lov» olib tashlandi, F.16.17). Sozlamalar marshrut `handle: { desktopOnly: true }` bilan belgilanadi; mobilda menyuda ko'rinmaydi, havola orqali ochilsa «Bu bo'lim faqat kompyuterda» sahifasi.
 - Touch maqsadlar kamida 44 px (dizayn kelganda tokenlar bilan).
@@ -786,3 +791,7 @@ Manbada qanday bo'lsa, shunday qilinadi (0.13 qoidasi). Quyidagilar manbada yo'q
 | F.16.17 | **18.12.2026, loyiha egasi qarori: Payme va Click onlayn to'lov integratsiyalari loyihadan olib tashlandi.** Frontendda: `/settings/payments` («Onlayn to'lov»: Payme/Click ulash, oxirgi 15 to'lov) sahifasi va menyu bandi olib tashlandi. «To'lovlar» (`/payments`, cheklar) va buyurtmadagi qo'lda to'lovlar qoladi |
 | F.16.18 | **23.12.2026, loyiha egasi qarori: toza interfeys (F.1.5).** Sahifa ichidagi takror sarlavha, sahifa, tab va bo'lim tavsiflari, «X ni bosing» kabi yo'riqlar va doimiy legendalar olib tashlanadi. Sahifa nomi faqat yuqori panelda turadi. Sabab: tavsiflar ekranni to'ldirib, CRM'ni murakkab ko'rsatardi; ish quroli o'zi tushunarli bo'lishi kerak. Bu qoida TZ'dagi boshqa bandlardan (masalan chatdagi «Enter — yuborish» yo'rig'i) ustun |
 | F.16.19 | **23.12.2026, loyiha egasi qarori: dizayn tashqaridan kutilmaydi, loyihaning o'zida to'liq qilinadi (F13 bosqichi).** Yagona dizayn tizimi `docs/dizayn-tizimi.md` da yoziladi: ranglar, shrift, oraliqlar va komponentlarning yagona ko'rinishi (tab, filtr qatori, jadval, kartochka, tugma, oyna), telefon ko'rinishi. U `ui/tokens.css` va `ui/` komponentlariga qo'llanadi; feature kodi faqat `ui/` o'ramlarini ishlatadi (F.1.2 o'zgarmaydi). Bir xil vazifadagi elementlarning ko'rinishi bitta bo'ladi. F.1.5 toza interfeys qoidasi saqlanadi. F.16.15 dagi «dizayner tizimi kelguncha» sharti bekor |
+| F.16.20 | **23.12.2026:** yuqori panel (qidiruv, davomat) zod sxemalarini dinamik yuklaydi (`app/layout/loadTopBarSchemas.ts`), shunda boshlang'ich bundle 200 KB ichida qoladi (F.16.9) |
+| F.16.21 | **23.12.2026:** javob Zod sxemalari `packages/shared/src/responses-*.ts` fayllarida (F.3.2); frontend javobni shular bilan tekshiradi |
+| F.16.22 | **23.12.2026:** modullar feature kodiga qo'shilmaydi, slot orqali ulanadi: mijoz kartasi slotlari (`automation`, `shopAccount`, `telephony`), doska kartochkasidagi `ChainStep` sloti, chat slotlari (`registerChatComposerTools`, `registerChatMessageExtra`) |
+| F.16.23 | **23.12.2026 (loyiha egasi qarori):** telefonda chap ikonka ustuni o'rniga pastki tab panel (F.12.6, F.14.4). Sabab: ikonka ustuni tor ekranda 56 px joy oladi va ikonkalar nomsiz; pastki panel bir qo'l bilan ishlashga qulay |

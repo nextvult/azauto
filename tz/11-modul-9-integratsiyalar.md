@@ -1551,7 +1551,7 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday qilinadi**. Manbadagi mo'rt joyla
 5. **Messenger profili yo'q mijoz** — xato yuborish paytida darhol (`MSG_NO_IDENTITY`), manbadagi «2 daqiqadan keyin belgilash» fon ishi kerak emas.
 6. **SMS 18:00–09:00:** cheklovni Eskiz o'zi faqat reklama matniga qo'yadi, shuning uchun CRM o'zi bloklamaydi (aks holda tungi tasdiqlangan forma SMS'i ham to'xtaydi). Xodimga oldindan ogohlantirish, Eskiz rad etsa aniq sabab. Oraliq sozlamada.
 7. **WhatsApp shablon xabarlari qilinmaydi**, chunki manbada yo'q: 24 soatdan keyin xabar `WA_WINDOW_CLOSED`. Adapter interfeysi keyin shablon qo'shishga imkon beradi.
-8. **Telegram MTProto:** GramJS, alohida `tg-worker` jarayoni, raqamga bitta Redis lock. Qayta yuborish `random_id` bilan idempotent — manbadagi «tasdiqlanmagan xabarni 3 marta qayta yuborish» mijozga takror xabar bermaydi.
+8. **Telegram MTProto:** `teleproto` (GramJS davomi), alohida `tg-worker` jarayoni, raqamga bitta Redis lock. Qayta yuborish `random_id` bilan idempotent — manbadagi «tasdiqlanmagan xabarni 3 marta qayta yuborish» mijozga takror xabar bermaydi.
 9. **«Telegram'da yozish» havolasi** oldindan to'ldirilgan matndagi qisqa kod bilan bog'lanadi; kod bo'lmasa — 20 daqiqada yagona faol havola bo'lsa (manbadagi xatti-harakat). Bog'lanish tarixga yoziladi.
 10. **`Call` jadvali 9-modulga tegishli**, chatdagi qo'ng'iroq qatori 2-modul xabari. 1.15.2 dagi «2-modul qo'ng'iroqlarni ko'chiradi» chat qatorlariga tegishli; `Call` yozuvlarini bu modul o'z merge hook'i bilan ko'chiradi.
 11. **Chiquvchi qo'ng'iroq murojaat ochmaydi** (manba 1.3.5). Buning uchun 1-modul `ingestLead`ga `noDeal` parametri qo'shilishi kerak (9.24.4).
@@ -1577,3 +1577,13 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday qilinadi**. Manbadagi mo'rt joyla
 
 ### Loyiha egasi qarori (18.12.2026)
 29. **18.12.2026, loyiha egasi qarori: Payme va Click onlayn to'lov integratsiyalari loyihadan olib tashlandi.** 9-modulda: 9.17 bo'limi (Payme Merchant API, Click SHOP API, adapterlar, qaytarish), `/api/hooks/payme`, `/api/hooks/click/*` va `/api/v1/integrations/payme|click|payments/*` yo'llari, `PaymeTransaction` va `ClickTransaction` jadvallari, `IntegrationKind.PAYME` va `CLICK`, `PAY_*` xato kodlari, imzo tekshiruvlari, tegishli testlar va 20-qaror olib tashlandi. Chekni AI bilan o'qishdagi xizmat nomi (`service`: `CLICK` / `PAYME` …) qoladi: u integratsiya emas, chekdagi yozuvni aniqlash (9.12.7).
+
+### Kod yozishda qabul qilingan qarorlar (23.12.2026)
+30. **APK ilova nomlari `sim-phone | crm-shell`** (9.19, 9.23): kod TZ'ga moslandi, eski `telephony` nomi 400 beradi.
+31. **STT balansida** `setCredits`, `spentCredits`; holatda `monthCredits`. Murabbiyning oylik jamlanmasida xodim `name` bor.
+32. **Frontend yo'llari:** `/settings/stt`, `/settings/coach` (manba 4.20, 4.22); «O'zimni Telegram'ga ulash» murabbiy sahifasida.
+33. **9.4.2 dagi «3 qadamli yo'riq» ko'rsatilmaydi:** F.1.5 ustun (F.16.18).
+34. **SMS turlarini yoqish 6-modul qoidalarida**; SMS sahifasida faqat matn va limitlar. AI sahifasida 6-modul AI qoidalari almashtirgichlari bor.
+35. **Qo'ng'iroq tugmalari** mijoz kartasining `telephony` slotida. 🎯 baho faqat matni tayyor (`DONE`) qo'ng'iroqda so'raladi.
+36. **Telegram MTProto kutubxonasi `teleproto`** (GramJS'ning faol davomi, API bir xil), alohida `tg-worker` jarayonida (8-qarordagi «GramJS» shunga yangilandi). Meta ruxsatlari va reklama akkauntlari, CAPI, 1C buyurtmalari va SMS simulyatori qo'shilgan (9.20 va tegishli bo'limlar).
+37. **UI yo'q:** 1C, CAPI va webhook inbox uchun frontend sahifasi berilmagan (manbada ham yo'q).

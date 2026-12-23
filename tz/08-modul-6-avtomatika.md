@@ -753,8 +753,8 @@ Har qoida qatori (`GET /api/v1/automation/rules`):
 | `key`, `group`, `segments`, `mechanism` | Nomi va tavsifi frontendda kod bo'yicha (A.4.10) |
 | `enabled`, `enabledAt`, `dryRun`, `canDisable` | |
 | `health` | `OK` / `WARN` / `ERROR` / `INACTIVE` (quyida) |
-| `blockedBy` | `AI_NOT_CONNECTED`, `SMS_NOT_CONNECTED`, `NO_MESSAGING_CHANNEL`, `SUSPENDED` |
-| `warnings` | `STAGE_ROLE_MISSING { segment, role }`, `QUEUE_BACKLOG { waiting }`, `SCHEDULE_STALE`, `TELEGRAM_NOT_LINKED { userIds }` |
+| `blockedBy` | `AI_NOT_CONNECTED`, `SMS_NOT_CONNECTED`, `NO_MESSAGING_CHANNEL`, `TELEGRAM_NOT_CONNECTED`, `SUSPENDED` |
+| `warnings` | `STAGE_ROLE_MISSING { segment, role }`, `QUEUE_BACKLOG { waiting }`, `SCHEDULE_STALE` |
 | `lastRunAt`, `lastRunStatus`, `lastSuccessAt`, `lastAffected` | Oxirgi ishga tushish va nechta ta'sir |
 | `lastError`, `lastErrorAt`, `consecutiveFailures`, `suspendedUntil` | Oxirgi xato |
 | `last24h` | `{ done, skipped, failed, dryRun, skipReasons: { kod: soni } }` |
@@ -1227,3 +1227,9 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday; mo'rt joylar to'g'ri loyihalanad
 
 ### Loyiha egasi qarori (16.12.2026)
 28. **16.12.2026, loyiha egasi qarori:** kuryer va usta (rollar, oylik, davomat, botlar) hamda Katalog (FMSI) loyihadan olib tashlandi; manbada bor, lekin bu mijozga kerak emas. Shu sababli 6-modulda: `attendance_field_not_checked_in` qoidasi (usta/kuryer «Keldim» eslatmasi, Telegram kodlari `attendance.field_not_checked_in_self|admins`), hisobot bo'limlari `daily_summary.couriers`, `daily_summary.masters`, `team_digest.couriersOnRoad` va manba ish jadvalidagi 24 (usta/kuryer eslatmasi), 38 (katalog mashina nomlarini o'girish) bandlari olib tashlandi.
+
+### Kod yozishda qabul qilingan qarorlar (23.12.2026)
+29. **Qoidalar paneli yo'li `/settings/automation`** (6.7 da yo'l berilmagan edi).
+30. **Qoida parametrlari** umumiy sozlama muharriri bilan tahrirlanadi: qiymat sozlama sxemasi bo'yicha tekshirilib `PATCH /settings` ga ketadi (alohida endpoint yo'q).
+31. **Qoida yoqilishi/o'chirilishi hodisasi `admins` xonasiga ham ketadi** (6.9.1). Ilgari ketmasdi, shuning uchun boshqa adminning ochiq paneli yangilanmasdi; tuzatildi.
+32. **`blockedBy` kodi `TELEGRAM_NOT_CONNECTED`** (Telegram bot ulanmagan, qoida `TELEGRAM_BOT` talab qilganda). TZ'dagi `TELEGRAM_NOT_LINKED` ogohlantirishi kodda yo'q edi: jadvaldan olib tashlandi, `blockedBy` ro'yxatiga kodga mos `TELEGRAM_NOT_CONNECTED` qo'shildi.

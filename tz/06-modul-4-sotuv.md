@@ -1519,3 +1519,10 @@ Umumiy qoida: **manbada qanday bo'lsa, shunday qilinadi; mo'rt joylar to'g'ri lo
 
 ### Loyiha egasi qarori (18.12.2026)
 **18.12.2026, loyiha egasi qarori: Payme va Click onlayn to'lov integratsiyalari loyihadan olib tashlandi.** 4-modulda: Payme/Click adapterlari va ularga bog'liq havolalar (4.1, 4.7.2, 4.8.5, 4.10, 4.17.6) olib tashlandi. Qoladi: qo'lda kiritiladigan to'lovlar (naqd, plastik, o'tkazma, firma orqali, dollar; standart ro'yxatdagi qo'lda «Click» usuli ham — u sozlamadagi oddiy usul nomi), nasiya, hisob-kitob, to'lov cheklari (AI o'qigan `service` nomi bilan), `Invoice` mexanizmi va `PaymentProviderAdapter` interfeysi (`TEST` adapter bilan; yangi provayder qo'shish uchun). Productionda adapter yo'q, hisob yaratish `409 PAYMENT_PROVIDER_NOT_CONFIGURED`.
+
+### Kod yozishda qabul qilingan qarorlar (23.12.2026)
+49. **Chek javobida `file`:** `file: { url, previewUrl | null, mime } | null`. Havolalar chatdagi naqsh bilan imzolanadi (`signFileToken`); PDF'da `previewUrl = null`; fayl yo'q yoki `READY` emas bo'lsa `file = null`.
+50. **`receipt.updated { receiptId, clientId }` socket hodisasi** `PATCH /receipts/:id`, `/unconfirm` va `rematchClientReceipts` dan keyin yuboriladi. `/confirm` esa `receipt.confirmed` beradi.
+51. **Optom doskasi kartochkasi `version` qaytaradi** (buyurtma versiyasi), shuning uchun frontend optimistic o'zgartirishda `version` yuboradi (F.16.2).
+52. **4.8.2 preview xatolari:** `PRODUCT_NOT_FOUND`, `PRODUCT_HIDDEN`, `NO_PRICE`, `CLIENT_NOT_FOUND`, `WAREHOUSE_INVALID` 4xx bo'lib qoladi (hisoblab bo'lmaydi). `errors[]` faqat qisman hisoblanadigan xatolar uchun (qoldiq, to'lov, telefon).
+53. **Javob Zod sxemalari** `packages/shared/src/responses-sales.ts` da (F.3.2); frontend javobni shu sxema bilan tekshiradi.

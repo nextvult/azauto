@@ -1254,6 +1254,15 @@ Umumiy qoida: manbada qanday bo'lsa shunday; manbadagi mo'rt yoki xato joylar to
 
 ---
 
+### Kod yozishda qabul qilingan qarorlar (23.12.2026)
+39. **Bosh sahifa `/` — Ish stoli.** `/dashboard*` va `/control` sahifalari yo'q (F.8.2 da bo'lmagan).
+40. **Sozlamalar sahifalari:** tizim holati `/settings/system`; zaxira va CSV import/eksport `/settings/backup` («Ma'lumot va tiklash»); kelishilgan qoidalarni chop etish `/settings/rules-book` (manba 06: 3.9). «Oxirgi o'zgarishlar» `/settings/audit` ga havola.
+41. **Mijozlar CSV yuklab olish** fon eksporti (7.9) orqali; zaxira yuklab olish imzolangan havola orqali (33-qaror).
+42. **Global qidiruv faqat `GET /search`** (mijozlar 8, buyurtmalar 4); sahifa ichidagi qidiruv yo'q.
+43. **`PRODUCTS` importida** `options.onExisting = UPDATE (standart) | SKIP` (7.9.4); mijozlar importida `FILL_EMPTY | SKIP`.
+44. **Frontend joyi yo'q sozlamalar:** analitika sozlamalari (`sourceGroups`, `advice`, `firstResponse`, `dailyPlan`), `data.*` va `print.fileRetentionDays` uchun TZ'da UI berilmagan; hozircha UI yo'q.
+45. **Javob Zod sxemalari** `packages/shared/src/responses-analytics.ts` da (F.3.2).
+
 ## 7.21. Boshqa modullarga beriladigan servislar
 
 Servis nomlari va imzolari shartnomada (S.3.8) tuzatilgan. Hammasi o'qish servislari: `opts?: { tx?: Tx }` qabul qiladi (S.1.4), hisob rollup va `sources/*.ts` dan olinadi (7.2.3).

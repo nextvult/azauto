@@ -1087,3 +1087,9 @@ Umumiy qoida: **manbada qanday yozilgan bo'lsa, shunday qilinadi; o'zimizdan qo'
 - (c) Mijoz yuborgan GPS va `X-User-Action: 1` sarlavhasiga ishoniladi: soxta geolokatsiya yoki skript bilan ish vaqtini oshirish mumkin (ochiq xavf).
 - (d) Qo'lda jarima ikki marta bosilsa ikki marta yoziladi (TZ idempotentlik talab qilmagan).
 - (e) Qishki vaqtga o'tish kunida takrorlanadigan soatdagi belgi ko'rsatishda 1 soat noaniq bo'lishi mumkin.
+
+### Kod yozishda qabul qilingan qarorlar (23.12.2026)
+42. **Admin qo'lda belgini kompaniya vaqt zonasida kiritadi** (brauzer zonasida emas).
+43. **«Mening oyligim» (`/staff/payroll`)** uchun `payroll.readOwn` va `attendance.self` ikkalasi ham shart; shuning uchun admin bu sahifani ko'rmaydi.
+44. **Frontend yo'llari:** davomat zonalari `/settings/attendance`, oylik stavkalari `/settings/payroll`.
+45. **Javob Zod sxemalari** `packages/shared/src/responses-staff.ts` da (F.3.2).
