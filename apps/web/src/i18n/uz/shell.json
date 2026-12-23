@@ -5,6 +5,9 @@
     "expand": "Menyuni yoyish",
     "currentSegment": "Joriy bo'lim"
   },
+  "tabbar": {
+    "more": "Yana"
+  },
   "segment": {
     "RETAIL": "Dona",
     "WHOLESALE": "Optom",

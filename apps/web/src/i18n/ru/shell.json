@@ -5,6 +5,9 @@
     "expand": "Развернуть меню",
     "currentSegment": "Текущий раздел"
   },
+  "tabbar": {
+    "more": "Ещё"
+  },
   "segment": {
     "RETAIL": "Розница",
     "WHOLESALE": "Опт",
