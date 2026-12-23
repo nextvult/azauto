@@ -1,20 +1,12 @@
 {
   "title": "Xodimlar",
   "loading": "Yuklanmoqda…",
-  "forbidden": "Xodimlar ro'yxatini ko'rishga ruxsatingiz yo'q.",
-  "demo": "Namuna ma'lumot",
-  "demoTeam": "Davomat — namuna ma'lumot",
-  "page": {
-    "add": "Xodim qo'shish",
-    "sections": "Xodimlar bo'limlari"
-  },
   "tabs": {
+    "label": "Xodimlar bo'limlari",
     "team": "Jamoa",
-    "schedule": "Ish jadvali",
     "payroll": "Oylik",
     "attendance": "Davomat",
-    "mine": "Mening oyligim",
-    "closed": "Yopilgan oylar"
+    "schedule": "Jadval va stavkalar"
   },
   "months": {
     "0": "Yanvar",
@@ -30,163 +22,215 @@
     "10": "Noyabr",
     "11": "Dekabr"
   },
-  "monthsGen": {
-    "0": "yanvar",
-    "1": "fevral",
-    "2": "mart",
-    "3": "aprel",
-    "4": "may",
-    "5": "iyun",
-    "6": "iyul",
-    "7": "avgust",
-    "8": "sentabr",
-    "9": "oktabr",
-    "10": "noyabr",
-    "11": "dekabr"
-  },
   "weekdays": {
-    "0": "Yak",
     "1": "Du",
     "2": "Se",
-    "3": "Chor",
-    "4": "Pay",
+    "3": "Ch",
+    "4": "Pa",
     "5": "Ju",
-    "6": "Sha"
+    "6": "Sh",
+    "7": "Ya"
   },
   "weekdaysLong": {
-    "0": "yakshanba",
-    "1": "dushanba",
-    "2": "seshanba",
-    "3": "chorshanba",
-    "4": "payshanba",
-    "5": "juma",
-    "6": "shanba"
+    "1": "Dushanba",
+    "2": "Seshanba",
+    "3": "Chorshanba",
+    "4": "Payshanba",
+    "5": "Juma",
+    "6": "Shanba",
+    "7": "Yakshanba"
   },
-  "segments": {
-    "RETAIL": "Dona",
-    "WHOLESALE": "Optom"
+  "fmt": {
+    "min": "{{m}} daq",
+    "hour": "{{h}} soat",
+    "hourMin": "{{h}} soat {{m}} daq"
   },
-  "roleShort": {
-    "operator": "Operator (dona)",
-    "wholesale": "Optom menejer"
+  "month": {
+    "label": "Oy",
+    "prev": "Oldingi oy",
+    "next": "Keyingi oy"
   },
-  "team": {
-    "statsLabel": "Bugungi davomat (namuna)",
-    "atWork": "Hozir ishda",
-    "today": "Bugun {{day}}-{{month}}, {{wd}}",
-    "late": "Kechikkan",
-    "absent": "Kelmagan",
-    "off": "Dam olishda",
-    "title": "Jamoa a'zolari",
-    "emptyTitle": "Xodim topilmadi",
-    "emptyText": "Qidiruv yoki rol filtrini o'zgartirib ko'ring.",
-    "reset": "Filtrni tozalash"
-  },
-  "filter": {
-    "label": "Filtr",
-    "search": "Xodim ismi bo'yicha qidirish",
-    "role": "Rol"
-  },
-  "chips": {
-    "all": "Hammasi",
+  "roles": {
     "ADMIN": "Admin",
     "OPERATOR": "Operator",
-    "WHOLESALE_MANAGER": "Optom"
+    "WHOLESALE_MANAGER": "Optom menejeri"
   },
-  "card": {
-    "allAreas": "Barcha bo'limlar",
-    "ext": "Ichki {{n}}",
-    "edit": "{{name}}: tahrirlash",
-    "editShort": "Tahrirlash",
-    "noPhone": "telefon kiritilmagan",
-    "seen": "faol: {{at}}",
-    "never": "hali kirmagan",
-    "kind": {
-      "auto": "Avtomatik davomat",
-      "admin": "Admin",
-      "off": "O'chirilgan"
-    },
-    "kindHint": {
-      "auto": "Wi‑Fi yoki GPS",
-      "admin": "avtomatik davomat yo'q",
-      "off": "CRM'ga kira olmaydi"
-    },
-    "when": "{{day}}-{{month}} {{time}}"
+  "today": {
+    "dayOff": "Dam olish",
+    "left": "Ketdi {{time}}",
+    "late": "{{time}} · {{n}} daq kechikdi",
+    "atWork": "Ishda",
+    "notArrived": "Kelmagan"
+  },
+  "flags": {
+    "notCounted": "Hisobga olinmaydi",
+    "notEmployed": "Ishlamagan",
+    "dayOff": "Dam olish",
+    "absent": "Kelmagan",
+    "late": "Kechikish {{n}} daq",
+    "undertime": "Kam {{n}} daq",
+    "atWork": "Ishda",
+    "full": "To'liq"
+  },
+  "team": {
+    "empty": "Faol operator yo'q",
+    "emptyWholesale": "Faol optom menejeri yo'q",
+    "ext": "ichki {{n}}",
+    "replies": "javob",
+    "calls": "qo'ng'iroq",
+    "sales": "sotuv"
+  },
+  "attendance": {
+    "title": "Davomat · {{month}}",
+    "manualMark": "Qo'lda belgilash",
+    "employee": "Xodim",
+    "today": "Bugun",
+    "days": "Kunlar",
+    "worked": "Ishlagan vaqt",
+    "late": "Kechikish",
+    "lateValue": "{{m}} daq · {{d}} kun",
+    "undertime": "Kam ishlangan",
+    "absent": "Kelmagan",
+    "byDay": "Kunma-kun"
+  },
+  "days": {
+    "title": "{{name}} · {{month}}",
+    "workedDays": "Ishlagan kunlar",
+    "workedTime": "Jami vaqt",
+    "late": "Kechikish",
+    "lateDays": "{{n}} kun",
+    "undertime": "Kam ishlangan",
+    "absent": "Kelmagan",
+    "schedule": "Ish vaqti {{start}}–{{end}} · kunlik me'yor {{norm}}",
+    "day": "Kun",
+    "in": "Keldi",
+    "out": "Ketdi",
+    "worked": "Ishladi",
+    "status": "Holat",
+    "marks": "Belgilar",
+    "marksFor": "{{day}} belgilari",
+    "noMarks": "Belgi yo'q",
+    "distance": "{{n}} m",
+    "deletedBy": "o'chirildi: {{who}}, {{at}}",
+    "deleteMark": "Belgini o'chirish",
+    "confirmDelete": "O'chirilsinmi?"
+  },
+  "kind": {
+    "IN": "Keldi",
+    "OUT": "Ketdi"
+  },
+  "method": {
+    "AUTO_NETWORK": "Do'kon internetidan",
+    "AUTO_LEARNED": "O'rganilgan internetdan",
+    "AUTO_GPS": "GPS bo'yicha",
+    "AUTO_ANY": "Avtomatik",
+    "AUTO_CLOSE": "Avtomatik yopildi",
+    "MANUAL_NETWORK": "Tugma, do'kon internetidan",
+    "MANUAL_GPS": "Tugma, GPS bo'yicha",
+    "ADMIN": "Qo'lda (admin)"
+  },
+  "device": {
+    "WEB": "Kompyuter",
+    "MOBILE": "Telefon"
+  },
+  "mark": {
+    "title": "Qo'lda belgilash",
+    "employee": "Xodim",
+    "at": "Sana va vaqt",
+    "atRequired": "Sana va vaqtni kiriting",
+    "kind": "Turi",
+    "comment": "Izoh",
+    "saved": "Belgi qo'shildi"
+  },
+  "form": {
+    "save": "Saqlash",
+    "cancel": "Bekor qilish"
   },
   "schedule": {
-    "title": "Ish jadvali",
-    "period": "Davr",
-    "week": "Hafta",
-    "month": "Oy",
-    "prev": "Oldingi davr",
-    "next": "Keyingi davr",
-    "today": "Bugun",
-    "weekRange": "{{from}}{{fromMonth}} – {{to}}-{{month}}, {{year}}",
-    "monthRange": "{{month}} {{year}}",
-    "employee": "Xodim",
-    "total": "Jami",
-    "off": "Dam",
-    "offTip": "Dam olish",
-    "until": "{{time}} gacha",
-    "hours": "{{h}} s",
-    "days_one": "{{count}} kun",
-    "days_few": "{{count}} kun",
-    "days_many": "{{count}} kun",
-    "days_other": "{{count}} kun",
-    "form": {
-      "time": "Ish vaqti",
-      "start": "Boshlanishi",
-      "end": "Tugashi",
-      "norm": "Kunlik me'yor (daqiqa)",
-      "pay": "Oylik hisobi",
-      "oklad": "Oklad (so'm, oyiga)",
-      "daysOff": "Dam olish kunlari",
-      "dayOff": "{{day}}-{{month}}, {{wd}}",
-      "noDaysOff": "Belgilanmagan",
-      "rates": "Oylik stavkalari",
-      "save": "Saqlash",
-      "saved": "Jadval saqlandi (namuna, serverga yozilmadi)",
-      "badTime": "Vaqt SS:DD ko'rinishida (masalan 09:00)",
-      "endBeforeStart": "Tugash vaqti boshlanishdan keyin bo'lsin",
-      "badNumber": "Faqat raqam kiriting"
-    }
+    "staff": "Xodimlar",
+    "noSalary": "Oklad kiritilmagan",
+    "rates": "Oylik stavkalari",
+    "versions": "Jadval tarixi",
+    "start": "Boshlanishi",
+    "end": "Tugashi",
+    "norm": "Kunlik me'yor (daq)",
+    "salary": "Oklad (so'm)",
+    "weeklyOff": "Haftalik dam olish",
+    "validFrom": "Amal qilish sanasi",
+    "time": "Ish vaqti",
+    "inactive": "(bekor)",
+    "timeRequired": "Boshlanish va tugash vaqtini kiriting",
+    "normInvalid": "1 dan 1440 gacha butun son",
+    "salaryInvalid": "Butun son kiriting",
+    "validFromRequired": "Sanani kiriting",
+    "saved": "Jadval saqlandi",
+    "conflict": "Jadvalni boshqa xodim o'zgartirdi. Sahifa yangilandi, qayta saqlang"
   },
-  "dialog": {
-    "createTitle": "Yangi xodim",
-    "editTitle": "Tahrirlash: {{login}}",
-    "about": "Xodim haqida",
-    "name": "Ism",
-    "namePlaceholder": "Ism va familiya",
-    "role": "Rol",
-    "roleOff": "{{role}} (bo'lim o'chirilgan)",
-    "roles": {
-      "OPERATOR": "Operator (dona)",
-      "WHOLESALE_MANAGER": "Optom menejer",
-      "ADMIN": "Admin"
+  "daysOff": {
+    "title": "Dam olish kunlari",
+    "date": "Sana",
+    "pick": "Sanani tanlang",
+    "add": "Dam olish qo'shish",
+    "added": "{{date}} dam olish kuni",
+    "empty": "Dam olish kuni yo'q",
+    "cancel": "{{date}} ni bekor qilish",
+    "confirmCancel": "Bekor qilinsinmi?"
+  },
+  "dayOffSource": {
+    "WEEKLY": "Haftalik",
+    "SELF": "O'zi",
+    "BOT": "Bot",
+    "ADMIN": "Admin"
+  },
+  "zone": {
+    "title": "Davomat (do'kon IP/GPS)",
+    "current": "Hozirgi internet",
+    "inOffice": "Do'kon interneti",
+    "notOffice": "Do'kon interneti emas",
+    "networks": "Do'kon internetlari",
+    "youAreHere": "siz shu yerdasiz",
+    "removeNetwork": "{{ip}} ni o'chirish",
+    "confirmRemove": "O'chirilsinmi?",
+    "noNetworks": "Internet qo'shilmagan",
+    "networkLabel": "Nomi (ixtiyoriy)",
+    "addCurrent": "Hozirgi internetni qo'shish",
+    "networkAdded": "Internet qo'shildi",
+    "learnedToday": "Bugun o'rganilgan",
+    "reason": {
+      "TWO_COMPUTERS": "ikki kompyuter",
+      "GPS_CONFIRMED": "GPS tasdiqladi"
     },
-    "extension": "Ichki raqam",
-    "status": "Holat",
-    "active": "Faol",
-    "inactive": "O'chirilgan",
-    "phone": "Telefon",
-    "access": "CRM'ga kirish",
-    "login": "Login",
-    "loginPlaceholder": "masalan: dilnoza",
-    "password": "Parol",
-    "passwordMin": "Kamida 8 belgi",
-    "passwordKeep": "Bo'sh qoldirilsa o'zgarmaydi",
-    "generate": "Parol yaratish",
-    "cancel": "Bekor qilish",
-    "save": "Saqlash",
-    "created": "Xodim qo'shildi",
-    "updated": "Xodim saqlandi",
-    "errors": {
-      "name": "Ism kiriting (1–100 belgi)",
-      "role": "Rolni tanlang",
-      "extension": "Ichki raqam 1–20 belgi",
-      "phone": "Telefon xalqaro shaklda bo'lsin, masalan +998901234567",
-      "login": "Login 3–32 belgi, faqat lotin harf, raqam, . _ -",
-      "password": "Parol kamida 8 belgi"
-    }
+    "locations": "Do'kon joylashuvlari",
+    "onMap": "Xaritada ko'rish",
+    "removeLocation": "{{name}} ni o'chirish",
+    "noLocations": "Joy qo'shilmagan",
+    "addHere": "Turgan joyimni qo'shish",
+    "radius": "Qabul qilish masofasi",
+    "meters": "{{n}} m",
+    "locationName": "Joy nomi",
+    "nameRequired": "Nomini kiriting",
+    "gpsDenied": "Joylashuvni aniqlab bo'lmadi. Brauzerda joylashuvga ruxsat bering",
+    "locationAdded": "Joy qo'shildi"
+  },
+  "errors": {
+    "SCHEDULE_INVALID": "Tugash vaqti boshlanishdan keyin bo'lsin",
+    "SCHEDULE_USER_INVALID": "Bu xodimga jadval qo'yib bo'lmaydi",
+    "DAY_OFF_DATE_INVALID": "Bu sanani dam olish qilib bo'lmaydi",
+    "DAY_OFF_NOT_FOUND": "Dam olish kuni topilmadi",
+    "ATTENDANCE_NOT_TRACKED": "Bu xodim davomati kuzatilmaydi",
+    "ATTENDANCE_ZONE_NOT_CONFIGURED": "Admin hali do'kon internetini/joyini belgilamagan",
+    "ATTENDANCE_ALREADY_IN": "Bugun allaqachon “keldim” bosilgan",
+    "ATTENDANCE_NOT_IN": "Avval “Ishga keldim” bosing",
+    "ATTENDANCE_NOT_IN_ZONE": "Do'kon internetida emassiz. Telefonda joylashuvga ruxsat bering",
+    "ATTENDANCE_TOO_FAR": "Siz do'kondan uzoqdasiz ({{distance}} m)",
+    "ATTENDANCE_MARK_INVALID": "Davomat belgisi noto'g'ri",
+    "ATTENDANCE_MARK_NOT_FOUND": "Davomat belgisi topilmadi",
+    "ZONE_NETWORK_INVALID": "IP manzil aniqlanmadi",
+    "ZONE_LOCATION_NOT_FOUND": "Joy topilmadi",
+    "PAYROLL_MONTH_INVALID": "Oy noto'g'ri",
+    "PAYROLL_MONTH_NOT_STARTED": "Bu oy hali boshlanmagan",
+    "PAYROLL_USER_INVALID": "Bu xodimga oylik amali qilib bo'lmaydi",
+    "PAYROLL_FINE_NOT_FOUND": "Jarima topilmadi",
+    "PAYROLL_CLOSURE_NOT_FOUND": "Yopilgan oy topilmadi"
   }
 }
