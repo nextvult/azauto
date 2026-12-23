@@ -17,6 +17,7 @@ import { MessageList } from './components/MessageList';
 import { getLocalDraft, type ReplyRef } from './draftStore';
 import { flattenMessages, type MessagesData } from './messageCache';
 import { takeReadSlot } from './readThrottle';
+import { ChatTranscriberContext } from './slots';
 import {
   dropOptimistic,
   failOptimistic,
@@ -411,18 +412,20 @@ function ChatBody({
         dealActions={dealActions}
         embedded={embedded}
       />
-      <MessageList
-        clientId={clientId}
-        lastReadAt={lastReadAt}
-        myUserId={me}
-        timeZone={settings.timeZone}
-        locale={locale}
-        uncertainMs={settings.uncertainMs}
-        onNewInbound={requestRead}
-        onReply={onReply}
-        onForward={setForwarding}
-        onRetry={onRetry}
-      />
+      <ChatTranscriberContext value={detail.compose.transcriber.available}>
+        <MessageList
+          clientId={clientId}
+          lastReadAt={lastReadAt}
+          myUserId={me}
+          timeZone={settings.timeZone}
+          locale={locale}
+          uncertainMs={settings.uncertainMs}
+          onNewInbound={requestRead}
+          onReply={onReply}
+          onForward={setForwarding}
+          onRetry={onRetry}
+        />
+      </ChatTranscriberContext>
       <p className="chat-presence">
         <PresenceBadge viewers={presence.viewers} typers={presence.typers} variant="full" />
       </p>

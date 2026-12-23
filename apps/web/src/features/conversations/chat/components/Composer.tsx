@@ -1,5 +1,6 @@
 import type { ComposeMode } from '@azauto/shared';
 import {
+  createElement,
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
@@ -21,6 +22,7 @@ import { Button, Input, Menu, Spinner, Textarea, toast } from '@/ui';
 import { channelIcon } from '../../iconNames';
 import { Icon, type IconName } from '../../icons';
 import { clearLocalDraft, getLocalDraft, setLocalDraft, type ReplyRef } from '../draftStore';
+import { useChatComposerTools } from '../slots';
 import {
   useDraftSaver,
   useQuickReplies,
@@ -144,6 +146,8 @@ export function Composer({ ref, ...p }: Props) {
   const canReadUsers = usePermission('users.read');
   const canStaff = canReadBasic || canReadUsers;
   const { compose } = p.detail;
+  // 9-modul AI tugmalari ✨ 📝 🔎 (2.15.1): faqat `compose.ai.available` bo'lsa (slot, `slots.ts`).
+  const AiTools = useChatComposerTools();
   const modeOptions = MODES.filter((m) => m.mode !== 'ADMIN_NOTE' || canAdminNotes);
   const { toolbarRef, modesRef, compact } = useCompactModes(`${locale}:${modeOptions.length}`);
 
@@ -422,6 +426,12 @@ export function Composer({ ref, ...p }: Props) {
     p.setTyping(false);
   };
 
+  // AI taklifi (✨) maydonga qo'yiladi — yuborilmaydi (2.15.1).
+  const setTextFromAi = (v: string) => {
+    setText(v);
+    setCaret(v.length);
+  };
+
   const onChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     const v = e.target.value;
     setText(v);
@@ -688,6 +698,15 @@ export function Composer({ ref, ...p }: Props) {
           >
             /
           </Button>
+          {AiTools &&
+            compose.ai.available &&
+            mode === 'MESSAGE' &&
+            createElement(AiTools, {
+              clientId: p.clientId,
+              targetKey: target?.key ?? null,
+              text,
+              onText: setTextFromAi,
+            })}
           {/* Sig'masa (C-03) yorliqlar yashirinadi va faqat ikonka qoladi: matn ekran o'quvchi va
               testlar uchun nom bo'lib qoladi, `title` sichqoncha ostida ko'rsatadi. */}
           <div ref={modesRef} role="group" aria-label={t('mode.label')} className="chat-modes">

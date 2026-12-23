@@ -16,7 +16,13 @@ export type ClientCardSlotName =
   /** Manba 6.6 / 6.10: xaridlar va takliflar — 4-modul. */
   | 'orders'
   /** Manba 6.1: sarlavhadagi qo'shimcha tugmalar («Prays», «Tovarlar», «+ Buyurtma»). */
-  | 'headerActions';
+  | 'headerActions'
+  /** tz/08 6.7: «Avtomatika» bloki (admin, `automation.read`) — 6-modul. */
+  | 'automation'
+  /** tz/10 8.3.1: optom mijozning do'kon hisobi («Do'kon» tabida) — 8-modul. */
+  | 'shopAccount'
+  /** Manba 06-1.5, tz/11 9.10.5–9.10.6: sarlavhada qo'ng'iroq va «Qo'ng'iroq natijasi» — 9-modul. */
+  | 'telephony';
 
 export type ClientCardSlotProps = {
   clientId: string;

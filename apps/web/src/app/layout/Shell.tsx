@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, ScrollRestoration, useMatches, useNavigation } from 'react-router';
-import { NavBadgesSync } from '@/app/layout/featureSlots';
+import { NavBadgesSync, RingingSlot } from '@/app/layout/featureSlots';
 import { RouteGuards, SegmentListRedirect } from '@/app/guards/RouteGuards';
 import { Banners } from '@/app/layout/Banners';
 import { GlobalFetchIndicator } from '@/app/layout/GlobalFetchIndicator';
@@ -119,6 +119,10 @@ export function Shell(): ReactNode {
       {/* Menyu sanoqlari manbai (`GET /badges`, 3.19) — ko'rinmaydi. */}
       <Suspense fallback={null}>
         <NavBadgesSync />
+      </Suspense>
+      {/* Kiruvchi qo'ng'iroq oynachasi (9.10.3) — jiringlash bo'lsagina ko'rinadi. */}
+      <Suspense fallback={null}>
+        <RingingSlot />
       </Suspense>
       {account && (
         <Suspense fallback={null}>

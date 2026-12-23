@@ -356,7 +356,12 @@ function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: 
       case 'vehicles':
         return <VehiclesTab card={card} />;
       case 'shop':
-        return <ShopTab card={card} {...formProps} />;
+        return (
+          <>
+            <ShopTab card={card} {...formProps} />
+            <ClientCardSlot name="shopAccount" {...slotProps} />
+          </>
+        );
       case 'purchases':
         return <PurchasesTab card={card} />;
       case 'complaints':
@@ -431,6 +436,7 @@ function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: 
             <ClientsIcon name="search" />
             {t('request.short')}
           </Button>
+          <ClientCardSlot name="telephony" {...slotProps} />
           <ClientCardSlot name="headerActions" {...slotProps} />
           {isMobile && (
             <Button
@@ -497,6 +503,7 @@ function CardView({ card, defs, onClose, onMoved, tab: routeTab, onTabChange }: 
               <Tabs items={tabs} value={current} onChange={setTab} label={t('tab.label')}>
                 {panel(current)}
               </Tabs>
+              <ClientCardSlot name="automation" {...slotProps} />
             </div>
           </div>
         )}

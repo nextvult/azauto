@@ -1,0 +1,170 @@
+/* 9-modul sozlama bo'limlari: kartochka va forma — sozlamalar umumiy qolipi (`settings.css`). Faqat tokenlar. */
+.int-actions,
+.settings-field.int-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.int-row-actions {
+  display: inline-flex;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.int-error,
+.int-ok {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+.int-error {
+  color: var(--color-danger);
+}
+.int-ok {
+  color: var(--color-success);
+}
+.settings-card__body > .int-error,
+.settings-card__body > .int-ok,
+.settings-card__body > .int-actions {
+  padding: var(--space-3) var(--space-4);
+}
+.int-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space-3);
+}
+.int-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.int-metric__label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+.int-metric__value {
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.int-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}
+.int-picks > legend {
+  margin-bottom: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+.int-fieldmap {
+  display: grid;
+  gap: var(--space-1);
+}
+.int-fieldmap__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.int-code {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-lg);
+  letter-spacing: 0.2em;
+}
+.int-score[data-tone='good'] {
+  color: var(--color-success);
+}
+.int-score[data-tone='low'] {
+  color: var(--color-danger);
+}
+.int-list {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+.int-line {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+/* --- Chat va qo'ng'iroq (9.10.3, 9.11, 9.12.6, 9.13) --- */
+.int-ai-tools {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+.int-pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.int-muted {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+.int-assist {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+.int-analysis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.int-transcript > summary {
+  cursor: pointer;
+  font-weight: var(--font-weight-medium);
+}
+.int-eval {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+.int-eval dt {
+  color: var(--color-text-secondary);
+}
+.int-eval dd {
+  margin: 0;
+}
+.int-ringing {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-banner);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 280px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-pop);
+}
+.int-ringing__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+}
+.int-ringing__name,
+.int-ringing__phone {
+  margin: 0;
+}
+.int-ringing__name {
+  font-weight: var(--font-weight-medium);
+}
+.int-ringing__phone {
+  font-variant-numeric: tabular-nums;
+}

@@ -14,6 +14,27 @@ export const NotificationsSlot = lazy(async () => {
   return { default: m.NotificationsPanel };
 });
 
+/**
+ * `TopBar.slots.systemStatus`: tizim holati belgisi (manba 01: 3.2, faqat `monitor.read`, faqat
+ * muammo bo'lsa) — `GET /system/status/summary`, bosilsa `/settings/system`.
+ */
+export const SystemStatusSlot = lazy(async () => {
+  const m = await import('@/features/settings/components/SystemStatusBadge');
+  return { default: m.SystemStatusBadge };
+});
+
+/**
+ * Kiruvchi qo'ng'iroq oynachasi (manba 06-1.2, tz/11 9.10.3, F.6.2 `telephony.ringing`): ekran
+ * pastida, faqat jiringlayotgan qo'ng'iroq bo'lsa chiziladi. Ro'yxatni 9-modul realtime to'ldiradi.
+ */
+export const RingingSlot = lazy(async () => {
+  const [m] = await Promise.all([
+    import('@/features/integrations/chat/RingingPopup'),
+    loadNamespaces(['integrations']).catch(() => undefined),
+  ]);
+  return { default: m.RingingPopup };
+});
+
 /** Menyu sanoqlari manbai (3.19): bitta `GET /badges` → `app/navBadges.ts`. */
 const BadgesSource = lazy(async () => {
   const m = await import('@/features/notifications');

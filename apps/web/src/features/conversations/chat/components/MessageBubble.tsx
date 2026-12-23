@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { createElement, memo, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { formatDate } from '@/lib/format';
@@ -7,6 +7,7 @@ import { Button, Menu, toast, type MenuItem } from '@/ui';
 import { channelIcon } from '../../iconNames';
 import { Icon, type IconName } from '../../icons';
 import type { MessageFile } from '../../types';
+import { ChatTranscriberContext, useChatMessageExtra } from '../slots';
 import type { ChatMessage } from '../types';
 import { safeFileUrl } from '@/lib/safeUrl';
 import { bubbleKind, formatBytes, messageSnippet, toMessageFile } from '../utils';
@@ -173,6 +174,13 @@ function Body({ m, locale }: { m: ChatMessage; locale: string }) {
   return <>{parts}</>;
 }
 
+/** 9-modul sloti (`slots.ts`): ovozli xabar/qo'ng'iroq ostidagi o'girish, tahlil va baho. */
+function MessageExtra({ m }: { m: ChatMessage }) {
+  const Extra = useChatMessageExtra();
+  const transcriberAvailable = useContext(ChatTranscriberContext);
+  return Extra ? createElement(Extra, { message: m, transcriberAvailable }) : null;
+}
+
 function authorLabel(m: ChatMessage, t: TFunction<'chat'>): string | null {
   switch (m.authorType) {
     case 'USER':
@@ -331,6 +339,7 @@ function BubbleImpl(p: Props) {
         </Button>
       )}
       <Body m={m} locale={p.locale} />
+      {!m.local && <MessageExtra m={m} />}
       {m.warnings.length > 0 && (
         <ul className="chat-warnings">
           {m.warnings.map((w) => (

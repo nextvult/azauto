@@ -1,4 +1,5 @@
 import { Router, type RequestHandler } from 'express';
+import { APK_APPS } from '@azauto/shared';
 import { z } from 'zod';
 import { metaOf } from '../../../lib/actor.js';
 import { AppError } from '../../../lib/errors.js';
@@ -12,11 +13,11 @@ import { readMultipartFile } from './recording.js';
 
 /**
  * Ilova APK fayllari (9.10.4, 9.19): `files` servisida `purpose = APK`, ochiq havola emas.
- * `:app` — ilova nomi (`telephony` — SIM ilova, `crm` — Android CRM qobig'i).
+ * `:app` — ilova nomi (9.19, 9.23): `sim-phone` — SIM ilova, `crm-shell` — Android CRM qobig'i.
  */
 
 const APK_MAX_BYTES = 200 * 1024 * 1024;
-const appParams = z.object({ app: z.enum(['telephony', 'crm']) });
+const appParams = z.object({ app: z.enum(APK_APPS) });
 const h = (fn: RequestHandler): RequestHandler => fn;
 
 async function latestApk(app: string) {
@@ -62,7 +63,7 @@ apkRouter.get(
   '/app/apk',
   requirePermission('telephony.devices.manage'),
   h(async (req, res) => {
-    const f = await latestApk('telephony');
+    const f = await latestApk('sim-phone');
     if (!f) throw new AppError('TEL_APK_NOT_BUILT');
     res.json({
       name: f.originalName,

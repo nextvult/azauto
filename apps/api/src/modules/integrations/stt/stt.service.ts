@@ -64,6 +64,10 @@ export async function sttBalance(): Promise<{
   credits: number | null;
   minutes: number | null;
   balanceSetAt: string | null;
+  /** Admin kiritgan balans (manba 4.20 «kiritilgan balans»). */
+  setCredits: number | null;
+  /** Kiritilgandan beri sarf (manba 4.20 «shundan beri sarflangani»). */
+  spentCredits: number | null;
 }> {
   const row = await prisma.integration.findFirst({
     where: { kind: 'STT_AISHA', deletedAt: null },
@@ -71,18 +75,32 @@ export async function sttBalance(): Promise<{
   });
   const price = await getSetting('stt.pricePerMinute');
   const c = row ? config<{ balanceCredits?: number; balanceSetAt?: string }>(row) : {};
-  if (c.balanceCredits === undefined || !c.balanceSetAt || price === null) {
-    return { credits: null, minutes: null, balanceSetAt: c.balanceSetAt ?? null };
+  const setCredits = c.balanceCredits ?? null;
+  if (setCredits === null || !c.balanceSetAt) {
+    return {
+      credits: null,
+      minutes: null,
+      balanceSetAt: c.balanceSetAt ?? null,
+      setCredits,
+      spentCredits: null,
+    };
   }
   const spent = await prisma.transcript.aggregate({
     _sum: { credits: true },
     where: { completedAt: { gte: new Date(c.balanceSetAt) } },
   });
-  const credits = c.balanceCredits - Number(spent._sum.credits ?? 0);
+  const spentCredits = Number(spent._sum.credits ?? 0);
+  // 1 daqiqa narxi kiritilmaguncha balans hisobi o'chiq (9.26 `stt.pricePerMinute = null`).
+  if (price === null) {
+    return { credits: null, minutes: null, balanceSetAt: c.balanceSetAt, setCredits, spentCredits };
+  }
+  const credits = setCredits - spentCredits;
   return {
     credits,
     minutes: price > 0 ? Math.floor(credits / price) : null,
     balanceSetAt: c.balanceSetAt,
+    setCredits,
+    spentCredits,
   };
 }
 
@@ -348,7 +366,7 @@ export async function sttStatus(now = new Date()) {
   const [month, today, row] = await Promise.all([
     prisma.transcript.aggregate({
       _count: true,
-      _sum: { billedSec: true },
+      _sum: { billedSec: true, credits: true },
       where: { completedAt: { gte: monthStart }, status: 'DONE' },
     }),
     prisma.transcript.aggregate({
@@ -362,6 +380,7 @@ export async function sttStatus(now = new Date()) {
     status: row?.status ?? null,
     monthCount: month._count,
     monthMinutes: Math.round((month._sum.billedSec ?? 0) / 60),
+    monthCredits: Number(month._sum.credits ?? 0),
     todayMinutes: Math.round((today._sum.billedSec ?? 0) / 60),
     balance: await sttBalance(),
   };

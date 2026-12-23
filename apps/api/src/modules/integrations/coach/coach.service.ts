@@ -413,7 +413,16 @@ export async function monthlySummary(month: string, userIds: string[] | null) {
     r.messages = Number(r.messages) + (m.messages ?? 0);
     r.salesCount = Number(r.salesCount) + (m.salesCount ?? 0);
   }
-  return { month, items: [...rows.values()] };
+  // Sahifada xodim nomi (manba 4.22 «xodim» ustuni): alohida `GET /users` so'rovisiz.
+  const users = await prisma.user.findMany({
+    where: { id: { in: [...rows.keys()] } },
+    select: { id: true, name: true },
+  });
+  const names = new Map(users.map((u) => [u.id, u.name]));
+  return {
+    month,
+    items: [...rows.values()].map((r) => ({ ...r, name: names.get(String(r.userId)) ?? null })),
+  };
 }
 
 /** `COACH_MONTHLY_MISTAKES`, Redis'da 6 soat. */
