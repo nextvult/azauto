@@ -196,10 +196,14 @@ main[tabindex='-1']:focus {
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  transition:
-    background-color var(--duration-fast) var(--ease),
-    border-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
+  box-shadow: var(--btn-shadow, 0 0 #0000);
+  transition-property: background-color, border-color, color, box-shadow, transform;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease);
+}
+/* Fokus: halqa + yumshoq glow, silliq paydo bo'ladi (transition yuqorida) */
+:is(.ui-button, .ui-icon-button):focus-visible {
+  box-shadow: var(--btn-shadow, 0 0 #0000), var(--focus-glow);
 }
 /* Klassiz tugmalar: nol aniqlik — har qanday feature uslubi ustun. */
 :where(button:not([class])) {
@@ -218,7 +222,12 @@ a.ui-button {
 .ui-menu > button:active {
   background: var(--color-surface-3);
 }
+/* Bosilganda nozik «botish» (B6) */
+:is(.ui-button, .ui-icon-button, .ui-menu > button):active:not(:disabled) {
+  transform: scale(0.97);
+}
 .ui-button[data-variant='primary'] {
+  --btn-shadow: var(--button-hl), var(--shadow-xs);
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-on-accent);
@@ -229,7 +238,6 @@ a.ui-button {
 }
 .ui-button[data-variant='primary']:active:not(:disabled) {
   background: var(--color-accent-hover);
-  transform: translateY(0.5px);
 }
 .ui-button[data-variant='danger'] {
   background: var(--color-danger-solid);

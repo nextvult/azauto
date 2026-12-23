@@ -30,6 +30,7 @@ export { Menu, type MenuProps, type MenuItem } from './Menu';
 export { Segmented, type SegmentedProps, type SegmentedOption } from './Segmented';
 export { FilterBar, type FilterBarProps } from './FilterBar';
 export { Card, type CardProps } from './Card';
+export { CountUp, type CountUpProps } from './CountUp';
 export { Avatar, type AvatarProps } from './Avatar';
 export { avatarInitials } from './avatarInitials';
 export { ListRow, type ListRowProps } from './ListRow';

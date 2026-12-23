@@ -5,6 +5,7 @@
  */
 import './blocks.css';
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useIndicator } from './useIndicator';
 
 export type SegmentedOption<V extends string = string> = {
   value: V;
@@ -39,6 +40,8 @@ export function Segmented<V extends string>({
 }: SegmentedProps<V>) {
   const refs = useRef(new Map<V, HTMLButtonElement>());
   const enabled = options.filter((o) => !o.disabled);
+  // Tanlangan «thumb» — bitta element, tanlov tomon suriladi (B6)
+  const groupRef = useIndicator<HTMLDivElement>('[aria-checked="true"]', value);
   // Tanlangan variant yo'q/o'chiq bo'lsa ham guruhga Tab bilan kirish mumkin bo'lsin
   const focusable = enabled.some((o) => o.value === value) ? value : enabled[0]?.value;
 
@@ -60,6 +63,7 @@ export function Segmented<V extends string>({
 
   return (
     <div
+      ref={groupRef}
       role="radiogroup"
       aria-label={label}
       className={className ? `ui-segmented ${className}` : 'ui-segmented'}

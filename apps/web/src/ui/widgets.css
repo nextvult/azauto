@@ -1,5 +1,5 @@
 /*
- * ui/ o'ramlarining ilova ichidagi qismi (Dialog, Menu, Tabs, Segmented, Table, Badge, Toast, Skeleton,
+ * ui/ o'ramlarining ilova ichidagi qismi (Dialog, Menu, Table, Badge, Toast, Skeleton,
  * Card, FilterBar, Avatar, ListRow, sahifa bloklari). base.css dan ajratilgan: ochiq forma (`/f/:slug`,
  * CSS byudjeti 8 KB) bularni ishlatmaydi. Faqat asosiy ilova yuklaydi (`app/layout/Shell.tsx`,
  * `AuthLayout`). Qiymatlar faqat tokens.css dan; spetsifikatsiya — docs/dizayn-tizimi.md §4.
@@ -15,8 +15,16 @@
   display: grid;
   place-items: center;
   padding: var(--space-5);
+}
+/* Fon alohida qatlam: faqat u so'nib chiqadi (oyna/varaq o'zi shaffof bo'lib ko'rinmaydi) */
+.ui-dialog-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--color-overlay);
-  animation: ui-fade-in var(--duration-slow) var(--ease);
+  backdrop-filter: blur(var(--overlay-blur));
+  animation: ui-fade-in var(--duration-enter) var(--ease);
 }
 .ui-dialog {
   display: flex;
@@ -30,7 +38,7 @@
   border: 1px solid var(--color-border-pop);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-modal);
-  animation: ui-dialog-in var(--duration-slow) var(--ease);
+  animation: ui-dialog-in var(--duration-enter) var(--ease);
 }
 .ui-dialog[data-size='sm'] {
   max-width: 400px;
@@ -112,12 +120,11 @@
   border: 0;
   border-left: 1px solid var(--color-border-pop);
   border-radius: 0;
-  animation-name: ui-drawer-in;
+  animation: ui-drawer-in var(--duration-enter) var(--ease-spring);
 }
 @keyframes ui-drawer-in {
   from {
-    opacity: 0.6;
-    transform: translateX(24px);
+    transform: translateX(100%);
   }
 }
 @keyframes ui-fade-in {
@@ -128,7 +135,7 @@
 @keyframes ui-dialog-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.985);
+    transform: translateY(4px) scale(0.97);
   }
 }
 
@@ -159,6 +166,7 @@
   border: 1px solid var(--color-border-pop);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-pop);
+  transform-origin: var(--pop-origin, right top);
   animation: ui-pop-in var(--duration) var(--ease);
 }
 [data-theme='dark'] .ui-menu-list {
@@ -240,96 +248,14 @@
   padding-inline-start: var(--space-3);
   color: var(--color-accent-text);
 }
+/* Popover/menyu: trigger tomondan 4 px siljib + fade (`--pop-y`: tepaga ochilsa +4 px, placement.ts) */
 @keyframes ui-pop-in {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(var(--pop-y, -4px)) scale(0.98);
   }
 }
 
-/* =====================================================================
-   TABLAR — bitta ko'rinish: pastki chiziqli (§4.6). Ichki almashtirgich — `Segmented`.
-   ===================================================================== */
-/* Chiziq butun kenglikda (PageTabs bilan bir xil), tablar qatori sahifa kengligi bo'ylab */
-.ui-tabs {
-  width: 100%;
-  min-width: 0;
-}
-.ui-tabs:not(:has(> [role='tabpanel'])) {
-  margin-bottom: var(--space-3);
-}
-.ui-tabs [role='tablist'] {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-4-5);
-  border-bottom: 1px solid var(--color-border);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.ui-tabs [role='tab'] {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-1-5);
-  min-height: max(40px, var(--touch-target));
-  padding: 0 2px;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease);
-}
-.ui-tabs [role='tab']::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--color-accent);
-  transform: scaleX(0);
-  transition: transform var(--duration) var(--ease);
-}
-.ui-tabs [role='tab']:hover {
-  color: var(--color-text);
-}
-.ui-tabs [role='tab']:focus-visible {
-  outline-offset: -2px;
-  border-radius: var(--radius-sm);
-}
-.ui-tabs [role='tab'][aria-selected='true'] {
-  color: var(--color-text);
-  font-weight: var(--font-weight-bold);
-}
-[data-theme='dark'] .ui-tabs [role='tab']::after {
-  background: var(--color-accent-text);
-}
-.ui-tabs [role='tab'][aria-selected='true']::after {
-  transform: scaleX(1);
-}
-.ui-tabs [role='tab']:disabled {
-  color: var(--color-text-muted);
-  cursor: not-allowed;
-}
-/* Tab sanog'i: nomdan keyin kulrang raqam (badge emas); shoshilinch — qizil raqam */
-.ui-tab-badge {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  font-variant-numeric: tabular-nums;
-}
-.ui-tab-badge[data-tone='attention'] {
-  color: var(--color-attention-text);
-  font-weight: var(--font-weight-bold);
-}
-.ui-tabs [role='tabpanel'] {
-  padding-top: var(--space-4);
-}
 /* =====================================================================
    JADVAL — kartasiz sirt, sarlavha foni yo'q, qator 40 px (zich 36), raqam ustuni o'ngda
    ===================================================================== */
@@ -341,6 +267,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
+  box-shadow: var(--surface-hl);
 }
 .ui-table-scroll:focus-visible {
   outline-offset: 0;
@@ -511,7 +438,14 @@
   box-shadow: var(--shadow-pop);
   font-size: var(--font-size-control);
   pointer-events: auto;
-  animation: ui-rise var(--duration-slow) var(--ease);
+  animation: ui-toast-in var(--duration-enter) var(--ease-spring);
+}
+/* Kompyuterda o'ngdan, telefonda pastdan (mobile.css: --toast-x/-y) */
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--toast-x, 24px), var(--toast-y, 0));
+  }
 }
 [data-theme='dark'] .ui-toast {
   background: var(--color-surface-3);
@@ -611,7 +545,7 @@
   inset: 0;
   background: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent);
   transform: translateX(-100%);
-  animation: ui-shimmer 1.2s infinite;
+  animation: ui-shimmer 1.4s ease-in-out infinite;
 }
 /* Skelet kichik kechikish bilan chiqadi: ma'lumot ~120 ms da kelsa, skelet umuman miltillamaydi. */
 .ui-skeleton-group {
@@ -674,23 +608,23 @@
 :is(.ui-dialog-overlay, .ui-menu-list, .ui-toast)[data-state='closed'],
 [data-state='closed'] > .ui-dialog {
   transition:
-    opacity var(--duration-fast) var(--ease-exit),
-    transform var(--duration-fast) var(--ease-exit);
+    opacity var(--duration-exit) var(--ease-exit),
+    transform var(--duration-exit) var(--ease-exit);
 }
 :is(.ui-dialog-overlay, .ui-menu-list, .ui-toast)[data-state='closed'] {
   opacity: 0;
 }
 [data-state='closed'] > .ui-dialog {
-  transform: translateY(8px) scale(0.985);
+  transform: translateY(4px) scale(0.97);
 }
 [data-state='closed'] > .ui-dialog[data-placement='right'] {
-  transform: translateX(24px);
+  transform: translateX(100%);
 }
 .ui-menu-list[data-state='closed'] {
-  transform: translateY(-4px);
+  transform: translateY(var(--pop-y, -4px)) scale(0.98);
 }
 .ui-toast[data-state='closed'] {
-  transform: translateX(16px);
+  transform: translate(var(--toast-x, 24px), var(--toast-y, 0));
 }
 /* Mazmun paydo bo'lishi (<Reveal>, `ui-reveal`); ro'yxatda `ui-stagger` — 10 qatorgacha ketma-ket.
    `backwards` (both EMAS): animatsiya tugagach transform/opacity qolmaydi. `both` da `transform` qolib,

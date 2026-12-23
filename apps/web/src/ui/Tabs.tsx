@@ -1,5 +1,7 @@
 /** Tablar (WAI-ARIA tabs): ←/→ bilan o'tish, tanlangan tab `aria-selected`. */
+import './layout.css';
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useIndicator } from './useIndicator';
 
 export type TabItem<V extends string = string> = {
   value: V;
@@ -25,6 +27,8 @@ export function Tabs<V extends string>({ items, value, onChange, label, children
   const base = useId();
   const refs = useRef(new Map<V, HTMLButtonElement>());
   const enabled = items.filter((i) => !i.disabled);
+  // Pastki chiziq — bitta indikator, tanlangan tab tomon suriladi (B6)
+  const listRef = useIndicator<HTMLDivElement>('[aria-selected="true"]', value, { fade: true });
 
   const onKeyDown = (e: KeyboardEvent) => {
     const idx = enabled.findIndex((i) => i.value === value);
@@ -43,7 +47,7 @@ export function Tabs<V extends string>({ items, value, onChange, label, children
 
   return (
     <div className="ui-tabs">
-      <div role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+      <div ref={listRef} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
         {items.map((item) => {
           const selected = item.value === value;
           return (

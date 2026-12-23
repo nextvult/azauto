@@ -100,7 +100,21 @@
   width: 56px;
   height: 28px;
   border-radius: var(--radius-full);
-  transition: background-color var(--duration-fast) var(--ease);
+  isolation: isolate;
+}
+/* Faol pill: kengayib paydo bo'ladi (B6) */
+.tabbar__icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-accent-soft);
+  opacity: 0;
+  transform: scaleX(0.5);
+  transition:
+    opacity var(--duration-fast) var(--ease),
+    transform var(--duration-enter) var(--ease-spring);
 }
 .tabbar__icon .shell-icon {
   width: 22px;
@@ -116,8 +130,20 @@
 }
 .tabbar__tab[aria-current='page'] .tabbar__icon,
 .tabbar__tab[data-active] .tabbar__icon {
-  background: var(--color-accent-soft);
   color: var(--color-accent-text);
+}
+:is(.tabbar__tab[aria-current='page'], .tabbar__tab[data-active]) .tabbar__icon::before {
+  opacity: 1;
+  transform: none;
+}
+/* Tanlanganda ikonka yumshoq «kiradi» (faqat scale 0.92 → 1, sakrashsiz) */
+:is(.tabbar__tab[aria-current='page'], .tabbar__tab[data-active]) .shell-icon {
+  animation: tabbar-icon-in var(--duration-enter) var(--ease-spring);
+}
+@keyframes tabbar-icon-in {
+  from {
+    transform: scale(0.92);
+  }
 }
 .tabbar__label {
   max-width: 100%;

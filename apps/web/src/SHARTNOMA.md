@@ -465,9 +465,12 @@ Marshrut `handle.nav.badgeKey` (masalan `tasksOverdue`, `conversationsUnread`, `
 - **Mazmun kelganda:** `<Reveal>` (opacity + 8 px, 200 ms, faqat mount'da); qisqa ro'yxatda `<Reveal as="ul" stagger>` (10 tagacha). Virtual ro'yxatga stagger qo'yilmaydi.
 - **Filtr/tab/sahifa almashganda:** ro'yxat query'sida `placeholderData: keepPreviousData` + `<Refreshing busy={q.isPlaceholderData}>`. `isFetching` bo'yicha spinner/xiralashtirish YO'Q (jonli yangilanish, oynaga qaytish). Detal (`:id`) query'ga `keepPreviousData` qo'yilmaydi.
 - **Oyna/menyu/toast:** `<Dialog open={x}>` doim chizilsin (`{x && <Dialog/>}` emas) — chiqish animatsiyasi `usePresence` bilan; o'z panelingiz uchun `usePresence(open)` → `data-state="closed"` + `inert`. Testda va reduced-motion'da chiqish darhol.
-- **Tokenlar:** `--duration-fast|--duration|--duration-slow`, `--ease` (kirish), `--ease-exit` (chiqish), `--stagger-step`. Faqat `opacity`/`transform`.
+- **Tokenlar:** `--duration-fast|--duration|--duration-slow|--duration-enter` (oyna, varaq, drawer, indikator) `|--duration-exit` (yopilish, `EXIT_MS`), `--ease` (= `--ease-out`, kirish), `--ease-spring` (varaq/drawer/indikator), `--ease-exit` (chiqish), `--stagger-step`. Faqat `opacity`/`transform`; `prefers-reduced-motion` — base.css'dagi bitta umumiy qoida.
+- **B6 effektlar (ui/ o'zi qiladi, feature'dan hech narsa kerak emas):** `Tabs`/`PageTabs` chizig'i va `Segmented` «thumb»i — bitta indikator, tanlov tomon suriladi (`ui/useIndicator`); telefonda aylanadigan tab qatori chetida so'nish; tugma bosilganda `scale(0.97)`, fokusda glow (`--focus-glow`); oyna fonida yengil blur; telefonda varaq/drawer «prujina» bilan; toast stek bo'lib suriladi; qorong'ida sirtlarda 1 px ichki yorug'lik (`--surface-hl`).
+- **Bosiladigan karta:** `<Card interactive>` — hover'da 1 px ko'tariladi, soya chuqurlashadi. Havola ichidagi `StatCard` (`<Link><StatCard/></Link>`) ham shunday.
+- **KPI raqami:** `<CountUp value={n} format={fmt} />` — birinchi ko'rinishda 0 dan ~600 ms sanaydi; test va reduced-motion'da darhol yakuniy qiymat.
 - **Marshrut:** Shell o'tishda eski sahifani qoldiradi + tepada chiziq; yangi sahifa fade bilan kiradi; menyu bandlari hover/focus/touch va bo'sh vaqtda oldindan yuklanadi (`app/layout/navPreload.ts`, ixtiyoriy `handle.prefetch(qc)`).
-- **CSS:** `ui/base.css` — ochiq forma ham yuklaydigan asos; `ui/widgets.css` — faqat ilova (Dialog, Menu, Tabs, Table, Badge, Toast, Skeleton, sahifa bloklari, harakat).
+- **CSS:** `ui/base.css` — ochiq forma ham yuklaydigan asos; `ui/widgets.css` — faqat ilova (Dialog, Menu, Table, Badge, Toast, Skeleton, sahifa bloklari, harakat); `ui/layout.css` (lazy) — `PageTabs`, `Tabs`, `Section`, `StatCard`, `Card interactive`.
 
 ## Feature qo'shish tartibi (F7 va keyingilar)
 

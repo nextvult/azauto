@@ -7,8 +7,8 @@
  */
 import { useEffect, useState } from 'react';
 
-/** `--duration-fast` (tokens.css) bilan teng. */
-export const EXIT_MS = 120;
+/** `--duration-exit` (tokens.css) bilan teng. */
+export const EXIT_MS = 140;
 
 let exitOverride: boolean | null = null;
 /** Faqat testlar uchun: chiqish animatsiyasini majburan yoqish/o'chirish (`null` — standart). */

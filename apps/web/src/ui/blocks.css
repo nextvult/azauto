@@ -8,6 +8,8 @@
    SEGMENTED — ko'rinish almashtirgich (radiogroup, §4.7)
    ===================================================================== */
 .ui-segmented {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: var(--space-0-5);
@@ -20,6 +22,8 @@
   scrollbar-width: none;
 }
 .ui-segmented__item {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -62,6 +66,32 @@
 }
 .ui-segmented__item:focus-visible {
   outline-offset: -2px;
+}
+/* «Thumb» — bitta element tanlov tomon suriladi (ui/useIndicator; kenglik ham — radius buzilmasin) */
+.ui-segmented[data-ind]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  z-index: 0;
+  width: calc(var(--ind-w) * 1px);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-xs);
+  transform: translateX(var(--ind-x));
+}
+.ui-segmented[data-ind='on']::after {
+  transition: var(--duration-enter) var(--ease-spring);
+  transition-property: transform, width;
+}
+[data-theme='dark'] .ui-segmented[data-ind]::after {
+  background: var(--color-surface-3);
+  box-shadow: var(--surface-hl);
+}
+.ui-segmented[data-ind] > [aria-checked='true'] {
+  background: transparent;
+  box-shadow: none;
 }
 .ui-segmented__item:disabled {
   color: var(--color-text-muted);

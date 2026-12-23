@@ -4,7 +4,7 @@ import { Banners } from '@/app/layout/Banners';
 import { preloadWhenIdle } from '@/app/layout/navPreload';
 import { getNavItems, HOME_PATH } from '@/app/router';
 import { useDocumentMeta, useRouteTitle } from '@/app/useDocumentMeta';
-// ui/ ning ilova-ichki qismi (Dialog, Menu, Tabs, Table, Toast, Skeleton, harakat) — ochiq forma
+// ui/ ning ilova-ichki qismi (Dialog, Menu, Table, Toast, Skeleton, harakat) — ochiq forma
 // yuklamaydi (CSS byudjeti 8 KB). shell.css dan OLDIN: bir CSS faylda, qobiq qoidalari ustun.
 import '@/ui/widgets.css';
 import './shell.css';

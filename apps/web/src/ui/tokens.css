@@ -76,13 +76,19 @@
   --z-dialog: 300;
   --z-toast: 400;
 
-  /* Harakat (≤ 200 ms; prefers-reduced-motion base.css'da o'chiriladi). Faqat opacity/transform.
-     fast — hover, chiqish (ui/presence.ts EXIT_MS bilan teng); oddiy — menyu, tab; slow — oyna,
-     mazmun paydo bo'lishi. --ease — kirish (sekinlashadi), --ease-exit — chiqish (tezlashadi). */
+  /* Harakat (B6; prefers-reduced-motion — base.css'dagi BITTA umumiy qoida). Faqat opacity/transform.
+     fast — hover, bosish; oddiy — menyu, tab; slow — mazmun; enter — oyna, varaq, drawer;
+     exit — yopilish (kirishdan tezroq; ui/presence.ts EXIT_MS bilan teng).
+     --ease (= --ease-out) — kirish, yumshoq sekinlashadi; --ease-spring — varaq/drawer/indikator
+     («prujina» hissi, sakrashsiz); --ease-exit — chiqish (tezlashadi). */
   --duration-fast: 120ms;
   --duration: 160ms;
   --duration-slow: 200ms;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-enter: 240ms;
+  --duration-exit: 140ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease: var(--ease-out);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --stagger-step: 24ms; /* ro'yxat qatorlari orasidagi kechikish (10 tagacha) */
 
@@ -181,6 +187,10 @@
   --shadow-xs: 0 1px 2px rgb(16 24 40 / 4%);
   --shadow-pop: 0 8px 24px -6px rgb(16 24 40 / 16%), 0 2px 4px -2px rgb(16 24 40 / 6%);
   --shadow-modal: 0 24px 48px -12px rgb(16 24 40 / 24%);
+  /* Bosiladigan karta hover'da (1 px ko'tariladi) */
+  --shadow-hover: 0 6px 16px -8px rgb(16 24 40 / 18%), 0 1px 2px rgb(16 24 40 / 4%);
+  /* Sirtning yuqori ichki yorug'ligi (chuqurlik): yorug' temada yo'q */
+  --surface-hl: 0 0 #0000;
   --skeleton-shine: rgb(255 255 255 / 60%);
   /* Popover/menyu chegarasi (qorong'ida soya ko'rinmagani uchun kuchliroq) */
   --color-border-pop: var(--color-border);
@@ -258,9 +268,14 @@
   --color-overlay: rgb(0 0 0 / 60%);
 
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 50%);
-  --shadow-pop: 0 8px 24px -6px rgb(0 0 0 / 70%), 0 2px 4px -2px rgb(0 0 0 / 50%);
-  --shadow-modal: 0 24px 48px -12px rgb(0 0 0 / 70%);
-  --skeleton-shine: rgb(255 255 255 / 5%);
+  /* Qorong'ida suzuvchi qatlam: chuqurroq soya + 1 px yuqori ichki yorug'lik (chet «ko'tariladi») */
+  --surface-hl: inset 0 1px 0 rgb(255 255 255 / 4%);
+  --shadow-pop:
+    0 12px 32px -8px rgb(0 0 0 / 75%), 0 2px 6px -2px rgb(0 0 0 / 55%),
+    inset 0 1px 0 rgb(255 255 255 / 6%);
+  --shadow-modal: 0 32px 64px -16px rgb(0 0 0 / 80%), inset 0 1px 0 rgb(255 255 255 / 6%);
+  --shadow-hover: 0 8px 20px -8px rgb(0 0 0 / 70%), var(--surface-hl);
+  --skeleton-shine: rgb(255 255 255 / 6%);
   --color-border-pop: var(--color-border-strong);
 
   --color-sidebar: #111317;
@@ -297,8 +312,15 @@
   --color-primary-text: var(--color-on-accent);
   --color-table-head: var(--color-surface); /* jadval sarlavhasi foni yo'q (§3.9) */
   --shadow-sm: var(--shadow-xs);
-  --shadow-card: none; /* kartalar soyasiz, faqat chegara */
+  --shadow-card: var(
+    --surface-hl
+  ); /* kartalar soyasiz, faqat chegara (qorong'ida ichki yorug'lik) */
   --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
+  /* Fokus «glow»: halqa (outline) atrofida yumshoq urg'u; tugma, tab, maydon */
+  --focus-glow: 0 0 0 5px color-mix(in srgb, var(--color-focus) 22%, transparent);
+  /* Primary tugma: juda nozik yuqori yorug'lik */
+  --button-hl: inset 0 1px 0 rgb(255 255 255 / 14%);
+  --overlay-blur: 2px;
   --color-chart-n: var(--color-chart-5);
   --color-sidebar-border: var(--color-border);
   /* ESKI (§3.9): `--color-side-*` → `--color-sidebar*`. Faqat qobiq ishlatadi; B3 dan keyin o'chiriladi. */

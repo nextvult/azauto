@@ -17,7 +17,7 @@
     padding-bottom: var(--safe-bottom);
     border-width: 1px 0 0;
     border-radius: 16px 16px 0 0;
-    animation-name: ui-sheet-in;
+    animation: ui-sheet-in var(--duration-enter) var(--ease-spring);
   }
   .ui-dialog::before {
     content: '';
@@ -45,6 +45,9 @@
   }
   .ui-dialog-overlay[data-state='closed'] > .ui-dialog {
     transform: translateY(100%);
+  }
+  .ui-dialog-overlay[data-state='closed'] > .ui-dialog[data-placement='right'] {
+    transform: translateX(100%);
   }
   /* Drawer — to'liq ekran (uzun mazmun: varaq emas, NN/g) */
   .ui-dialog-overlay[data-placement='right'] {
@@ -208,6 +211,8 @@
     box-shadow: var(--shadow-pop);
     /* Matn ko'rinmaydi, lekin tugma nomi bo'lib qoladi (ekran o'qish moslamasi) */
     font-size: 0;
+    /* Paydo bo'lish: scale + fade; sahifa kirish animatsiyasi (main transform) tugagach */
+    animation: ui-fab-in var(--duration-enter) var(--ease-spring) var(--duration-slow) backwards;
   }
   .ui-page-header:not([data-fab='off'])
     .ui-page-header__actions
@@ -243,8 +248,16 @@
     bottom: calc(var(--space-3) + var(--safe-bottom));
   }
   .ui-toast {
+    --toast-x: 0;
+    --toast-y: 16px;
     width: auto;
     max-width: none;
+  }
+}
+@keyframes ui-fab-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
   }
 }
 @keyframes ui-sheet-in {

@@ -13,6 +13,7 @@ import { useSegment } from '@/app/segmentStore';
 import { usePermission } from '@/auth/usePermission';
 import { formatMoney, formatNumber } from '@/lib/format';
 import {
+  CountUp,
   ErrorState,
   ListRow,
   Reveal,
@@ -173,7 +174,7 @@ function Kpi({
 }: {
   to?: string;
   label: string;
-  value: string;
+  value: ReactNode;
   unit?: string | undefined;
   /** Nol — qiymat xira (ko'z uchun signal emas). */
   zero?: boolean;
@@ -211,10 +212,14 @@ function Kpis({ data, aside }: { data: DashboardResponse; aside?: ReactNode }) {
             <Kpi
               to="/deals"
               label={t('kpi.newDeals')}
-              value={num(deals.newToday)}
+              value={<CountUp value={deals.newToday} format={num} />}
               zero={deals.newToday === 0}
             />
-            <Kpi label={t('kpi.won')} value={num(deals.wonToday)} zero={deals.wonToday === 0} />
+            <Kpi
+              label={t('kpi.won')}
+              value={<CountUp value={deals.wonToday} format={num} />}
+              zero={deals.wonToday === 0}
+            />
           </>
         )}
         {isError(orders) ? (
@@ -224,13 +229,18 @@ function Kpis({ data, aside }: { data: DashboardResponse; aside?: ReactNode }) {
             <Kpi
               to="/orders"
               label={t('orders.today')}
-              value={num(orders.count)}
+              value={<CountUp value={orders.count} format={num} />}
               zero={orders.count === 0}
             />
             <Kpi
               to="/orders"
               label={t('kpi.sales')}
-              value={sum?.value ?? ''}
+              value={
+                <CountUp
+                  value={Math.round(Number(orders.sumUzs))}
+                  format={(n) => splitMoney(String(n), i18n.language).value}
+                />
+              }
               unit={sum?.unit}
               zero={Number(orders.sumUzs) === 0}
             />

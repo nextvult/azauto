@@ -18,9 +18,11 @@ export function placeList(button: HTMLElement, list: HTMLElement): CSSProperties
   // O'ng chetga tekislanadi (tugmalar odatda o'ngda); sig'masa chapga suriladi.
   const left = Math.min(Math.max(edge, r.right - w), Math.max(edge, vw - w - edge));
   const base: CSSProperties = { position: 'fixed', left, right: 'auto' };
+  // Tepaga ochilsa: paydo bo'lish pastdan (trigger tomondan) — `--pop-y`, `transform-origin` (widgets.css)
+  const up = { ...base, '--pop-y': '4px', '--pop-origin': 'right bottom' } as CSSProperties;
   if (h <= below) return { ...base, top: r.bottom + gap };
-  if (h <= above) return { ...base, top: r.top - gap - h };
+  if (h <= above) return { ...up, top: r.top - gap - h };
   return below >= above
     ? { ...base, top: r.bottom + gap, maxHeight: Math.max(below, 120) }
-    : { ...base, top: Math.max(edge, r.top - gap - above), maxHeight: Math.max(above, 120) };
+    : { ...up, top: Math.max(edge, r.top - gap - above), maxHeight: Math.max(above, 120) };
 }

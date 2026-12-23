@@ -19,7 +19,7 @@ import { TopBar } from '@/app/layout/TopBar';
 import { loadNamespaces } from '@/i18n';
 import { useIsMobile } from '@/lib/useIsMobile';
 import { ProgressBar, SkeletonPage } from '@/ui';
-// ui/ ning ilova-ichki qismi (Dialog, Menu, Tabs, Table, Toast, Skeleton, harakat) — ochiq forma
+// ui/ ning ilova-ichki qismi (Dialog, Menu, Table, Toast, Skeleton, harakat) — ochiq forma
 // yuklamaydi (CSS byudjeti 8 KB). shell.css dan OLDIN: bir CSS faylda, qobiq qoidalari ustun.
 import '@/ui/widgets.css';
 import './shell.css';
@@ -36,7 +36,7 @@ const AccountDialog = lazy(async () => {
 
 /**
  * Sahifa almashganda (eng ichki marshrut o'zgarsa) mazmun yumshoq kiradi: Web Animations API bilan
- * `main` ning opacity si (layout'ga tegmaydi, remount yo'q — sahifa holati saqlanadi). Bir marshrut
+ * `main` ning opacity si va 4 px siljishi (layout'ga tegmaydi, remount yo'q — sahifa holati saqlanadi). Bir marshrut
  * ichidagi parametr/tab almashishida (`/clients/:id/:tab`) animatsiya yo'q. Orqaga/oldinga ham ishlaydi.
  */
 function usePageEnter(): RefObject<HTMLElement | null> {
@@ -58,10 +58,15 @@ function usePageEnter(): RefObject<HTMLElement | null> {
     waited.current = false;
     const el = ref.current;
     if (!el?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    el.animate([{ opacity: slow ? 0.35 : 0.75 }, { opacity: 1 }], {
-      duration: slow ? 180 : 100,
-      easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
-    });
+    // B6: mazmun 4 px pastdan ko'tariladi (keshdan — 2 px). `transform` faqat animatsiya davomida
+    // (fill yo'q): ichidagi `position: fixed` (FAB) shu vaqtda yashirin — mobile.css `ui-fab-in`.
+    el.animate(
+      [
+        { opacity: slow ? 0.35 : 0.75, transform: `translateY(${slow ? 4 : 2}px)` },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: slow ? 200 : 120, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    );
   }, [leaf]);
   return ref;
 }

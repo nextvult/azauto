@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './icons';
 import { EXIT_MS, exitAnimationEnabled } from './presence';
@@ -37,6 +37,34 @@ function toasterBottomOffset(): number | null {
   return top < h ? Math.round(h - top + GAP_PX) : null;
 }
 
+/**
+ * Stek siljishi (FLIP): toast qo'shilsa/olinsa qolganlari yangi joyiga sakramaydi — eski joyidan
+ * `transform` bilan suriladi (layout animatsiyasi yo'q). Test va «harakatni kamaytirish» da yo'q.
+ */
+function useStackShift(rows: readonly Row[]) {
+  const ref = useRef<HTMLDivElement>(null);
+  const tops = useRef(new Map<string, number>());
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const next = new Map<string, number>();
+    const animate = exitAnimationEnabled();
+    for (const el of box.children) {
+      if (!(el instanceof HTMLElement) || !el.dataset.id) continue;
+      const top = el.getBoundingClientRect().top;
+      const prev = tops.current.get(el.dataset.id);
+      next.set(el.dataset.id, top);
+      if (animate && prev !== undefined && Math.abs(prev - top) > 1)
+        el.animate?.([{ transform: `translateY(${prev - top}px)` }, { transform: 'none' }], {
+          duration: 240,
+          easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+        });
+    }
+    tops.current = next;
+  }, [rows]);
+  return ref;
+}
+
 /** Ilovada bir marta (providers ichida) qo'yiladi. Xato — `role="alert"`, boshqalari — `role="status"`. */
 export function Toaster() {
   const list = useToasts();
@@ -53,6 +81,7 @@ export function Toaster() {
     const id = setTimeout(() => setRows((r) => r.filter((x) => !x.leaving)), EXIT_MS);
     return () => clearTimeout(id);
   }, [hasLeaving]);
+  const stackRef = useStackShift(rows);
   const [bottom, setBottom] = useState<number | null>(null);
   const visible = rows.length > 0;
   // Yangi toast chiqqanda (va oyna o'lchami o'zgarganda) pastdagi panel qayta o'lchanadi.
@@ -64,10 +93,15 @@ export function Toaster() {
     return () => window.removeEventListener('resize', measure);
   }, [visible, list]);
   return (
-    <div className="ui-toaster" style={visible && bottom !== null ? { bottom } : undefined}>
+    <div
+      ref={stackRef}
+      className="ui-toaster"
+      style={visible && bottom !== null ? { bottom } : undefined}
+    >
       {rows.map((item) => (
         <div
           key={item.id}
+          data-id={item.id}
           className="ui-toast"
           data-tone={item.tone}
           data-state={item.leaving ? 'closed' : undefined}
