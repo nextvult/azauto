@@ -1050,52 +1050,17 @@
 }
 
 /*
- * Telefon (≤680, F.14.4, `useIsMobile` → `data-mobile`; §6): menyu doim yig'iq ikonka ustuni (56 px,
- * chetsiz va radiussiz, `--color-sidebar` fonda), yuqori panel bitta qator, yo'l yashirin.
+ * Telefon (≤680, F.14.4, F.16.23; `useIsMobile` → `data-mobile`): chap menyu yo'q, pastda tab panel
+ * (4 bo'lim + «Yana»), yuqori panel bitta qator, yo'l yashirin.
  */
 .shell[data-mobile] {
-  --shell-gap: 0px;
-  --shell-radius: 0;
+  --tabbar-h: 56px;
+  --shell-side-now: 0px;
+  grid-template-columns: minmax(0, 1fr);
 }
 .shell[data-mobile] .shell__content {
-  padding: var(--space-1) var(--page-pad-x) 32px;
-}
-.shell[data-mobile] .sidebar__nav {
-  padding-inline: var(--space-1);
-}
-.shell[data-mobile] .sidebar__head {
-  padding-inline: 0;
-}
-/* Ustun bandlari 36 px ko'rinadi (qadam 40), bosish maydoni esa 44 px (F.14.4):
-   fon `::after` da 4 px ichkarida, band esa qo'shnisiga 2 px kiradi. */
-.shell[data-mobile] .sidebar__link {
-  isolation: isolate;
-  min-height: var(--touch-target);
-  margin: -2px 0;
-}
-.shell[data-mobile] .sidebar__link,
-.shell[data-mobile] .sidebar__link:hover,
-.shell[data-mobile] .sidebar__link[aria-current='page'] {
-  background: transparent;
-  box-shadow: none;
-}
-.shell[data-mobile] .sidebar__link::after {
-  content: '';
-  position: absolute;
-  inset: 4px 0;
-  z-index: -1;
-  border-radius: var(--radius-sm);
-  transition: background-color var(--duration-fast) var(--ease);
-}
-.shell[data-mobile] .sidebar__link:hover::after {
-  background: var(--color-sidebar-hover);
-}
-.shell[data-mobile] .sidebar__link[aria-current='page']::after {
-  background: var(--color-sidebar-active);
-  box-shadow: var(--shadow-xs);
-}
-.shell[data-mobile] .sidebar__link .ui-badge {
-  top: 5px;
+  padding: var(--space-1) var(--page-pad-x)
+    calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--space-3));
 }
 .topbar[data-mobile] {
   gap: var(--space-1);

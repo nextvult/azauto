@@ -77,12 +77,17 @@ function RouteProgress(): ReactNode {
  * pastki chapdagi «Ma'lumot yuklanmoqda…» (F.5.6), xodim menyusidan «Mening akkauntim» oynasi. Sahifa darajasida `Suspense` (F.14.1);
  * ruxsat/segment/telefon cheklovi `RouteGuards` da — URL o'zgarmaydi (F.7.3).
  */
+// Telefon tab paneli o'z CSS'i bilan alohida bo'lak (kompyuterda yuklanmaydi; CSS byudjeti F.16.9).
+const MobileTabBar = lazy(() =>
+  import('@/app/layout/MobileTabBar').then((m) => ({ default: m.MobileTabBar })),
+);
+
 export function Shell(): ReactNode {
   const { t } = useTranslation('common');
   // Oyna bir marta ochilgach joyida qoladi (`open={…}`): yopilganda chiqish animatsiyasi o'ynaydi va
   // yopilish paytidagi ikkinchi bosish fonga tushadi. `key` har ochilishda yangi — ichki holat toza.
   const [account, setAccount] = useState<{ open: boolean; key: number } | null>(null);
-  // Telefonda (F.14.4) menyu ikonka ustuni bo'lib qoladi (maket, manba 3.10) — `Sidebar` o'zi biladi.
+  // Telefonda (F.14.4, F.16.23) chap menyu o'rniga pastki tab panel.
   const isMobile = useIsMobile();
   const mainRef = usePageEnter();
   return (
@@ -98,7 +103,7 @@ export function Shell(): ReactNode {
       >
         {t('skipToContent', { ns: 'shell' })}
       </a>
-      <Sidebar />
+      {!isMobile && <Sidebar />}
       <div className="shell__main">
         <TopBar onOpenAccount={() => setAccount((a) => ({ open: true, key: (a?.key ?? 0) + 1 }))} />
         <Banners />
@@ -112,6 +117,11 @@ export function Shell(): ReactNode {
         </main>
         <GlobalFetchIndicator />
       </div>
+      {isMobile && (
+        <Suspense fallback={null}>
+          <MobileTabBar />
+        </Suspense>
+      )}
       <RouteProgress />
       {/* Oyna aylantirish holati: yangi sahifa tepadan, orqaga/oldinga — eski joyida (F.14). */}
       <ScrollRestoration />

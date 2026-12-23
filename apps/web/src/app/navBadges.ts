@@ -41,3 +41,14 @@ export function resetForTests(): void {
   counts = {};
   for (const l of [...listeners]) l();
 }
+
+/** Bir nechta kalit yig'indisi («Yana» tugmasi, F.16.23); 0 bo'lsa `null`. */
+export function useNavBadgeSum(keys: readonly string[]): number | null {
+  const all = useSyncExternalStore(subscribe, getCounts, getCounts);
+  let sum = 0;
+  for (const k of keys) {
+    const n = all[k];
+    if (typeof n === 'number' && n > 0) sum += n;
+  }
+  return sum > 0 ? sum : null;
+}

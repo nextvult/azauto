@@ -352,21 +352,27 @@ describe('Shell: yuqori panel va xodim menyusi', () => {
     expect(screen.getByRole('link', { name: 'Savdo' })).toBeInTheDocument();
   });
 
-  it("telefonda menyu ikonka ustuni (maket): doim yig'iq, yig'ish tugmasi yo'q, yo'l yashirin", async () => {
+  it("telefonda chap menyu o'rniga pastki tab panel: 4 bo'lim va «Yana» (F.16.23)", async () => {
     setViewportWidth(400);
     server.use(...createBadgesHandlers({ conversationsUnread: 7 }));
-    renderApp({ route: '/deals' });
+    const { user } = renderApp({ route: '/deals' });
     const nav = await screen.findByRole('navigation', { name: 'Asosiy menyu' });
-    expect(nav.closest('aside')).toHaveAttribute('data-compact', 'true');
-    // Nom ko'rinmaydi, lekin ekran o'qish moslamasiga va `title` da bor; sanoq ikonka ustida.
-    const deals = within(nav).getByRole('link', { name: 'Savdo' });
-    expect(deals).toHaveAttribute('title', 'Savdo');
-    expect(deals.querySelector('.sidebar__label')).toBeNull();
+    expect(nav.closest('aside')).toBeNull();
+    expect(within(nav).getByRole('link', { name: 'Savdo' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await waitFor(() =>
-      expect(within(nav).getByRole('link', { name: /^Suhbatlar/ })).toHaveTextContent('7'),
+      expect(within(nav).getByRole('link', { name: /Suhbatlar/ })).toHaveTextContent('7'),
+    );
+    expect(within(nav).getAllByRole('link')).toHaveLength(4);
+    await user.click(within(nav).getByRole('button', { name: 'Yana' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Yana' });
+    await user.click(within(sheet).getByRole('link', { name: 'Ish stoli' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Yana' })).not.toBeInTheDocument(),
     );
     expect(screen.queryByRole('button', { name: "Menyuni yig'ish" })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Menyuni yoyish' })).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Joylashuv' })).not.toBeInTheDocument();
     // Kompyuterdagi tanlov o'zgarmaydi.
     expect(storage.get('menuCollapsed')).toBeNull();
