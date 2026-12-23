@@ -353,7 +353,7 @@ export default function ClientsPage() {
               <Component key={key} clientIds={ids} onDone={clearSelection} />
             ))}
             <Can permission="clients.trash">
-              <Button variant="danger-soft" size="sm" onClick={() => openBulk('trash')}>
+              <Button variant="danger-ghost" size="sm" onClick={() => openBulk('trash')}>
                 <ClientsIcon name="cart" />
                 {t('bulk.trash')}
               </Button>

@@ -115,7 +115,6 @@ export default function AutoMessagesPage() {
         <Reveal className="settings-stack">
           <div className="settings-card">
             <Tabs
-              variant="pills"
               label={t('form.targets')}
               value={targetId(current.target)}
               onChange={setSelected}

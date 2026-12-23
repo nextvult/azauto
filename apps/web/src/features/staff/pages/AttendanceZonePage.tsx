@@ -59,7 +59,6 @@ export default function AttendanceZonePage() {
   return (
     <div className="st-stack st-zone">
       <Section
-        icon={<Ico name="wifi" />}
         title={t('zone.current')}
         actions={
           z.currentIsOffice ? (
@@ -74,7 +73,7 @@ export default function AttendanceZonePage() {
         <b className="st-mono">{z.currentIp ?? '—'}</b>
       </Section>
 
-      <Section icon={<Ico name="wifi" />} title={t('zone.networks')}>
+      <Section title={t('zone.networks')}>
         {z.networks.length ? (
           <ul className="st-zone__list">
             {z.networks.map((n) => (
@@ -138,7 +137,7 @@ export default function AttendanceZonePage() {
         )}
       </Section>
 
-      <Section icon={<Ico name="joy" />} title={t('zone.locations')}>
+      <Section title={t('zone.locations')}>
         {z.locations.length ? (
           <ul className="st-zone__list">
             {z.locations.map((l) => (

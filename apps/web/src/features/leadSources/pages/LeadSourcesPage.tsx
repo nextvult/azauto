@@ -262,7 +262,7 @@ export default function LeadSourcesPage() {
             </div>
             {canManage && (
               <div className="settings-card__actions">
-                <Button variant="soft" data-size="sm" onClick={() => setEditing({})}>
+                <Button variant="secondary" data-size="sm" onClick={() => setEditing({})}>
                   <LsIcon name="plus" />
                   {t('forms.add')}
                 </Button>

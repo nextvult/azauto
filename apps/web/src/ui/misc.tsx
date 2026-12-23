@@ -13,20 +13,12 @@ export type BadgeProps = {
   tone?: 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'attention' | 'primary';
   /** Oldida 6 px nuqta (`currentColor`, maket `.badge-nuqta`) — holat belgilari. */
   dot?: boolean;
-  /** `outline` — shaffof fon, ingichka chegara (maket `.badge-chiziq`). */
-  variant?: 'solid' | 'outline';
   /** Faqat son bo'lsa ma'nosi (masalan «3 ta o'qilmagan») — tarjima qilingan. */
   label?: string;
 };
-export function Badge({ children, tone = 'neutral', variant, label, dot }: BadgeProps) {
+export function Badge({ children, tone = 'neutral', label, dot }: BadgeProps) {
   return (
-    <span
-      className="ui-badge"
-      data-tone={tone}
-      data-variant={variant === 'outline' ? 'outline' : undefined}
-      data-dot={dot ? '' : undefined}
-      aria-label={label}
-    >
+    <span className="ui-badge" data-tone={tone} data-dot={dot ? '' : undefined} aria-label={label}>
       {children}
     </span>
   );

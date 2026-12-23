@@ -158,7 +158,7 @@ export default function CustomFieldsPage() {
             </div>
             <div className="settings-card__actions">
               <Button
-                variant="soft"
+                variant="secondary"
                 data-size="sm"
                 onClick={() => {
                   const added = newRow();

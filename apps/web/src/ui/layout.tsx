@@ -6,8 +6,6 @@ import './layout.css';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 export type SectionProps = {
-  /** Sarlavha oldidagi ikonka (30 px kvadratcha, neytral). */
-  icon?: ReactNode;
   /** `h3` (sahifa nomi — faqat TopBar'da `h1`, F.1.5). Yonida `Badge` bo'lishi mumkin. */
   title?: ReactNode;
   /** O'ngdagi amallar (tugmalar, filtr). */
@@ -24,7 +22,6 @@ export type SectionProps = {
 
 /** Nomlangan blok (maket `.bolim`: bosh 56 px / tana 16 px / oyoq). */
 export function Section({
-  icon,
   title,
   actions,
   footer,
@@ -33,7 +30,7 @@ export function Section({
   className,
   titleId,
 }: SectionProps) {
-  const hasHead = icon !== undefined || title !== undefined || actions !== undefined;
+  const hasHead = title !== undefined || actions !== undefined;
   return (
     <section
       className={className ? `ui-section ${className}` : 'ui-section'}
@@ -41,11 +38,6 @@ export function Section({
     >
       {hasHead && (
         <header className="ui-section__head">
-          {icon && (
-            <span className="ui-section__icon" aria-hidden="true">
-              {icon}
-            </span>
-          )}
           {title !== undefined && (
             <div className="ui-section__name">
               <h3 id={titleId}>{title}</h3>

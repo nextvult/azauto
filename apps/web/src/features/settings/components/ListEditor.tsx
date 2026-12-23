@@ -51,7 +51,7 @@ export function ListEditor({ api, path, title, columns, newRow, max }: Props) {
   const add =
     api.canManage && fields.length < max ? (
       <Button
-        variant="soft"
+        variant="secondary"
         data-size="sm"
         onClick={() => append(newRow())}
         aria-label={t('lists.addTo', { list: title })}

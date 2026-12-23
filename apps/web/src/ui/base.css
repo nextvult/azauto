@@ -241,11 +241,7 @@ a.ui-button {
   background: color-mix(in srgb, var(--color-danger-solid), black 8%);
   border-color: color-mix(in srgb, var(--color-danger-solid), black 8%);
 }
-/* soft → secondary (oq, chegarali): alohida och-ko'k tugma tizimdan chiqadi */
-.ui-button[data-variant='soft'] {
-  color: var(--color-text);
-}
-.ui-button:is([data-variant='ghost'], [data-variant='danger-ghost'], [data-variant='danger-soft']) {
+.ui-button:is([data-variant='ghost'], [data-variant='danger-ghost']) {
   background: transparent;
   border-color: transparent;
   color: var(--color-text-secondary);
@@ -258,11 +254,11 @@ a.ui-button {
   background: var(--color-surface-3);
 }
 /* Menyu/qatordagi «O'chirish»: shaffof, qizil matn, hoverda och qizil fon */
-.ui-button:is([data-variant='danger-ghost'], [data-variant='danger-soft']) {
+.ui-button[data-variant='danger-ghost'] {
   color: var(--color-danger);
 }
-.ui-button:is([data-variant='danger-ghost'], [data-variant='danger-soft']):hover,
-.ui-button:is([data-variant='danger-ghost'], [data-variant='danger-soft']):active:not(:disabled) {
+.ui-button[data-variant='danger-ghost']:hover,
+.ui-button[data-variant='danger-ghost']:active:not(:disabled) {
   background: var(--color-danger-soft);
   color: var(--color-danger);
 }
@@ -295,11 +291,7 @@ a.ui-button {
   transform: none;
   cursor: not-allowed;
 }
-.ui-button:is(
-    [data-variant='ghost'],
-    [data-variant='danger-ghost'],
-    [data-variant='danger-soft']
-  ):disabled {
+.ui-button:is([data-variant='ghost'], [data-variant='danger-ghost']):disabled {
   background: transparent;
 }
 .ui-button[aria-busy='true'] {

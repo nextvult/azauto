@@ -135,9 +135,7 @@ function RuleRow({ row, onOpen }: { row: AutomationRuleRow; onOpen: () => void }
         <span className="automation-rule__tags">
           <Badge tone={HEALTH_TONE[row.health]}>{t(`health.${row.health}`)}</Badge>
           {row.segments.map((s) => (
-            <Badge key={s} variant="outline">
-              {t(`segments.${s}`)}
-            </Badge>
+            <Badge key={s}>{t(`segments.${s}`)}</Badge>
           ))}
           {row.dryRun && <Badge tone="warning">{t('row.dryRun')}</Badge>}
           {row.blockedBy.map((b) => (

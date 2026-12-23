@@ -165,7 +165,7 @@ export function DealBlock({ card }: { card: ClientCard }) {
             )}
             {isOpen && (
               <Button
-                variant="danger-soft"
+                variant="danger-ghost"
                 size="sm"
                 onClick={() => setDialog({ kind: 'spam', deal })}
               >

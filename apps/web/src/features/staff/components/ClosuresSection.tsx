@@ -138,7 +138,7 @@ function ClosureDialog({ id, onClose }: { id: string; onClose: () => void }) {
         <>
           {c && canManage && !c.deletedAt && (
             <TwoStepButton
-              variant="danger-soft"
+              variant="danger-ghost"
               label={t('closures.delete')}
               confirmLabel={t('closures.confirmDelete')}
               disabled={del.isPending}

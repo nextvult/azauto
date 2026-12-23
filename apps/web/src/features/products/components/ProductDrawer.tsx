@@ -118,7 +118,7 @@ export function ProductDrawer({ data, product: current, onClose }: Props) {
           </h4>
           <div className="pd-d-cross">
             {data.cross.map((c) => (
-              <Badge key={c.label} variant={c.linked ? undefined : 'outline'}>
+              <Badge key={c.label} tone={c.linked ? 'primary' : 'neutral'}>
                 {c.label}
               </Badge>
             ))}

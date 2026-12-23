@@ -20,8 +20,6 @@ const PENDING_MS = 5000;
 export type PageTabItem = {
   to: string;
   label: ReactNode;
-  /** ESKI: e'tiborsiz qoldiriladi (tablar ikonkasiz, yagona uslub). Olib tashlanadi. */
-  icon?: ReactNode;
   /** Ixtiyoriy sanoq: nomdan keyin kulrang raqam; `countTone: 'attention'` — qizil raqam. */
   count?: ReactNode;
   countTone?: 'attention';

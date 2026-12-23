@@ -5,7 +5,6 @@ import { Button, ErrorState, Field, Input, Section, Select, SkeletonList, toast 
 import type { SettingsItems } from '../api';
 import { staffErrorMessage } from '../errors';
 import { useStaffFormat } from '../format';
-import { Ico } from '../icons';
 import { useBrands, usePatchSettings, useRate, useSetRate, useStaffSettings } from '../queries';
 import { TwoStepButton } from '../components/parts';
 import '../staff.css';
@@ -54,7 +53,7 @@ function RateSection() {
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | undefined>();
   return (
-    <Section icon={<Ico name="pul" />} title={t('rates.rate')}>
+    <Section title={t('rates.rate')}>
       {rate.data && (
         <p>
           <b>{f.num(rate.data.rate)}</b>{' '}
@@ -172,13 +171,13 @@ function RatesForm({ items }: { items: SettingsItems }) {
 
   return (
     <form className="st-stack" onSubmit={submit} noValidate>
-      <Section icon={<Ico name="foiz" />} title={t('rates.profitTitle')}>
+      <Section title={t('rates.profitTitle')}>
         <Field label={t('rates.profitPercent')} error={errors.percent}>
           <Input inputMode="decimal" value={percent} onChange={(e) => setPercent(e.target.value)} />
         </Field>
       </Section>
 
-      <Section icon={<Ico name="foiz" />} title={t('rates.brands')}>
+      <Section title={t('rates.brands')}>
         {rows.length ? (
           <ul className="st-rates__brands">
             {rows.map((r, i) => (
@@ -224,7 +223,7 @@ function RatesForm({ items }: { items: SettingsItems }) {
         )}
       </Section>
 
-      <Section icon={<Ico name="ogohlantirish" />} title={t('rates.penalties')}>
+      <Section title={t('rates.penalties')}>
         <div className="st-form st-form--grid">
           <Field
             label={t('rates.responsePenalty', { n: resp.value.thresholdMinutes })}

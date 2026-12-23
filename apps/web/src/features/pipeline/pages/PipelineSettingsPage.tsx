@@ -346,7 +346,7 @@ export default function PipelineSettingsPage() {
 
             <div className="settings-card__foot">
               <Button
-                variant="soft"
+                variant="secondary"
                 data-size="sm"
                 disabled={rows.length >= MAX_STAGES}
                 onClick={() => {

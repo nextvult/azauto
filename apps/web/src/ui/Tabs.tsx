@@ -19,13 +19,6 @@ export type TabsProps<V extends string> = {
   label: string;
   /** Tanlangan tab paneli. Berilmasa faqat tablar chiziladi (panel tashqarida). */
   children?: ReactNode;
-  /**
-   * Ko'rinish: `line` — pastki chiziqli (yagona uslub). ESKI: `pills` endi `line` bo'lib chiziladi;
-   * Ichki almashtirgich — `Segmented`. `pills` olib tashlanadi.
-   */
-  variant?: 'line' | 'pills';
-  /** ESKI: e'tiborsiz qoldiriladi (yagona uslub, kartasiz). Olib tashlanadi. */
-  framed?: boolean;
 };
 
 export function Tabs<V extends string>({ items, value, onChange, label, children }: TabsProps<V>) {

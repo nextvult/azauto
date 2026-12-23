@@ -531,7 +531,7 @@ function BannersCard() {
                   checked={b.isActive}
                   onChange={(e) => patch(b.id, { isActive: e.target.checked })}
                 />
-                <Button variant="danger-soft" onClick={() => setRemoveId(b.id)}>
+                <Button variant="danger-ghost" onClick={() => setRemoveId(b.id)}>
                   {t('banners.remove')}
                 </Button>
               </div>

@@ -106,7 +106,7 @@ export default function OrderPage({ id }: { id: string }) {
         </p>
       )}
       {o.status === 'NEW' && (
-        <Button variant="danger-soft" loading={cancel.isPending} onClick={() => cancel.mutate()}>
+        <Button variant="danger-ghost" loading={cancel.isPending} onClick={() => cancel.mutate()}>
           {t('orders.cancel')}
         </Button>
       )}

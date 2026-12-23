@@ -7,11 +7,7 @@ export type ButtonVariant =
   | 'danger'
   | 'ghost'
   /** Menyu/qatordagi «O'chirish»: shaffof, qizil matn (dizayn tizimi §4.1). */
-  | 'danger-ghost'
-  /** ESKI: `secondary` ko'rinishida chiziladi (B3 da `secondary` ga almashtiriladi). */
-  | 'soft'
-  /** ESKI: `danger-ghost` ko'rinishida chiziladi (B3 da `danger-ghost` ga almashtiriladi). */
-  | 'danger-soft';
+  | 'danger-ghost';
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   /** F.10.1: so'rov ketayotganda tugma band — `disabled` + `aria-busy`, `onClick` e'tiborsiz. */

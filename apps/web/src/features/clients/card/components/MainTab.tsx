@@ -131,7 +131,7 @@ function PhonesEditor({
               {phone && (
                 <a
                   className="ui-button client-card__call"
-                  data-variant="soft"
+                  data-variant="secondary"
                   data-size="sm"
                   data-icon-only=""
                   href={`tel:${phone.replace(/[^\d+]/g, '')}`}

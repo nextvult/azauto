@@ -105,7 +105,6 @@ export default function ShopOrdersPage() {
     <div className="shop-page">
       <div className="shop-toolbar">
         <Tabs<StatusTab>
-          variant="pills"
           label={t('orders.filter')}
           value={tab}
           onChange={setTab}
@@ -354,7 +353,7 @@ function OrderDetail({
             s === 'CANCELLED' ? (
               <Button
                 key={s}
-                variant="danger-soft"
+                variant="danger-ghost"
                 disabled={setStatus.isPending}
                 onClick={() => setConfirmCancel(true)}
               >

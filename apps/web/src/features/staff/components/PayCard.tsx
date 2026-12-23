@@ -19,7 +19,6 @@ import { currentMonth } from '../month';
 import { usePayrollCard, usePayrollDetails } from '../queries';
 import { CloseMonthDialog, FineDialog, ProfitDialog } from './PayActions';
 import { PayDetailsDialog } from './PayDetailsDialog';
-import { Avatar } from './parts';
 
 type Action = 'profit' | 'fine' | 'close' | null;
 
@@ -86,7 +85,6 @@ export function PayCard({ userId, name, month }: { userId: string; name: string;
   return (
     <Section
       className="st-pay"
-      icon={<Avatar name={name} />}
       title={t('card.title', { name, month: f.month(month) })}
       actions={actions}
     >

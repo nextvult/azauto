@@ -482,12 +482,6 @@
 .ui-badge[data-dot][data-tone='attention'] {
   --badge-fg: var(--color-attention);
 }
-/* Chiziqli badge (B3 da olib tashlanadi) */
-.ui-badge[data-variant='outline'] {
-  border: 1px solid var(--color-border-strong);
-  background: transparent;
-  color: var(--color-text-secondary);
-}
 
 /* =====================================================================
    TOAST — pastki o'ngda, 360 px

@@ -142,7 +142,7 @@ function Panel({ clientId }: { clientId: string }) {
             />
           )}
           {account && hasLogin && (
-            <Button type="button" variant="danger-soft" onClick={() => setConfirm(true)}>
+            <Button type="button" variant="danger-ghost" onClick={() => setConfirm(true)}>
               {t('account.remove')}
             </Button>
           )}

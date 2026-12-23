@@ -354,7 +354,7 @@ function RemindersForm({
                     </Button>
                     <Button
                       type="button"
-                      variant="danger-soft"
+                      variant="danger-ghost"
                       disabled={draft.types.length <= 1}
                       title={draft.types.length <= 1 ? t('remindersPage.lastType') : undefined}
                       onClick={() => setRemoveIdx(i)}

@@ -122,7 +122,7 @@ export function ConfirmButton({
   text,
   confirmLabel,
   onConfirm,
-  variant = 'danger-soft',
+  variant = 'danger-ghost',
   size = 'sm',
 }: {
   label: string;
@@ -130,7 +130,7 @@ export function ConfirmButton({
   text: string;
   confirmLabel?: string;
   onConfirm: () => Promise<unknown>;
-  variant?: 'danger-soft' | 'secondary' | 'danger';
+  variant?: 'danger-ghost' | 'secondary' | 'danger';
   size?: 'sm';
 }) {
   const { t } = useTranslation('common');
