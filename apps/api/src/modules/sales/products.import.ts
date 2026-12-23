@@ -16,7 +16,11 @@ import { applyStock, lockStocks, type StockMovementInput } from './stock.service
  * Bo'sh katak — o'zgartirilmaydi. `dryRun` — hech narsa yozilmaydi.
  */
 
-export const productImportOptions = z.object({}).default({});
+/** 7.9.4: mavjud tovar (kod bo'yicha) — `UPDATE` (standart) yoki `SKIP`. */
+export const productImportOptions = z
+  .object({ onExisting: z.enum(['UPDATE', 'SKIP']).default('UPDATE') })
+  .default({ onExisting: 'UPDATE' });
+export type ProductImportOptions = z.infer<typeof productImportOptions>;
 
 const MONEY_FIELDS = ['retailPrice', 'retailSalePrice', 'wholesalePriceUsd', 'costPrice'] as const;
 const TEXT_FIELDS = { catalogNumber: 50, quality: 100, unit: 20, description: 5000 } as const;
@@ -34,7 +38,7 @@ function parseQty(v: string, field: string): string {
 
 export async function importProductRow(
   row: Record<string, string>,
-  ctx: { actor: ServiceActor; dryRun: boolean },
+  ctx: { actor: ServiceActor; dryRun: boolean; opts?: Partial<ProductImportOptions> },
 ): Promise<ImportRowResult> {
   const code = (row.code ?? '').trim();
   if (!code || code.length > 50) throw new DataRowError('IMPORT_ROW_CODE_INVALID', 'code');
@@ -86,6 +90,7 @@ export async function importProductRow(
     where: { code, deletedAt: null },
     select: { id: true },
   });
+  if (existing && ctx.opts?.onExisting === 'SKIP') return 'SKIPPED';
   if (!existing && !name) throw new DataRowError('IMPORT_ROW_NAME_REQUIRED', 'name');
   if (ctx.dryRun) return existing ? 'UPDATED' : 'CREATED';
   return transaction(async (tx: Tx) => {

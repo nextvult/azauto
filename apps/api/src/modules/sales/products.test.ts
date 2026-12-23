@@ -336,6 +336,22 @@ describe('CSV import (4.5.4)', () => {
     expect(
       (await prisma.product.findFirstOrThrow({ where: { code: 'A1' } })).retailPrice!.toString(),
     ).toBe('120000.5');
+    // `onExisting = SKIP` (7.9.4): bor tovarga tegilmaydi, yangisi yaratiladi.
+    expect(
+      await importProductRow(
+        { code: 'A1', retailPrice: '1' },
+        { actor: admin, dryRun: false, opts: { onExisting: 'SKIP' } },
+      ),
+    ).toBe('SKIPPED');
+    expect(
+      (await prisma.product.findFirstOrThrow({ where: { code: 'A1' } })).retailPrice!.toString(),
+    ).toBe('120000.5');
+    expect(
+      await importProductRow(
+        { code: 'NEW-SKIP', name: 'Yangi' },
+        { actor: admin, dryRun: true, opts: { onExisting: 'SKIP' } },
+      ),
+    ).toBe('CREATED');
     await expect(
       importProductRow(
         { code: 'Z', name: 'X', 'stock:NOPE': '1' },

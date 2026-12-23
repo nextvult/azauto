@@ -285,7 +285,7 @@ describe('Cheklar (4.11)', () => {
     expect(list.body.items.map((x: { id: string }) => x.id)).toEqual([r.receiptId]);
   });
 
-  it("chek javobida imzolangan fayl havolasi (file.url/previewUrl/mime) va shared sxemaga mos", async () => {
+  it('chek javobida imzolangan fayl havolasi (file.url/previewUrl/mime) va shared sxemaga mos', async () => {
     const a = await createAndLogin('ADMIN');
     const { clientId } = await retailOrder(a.accessToken, '50000');
     const f = await prisma.file.create({
@@ -313,7 +313,9 @@ describe('Cheklar (4.11)', () => {
     expect(a1.file!.previewUrl).toMatch(/&v=preview$/);
     expect(parsed.items.find((x) => x.id === noFile.receiptId)!.file).toBeNull();
     // Havola bilan fayl ochiladi (imzo sessiyaga bog'langan).
-    const one = await api().get(`/api/v1/receipts/${withFile.receiptId}`).set(bearer(a.accessToken));
+    const one = await api()
+      .get(`/api/v1/receipts/${withFile.receiptId}`)
+      .set(bearer(a.accessToken));
     expect(receiptSchema.parse(one.body).file?.mime).toBe('image/jpeg');
   });
 

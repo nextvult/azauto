@@ -41,7 +41,7 @@ async function admin() {
   return createAndLogin('ADMIN');
 }
 
-describe("Javob sxemalari (F.3.2): backend javobi shared sxema bilan mos", () => {
+describe('Javob sxemalari (F.3.2): backend javobi shared sxema bilan mos', () => {
   it("buyurtma oynasi, ro'yxat, hisoblagich, preview va tovar qidiruvi", async () => {
     const a = await admin();
     const p = await product({ stock: '5', retailPrice: '150000' });

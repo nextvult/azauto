@@ -178,12 +178,7 @@ export async function rematchClientReceipts(clientId: string): Promise<void> {
           version: { increment: 1 },
         },
       });
-      await publishSales(
-        tx,
-        'receipt.updated',
-        { receiptId: r.id, clientId },
-        segRooms(r.segment),
-      );
+      await publishSales(tx, 'receipt.updated', { receiptId: r.id, clientId }, segRooms(r.segment));
     }
   });
 }

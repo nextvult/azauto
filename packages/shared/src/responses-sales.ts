@@ -235,7 +235,9 @@ export const orderPreviewResponse = z.object({
   discountUzs: money.optional(),
   debtUzs: money.optional(),
   paymentState: z.enum(PAYMENT_STATES),
-  errors: z.array(z.object({ code: z.string(), details: z.record(z.string(), z.unknown()).optional() })),
+  errors: z.array(
+    z.object({ code: z.string(), details: z.record(z.string(), z.unknown()).optional() }),
+  ),
 });
 export type OrderPreviewResponse = z.infer<typeof orderPreviewResponse>;
 
