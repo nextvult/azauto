@@ -2,6 +2,7 @@
  * Sahifa qurilish bloklari (maket): `Section` (.bolim), `StatCard` (.stat), `Chip` (.chip).
  * Feature'lar o'z CSS'ida takrorlamasin (F.16.15). Matnlar — tarjima qilingan `ReactNode`.
  */
+import './layout.css';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 export type SectionProps = {

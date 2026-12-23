@@ -3,6 +3,7 @@
  * (`NavLink`, faoli `aria-current="page"`). Katalog ↔ Tovar bazasi, Xodimlar ↔ Oylik va h.k.
  * Tugma-tablar (bir sahifa ichida) — `Tabs`.
  */
+import './layout.css';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { NavLink } from 'react-router';
 

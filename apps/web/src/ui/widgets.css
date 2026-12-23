@@ -1,11 +1,12 @@
 /*
- * ui/ o'ramlarining ilova ichidagi qismi (Dialog, Menu, Tabs, Table, Badge, Toast, Skeleton, sahifa
- * bloklari). base.css dan ajratilgan: ochiq forma (`/f/:slug`, CSS byudjeti 8 KB) bularni ishlatmaydi.
- * Faqat asosiy ilova yuklaydi (`app/layout/Shell.tsx`, `AuthLayout`). Qiymatlar faqat tokens.css dan.
+ * ui/ o'ramlarining ilova ichidagi qismi (Dialog, Menu, Tabs, Segmented, Table, Badge, Toast, Skeleton,
+ * Card, FilterBar, Avatar, ListRow, sahifa bloklari). base.css dan ajratilgan: ochiq forma (`/f/:slug`,
+ * CSS byudjeti 8 KB) bularni ishlatmaydi. Faqat asosiy ilova yuklaydi (`app/layout/Shell.tsx`,
+ * `AuthLayout`). Qiymatlar faqat tokens.css dan; spetsifikatsiya — docs/dizayn-tizimi.md §4.
  */
 
 /* =====================================================================
-   OYNA (Dialog)
+   OYNA (Dialog / Drawer): sm 400, md 560, lg 800, xl 1120
    ===================================================================== */
 .ui-dialog-overlay {
   position: fixed;
@@ -21,21 +22,24 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 600px;
+  max-width: 560px;
   max-height: calc(100dvh - 2 * var(--space-5));
   overflow: hidden;
-  background: var(--color-surface-raised);
+  background: var(--color-surface);
   color: var(--color-text);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-pop);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-modal);
   animation: ui-dialog-in var(--duration-slow) var(--ease);
 }
 .ui-dialog[data-size='sm'] {
-  max-width: 420px;
+  max-width: 400px;
 }
 .ui-dialog[data-size='lg'] {
-  max-width: 880px;
+  max-width: 800px;
+}
+.ui-dialog[data-size='xl'] {
+  max-width: 1120px;
 }
 .ui-dialog-header {
   display: flex;
@@ -43,7 +47,8 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: 16px 16px 14px 20px;
+  min-height: 52px;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4-5);
   border-bottom: 1px solid var(--color-border);
 }
 .ui-dialog-heading {
@@ -56,24 +61,24 @@
   margin: 0;
   overflow-wrap: anywhere;
   font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-heading);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0;
   line-height: var(--line-height);
 }
-/* Sarlavha ostidagi izoh (maket .modal-bosh .card-izoh) */
 .ui-dialog-description {
-  margin: 3px 0 0;
-  color: var(--color-text-secondary);
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 .ui-dialog-header .ui-icon-button {
   flex: none;
-  margin: -4px -4px 0 auto;
+  margin: -2px -2px 0 auto;
 }
 .ui-dialog-body {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 20px;
+  padding: var(--space-4-5);
 }
 .ui-dialog-footer {
   display: flex;
@@ -82,9 +87,10 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-2);
-  padding: var(--space-3) 20px;
+  min-height: 56px;
+  padding: var(--space-3) var(--space-4-5);
   border-top: 1px solid var(--color-border);
-  background: var(--color-surface-2);
+  background: var(--color-surface);
 }
 /* Sarlavha yonidagi qo'shimcha joy (Dialog `headerExtra`) */
 .ui-dialog-extra {
@@ -94,7 +100,7 @@
   gap: var(--space-2);
   align-self: center;
 }
-/* O'ngdan chiquvchi panel (maket .drawer / .drawer-panel): to'liq balandlik, chap chegara, radius 0 */
+/* O'ngdan chiquvchi panel: to'liq balandlik, chap chegara, radius 0 */
 .ui-dialog-overlay[data-placement='right'] {
   place-items: stretch end;
   padding: 0;
@@ -104,7 +110,7 @@
   height: 100dvh;
   max-height: none;
   border: 0;
-  border-left: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-border-pop);
   border-radius: 0;
   animation-name: ui-drawer-in;
 }
@@ -154,6 +160,7 @@
 /* Ro'yxat body'ga portal orqali chiziladi va JS (`placeList`) tugmaga nisbatan `fixed` joylaydi.
    Oyna ichidan ochilgan menyu ham oyna ustida turishi uchun z-index oynadan baland. */
 .ui-menu-list {
+  --menu-hover: var(--color-surface-2);
   position: fixed;
   top: 0;
   left: 0;
@@ -167,19 +174,22 @@
   overflow: auto;
   padding: var(--space-1);
   background: var(--color-surface-raised);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border: 1px solid var(--color-border-pop);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-pop);
   animation: ui-pop-in var(--duration) var(--ease);
+}
+[data-theme='dark'] .ui-menu-list {
+  --menu-hover: var(--color-surface-3);
 }
 .ui-menu-list > button {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 10px;
+  gap: var(--space-2);
   width: 100%;
   min-height: var(--touch-target);
-  padding: 6px 10px;
+  padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -201,7 +211,7 @@
   width: 100%;
   height: 100%;
 }
-/* Xavfli band (maket .dd-band.xavfli) */
+/* Xavfli band */
 .ui-menu-list > button[data-tone='danger'],
 .ui-menu-list > button[data-tone='danger'] .ui-menu-item__icon {
   color: var(--color-danger);
@@ -210,24 +220,23 @@
 .ui-menu-list > button[data-tone='danger']:focus-visible {
   background: var(--color-danger-soft);
 }
-/* Ajratgich (maket .dd-ajratgich) */
 .ui-menu-separator {
   flex: none;
   height: 1px;
-  margin: 4px -4px;
+  margin: var(--space-1) calc(-1 * var(--space-1));
   background: var(--color-border);
 }
 .ui-menu-group-title {
-  padding: 8px 10px 4px;
+  padding: var(--space-2) var(--space-2) var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .ui-menu-list > button:hover,
 .ui-menu-list > button:focus-visible {
-  background: var(--color-surface-3);
+  background: var(--menu-hover);
 }
 .ui-menu-list > button:focus-visible {
   outline-offset: -2px;
@@ -240,13 +249,14 @@
   background: transparent;
 }
 .ui-menu-list > [aria-checked='true'] {
-  font-weight: var(--font-weight-bold);
-  color: var(--color-accent-text);
+  font-weight: var(--font-weight-medium);
 }
 .ui-menu-list > [aria-checked='true']::after {
   content: '✓';
   content: '✓' / '';
   margin-inline-start: auto;
+  padding-inline-start: var(--space-3);
+  color: var(--color-accent-text);
 }
 @keyframes ui-pop-in {
   from {
@@ -256,13 +266,14 @@
 }
 
 /* =====================================================================
-   TABLAR — data-variant="line" (standart) | "pills"
+   TABLAR — bitta ko'rinish: pastki chiziqli (§4.6). `pills`/`framed`/`segment` B3 da
+   Tabs/Segmented ga o'tkaziladi; ungacha yagona tizimga yaqin ko'rinishda.
    ===================================================================== */
 .ui-tabs [role='tablist'] {
   position: relative;
   display: flex;
   align-items: flex-end;
-  gap: 20px;
+  gap: var(--space-4-5);
   border-bottom: 1px solid var(--color-border);
   overflow-x: auto;
   scrollbar-width: none;
@@ -272,13 +283,13 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-1-5);
   min-height: max(40px, var(--touch-target));
   padding: 0 2px;
   border: 0;
   background: transparent;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-control);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
@@ -291,7 +302,6 @@
   right: 0;
   bottom: -1px;
   height: 2px;
-  border-radius: 2px 2px 0 0;
   background: var(--color-accent);
   transform: scaleX(0);
   transition: transform var(--duration) var(--ease);
@@ -304,7 +314,8 @@
   border-radius: var(--radius-sm);
 }
 .ui-tabs [role='tab'][aria-selected='true'] {
-  color: var(--color-accent-text);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
 }
 [data-theme='dark'] .ui-tabs [role='tab']::after {
   background: var(--color-accent-text);
@@ -313,47 +324,43 @@
   transform: scaleX(1);
 }
 .ui-tabs [role='tab']:disabled {
-  opacity: 0.5;
+  color: var(--color-text-muted);
   cursor: not-allowed;
 }
+/* Tab sanog'i: neytral badge; shoshilinch — to'ldirilgan qizil */
 .ui-tab-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
+  min-width: 18px;
   height: 18px;
-  padding: 0 6px;
-  border-radius: var(--radius-full);
+  padding: 0 5px;
+  border-radius: var(--radius-xs);
   background: var(--color-surface-3);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-heading);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-/* Diqqat sanog'i (maket .tab-son.accent); tanlangan tabda oddiy tanlangan tus ustun (maketdagidek) */
 .ui-tab-badge[data-tone='attention'] {
-  background: var(--color-attention-soft);
-  color: var(--color-attention-text);
-}
-[aria-selected='true'] > .ui-tab-badge {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
+  background: var(--color-attention);
+  color: var(--color-on-accent);
 }
 .ui-tabs [role='tabpanel'] {
   padding-top: var(--space-4);
 }
-/* Ixcham (pill) tablar — maketdagi 2-daraja / segment filtrlari */
+/* Ixcham (pill) tablar — B3 da Segmented/Tabs ga o'tadi */
 .ui-tabs[data-variant='pills'] [role='tablist'] {
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-0-5);
   max-width: 100%;
   border-bottom: 0;
 }
 .ui-tabs[data-variant='pills'] [role='tab'] {
-  min-height: max(30px, var(--touch-target) - 8px);
-  padding: 0 11px;
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-control);
+  min-height: max(28px, var(--touch-target) - 8px);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
   transition:
     background-color var(--duration-fast) var(--ease),
     color var(--duration-fast) var(--ease);
@@ -362,52 +369,47 @@
   display: none;
 }
 .ui-tabs[data-variant='pills'] [role='tab']:hover {
-  background: var(--color-surface-3);
+  background: var(--color-surface-2);
 }
 .ui-tabs[data-variant='pills'] [role='tab'][aria-selected='true'] {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-  font-weight: var(--font-weight-bold);
+  background: var(--color-surface-3);
+  color: var(--color-text);
 }
-/* Panel ichidagi pill tablar (maket `.mj-turlar .tabs`) */
 .ui-tabs[data-framed] [role='tablist'] {
-  padding: var(--space-1);
+  padding: var(--space-0-5);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
-  box-shadow: var(--shadow-card);
 }
-/* Segment almashtirgich (maket .segment): kulrang quti ichida oq «tugma» */
+/* Segment (eski nom) — Segmented bilan bir xil ko'rinish */
 .ui-tabs[data-variant='segment'] [role='tablist'] {
   align-items: center;
-  gap: 2px;
+  gap: var(--space-0-5);
   width: fit-content;
   max-width: 100%;
   padding: 2px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
 }
 .ui-tabs[data-variant='segment'] [role='tab'] {
-  min-height: max(26px, var(--touch-target) - 8px);
-  padding: 0 12px;
-  gap: 6px;
-  border-radius: var(--radius-sm);
+  min-height: max(24px, var(--touch-target) - 8px);
+  padding: 0 10px;
+  gap: var(--space-1-5);
+  border-radius: var(--radius-xs);
   font-size: var(--font-size-sm);
 }
 .ui-tabs[data-variant='segment'] [role='tab'][aria-selected='true'] {
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow:
-    var(--shadow-sm),
-    0 0 0 1px var(--color-border);
+  box-shadow: var(--shadow-xs);
 }
 [data-theme='dark'] .ui-tabs[data-variant='segment'] [role='tab'][aria-selected='true'] {
-  background: var(--color-surface-2);
+  background: var(--color-surface-3);
 }
 
 /* =====================================================================
-   JADVAL
+   JADVAL — kartasiz sirt, sarlavha foni yo'q, qator 40 px (zich 36), raqam ustuni o'ngda
    ===================================================================== */
 .ui-table-scroll {
   /* Ichidagi visually-hidden (absolute) sarlavha o'ramdan chiqib hujjatni kengaytirmasin (telefon) */
@@ -415,9 +417,8 @@
   max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
-  box-shadow: var(--shadow-card);
 }
 .ui-table-scroll:focus-visible {
   outline-offset: 0;
@@ -432,23 +433,36 @@
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-border);
   text-align: start;
-  font-size: 15px;
+  font-size: var(--font-size-control);
   font-weight: var(--font-weight-bold);
 }
 .ui-table th {
-  padding: 10px 12px;
+  height: 32px;
+  padding: 0 var(--space-3);
   background: var(--color-table-head);
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
   text-align: start;
   white-space: nowrap;
   border-bottom: 1px solid var(--color-border-strong);
 }
 .ui-table td {
-  padding: 10px 12px;
+  height: var(--row-height);
+  padding: 6px var(--space-3);
   border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
+}
+.ui-table[data-density='compact'] td {
+  height: var(--row-height-dense);
+  padding-block: 4px;
+}
+.ui-table :is(th, td)[data-align='end'] {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.ui-table :is(th, td)[data-align='center'] {
+  text-align: center;
 }
 .ui-table th:first-child,
 .ui-table td:first-child {
@@ -464,31 +478,33 @@
 .ui-table tbody tr {
   transition: background-color var(--duration-fast) var(--ease);
 }
-.ui-table tbody tr:hover > td {
+.ui-table tbody tr:hover > td,
+.ui-table tbody tr[data-clickable]:hover > td {
   background: var(--color-surface-2);
 }
 .ui-table tbody tr[data-clickable] {
   cursor: pointer;
 }
-.ui-table tbody tr[data-clickable]:hover > td {
+.ui-table tbody tr[aria-selected='true'] > td {
   background: var(--color-accent-soft);
 }
 .ui-table td .ui-empty {
-  padding-block: var(--space-6);
+  padding-block: var(--space-5);
 }
 
 /* =====================================================================
-   BADGE
+   BADGE — 18 px, radius 4, 11/600. `dot` — fonsiz holat belgisi (● Faol).
    ===================================================================== */
 .ui-badge {
+  --badge-fg: var(--color-text-secondary);
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 20px;
-  padding: 0 8px;
-  border-radius: var(--radius-full);
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
   background: var(--color-surface-3);
-  color: var(--color-text-secondary);
+  color: var(--badge-fg);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   line-height: 1;
@@ -497,47 +513,63 @@
   vertical-align: middle;
 }
 .ui-badge[data-tone='info'] {
+  --badge-fg: var(--color-info);
   background: var(--color-info-soft);
-  color: var(--color-info);
 }
 .ui-badge[data-tone='success'] {
+  --badge-fg: var(--color-success);
   background: var(--color-success-soft);
-  color: var(--color-success);
 }
 .ui-badge[data-tone='warning'] {
+  --badge-fg: var(--color-warning);
   background: var(--color-warning-soft);
-  color: var(--color-warning);
 }
 .ui-badge[data-tone='danger'] {
+  --badge-fg: var(--color-danger);
   background: var(--color-danger-soft);
-  color: var(--color-danger);
 }
-/* Diqqat (maket .badge-accent: qizil och fon, qizil matn) */
+/* Diqqat (shoshilinch sanoq): to'ldirilgan qizil, oq matn */
 .ui-badge[data-tone='attention'] {
-  background: var(--color-attention-soft);
-  color: var(--color-attention-text);
+  --badge-fg: var(--color-on-accent);
+  background: var(--color-attention);
 }
-/* Brend (maket .badge-primary) */
+/* Brend (urg'u) */
 .ui-badge[data-tone='primary'] {
+  --badge-fg: var(--color-accent-text);
   background: var(--color-accent-soft);
-  color: var(--color-accent-text);
 }
-/* Nuqtali (maket .badge-nuqta) */
+/* Nuqtali: fonsiz, 6 px rangli nuqta + matn (jadvaldagi holat) */
+.ui-badge[data-dot] {
+  padding: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+}
 .ui-badge[data-dot]::before {
   content: '';
   flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--badge-fg);
 }
-/* Chiziqli badge (maket .badge-chiziq) */
+.ui-badge[data-dot]:not([data-tone]),
+.ui-badge[data-dot][data-tone='neutral'] {
+  --badge-fg: var(--color-text-muted);
+}
+.ui-badge[data-dot][data-tone='attention'] {
+  --badge-fg: var(--color-attention);
+}
+/* Chiziqli badge (B3 da olib tashlanadi) */
 .ui-badge[data-variant='outline'] {
   border: 1px solid var(--color-border-strong);
   background: transparent;
   color: var(--color-text-secondary);
 }
 
+/* =====================================================================
+   TOAST — pastki o'ngda, 360 px
+   ===================================================================== */
 .ui-toaster {
   position: fixed;
   right: var(--space-5);
@@ -552,12 +584,12 @@
 .ui-toast {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  min-width: 280px;
-  max-width: 420px;
-  padding: 11px 8px 11px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
+  gap: var(--space-2);
+  width: 360px;
+  max-width: calc(100vw - 2 * var(--space-5));
+  padding: 10px var(--space-2) 10px var(--space-3);
+  border: 1px solid var(--color-border-pop);
+  border-radius: var(--radius-md);
   background: var(--color-surface-raised);
   color: var(--color-text);
   box-shadow: var(--shadow-pop);
@@ -565,8 +597,13 @@
   pointer-events: auto;
   animation: ui-rise var(--duration-slow) var(--ease);
 }
+[data-theme='dark'] .ui-toast {
+  background: var(--color-surface-3);
+}
 .ui-toast-icon {
-  margin-top: 1px;
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  margin-top: 2px;
   color: var(--color-info);
 }
 .ui-toast[data-tone='success'] .ui-toast-icon {
@@ -582,7 +619,7 @@
   overflow-wrap: anywhere;
 }
 .ui-toast > .ui-icon-button {
-  margin: -7px 0;
+  margin: -6px 0;
 }
 /* Umumiy «pastdan ko'tarilib paydo bo'lish»: toast, Reveal, ro'yxat qatorlari (ui-stagger). */
 @keyframes ui-rise {
@@ -599,32 +636,50 @@
     align-items: stretch;
   }
   .ui-toast {
-    min-width: 0;
+    width: auto;
     max-width: none;
   }
 }
 
 /* =====================================================================
-   YORDAMCHI SINFLAR (2-bosqich: qobiq va sahifalar uchun)
+   KARTA, SAHIFA BOSHI, SKELET, KBD, SANOQ
    ===================================================================== */
-/* Kartochka / bo'lim: oq sirt, chegara, katta radius */
+/* Karta: sirt, 1 px chegara, radius 8, soyasiz. Ichki chet — faqat `Card` (data-padding) bersa. */
 .ui-card {
   min-width: 0;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
 }
-/* Sahifa boshi (maket .sahifa-bosh): ikonka plitkasi + h2 + izoh | amallar */
+.ui-card[data-padding='md'] {
+  padding: var(--space-4);
+}
+.ui-card[data-padding='sm'] {
+  padding: var(--space-3);
+}
+/* Sahifa boshi (§5, F.1.5): bitta qator — chapda tablar, o'ngda amallar. Tablar bo'lsa qator ostida
+   1 px chiziq va PageTabs o'z chizig'i/chetisiz shu qatorga joylashadi. */
 .ui-page-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-  margin-bottom: 14px;
+  gap: var(--space-2) var(--space-4);
+  min-height: 40px;
+  margin-bottom: var(--space-3);
+}
+.ui-page-header:has(> .ui-page-header__start > .ui-page-tabs) {
+  border-bottom: 1px solid var(--color-border);
+}
+.ui-page-header__start > .ui-page-tabs {
+  margin-bottom: -1px;
+  border-bottom: 0;
 }
 .ui-page-header__start {
+  display: flex;
+  align-items: center;
   flex: 1 1 auto;
+  align-self: stretch;
   min-width: 0;
 }
 .ui-page-header__actions {
@@ -640,7 +695,7 @@
   display: block;
   min-height: 12px;
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   background: var(--color-surface-3);
 }
 .ui-skeleton::after {
@@ -649,7 +704,7 @@
   inset: 0;
   background: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent);
   transform: translateX(-100%);
-  animation: ui-shimmer 1.4s infinite;
+  animation: ui-shimmer 1.2s infinite;
 }
 /* Skelet kichik kechikish bilan chiqadi: ma'lumot ~120 ms da kelsa, skelet umuman miltillamaydi. */
 .ui-skeleton-group {
@@ -665,29 +720,28 @@
 .ui-kbd {
   display: inline-flex;
   align-items: center;
-  height: 20px;
-  padding: 0 6px;
+  height: 18px;
+  padding: 0 5px;
   border: 1px solid var(--color-border);
-  border-bottom-width: 2px;
-  border-radius: 5px;
-  background: var(--color-surface);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-2);
   color: var(--color-text-muted);
   font: 500 var(--font-size-xs) / 1 var(--font-family-mono);
   white-space: nowrap;
 }
-/* Sanoq (menyu, qo'ng'iroq): shoshilinch — qizil, oddiy — urg'u */
+/* Sanoq (menyu, qo'ng'iroq): shoshilinch — to'ldirilgan qizil, oddiy — neytral */
 .ui-count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: var(--radius-full);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-surface-3);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -695,248 +749,8 @@
   background: var(--color-attention);
   color: var(--color-on-accent);
 }
-.ui-num {
-  font-variant-numeric: tabular-nums;
-}
 .ui-muted {
   color: var(--color-text-muted);
-}
-
-/* =====================================================================
-   SAHIFA BLOKLARI (Section .bolim, StatCard .stat, Chip .chip, PageTabs .tabs-sahifa)
-   ===================================================================== */
-.ui-section {
-  min-width: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-}
-.ui-section + .ui-section {
-  margin-top: var(--space-4);
-}
-.ui-section__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  box-sizing: border-box;
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--color-border);
-}
-.ui-section__icon,
-.ui-stat__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  box-sizing: border-box;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-2);
-  color: var(--color-text-secondary);
-}
-.ui-section__icon > svg,
-.ui-stat__icon > svg {
-  width: 16px;
-  height: 16px;
-}
-.ui-section__name {
-  flex: 1 1 200px;
-  min-width: 0;
-}
-.ui-section__name h3 {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: 15px;
-  font-weight: var(--font-weight-bold);
-  line-height: 1.45;
-}
-.ui-section__hint {
-  margin: 2px 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-.ui-section__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-}
-.ui-section__body {
-  padding: 16px;
-}
-.ui-section__body[data-flush] {
-  padding: 0;
-}
-.ui-section__foot {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 10px 16px;
-  border-top: 1px solid var(--color-border);
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: var(--color-surface-2);
-}
-.ui-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-}
-.ui-stat__label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-bold);
-}
-.ui-stat__icon {
-  width: 28px;
-  height: 28px;
-}
-.ui-stat__value {
-  font-size: 26px;
-  font-weight: var(--font-weight-heading);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-.ui-stat__value[data-tone='attention'] {
-  color: var(--color-attention-text);
-}
-.ui-stat__value small {
-  margin-left: 2px;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-md);
-  font-weight: 500;
-  letter-spacing: 0;
-}
-.ui-stat__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-.ui-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.ui-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 11px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background var(--duration-fast) var(--ease),
-    border-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
-}
-.ui-chip:hover {
-  border-color: var(--color-border-strong);
-  color: var(--color-text);
-}
-.ui-chip > svg {
-  width: 14px;
-  height: 14px;
-}
-.ui-chip[aria-pressed='true'] {
-  border-color: transparent;
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-}
-.ui-chip__count {
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-.ui-chip[aria-pressed='true'] .ui-chip__count {
-  color: inherit;
-  opacity: 0.8;
-}
-.ui-page-tabs {
-  display: flex;
-  align-items: flex-end;
-  position: relative;
-  gap: 26px;
-  margin-bottom: 16px; /* mazmundan oraliq (feature'lardagi takror qoidalar o'rniga) */
-  overflow-x: auto;
-  border-bottom: 1px solid var(--color-border);
-  scrollbar-width: none;
-}
-.ui-page-tabs__link {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 7px;
-  height: 46px;
-  padding: 0 2px;
-  color: var(--color-text-secondary);
-  font-size: 15px;
-  font-weight: var(--font-weight-bold);
-  white-space: nowrap;
-  text-decoration: none;
-  transition: color var(--duration-fast) var(--ease);
-}
-.ui-page-tabs__link > svg {
-  width: 16px;
-  height: 16px;
-}
-.ui-page-tabs__link:hover,
-.ui-page-tabs__link[aria-current='page'] {
-  color: var(--color-text);
-  text-decoration: none;
-}
-.ui-page-tabs__link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--color-accent);
-  transform: scaleX(0);
-  transition: transform var(--duration) var(--ease);
-}
-.ui-page-tabs__link[aria-current='page'] > .ui-tab-badge:not([data-tone]) {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-}
-.ui-page-tabs__link[aria-current='page']::after {
-  transform: scaleX(1);
-}
-.ui-page-tabs__link:focus-visible {
-  outline-offset: -2px;
-  border-radius: var(--radius-sm);
-}
-[data-theme='dark'] .ui-page-tabs__link::after {
-  background: var(--color-accent-text);
 }
 
 /* =====================================================================

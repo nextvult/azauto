@@ -7,6 +7,8 @@ export type TableColumn<T> = {
   /** Tarjima qilingan sarlavha. */
   header: ReactNode;
   cell: (row: T) => ReactNode;
+  /** Tekislash: raqam/summa/sana ustunlari — `end` (o'ngda, `tabular-nums`). */
+  align?: 'start' | 'center' | 'end';
 };
 
 export type TableProps<T> = Omit<TableHTMLAttributes<HTMLTableElement>, 'children'> & {
@@ -17,6 +19,8 @@ export type TableProps<T> = Omit<TableHTMLAttributes<HTMLTableElement>, 'childre
   caption?: ReactNode;
   empty?: ReactNode;
   onRowClick?: (row: T) => void;
+  /** Qator balandligi: standart 40 px, `compact` — 36 px. */
+  density?: 'default' | 'compact';
 };
 
 export function Table<T>({
@@ -26,6 +30,7 @@ export function Table<T>({
   caption,
   empty,
   onRowClick,
+  density,
   ...rest
 }: TableProps<T>) {
   const { t } = useTranslation('common');
@@ -52,12 +57,16 @@ export function Table<T>({
       className="ui-table-scroll"
       {...(overflowing ? { role: 'region', 'aria-label': scrollLabel, tabIndex: 0 } : {})}
     >
-      <table {...rest} className="ui-table">
+      <table
+        {...rest}
+        className="ui-table"
+        data-density={density === 'compact' ? 'compact' : undefined}
+      >
         {caption && <caption>{caption}</caption>}
         <thead>
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col">
+              <th key={c.key} scope="col" data-align={alignAttr(c.align)}>
                 {c.header}
               </th>
             ))}
@@ -76,7 +85,9 @@ export function Table<T>({
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
               >
                 {columns.map((c) => (
-                  <td key={c.key}>{c.cell(row)}</td>
+                  <td key={c.key} data-align={alignAttr(c.align)}>
+                    {c.cell(row)}
+                  </td>
                 ))}
               </tr>
             ))
@@ -85,4 +96,8 @@ export function Table<T>({
       </table>
     </div>
   );
+}
+
+function alignAttr(align: 'start' | 'center' | 'end' | undefined) {
+  return align && align !== 'start' ? align : undefined;
 }

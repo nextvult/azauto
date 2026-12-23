@@ -57,11 +57,14 @@ export type EmptyStateProps = {
   title?: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
+  /** `inline` (standart) — ro'yxat/jadval/panel ichida bitta xira satr, ikonkasiz;
+   *  `page` — butun sahifa bo'sh: ikonka + satr (dizayn tizimi §4.21). */
+  size?: 'inline' | 'page';
 };
-export function EmptyState({ title, description, action }: EmptyStateProps) {
+export function EmptyState({ title, description, action, size }: EmptyStateProps) {
   const { t } = useTranslation('common');
   return (
-    <div className="ui-empty" role="status">
+    <div className="ui-empty" role="status" data-size={size === 'page' ? 'page' : undefined}>
       <Icon name="inbox" className="ui-empty-icon" />
       <p className="ui-empty-title">{title ?? t('empty')}</p>
       {description && <p className="ui-empty-description">{description}</p>}

@@ -29,7 +29,8 @@ export type DialogProps = {
   /** Fon bosilganda yopilmasin (masalan saqlanmagan forma). */
   dismissOnOverlay?: boolean;
   /** Kenglik: `sm` 420 px (tasdiqlash), `md` 600 px (standart, forma), `lg` 880 px. */
-  size?: 'sm' | 'md' | 'lg';
+  /** Kenglik: sm 400, md 560, lg 800, xl 1120 px (dizayn tizimi §4.17). */
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   /** Aniq kenglik (px) — maketdagi nostandart oyna uchun (masalan 520). `size` dan ustun. */
   width?: number;
   /** Sarlavha ostidagi izoh (maket `.modal-bosh .card-izoh`); `aria-describedby` bilan bog'lanadi. */

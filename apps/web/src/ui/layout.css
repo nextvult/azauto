@@ -1,0 +1,235 @@
+/*
+ * Sahifa bloklari (Section, StatCard, Chip — `layout.tsx`; PageTabs — `PageTabs.tsx`) ko'rinishi.
+ * Komponent fayllari shu CSS'ni o'zi import qiladi: faqat ishlatgan (lazy) sahifa bilan yuklanadi va
+ * boshlang'ich CSS byudjetiga (F.16.9, 12 KB) kirmaydi. Feature'lar bu klasslarni qayta yozmaydi
+ * (dizayn tizimi §4: faqat joylashuv). Qiymatlar faqat tokens.css dan.
+ */
+/* =====================================================================
+   SAHIFA BLOKLARI (Section, StatCard, Chip, PageTabs)
+   ===================================================================== */
+.ui-section {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.ui-section + .ui-section {
+  margin-top: var(--space-4);
+}
+.ui-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+/* Sarlavha ikonkasiz (§4.4): `icon` prop'i B3 da olib tashlanadi */
+.ui-section__icon {
+  display: none;
+}
+.ui-stat__icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  color: var(--color-text-muted);
+}
+.ui-section__icon > svg,
+.ui-stat__icon > svg {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+.ui-section__name {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.ui-section__name h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.45;
+}
+.ui-section__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.ui-section__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+  margin-left: auto;
+}
+.ui-section__body {
+  padding: var(--space-4);
+}
+.ui-section__body[data-flush] {
+  padding: 0;
+}
+.ui-section__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+.ui-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.ui-stat__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+.ui-stat__value {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-strong);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.ui-stat__value[data-tone='attention'] {
+  color: var(--color-attention-text);
+}
+.ui-stat__value small {
+  margin-left: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0;
+}
+.ui-stat__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.ui-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+}
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: max(24px, var(--touch-target) - 12px);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+.ui-chip:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+.ui-chip > svg {
+  width: 12px;
+  height: 12px;
+}
+.ui-chip[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.ui-chip:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+.ui-chip__count {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+.ui-chip[aria-pressed='true'] .ui-chip__count {
+  color: inherit;
+}
+/* Sahifa tablari (§4.6): 40 px, 13/500, tanlangan 600 + 2 px urg'u chiziq, ikonkasiz */
+.ui-page-tabs {
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+  gap: var(--space-4-5);
+  margin-bottom: var(--space-3);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-border);
+  scrollbar-width: none;
+}
+.ui-page-tabs__link {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1-5);
+  height: max(40px, var(--touch-target));
+  padding: 0 2px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease);
+}
+.ui-page-tabs__link > svg {
+  display: none;
+}
+.ui-page-tabs__link:hover,
+.ui-page-tabs__link[aria-current='page'] {
+  color: var(--color-text);
+  text-decoration: none;
+}
+.ui-page-tabs__link[aria-current='page'] {
+  font-weight: var(--font-weight-bold);
+}
+.ui-page-tabs__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transition: transform var(--duration) var(--ease);
+}
+.ui-page-tabs__link[aria-current='page']::after {
+  transform: scaleX(1);
+}
+.ui-page-tabs__link:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+[data-theme='dark'] .ui-page-tabs__link::after {
+  background: var(--color-accent-text);
+}

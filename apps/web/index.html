@@ -8,9 +8,13 @@
     <!-- Login ortidagi ichki tizim: qidiruv tizimlariga kirmaydi (robots.txt va README X-Robots-Tag ham). -->
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="%APP_NAME%" />
-    <!-- Brauzer paneli rangi: tokens.css `--color-bg` (light, standart). Qorong'i temada pastdagi skript va
-         `useDocumentMeta` almashtiradi. -->
-    <meta name="theme-color" content="#edf0f5" />
+    <!-- Brauzer paneli rangi = tokens.css `--color-bg` (yorug' #f7f8fa, standart). Qorong'i temada pastdagi
+         skript (#0f1115 — qorong'i `--color-bg`) va keyin `useDocumentMeta` (hisoblangan token) almashtiradi.
+         `ui/tokens.test.ts` bu qiymatlar token bilan bir xilligini tekshiradi. -->
+    <meta name="theme-color" content="#f7f8fa" />
+    <!-- Shrift (Inter Variable, lotin): CSS yuklanishini kutmasdan — matn birinchi chizishda Inter bilan.
+         Kirill fayli faqat kerak bo'lsa (unicode-range) yuklanadi. -->
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content="%APP_NAME%" />
     <meta property="og:type" content="website" />
     <!-- Neytral belgi (kompaniyaga xos emas, A.1.2); `/favicon.ico` 404 bo'lmasin. -->
@@ -32,7 +36,7 @@
           }
           if (theme === 'dark') {
             var tc = document.querySelector('meta[name="theme-color"]');
-            if (tc) tc.setAttribute('content', '#080c14');
+            if (tc) tc.setAttribute('content', '#0f1115');
           }
           var lang = window.localStorage.getItem('azauto.locale');
           lang = lang ? JSON.parse(lang) : null;

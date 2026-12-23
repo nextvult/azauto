@@ -5,6 +5,28 @@
  */
 
 /* =====================================================================
+   SHRIFT — Inter Variable (OFL 1.1, `public/fonts/OFL.txt`; manba `@fontsource-variable/inter`).
+   O'zimizda (CSP font-src 'self'), faqat lotin + kirill, bitta variable fayl (100–900), `swap`.
+   Lotin fayli index.html'da preload. Brauzer kirill faylini faqat kirill matn bo'lsa yuklaydi.
+   ===================================================================== */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-cyrillic.woff2') format('woff2-variations');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+/* =====================================================================
    ASOS
    ===================================================================== */
 *,
@@ -23,6 +45,8 @@ body {
   font-family: var(--font-family);
   font-size: var(--font-size-md);
   line-height: var(--line-height);
+  font-feature-settings: var(--font-features);
+  font-optical-sizing: auto;
   padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -51,7 +75,7 @@ h2 {
   letter-spacing: -0.005em;
 }
 h3 {
-  font-size: 15px;
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
 }
 h4 {
@@ -78,12 +102,15 @@ li a:not([class]) {
   color: var(--color-text);
 }
 input[type='checkbox'],
-input[type='radio'] {
+input[type='radio'],
+input[type='range'],
+progress {
   accent-color: var(--color-accent);
 }
-[data-theme='dark'] input[type='checkbox'],
-[data-theme='dark'] input[type='radio'] {
-  accent-color: var(--color-accent-text);
+/* Raqamlar (jadval, sanoq, summa, vaqt) bir xil enli */
+time,
+.ui-num {
+  font-variant-numeric: tabular-nums;
 }
 * {
   scrollbar-width: thin;
@@ -131,8 +158,8 @@ main[tabindex='-1']:focus {
 }
 
 .ui-icon {
-  width: 18px;
-  height: 18px;
+  width: var(--icon-size);
+  height: var(--icon-size);
   flex: none;
   fill: none;
   stroke: currentColor;
@@ -142,8 +169,10 @@ main[tabindex='-1']:focus {
 }
 
 /* =====================================================================
-   TUGMALAR — .ui-button[data-variant=primary|secondary|danger|ghost]
-   O'lcham: data-size="sm|lg" (ixtiyoriy). Faqat ikonka: data-icon-only.
+   TUGMALAR — .ui-button[data-variant=primary|secondary|ghost|danger|danger-ghost]
+   (`soft` → secondary, `danger-soft` → danger-ghost ko'rinishida; nomlar B3 gacha qabul qilinadi).
+   O'lcham: data-size="sm|lg" (28 / 40 px, standart 32). Faqat ikonka: data-icon-only.
+   O'chiq holat: opacity emas — neytral fon va xira matn (spetsifikatsiya §4).
    ===================================================================== */
 .ui-button,
 .ui-icon-button,
@@ -152,10 +181,10 @@ main[tabindex='-1']:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: var(--space-1-5);
   min-height: var(--touch-target);
-  padding: 0 14px;
-  border-radius: var(--radius-md);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface);
   color: var(--color-text);
@@ -164,13 +193,13 @@ main[tabindex='-1']:focus {
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   user-select: none;
   transition:
     background-color var(--duration-fast) var(--ease),
     border-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease),
-    filter var(--duration-fast) var(--ease);
+    color var(--duration-fast) var(--ease);
 }
 /* Klassiz tugmalar: nol aniqlik — har qanday feature uslubi ustun. */
 :where(button:not([class])) {
@@ -182,12 +211,12 @@ a.ui-button {
 .ui-button:hover,
 :where(button:not([class])):hover,
 .ui-menu > button:hover {
-  background: var(--color-surface-3);
+  background: var(--color-surface-2);
   text-decoration: none;
 }
 .ui-button:active:not(:disabled),
 .ui-menu > button:active {
-  transform: translateY(0.5px);
+  background: var(--color-surface-3);
 }
 .ui-button[data-variant='primary'] {
   background: var(--color-accent);
@@ -198,57 +227,53 @@ a.ui-button {
   background: var(--color-accent-hover);
   border-color: var(--color-accent-hover);
 }
+.ui-button[data-variant='primary']:active:not(:disabled) {
+  background: var(--color-accent-hover);
+  transform: translateY(0.5px);
+}
 .ui-button[data-variant='danger'] {
   background: var(--color-danger-solid);
   border-color: var(--color-danger-solid);
   color: var(--color-on-accent);
 }
-.ui-button[data-variant='danger']:hover {
-  background: var(--color-danger-solid);
-  filter: brightness(0.92);
+.ui-button[data-variant='danger']:hover,
+.ui-button[data-variant='danger']:active:not(:disabled) {
+  background: color-mix(in srgb, var(--color-danger-solid), black 8%);
+  border-color: color-mix(in srgb, var(--color-danger-solid), black 8%);
 }
+/* soft → secondary (oq, chegarali): alohida och-ko'k tugma tizimdan chiqadi */
 .ui-button[data-variant='soft'] {
-  background: var(--color-accent-soft);
-  border-color: transparent;
-  color: var(--color-accent-text);
+  color: var(--color-text);
 }
-.ui-button[data-variant='danger-soft'] {
-  background: var(--color-danger-soft);
-  border-color: transparent;
-  color: var(--color-danger);
-}
-.ui-button:is([data-variant='soft'], [data-variant='danger-soft']):hover {
-  filter: brightness(0.97);
-}
-[data-theme='dark'] .ui-button:is([data-variant='soft'], [data-variant='danger-soft']):hover {
-  filter: brightness(1.2);
-}
-.ui-button[data-variant='soft']:hover {
-  background: var(--color-accent-soft);
-}
-.ui-button[data-variant='danger-soft']:hover {
-  background: var(--color-danger-soft);
-}
-.ui-button[data-variant='ghost'] {
+.ui-button:is([data-variant='ghost'], [data-variant='danger-ghost'], [data-variant='danger-soft']) {
   background: transparent;
   border-color: transparent;
   color: var(--color-text-secondary);
 }
 .ui-button[data-variant='ghost']:hover {
-  background: var(--color-surface-3);
+  background: var(--color-surface-2);
   color: var(--color-text);
+}
+.ui-button[data-variant='ghost']:active:not(:disabled) {
+  background: var(--color-surface-3);
+}
+/* Menyu/qatordagi «O'chirish»: shaffof, qizil matn, hoverda och qizil fon */
+.ui-button:is([data-variant='danger-ghost'], [data-variant='danger-soft']) {
+  color: var(--color-danger);
+}
+.ui-button:is([data-variant='danger-ghost'], [data-variant='danger-soft']):hover,
+.ui-button:is([data-variant='danger-ghost'], [data-variant='danger-soft']):active:not(:disabled) {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 .ui-button[data-size='sm'] {
   min-height: var(--control-height-sm);
-  padding: 0 10px;
-  gap: 5px;
-  font-size: var(--font-size-sm);
-  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+  gap: var(--space-1);
 }
 .ui-button[data-size='lg'] {
   min-height: var(--control-height-lg);
-  padding: 0 18px;
-  font-size: var(--font-size-md);
+  padding: 0 var(--space-4);
 }
 .ui-button[data-icon-only],
 .ui-icon-button {
@@ -256,16 +281,31 @@ a.ui-button {
   min-width: var(--touch-target);
   padding: 0;
 }
-.ui-button:disabled,
+.ui-button[data-icon-only][data-size='sm'] {
+  width: var(--control-height-sm);
+  min-width: var(--control-height-sm);
+}
+/* Yuklanayotgan tugma (`aria-busy`) o'z rangida qoladi — o'chiq ko'rinmaydi */
+.ui-button:disabled:not([aria-busy='true']),
 .ui-menu > button:disabled,
 :where(button:not([class])):disabled {
-  opacity: 0.5;
+  border-color: transparent;
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  transform: none;
   cursor: not-allowed;
+}
+.ui-button:is(
+    [data-variant='ghost'],
+    [data-variant='danger-ghost'],
+    [data-variant='danger-soft']
+  ):disabled {
+  background: transparent;
 }
 .ui-button[aria-busy='true'] {
   cursor: progress;
 }
-/* Ikonka o'lchami — tugmaning har qanday to'g'ridan-to'g'ri `svg` bolasi (`Icon`, feature ikonkalari) (maket .btn .ico 16 / .btn-sm 14 / .btn-icon 18 / .btn-icon.btn-sm 16) */
+/* Ikonka o'lchami — tugmaning har qanday to'g'ridan-to'g'ri `svg` bolasi (`Icon`, feature ikonkalari): 16 / sm 14 */
 :where(.ui-button) > svg {
   width: var(--icon-size-md);
   height: var(--icon-size-md);
@@ -279,8 +319,8 @@ a.ui-button {
   height: var(--icon-size);
 }
 :where(.ui-button[data-icon-only][data-size='sm']) > svg {
-  width: var(--icon-size-md);
-  height: var(--icon-size-md);
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
 }
 /* Ikonka tugmasi (oyna/toast/banner yopish): shaffof, hoverda kulrang */
 .ui-icon-button {
@@ -289,12 +329,16 @@ a.ui-button {
   color: var(--color-text-secondary);
 }
 .ui-icon-button:hover {
-  background: var(--color-surface-3);
+  background: var(--color-surface-2);
   color: var(--color-text);
 }
 @media (max-width: 680px) {
   .ui-button[data-size] {
     min-height: var(--touch-target);
+  }
+  .ui-button[data-icon-only][data-size='sm'] {
+    width: var(--touch-target);
+    min-width: var(--touch-target);
   }
 }
 
@@ -333,13 +377,14 @@ a.ui-button {
 
 /* =====================================================================
    KIRITISH MAYDONLARI — Input / Textarea / Select (hammasi .ui-input)
+   Chegara --color-border-control (≥ 3:1, WCAG 1.4.11). Fokus: urg'u chegara + yumshoq halqa.
    ===================================================================== */
 .ui-input {
   min-height: var(--touch-target);
   min-width: 0;
   max-width: 100%;
   padding: 0 10px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-control);
   background: var(--color-surface);
   color: var(--color-text);
@@ -352,27 +397,31 @@ a.ui-button {
   color: var(--color-text-muted);
   opacity: 1;
 }
-.ui-input:hover:not(:disabled) {
+.ui-input:hover:not(:disabled, [readonly]) {
   border-color: var(--color-text-muted);
 }
 .ui-input:focus,
 .ui-input:focus-visible {
   outline: none;
-  border-color: var(--color-focus);
-  box-shadow: var(--focus-ring);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus) 24%, transparent);
 }
 .ui-input[aria-invalid='true'] {
   border-color: var(--color-danger);
 }
 .ui-input[aria-invalid='true']:focus {
   border-color: var(--color-danger);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 28%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 30%, transparent);
 }
 .ui-input:disabled,
 .ui-input[readonly] {
   background: var(--color-surface-2);
 }
+.ui-input[readonly] {
+  border-color: var(--color-border);
+}
 .ui-input:disabled {
+  border-color: var(--color-border);
   color: var(--color-text-muted);
   cursor: not-allowed;
 }
@@ -382,19 +431,22 @@ textarea.ui-input {
   line-height: 1.5;
   resize: vertical;
 }
+input.ui-input:is([type='number'], [inputmode='numeric'], [inputmode='decimal']) {
+  font-variant-numeric: tabular-nums;
+}
 select.ui-input:not([multiple]) {
   appearance: none;
-  padding-right: 30px;
+  padding-right: 28px;
   cursor: pointer;
   background-image:
     linear-gradient(45deg, transparent 50%, var(--color-text-muted) 50%),
     linear-gradient(135deg, var(--color-text-muted) 50%, transparent 50%);
   background-position:
-    calc(100% - 15px) 52%,
+    calc(100% - 14px) 52%,
     calc(100% - 10px) 52%;
   background-size:
-    5px 5px,
-    5px 5px;
+    4px 4px,
+    4px 4px;
   background-repeat: no-repeat;
 }
 select.ui-input option {
@@ -404,11 +456,11 @@ select.ui-input option {
 /* Telefonda 16 px: iOS fokusda sahifani kattalashtirmasin */
 @media (max-width: 680px) {
   .ui-input {
-    font-size: var(--font-size-lg);
+    font-size: 16px;
   }
 }
 
-/* Checkbox */
+/* Checkbox (16 px, urg'u rangi — `accent-color` yuqorida) */
 .ui-checkbox {
   width: 16px;
   height: 16px;
@@ -437,15 +489,15 @@ select.ui-input option {
   cursor: not-allowed;
 }
 
-/* Switch ko'rinishi (maket `.switch`): checkbox vizual yashirin, ustida trek + tutqich */
+/* Switch: checkbox vizual yashirin, ustida trek (28×16) + tutqich */
 .ui-checkbox-label[data-appearance='switch'] {
   position: relative;
 }
 .ui-switch-input {
   position: absolute;
   right: 0;
-  width: 34px;
-  height: 20px;
+  width: 28px;
+  height: 16px;
   margin: 0;
   opacity: 0;
   cursor: pointer;
@@ -453,8 +505,8 @@ select.ui-input option {
 .ui-switch-track {
   position: relative;
   flex: none;
-  width: 34px;
-  height: 20px;
+  width: 28px;
+  height: 16px;
   border-radius: var(--radius-full);
   background: var(--color-border-control);
   transition: background-color var(--duration-fast) var(--ease);
@@ -464,18 +516,18 @@ select.ui-input option {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 16px;
-  height: 16px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--color-on-accent);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-xs);
   transition: transform var(--duration-fast) var(--ease);
 }
 .ui-switch-input:checked + .ui-switch-track {
-  background: var(--color-primary);
+  background: var(--color-accent);
 }
 .ui-switch-input:checked + .ui-switch-track::after {
-  transform: translateX(14px);
+  transform: translateX(12px);
 }
 .ui-switch-input:focus-visible + .ui-switch-track {
   outline: 2px solid var(--color-focus);
@@ -486,15 +538,18 @@ select.ui-input option {
   cursor: not-allowed;
 }
 .ui-switch-input:disabled + .ui-switch-track {
-  opacity: 0.5;
+  background: var(--color-surface-3);
+}
+.ui-switch-input:disabled:checked + .ui-switch-track {
+  background: color-mix(in srgb, var(--color-accent) 40%, var(--color-surface-3));
 }
 
 /* =====================================================================
-   FIELD — label + boshqaruv + izoh/xato
+   FIELD — label + boshqaruv + xato (doimiy izoh matni tavsiya etilmaydi, F.1.5-3)
    ===================================================================== */
 .ui-field {
   display: grid;
-  gap: 6px;
+  gap: var(--space-1);
   min-width: 0;
 }
 .ui-field > * {
@@ -510,8 +565,8 @@ select.ui-input option {
 .ui-field:has(> * [aria-required='true']) > label::after {
   content: '*';
   content: '*' / '';
-  margin-left: 6px;
-  color: var(--color-attention-text);
+  margin-left: 4px;
+  color: var(--color-danger);
 }
 .ui-field-hint {
   color: var(--color-text-muted);
@@ -520,17 +575,19 @@ select.ui-input option {
 .ui-field-error {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-1);
   color: var(--color-danger);
   font-size: var(--font-size-sm);
 }
 .ui-field-error-icon {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
 }
 
 /* =====================================================================
    BO'SH HOLAT va XATO HOLATI
+   `inline` (standart): ro'yxat/jadval/panel ichida bitta xira satr, ikonkasiz.
+   `page` (data-size="page"): butun sahifa bo'sh — 32 px ikonka (fonsiz) + satr.
    ===================================================================== */
 .ui-empty,
 .ui-error {
@@ -538,8 +595,8 @@ select.ui-input option {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: var(--space-8) var(--space-5);
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-4);
   text-align: center;
 }
 .ui-empty > p,
@@ -549,36 +606,47 @@ select.ui-input option {
 }
 .ui-empty-icon,
 .ui-error-icon {
-  box-sizing: content-box;
-  width: 24px;
-  height: 24px;
-  padding: 14px;
-  margin-bottom: 10px;
-  border-radius: 14px;
-  background: var(--color-surface-3);
-  color: var(--color-text-secondary);
+  width: 32px;
+  height: 32px;
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  stroke-width: 1.4;
+}
+.ui-empty:not([data-size='page']) > .ui-empty-icon {
+  display: none;
 }
 .ui-error-icon {
-  background: var(--color-danger-soft);
   color: var(--color-danger);
 }
-.ui-empty-title,
+.ui-empty-title {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-normal);
+}
+.ui-empty[data-size='page'] {
+  padding: var(--space-8) var(--space-5);
+}
+.ui-empty[data-size='page'] > .ui-empty-title,
 .ui-error-message {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+}
+.ui-error {
+  padding: var(--space-8) var(--space-5);
 }
 .ui-empty-description {
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
 }
 .ui-error-request {
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   font-family: var(--font-family-mono);
 }
 .ui-empty > :is(button, a, div):last-child,
 .ui-error > button {
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
 }
 
 /* =====================================================================
@@ -587,8 +655,8 @@ select.ui-input option {
 .ui-banner {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: var(--color-info-soft);
@@ -609,7 +677,7 @@ select.ui-input option {
   flex: none;
 }
 .ui-banner > .ui-icon-button {
-  margin: -6px -8px -6px 0;
+  margin: -4px -6px -4px 0;
 }
 .ui-banner[data-tone='warning'] {
   background: var(--color-warning-soft);

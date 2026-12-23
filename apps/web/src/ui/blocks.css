@@ -1,0 +1,286 @@
+/*
+ * Dizayn tizimi B2 o'ramlari (Segmented, FilterBar, Avatar, ListRow) ko'rinishi. Har komponent fayli
+ * shu CSS'ni o'zi import qiladi: u faqat ishlatgan (lazy) sahifa bilan yuklanadi va boshlang'ich CSS
+ * byudjetiga (F.16.9, 12 KB) kirmaydi. Qiymatlar faqat tokens.css dan; spetsifikatsiya —
+ * docs/dizayn-tizimi.md §4.
+ */
+/* =====================================================================
+   SEGMENTED — ko'rinish almashtirgich (radiogroup, §4.7)
+   ===================================================================== */
+.ui-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  max-width: 100%;
+  padding: 2px;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  scrollbar-width: none;
+}
+.ui-segmented__item {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  min-height: max(28px, var(--touch-target) - 8px);
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+.ui-segmented[data-size='sm'] .ui-segmented__item {
+  min-height: max(24px, var(--touch-target) - 12px);
+  padding: 0 var(--space-2);
+}
+.ui-segmented__item > svg {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+.ui-segmented__item:hover {
+  color: var(--color-text);
+}
+.ui-segmented__item[aria-checked='true'] {
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  box-shadow: var(--shadow-xs);
+}
+[data-theme='dark'] .ui-segmented__item[aria-checked='true'] {
+  background: var(--color-surface-3);
+}
+.ui-segmented__item:focus-visible {
+  outline-offset: -2px;
+}
+.ui-segmented__item:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+.ui-segmented__count {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ui-segmented__item[aria-checked='true'] .ui-segmented__count {
+  color: var(--color-text-secondary);
+}
+
+/* =====================================================================
+   FILTR QATORI (§4.8): kartasiz, fonda bitta qator — qidiruv → selectlar → chiplar → Tozalash
+   ===================================================================== */
+.ui-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-bottom: var(--space-3);
+}
+.ui-filter-bar__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 320px;
+  min-width: 200px;
+}
+.ui-filter-bar__search > .ui-input,
+.ui-filter-bar__search > input {
+  width: 100%;
+  padding-inline-start: 32px;
+}
+.ui-filter-bar__search-icon {
+  position: absolute;
+  left: 10px;
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.ui-filter-bar__clear {
+  margin-left: auto;
+}
+@media (max-width: 680px) {
+  .ui-filter-bar__search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}
+
+/* =====================================================================
+   AVATAR (§4.15): 16 / 24 / 32 / 40, dumaloq, neytral-tus fon, bosh harflar
+   ===================================================================== */
+.ui-avatar {
+  --avatar-size: 32px;
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: var(--radius-full);
+  background: var(--color-avatar-bg);
+  color: var(--color-avatar-fg);
+  font-size: calc(var(--avatar-size) * 0.4);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  user-select: none;
+}
+.ui-avatar[data-size='16'] {
+  --avatar-size: 16px;
+}
+.ui-avatar[data-size='24'] {
+  --avatar-size: 24px;
+}
+.ui-avatar[data-size='40'] {
+  --avatar-size: 40px;
+}
+.ui-avatar[data-tint='1'] {
+  background: var(--avatar-1);
+}
+.ui-avatar[data-tint='2'] {
+  background: var(--avatar-2);
+}
+.ui-avatar[data-tint='3'] {
+  background: var(--avatar-3);
+}
+.ui-avatar[data-tint='4'] {
+  background: var(--avatar-4);
+}
+.ui-avatar[data-tint='5'] {
+  background: var(--avatar-5);
+}
+.ui-avatar[data-tint='6'] {
+  background: var(--avatar-6);
+}
+.ui-avatar__img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.ui-avatar__online {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-success);
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+.ui-avatar__channel {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+.ui-avatar__channel > svg,
+.ui-avatar__channel > img {
+  width: 10px;
+  height: 10px;
+}
+
+/* =====================================================================
+   RO'YXAT QATORI (§4.12): avatar/ikonka | 2 satr | meta. 56 px (zich 44).
+   ===================================================================== */
+.ui-list-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-control);
+  text-align: start;
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+.ui-list-row[data-density='compact'] {
+  min-height: 44px;
+  padding-block: var(--space-1-5);
+}
+:is(a, button).ui-list-row {
+  cursor: pointer;
+}
+:is(a, button).ui-list-row:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.ui-list-row:focus-visible {
+  outline-offset: -2px;
+}
+.ui-list-row[aria-current='true'],
+.ui-list-row[aria-current='page'] {
+  background: var(--color-accent-soft);
+}
+.ui-list-row[aria-current='true']::before,
+.ui-list-row[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 2px;
+  background: var(--color-accent);
+}
+.ui-list-row__leading {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  color: var(--color-text-muted);
+}
+.ui-list-row__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ui-list-row__title,
+.ui-list-row__subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-list-row__title {
+  font-weight: var(--font-weight-bold);
+}
+.ui-list-row__subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.ui-list-row__meta {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}

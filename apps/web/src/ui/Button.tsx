@@ -6,9 +6,11 @@ export type ButtonVariant =
   | 'secondary'
   | 'danger'
   | 'ghost'
-  /** Och urg'u foni (maket .btn-soft) */
+  /** Menyu/qatordagi «O'chirish»: shaffof, qizil matn (dizayn tizimi §4.1). */
+  | 'danger-ghost'
+  /** ESKI: `secondary` ko'rinishida chiziladi (B3 da `secondary` ga almashtiriladi). */
   | 'soft'
-  /** Och xavfli fon (maket .btn-danger-soft) */
+  /** ESKI: `danger-ghost` ko'rinishida chiziladi (B3 da `danger-ghost` ga almashtiriladi). */
   | 'danger-soft';
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
