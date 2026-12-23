@@ -8,8 +8,8 @@ Maqsad: shu CRM'ni noldan, **qayta ishlatiladigan shablon** sifatida qurish. Har
 ## Ish tartibi
 1. Har modul uchun avval TZ yoziladi va tasdiqlanadi.
 2. Keyin backend quriladi: kod, migratsiya, testlar.
-3. Hamma backend modullari tugagach, frontend quriladi. Dizaynni boshqa dasturchi beradi.
-4. Pullik va qiyin integratsiyalar (kanallar, telefoniya, to'lov, AI, 1C) **eng oxirida** qilinadi.
+3. Frontend tayyor backend modullari ustiga quriladi (dizaynsiz, `ui/` o'ramlari bilan). Dizayn keyin keladi va faqat `ui/` ichini almashtiradi.
+4. Pullik va qiyin integratsiyalar (kanallar, telefoniya, AI, 1C) **eng oxirida** qilinadi.
 
 ## Fayllar
 
@@ -18,15 +18,15 @@ Maqsad: shu CRM'ni noldan, **qayta ishlatiladigan shablon** sifatida qurish. Har
 | [01-arxitektura.md](01-arxitektura.md) | Stack, papka tuzilishi, kod qoidalari, API standarti, xavfsizlik, masshtablash | Tayyor |
 | [02-modul-0-asos.md](02-modul-0-asos.md) | Kirish, JWT, sessiyalar, xodimlar, rollar va ruxsatlar, segment (Dona/Optom), sozlamalar, audit | Tayyor |
 | [03-modul-1-mijozlar-lidlar.md](03-modul-1-mijozlar-lidlar.md) | Mijoz, murojaat, voronka, lid manbalari, qo'shimcha maydonlar, dublikat, taqsimlash | Tayyor |
-| 04-modul-2-suhbatlar.md | Yagona inbox, xabarlar, ichki izoh, shablonlar, kanal abstraksiyasi (test kanali bilan) | Tayyor |
-| 05-modul-3-vazifalar.md | Vazifalar, eslatmalar, bildirishnomalar | Tayyor |
-| 06-modul-4-sotuv.md | Tovarlar, dona va optom buyurtma, to'lov, nasiya, qoldiq | Tayyor |
-| 07-modul-5-xodimlar.md | Ish jadvali, davomat, oylik, jarimalar, oyni yopish | Tayyor |
-| 08-modul-6-avtomatika.md | Vaqt qoidalari (15 daqiqa, 7+2 kun, avtoxabar), fon ishlari | Tayyor |
-| 09-modul-7-analitika.md | Analitika, ish stoli, global qidiruv | Tayyor |
-| 10-modul-8-mobil-dokon.md | Mijozlar uchun mobil do'kon | Tayyor |
-| 11-modul-9-integratsiyalar.md | Telegram, Instagram, WhatsApp, Messenger, SMS, telefoniya, AI, Meta, 1C (Payme/Click 18.12.2026 da olib tashlandi) | Tayyor |
-| 12-frontend.md | React ilova tuzilishi | Tayyor |
+| [04-modul-2-suhbatlar.md](04-modul-2-suhbatlar.md) | Yagona inbox, xabarlar, ichki izoh, shablonlar, kanal abstraksiyasi (test kanali bilan) | Tayyor |
+| [05-modul-3-vazifalar.md](05-modul-3-vazifalar.md) | Vazifalar, eslatmalar, bildirishnomalar | Tayyor |
+| [06-modul-4-sotuv.md](06-modul-4-sotuv.md) | Tovarlar, dona va optom buyurtma, to'lov, nasiya, qoldiq | Tayyor |
+| [07-modul-5-xodimlar.md](07-modul-5-xodimlar.md) | Ish jadvali, davomat, oylik, jarimalar, oyni yopish | Tayyor |
+| [08-modul-6-avtomatika.md](08-modul-6-avtomatika.md) | Vaqt qoidalari (15 daqiqa, 7+2 kun, avtoxabar), fon ishlari | Tayyor |
+| [09-modul-7-analitika.md](09-modul-7-analitika.md) | Analitika, ish stoli, global qidiruv, zaxira, import/eksport, chop etish | Tayyor |
+| [10-modul-8-mobil-dokon.md](10-modul-8-mobil-dokon.md) | Mijozlar uchun mobil do'kon | Tayyor |
+| [11-modul-9-integratsiyalar.md](11-modul-9-integratsiyalar.md) | Telegram, Instagram, WhatsApp, Messenger, SMS, telefoniya, AI, Meta, 1C (Payme/Click 18.12.2026 da olib tashlandi) | Tayyor |
+| [12-frontend.md](12-frontend.md) | React ilova tuzilishi | Tayyor |
 | [13-shartnomalar.md](13-shartnomalar.md) | Modullararo shartnoma (servis, hodisa, ruxsat, sozlama, env). Modul fayli bilan zid bo'lsa shu ustun | Tayyor |
 
 ## Raqamlash

@@ -10,7 +10,7 @@ Bandlar **F.M.K** ko'rinishida: F — frontend, M — bo'lim, K — band.
 
 ## F.1. Maqsad va chegara
 
-F.1.1. **Dizayn yo'q.** Dizaynni boshqa dasturchi backend tugagach beradi. Bu hujjat faqat arxitektura, ma'lumot oqimi va xatti-harakatni belgilaydi.
+F.1.1. **Dizayn yo'q.** Dizayn keyin keladi. Bu hujjat faqat arxitektura, ma'lumot oqimi va xatti-harakatni belgilaydi.
 
 F.1.2. **Headless qoidasi.** Komponentlar dizaynga bog'lanmaydi:
 - Mantiq (hook'lar, holat, ruxsat, forma, sinxronlash) va ko'rinish (JSX + stil) alohida fayllarda.
