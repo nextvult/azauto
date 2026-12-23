@@ -208,7 +208,10 @@ describe('bildirishnomalar (3.16)', () => {
     const mention = (await rows({ type: 'MENTION' })).filter((x) => x.userId === op1.userId);
     expect(mention).toHaveLength(1);
     const l2 = await api().get('/api/v1/notifications').set(bearer(op2.accessToken));
-    expect(l2.body.items).toEqual([]);
+    // Faqat MENTION tekshiriladi: kiruvchi xabardan kelgan NEW_DEAL fonda `deleteMany` dan keyin
+    // yozilishi mumkin (navbat) — u bu testga tegishli emas.
+    const op2Mentions = (l2.body.items as { type: string }[]).filter((n) => n.type === 'MENTION');
+    expect(op2Mentions).toEqual([]);
     const r404 = await api()
       .post(`/api/v1/notifications/${mention[0]!.id}/read`)
       .set(bearer(op2.accessToken));
