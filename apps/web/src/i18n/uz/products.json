@@ -7,14 +7,11 @@
     "import": "Import"
   },
   "stats": {
-    "total": "Jami tovar",
-    "out": "Qoldig'i tugagan",
-    "outSub": "jami tovarning {{percent}} %",
-    "rate": "Dollar kursi",
-    "sum": "so'm",
-    "sync": "Oxirgi sinxronlash",
-    "syncOff": "Almashinuv o'chiq",
-    "syncOn": "Almashinuv yoqiq"
+    "total": "Jami {{count}}",
+    "out": "{{count}} tugagan ({{percent}} %)",
+    "rate": "1 $ = {{rate}} so'm",
+    "sync": "Sinxronlash: {{time}}",
+    "syncOff": "Almashinuv o'chiq"
   },
   "filters": {
     "label": "Filtr",
@@ -46,7 +43,6 @@
     "count": "{{from}}–{{to}} / {{total}} tovar",
     "pages": "Sahifalar",
     "emptyTitle": "Tovar topilmadi",
-    "emptyText": "Qidiruv yoki filtrni o'zgartiring.",
     "pageLabel": "{{page}}-sahifa"
   },
   "drawer": {

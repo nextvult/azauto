@@ -85,10 +85,7 @@ export function ProductPicker({
   return (
     <div className="no-block">
       <div className="no-block__head">
-        <h3 className="no-block__name">
-          <span className="no-step">2</span>
-          {t('new.step2')}
-        </h3>
+        <h3 className="no-block__name">{t('new.step2')}</h3>
         <span className="no-block__actions">
           <Button
             size="sm"

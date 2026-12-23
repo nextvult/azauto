@@ -82,10 +82,7 @@ export function PaymentPanel({
   return (
     <aside className="no-aside" aria-label={t('new.step5')}>
       <div className="no-block__head no-aside__head">
-        <h3 className="no-block__name">
-          <span className="no-step">5</span>
-          {t('new.step5')}
-        </h3>
+        <h3 className="no-block__name">{t('new.step5')}</h3>
       </div>
 
       <div className="no-calc">

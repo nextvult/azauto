@@ -10,11 +10,13 @@
     "amount": "Сумма",
     "dateFrom": "Дата начала",
     "dateTo": "Дата окончания",
-    "statusLabel": "Статус:",
-    "matchLabel": "Заказ:",
-    "all": "Все",
     "datePlaceholder": "дд.мм.гггг",
-    "dateInvalid": "Укажите дату в виде дд.мм.гггг (например 09.12.2026)"
+    "dateInvalid": "Укажите дату в виде дд.мм.гггг (например 09.12.2026)",
+    "status": "Статус",
+    "allStatuses": "Все статусы",
+    "match": "Привязка",
+    "allMatches": "Все чеки",
+    "clear": "Сбросить"
   },
   "status": {
     "NEW": "Не подтверждён",
@@ -38,15 +40,15 @@
   },
   "list": {
     "title": "Чеки",
-    "colAmount": "Сумма (ИИ)",
-    "colPayer": "Плательщик · карта",
+    "colAmount": "Сумма",
+    "colPayer": "Плательщик",
     "colClient": "Клиент",
-    "colStatus": "Статус · заказ",
+    "colStatus": "Статус",
     "colActions": "Действия",
     "clientFilter": "{{name}}: показать чеки этого клиента",
     "emptyTitle": "Чеки не найдены",
-    "emptyText": "Измените условия поиска или фильтра.",
-    "loadMore": "Загрузить ещё"
+    "loadMore": "Загрузить ещё",
+    "colOrder": "Заказ"
   },
   "detail": {
     "title": "Детали чека",

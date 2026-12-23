@@ -26,223 +26,11 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-control);
 }
-/* Sahifa bo'limlari (maket .tabs:has(a.tab[href^="#/"])) */
-.or-page-tabs {
+/* Ro'yxat: jadval — yagona sirt (ui/Table), ustida filtr qatori kartasiz (tadqiqot §5). */
+.or-list__more {
   display: flex;
-  align-items: flex-end;
-  gap: 26px;
-  margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.or-page-tabs a {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 46px;
-  padding: 0 2px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-h3);
-  font-weight: var(--font-weight-bold);
-  white-space: nowrap;
-  text-decoration: none;
-  transition: color var(--duration-fast) var(--ease);
-}
-.or-page-tabs a:hover,
-.or-page-tabs a.active {
-  color: var(--color-text);
-}
-.or-page-tabs a::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--color-accent);
-  transform: scaleX(0);
-  transition: transform var(--duration) var(--ease);
-}
-[data-theme='dark'] .or-page-tabs a::after {
-  background: var(--color-accent-text);
-}
-.or-page-tabs a.active::after {
-  transform: none;
-}
-
-/* Filtr paneli (maket .filtr-panel) */
-.or-filter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
-  padding: 10px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-}
-.or-filter__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  margin-right: 2px;
-  padding-right: 10px;
-  border-right: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-bold);
-}
-.or-filter__label .or-ico {
-  width: 16px;
-  height: 16px;
-  color: var(--color-text-muted);
-}
-.or-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.or-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 11px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease),
-    border-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
-}
-.or-chip:hover {
-  border-color: var(--color-border-strong);
-  color: var(--color-text);
-}
-.or-chip[aria-pressed='true'] {
-  border-color: transparent;
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-}
-.or-chip__count {
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-.or-chip[aria-pressed='true'] .or-chip__count {
-  color: inherit;
-  opacity: 0.8;
-}
-
-/* Bo'lim kartasi (maket .bolim) */
-.or-section {
-  min-width: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-}
-.or-section__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 56px;
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--color-border);
-}
-.or-section__icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-2);
-  color: var(--color-text-secondary);
-}
-.or-section__icon .or-ico {
-  width: 16px;
-  height: 16px;
-}
-.or-section__title {
-  flex: 1 1 200px;
-  min-width: 0;
-}
-.or-section__title h3 {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: var(--font-size-h3);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height);
-}
-.or-section__title p {
-  margin: 2px 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-.or-section__state {
-  padding: var(--space-6) var(--space-4);
-}
-.or-section__foot {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 10px 16px;
-  border-top: 1px solid var(--color-border);
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: var(--color-surface-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-md);
-}
-.or-section__foot .ui-button {
-  margin-left: auto;
-}
-
-/* Jadval (maket #ekran-buyurtmalar .jadval) */
-.or-table-wrap {
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-.or-table {
-  min-width: 860px;
-}
-.or-table th,
-.or-table td {
-  padding-inline: 10px;
-  white-space: nowrap;
-}
-/* Maketda chetki ustunlar ham 10px (.jadval td qoidasi .table td:first-child dan ustun). */
-.or-table th:first-child,
-.or-table td:first-child,
-.or-table th:last-child,
-.or-table td:last-child {
-  padding-inline: 10px;
-}
-.or-table th.or-num {
-  text-align: right;
-}
-.or-table td {
-  padding-block: 10px;
-  vertical-align: top;
-}
-.or-table tbody tr[data-selected] > td {
-  background: var(--color-accent-soft);
+  justify-content: center;
+  padding-block: var(--space-2);
 }
 .or-table__id,
 .or-table__client,
@@ -255,14 +43,14 @@
   cursor: pointer;
 }
 .or-table__id {
-  color: var(--color-accent-text);
-  font-weight: var(--font-weight-heading);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
 }
 .or-table__client {
   color: var(--color-text);
-  font-weight: var(--font-weight-medium);
 }
+.or-table__id:hover,
 .or-table__client:hover,
 .or-link:hover {
   color: var(--color-accent-text);
@@ -270,9 +58,12 @@
 }
 .or-sub {
   display: block;
-  margin-top: 1px;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.or-table .ui-table td {
+  white-space: nowrap;
 }
 .or-table__items {
   max-width: 260px;
@@ -280,42 +71,25 @@
   color: var(--color-text-secondary);
   text-overflow: ellipsis;
 }
-.or-table__items b {
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-bold);
-}
-.or-table td.or-num b {
-  font-weight: var(--font-weight-bold);
+.or-table .ui-table td b {
+  font-weight: var(--font-weight-medium);
 }
 .or-pay-line {
   display: flex;
   justify-content: space-between;
   gap: var(--space-4);
-  min-width: 190px;
+  min-width: 160px;
+  max-width: 220px;
   font-variant-numeric: tabular-nums;
 }
-.or-pay-line span {
-  color: var(--color-text-muted);
-}
-.or-pay-line b {
-  color: var(--color-text);
-  font-weight: var(--font-weight-bold);
-  text-align: right;
+.or-pay-line__name {
+  color: var(--color-text-secondary);
 }
 .or-pay-rest {
   display: block;
-  margin-top: 2px;
-  color: var(--color-text-secondary);
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-}
-/* Holat belgisi nuqta bilan (maket .badge-nuqta) */
-.or-status .ui-badge::before {
-  content: '';
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
+  font-variant-numeric: tabular-nums;
 }
 @media (max-width: 1100px) {
   .or-table__items {
@@ -569,9 +343,6 @@
   font-size: var(--font-size-xs);
 }
 .or-summary {
-  padding: 12px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
   font-size: var(--font-size-control);
 }
 .or-summary__row {
@@ -696,31 +467,37 @@
   }
 }
 
-/* Qidiruv (ro'yxat va optom doskasi) */
-.or-search {
-  margin-left: auto;
-  min-width: 220px;
-}
-
-/* Optom doskasi (manba 3.2): 5 ustun */
+/* Optom doskasi (manba 3.2): 5 ustun, ustunlar ramkasiz, kartochka — yagona sirt */
 .or-board {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(220px, 1fr);
+  grid-auto-columns: minmax(232px, 1fr);
   gap: var(--space-3);
   overflow-x: auto;
-  padding: var(--space-3);
+  padding-bottom: var(--space-2);
 }
 .or-board__head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  align-items: baseline;
+  gap: var(--space-1-5);
+  min-height: 28px;
   margin-bottom: var(--space-2);
+  font-size: var(--font-size-control);
 }
 .or-board__head h3 {
   margin: 0;
   font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
+}
+.or-board__count {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.or-board__sum {
+  margin-left: auto;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
 }
 .or-board__list {
   display: grid;
@@ -734,10 +511,48 @@
   gap: 2px;
   padding: 10px 12px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--font-size-control);
+}
+.or-board__card:hover {
+  border-color: var(--color-border-strong);
+}
+.or-board__card .or-link {
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+.or-board__total {
+  margin-top: 2px;
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
 }
 .or-board__actions {
   display: flex;
   justify-content: space-between;
   margin-top: 4px;
+}
+
+/* Telefon: qator-kartochka (ui Table mobile="cards") — 1-qator: raqam · summa; 2-qator: mijoz · holat */
+@media (max-width: 680px) {
+  .or-table [data-mobile='cards'] td[data-card='primary'] .or-sub {
+    font-weight: var(--font-weight-normal);
+  }
+  .or-table [data-mobile='cards'] td[data-card='end'] .or-sub,
+  .or-table [data-mobile='cards'] td[data-card='meta'] .or-sub {
+    display: none;
+  }
+  .or-table [data-mobile='cards'] td[data-card='end'] b {
+    font-weight: var(--font-weight-bold);
+  }
+  .or-table [data-mobile='cards'] td[data-card='meta']:last-child {
+    order: 4;
+    margin-inline-start: auto;
+  }
+  .or-table
+    [data-mobile='cards']
+    td[data-card='meta']:not(:empty)
+    ~ td[data-card='meta']:not(:empty):last-child::before {
+    content: none;
+  }
 }

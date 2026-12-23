@@ -1,7 +1,6 @@
-/* To'lovlar (maket 11-tolovlar.html). Faqat tokenlar; maket --primary* → --color-accent*, --text-2/3 → secondary/muted. */
+/* To'lovlar: bitta sirt + 1 px ajratgich (dizayn tadqiqoti §5). Faqat tokenlar. */
 .pay-page {
-  max-width: var(--content-max);
-  margin: 0 auto;
+  min-width: 0;
 }
 .pay-ico {
   width: var(--icon-size-md);
@@ -16,92 +15,27 @@
   text-align: left;
 }
 .pay-muted {
-  color: var(--color-text-secondary);
-}
-
-.pay-section__icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-2);
-  color: var(--color-text-secondary);
-}
-.pay-section__icon {
-  width: 30px;
-  height: 30px;
-}
-
-/* Yordam satri (maket .yordam) */
-.pay-help {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin-bottom: 16px;
-  padding: 9px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-2);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
-  line-height: 1.45;
-}
-.pay-help > .pay-ico {
-  margin-top: 1px;
-  color: var(--color-accent-text);
-}
-.pay-help b {
-  color: var(--color-text);
-  font-weight: var(--font-weight-bold);
-}
-
-/* Filtr paneli (maket .filtr-panel) */
-.pay-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-  padding: 10px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-}
-.pay-filters__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  margin-right: 2px;
-  padding-right: 10px;
-  border-right: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-bold);
-}
-.pay-filters__label > .pay-ico {
   color: var(--color-text-muted);
 }
-.pay-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 260px;
-  max-width: 100%;
+
+/* Filtr qatori PageHeader ichida (tugma bilan bir qatorda) */
+.pay-page .ui-page-header__start {
+  align-self: center;
 }
-.pay-search > .pay-ico {
-  position: absolute;
-  left: 10px;
-  color: var(--color-text-muted);
-  pointer-events: none;
+.pay-filters.ui-filter-bar {
+  flex: 1 1 auto;
+  margin-bottom: 0;
 }
-.pay-search > .ui-input {
-  width: 100%;
-  padding-left: 34px;
+.pay-filters .ui-filter-bar__search {
+  flex-basis: 220px;
+  min-width: 180px;
+}
+.pay-amount {
+  width: 110px;
+}
+.pay-select {
+  width: auto;
+  min-width: 140px;
 }
 .pay-dates {
   display: flex;
@@ -110,136 +44,39 @@
   color: var(--color-text-muted);
 }
 .pay-dates > .ui-input {
-  width: 128px;
-}
-.pay-dates {
-  flex-wrap: wrap;
+  width: 108px;
 }
 .pay-dates__error {
-  flex-basis: 100%;
-  margin: 0;
-}
-.pay-status-row {
-  display: flex;
-  flex-basis: 100%;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--color-border);
-}
-.pay-status-row > span {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-bold);
-}
-.pay-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.pay-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 11px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background var(--duration-fast) var(--ease),
-    border-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
-}
-.pay-chip:hover {
-  border-color: var(--color-border-strong);
-  color: var(--color-text);
-}
-.pay-chip[aria-pressed='true'] {
-  border-color: transparent;
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
+  margin: 0 0 var(--space-3);
 }
 
 /* Asosiy: ro'yxat + tafsilot */
 .pay-main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 16px;
+  gap: var(--space-4);
 }
-
-/* Bo'lim (maket .bolim) */
+.pay-main:has(> .pay-detail) {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
 .pay-section {
   min-width: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
 }
-.pay-section__head {
-  display: flex;
+.pay-badges {
+  display: inline-flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--color-border);
-}
-.pay-section__name {
-  flex: 1 1 200px;
-  min-width: 0;
-}
-.pay-section__name h3 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: var(--font-size-h3);
-  line-height: 1.45;
-  font-weight: var(--font-weight-bold);
-}
-.pay-section__hint {
-  margin-top: 2px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-.pay-section__actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-}
-.pay-dot > .ui-badge::before {
-  content: '';
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
+  gap: var(--space-1-5);
 }
 
-/* Jadval (maket .table.table-zich + .tl-qator) */
-.pay-table-wrap {
-  overflow-x: auto;
-  position: relative; /* yashirin (absolute) caption ham shu ichida kesiladi — sahifa yonga surilmaydi */
-}
+/* Jadval: ui-table, qator 44 px */
 .pay-table td {
-  padding: 7px 10px;
+  height: 44px;
   white-space: nowrap;
 }
-.pay-table td:first-child {
-  padding-left: 10px;
-}
-.pay-table td:last-child {
-  padding-right: 10px;
+.pay-table th.pay-num,
+.pay-table td.pay-num {
+  text-align: right;
 }
 .pay-row {
   cursor: pointer;
@@ -248,9 +85,6 @@
 .pay-row[data-selected]:hover > td {
   background: var(--color-accent-soft);
 }
-.pay-row[data-selected] > td:first-child {
-  box-shadow: inset 3px 0 0 var(--color-accent);
-}
 .pay-row:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
@@ -258,29 +92,28 @@
 .pay-empty-row > td {
   padding: 0;
 }
-.pay-sum b {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-heading);
-}
-.pay-sum small {
-  color: var(--color-text-muted);
+.pay-sum {
+  font-weight: var(--font-weight-medium);
 }
 .pay-client-cell {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
+}
+.pay-client-cell__text {
+  min-width: 0;
 }
 .pay-avatar {
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: var(--color-avatar-bg);
   color: var(--color-avatar-fg);
-  font-size: 10.5px;
-  font-weight: var(--font-weight-heading);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
   line-height: 1;
   user-select: none;
 }
@@ -289,20 +122,19 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-accent-text);
+  color: var(--color-text);
   font: inherit;
+  font-weight: var(--font-weight-medium);
   text-align: left;
   cursor: pointer;
 }
 .pay-client:hover {
+  color: var(--color-accent-text);
   text-decoration: underline;
-}
-.pay-order {
-  margin-top: 3px;
 }
 .pay-order__link {
   color: var(--color-accent-text);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
 }
 .pay-actions {
@@ -310,71 +142,50 @@
   text-align: right;
 }
 
-/* Bo'sh holat (maket .empty.empty-sm) */
+/* Bo'sh holat («Chekni topish» oynasi): bitta xira satr */
 .pay-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 48px 24px;
+  padding: var(--space-5) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-control);
   text-align: center;
-  white-space: normal;
-}
-.pay-empty--sm {
-  padding: 24px 16px;
-}
-.pay-empty__icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 6px;
-  border-radius: 10px;
-  background: var(--color-surface-3);
-  color: var(--color-text-secondary);
-}
-.pay-empty__icon > .pay-ico {
-  width: 24px;
-  height: 24px;
-}
-.pay-empty h3 {
-  margin: 0;
-  line-height: 1.45;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-}
-.pay-empty p {
-  max-width: 440px;
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-md);
 }
 
-/* Chek tafsiloti */
+/* Chek tafsiloti: bitta sirt, bo'limlar 1 px chiziq bilan (karta ichida karta yo'q) */
 .pay-detail {
   position: sticky;
   top: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.pay-detail__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.pay-detail__head h3 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-bold);
 }
 .pay-detail__body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px;
 }
-.pay-detail__big {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-2);
+.pay-detail__body > * {
+  padding: var(--space-3) var(--space-4);
+}
+.pay-detail__body > * + * {
+  border-top: 1px solid var(--color-border);
 }
 .pay-detail__sum b {
-  font-size: 24px;
-  font-weight: var(--font-weight-heading);
-  letter-spacing: -0.02em;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.01em;
 }
 .pay-detail__sum small {
   color: var(--color-text-muted);
@@ -382,29 +193,17 @@
 .pay-box {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  gap: var(--space-2);
 }
 .pay-box__title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-control);
-  font-weight: var(--font-weight-bold);
-}
-.pay-box__title > .pay-ico {
-  width: 15px;
-  height: 15px;
-  color: var(--color-accent-text);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
 }
 .pay-dl {
   display: grid;
-  grid-template-columns: 96px 1fr;
-  gap: 7px 10px;
+  grid-template-columns: 104px 1fr;
+  gap: 6px 10px;
   margin: 0;
   font-size: var(--font-size-control);
 }
@@ -414,16 +213,39 @@
 .pay-dl dd {
   min-width: 0;
   margin: 0;
-  font-weight: 500;
+  overflow-wrap: anywhere;
 }
 .pay-detail__buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .pay-detail__buttons > .ui-button {
   flex: 1;
   justify-content: center;
+}
+.pay-detail__match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.pay-file {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+.pay-file__img {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  background: var(--color-surface-2);
+}
+.pay-more {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2);
 }
 
 /* «Chekni topish» oynasi */
@@ -507,7 +329,8 @@
 }
 
 @media (max-width: 1180px) {
-  .pay-main {
+  .pay-main,
+  .pay-main:has(> .pay-detail) {
     grid-template-columns: minmax(0, 1fr);
   }
   .pay-detail {
@@ -517,42 +340,84 @@
     display: none;
   }
 }
+/* Telefon: jadval qator-kartochka — mijoz va summa birinchi satrda, holat va buyurtma ikkinchida */
 @media (max-width: 680px) {
-  .pay-search,
-  .pay-dates,
-  .pay-amount {
-    width: 100%;
+  .pay-page .ui-page-header__start {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .pay-filters.ui-filter-bar {
+    flex-wrap: nowrap;
+  }
+  .pay-filters .ui-filter-bar__search {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .pay-label {
+    display: none;
+  }
+  .pay-dates {
+    flex: 1 1 100%;
+  }
+  .pay-amount,
+  .pay-select {
+    flex: 1 1 0;
+    min-width: 0;
   }
   .pay-dates > .ui-input {
     flex: 1;
     min-width: 0;
   }
-}
-.pay-amount {
-  width: 160px;
-}
-.pay-more {
-  display: flex;
-  justify-content: center;
-  padding: 12px;
-}
-.pay-detail__match {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.pay-file {
-  display: block;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-}
-.pay-file__img {
-  display: block;
-  width: 100%;
-  max-height: 360px;
-  object-fit: contain;
-  background: var(--color-surface-2);
+  .pay-table thead {
+    display: none;
+  }
+  .pay-table,
+  .pay-table tbody {
+    display: block;
+  }
+  .pay-table tr.pay-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .pay-table tr.pay-row:last-child {
+    border-bottom: 0;
+  }
+  .pay-table tr.pay-row > td {
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .pay-table tr.pay-row[data-selected] {
+    background: var(--color-accent-soft);
+  }
+  .pay-table .pay-client-td {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .pay-table .pay-sum {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .pay-table .pay-status-td {
+    grid-column: 1;
+    grid-row: 2;
+    padding-left: 36px;
+  }
+  .pay-table .pay-order-td {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+  }
+  .pay-table .pay-actions {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: auto;
+    padding-left: 36px;
+    text-align: left;
+  }
 }

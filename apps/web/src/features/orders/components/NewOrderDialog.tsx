@@ -398,10 +398,7 @@ function OrderForm({
           )}
           <div className="no-block">
             <div className="no-block__head">
-              <h3 className="no-block__name">
-                <span className="no-step">4</span>
-                {t('new.step4')}
-              </h3>
+              <h3 className="no-block__name">{t('new.step4')}</h3>
             </div>
             <div className="no-extra">
               <div className="ui-field">

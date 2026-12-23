@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { usePermission } from '@/auth/usePermission';
 import { Button, Field, Select } from '@/ui';
-import { IconChat, IconCheck, IconLink, IconRobot } from '../icons';
+import { IconChat, IconCheck } from '../icons';
 import { formatAmount, serviceKey } from '../logic';
 import { useClientOrders } from '../queries';
 import type { ClientOrderOption, Receipt, ReceiptFile } from '../types';
@@ -37,31 +37,19 @@ export function ReceiptDetail({
   const service = serviceKey(r.service);
   const dash = '—';
   return (
-    <aside className="pay-section pay-detail" aria-labelledby="pay-detail-title">
-      <div className="pay-section__head">
-        <span className="pay-section__icon" aria-hidden="true">
-          <IconCheck />
-        </span>
-        <div className="pay-section__name">
-          <h3 id="pay-detail-title">{t('detail.title')}</h3>
-        </div>
-        <div className="pay-section__actions">
-          <StatusBadge receipt={r} />
-        </div>
+    <aside className="pay-detail" aria-labelledby="pay-detail-title">
+      <div className="pay-detail__head">
+        <h3 id="pay-detail-title">{t('detail.title')}</h3>
+        <StatusBadge receipt={r} />
       </div>
       <div className="pay-detail__body">
-        <div className="pay-detail__big">
-          <div className="pay-detail__sum">
-            <b className="ui-num">{formatAmount(r.amount)}</b>{' '}
-            <small>{r.currency === 'USD' ? t('currencyUsd') : t('currency')}</small>
-          </div>
+        <div className="pay-detail__sum">
+          <b className="ui-num">{formatAmount(r.amount)}</b>{' '}
+          <small>{r.currency === 'USD' ? t('currencyUsd') : t('currency')}</small>
         </div>
         {r.file && <ReceiptFileBox file={r.file} />}
         <div className="pay-box">
-          <div className="pay-box__title">
-            <IconRobot />
-            {t('detail.ai')}
-          </div>
+          <div className="pay-box__title">{t('detail.ai')}</div>
           <dl className="pay-dl">
             <dt>{t('detail.amount')}</dt>
             <dd className="ui-num">{fmt.money(r.amount, r.currency)}</dd>
@@ -101,10 +89,7 @@ export function ReceiptDetail({
           )}
         </div>
         <div className="pay-box">
-          <div className="pay-box__title">
-            <IconLink />
-            {t('detail.link')}
-          </div>
+          <div className="pay-box__title">{t('detail.link')}</div>
           <Field label={t('detail.orderLabel')}>
             {(control) => (
               <Select

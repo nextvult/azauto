@@ -8,7 +8,7 @@ vi.mock('./queries', () => ({
 }));
 
 describe('Tovar bazasi yuklanayotganda', () => {
-  it("sarlavha joyida; ko'rsatkich, filtr va jadval skeleti; amallar o'chiq", () => {
+  it("sarlavha joyida; jadval skeleti; amallar o'chiq", () => {
     const { container } = renderWithProviders(<ProductsPage />, {
       route: '/products',
       path: '/products',
@@ -16,7 +16,6 @@ describe('Tovar bazasi yuklanayotganda', () => {
     });
     expect(screen.getByRole('button', { name: 'Eksport' })).toBeDisabled();
     const group = screen.getAllByRole('status').find((el) => el.getAttribute('aria-busy'))!;
-    expect(group.querySelectorAll('.pd-stat')).toHaveLength(4);
     expect(group.querySelector('.pd-section')).not.toBeNull();
     expect(container.querySelector('.ui-spinner')).toBeNull();
     expect(screen.getByRole('button', { name: 'Import' })).toBeDisabled();

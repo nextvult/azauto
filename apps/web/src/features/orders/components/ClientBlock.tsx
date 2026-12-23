@@ -66,10 +66,7 @@ export function ClientBlock({
   return (
     <div className="no-block">
       <div className="no-block__head">
-        <h3 className="no-block__name">
-          <span className="no-step">1</span>
-          {t(wholesale ? 'new.step1Wholesale' : 'new.step1')}
-        </h3>
+        <h3 className="no-block__name">{t(wholesale ? 'new.step1Wholesale' : 'new.step1')}</h3>
         <span className="no-block__actions">
           {wholesale && (
             <Link

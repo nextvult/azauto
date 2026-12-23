@@ -64,19 +64,15 @@ export function FindReceiptDialog({ open, onClose, onPick, onShowAll }: Props) {
           <div className="pay-find__label">{t('find.found')}</div>
           <div className="pay-find__list" aria-live="polite" aria-busy={find.isFetching}>
             {!amount || amount === '0' ? (
-              <div className="pay-empty pay-empty--sm">
-                <h3>{t('find.enterAmount')}</h3>
-              </div>
+              <p className="pay-empty">{t('find.enterAmount')}</p>
             ) : find.isPending ? (
-              <div className="pay-empty pay-empty--sm">
+              <div className="pay-empty">
                 <Spinner size="sm" label={t('common:loading')} />
               </div>
             ) : find.isError ? (
               <ErrorState onRetry={() => void find.refetch()} />
             ) : found.length === 0 ? (
-              <div className="pay-empty pay-empty--sm">
-                <h3>{t('find.notFound')}</h3>
-              </div>
+              <p className="pay-empty">{t('find.notFound')}</p>
             ) : (
               found.map((r) => {
                 const service = serviceKey(r.service);

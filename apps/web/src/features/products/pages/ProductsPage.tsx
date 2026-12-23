@@ -1,10 +1,11 @@
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Badge,
   Button,
   Checkbox,
   ErrorState,
+  FilterBar,
+  Input,
   PageHeader,
   Refreshing,
   Reveal,
@@ -16,7 +17,7 @@ import { ImportDialog } from '../components/ImportDialog';
 import { ProductDrawer } from '../components/ProductDrawer';
 import { ProductsSkeleton } from '../components/ProductsSkeleton';
 import { ProductsTable } from '../components/ProductsTable';
-import { StatCards } from '../components/StatCards';
+import { ProductsSummary } from '../components/Summary';
 import { BRANDS } from '../demo';
 import {
   EMPTY_FILTERS,
@@ -52,19 +53,24 @@ export default function ProductsPage() {
  * «Import» (tayyor prays faylini yuklash) — faqat admin (01-hujjat, rollar jadvali). Alohida kalit
  * yo'q: `settings.manage` (docs/frontend-sorovlar.md: `products.import` kaliti kerak).
  */
-function ProductsHeader({ onExport, onImport }: { onExport?: () => void; onImport?: () => void }) {
+function ProductsHeader({
+  onExport,
+  onImport,
+  children,
+}: {
+  onExport?: () => void;
+  onImport?: () => void;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation('products');
   const canImport = usePermission('settings.manage');
   return (
     <PageHeader
       actions={
         <>
-          <span className="pd-demo">
-            <Badge tone="warning">{t('demo')}</Badge>
-          </span>
-          <Button onClick={onExport} disabled={!onExport}>
+          <Button aria-label={t('page.export')} onClick={onExport} disabled={!onExport}>
             <Ico name="yuklab-olish" />
-            {t('page.export')}
+            <span className="pd-label">{t('page.export')}</span>
           </Button>
           {canImport && (
             <Button variant="primary" onClick={onImport} disabled={!onImport}>
@@ -74,7 +80,9 @@ function ProductsHeader({ onExport, onImport }: { onExport?: () => void; onImpor
           )}
         </>
       }
-    />
+    >
+      {children}
+    </PageHeader>
   );
 }
 
@@ -94,7 +102,6 @@ function Products({ data }: { data: ProductsData }) {
   const [sort, setSort] = useState<ProductSort>(NO_SORT);
   const canImport = usePermission('settings.manage');
   const [open, setOpen] = useState<Product | null>(null);
-  const [selected, setSelected] = useState<string | null>(data.products[0]?.code ?? null);
   const [importOpen, setImportOpen] = useState(false);
   // Qidiruv maydoni darhol yangilanadi, jadval past ustuvorlikda (yozish qotmasin).
   const deferredFilters = useDeferredValue(filters);
@@ -130,25 +137,20 @@ function Products({ data }: { data: ProductsData }) {
       <ProductsHeader
         onExport={exportCsv}
         onImport={canImport ? () => setImportOpen(true) : undefined}
-      />
-      <Reveal>
-        <StatCards data={data} />
-        <div className="pd-filters" role="search">
-          <span className="pd-filters__label">
-            <Ico name="filter" />
-            {t('filters.label')}
-          </span>
-          <label className="pd-search">
-            <Ico name="qidiruv" />
-            <input
-              className="ui-input"
+      >
+        <FilterBar
+          label={t('filters.label')}
+          className="pd-filters"
+          search={
+            <Input
               type="search"
               value={filters.q}
               placeholder={t('filters.search')}
               aria-label={t('filters.search')}
               onChange={(e) => set('q', e.target.value)}
             />
-          </label>
+          }
+        >
           <Select
             className="pd-select"
             aria-label={t('filters.brand')}
@@ -165,7 +167,6 @@ function Products({ data }: { data: ProductsData }) {
             placeholder={t('filters.allGroups')}
             options={GROUPS.map((g) => ({ value: g, label: t(`group.${g}`) }))}
           />
-          <span className="pd-sep" aria-hidden="true" />
           <span className="pd-switch">
             <Checkbox
               appearance="switch"
@@ -174,19 +175,19 @@ function Products({ data }: { data: ProductsData }) {
               onChange={(e) => set('inStock', e.target.checked)}
             />
           </span>
-        </div>
+        </FilterBar>
+      </ProductsHeader>
+      <Reveal>
         <Refreshing busy={deferredFilters !== filters}>
           <ProductsTable
             rows={rows}
-            selected={selected}
-            onOpen={(p) => {
-              setSelected(p.code);
-              setOpen(p);
-            }}
+            selected={open?.code ?? null}
+            onOpen={setOpen}
             page={page}
             onPage={setPage}
             sort={sort}
             onSort={(key) => setSort((s) => nextSort(s, key))}
+            summary={<ProductsSummary data={data} />}
           />
         </Refreshing>
       </Reveal>

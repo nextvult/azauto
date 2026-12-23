@@ -15,10 +15,10 @@ const rows = () =>
     .filter((r) => r.classList.contains('pd-row'));
 
 describe("ProductsPage (namuna ma'lumot)", () => {
-  it("ko'rsatkichlar va 16 tovar", async () => {
+  it('xulosa va 16 tovar', async () => {
     setup();
-    expect(screen.getByText("Namuna ma'lumot")).toBeInTheDocument();
-    expect(await screen.findByText('jami tovarning 7,4 %')).toBeInTheDocument();
+    expect(await screen.findByText("Namuna ma'lumot")).toBeInTheDocument();
+    expect(screen.getByText('312 tugagan (7,4 %)')).toBeInTheDocument();
     // Haqiqiy sahifalash: 10 tadan, 2 sahifa.
     expect(rows()).toHaveLength(10);
     expect(screen.getByText('1–10 / 16 tovar')).toBeInTheDocument();

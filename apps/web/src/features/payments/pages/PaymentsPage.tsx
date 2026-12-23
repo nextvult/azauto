@@ -7,18 +7,21 @@ import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useSearchTerm } from '@/lib/useSearchQuery';
 import {
   Button,
+  EmptyState,
   ErrorState,
+  FilterBar,
   Input,
   PageHeader,
   Refreshing,
   Reveal,
-  Skeleton,
+  Select,
   SkeletonGroup,
+  SkeletonTable,
 } from '@/ui';
 import { FindReceiptDialog } from '../components/FindReceiptDialog';
 import { ReceiptDetail } from '../components/ReceiptDetail';
 import { MatchBadge, StatusBadge } from '../components/StatusBadge';
-import { IconFilter, IconReceipt, IconSearch } from '../icons';
+import { IconReceipt } from '../icons';
 import {
   digits,
   EMPTY_FILTERS,
@@ -62,6 +65,7 @@ export default function PaymentsPage() {
   const selected = items.find((r) => r.id === selectedId) ?? items[0] ?? null;
   const busyId = action.isPending ? action.variables.receipt.id : null;
 
+  const activeCount = Object.values(filters).filter(Boolean).length;
   const set = (patch: Partial<PaymentFilters>) => setFilters((f) => ({ ...f, ...patch }));
   const showClient = (name: string) => set({ q: name, status: '', match: '' });
   const onRowKey = (e: KeyboardEvent, id: string) => {
@@ -76,94 +80,79 @@ export default function PaymentsPage() {
     <div className="pay-page">
       <PageHeader
         actions={
-          <Button onClick={() => setFindOpen(true)}>
-            <IconSearch />
-            {t('findReceipt')}
+          <Button aria-label={t('findReceipt')} onClick={() => setFindOpen(true)}>
+            <IconReceipt />
+            <span className="pay-label">{t('findReceipt')}</span>
           </Button>
         }
-      />
-
-      <div className="pay-filters" role="search">
-        <span className="pay-filters__label">
-          <IconFilter />
-          {t('filter.label')}
-        </span>
-        <label className="pay-search">
-          <IconSearch />
+      >
+        <FilterBar
+          label={t('filter.label')}
+          className="pay-filters"
+          activeCount={activeCount}
+          onClear={() => setFilters(EMPTY_FILTERS)}
+          clearLabel={t('filter.clear')}
+          search={
+            <Input
+              type="search"
+              value={filters.q}
+              placeholder={t('filter.search')}
+              aria-label={t('filter.search')}
+              onChange={(e) => set({ q: e.target.value })}
+            />
+          }
+        >
           <Input
-            type="search"
-            value={filters.q}
-            placeholder={t('filter.search')}
-            aria-label={t('filter.search')}
-            onChange={(e) => set({ q: e.target.value })}
+            className="pay-amount"
+            inputMode="numeric"
+            autoComplete="off"
+            value={filters.amount}
+            placeholder={t('filter.amount')}
+            aria-label={t('filter.amount')}
+            onChange={(e) => set({ amount: e.target.value })}
           />
-        </label>
-        <Input
-          className="pay-amount"
-          inputMode="numeric"
-          autoComplete="off"
-          value={filters.amount}
-          placeholder={t('filter.amount')}
-          aria-label={t('filter.amount')}
-          onChange={(e) => set({ amount: e.target.value })}
-        />
-        <div className="pay-dates">
-          <Input
-            value={filters.from}
-            placeholder={t('filter.datePlaceholder')}
-            aria-label={t('filter.dateFrom')}
-            aria-invalid={fromInvalid || undefined}
-            aria-describedby={fromInvalid || toInvalid ? 'pay-date-error' : undefined}
-            onChange={(e) => set({ from: e.target.value })}
-          />
-          <span aria-hidden="true">—</span>
-          <Input
-            value={filters.to}
-            placeholder={t('filter.datePlaceholder')}
-            aria-label={t('filter.dateTo')}
-            aria-invalid={toInvalid || undefined}
-            aria-describedby={fromInvalid || toInvalid ? 'pay-date-error' : undefined}
-            onChange={(e) => set({ to: e.target.value })}
-          />
-          {(fromInvalid || toInvalid) && (
-            <span id="pay-date-error" className="ui-field-error pay-dates__error" role="alert">
-              {t('filter.dateInvalid')}
-            </span>
-          )}
-        </div>
-        <div className="pay-status-row">
-          <span id="pay-status-label">{t('filter.statusLabel')}</span>
-          <div className="pay-chips" role="group" aria-labelledby="pay-status-label">
-            {(['', ...STATUSES] as const).map((s) => (
-              <button
-                key={s || 'all'}
-                type="button"
-                className="pay-chip"
-                aria-pressed={filters.status === s}
-                onClick={() => set({ status: s })}
-              >
-                {s ? t(`status.${s}`) : t('filter.all')}
-              </button>
-            ))}
+          <div className="pay-dates">
+            <Input
+              value={filters.from}
+              placeholder={t('filter.datePlaceholder')}
+              aria-label={t('filter.dateFrom')}
+              aria-invalid={fromInvalid || undefined}
+              aria-describedby={fromInvalid || toInvalid ? 'pay-date-error' : undefined}
+              onChange={(e) => set({ from: e.target.value })}
+            />
+            <span aria-hidden="true">—</span>
+            <Input
+              value={filters.to}
+              placeholder={t('filter.datePlaceholder')}
+              aria-label={t('filter.dateTo')}
+              aria-invalid={toInvalid || undefined}
+              aria-describedby={fromInvalid || toInvalid ? 'pay-date-error' : undefined}
+              onChange={(e) => set({ to: e.target.value })}
+            />
           </div>
-        </div>
-        <div className="pay-status-row">
-          <span id="pay-match-label">{t('filter.matchLabel')}</span>
-          <div className="pay-chips" role="group" aria-labelledby="pay-match-label">
-            {(['', ...MATCHES] as const).map((m) => (
-              <button
-                key={m || 'all'}
-                type="button"
-                className="pay-chip"
-                aria-pressed={filters.match === m}
-                onClick={() => set({ match: m })}
-              >
-                {m ? t(`match.${m}`) : t('filter.all')}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+          <Select
+            className="pay-select"
+            aria-label={t('filter.status')}
+            value={filters.status}
+            placeholder={t('filter.allStatuses')}
+            options={STATUSES.map((s) => ({ value: s, label: t(`status.${s}`) }))}
+            onChange={(e) => set({ status: e.target.value as PaymentFilters['status'] })}
+          />
+          <Select
+            className="pay-select"
+            aria-label={t('filter.match')}
+            value={filters.match}
+            placeholder={t('filter.allMatches')}
+            options={MATCHES.map((m) => ({ value: m, label: t(`match.${m}`) }))}
+            onChange={(e) => set({ match: e.target.value as PaymentFilters['match'] })}
+          />
+        </FilterBar>
+      </PageHeader>
+      {(fromInvalid || toInvalid) && (
+        <p id="pay-date-error" className="ui-field-error pay-dates__error" role="alert">
+          {t('filter.dateInvalid')}
+        </p>
+      )}
 
       {query.isPending ? (
         <PaymentsSkeleton label={t('common:loading')} />
@@ -178,16 +167,19 @@ export default function PaymentsPage() {
           <div className="pay-main">
             <section className="pay-section" aria-label={t('list.title')}>
               <Refreshing busy={query.isPlaceholderData}>
-                <div className="pay-table-wrap">
-                  <table className="ui-table pay-table">
+                <div className="ui-table-scroll pay-table-wrap">
+                  <table className="ui-table pay-table" aria-label={t('list.title')}>
                     <thead>
                       <tr>
-                        <th scope="col">{t('list.colAmount')}</th>
+                        <th scope="col">{t('list.colClient')}</th>
                         <th scope="col" className="pay-wide">
                           {t('list.colPayer')}
                         </th>
-                        <th scope="col">{t('list.colClient')}</th>
+                        <th scope="col">{t('list.colOrder')}</th>
                         <th scope="col">{t('list.colStatus')}</th>
+                        <th scope="col" className="pay-num">
+                          {t('list.colAmount')}
+                        </th>
                         <th scope="col">
                           <span className="ui-visually-hidden">{t('list.colActions')}</span>
                         </th>
@@ -196,14 +188,8 @@ export default function PaymentsPage() {
                     <tbody>
                       {items.length === 0 && (
                         <tr className="pay-empty-row">
-                          <td colSpan={5}>
-                            <div className="pay-empty pay-empty--sm" role="status">
-                              <div className="pay-empty__icon" aria-hidden="true">
-                                <IconReceipt />
-                              </div>
-                              <h3>{t('list.emptyTitle')}</h3>
-                              <p>{t('list.emptyText')}</p>
-                            </div>
+                          <td colSpan={6}>
+                            <EmptyState title={t('list.emptyTitle')} />
                           </td>
                         </tr>
                       )}
@@ -318,22 +304,12 @@ function ReceiptRow({
       }}
       onKeyDown={onKeyDown}
     >
-      <td className="pay-sum">
-        <b className="ui-num">{money(r.amount, r.currency)}</b>
-        {(service || r.service) && (
-          <div className="pay-small pay-muted">{service ? t(service) : r.service}</div>
-        )}
-      </td>
-      <td className="pay-wide">
-        <div>{r.payerName ?? '—'}</div>
-        {r.cardLast4 && <div className="pay-small pay-muted ui-num">*{r.cardLast4}</div>}
-      </td>
-      <td>
+      <td className="pay-client-td">
         <div className="pay-client-cell">
           <span className="pay-avatar" aria-hidden="true">
             {initials(clientName)}
           </span>
-          <div>
+          <div className="pay-client-cell__text">
             {r.client ? (
               <button
                 type="button"
@@ -350,17 +326,28 @@ function ReceiptRow({
           </div>
         </div>
       </td>
-      <td>
-        <StatusBadge receipt={r} />
-        <div className="pay-small pay-order">
-          {r.order ? (
-            <Link to="/orders" state={{ open: r.order.id }} className="pay-order__link">
-              {r.order.label}
-            </Link>
-          ) : (
-            <MatchBadge receipt={r} />
-          )}
+      <td className="pay-wide">
+        <div>{r.payerName ?? '—'}</div>
+        <div className="pay-small pay-muted ui-num">
+          {[r.cardLast4 ? `*${r.cardLast4}` : null, service ? t(service) : r.service]
+            .filter(Boolean)
+            .join(' · ')}
         </div>
+      </td>
+      <td className="pay-order-td">
+        {r.order ? (
+          <Link to="/orders" state={{ open: r.order.id }} className="pay-order__link">
+            {r.order.label}
+          </Link>
+        ) : (
+          <MatchBadge receipt={r} />
+        )}
+      </td>
+      <td className="pay-status-td">
+        <StatusBadge receipt={r} />
+      </td>
+      <td className="pay-num pay-sum">
+        <span className="ui-num">{money(r.amount, r.currency)}</span>
       </td>
       <td className="pay-actions">
         {r.status === 'CONFIRMED' ? (
@@ -388,14 +375,11 @@ function ReceiptRow({
   );
 }
 
-/** Ma'lumot kelguncha: haqiqiy bloklar klasslari va balandliklari bilan — almashganda siljish yo'q. */
+/** Ma'lumot kelguncha: jadval skeleti (qator 44 px) — almashganda siljish yo'q. */
 function PaymentsSkeleton({ label }: { label: string }) {
   return (
     <SkeletonGroup label={label} gap={0} style={{ display: 'block' }}>
-      <div className="pay-main">
-        <Skeleton shape="block" height={620} />
-        <Skeleton shape="block" height={620} />
-      </div>
+      <SkeletonTable rows={10} columns={6} rowHeight={44} />
     </SkeletonGroup>
   );
 }

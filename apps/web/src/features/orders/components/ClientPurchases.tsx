@@ -81,7 +81,9 @@ export function ClientPurchases({ clientId }: { clientId: string }) {
                   ) : (
                     <span className="or-purchases__label">{o.label}</span>
                   )}
-                  <Badge tone={STATUS_TONE[view]}>{t(`status.${view}`)}</Badge>
+                  <Badge dot tone={STATUS_TONE[view]}>
+                    {t(`status.${view}`)}
+                  </Badge>
                 </div>
                 <div className="or-purchases__items">{o.itemsSummary}</div>
                 <div className="or-purchases__meta">

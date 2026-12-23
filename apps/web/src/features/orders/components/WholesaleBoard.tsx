@@ -2,8 +2,8 @@ import { WHOLESALE_STAGES, type WholesaleStage } from '@azauto/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchTerm } from '@/lib/useSearchQuery';
-import { Badge, Button, ErrorState, Refreshing, SkeletonCards } from '@/ui';
-import { IconChevronLeft, IconChevronRight, IconSearch } from '../icons';
+import { Button, Chip, ErrorState, FilterBar, Input, Refreshing, SkeletonCards } from '@/ui';
+import { IconChevronLeft, IconChevronRight } from '../icons';
 import { formatSum } from '../money';
 import { useWholesaleBoard } from '../queries';
 import type { WholesaleCard } from '../types';
@@ -37,12 +37,11 @@ export function WholesaleBoard({ onOpen }: { onOpen: (id: string) => void }) {
     );
 
   return (
-    <section className="or-section" aria-label={t('board.title')}>
-      <div className="or-filter">
-        <div className="no-input-ico or-search">
-          <IconSearch />
-          <input
-            className="ui-input"
+    <section className="or-wb" aria-label={t('board.title')}>
+      <FilterBar
+        label={t('board.search')}
+        search={
+          <Input
             type="search"
             autoComplete="off"
             aria-label={t('board.search')}
@@ -50,11 +49,12 @@ export function WholesaleBoard({ onOpen }: { onOpen: (id: string) => void }) {
             value={raw}
             onChange={(e) => setRaw(e.target.value)}
           />
-        </div>
-        <Button size="sm" aria-pressed={includePaid} onClick={() => setIncludePaid((v) => !v)}>
+        }
+      >
+        <Chip pressed={includePaid} onClick={() => setIncludePaid((v) => !v)}>
           {t('board.paidToggle', { count: paid?.count ?? 0 })}
-        </Button>
-      </div>
+        </Chip>
+      </FilterBar>
       {board.isPending ? (
         <SkeletonCards count={5} label={t('common:loading')} />
       ) : board.isError && !board.data ? (
@@ -75,8 +75,8 @@ export function WholesaleBoard({ onOpen }: { onOpen: (id: string) => void }) {
                   >
                     <header className="or-board__head">
                       <h3>{t(`stage.${c.stage}`)}</h3>
-                      <Badge>{c.count}</Badge>
-                      <span className="or-sub">
+                      <span className="or-board__count">{c.count}</span>
+                      <span className="or-board__sum">
                         {t('drawer.som', { sum: formatSum(c.sumUzs) })}
                       </span>
                     </header>
@@ -96,7 +96,9 @@ export function WholesaleBoard({ onOpen }: { onOpen: (id: string) => void }) {
                             {card.label} · {date(card.createdAt)} ·{' '}
                             {t('drawer.qtyValue', { count: card.itemsQuantity })}
                           </span>
-                          <b>{t('drawer.som', { sum: formatSum(card.totalUzs) })}</b>
+                          <b className="or-board__total">
+                            {t('drawer.som', { sum: formatSum(card.totalUzs) })}
+                          </b>
                           {card.debtUzs && card.debtUzs !== '0.00' && (
                             <span className="or-pay-rest">
                               {t('board.left', { sum: formatSum(card.debtUzs) })}

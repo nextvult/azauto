@@ -10,11 +10,13 @@
     "amount": "Summa",
     "dateFrom": "Boshlanish sanasi",
     "dateTo": "Tugash sanasi",
-    "statusLabel": "Holati:",
-    "matchLabel": "Buyurtma:",
-    "all": "Hammasi",
     "datePlaceholder": "kk.oo.yyyy",
-    "dateInvalid": "Sanani kk.oo.yyyy shaklida yozing (masalan 09.12.2026)"
+    "dateInvalid": "Sanani kk.oo.yyyy shaklida yozing (masalan 09.12.2026)",
+    "status": "Holat",
+    "allStatuses": "Hamma holatlar",
+    "match": "Bog'lanish",
+    "allMatches": "Hamma cheklar",
+    "clear": "Tozalash"
   },
   "status": {
     "NEW": "Tasdiqlanmagan",
@@ -38,15 +40,15 @@
   },
   "list": {
     "title": "Cheklar",
-    "colAmount": "Summa (AI)",
-    "colPayer": "To'lovchi · karta",
+    "colAmount": "Summa",
+    "colPayer": "To'lovchi",
     "colClient": "Mijoz",
-    "colStatus": "Holat · buyurtma",
+    "colStatus": "Holat",
     "colActions": "Amallar",
     "clientFilter": "{{name}}: shu mijoz cheklarini ko'rsatish",
     "emptyTitle": "Chek topilmadi",
-    "emptyText": "Qidiruv yoki filtr shartlarini o'zgartiring.",
-    "loadMore": "Yana yuklash"
+    "loadMore": "Yana yuklash",
+    "colOrder": "Buyurtma"
   },
   "detail": {
     "title": "Chek tafsiloti",

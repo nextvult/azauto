@@ -6,8 +6,6 @@ import { usePermission } from '@/auth/usePermission';
 import { Badge, Banner, Button, ErrorState, Spinner, toast } from '@/ui';
 import { formatRate, formatSum, formatUsd } from '../money';
 import {
-  IconBox,
-  IconCard,
   IconCash,
   IconCheck,
   IconChevronLeft,
@@ -15,7 +13,6 @@ import {
   IconClose,
   IconLink,
   IconTrash,
-  IconUsers,
 } from '../icons';
 import { useDeliverOrder, useOrder, useVoidPayment } from '../queries';
 import type { Order } from '../types';
@@ -39,13 +36,11 @@ export type OrderDrawerProps = {
   onOpenClient: (clientId: string) => void;
 };
 
-function Block({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+/** Bo'lim: sarlavha 13/600 ikonkasiz; sarlavhasiz bo'lim (maydon yorlig'i takrorlanmasin) ham bo'ladi. */
+function Block({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="or-dblock">
-      <h4 className="or-dblock__title">
-        {icon}
-        {title}
-      </h4>
+      {title && <h4 className="or-dblock__title">{title}</h4>}
       {children}
     </section>
   );
@@ -170,9 +165,9 @@ function DrawerContent({
         <div className="or-sheet__heading">
           <div className="or-drawer__titlebar">
             <h2 id={titleId}>{t('drawer.title', { id: o.label })}</h2>
-            <span className="or-status">
-              <Badge tone={STATUS_TONE[view]}>{t(`status.${view}`)}</Badge>
-            </span>
+            <Badge dot tone={STATUS_TONE[view]}>
+              {t(`status.${view}`)}
+            </Badge>
           </div>
           <p id={subId} className="or-sheet__desc">
             {sub}
@@ -212,7 +207,7 @@ function DrawerContent({
         )}
 
         {wholesale && o.wholesaleStage && (
-          <Block icon={<IconBox />} title={t('stage.title')}>
+          <Block title={t('stage.title')}>
             <p>
               <Badge tone="info">{t(`stage.${o.wholesaleStage}`)}</Badge>{' '}
               {o.wholesaleStageChangedAt && (
@@ -246,7 +241,7 @@ function DrawerContent({
           </Block>
         )}
 
-        <Block icon={<IconUsers />} title={t('drawer.client')}>
+        <Block>
           <dl className="or-dgrid">
             <div>
               <dt>{t('drawer.client')}</dt>
@@ -279,7 +274,7 @@ function DrawerContent({
           </dl>
         </Block>
 
-        <Block icon={<IconBox />} title={t('drawer.items')}>
+        <Block title={t('drawer.items')}>
           {o.items.length === 0 ? (
             <p className="or-muted">{t('drawer.noItems')}</p>
           ) : (
@@ -318,7 +313,7 @@ function DrawerContent({
           )}
         </Block>
 
-        <Block icon={<IconCash />} title={t('drawer.payment')}>
+        <Block title={t('drawer.payment')}>
           <div className="or-summary">
             <div className="or-summary__row" data-total="true">
               <span>{t('drawer.total')}</span>
@@ -392,7 +387,7 @@ function DrawerContent({
             )}
         </Block>
 
-        <Block icon={<IconCard />} title={t('drawer.online')}>
+        <Block title={t('drawer.online')}>
           {online.length > 0 ? (
             online.map((v) => (
               <div key={v.id} className="or-online-row">

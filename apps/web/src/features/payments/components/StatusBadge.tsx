@@ -7,9 +7,15 @@ import type { Receipt } from '../types';
 export function StatusBadge({ receipt: r }: { receipt: Pick<Receipt, 'status' | 'isSuccessful'> }) {
   const { t } = useTranslation('payments');
   return (
-    <span className="pay-dot">
-      <Badge tone={statusTone(r.status)}>{t(`status.${r.status}`)}</Badge>
-      {!r.isSuccessful && <Badge tone="danger">{t('failed')}</Badge>}
+    <span className="pay-badges">
+      <Badge dot tone={statusTone(r.status)}>
+        {t(`status.${r.status}`)}
+      </Badge>
+      {!r.isSuccessful && (
+        <Badge dot tone="danger">
+          {t('failed')}
+        </Badge>
+      )}
     </span>
   );
 }
@@ -17,5 +23,9 @@ export function StatusBadge({ receipt: r }: { receipt: Pick<Receipt, 'status' | 
 /** Bog'lash holati: «Buyurtma mos emas» / «Buyurtma ochilmagan» (MATCHED da buyurtma havolasi chiziladi). */
 export function MatchBadge({ receipt: r }: { receipt: Pick<Receipt, 'matchStatus'> }) {
   const { t } = useTranslation('payments');
-  return <Badge tone={matchTone(r.matchStatus)}>{t(`match.${r.matchStatus}`)}</Badge>;
+  return (
+    <Badge dot tone={matchTone(r.matchStatus)}>
+      {t(`match.${r.matchStatus}`)}
+    </Badge>
+  );
 }

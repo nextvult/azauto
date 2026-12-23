@@ -1,17 +1,28 @@
 import type { OrderTab } from '@azauto/shared';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useSegment } from '@/app/segmentStore';
 import { usePermission } from '@/auth/usePermission';
 import { NEXT_PAGE_ONCE, useFlatItems, useInfiniteScroll } from '@/lib/infinite';
 import { useSearchTerm } from '@/lib/useSearchQuery';
-import { Badge, Button, ErrorState, PageHeader, Refreshing, SkeletonTable } from '@/ui';
+import {
+  Button,
+  Chip,
+  ErrorState,
+  FilterBar,
+  Input,
+  PageHeader,
+  PageTabs,
+  Refreshing,
+  Segmented,
+  SkeletonTable,
+} from '@/ui';
 import { OrderDrawer } from '../components/OrderDrawer';
 import { OrdersTable } from '../components/OrdersTable';
 import { orderErrorMessage } from '../components/format';
 import { WholesaleBoard } from '../components/WholesaleBoard';
-import { IconBoard, IconFilter, IconPlus, IconReceipt, IconSearch } from '../icons';
+import { IconPlus } from '../icons';
 import { useOrderCounts, useOrderList } from '../queries';
 import type { OrderCounts } from '../types';
 import '../orders.css';
@@ -80,85 +91,47 @@ export default function OrdersPage({ children }: OrdersPageProps) {
     <div className="orders-page">
       <PageHeader
         actions={
-          <Button
-            variant="primary"
-            onClick={() => navigate('/orders/new')}
-            onMouseEnter={preloadNew}
-            onFocus={preloadNew}
-          >
-            <IconPlus />
-            {t(segment === 'WHOLESALE' ? 'page.newList' : 'page.newOrder')}
-          </Button>
+          <>
+            {segment === 'WHOLESALE' && (
+              <Segmented
+                label={t('page.view')}
+                value={board ? 'board' : 'list'}
+                onChange={setView}
+                options={[
+                  { value: 'list', label: t('page.viewList') },
+                  { value: 'board', label: t('page.viewBoard') },
+                ]}
+              />
+            )}
+            <Button
+              variant="primary"
+              onClick={() => navigate('/orders/new')}
+              onMouseEnter={preloadNew}
+              onFocus={preloadNew}
+            >
+              <IconPlus />
+              {t(segment === 'WHOLESALE' ? 'page.newList' : 'page.newOrder')}
+            </Button>
+          </>
         }
       >
-        <nav className="or-page-tabs" aria-label={t('page.sections')}>
-          <NavLink to="/deals" end>
-            <IconBoard />
-            {t('page.tabBoard')}
-          </NavLink>
-          <NavLink to="/orders">
-            <IconReceipt />
-            {t('page.tabOrders')}
-            {counts.data && counts.data.inProgress > 0 && (
-              <Badge>{t('page.inProgressCount', { count: counts.data.inProgress })}</Badge>
-            )}
-          </NavLink>
-        </nav>
+        <PageTabs
+          label={t('page.sections')}
+          items={[
+            { to: '/deals', label: t('page.tabBoard') },
+            { to: '/orders', label: t('page.tabOrders'), end: false },
+          ]}
+        />
       </PageHeader>
-
-      {segment === 'WHOLESALE' && (
-        <div className="or-chips" role="group" aria-label={t('page.view')}>
-          <button
-            type="button"
-            className="or-chip"
-            aria-pressed={!board}
-            onClick={() => setView('list')}
-          >
-            {t('page.viewList')}
-          </button>
-          <button
-            type="button"
-            className="or-chip"
-            aria-pressed={board}
-            onClick={() => setView('board')}
-          >
-            {t('page.viewBoard')}
-          </button>
-        </div>
-      )}
 
       {board ? (
         <WholesaleBoard onOpen={openOrder} />
       ) : (
         <>
-          <div className="or-filter" role="group" aria-labelledby="or-filter-label">
-            <span className="or-filter__label" id="or-filter-label">
-              <IconFilter />
-              {t('filter.label')}
-            </span>
-            <div className="or-chips">
-              {tabs.map((f) => {
-                const key = COUNT_OF[f];
-                return (
-                  <button
-                    key={f}
-                    type="button"
-                    className="or-chip"
-                    aria-pressed={tab === f}
-                    onClick={() => setTab(f)}
-                  >
-                    {t(`filter.${f}`)}
-                    <span className="or-chip__count">
-                      {key && counts.data ? counts.data[key] : ''}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="no-input-ico or-search">
-              <IconSearch />
-              <input
-                className="ui-input"
+          <FilterBar
+            label={t('filter.search')}
+            search={
+              <Input
                 type="search"
                 autoComplete="off"
                 aria-label={t('filter.search')}
@@ -166,45 +139,56 @@ export default function OrdersPage({ children }: OrdersPageProps) {
                 value={raw}
                 onChange={(e) => setRaw(e.target.value)}
               />
+            }
+          >
+            <div className="ui-chips" role="group" aria-label={t('filter.label')}>
+              {tabs.map((f) => {
+                const key = COUNT_OF[f];
+                return (
+                  <Chip
+                    key={f}
+                    pressed={tab === f}
+                    onClick={() => setTab(f)}
+                    count={key && counts.data ? counts.data[key] : undefined}
+                  >
+                    {t(`filter.${f}`)}
+                  </Chip>
+                );
+              })}
             </div>
-          </div>
+          </FilterBar>
 
-          <section className="or-section" aria-label={t('title')}>
+          <section className="or-list" aria-label={t('title')}>
             {list.isPending ? (
-              <SkeletonTable rows={14} columns={6} rowHeight={59} label={t('common:loading')} />
+              <SkeletonTable rows={14} columns={6} rowHeight={48} label={t('common:loading')} />
             ) : list.isError && !list.data ? (
-              <div className="or-section__state">
-                <ErrorState
-                  message={orderErrorMessage(list.error)}
-                  requestId={list.error.requestId}
-                  onRetry={() => void list.refetch()}
-                />
-              </div>
+              <ErrorState
+                message={orderErrorMessage(list.error)}
+                requestId={list.error.requestId}
+                onRetry={() => void list.refetch()}
+              />
             ) : (
               <Refreshing busy={list.isPlaceholderData}>
                 <OrdersTable
                   rows={rows}
-                  selectedId={selectedId}
                   onOpen={(o) => openOrder(o.id)}
                   onOpenClient={(o) => openClient(o.client.id)}
                 />
               </Refreshing>
             )}
-            <footer className="or-section__foot">
-              <span>{t('list.shown', { count: rows.length })}</span>
-              {list.hasNextPage && (
-                <>
-                  <span ref={sentinel} aria-hidden="true" />
-                  <Button
-                    size="sm"
-                    loading={list.isFetchingNextPage}
-                    onClick={() => void list.fetchNextPage(NEXT_PAGE_ONCE)}
-                  >
-                    {t('list.loadMore')}
-                  </Button>
-                </>
-              )}
-            </footer>
+            {list.hasNextPage && (
+              <div className="or-list__more">
+                <span ref={sentinel} aria-hidden="true" />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  loading={list.isFetchingNextPage}
+                  onClick={() => void list.fetchNextPage(NEXT_PAGE_ONCE)}
+                >
+                  {t('list.loadMore')}
+                </Button>
+              </div>
+            )}
           </section>
         </>
       )}

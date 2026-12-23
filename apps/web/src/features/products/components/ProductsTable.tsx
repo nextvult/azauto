@@ -1,6 +1,6 @@
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/ui';
+import { Badge, EmptyState } from '@/ui';
 import {
   money,
   PAGE_SIZE,
@@ -17,9 +17,9 @@ export function StockMark({ stock }: { stock: number }) {
   const level = stockLevel(stock);
   if (level === 'ok') return <span>{stock}</span>;
   return (
-    <span className="pd-dot">
-      <Badge tone={level === 'out' ? 'danger' : 'warning'}>{stock}</Badge>
-    </span>
+    <Badge dot tone={level === 'out' ? 'danger' : 'warning'}>
+      {stock}
+    </Badge>
   );
 }
 
@@ -32,10 +32,21 @@ type Props = {
   onPage: (n: number) => void;
   sort: ProductSort;
   onSort: (key: SortKey) => void;
+  /** Oyoqdagi baza xulosasi (son yonida). */
+  summary?: ReactNode;
 };
 
 /** «Tovarlar ro'yxati» bo'limi (maket `.table.table-zich` + oyoq: son, legenda, sahifalar). */
-export function ProductsTable({ rows, selected, onOpen, page, onPage, sort, onSort }: Props) {
+export function ProductsTable({
+  rows,
+  selected,
+  onOpen,
+  page,
+  onPage,
+  sort,
+  onSort,
+  summary,
+}: Props) {
   const { t } = useTranslation('products');
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);
@@ -63,7 +74,7 @@ export function ProductsTable({ rows, selected, onOpen, page, onPage, sort, onSo
   };
   return (
     <section className="pd-section" aria-label={t('list.title')}>
-      <div className="pd-table-wrap">
+      <div className="ui-table-scroll pd-table-wrap">
         <table className="pd-table">
           <caption className="ui-visually-hidden">{t('list.caption')}</caption>
           <thead>
@@ -83,10 +94,7 @@ export function ProductsTable({ rows, selected, onOpen, page, onPage, sort, onSo
             {rows.length === 0 ? (
               <tr>
                 <td colSpan={9}>
-                  <div className="pd-empty" role="status">
-                    <h3>{t('list.emptyTitle')}</h3>
-                    <p>{t('list.emptyText')}</p>
-                  </div>
+                  <EmptyState title={t('list.emptyTitle')} />
                 </td>
               </tr>
             ) : (
@@ -95,32 +103,34 @@ export function ProductsTable({ rows, selected, onOpen, page, onPage, sort, onSo
                   key={p.code}
                   className="pd-row"
                   tabIndex={0}
-                  aria-selected={p.code === selected}
+                  data-selected={p.code === selected || undefined}
                   onClick={() => onOpen(p)}
                   onKeyDown={(e) => onKey(e, p)}
                 >
-                  <td className="pd-narrow">
+                  <td className="pd-narrow pd-c-code">
                     <span className="pd-code">{p.code}</span>
                   </td>
-                  <td className="pd-name">{p.name}</td>
-                  <td>{p.brand}</td>
-                  <td className="pd-muted pd-fits">{p.fits}</td>
-                  <td className="pd-num">
+                  <td className="pd-name pd-c-name">{p.name}</td>
+                  <td className="pd-c-brand">{p.brand}</td>
+                  <td className="pd-muted pd-fits pd-c-hide">{p.fits}</td>
+                  <td className="pd-num pd-c-stock">
                     <StockMark stock={p.stock} />
                   </td>
-                  <td className="pd-num">{money(p.price)}</td>
-                  <td className="pd-num">{usd(p.wholesaleUsd)}</td>
-                  <td>
+                  <td className="pd-num pd-c-price">{money(p.price)}</td>
+                  <td className="pd-num pd-c-hide">{usd(p.wholesaleUsd)}</td>
+                  <td className="pd-c-hide">
                     {p.catalogNo ? (
-                      <Badge>
+                      <span className="pd-catalog">
                         <Ico name="havola" />
                         {p.catalogNo}
-                      </Badge>
+                      </span>
                     ) : (
-                      <Badge variant="outline">{t('list.notLinked')}</Badge>
+                      <span className="pd-muted" title={t('list.notLinked')}>
+                        —
+                      </span>
                     )}
                   </td>
-                  <td className="pd-muted pd-narrow">{p.updated}</td>
+                  <td className="pd-muted pd-narrow pd-tnum pd-c-hide">{p.updated}</td>
                 </tr>
               ))
             )}
@@ -129,13 +139,14 @@ export function ProductsTable({ rows, selected, onOpen, page, onPage, sort, onSo
       </div>
       <div className="pd-section__foot">
         <div className="pd-foot-left">
-          <span>
+          <span className="pd-count">
             {t('list.count', {
               from: rows.length ? (current - 1) * PAGE_SIZE + 1 : 0,
               to: (current - 1) * PAGE_SIZE + shown.length,
               total: money(rows.length),
             })}
           </span>
+          {summary}
         </div>
         <nav className="pd-pages" aria-label={t('list.pages')}>
           {pageButtons(pageCount, current).map((n, i) =>

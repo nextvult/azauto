@@ -12,40 +12,46 @@
   font-weight: var(--font-weight-bold);
 }
 .or-purchases__sub {
-  font-size: var(--font-size-control);
-  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
 }
+/* Xulosa: kartasiz ro'yxat — yorliq kulrang chapda, qiymat o'ngda, 1 px ajratgich */
 .or-purchases__summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
+  display: flex;
+  flex-direction: column;
   margin: 0;
+  font-size: var(--font-size-control);
 }
 .or-purchases__summary > div {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 32px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--color-border);
 }
-.or-purchases__summary > div[data-tone='danger'] {
-  border-color: var(--color-danger);
-  background: var(--color-danger-soft);
+.or-purchases__summary > div:last-child {
+  border-bottom: 0;
 }
 .or-purchases__summary dt {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 .or-purchases__summary dd {
   margin: 0;
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
   overflow-wrap: anywhere;
 }
 .or-purchases__summary > div[data-tone='danger'] dd {
   color: var(--color-danger);
 }
+/* Buyurtmalar: kartasiz qatorlar, 1 px ajratgich */
 .or-purchases__list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -53,11 +59,13 @@
 .or-purchases__row {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  gap: 2px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
   min-width: 0;
+}
+.or-purchases__row:last-child {
+  border-bottom: 0;
 }
 .or-purchases__head,
 .or-purchases__meta {

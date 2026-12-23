@@ -99,10 +99,14 @@ describe('PaymentsPage (GET /receipts, haqiqiy API shakli)', () => {
     const { list } = setup({ items: [makeReceipt()] });
     await ready();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Tasdiqlangan' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Holat' }), {
+      target: { value: 'CONFIRMED' },
+    });
     await waitFor(() => expect(lastParams(list)?.get('status')).toBe('CONFIRMED'));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Buyurtma ochilmagan' }));
+    fireEvent.change(screen.getByRole('combobox', { name: "Bog'lanish" }), {
+      target: { value: 'NO_ORDER' },
+    });
     await waitFor(() => expect(lastParams(list)?.get('match')).toBe('NO_ORDER'));
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Summa' }), {
@@ -125,8 +129,11 @@ describe('PaymentsPage (GET /receipts, haqiqiy API shakli)', () => {
     });
     await waitFor(() => expect(lastParams(list)?.get('q')).toBe('Rustam'));
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Hammasi' })[0]!);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Holat' }), { target: { value: '' } });
     await waitFor(() => expect(lastParams(list)?.has('status')).toBe(false));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tozalash' }));
+    await waitFor(() => expect(lastParams(list)?.has('match')).toBe(false));
   });
 
   it('kursor bilan keyingi sahifa: «Yana yuklash»', async () => {

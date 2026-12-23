@@ -32,10 +32,7 @@ export function CartTable({
   return (
     <div className="no-block no-cart">
       <div className="no-block__head">
-        <h3 className="no-block__name">
-          <span className="no-step">3</span>
-          {t(wholesale ? 'new.step3Wholesale' : 'new.step3')}
-        </h3>
+        <h3 className="no-block__name">{t(wholesale ? 'new.step3Wholesale' : 'new.step3')}</h3>
         <span className="no-block__count">{t('new.itemsCount', { count: cart.length })}</span>
       </div>
       <div className="ui-table-scroll no-cart__wrap">
